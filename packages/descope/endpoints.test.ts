@@ -269,9 +269,15 @@ it.each([
 	'company.createCompanyAuditConnector',
 ])('%s omits receiver credentials', async (id) => {
 	const fixture = cases.find((v) => v.id === id)!;
-	const connector = { name: 'audit', type: 'webhook', status: 'enabled' };
+	const connector = {
+		name: 'audit',
+		type: 'webhook',
+		status: 'enabled',
+		region: 'west',
+	};
 	const raw = {
 		...connector,
+		headers: { Authorization: 'private' },
 		configuration: {
 			headers: { Authorization: 'private', 'X-Custom': 'private' },
 			signingSecret: 'private',

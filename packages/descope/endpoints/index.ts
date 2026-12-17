@@ -28,7 +28,15 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			);
 		}
 		const result = output.safeParse(await send(ctx.key, wire(parsed.data)));
-		if (!result.success)
+		// An error-only envelope is not a successful result, even with HTTP 200.
+		if (
+			!result.success ||
+			(result.data &&
+				typeof result.data === 'object' &&
+				'error' in result.data &&
+				Object.keys(result.data).length === 1 &&
+				result.data.error != null)
+		)
 			throw new Error(
 				'Unexpected Descope response. ' +
 					(riskLevel === 'read'
@@ -54,7 +62,7 @@ const requestCreateProjectRequest = z.strictObject({
 	environment: z.enum(['production', '']).optional(),
 	tags: z.array(z.string()).optional(),
 });
-const responseExternalAuthUserMappingItem = z.object({
+const responseExternalAuthUserMappingItem = z.looseObject({
 	externalKey: z.string(),
 	descopeKey: z.string(),
 });
@@ -118,16 +126,16 @@ const requestProjectSettings = z.strictObject({
 	inviteReminderSmsTemplateId: z.string().optional(),
 	trustedDeviceExtendOnTrustedLogin: z.boolean().optional(),
 });
-const responsemanagementv1McpServerDynamicClientRegistration = z.object({
+const responsemanagementv1McpServerDynamicClientRegistration = z.looseObject({
 	enabled: z.boolean().nullish(),
 	disableApprovedScopesAsDefault: z.boolean().nullish(),
 	flowId: z.string().nullish(),
 });
-const responseCIMDDomainPolicy = z.object({
+const responseCIMDDomainPolicy = z.looseObject({
 	domainPattern: z.string(),
 	enabled: z.boolean().nullish(),
 });
-const responseCIMDDomainPolicies = z.object({
+const responseCIMDDomainPolicies = z.looseObject({
 	policies: z.array(responseCIMDDomainPolicy).nullish(),
 });
 const requestmanagementv1McpServerDynamicClientRegistration = z.strictObject({
@@ -180,14 +188,14 @@ const requestSearchGovernanceAccessRequestsRequest = z.strictObject({
 	sort: z.array(requestprojectv1SortField).optional(),
 	text: z.string().optional(),
 });
-const responseGovernanceAccessRequestTarget = z.object({
+const responseGovernanceAccessRequestTarget = z.looseObject({
 	name: z.string().nullish(),
 	kind: z.string().nullish(),
 	targetId: z.string().nullish(),
 	scopes: z.array(z.string()).nullish(),
 	allScopes: z.boolean().nullish(),
 });
-const responseGovernanceAccessRequest = z.object({
+const responseGovernanceAccessRequest = z.looseObject({
 	id: z.string().nullish(),
 	requestorUserId: z.string().nullish(),
 	requestorName: z.string().nullish(),
@@ -238,7 +246,7 @@ const requestSearchAgenticIdentitiesRequest = z.strictObject({
 	page: z.int().optional(),
 	limit: z.int().optional(),
 });
-const responseThirdPartyApplicationConsent = z.object({
+const responseThirdPartyApplicationConsent = z.looseObject({
 	id: z.string(),
 	appId: z.string(),
 	userId: z.string().nullish(),
@@ -251,7 +259,7 @@ const responseThirdPartyApplicationConsent = z.object({
 	authMethod: z.string().nullish(),
 	blocked: z.boolean().nullish(),
 });
-const responseAgenticIdentity = z.object({
+const responseAgenticIdentity = z.looseObject({
 	consent: responseThirdPartyApplicationConsent.nullish(),
 	agentName: z.string().nullish(),
 	resourceId: z.string().nullish(),
@@ -290,7 +298,7 @@ const requestSearchAuditRequest = z.strictObject({
 	auditTypes: z.array(z.enum(['info', 'warn', 'error', ''])).optional(),
 	levels: z.array(z.enum(['company', 'project', ''])).optional(),
 });
-const responseAudit = z.object({
+const responseAudit = z.looseObject({
 	ID: z.string().nullish(),
 	projectId: z.string().nullish(),
 	userId: z.string().nullish(),
@@ -331,7 +339,7 @@ const requestSearchAnalyticsRequest = z.strictObject({
 	excludedActions: z.array(z.string()).optional(),
 	groupByReferrer: z.boolean().optional(),
 });
-const responseAnalytic = z.object({
+const responseAnalytic = z.looseObject({
 	projectId: z.string().nullish(),
 	action: z.string().nullish(),
 	created: z.string().nullish(),
@@ -342,7 +350,7 @@ const responseAnalytic = z.object({
 	cnt: z.string().nullish(),
 	referrer: z.string().nullish(),
 });
-const responseUserTenants = z.object({
+const responseUserTenants = z.looseObject({
 	tenantId: z.string().nullish(),
 	roleNames: z.array(z.string()).nullish(),
 	tenantName: z.string().nullish(),
@@ -350,13 +358,13 @@ const responseUserTenants = z.object({
 	roleIds: z.array(z.string()).nullish(),
 	customAttributes: z.record(z.string(), z.string()).nullish(),
 });
-const responseUserFamilies = z.object({
+const responseUserFamilies = z.looseObject({
 	familyId: z.string().nullish(),
 	roleNames: z.array(z.string()).nullish(),
 	permissions: z.array(z.string()).nullish(),
 	familyScopedAttributes: z.record(z.string(), z.json()).nullish(),
 });
-const responseResponseUser = z.object({
+const responseResponseUser = z.looseObject({
 	loginIds: z.array(z.string()).nullish(),
 	userId: z.string().nullish(),
 	name: z.string().nullish(),
@@ -401,16 +409,16 @@ const responseResponseUser = z.object({
 	consentTenantId: z.string().nullish(),
 	lastLoginTime: z.int().nullish(),
 });
-const responseCustomAttributeOption = z.object({
+const responseCustomAttributeOption = z.looseObject({
 	value: z.string().nullish(),
 	label: z.string().nullish(),
 });
-const responsecustomattributesv1CustomAttribute = z.object({
+const responsecustomattributesv1CustomAttribute = z.looseObject({
 	name: z.string(),
 	type: z.int(),
 	options: z.array(responseCustomAttributeOption).nullish(),
 	displayName: z.string().nullish(),
-	defaultValue: z.object({ '@type': z.string().nullish() }).nullish(),
+	defaultValue: z.looseObject({ '@type': z.string().nullish() }).nullish(),
 	viewPermissions: z.array(z.string()).nullish(),
 	editPermissions: z.array(z.string()).nullish(),
 	tenantLevel: z.boolean().nullish(),
@@ -545,7 +553,7 @@ const requestPatchUserBatchRequest = z.strictObject({
 	users: z.array(requestPatchUserRequest).optional(),
 	strict: z.boolean().optional(),
 });
-const responsePatchUserBatchFailureResponse = z.object({
+const responsePatchUserBatchFailureResponse = z.looseObject({
 	failure: z.string().nullish(),
 	user: responseResponseUser.nullish(),
 });
@@ -617,7 +625,7 @@ const requestCreateUsersRequest = z.strictObject({
 	locale: z.string().optional(),
 	strict: z.boolean().optional(),
 });
-const responseCreateUsersFailureResponse = z.object({
+const responseCreateUsersFailureResponse = z.looseObject({
 	failure: z.string().nullish(),
 	user: responseResponseUser.nullish(),
 });
@@ -702,7 +710,7 @@ const requestUpdateUserCustomAttributeRequest = z.strictObject({
 const requestUsersAuthHistoryRequest = z.strictObject({
 	userIds: z.array(z.string()).optional(),
 });
-const responseUserAuthHistory = z.object({
+const responseUserAuthHistory = z.looseObject({
 	userId: z.string().nullish(),
 	loginTime: z.int().nullish(),
 	city: z.string().nullish(),
@@ -713,7 +721,7 @@ const responseUserAuthHistory = z.object({
 const requestListTrustedDevicesForUsersRequest = z.strictObject({
 	identifiers: z.array(z.string()).optional(),
 });
-const responseTrustedDevice = z.object({
+const responseTrustedDevice = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	deviceType: z.string().nullish(),
@@ -726,7 +734,7 @@ const requestRemoveUserPasskeyRequest = z.strictObject({
 	loginId: z.string(),
 	credentialId: z.string(),
 });
-const responseUserPasskey = z.object({
+const responseUserPasskey = z.looseObject({
 	id: z.string().nullish(),
 	rpId: z.string().nullish(),
 	kind: z.string().nullish(),
@@ -758,7 +766,7 @@ const requestSessionsLogoutRequest = z.strictObject({
 	sessionsCreatedBefore: z.string().optional(),
 	sessionTypes: z.array(z.string()).optional(),
 });
-const responseSessionsLogoutResponse = z.object({
+const responseSessionsLogoutResponse = z.looseObject({
 	after: z.string().nullish(),
 	before: z.string().nullish(),
 	sessionTypes: z.array(z.string()).nullish(),
@@ -816,7 +824,7 @@ const requestCreateFamilyRequest = z.strictObject({
 	disabled: z.boolean().optional(),
 	familyId: z.string().optional(),
 });
-const responseFamily = z.object({
+const responseFamily = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	customAttributes: z.record(z.string(), z.string()).nullish(),
@@ -859,7 +867,7 @@ const requestUpdateFamilyRequest = z.strictObject({
 	photo: z.string().optional(),
 	disabled: z.boolean().optional(),
 });
-const responseSaveSchemaDryDeletes = z.object({
+const responseSaveSchemaDryDeletes = z.looseObject({
 	hasDeletes: z.boolean().nullish(),
 	relations: z.array(z.string()).nullish(),
 	types: z.array(z.string()).nullish(),
@@ -875,44 +883,44 @@ const requestConnector = z.strictObject({
 	configuration: z.record(z.string(), z.json()).optional(),
 });
 // Receiver configuration can contain arbitrary authorization headers.
-const responseConnector = z.object({
+const responseConnector = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string(),
 	type: z.string(),
 	status: z.enum(['enabled', 'disabled', '']).nullish(),
 	description: z.string().nullish(),
 });
-const responseDescoperAttributes = z.object({
+const responseDescoperAttributes = z.looseObject({
 	displayName: z.string().nullish(),
 	email: z.string().nullish(),
 	phone: z.string().nullish(),
 });
-const responseDescoperTagRole = z.object({
+const responseDescoperTagRole = z.looseObject({
 	tags: z.array(z.string()).nullish(),
 	role: z.enum(['admin', 'developer', 'support', 'auditor']),
 });
-const responseDescoperProjectRole = z.object({
+const responseDescoperProjectRole = z.looseObject({
 	projectIds: z.array(z.string()).nullish(),
 	role: z.enum(['admin', 'developer', 'support', 'auditor']),
 });
-const responseDescoperCustomProjectRole = z.object({
+const responseDescoperCustomProjectRole = z.looseObject({
 	role: z.string(),
 	projectIds: z.array(z.json()),
 });
-const responseDescoperRBAC = z.object({
+const responseDescoperRBAC = z.looseObject({
 	isCompanyAdmin: z.boolean().nullish(),
 	tags: z.array(responseDescoperTagRole).nullish(),
 	projects: z.array(responseDescoperProjectRole).nullish(),
 	customRoles: z
-		.object({
+		.looseObject({
 			projects: z.array(responseDescoperCustomProjectRole).nullish(),
 			tags: z
-				.array(z.object({ role: z.string(), tags: z.array(z.json()) }))
+				.array(z.looseObject({ role: z.string(), tags: z.array(z.json()) }))
 				.nullish(),
 		})
 		.nullish(),
 });
-const responseDescoper = z.object({
+const responseDescoper = z.looseObject({
 	id: z.string().nullish(),
 	attributes: responseDescoperAttributes,
 	rbac: responseDescoperRBAC,
@@ -967,13 +975,13 @@ const requestUpdateDescoperRequest = z.strictObject({
 		.optional(),
 	rbac: requestDescoperRBAC.optional(),
 });
-const responseDescoperRoleInfo = z.object({
+const responseDescoperRoleInfo = z.looseObject({
 	name: z.string().nullish(),
 	permissionGroups: z.array(z.string()).nullish(),
 	permissions: z.array(z.string()).nullish(),
 	builtIn: z.boolean().nullish(),
 });
-const responseDescoperPermissionGroup = z.object({
+const responseDescoperPermissionGroup = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
@@ -987,7 +995,7 @@ const requestUpdateDescoperRoleRequest = z.strictObject({
 	name: z.string(),
 	permissionGroups: z.array(z.string()),
 });
-const responseEngine = z.object({
+const responseEngine = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	createdTime: z.int().nullish(),
@@ -1009,26 +1017,26 @@ const requestCheckRequest = z.strictObject({
 	checkTuples: z.array(requestCheckTuple).optional(),
 	listConditions: z.boolean().optional(),
 });
-const responseTuple = z.object({
+const responseTuple = z.looseObject({
 	resource: z.string(),
 	resourceType: z.string(),
 	relation: z.string(),
 	target: z.string(),
 	targetType: z.string().nullish(),
 });
-const responseCheckResponseInfo = z.object({
+const responseCheckResponseInfo = z.looseObject({
 	direct: z.boolean().nullish(),
 	conditional: z.boolean().nullish(),
 	missingContext: z.array(z.string()).nullish(),
 	conditionalErr: z.string().nullish(),
 	error: z
-		.object({ status: z.int().nullish(), message: z.string().nullish() })
+		.looseObject({ status: z.int().nullish(), message: z.string().nullish() })
 		.nullish(),
 	factUsed: z.boolean().nullish(),
 	trueConditions: z.array(z.int()).nullish(),
 	falseConditions: z.array(z.int()).nullish(),
 });
-const responseCheckResponseTuple = z.object({
+const responseCheckResponseTuple = z.looseObject({
 	allowed: z.boolean().nullish(),
 	tuple: responseTuple.nullish(),
 	info: responseCheckResponseInfo.nullish(),
@@ -1042,11 +1050,11 @@ const requestSearchFGAMappableResourcesRequest = z.strictObject({
 	resourcesQueries: z.array(requestMappableResourceQuery).optional(),
 	resourcesLimit: z.string().optional(),
 });
-const responseMappableResource = z.object({
+const responseMappableResource = z.looseObject({
 	resource: z.string().nullish(),
 	displayName: z.string().nullish(),
 });
-const responseMappableResources = z.object({
+const responseMappableResources = z.looseObject({
 	type: z.string().nullish(),
 	resources: z.array(responseMappableResource).nullish(),
 });
@@ -1064,29 +1072,31 @@ const requestAuthZenEvaluationRequest = z.strictObject({
 	action: z.strictObject({ name: z.string() }),
 	context: z.record(z.string(), z.json()).optional(),
 });
-const responseRelationDefinition = z.object({
+const responseRelationDefinition = z.looseObject({
 	name: z.string(),
 	complexDefinition: z
-		.object({
+		.looseObject({
 			nType: z.json(),
 			children: z.json().nullish(),
 			expression: z.json().nullish(),
 		})
 		.nullish(),
 });
-const responseNamespace = z.object({
+const responseNamespace = z.looseObject({
 	name: z.string(),
 	relationDefinitions: z.array(responseRelationDefinition).nullish(),
 });
-const responseCondition = z.object({
+const responseCondition = z.looseObject({
 	name: z.string(),
-	params: z.array(z.object({ name: z.string(), type: z.string() })).nullish(),
+	params: z
+		.array(z.looseObject({ name: z.string(), type: z.string() }))
+		.nullish(),
 	expression: z.string().nullish(),
 	builtin: z.boolean().nullish(),
 	checkedExpr: z.string().nullish(),
 	id: z.int().nullish(),
 });
-const responseSchema = z.object({
+const responseSchema = z.looseObject({
 	namespaces: z.array(responseNamespace).nullish(),
 	name: z.string().nullish(),
 	conditions: z.array(responseCondition).nullish(),
@@ -1110,7 +1120,7 @@ const requestAuthZenEvaluationsRequest = z.strictObject({
 	evaluations: z.array(requestAuthZenEvaluationItem).optional(),
 	options: requestAuthZenEvaluationsOptions.optional(),
 });
-const responseAuthZenEvaluationResponse = z.object({
+const responseAuthZenEvaluationResponse = z.looseObject({
 	decision: z.boolean().nullish(),
 	context: z.record(z.string(), z.json()).nullish(),
 });
@@ -1138,12 +1148,12 @@ const requestResourceIdentifier = z.strictObject({
 const requestLoadResourcesDetailsRequest = z.strictObject({
 	resourceIdentifiers: z.array(requestResourceIdentifier),
 });
-const responseResourceDetails = z.object({
+const responseResourceDetails = z.looseObject({
 	resourceId: z.string(),
 	resourceType: z.string(),
 	displayName: z.string(),
 });
-const responseBackup = z.object({
+const responseBackup = z.looseObject({
 	id: z.string().nullish(),
 	projectId: z.string().nullish(),
 	status: z.string().nullish(),
@@ -1153,27 +1163,27 @@ const responseBackup = z.object({
 	completedAt: z.int().nullish(),
 	errorMessage: z.string().nullish(),
 });
-const responseWidget = z.object({
+const responseWidget = z.looseObject({
 	widgetId: z.string().nullish(),
 	name: z.string().nullish(),
 	type: z.string().nullish(),
 	disabled: z.boolean().nullish(),
 	requiredPermissions: z.array(z.string()).nullish(),
 });
-const responseFilterCondition = z.object({
+const responseFilterCondition = z.looseObject({
 	key: z.string().nullish(),
 	value: z.array(z.string()).nullish(),
 	operator: z.string().nullish(),
 	type: z.string().nullish(),
 	valueStr: z.string().nullish(),
 });
-const responseExportedWidgetTranslation = z.object({
+const responseExportedWidgetTranslation = z.looseObject({
 	enabled: z.boolean().nullish(),
 	connectorId: z.string().nullish(),
 	sourceLanguage: z.string().nullish(),
 	targetLanguages: z.array(z.string()).nullish(),
 });
-const responseExportedWidgetMetadata = z.object({
+const responseExportedWidgetMetadata = z.looseObject({
 	name: z.string(),
 	description: z.string().nullish(),
 	type: z.string().nullish(),
@@ -1192,35 +1202,35 @@ const responseExportedWidgetMetadata = z.object({
 	ssoAppIds: z.array(z.string()).nullish(),
 	flowTarget: z.enum(['', 'modal', 'popup']).nullish(),
 });
-const responseInteraction = z.object({
+const responseInteraction = z.looseObject({
 	id: z.string().nullish(),
 	type: z.string().nullish(),
 	label: z.string().nullish(),
 	icon: z.string().nullish(),
 	subType: z.string().nullish(),
 });
-const responseExportedWidgetScreen = z.object({
+const responseExportedWidgetScreen = z.looseObject({
 	screenId: z.string(),
 	interactions: z.array(responseInteraction).nullish(),
 	contents: z.record(z.string(), z.json()),
 	componentsConditions: z
-		.object({ values: z.array(z.json()).nullish() })
+		.looseObject({ values: z.array(z.json()).nullish() })
 		.nullish(),
 });
-const responseExportedFlowTranslation = z.object({
+const responseExportedFlowTranslation = z.looseObject({
 	enabled: z.boolean().nullish(),
 	connectorId: z.string().nullish(),
 	sourceLanguage: z.string().nullish(),
 	targetLanguages: z.array(z.string()).nullish(),
 });
-const responseManagementConfigTriggers = z.object({
+const responseManagementConfigTriggers = z.looseObject({
 	enabled: z.boolean().nullish(),
 	triggerType: z.enum(['schedule', 'event', '']).nullish(),
 	eventTriggers: z
-		.object({ triggeringEventTypes: z.json().nullish() })
+		.looseObject({ triggeringEventTypes: z.json().nullish() })
 		.nullish(),
 	scheduleTriggers: z
-		.object({
+		.looseObject({
 			type: z.json().nullish(),
 			interval: z.json().nullish(),
 			intervalUnit: z.json().nullish(),
@@ -1228,10 +1238,10 @@ const responseManagementConfigTriggers = z.object({
 		})
 		.nullish(),
 });
-const responseManagementConfig = z.object({
+const responseManagementConfig = z.looseObject({
 	triggers: responseManagementConfigTriggers.nullish(),
 });
-const responseExportedFlowMetadata = z.object({
+const responseExportedFlowMetadata = z.looseObject({
 	name: z.string(),
 	description: z.string().nullish(),
 	componentsVersion: z.string().nullish(),
@@ -1245,12 +1255,12 @@ const responseExportedFlowMetadata = z.object({
 	clientValidationTracking: z.boolean().nullish(),
 	autoAuditOptIn: z.boolean().nullish(),
 });
-const responseExportedScreen = z.object({
+const responseExportedScreen = z.looseObject({
 	screenId: z.string().nullish(),
 	interactions: z.array(responseInteraction).nullish(),
 	contents: z.record(z.string(), z.json()).nullish(),
 });
-const responseProjectReferences = z.object({
+const responseProjectReferences = z.looseObject({
 	connectors: z.record(z.string(), z.string()).nullish(),
 	oauth: z.array(z.string()).nullish(),
 	omitted: z.array(z.string()).nullish(),
@@ -1258,7 +1268,7 @@ const responseProjectReferences = z.object({
 	userAttributes: z.array(z.string()).nullish(),
 	tenantAttributes: z.array(z.string()).nullish(),
 });
-const responseExportedFlow = z.object({
+const responseExportedFlow = z.looseObject({
 	flowId: z.string(),
 	metadata: responseExportedFlowMetadata,
 	contents: z.record(z.string(), z.json()),
@@ -1387,7 +1397,7 @@ const requestCreateListRequest = z.strictObject({
 	type: z.enum(['texts', 'ips', 'json', '']).optional(),
 	data: z.json().optional(),
 });
-const responseList = z.object({
+const responseList = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string(),
 	description: z.string().nullish(),
@@ -1440,7 +1450,7 @@ const requestWellKnownSettings = z.strictObject({
 		})
 		.optional(),
 });
-const responsePermission = z.object({
+const responsePermission = z.looseObject({
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	systemDefault: z.boolean().nullish(),
@@ -1507,22 +1517,22 @@ const requestPolicyRule = z.strictObject({
 const requestCreatePolicyRuleRequest = z.strictObject({
 	policyRule: requestPolicyRule.optional(),
 });
-const responseRuleResourceTarget = z.object({
+const responseRuleResourceTarget = z.looseObject({
 	type: z.string(),
 	allOfType: z.boolean().nullish(),
 	ids: z.array(z.string()).nullish(),
 });
-const responsePolicyRuleGrant = z.object({
+const responsePolicyRuleGrant = z.looseObject({
 	scopes: z.array(z.string()).nullish(),
 	allowedAudiences: z.array(z.string()).nullish(),
 	allScopes: z.boolean().nullish(),
 });
-const responsePolicyRuleCondition = z.object({
+const responsePolicyRuleCondition = z.looseObject({
 	key: z.string(),
 	operator: z.string().nullish(),
 	value: z.json().nullish(),
 });
-const responsePolicyRule = z.object({
+const responsePolicyRule = z.looseObject({
 	id: z.string().nullish(),
 	version: z.string().nullish(),
 	name: z.string(),
@@ -1583,7 +1593,7 @@ const requestPolicyRuleSettings = z.strictObject({
 	defaultAction: z.enum(['', 'allow', 'block']),
 	version: z.string().optional(),
 });
-const responsePolicyRuleSettings = z.object({
+const responsePolicyRuleSettings = z.looseObject({
 	defaultAction: z.enum(['', 'allow', 'block']),
 	version: z.string().nullish(),
 });
@@ -1765,18 +1775,18 @@ const requestCreateResourceRequest = z.strictObject({
 		})
 		.optional(),
 });
-const responseprojectv1ApplicationScope = z.object({
+const responseprojectv1ApplicationScope = z.looseObject({
 	name: z.string(),
 	description: z.string().nullish(),
 	optional: z.boolean().nullish(),
 	values: z.array(z.string()).nullish(),
 });
-const responseDynamicClientRegistrationApprovedScopes = z.object({
+const responseDynamicClientRegistrationApprovedScopes = z.looseObject({
 	permissionsScopes: z.array(responseprojectv1ApplicationScope).nullish(),
 	attributesScopes: z.array(responseprojectv1ApplicationScope).nullish(),
 	connectionsScopes: z.array(responseprojectv1ApplicationScope).nullish(),
 });
-const responseprojectv1ThirdPartyApplicationSessionSettings = z.object({
+const responseprojectv1ThirdPartyApplicationSessionSettings = z.looseObject({
 	enabled: z.boolean().nullish(),
 	userTemplateId: z.string().nullish(),
 	keyTemplateId: z.string().nullish(),
@@ -1786,7 +1796,7 @@ const responseprojectv1ThirdPartyApplicationSessionSettings = z.object({
 		.enum(['seconds', 'minutes', 'hours', 'days', 'weeks', ''])
 		.nullish(),
 });
-const responseprojectv1ThirdPartyApplicationCIBASettings = z.object({
+const responseprojectv1ThirdPartyApplicationCIBASettings = z.looseObject({
 	enabled: z.boolean().nullish(),
 	expirationTime: z.int().nullish(),
 	expirationTimeUnit: z
@@ -1801,13 +1811,13 @@ const responseprojectv1ThirdPartyApplicationCIBASettings = z.object({
 	pushAndroidServiceProvider: z.string().nullish(),
 	pushEmailFallback: z.boolean().nullish(),
 });
-const responseDynamicRegistrationGrantPolicy = z.object({
+const responseDynamicRegistrationGrantPolicy = z.looseObject({
 	authorizationCodeEnabled: z.boolean().nullish(),
 	jwtBearerEnabled: z.boolean().nullish(),
 	cibaEnabled: z.boolean().nullish(),
 	allowedTenants: z.array(z.string()).nullish(),
 	jwtBearerSettings: z
-		.object({
+		.looseObject({
 			issuers: z.record(z.string(), z.json()).nullish(),
 			jwtBearerGrantTypeAudienceToUse: z.string().nullish(),
 			jwtBearerGrantTypeScopeToUse: z.string().nullish(),
@@ -1819,15 +1829,15 @@ const responseDynamicRegistrationGrantPolicy = z.object({
 	jwtBearerAlwaysGranted: z.boolean().nullish(),
 	cibaAlwaysGranted: z.boolean().nullish(),
 });
-const responseDynamicRegistrationGrantPolicies = z.object({
+const responseDynamicRegistrationGrantPolicies = z.looseObject({
 	confidential: z
-		.object({
+		.looseObject({
 			authorizationCodeEnabled: z.boolean().nullish(),
 			jwtBearerEnabled: z.boolean().nullish(),
 			cibaEnabled: z.boolean().nullish(),
 			allowedTenants: z.array(z.string()).nullish(),
 			jwtBearerSettings: z
-				.object({
+				.looseObject({
 					issuers: z.record(z.string(), z.json()).nullish(),
 					jwtBearerGrantTypeAudienceToUse: z.string().nullish(),
 					jwtBearerGrantTypeScopeToUse: z.string().nullish(),
@@ -1843,18 +1853,18 @@ const responseDynamicRegistrationGrantPolicies = z.object({
 		.nullish(),
 	nonConfidential: responseDynamicRegistrationGrantPolicy.nullish(),
 });
-const responseIdJagTargetSettings = z.object({
+const responseIdJagTargetSettings = z.looseObject({
 	authorizationServer: z.string(),
 	targetTenant: z.string().nullish(),
 });
-const responseRARTypeSchema = z.object({
+const responseRARTypeSchema = z.looseObject({
 	type: z.string(),
 	schema: z.record(z.string(), z.json()).nullish(),
 });
-const responseThirdPartyApplicationRARSettings = z.object({
+const responseThirdPartyApplicationRARSettings = z.looseObject({
 	schemas: z.array(responseRARTypeSchema).nullish(),
 });
-const responseResource = z.object({
+const responseResource = z.looseObject({
 	id: z.string(),
 	version: z.string().nullish(),
 	name: z.string(),
@@ -1867,16 +1877,16 @@ const responseResource = z.object({
 	uri: z.string().nullish(),
 	type: z.enum(['api', 'mcp', '']).nullish(),
 	dynamicRegistrationSettings: z
-		.object({
+		.looseObject({
 			dynamicRegistration: z
-				.object({
+				.looseObject({
 					enabled: z.boolean().nullish(),
 					disableApprovedScopesAsDefault: z.boolean().nullish(),
 					flowId: z.string().nullish(),
 				})
 				.nullish(),
 			cimdSettings: z
-				.object({
+				.looseObject({
 					enabled: z.boolean().nullish(),
 					domainPolicies: responseCIMDDomainPolicies.nullish(),
 				})
@@ -1893,15 +1903,15 @@ const responseResource = z.object({
 			overrideProjectSettings: z.boolean().nullish(),
 			issuerType: z.enum(['project', 'mcpServer', '']).nullish(),
 			dcrGrants: z
-				.object({
+				.looseObject({
 					confidential: z
-						.object({
+						.looseObject({
 							authorizationCodeEnabled: z.boolean().nullish(),
 							jwtBearerEnabled: z.boolean().nullish(),
 							cibaEnabled: z.boolean().nullish(),
 							allowedTenants: z.array(z.string()).nullish(),
 							jwtBearerSettings: z
-								.object({
+								.looseObject({
 									issuers: z.record(z.string(), z.json()).nullish(),
 									jwtBearerGrantTypeAudienceToUse: z.string().nullish(),
 									jwtBearerGrantTypeScopeToUse: z.string().nullish(),
@@ -1929,7 +1939,7 @@ const responseResource = z.object({
 	translateSourceLang: z.string().nullish(),
 	translateTargetLangs: z.array(z.string()).nullish(),
 	sessionSettings: z
-		.object({
+		.looseObject({
 			enabled: z.boolean().nullish(),
 			keyTemplateId: z.string().nullish(),
 		})
@@ -2029,7 +2039,7 @@ const requestCreateDynamicRegistrationTemplateRequest = z.strictObject({
 	dcrGrants: requestDynamicRegistrationGrantPolicies.optional(),
 	cimdGrants: requestDynamicRegistrationGrantPolicies.optional(),
 });
-const responseDynamicRegistrationTemplate = z.object({
+const responseDynamicRegistrationTemplate = z.looseObject({
 	id: z.string(),
 	version: z.string().nullish(),
 	name: z.string(),
@@ -2066,7 +2076,7 @@ const requestDynamicRegistrationTemplate = z.strictObject({
 const requestUpdateDynamicRegistrationTemplateRequest = z.strictObject({
 	template: requestDynamicRegistrationTemplate,
 });
-const responseRole = z.object({
+const responseRole = z.looseObject({
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	permissionNames: z.array(z.string()).nullish(),
@@ -2120,7 +2130,7 @@ const requestDeleteRolesRequest = z.strictObject({
 const requestUpdateRolesRequest = z.strictObject({
 	roles: z.array(requestUpdateRoleRequest).optional(),
 });
-const responseScopeClaimMappingEntry = z.object({
+const responseScopeClaimMappingEntry = z.looseObject({
 	scope: z.string().nullish(),
 	claims: z.record(z.string(), z.string()).nullish(),
 	description: z.string().nullish(),
@@ -2154,7 +2164,7 @@ const requestSessionClassification = z.strictObject({
 	modifiedTime: z.int().optional(),
 	version: z.int().optional(),
 });
-const responseSessionClassification = z.object({
+const responseSessionClassification = z.looseObject({
 	name: z.string(),
 	description: z.string().nullish(),
 	sessionTimeLimitRule: z
@@ -2206,19 +2216,19 @@ const requestCreateUpdateSSOWSFedApplicationRequest = z.strictObject({
 	darkLogo: z.string().optional(),
 	assignedRoleIds: z.array(z.string()).optional(),
 });
-const responseSAMLIDPAttributeMappingInfo = z.object({
+const responseSAMLIDPAttributeMappingInfo = z.looseObject({
 	name: z.string().nullish(),
 	type: z.string().nullish(),
 	value: z.string().nullish(),
 });
-const responseSAMLIDPGroupsMappingInfo = z.object({
+const responseSAMLIDPGroupsMappingInfo = z.looseObject({
 	name: z.string().nullish(),
 	type: z.string().nullish(),
 	filterType: z.string().nullish(),
 	value: z.string().nullish(),
 	roles: z.array(z.json()).nullish(),
 });
-const responseSSOApplicationSAMLSettings = z.object({
+const responseSSOApplicationSAMLSettings = z.looseObject({
 	loginPageUrl: z.string().nullish(),
 	idpCert: z.string().nullish(),
 	useMetadataInfo: z.boolean().nullish(),
@@ -2256,7 +2266,7 @@ const responseSSOApplicationSAMLSettings = z.object({
 	singleLogoutScope: z.enum(['', 'session', 'allSessions']).nullish(),
 	notifyOnForceLogout: z.boolean().nullish(),
 });
-const responsemanagementv1IssuerSettings = z.object({
+const responsemanagementv1IssuerSettings = z.looseObject({
 	jwksUri: z.json().nullish(),
 	signAlgorithm: z.json().nullish(),
 	userInfoUri: z.json().nullish(),
@@ -2264,13 +2274,13 @@ const responsemanagementv1IssuerSettings = z.object({
 	jitDisabled: z.json().nullish(),
 	attributeMapping: z.json().nullish(),
 });
-const responsemanagementv1JWTBearerSettings = z.object({
+const responsemanagementv1JWTBearerSettings = z.looseObject({
 	issuers: z.record(z.string(), responsemanagementv1IssuerSettings).nullish(),
 	jwtBearerGrantTypeAudienceToUse: z.string().nullish(),
 	jwtBearerGrantTypeScopeToUse: z.string().nullish(),
 	jwtBearerGrantTypeCustomClaimsToUse: z.string().nullish(),
 });
-const responsemanagementv1ThirdPartyApplicationSessionSettings = z.object({
+const responsemanagementv1ThirdPartyApplicationSessionSettings = z.looseObject({
 	enabled: z.boolean().nullish(),
 	userTemplateId: z.string().nullish(),
 	keyTemplateId: z.string().nullish(),
@@ -2280,7 +2290,7 @@ const responsemanagementv1ThirdPartyApplicationSessionSettings = z.object({
 		.enum(['seconds', 'minutes', 'hours', 'days', 'weeks', ''])
 		.nullish(),
 });
-const responseAppScopeClaimMappingEntry = z.object({
+const responseAppScopeClaimMappingEntry = z.looseObject({
 	scope: z.string().nullish(),
 	claims: z.record(z.string(), z.json()).nullish(),
 	description: z.string().nullish(),
@@ -2288,26 +2298,26 @@ const responseAppScopeClaimMappingEntry = z.object({
 	mandatory: z.boolean().nullish(),
 	claimTargets: z.record(z.string(), z.json()).nullish(),
 });
-const responseMTLSClientAuthenticationMethods = z.object({
+const responseMTLSClientAuthenticationMethods = z.looseObject({
 	tlsClientAuth: z.record(z.string(), z.json()).nullish(),
 	selfSignedTlsClientAuth: z.record(z.string(), z.json()).nullish(),
 });
-const responseWellKnownValueDelta = z.object({
+const responseWellKnownValueDelta = z.looseObject({
 	extra: z.array(z.json()).nullish(),
 	excluded: z.array(z.json()).nullish(),
 });
-const responseWellKnownCustomization = z.object({
+const responseWellKnownCustomization = z.looseObject({
 	id: z.string().nullish(),
 	version: z.string().nullish(),
 	hiddenFields: z.array(z.string()).nullish(),
 	removedValues: z
-		.record(z.string(), z.object({ values: z.json().nullish() }))
+		.record(z.string(), z.looseObject({ values: z.json().nullish() }))
 		.nullish(),
 	scopesSupported: responseWellKnownValueDelta.nullish(),
 	claimsSupported: responseWellKnownValueDelta.nullish(),
 	enabled: z.boolean().nullish(),
 });
-const responseSSOApplicationOIDCSettings = z.object({
+const responseSSOApplicationOIDCSettings = z.looseObject({
 	loginPageUrl: z.string().nullish(),
 	issuer: z.string().nullish(),
 	discoveryUrl: z.string().nullish(),
@@ -2342,12 +2352,12 @@ const responseSSOApplicationOIDCSettings = z.object({
 		.nullish(),
 	defaultScopes: z.array(z.string()).nullish(),
 });
-const responseSSOApplicationCustomSettings = z.object({
+const responseSSOApplicationCustomSettings = z.looseObject({
 	loginPageUrl: z.string().nullish(),
 	sessionSettings:
 		responsemanagementv1ThirdPartyApplicationSessionSettings.nullish(),
 });
-const responseSSOApplicationWSFedSettings = z.object({
+const responseSSOApplicationWSFedSettings = z.looseObject({
 	loginPageUrl: z.string().nullish(),
 	realm: z.string().nullish(),
 	replyUrl: z.string().nullish(),
@@ -2364,11 +2374,11 @@ const responseSSOApplicationWSFedSettings = z.object({
 	idpLogoutUrl: z.string().nullish(),
 	replyAllowedCallbacks: z.array(z.string()).nullish(),
 });
-const responseSSOAppServiceAccountRole = z.object({
+const responseSSOAppServiceAccountRole = z.looseObject({
 	targetAppId: z.string(),
 	roleIds: z.array(z.string()).nullish(),
 });
-const responseSSOApplication = z.object({
+const responseSSOApplication = z.looseObject({
 	id: z.string(),
 	name: z.string(),
 	description: z.string().nullish(),
@@ -2546,12 +2556,12 @@ const requestSSOApplicationRole = z.strictObject({
 	permissionIds: z.array(z.string()).optional(),
 	roleMappings: z.array(z.string()).optional(),
 });
-const responseAdditionalSSOConfiguration = z.object({
+const responseAdditionalSSOConfiguration = z.looseObject({
 	ssoId: z.string().nullish(),
 	name: z.string().nullish(),
 	authType: z.enum(['none', 'saml', 'oidc', '']).nullish(),
 });
-const responseTenant = z.object({
+const responseTenant = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	customAttributes: z.record(z.string(), z.string()).nullish(),
@@ -2572,7 +2582,7 @@ const responseTenant = z.object({
 	enforceSSOExclusionPermissions: z.array(z.string()).nullish(),
 	permittedIps: z.array(z.string()).nullish(),
 });
-const responseUserMapping = z.object({
+const responseUserMapping = z.looseObject({
 	name: z.string().nullish(),
 	email: z.string().nullish(),
 	username: z.string().nullish(),
@@ -2585,23 +2595,23 @@ const responseUserMapping = z.object({
 	verifiedEmail: z.string().nullish(),
 	verifiedPhone: z.string().nullish(),
 });
-const responseRoleItem = z.object({
+const responseRoleItem = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 });
-const responseGroupsMapping = z.object({
+const responseGroupsMapping = z.looseObject({
 	role: responseRoleItem.nullish(),
 	groups: z.array(z.string()).nullish(),
 });
-const responseReBACGroupsMappingRelation = z.object({
+const responseReBACGroupsMappingRelation = z.looseObject({
 	resource: z.string(),
 	relationDefinition: z.string(),
 	namespace: z.string(),
 });
-const responseReBACGroupsMapping = z.object({
+const responseReBACGroupsMapping = z.looseObject({
 	relations: z.array(responseReBACGroupsMappingRelation).nullish(),
 });
-const responseSamlSettingsResponse = z.object({
+const responseSamlSettingsResponse = z.looseObject({
 	idpEntityId: z.string().nullish(),
 	idpSSOUrl: z.string().nullish(),
 	idpCertificate: z.string().nullish(),
@@ -2630,7 +2640,7 @@ const responseSamlSettingsResponse = z.object({
 	idpSingleLogoutUrl: z.string().nullish(),
 	spSingleLogoutUrl: z.string().nullish(),
 });
-const responseOAuthUserDataClaimsMapping = z.object({
+const responseOAuthUserDataClaimsMapping = z.looseObject({
 	loginId: z.string().nullish(),
 	username: z.string().nullish(),
 	name: z.string().nullish(),
@@ -2644,11 +2654,11 @@ const responseOAuthUserDataClaimsMapping = z.object({
 	customAttributes: z.record(z.string(), z.string()).nullish(),
 	group: z.string().nullish(),
 });
-const responseRoleMapping = z.object({
+const responseRoleMapping = z.looseObject({
 	groups: z.array(z.string()),
 	roleName: z.string(),
 });
-const responseSSOOIDCSettings = z.object({
+const responseSSOOIDCSettings = z.looseObject({
 	name: z.string(),
 	clientId: z.string(),
 	redirectUrl: z.string().nullish(),
@@ -2678,7 +2688,7 @@ const responseSSOOIDCSettings = z.object({
 	defaultFgaRelations: z.array(responseReBACGroupsMappingRelation).nullish(),
 	replaceDefaultFgaRelations: z.boolean().nullish(),
 });
-const responseLoadSSOSettingsResponse = z.object({
+const responseLoadSSOSettingsResponse = z.looseObject({
 	tenant: responseTenant.nullish(),
 	saml: responseSamlSettingsResponse.nullish(),
 	oidc: responseSSOOIDCSettings.nullish(),
@@ -2997,11 +3007,11 @@ const requestCreateTenantsBatchRequest = z.strictObject({
 	tenants: z.array(requestCreateTenantRequest),
 	strict: z.boolean().optional(),
 });
-const responseCreatedTenantResponse = z.object({
+const responseCreatedTenantResponse = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 });
-const responseCreateTenantRequest = z.object({
+const responseCreateTenantRequest = z.looseObject({
 	name: z.string(),
 	id: z.string().nullish(),
 	selfProvisioningDomains: z.array(z.string()).nullish(),
@@ -3018,7 +3028,7 @@ const responseCreateTenantRequest = z.object({
 	strict: z.boolean().nullish(),
 	permittedIps: z.array(z.string()).nullish(),
 });
-const responseCreateTenantBatchFailureResponse = z.object({
+const responseCreateTenantBatchFailureResponse = z.looseObject({
 	failure: z.string().nullish(),
 	tenant: responseCreateTenantRequest.nullish(),
 });
@@ -3042,7 +3052,7 @@ const requestUpdateTenantsBatchRequest = z.strictObject({
 	tenants: z.array(requestUpdateTenantRequest),
 	strict: z.boolean().optional(),
 });
-const responseUpdateTenantRequest = z.object({
+const responseUpdateTenantRequest = z.looseObject({
 	id: z.string(),
 	name: z.string(),
 	selfProvisioningDomains: z.array(z.string()).nullish(),
@@ -3058,7 +3068,7 @@ const responseUpdateTenantRequest = z.object({
 	strict: z.boolean().nullish(),
 	permittedIps: z.array(z.string()).nullish(),
 });
-const responseUpdateTenantBatchFailureResponse = z.object({
+const responseUpdateTenantBatchFailureResponse = z.looseObject({
 	failure: z.string().nullish(),
 	tenant: responseUpdateTenantRequest.nullish(),
 });
@@ -3096,7 +3106,7 @@ const requestDeleteTenantsBatchRequest = z.strictObject({
 	ids: z.array(z.string()),
 	cascade: z.boolean().optional(),
 });
-const responseDeleteTenantBatchFailureResponse = z.object({
+const responseDeleteTenantBatchFailureResponse = z.looseObject({
 	failure: z.string().nullish(),
 	id: z.string().nullish(),
 });
@@ -3108,7 +3118,7 @@ const requestDeleteTenantRequest = z.strictObject({
 	id: z.string(),
 	cascade: z.boolean().optional(),
 });
-const responseSSOSetupSuiteSettingsDisabledFeatures = z.object({
+const responseSSOSetupSuiteSettingsDisabledFeatures = z.looseObject({
 	saml: z.boolean().nullish(),
 	oidc: z.boolean().nullish(),
 	scim: z.boolean().nullish(),
@@ -3119,7 +3129,7 @@ const responseSSOSetupSuiteSettingsDisabledFeatures = z.object({
 	sso: z.boolean().nullish(),
 	audit: z.boolean().nullish(),
 });
-const responseSSOSetupSuiteSettings = z.object({
+const responseSSOSetupSuiteSettings = z.looseObject({
 	enabled: z.boolean().nullish(),
 	styleId: z.string().nullish(),
 	disabledFeatures: responseSSOSetupSuiteSettingsDisabledFeatures.nullish(),
@@ -3163,198 +3173,124 @@ const operations = {
 		'Load All Roles',
 		'read',
 		z.strictObject({}),
-		z.object({ roles: z.array(responseRole) }),
+		z.looseObject({ roles: z.array(responseRole) }),
 		(a) => ({ path: `/v1/mgmt/role/all` }),
 	),
 	'project.loadProject': operation(
 		'Load Project',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				tag: z.string().nullish(),
-				environment: z.string().nullish(),
-				tags: z.array(z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['id', 'name', 'tag', 'environment', 'tags'].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			tag: z.string().nullish(),
+			environment: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/project` }),
 	),
 	'project.getProjectSettings': operation(
 		'Get project settings',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				appUrl: z.string().nullish(),
-				customDomain: z.string().nullish(),
-				trustedDomains: z.string().nullish(),
-				defaultNoSSOApps: z.boolean().nullish(),
-				tenantUserIsolation: z.boolean().nullish(),
-				testUserRegex: z.string().nullish(),
-				testUserAllowFixedAuth: z.boolean().nullish(),
-				testUserFixedAuthVerifierRegex: z.string().nullish(),
-				allowAuthHostingIframeEmbedding: z.boolean().nullish(),
-				disableAuthHosting: z.boolean().nullish(),
-				appsCustomDomain: z.string().nullish(),
-				userTemplateId: z.string().nullish(),
-				keyTemplateId: z.string().nullish(),
-				rotateJwt: z.boolean().nullish(),
-				enableInactivity: z.boolean().nullish(),
-				inactivityTime: z.int().nullish(),
-				inactivityTimeUnit: z
-					.enum(['seconds', 'minutes', 'hours', 'days', 'weeks', ''])
-					.nullish(),
-				maxConcurrentSessions: z.int().nullish(),
-				enableInboundAppInactivity: z.boolean().nullish(),
-				sessionMigration: z
-					.object({
-						vendor: z.enum(['', 'auth0', 'okta']).nullish(),
-						clientId: z.string().nullish(),
-						domain: z.string().nullish(),
-						audience: z.string().nullish(),
-						issuer: z.string().nullish(),
-						userSyncType: z.enum(['matchOnly', 'jit', '']).nullish(),
-						loginIdExternalUserSources: z.array(z.string()).nullish(),
-						userMapping: z.array(responseExternalAuthUserMappingItem).nullish(),
-					})
-					.nullish(),
-				projectSelfProvisioning: z.boolean().nullish(),
-				inviteUrl: z.string().nullish(),
-				inviteExpireUser: z.boolean().nullish(),
-				inviteExpirationTime: z.int().nullish(),
-				inviteExpirationTimeUnit: z
-					.enum(['seconds', 'minutes', 'hours', 'days', 'weeks', ''])
-					.nullish(),
-				inviteMagicLink: z.boolean().nullish(),
-				inviteSendEmail: z.boolean().nullish(),
-				inviteSendSms: z.boolean().nullish(),
-				inviteEmailConnectorId: z.string().nullish(),
-				inviteEmailTemplateId: z.string().nullish(),
-				inviteReminderEnabled: z.boolean().nullish(),
-				inviteReminderInterval: z.int().nullish(),
-				inviteReminderIntervalUnit: z
-					.enum(['seconds', 'minutes', 'hours', 'days', 'weeks', ''])
-					.nullish(),
-				inviteReminderMaxCount: z.int().nullish(),
-				inviteReminderEmailTemplateId: z.string().nullish(),
-				inviteReminderSmsTemplateId: z.string().nullish(),
-				trustedDeviceExtendOnTrustedLogin: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'appUrl',
-						'customDomain',
-						'trustedDomains',
-						'defaultNoSSOApps',
-						'tenantUserIsolation',
-						'testUserRegex',
-						'testUserAllowFixedAuth',
-						'testUserFixedAuthVerifierRegex',
-						'allowAuthHostingIframeEmbedding',
-						'disableAuthHosting',
-						'appsCustomDomain',
-						'userTemplateId',
-						'keyTemplateId',
-						'rotateJwt',
-						'enableInactivity',
-						'inactivityTime',
-						'inactivityTimeUnit',
-						'maxConcurrentSessions',
-						'enableInboundAppInactivity',
-						'sessionMigration',
-						'projectSelfProvisioning',
-						'inviteUrl',
-						'inviteExpireUser',
-						'inviteExpirationTime',
-						'inviteExpirationTimeUnit',
-						'inviteMagicLink',
-						'inviteSendEmail',
-						'inviteSendSms',
-						'inviteEmailConnectorId',
-						'inviteEmailTemplateId',
-						'inviteReminderEnabled',
-						'inviteReminderInterval',
-						'inviteReminderIntervalUnit',
-						'inviteReminderMaxCount',
-						'inviteReminderEmailTemplateId',
-						'inviteReminderSmsTemplateId',
-						'trustedDeviceExtendOnTrustedLogin',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			appUrl: z.string().nullish(),
+			customDomain: z.string().nullish(),
+			trustedDomains: z.string().nullish(),
+			defaultNoSSOApps: z.boolean().nullish(),
+			tenantUserIsolation: z.boolean().nullish(),
+			testUserRegex: z.string().nullish(),
+			testUserAllowFixedAuth: z.boolean().nullish(),
+			testUserFixedAuthVerifierRegex: z.string().nullish(),
+			allowAuthHostingIframeEmbedding: z.boolean().nullish(),
+			disableAuthHosting: z.boolean().nullish(),
+			appsCustomDomain: z.string().nullish(),
+			userTemplateId: z.string().nullish(),
+			keyTemplateId: z.string().nullish(),
+			rotateJwt: z.boolean().nullish(),
+			enableInactivity: z.boolean().nullish(),
+			inactivityTime: z.int().nullish(),
+			inactivityTimeUnit: z
+				.enum(['seconds', 'minutes', 'hours', 'days', 'weeks', ''])
+				.nullish(),
+			maxConcurrentSessions: z.int().nullish(),
+			enableInboundAppInactivity: z.boolean().nullish(),
+			sessionMigration: z
+				.looseObject({
+					vendor: z.enum(['', 'auth0', 'okta']).nullish(),
+					clientId: z.string().nullish(),
+					domain: z.string().nullish(),
+					audience: z.string().nullish(),
+					issuer: z.string().nullish(),
+					userSyncType: z.enum(['matchOnly', 'jit', '']).nullish(),
+					loginIdExternalUserSources: z.array(z.string()).nullish(),
+					userMapping: z.array(responseExternalAuthUserMappingItem).nullish(),
+				})
+				.nullish(),
+			projectSelfProvisioning: z.boolean().nullish(),
+			inviteUrl: z.string().nullish(),
+			inviteExpireUser: z.boolean().nullish(),
+			inviteExpirationTime: z.int().nullish(),
+			inviteExpirationTimeUnit: z
+				.enum(['seconds', 'minutes', 'hours', 'days', 'weeks', ''])
+				.nullish(),
+			inviteMagicLink: z.boolean().nullish(),
+			inviteSendEmail: z.boolean().nullish(),
+			inviteSendSms: z.boolean().nullish(),
+			inviteEmailConnectorId: z.string().nullish(),
+			inviteEmailTemplateId: z.string().nullish(),
+			inviteReminderEnabled: z.boolean().nullish(),
+			inviteReminderInterval: z.int().nullish(),
+			inviteReminderIntervalUnit: z
+				.enum(['seconds', 'minutes', 'hours', 'days', 'weeks', ''])
+				.nullish(),
+			inviteReminderMaxCount: z.int().nullish(),
+			inviteReminderEmailTemplateId: z.string().nullish(),
+			inviteReminderSmsTemplateId: z.string().nullish(),
+			trustedDeviceExtendOnTrustedLogin: z.boolean().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/project/settings` }),
 	),
 	'project.getProjectOIDCSettings': operation(
 		'Get project OIDC settings',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				dynamicRegistration:
-					responsemanagementv1McpServerDynamicClientRegistration.nullish(),
-				cimdSettings: z
-					.object({
-						enabled: z.boolean().nullish(),
-						domainPolicies: responseCIMDDomainPolicies.nullish(),
-					})
-					.nullish(),
-				dynamicRegistrationTemplateId: z.string().nullish(),
-				poppyDomains: z.json().nullish(),
-				errorRedirectUrl: z.string().nullish(),
-				inboundAuthorizationResponseIssDisabled: z.boolean().nullish(),
-				federatedAuthorizationResponseIss: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'dynamicRegistration',
-						'cimdSettings',
-						'dynamicRegistrationTemplateId',
-						'poppyDomains',
-						'errorRedirectUrl',
-						'inboundAuthorizationResponseIssDisabled',
-						'federatedAuthorizationResponseIss',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			dynamicRegistration:
+				responsemanagementv1McpServerDynamicClientRegistration.nullish(),
+			cimdSettings: z
+				.looseObject({
+					enabled: z.boolean().nullish(),
+					domainPolicies: responseCIMDDomainPolicies.nullish(),
+				})
+				.nullish(),
+			dynamicRegistrationTemplateId: z.string().nullish(),
+			poppyDomains: z.json().nullish(),
+			errorRedirectUrl: z.string().nullish(),
+			inboundAuthorizationResponseIssDisabled: z.boolean().nullish(),
+			federatedAuthorizationResponseIss: z.boolean().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/project/oidc/settings` }),
 	),
 	'agentic.getGovernanceSettings': operation(
 		'Get governance settings',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				configured: z.boolean().nullish(),
-				autoApproval: z.boolean().nullish(),
-				suiteDisabled: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['configured', 'autoApproval', 'suiteDisabled'].includes(k),
-				),
-			),
+		z.looseObject({
+			configured: z.boolean().nullish(),
+			autoApproval: z.boolean().nullish(),
+			suiteDisabled: z.boolean().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/agentic/governance/settings` }),
 	),
 	'agentic.searchGovernanceAccessRequests': operation(
 		'Search governance access requests',
 		'read',
 		z.strictObject({ body: requestSearchGovernanceAccessRequestsRequest }),
-		z
-			.object({
-				requests: z.array(responseGovernanceAccessRequest).nullish(),
-				total: z.int().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['requests', 'total'].includes(k)),
-			),
+		z.looseObject({
+			requests: z.array(responseGovernanceAccessRequest).nullish(),
+			total: z.int().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/agentic/governance/requests/search`,
 			method: 'POST',
@@ -3365,51 +3301,26 @@ const operations = {
 		'Get governance access request',
 		'read',
 		z.strictObject({ body: z.strictObject({ id: z.string() }) }),
-		z
-			.object({
-				id: z.string().nullish(),
-				requestorUserId: z.string().nullish(),
-				requestorName: z.string().nullish(),
-				clientType: z.string().nullish(),
-				grantTypes: z.array(z.string()).nullish(),
-				targets: z.array(responseGovernanceAccessRequestTarget).nullish(),
-				scopes: z.array(z.string()).nullish(),
-				justification: z.string().nullish(),
-				status: z.string().nullish(),
-				resolvedByUserId: z.string().nullish(),
-				resolvedByName: z.string().nullish(),
-				resolutionNote: z.string().nullish(),
-				clientId: z.string().nullish(),
-				clientAppId: z.string().nullish(),
-				createdTime: z.string().nullish(),
-				modifiedTime: z.string().nullish(),
-				clientName: z.string().nullish(),
-				clientDeleted: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'id',
-						'requestorUserId',
-						'requestorName',
-						'clientType',
-						'grantTypes',
-						'targets',
-						'scopes',
-						'justification',
-						'status',
-						'resolvedByUserId',
-						'resolvedByName',
-						'resolutionNote',
-						'clientId',
-						'clientAppId',
-						'createdTime',
-						'modifiedTime',
-						'clientName',
-						'clientDeleted',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			requestorUserId: z.string().nullish(),
+			requestorName: z.string().nullish(),
+			clientType: z.string().nullish(),
+			grantTypes: z.array(z.string()).nullish(),
+			targets: z.array(responseGovernanceAccessRequestTarget).nullish(),
+			scopes: z.array(z.string()).nullish(),
+			justification: z.string().nullish(),
+			status: z.string().nullish(),
+			resolvedByUserId: z.string().nullish(),
+			resolvedByName: z.string().nullish(),
+			resolutionNote: z.string().nullish(),
+			clientId: z.string().nullish(),
+			clientAppId: z.string().nullish(),
+			createdTime: z.string().nullish(),
+			modifiedTime: z.string().nullish(),
+			clientName: z.string().nullish(),
+			clientDeleted: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/agentic/governance/requests/get`,
 			method: 'POST',
@@ -3420,14 +3331,10 @@ const operations = {
 		'Search agentic identities',
 		'read',
 		z.strictObject({ body: requestSearchAgenticIdentitiesRequest }),
-		z
-			.object({
-				identities: z.array(responseAgenticIdentity).nullish(),
-				total: z.int().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['identities', 'total'].includes(k)),
-			),
+		z.looseObject({
+			identities: z.array(responseAgenticIdentity).nullish(),
+			total: z.int().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/agentic/identities/search`,
 			method: 'POST',
@@ -3438,21 +3345,17 @@ const operations = {
 		'Search Audit',
 		'read',
 		z.strictObject({ body: requestSearchAuditRequest }),
-		z
-			.object({
-				audits: z.array(responseAudit).nullish(),
-				total: z.int().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['audits', 'total'].includes(k)),
-			),
+		z.looseObject({
+			audits: z.array(responseAudit).nullish(),
+			total: z.int().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/audit/search`, method: 'POST', body: a.body }),
 	),
 	'analytics.searchAnalytics': operation(
 		'Search Analytics',
 		'read',
 		z.strictObject({ body: requestSearchAnalyticsRequest }),
-		z.object({ analytics: z.array(responseAnalytic) }),
+		z.looseObject({ analytics: z.array(responseAnalytic) }),
 		(a) => ({
 			path: `/v1/mgmt/analytics/search`,
 			method: 'POST',
@@ -3466,14 +3369,10 @@ const operations = {
 			loginId: z.string().optional(),
 			userId: z.string().optional(),
 		}),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user`,
 			query: { loginId: a['loginId'], userId: a['userId'] },
@@ -3483,47 +3382,37 @@ const operations = {
 		'Get Available Custom Attributes',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
-				total: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['data', 'total'].includes(k))),
+		z.looseObject({
+			data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
+			total: z.string().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/user/customattributes` }),
 	),
 	'users.loadUsers': operation(
 		'Load Users',
 		'read',
 		z.strictObject({ body: requestLoadUsersRequest }),
-		z
-			.object({
-				users: z.array(responseResponseUser).nullish(),
-				total: z.int().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['users', 'total'].includes(k)),
-			),
+		z.looseObject({
+			users: z.array(responseResponseUser).nullish(),
+			total: z.int().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/users/load`, method: 'POST', body: a.body }),
 	),
 	'user.searchUsers': operation(
 		'Search Users',
 		'read',
 		z.strictObject({ body: requestSearchUsersRequest }),
-		z
-			.object({
-				users: z.array(responseResponseUser).nullish(),
-				total: z.int().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['users', 'total'].includes(k)),
-			),
+		z.looseObject({
+			users: z.array(responseResponseUser).nullish(),
+			total: z.int().nullish(),
+		}),
 		(a) => ({ path: `/v2/mgmt/user/search`, method: 'POST', body: a.body }),
 	),
 	'user.listTrustedDevicesForUsers': operation(
 		'List Trusted Devices',
 		'read',
 		z.strictObject({ body: requestListTrustedDevicesForUsersRequest }),
-		z.object({ devices: z.array(responseTrustedDevice) }),
+		z.looseObject({ devices: z.array(responseTrustedDevice) }),
 		(a) => ({
 			path: `/v1/mgmt/user/trusteddevices/list`,
 			method: 'POST',
@@ -3534,7 +3423,7 @@ const operations = {
 		'List User Passkeys',
 		'read',
 		z.strictObject({ body: z.strictObject({ loginId: z.string() }) }),
-		z.object({ passkeys: z.array(responseUserPasskey) }),
+		z.looseObject({ passkeys: z.array(responseUserPasskey) }),
 		(a) => ({
 			path: `/v1/mgmt/user/passkeys/list`,
 			method: 'POST',
@@ -3545,14 +3434,14 @@ const operations = {
 		'List Logout Sessions Rules',
 		'read',
 		z.strictObject({}),
-		z.object({ ranges: z.array(responseSessionsLogoutResponse) }),
+		z.looseObject({ ranges: z.array(responseSessionsLogoutResponse) }),
 		(a) => ({ path: `/v1/mgmt/user/logout/sessions/list`, method: 'POST' }),
 	),
 	'user.getUserAttribute': operation(
 		'Get user attribute',
 		'read',
 		z.strictObject({ name: z.string() }),
-		z.object({
+		z.looseObject({
 			name: z.string(),
 			displayName: z.string(),
 			type: z.enum([
@@ -3575,52 +3464,38 @@ const operations = {
 		'Get Family Custom Attributes',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
-				total: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['data', 'total'].includes(k))),
+		z.looseObject({
+			data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
+			total: z.string().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/family/customattributes` }),
 	),
 	'family.searchFamilies': operation(
 		'Search Families',
 		'read',
 		z.strictObject({ body: requestSearchFamiliesRequest }),
-		z.object({ families: z.array(responseFamily) }),
+		z.looseObject({ families: z.array(responseFamily) }),
 		(a) => ({ path: `/v1/mgmt/family/search`, method: 'POST', body: a.body }),
 	),
 	'family.getFamilySettings': operation(
 		'Get Family Settings',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				enabled: z.boolean().nullish(),
-				maxFamilyMembers: z.int().nullish(),
-				allowMultipleFamiliesUsers: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'enabled',
-						'maxFamilyMembers',
-						'allowMultipleFamiliesUsers',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			enabled: z.boolean().nullish(),
+			maxFamilyMembers: z.int().nullish(),
+			allowMultipleFamiliesUsers: z.boolean().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/family/settings` }),
 	),
 	'user.getUserFamilyScopedCustomAttributes': operation(
 		'Get Family-Scoped User Custom Attributes',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
-				total: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['data', 'total'].includes(k))),
+		z.looseObject({
+			data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
+			total: z.string().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/user/families/customattributes` }),
 	),
 	'company.getCompanyAuditConnector': operation(
@@ -3637,21 +3512,21 @@ const operations = {
 		'Load all company audit connectors',
 		'read',
 		z.strictObject({}),
-		z.object({ connectors: z.array(responseConnector) }),
+		z.looseObject({ connectors: z.array(responseConnector) }),
 		(a) => ({ path: `/v1/mgmt/company/audit/connectors` }),
 	),
 	'descoper.getDescoper': operation(
 		'Get Descoper',
 		'read',
 		z.strictObject({ id: z.string() }),
-		z.object({ descoper: responseDescoper }),
+		z.looseObject({ descoper: responseDescoper }),
 		(a) => ({ path: `/v1/mgmt/descoper`, query: { id: a['id'] } }),
 	),
 	'descoper.listDescoperRoles': operation(
 		'List Descoper Roles',
 		'read',
 		z.strictObject({ includeBuiltIn: z.boolean().optional() }),
-		z.object({ roles: z.array(responseDescoperRoleInfo) }),
+		z.looseObject({ roles: z.array(responseDescoperRoleInfo) }),
 		(a) => ({
 			path: `/v1/mgmt/descoper/roles`,
 			query: { includeBuiltIn: a['includeBuiltIn'] },
@@ -3661,49 +3536,47 @@ const operations = {
 		'List Descoper Role Permission Groups',
 		'read',
 		z.strictObject({}),
-		z.object({ permissionGroups: z.array(responseDescoperPermissionGroup) }),
+		z.looseObject({
+			permissionGroups: z.array(responseDescoperPermissionGroup),
+		}),
 		(a) => ({ path: `/v1/mgmt/descoper/roles/permissiongroups` }),
 	),
 	'emailverification.getEmailVerificationSettings': operation(
 		'Get email verification settings',
 		'read',
 		z.strictObject({}),
-		z.object({ enabled: z.boolean() }),
+		z.looseObject({ enabled: z.boolean() }),
 		(a) => ({ path: `/v1/mgmt/emailverification/settings` }),
 	),
 	'engine.loadEngine': operation(
 		'Load engine by ID',
 		'read',
 		z.strictObject({ id: z.string() }),
-		z.object({ engine: responseEngine }),
+		z.looseObject({ engine: responseEngine }),
 		(a) => ({ path: `/v1/mgmt/engine/load`, query: { id: a['id'] } }),
 	),
 	'engines.loadEngines': operation(
 		'Load all engines',
 		'read',
 		z.strictObject({}),
-		z.object({ engines: z.array(responseEngine) }),
+		z.looseObject({ engines: z.array(responseEngine) }),
 		(a) => ({ path: `/v1/mgmt/engines/load` }),
 	),
 	'fga.check': operation(
 		'Check FGA Permission',
 		'read',
 		z.strictObject({ body: requestCheckRequest }),
-		z
-			.object({
-				tuples: z.array(responseCheckResponseTuple).nullish(),
-				schemaVersion: z.string().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['tuples', 'schemaVersion'].includes(k)),
-			),
+		z.looseObject({
+			tuples: z.array(responseCheckResponseTuple).nullish(),
+			schemaVersion: z.string().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/fga/check`, method: 'POST', body: a.body }),
 	),
 	'fga.searchFGAMappableResources': operation(
 		'Search for FGA mappable resources',
 		'read',
 		z.strictObject({ body: requestSearchFGAMappableResourcesRequest }),
-		z.object({ mappableResources: z.array(responseMappableResources) }),
+		z.looseObject({ mappableResources: z.array(responseMappableResources) }),
 		(a) => ({
 			path: `/v1/mgmt/fga/mappable/resources`,
 			method: 'POST',
@@ -3714,15 +3587,11 @@ const operations = {
 		'Get FGA Schema',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				dsl: z.string().nullish(),
-				schema: responseSchema.nullish(),
-				version: z.string().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['dsl', 'schema', 'version'].includes(k)),
-			),
+		z.looseObject({
+			dsl: z.string().nullish(),
+			schema: responseSchema.nullish(),
+			version: z.string().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/fga/schema` }),
 	),
 	'fga.getFGAMappableSchema': operation(
@@ -3732,14 +3601,10 @@ const operations = {
 			tenantId: z.string(),
 			resourcesLimit: z.string().optional(),
 		}),
-		z
-			.object({
-				schema: responseSchema.nullish(),
-				mappableResources: z.array(responseMappableResources).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['schema', 'mappableResources'].includes(k)),
-			),
+		z.looseObject({
+			schema: responseSchema.nullish(),
+			mappableResources: z.array(responseMappableResources).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/fga/mappable/schema`,
 			query: { tenantId: a['tenantId'], resourcesLimit: a['resourcesLimit'] },
@@ -3749,7 +3614,7 @@ const operations = {
 		'Load FGA Resources',
 		'read',
 		z.strictObject({ body: requestLoadResourcesDetailsRequest }),
-		z.object({ resourcesDetails: z.array(responseResourceDetails) }),
+		z.looseObject({ resourcesDetails: z.array(responseResourceDetails) }),
 		(a) => ({
 			path: `/v1/mgmt/fga/resources/load`,
 			method: 'POST',
@@ -3760,7 +3625,7 @@ const operations = {
 		'Get FGA Backup',
 		'read',
 		z.strictObject({ backupId: segment }),
-		z.object({ backup: responseBackup }),
+		z.looseObject({ backup: responseBackup }),
 		(a) => ({
 			path: `/v1/mgmt/fga/backup/${encodeURIComponent(a['backupId'])}`,
 		}),
@@ -3769,21 +3634,21 @@ const operations = {
 		'List FGA Backups',
 		'read',
 		z.strictObject({}),
-		z.object({ backups: z.array(responseBackup) }),
+		z.looseObject({ backups: z.array(responseBackup) }),
 		(a) => ({ path: `/v1/mgmt/fga/backups` }),
 	),
 	'widget.listWidgets': operation(
 		'List all widgets',
 		'read',
 		z.strictObject({}),
-		z.object({ widgets: z.array(responseWidget) }),
+		z.looseObject({ widgets: z.array(responseWidget) }),
 		(a) => ({ path: `/v1/mgmt/widget/list` }),
 	),
 	'widget.getWidget': operation(
 		'Get widget',
 		'read',
 		z.strictObject({ id: z.string() }),
-		z.object({
+		z.looseObject({
 			widgetId: z.string(),
 			metadata: responseExportedWidgetMetadata,
 			screens: z.array(responseExportedWidgetScreen).nullish(),
@@ -3795,7 +3660,7 @@ const operations = {
 		'Get Tenant Theme',
 		'read',
 		z.strictObject({ tenantId: segment }),
-		z.object({
+		z.looseObject({
 			styles: z.record(z.string(), z.json()),
 			componentsVersion: z.string().nullish(),
 		}),
@@ -3807,21 +3672,21 @@ const operations = {
 		'Get List',
 		'read',
 		z.strictObject({ id: segment }),
-		z.object({ list: responseList }),
+		z.looseObject({ list: responseList }),
 		(a) => ({ path: `/v1/mgmt/list/${encodeURIComponent(a['id'])}` }),
 	),
 	'list.getListByName': operation(
 		'Get List By Name',
 		'read',
 		z.strictObject({ name: segment }),
-		z.object({ list: responseList }),
+		z.looseObject({ list: responseList }),
 		(a) => ({ path: `/v1/mgmt/list/name/${encodeURIComponent(a['name'])}` }),
 	),
 	'list.getAllLists': operation(
 		'Get All Lists',
 		'read',
 		z.strictObject({}),
-		z.object({ lists: z.array(responseList) }),
+		z.looseObject({ lists: z.array(responseList) }),
 		(a) => ({ path: `/v1/mgmt/list/all` }),
 	),
 	'list.checkIPInList': operation(
@@ -3830,63 +3695,51 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({ id: z.string(), ip: z.string() }),
 		}),
-		z.object({ exists: z.boolean() }),
+		z.looseObject({ exists: z.boolean() }),
 		(a) => ({ path: `/v1/mgmt/list/ip/check`, method: 'POST', body: a.body }),
 	),
 	'list.checkTextInList': operation(
 		'Check Text in List',
 		'read',
 		z.strictObject({ body: requestCheckTextInListRequest }),
-		z.object({ exists: z.boolean() }),
+		z.looseObject({ exists: z.boolean() }),
 		(a) => ({ path: `/v1/mgmt/list/text/check`, method: 'POST', body: a.body }),
 	),
 	'wellknown.getWellKnownSettings': operation(
 		'Get well-known settings',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				enabled: z.boolean().nullish(),
-				hiddenFields: z.json().nullish(),
-				removedValues: z.json().nullish(),
-				scopesSupported: z
-					.object({
-						extra: z.array(z.string()).nullish(),
-						excluded: z.array(z.string()).nullish(),
-					})
-					.nullish(),
-				claimsSupported: z
-					.object({
-						extra: z.array(z.string()).nullish(),
-						excluded: z.array(z.string()).nullish(),
-					})
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'enabled',
-						'hiddenFields',
-						'removedValues',
-						'scopesSupported',
-						'claimsSupported',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			enabled: z.boolean().nullish(),
+			hiddenFields: z.json().nullish(),
+			removedValues: z.json().nullish(),
+			scopesSupported: z
+				.looseObject({
+					extra: z.array(z.string()).nullish(),
+					excluded: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+			claimsSupported: z
+				.looseObject({
+					extra: z.array(z.string()).nullish(),
+					excluded: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/wellknown/settings` }),
 	),
 	'permission.loadAllPermissions': operation(
 		'Load All Permission',
 		'read',
 		z.strictObject({}),
-		z.object({ permissions: z.array(responsePermission) }),
+		z.looseObject({ permissions: z.array(responsePermission) }),
 		(a) => ({ path: `/v1/mgmt/permission/all` }),
 	),
 	'policies.loadPolicyRule': operation(
 		'Load policy rule',
 		'read',
 		z.strictObject({ body: z.strictObject({ id: z.string() }) }),
-		z.object({ policyRule: responsePolicyRule }),
+		z.looseObject({ policyRule: responsePolicyRule }),
 		(a) => ({
 			path: `/v1/mgmt/policies/rule/load`,
 			method: 'POST',
@@ -3897,14 +3750,10 @@ const operations = {
 		'Search policy rules',
 		'read',
 		z.strictObject({ body: requestSearchPolicyRulesRequest }),
-		z
-			.object({
-				policyRules: z.array(responsePolicyRule).nullish(),
-				total: z.int().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['policyRules', 'total'].includes(k)),
-			),
+		z.looseObject({
+			policyRules: z.array(responsePolicyRule).nullish(),
+			total: z.int().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/policies/rule/search`,
 			method: 'POST',
@@ -3915,35 +3764,31 @@ const operations = {
 		'Load resource by ID',
 		'read',
 		z.strictObject({ id: z.string().optional() }),
-		z.object({ resource: responseResource }),
+		z.looseObject({ resource: responseResource }),
 		(a) => ({ path: `/v1/mgmt/resource/load`, query: { id: a['id'] } }),
 	),
 	'resource.loadResourceByURI': operation(
 		'Load resource by URI',
 		'read',
 		z.strictObject({ uri: z.string() }),
-		z.object({ resource: responseResource }),
+		z.looseObject({ resource: responseResource }),
 		(a) => ({ path: `/v1/mgmt/resource/load/uri`, query: { uri: a['uri'] } }),
 	),
 	'resources.loadAllResources': operation(
 		'Load all resources',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				resources: z.array(responseResource).nullish(),
-				total: z.int().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['resources', 'total'].includes(k)),
-			),
+		z.looseObject({
+			resources: z.array(responseResource).nullish(),
+			total: z.int().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/resources/load` }),
 	),
 	'resource.loadDynamicRegistrationTemplate': operation(
 		'Load dynamic registration template',
 		'read',
 		z.strictObject({ id: z.string() }),
-		z.object({ template: responseDynamicRegistrationTemplate }),
+		z.looseObject({ template: responseDynamicRegistrationTemplate }),
 		(a) => ({
 			path: `/v1/mgmt/resource/dynamic-registration-template/load`,
 			query: { id: a['id'] },
@@ -3953,35 +3798,31 @@ const operations = {
 		'Load all dynamic registration templates',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				templates: z.array(responseDynamicRegistrationTemplate).nullish(),
-				total: z.int().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['templates', 'total'].includes(k)),
-			),
+		z.looseObject({
+			templates: z.array(responseDynamicRegistrationTemplate).nullish(),
+			total: z.int().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/resource/dynamic-registration-templates/load` }),
 	),
 	'role.searchRoles': operation(
 		'Search Roles',
 		'read',
 		z.strictObject({ body: requestSearchRolesRequest }),
-		z.object({ roles: z.array(responseRole) }),
+		z.looseObject({ roles: z.array(responseRole) }),
 		(a) => ({ path: `/v1/mgmt/role/search`, method: 'POST', body: a.body }),
 	),
 	'scopeClaimMapping.getScopeClaimMapping': operation(
 		'Get Scope Claim Mapping',
 		'read',
 		z.strictObject({}),
-		z.object({ mappings: z.array(responseScopeClaimMappingEntry) }),
+		z.looseObject({ mappings: z.array(responseScopeClaimMappingEntry) }),
 		(a) => ({ path: `/v1/mgmt/scopeClaimMapping/get`, method: 'POST' }),
 	),
 	'sessionclassification.getSessionClassification': operation(
 		'Get session classification',
 		'read',
 		z.strictObject({ name: z.string() }),
-		z.object({
+		z.looseObject({
 			name: z.string(),
 			description: z.string().nullish(),
 			sessionTimeLimitRule: z
@@ -4007,21 +3848,21 @@ const operations = {
 		'Load all session classifications',
 		'read',
 		z.strictObject({}),
-		z.object({ classifications: z.array(responseSessionClassification) }),
+		z.looseObject({ classifications: z.array(responseSessionClassification) }),
 		(a) => ({ path: `/v1/mgmt/sessionclassification/all` }),
 	),
 	'sso.loadAllSSOApplications': operation(
 		'Load All Applications',
 		'read',
 		z.strictObject({}),
-		z.object({ apps: z.array(responseSSOApplication) }),
+		z.looseObject({ apps: z.array(responseSSOApplication) }),
 		(a) => ({ path: `/v1/mgmt/sso/idp/apps/load` }),
 	),
 	'sso.loadSSOApplication': operation(
 		'Load Application by ID',
 		'read',
 		z.strictObject({ id: z.string() }),
-		z.object({
+		z.looseObject({
 			id: z.string(),
 			name: z.string(),
 			description: z.string().nullish(),
@@ -4045,19 +3886,17 @@ const operations = {
 		'Get SSO application custom attribute definitions',
 		'read',
 		z.strictObject({}),
-		z
-			.object({
-				data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
-				total: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['data', 'total'].includes(k))),
+		z.looseObject({
+			data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
+			total: z.string().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/sso/idp/app/customattributes` }),
 	),
 	'sso.getSSOApplicationPermission': operation(
 		'Get SSO application permission',
 		'read',
 		z.strictObject({ appId: z.string(), id: z.string() }),
-		z.object({
+		z.looseObject({
 			appId: z.string(),
 			id: z.string().nullish(),
 			name: z.string(),
@@ -4072,7 +3911,7 @@ const operations = {
 		'Get SSO application role',
 		'read',
 		z.strictObject({ appId: z.string(), id: z.string() }),
-		z.object({
+		z.looseObject({
 			appId: z.string(),
 			id: z.string().nullish(),
 			name: z.string(),
@@ -4089,29 +3928,15 @@ const operations = {
 		"Get Tenant's SAML/OIDC Settings",
 		'read',
 		z.strictObject({ tenantId: z.string(), ssoId: z.string().optional() }),
-		z
-			.object({
-				tenant: responseTenant.nullish(),
-				saml: responseSamlSettingsResponse.nullish(),
-				oidc: responseSSOOIDCSettings.nullish(),
-				ssoId: z.string().nullish(),
-				name: z.string().nullish(),
-				authenticationOnly: z.boolean().nullish(),
-				jitDisabled: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'tenant',
-						'saml',
-						'oidc',
-						'ssoId',
-						'name',
-						'authenticationOnly',
-						'jitDisabled',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			tenant: responseTenant.nullish(),
+			saml: responseSamlSettingsResponse.nullish(),
+			oidc: responseSSOOIDCSettings.nullish(),
+			ssoId: z.string().nullish(),
+			name: z.string().nullish(),
+			authenticationOnly: z.boolean().nullish(),
+			jitDisabled: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v2/mgmt/sso/settings`,
 			query: { tenantId: a['tenantId'], ssoId: a['ssoId'] },
@@ -4121,7 +3946,7 @@ const operations = {
 		'Load all SSO Settings for a tenant',
 		'read',
 		z.strictObject({ tenantId: z.string() }),
-		z.object({ SSOSettings: z.array(responseLoadSSOSettingsResponse) }),
+		z.looseObject({ SSOSettings: z.array(responseLoadSSOSettingsResponse) }),
 		(a) => ({
 			path: `/v2/mgmt/sso/settings/all`,
 			query: { tenantId: a['tenantId'] },
@@ -4135,7 +3960,7 @@ const operations = {
 			method: z.string(),
 			id: z.string(),
 		}),
-		z.object({
+		z.looseObject({
 			type: z.enum(['email', 'text', 'voice']),
 			method: z.string(),
 			id: z.string().nullish(),
@@ -4154,76 +3979,50 @@ const operations = {
 		'Load All Tenants',
 		'read',
 		z.strictObject({}),
-		z.object({ tenants: z.array(responseTenant) }),
+		z.looseObject({ tenants: z.array(responseTenant) }),
 		(a) => ({ path: `/v1/mgmt/tenant/all` }),
 	),
 	'tenant.loadTenant': operation(
 		'Load Tenant By ID',
 		'read',
 		z.strictObject({ id: z.string() }),
-		z
-			.object({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				customAttributes: z.record(z.string(), z.string()).nullish(),
-				selfProvisioningDomains: z.array(z.string()).nullish(),
-				authType: z.string().nullish(),
-				domains: z.array(z.string()).nullish(),
-				createdTime: z.int().nullish(),
-				disabled: z.boolean().nullish(),
-				enforceSSO: z.boolean().nullish(),
-				enforceSSOExclusions: z.array(z.string()).nullish(),
-				federatedAppIds: z.array(z.string()).nullish(),
-				parent: z.string().nullish(),
-				successors: z.array(z.string()).nullish(),
-				defaultRoles: z.array(z.string()).nullish(),
-				roleInheritance: z.string().nullish(),
-				additionalSSOConfigs: z
-					.array(responseAdditionalSSOConfiguration)
-					.nullish(),
-				approvedDomains: z.array(z.string()).nullish(),
-				enforceSSOExclusionPermissions: z.array(z.string()).nullish(),
-				permittedIps: z.array(z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'id',
-						'name',
-						'customAttributes',
-						'selfProvisioningDomains',
-						'authType',
-						'domains',
-						'createdTime',
-						'disabled',
-						'enforceSSO',
-						'enforceSSOExclusions',
-						'federatedAppIds',
-						'parent',
-						'successors',
-						'defaultRoles',
-						'roleInheritance',
-						'additionalSSOConfigs',
-						'approvedDomains',
-						'enforceSSOExclusionPermissions',
-						'permittedIps',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			customAttributes: z.record(z.string(), z.string()).nullish(),
+			selfProvisioningDomains: z.array(z.string()).nullish(),
+			authType: z.string().nullish(),
+			domains: z.array(z.string()).nullish(),
+			createdTime: z.int().nullish(),
+			disabled: z.boolean().nullish(),
+			enforceSSO: z.boolean().nullish(),
+			enforceSSOExclusions: z.array(z.string()).nullish(),
+			federatedAppIds: z.array(z.string()).nullish(),
+			parent: z.string().nullish(),
+			successors: z.array(z.string()).nullish(),
+			defaultRoles: z.array(z.string()).nullish(),
+			roleInheritance: z.string().nullish(),
+			additionalSSOConfigs: z
+				.array(responseAdditionalSSOConfiguration)
+				.nullish(),
+			approvedDomains: z.array(z.string()).nullish(),
+			enforceSSOExclusionPermissions: z.array(z.string()).nullish(),
+			permittedIps: z.array(z.string()).nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/tenant`, query: { id: a['id'] } }),
 	),
 	'tenant.searchTenants': operation(
 		'Search Tenants',
 		'read',
 		z.strictObject({ body: requestSearchTenantsRequest }),
-		z.object({ tenants: z.array(responseTenant) }),
+		z.looseObject({ tenants: z.array(responseTenant) }),
 		(a) => ({ path: `/v1/mgmt/tenant/search`, method: 'POST', body: a.body }),
 	),
 	'tenant.getTenantAttribute': operation(
 		'Get tenant attribute',
 		'read',
 		z.strictObject({ name: z.string() }),
-		z.object({
+		z.looseObject({
 			name: z.string(),
 			displayName: z.string(),
 			type: z.enum([
@@ -4246,71 +4045,43 @@ const operations = {
 		'Get Tenant Session Settings',
 		'read',
 		z.strictObject({ id: z.string() }),
-		z
-			.object({
-				domains: z.array(z.string()).nullish(),
-				selfProvisioningDomains: z.array(z.string()).nullish(),
-				authType: z.string().nullish(),
-				enabled: z.boolean().nullish(),
-				enableInactivity: z.boolean().nullish(),
-				inactivityTime: z.int().nullish(),
-				inactivityTimeUnit: z.string().nullish(),
-				JITDisabled: z.boolean().nullish(),
-				ssoSetupSuiteSettings: responseSSOSetupSuiteSettings.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'domains',
-						'selfProvisioningDomains',
-						'authType',
-						'enabled',
-						'enableInactivity',
-						'inactivityTime',
-						'inactivityTimeUnit',
-						'JITDisabled',
-						'ssoSetupSuiteSettings',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			domains: z.array(z.string()).nullish(),
+			selfProvisioningDomains: z.array(z.string()).nullish(),
+			authType: z.string().nullish(),
+			enabled: z.boolean().nullish(),
+			enableInactivity: z.boolean().nullish(),
+			inactivityTime: z.int().nullish(),
+			inactivityTimeUnit: z.string().nullish(),
+			JITDisabled: z.boolean().nullish(),
+			ssoSetupSuiteSettings: responseSSOSetupSuiteSettings.nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/tenant/settings`, query: { id: a['id'] } }),
 	),
 	'project.updateProject': operation(
 		'Update Project',
 		'write',
 		z.strictObject({ body: requestUpdateProjectRequest }),
-		z
-			.object({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				tag: z.string().nullish(),
-				environment: z.string().nullish(),
-				tags: z.array(z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['id', 'name', 'tag', 'environment', 'tags'].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			tag: z.string().nullish(),
+			environment: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/project`, method: 'PUT', body: a.body }),
 	),
 	'project.createProject': operation(
 		'Create Project',
 		'write',
 		z.strictObject({ body: requestCreateProjectRequest }),
-		z
-			.object({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				tag: z.string().nullish(),
-				environment: z.string().nullish(),
-				tags: z.array(z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['id', 'name', 'tag', 'environment', 'tags'].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			tag: z.string().nullish(),
+			environment: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/project`, method: 'POST', body: a.body }),
 	),
 	'project.deleteProject': operation(
@@ -4369,35 +4140,21 @@ const operations = {
 		'Update project OIDC settings',
 		'write',
 		z.strictObject({ body: requestProjectOIDCSettings }),
-		z
-			.object({
-				dynamicRegistration:
-					responsemanagementv1McpServerDynamicClientRegistration.nullish(),
-				cimdSettings: z
-					.object({
-						enabled: z.boolean().nullish(),
-						domainPolicies: responseCIMDDomainPolicies.nullish(),
-					})
-					.nullish(),
-				dynamicRegistrationTemplateId: z.string().nullish(),
-				poppyDomains: z.json().nullish(),
-				errorRedirectUrl: z.string().nullish(),
-				inboundAuthorizationResponseIssDisabled: z.boolean().nullish(),
-				federatedAuthorizationResponseIss: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'dynamicRegistration',
-						'cimdSettings',
-						'dynamicRegistrationTemplateId',
-						'poppyDomains',
-						'errorRedirectUrl',
-						'inboundAuthorizationResponseIssDisabled',
-						'federatedAuthorizationResponseIss',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			dynamicRegistration:
+				responsemanagementv1McpServerDynamicClientRegistration.nullish(),
+			cimdSettings: z
+				.looseObject({
+					enabled: z.boolean().nullish(),
+					domainPolicies: responseCIMDDomainPolicies.nullish(),
+				})
+				.nullish(),
+			dynamicRegistrationTemplateId: z.string().nullish(),
+			poppyDomains: z.json().nullish(),
+			errorRedirectUrl: z.string().nullish(),
+			inboundAuthorizationResponseIssDisabled: z.boolean().nullish(),
+			federatedAuthorizationResponseIss: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/project/oidc/settings`,
 			method: 'POST',
@@ -4408,17 +4165,11 @@ const operations = {
 		'Update governance settings',
 		'destructive',
 		z.strictObject({ body: requestAgenticGovernanceSettings }),
-		z
-			.object({
-				configured: z.boolean().nullish(),
-				autoApproval: z.boolean().nullish(),
-				suiteDisabled: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['configured', 'autoApproval', 'suiteDisabled'].includes(k),
-				),
-			),
+		z.looseObject({
+			configured: z.boolean().nullish(),
+			autoApproval: z.boolean().nullish(),
+			suiteDisabled: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/agentic/governance/settings`,
 			method: 'POST',
@@ -4429,51 +4180,26 @@ const operations = {
 		'Resolve governance access request',
 		'destructive',
 		z.strictObject({ body: requestResolveGovernanceAccessRequestRequest }),
-		z
-			.object({
-				id: z.string().nullish(),
-				requestorUserId: z.string().nullish(),
-				requestorName: z.string().nullish(),
-				clientType: z.string().nullish(),
-				grantTypes: z.array(z.string()).nullish(),
-				targets: z.array(responseGovernanceAccessRequestTarget).nullish(),
-				scopes: z.array(z.string()).nullish(),
-				justification: z.string().nullish(),
-				status: z.string().nullish(),
-				resolvedByUserId: z.string().nullish(),
-				resolvedByName: z.string().nullish(),
-				resolutionNote: z.string().nullish(),
-				clientId: z.string().nullish(),
-				clientAppId: z.string().nullish(),
-				createdTime: z.string().nullish(),
-				modifiedTime: z.string().nullish(),
-				clientName: z.string().nullish(),
-				clientDeleted: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'id',
-						'requestorUserId',
-						'requestorName',
-						'clientType',
-						'grantTypes',
-						'targets',
-						'scopes',
-						'justification',
-						'status',
-						'resolvedByUserId',
-						'resolvedByName',
-						'resolutionNote',
-						'clientId',
-						'clientAppId',
-						'createdTime',
-						'modifiedTime',
-						'clientName',
-						'clientDeleted',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			requestorUserId: z.string().nullish(),
+			requestorName: z.string().nullish(),
+			clientType: z.string().nullish(),
+			grantTypes: z.array(z.string()).nullish(),
+			targets: z.array(responseGovernanceAccessRequestTarget).nullish(),
+			scopes: z.array(z.string()).nullish(),
+			justification: z.string().nullish(),
+			status: z.string().nullish(),
+			resolvedByUserId: z.string().nullish(),
+			resolvedByName: z.string().nullish(),
+			resolutionNote: z.string().nullish(),
+			clientId: z.string().nullish(),
+			clientAppId: z.string().nullish(),
+			createdTime: z.string().nullish(),
+			modifiedTime: z.string().nullish(),
+			clientName: z.string().nullish(),
+			clientDeleted: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/agentic/governance/requests/resolve`,
 			method: 'POST',
@@ -4484,51 +4210,26 @@ const operations = {
 		'Create governance access request',
 		'destructive',
 		z.strictObject({ body: requestCreateGovernanceAccessRequestRequest }),
-		z
-			.object({
-				id: z.string().nullish(),
-				requestorUserId: z.string().nullish(),
-				requestorName: z.string().nullish(),
-				clientType: z.string().nullish(),
-				grantTypes: z.array(z.string()).nullish(),
-				targets: z.array(responseGovernanceAccessRequestTarget).nullish(),
-				scopes: z.array(z.string()).nullish(),
-				justification: z.string().nullish(),
-				status: z.string().nullish(),
-				resolvedByUserId: z.string().nullish(),
-				resolvedByName: z.string().nullish(),
-				resolutionNote: z.string().nullish(),
-				clientId: z.string().nullish(),
-				clientAppId: z.string().nullish(),
-				createdTime: z.string().nullish(),
-				modifiedTime: z.string().nullish(),
-				clientName: z.string().nullish(),
-				clientDeleted: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'id',
-						'requestorUserId',
-						'requestorName',
-						'clientType',
-						'grantTypes',
-						'targets',
-						'scopes',
-						'justification',
-						'status',
-						'resolvedByUserId',
-						'resolvedByName',
-						'resolutionNote',
-						'clientId',
-						'clientAppId',
-						'createdTime',
-						'modifiedTime',
-						'clientName',
-						'clientDeleted',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			id: z.string().nullish(),
+			requestorUserId: z.string().nullish(),
+			requestorName: z.string().nullish(),
+			clientType: z.string().nullish(),
+			grantTypes: z.array(z.string()).nullish(),
+			targets: z.array(responseGovernanceAccessRequestTarget).nullish(),
+			scopes: z.array(z.string()).nullish(),
+			justification: z.string().nullish(),
+			status: z.string().nullish(),
+			resolvedByUserId: z.string().nullish(),
+			resolvedByName: z.string().nullish(),
+			resolutionNote: z.string().nullish(),
+			clientId: z.string().nullish(),
+			clientAppId: z.string().nullish(),
+			createdTime: z.string().nullish(),
+			modifiedTime: z.string().nullish(),
+			clientName: z.string().nullish(),
+			clientDeleted: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/agentic/governance/requests/create`,
 			method: 'POST',
@@ -4539,7 +4240,7 @@ const operations = {
 		'Revoke agentic identities',
 		'destructive',
 		z.strictObject({ body: requestRevokeAgenticIdentitiesRequest }),
-		z.object({ revoked: z.int() }),
+		z.looseObject({ revoked: z.int() }),
 		(a) => ({
 			path: `/v1/mgmt/agentic/identities/revoke`,
 			method: 'POST',
@@ -4552,16 +4253,10 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({ consentIds: z.array(z.string()) }),
 		}),
-		z
-			.object({
-				identities: z.array(responseAgenticIdentity).nullish(),
-				skippedConsentIds: z.array(z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['identities', 'skippedConsentIds'].includes(k),
-				),
-			),
+		z.looseObject({
+			identities: z.array(responseAgenticIdentity).nullish(),
+			skippedConsentIds: z.array(z.string()).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/agentic/identities/xaa/block`,
 			method: 'POST',
@@ -4574,16 +4269,10 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({ consentIds: z.array(z.string()) }),
 		}),
-		z
-			.object({
-				identities: z.array(responseAgenticIdentity).nullish(),
-				skippedConsentIds: z.array(z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['identities', 'skippedConsentIds'].includes(k),
-				),
-			),
+		z.looseObject({
+			identities: z.array(responseAgenticIdentity).nullish(),
+			skippedConsentIds: z.array(z.string()).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/agentic/identities/xaa/unblock`,
 			method: 'POST',
@@ -4606,12 +4295,10 @@ const operations = {
 		'Create a Custom Attributes',
 		'destructive',
 		z.strictObject({ body: requestCreateCustomAttributesRequest }),
-		z
-			.object({
-				data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
-				total: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['data', 'total'].includes(k))),
+		z.looseObject({
+			data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
+			total: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/customattribute/create`,
 			method: 'POST',
@@ -4622,12 +4309,10 @@ const operations = {
 		'Delete a Custom Attributes',
 		'destructive',
 		z.strictObject({ body: requestDeleteCustomAttributesRequest }),
-		z
-			.object({
-				data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
-				total: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['data', 'total'].includes(k))),
+		z.looseObject({
+			data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
+			total: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/customattribute/delete`,
 			method: 'POST',
@@ -4638,17 +4323,11 @@ const operations = {
 		'Patch Users Batch',
 		'destructive',
 		z.strictObject({ body: requestPatchUserBatchRequest }),
-		z
-			.object({
-				patchedUsers: z.array(responseResponseUser).nullish(),
-				failedUsers: z.array(responsePatchUserBatchFailureResponse).nullish(),
-				additionalErrors: z.record(z.string(), z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['patchedUsers', 'failedUsers', 'additionalErrors'].includes(k),
-				),
-			),
+		z.looseObject({
+			patchedUsers: z.array(responseResponseUser).nullish(),
+			failedUsers: z.array(responsePatchUserBatchFailureResponse).nullish(),
+			additionalErrors: z.record(z.string(), z.string()).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/patch/batch`,
 			method: 'PATCH',
@@ -4659,31 +4338,21 @@ const operations = {
 		'Create User',
 		'destructive',
 		z.strictObject({ body: requestCreateUserRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/user/create`, method: 'POST', body: a.body }),
 	),
 	'user.createUsers': operation(
 		'Batch Create Users',
 		'destructive',
 		z.strictObject({ body: requestCreateUsersRequest }),
-		z
-			.object({
-				createdUsers: z.array(responseResponseUser).nullish(),
-				failedUsers: z.array(responseCreateUsersFailureResponse).nullish(),
-				additionalErrors: z.record(z.string(), z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['createdUsers', 'failedUsers', 'additionalErrors'].includes(k),
-				),
-			),
+		z.looseObject({
+			createdUsers: z.array(responseResponseUser).nullish(),
+			failedUsers: z.array(responseCreateUsersFailureResponse).nullish(),
+			additionalErrors: z.record(z.string(), z.string()).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/create/batch`,
 			method: 'POST',
@@ -4694,28 +4363,20 @@ const operations = {
 		'Update User',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/user/update`, method: 'POST', body: a.body }),
 	),
 	'user.updateUserRecoveryEmail': operation(
 		'Update User Recovery Email',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserRecoveryEmailRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/recovery/email`,
 			method: 'POST',
@@ -4726,14 +4387,10 @@ const operations = {
 		'Update User Recovery Phone',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserRecoveryPhoneRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/recovery/phone`,
 			method: 'POST',
@@ -4744,28 +4401,20 @@ const operations = {
 		'Patch User',
 		'destructive',
 		z.strictObject({ body: requestPatchUserRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/user/patch`, method: 'PATCH', body: a.body }),
 	),
 	'user.updateUserStatus': operation(
 		'Update User Status',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserStatusRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/status`,
 			method: 'POST',
@@ -4776,14 +4425,10 @@ const operations = {
 		'Update User Email',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserEmailRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/email`,
 			method: 'POST',
@@ -4794,14 +4439,10 @@ const operations = {
 		'Update User Login ID',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserLoginIDRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/loginid`,
 			method: 'POST',
@@ -4812,14 +4453,10 @@ const operations = {
 		'Update User Phone',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserPhoneRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/phone`,
 			method: 'POST',
@@ -4830,14 +4467,10 @@ const operations = {
 		'Update User Display Name',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserDisplayNameRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/name`,
 			method: 'POST',
@@ -4848,14 +4481,10 @@ const operations = {
 		'Update User Add Roles',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserRolesRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/role/add`,
 			method: 'POST',
@@ -4866,14 +4495,10 @@ const operations = {
 		'Update User Picture',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserPictureRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/picture`,
 			method: 'POST',
@@ -4884,14 +4509,10 @@ const operations = {
 		'Update User Custom Attribute',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserCustomAttributeRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/customAttribute`,
 			method: 'POST',
@@ -4902,7 +4523,7 @@ const operations = {
 		'Users Authentication History V2',
 		'destructive',
 		z.strictObject({ body: requestUsersAuthHistoryRequest }),
-		z.object({ usersAuthHistory: z.array(responseUserAuthHistory) }),
+		z.looseObject({ usersAuthHistory: z.array(responseUserAuthHistory) }),
 		(a) => ({ path: `/v2/mgmt/user/history`, method: 'POST', body: a.body }),
 	),
 	'user.expireUserPassword': operation(
@@ -4973,14 +4594,10 @@ const operations = {
 		'Update User Add Families',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserAddFamiliesRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/family/add`,
 			method: 'POST',
@@ -4991,7 +4608,7 @@ const operations = {
 		'Logout Users from All Devices',
 		'destructive',
 		z.strictObject({ body: requestUsersLogoutRequest }),
-		z.object({ notFoundIdentifiers: z.array(z.string()) }),
+		z.looseObject({ notFoundIdentifiers: z.array(z.string()) }),
 		(a) => ({
 			path: `/v1/mgmt/user/logout/batch`,
 			method: 'POST',
@@ -5002,14 +4619,10 @@ const operations = {
 		'Update User Remove Families',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserRemoveFamiliesRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/family/remove`,
 			method: 'POST',
@@ -5020,14 +4633,10 @@ const operations = {
 		'Update User Add Tenant',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserTenantRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/tenant/add`,
 			method: 'POST',
@@ -5038,29 +4647,15 @@ const operations = {
 		'Logout Sessions Created in a Time Range',
 		'destructive',
 		z.strictObject({ body: requestSessionsLogoutRequest }),
-		z
-			.object({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				sessionTypes: z.array(z.string()).nullish(),
-				id: z.string().nullish(),
-				createdTime: z.string().nullish(),
-				createdBy: z.string().nullish(),
-				expireTime: z.string().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'after',
-						'before',
-						'sessionTypes',
-						'id',
-						'createdTime',
-						'createdBy',
-						'expireTime',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			after: z.string().nullish(),
+			before: z.string().nullish(),
+			sessionTypes: z.array(z.string()).nullish(),
+			id: z.string().nullish(),
+			createdTime: z.string().nullish(),
+			createdBy: z.string().nullish(),
+			expireTime: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/logout/sessions`,
 			method: 'POST',
@@ -5071,14 +4666,10 @@ const operations = {
 		'Update User Remove Tenant',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserTenantRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/tenant/remove`,
 			method: 'POST',
@@ -5089,14 +4680,10 @@ const operations = {
 		'Update User Add Roles',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserRolesRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v2/mgmt/user/update/role/add`,
 			method: 'POST',
@@ -5119,14 +4706,10 @@ const operations = {
 		"Set User's Roles",
 		'destructive',
 		z.strictObject({ body: requestUpdateUserRolesRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/role/set`,
 			method: 'POST',
@@ -5137,7 +4720,7 @@ const operations = {
 		'Logout User from a Single Session',
 		'destructive',
 		z.strictObject({ body: requestUserSessionLogoutRequest }),
-		z.object({ alreadyRevoked: z.boolean() }),
+		z.looseObject({ alreadyRevoked: z.boolean() }),
 		(a) => ({
 			path: `/v1/mgmt/user/logout/session`,
 			method: 'POST',
@@ -5148,14 +4731,10 @@ const operations = {
 		'Update User Remove Roles',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserRolesRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/role/remove`,
 			method: 'POST',
@@ -5166,14 +4745,10 @@ const operations = {
 		'Add Application to User',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserSSOAppsRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/ssoapp/add`,
 			method: 'POST',
@@ -5184,14 +4759,10 @@ const operations = {
 		'Set Applications to User',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserSSOAppsRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/ssoapp/set`,
 			method: 'POST',
@@ -5202,14 +4773,10 @@ const operations = {
 		'Remove Application to User',
 		'destructive',
 		z.strictObject({ body: requestUpdateUserSSOAppsRequest }),
-		z
-			.object({
-				user: responseResponseUser.nullish(),
-				created: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['user', 'created'].includes(k)),
-			),
+		z.looseObject({
+			user: responseResponseUser.nullish(),
+			created: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/update/ssoapp/remove`,
 			method: 'POST',
@@ -5292,19 +4859,17 @@ const operations = {
 		'Create Family',
 		'write',
 		z.strictObject({ body: requestCreateFamilyRequest }),
-		z.object({ family: responseFamily }),
+		z.looseObject({ family: responseFamily }),
 		(a) => ({ path: `/v1/mgmt/family/create`, method: 'POST', body: a.body }),
 	),
 	'family.createFamilyCustomAttribute': operation(
 		'Create Family Custom Attribute',
 		'write',
 		z.strictObject({ body: requestCreateCustomAttributesRequest }),
-		z
-			.object({
-				data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
-				total: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['data', 'total'].includes(k))),
+		z.looseObject({
+			data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
+			total: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/family/customattribute/create`,
 			method: 'POST',
@@ -5315,12 +4880,10 @@ const operations = {
 		'Delete Family Custom Attribute',
 		'destructive',
 		z.strictObject({ body: requestDeleteCustomAttributesRequest }),
-		z
-			.object({
-				data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
-				total: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['data', 'total'].includes(k))),
+		z.looseObject({
+			data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
+			total: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/family/customattribute/delete`,
 			method: 'POST',
@@ -5331,7 +4894,7 @@ const operations = {
 		'Create Family Dependent',
 		'write',
 		z.strictObject({ body: requestCreateFamilyDependentRequest }),
-		z.object({ user: responseResponseUser }),
+		z.looseObject({ user: responseResponseUser }),
 		(a) => ({
 			path: `/v1/mgmt/family/dependent/create`,
 			method: 'POST',
@@ -5342,40 +4905,28 @@ const operations = {
 		'Set Family Settings',
 		'write',
 		z.strictObject({ body: requestSetFamilySettingsRequest }),
-		z
-			.object({
-				enabled: z.boolean().nullish(),
-				maxFamilyMembers: z.int().nullish(),
-				allowMultipleFamiliesUsers: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'enabled',
-						'maxFamilyMembers',
-						'allowMultipleFamiliesUsers',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			enabled: z.boolean().nullish(),
+			maxFamilyMembers: z.int().nullish(),
+			allowMultipleFamiliesUsers: z.boolean().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/family/settings`, method: 'POST', body: a.body }),
 	),
 	'family.updateFamily': operation(
 		'Update Family',
 		'write',
 		z.strictObject({ body: requestUpdateFamilyRequest }),
-		z.object({ family: responseFamily }),
+		z.looseObject({ family: responseFamily }),
 		(a) => ({ path: `/v1/mgmt/family/update`, method: 'POST', body: a.body }),
 	),
 	'user.createUserFamilyScopedCustomAttribute': operation(
 		'Create Family-Scoped User Custom Attribute',
 		'destructive',
 		z.strictObject({ body: requestCreateCustomAttributesRequest }),
-		z
-			.object({
-				data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
-				total: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['data', 'total'].includes(k))),
+		z.looseObject({
+			data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
+			total: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/families/customattribute/create`,
 			method: 'POST',
@@ -5386,12 +4937,10 @@ const operations = {
 		'Delete Family-Scoped User Custom Attribute',
 		'destructive',
 		z.strictObject({ body: requestDeleteCustomAttributesRequest }),
-		z
-			.object({
-				data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
-				total: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['data', 'total'].includes(k))),
+		z.looseObject({
+			data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
+			total: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/user/families/customattribute/delete`,
 			method: 'POST',
@@ -5402,7 +4951,7 @@ const operations = {
 		'Validate an authz schema and preview the changes',
 		'write',
 		z.strictObject({ body: z.strictObject({ dsl: z.string() }) }),
-		z.object({ deletesPreview: responseSaveSchemaDryDeletes }),
+		z.looseObject({ deletesPreview: responseSaveSchemaDryDeletes }),
 		(a) => ({
 			path: `/v1/mgmt/fga/schema/dryrun`,
 			method: 'POST',
@@ -5447,35 +4996,31 @@ const operations = {
 		'Create Descoper',
 		'destructive',
 		z.strictObject({ body: requestCreateDescopersRequest }),
-		z
-			.object({
-				descopers: z.array(responseDescoper).nullish(),
-				total: z.int().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['descopers', 'total'].includes(k)),
-			),
+		z.looseObject({
+			descopers: z.array(responseDescoper).nullish(),
+			total: z.int().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/descoper`, method: 'PUT', body: a.body }),
 	),
 	'descoper.updateDescoper': operation(
 		'Update Descoper',
 		'destructive',
 		z.strictObject({ body: requestUpdateDescoperRequest }),
-		z.object({ descoper: responseDescoper }),
+		z.looseObject({ descoper: responseDescoper }),
 		(a) => ({ path: `/v1/mgmt/descoper`, method: 'PATCH', body: a.body }),
 	),
 	'descoper.createDescoperRole': operation(
 		'Create Descoper Role',
 		'destructive',
 		z.strictObject({ body: requestCreateDescoperRoleRequest }),
-		z.object({ role: responseDescoperRoleInfo }),
+		z.looseObject({ role: responseDescoperRoleInfo }),
 		(a) => ({ path: `/v1/mgmt/descoper/role`, method: 'PUT', body: a.body }),
 	),
 	'descoper.updateDescoperRole': operation(
 		'Update Descoper Role',
 		'destructive',
 		z.strictObject({ body: requestUpdateDescoperRoleRequest }),
-		z.object({ role: responseDescoperRoleInfo }),
+		z.looseObject({ role: responseDescoperRoleInfo }),
 		(a) => ({ path: `/v1/mgmt/descoper/role`, method: 'PATCH', body: a.body }),
 	),
 	'emailverification.setEmailVerificationSettings': operation(
@@ -5494,7 +5039,7 @@ const operations = {
 		'Create engine',
 		'write',
 		z.strictObject({ body: z.strictObject({ name: z.string() }) }),
-		z.object({ engine: responseEngine }),
+		z.looseObject({ engine: responseEngine }),
 		(a) => ({ path: `/v1/mgmt/engine/create`, method: 'POST', body: a.body }),
 	),
 	'engine.updateEngine': operation(
@@ -5503,21 +5048,17 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({ id: z.string(), name: z.string() }),
 		}),
-		z.object({ engine: responseEngine }),
+		z.looseObject({ engine: responseEngine }),
 		(a) => ({ path: `/v1/mgmt/engine/update`, method: 'POST', body: a.body }),
 	),
 	'fga.authZenEvaluation': operation(
 		'AuthZEN Access Evaluation',
 		'destructive',
 		z.strictObject({ body: requestAuthZenEvaluationRequest }),
-		z
-			.object({
-				decision: z.boolean().nullish(),
-				context: z.record(z.string(), z.json()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) => ['decision', 'context'].includes(k)),
-			),
+		z.looseObject({
+			decision: z.boolean().nullish(),
+			context: z.record(z.string(), z.json()).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/fga/authzen/access/v1/evaluation`,
 			method: 'POST',
@@ -5528,7 +5069,7 @@ const operations = {
 		'AuthZEN Access Evaluations',
 		'destructive',
 		z.strictObject({ body: requestAuthZenEvaluationsRequest }),
-		z.object({ evaluations: z.array(responseAuthZenEvaluationResponse) }),
+		z.looseObject({ evaluations: z.array(responseAuthZenEvaluationResponse) }),
 		(a) => ({
 			path: `/v1/mgmt/fga/authzen/access/v1/evaluations`,
 			method: 'POST',
@@ -5539,9 +5080,9 @@ const operations = {
 		'AuthZEN Subject Search',
 		'write',
 		z.strictObject({ body: requestAuthZenSubjectSearchRequest }),
-		z.object({
+		z.looseObject({
 			results: z.array(
-				z.object({ type: z.string(), id: z.string().nullish() }),
+				z.looseObject({ type: z.string(), id: z.string().nullish() }),
 			),
 		}),
 		(a) => ({
@@ -5554,9 +5095,9 @@ const operations = {
 		'AuthZEN Resource Search',
 		'write',
 		z.strictObject({ body: requestAuthZenResourceSearchRequest }),
-		z.object({
+		z.looseObject({
 			results: z.array(
-				z.object({ type: z.string(), id: z.string().nullish() }),
+				z.looseObject({ type: z.string(), id: z.string().nullish() }),
 			),
 		}),
 		(a) => ({
@@ -5569,7 +5110,7 @@ const operations = {
 		'AuthZEN Action Search',
 		'write',
 		z.strictObject({ body: requestAuthZenActionSearchRequest }),
-		z.object({ results: z.array(z.object({ name: z.string() })) }),
+		z.looseObject({ results: z.array(z.looseObject({ name: z.string() })) }),
 		(a) => ({
 			path: `/v1/mgmt/fga/authzen/access/v1/search/action`,
 			method: 'POST',
@@ -5583,7 +5124,7 @@ const operations = {
 			backupId: segment,
 			body: z.strictObject({ backupId: z.string().optional() }),
 		}),
-		z.object({ autoBackupId: z.string() }),
+		z.looseObject({ autoBackupId: z.string() }),
 		(a) => ({
 			path: `/v1/mgmt/fga/backup/${encodeURIComponent(a['backupId'])}/restore`,
 			method: 'POST',
@@ -5618,7 +5159,7 @@ const operations = {
 		'Set Tenant Theme',
 		'write',
 		z.strictObject({ tenantId: segment, body: requestTenantTheme }),
-		z.object({
+		z.looseObject({
 			styles: z.record(z.string(), z.json()),
 			componentsVersion: z.string().nullish(),
 		}),
@@ -5643,14 +5184,14 @@ const operations = {
 		'Create List',
 		'write',
 		z.strictObject({ body: requestCreateListRequest }),
-		z.object({ list: responseList }),
+		z.looseObject({ list: responseList }),
 		(a) => ({ path: `/v1/mgmt/list`, method: 'POST', body: a.body }),
 	),
 	'list.updateList': operation(
 		'Update List',
 		'write',
 		z.strictObject({ body: requestUpdateListRequest }),
-		z.object({ list: responseList }),
+		z.looseObject({ list: responseList }),
 		(a) => ({ path: `/v1/mgmt/list/update`, method: 'POST', body: a.body }),
 	),
 	'list.deleteList': operation(
@@ -5729,35 +5270,23 @@ const operations = {
 		'Update well-known settings',
 		'write',
 		z.strictObject({ body: requestWellKnownSettings }),
-		z
-			.object({
-				enabled: z.boolean().nullish(),
-				hiddenFields: z.json().nullish(),
-				removedValues: z.json().nullish(),
-				scopesSupported: z
-					.object({
-						extra: z.array(z.string()).nullish(),
-						excluded: z.array(z.string()).nullish(),
-					})
-					.nullish(),
-				claimsSupported: z
-					.object({
-						extra: z.array(z.string()).nullish(),
-						excluded: z.array(z.string()).nullish(),
-					})
-					.nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'enabled',
-						'hiddenFields',
-						'removedValues',
-						'scopesSupported',
-						'claimsSupported',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			enabled: z.boolean().nullish(),
+			hiddenFields: z.json().nullish(),
+			removedValues: z.json().nullish(),
+			scopesSupported: z
+				.looseObject({
+					extra: z.array(z.string()).nullish(),
+					excluded: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+			claimsSupported: z
+				.looseObject({
+					extra: z.array(z.string()).nullish(),
+					excluded: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/wellknown/settings`,
 			method: 'POST',
@@ -5840,7 +5369,7 @@ const operations = {
 		'Create policy rule',
 		'write',
 		z.strictObject({ body: requestCreatePolicyRuleRequest }),
-		z.object({ policyRule: responsePolicyRule }),
+		z.looseObject({ policyRule: responsePolicyRule }),
 		(a) => ({
 			path: `/v1/mgmt/policies/rule/create`,
 			method: 'POST',
@@ -5851,7 +5380,7 @@ const operations = {
 		'Update policy rule',
 		'write',
 		z.strictObject({ body: requestUpdatePolicyRuleRequest }),
-		z.object({ policyRule: responsePolicyRule }),
+		z.looseObject({ policyRule: responsePolicyRule }),
 		(a) => ({
 			path: `/v1/mgmt/policies/rule/update`,
 			method: 'POST',
@@ -5862,7 +5391,7 @@ const operations = {
 		'Delete policy rule',
 		'destructive',
 		z.strictObject({ body: z.strictObject({ id: z.string() }) }),
-		z.object({ id: z.string() }),
+		z.looseObject({ id: z.string() }),
 		(a) => ({
 			path: `/v1/mgmt/policies/rule/delete`,
 			method: 'POST',
@@ -5873,7 +5402,7 @@ const operations = {
 		'Reorder a policy rule',
 		'write',
 		z.strictObject({ body: requestReorderPolicyRuleRequest }),
-		z.object({ policyRules: z.array(responsePolicyRule) }),
+		z.looseObject({ policyRules: z.array(responsePolicyRule) }),
 		(a) => ({
 			path: `/v1/mgmt/policies/rule/reorder`,
 			method: 'POST',
@@ -5886,7 +5415,7 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({ settings: requestPolicyRuleSettings }),
 		}),
-		z.object({ settings: responsePolicyRuleSettings }),
+		z.looseObject({ settings: responsePolicyRuleSettings }),
 		(a) => ({
 			path: `/v1/mgmt/policies/settings/update`,
 			method: 'POST',
@@ -5897,14 +5426,14 @@ const operations = {
 		'Create resource',
 		'write',
 		z.strictObject({ body: requestCreateResourceRequest }),
-		z.object({ resource: responseResource }),
+		z.looseObject({ resource: responseResource }),
 		(a) => ({ path: `/v1/mgmt/resource/create`, method: 'POST', body: a.body }),
 	),
 	'resource.updateResource': operation(
 		'Update resource',
 		'write',
 		z.strictObject({ body: z.strictObject({ resource: requestResource }) }),
-		z.object({ resource: responseResource }),
+		z.looseObject({ resource: responseResource }),
 		(a) => ({ path: `/v1/mgmt/resource/update`, method: 'POST', body: a.body }),
 	),
 	'resource.deleteResource': operation(
@@ -5937,7 +5466,7 @@ const operations = {
 		'Create dynamic registration template',
 		'write',
 		z.strictObject({ body: requestCreateDynamicRegistrationTemplateRequest }),
-		z.object({ template: responseDynamicRegistrationTemplate }),
+		z.looseObject({ template: responseDynamicRegistrationTemplate }),
 		(a) => ({
 			path: `/v1/mgmt/resource/dynamic-registration-template/create`,
 			method: 'POST',
@@ -5948,7 +5477,7 @@ const operations = {
 		'Update dynamic registration template',
 		'write',
 		z.strictObject({ body: requestUpdateDynamicRegistrationTemplateRequest }),
-		z.object({ template: responseDynamicRegistrationTemplate }),
+		z.looseObject({ template: responseDynamicRegistrationTemplate }),
 		(a) => ({
 			path: `/v1/mgmt/resource/dynamic-registration-template/update`,
 			method: 'POST',
@@ -5985,31 +5514,16 @@ const operations = {
 		'Update Role',
 		'destructive',
 		z.strictObject({ body: requestUpdateRoleRequest }),
-		z
-			.object({
-				name: z.string().nullish(),
-				description: z.string().nullish(),
-				permissionNames: z.array(z.string()).nullish(),
-				createdTime: z.int().nullish(),
-				tenantId: z.string().nullish(),
-				default: z.boolean().nullish(),
-				private: z.boolean().nullish(),
-				id: z.string().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'name',
-						'description',
-						'permissionNames',
-						'createdTime',
-						'tenantId',
-						'default',
-						'private',
-						'id',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+			permissionNames: z.array(z.string()).nullish(),
+			createdTime: z.int().nullish(),
+			tenantId: z.string().nullish(),
+			default: z.boolean().nullish(),
+			private: z.boolean().nullish(),
+			id: z.string().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/role/update`, method: 'POST', body: a.body }),
 	),
 	'role.deleteRole': operation(
@@ -6028,7 +5542,7 @@ const operations = {
 		'Bulk Create Roles',
 		'destructive',
 		z.strictObject({ body: requestCreateRolesRequest }),
-		z.object({ roles: z.array(responseRole) }),
+		z.looseObject({ roles: z.array(responseRole) }),
 		(a) => ({
 			path: `/v1/mgmt/role/create/batch`,
 			method: 'POST',
@@ -6051,7 +5565,7 @@ const operations = {
 		'Bulk Update Roles',
 		'destructive',
 		z.strictObject({ body: requestUpdateRolesRequest }),
-		z.object({ roles: z.array(responseRole) }),
+		z.looseObject({ roles: z.array(responseRole) }),
 		(a) => ({
 			path: `/v1/mgmt/role/update/batch`,
 			method: 'POST',
@@ -6085,7 +5599,7 @@ const operations = {
 		'Set session classification',
 		'write',
 		z.strictObject({ body: requestSessionClassification }),
-		z.object({
+		z.looseObject({
 			name: z.string(),
 			description: z.string().nullish(),
 			sessionTimeLimitRule: z
@@ -6124,7 +5638,7 @@ const operations = {
 		'Create SSO WS-Fed IDP application',
 		'destructive',
 		z.strictObject({ body: requestCreateUpdateSSOWSFedApplicationRequest }),
-		z.object({ id: z.string() }),
+		z.looseObject({ id: z.string() }),
 		(a) => ({
 			path: `/v1/mgmt/sso/idp/app/wsfed/create`,
 			method: 'POST',
@@ -6147,7 +5661,7 @@ const operations = {
 		'Create OIDC Application',
 		'destructive',
 		z.strictObject({ body: requestCreateUpdateSSOOIDCApplicationRequest }),
-		z.object({ id: z.string() }),
+		z.looseObject({ id: z.string() }),
 		(a) => ({
 			path: `/v1/mgmt/sso/idp/app/oidc/create`,
 			method: 'POST',
@@ -6170,7 +5684,7 @@ const operations = {
 		'Create SAML Application',
 		'destructive',
 		z.strictObject({ body: requestCreateUpdateSSOSAMLApplicationRequest }),
-		z.object({ id: z.string() }),
+		z.looseObject({ id: z.string() }),
 		(a) => ({
 			path: `/v1/mgmt/sso/idp/app/saml/create`,
 			method: 'POST',
@@ -6193,12 +5707,10 @@ const operations = {
 		'Create SSO application custom attribute definitions',
 		'destructive',
 		z.strictObject({ body: requestCreateCustomAttributesRequest }),
-		z
-			.object({
-				data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
-				total: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['data', 'total'].includes(k))),
+		z.looseObject({
+			data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
+			total: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/sso/idp/app/customattribute/create`,
 			method: 'POST',
@@ -6221,12 +5733,10 @@ const operations = {
 		'Delete SSO application custom attribute definitions',
 		'destructive',
 		z.strictObject({ body: requestDeleteCustomAttributesRequest }),
-		z
-			.object({
-				data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
-				total: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).some((k) => ['data', 'total'].includes(k))),
+		z.looseObject({
+			data: z.array(responsecustomattributesv1CustomAttribute).nullish(),
+			total: z.string().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/sso/idp/app/customattribute/delete`,
 			method: 'POST',
@@ -6237,7 +5747,7 @@ const operations = {
 		'Update SSO application permission',
 		'destructive',
 		z.strictObject({ body: requestSSOApplicationPermission }),
-		z.object({
+		z.looseObject({
 			appId: z.string(),
 			id: z.string().nullish(),
 			name: z.string(),
@@ -6253,7 +5763,7 @@ const operations = {
 		'Create SSO application permission',
 		'destructive',
 		z.strictObject({ body: requestSSOApplicationPermission }),
-		z.object({
+		z.looseObject({
 			appId: z.string(),
 			id: z.string().nullish(),
 			name: z.string(),
@@ -6281,7 +5791,7 @@ const operations = {
 		'Update SSO application role',
 		'destructive',
 		z.strictObject({ body: requestSSOApplicationRole }),
-		z.object({
+		z.looseObject({
 			appId: z.string(),
 			id: z.string().nullish(),
 			name: z.string(),
@@ -6295,7 +5805,7 @@ const operations = {
 		'Create SSO application role',
 		'destructive',
 		z.strictObject({ body: requestSSOApplicationRole }),
-		z.object({
+		z.looseObject({
 			appId: z.string(),
 			id: z.string().nullish(),
 			name: z.string(),
@@ -6385,29 +5895,15 @@ const operations = {
 		'Create New SSO Settings',
 		'destructive',
 		z.strictObject({ body: requestNewSSOSettingsRequest }),
-		z
-			.object({
-				tenant: responseTenant.nullish(),
-				saml: responseSamlSettingsResponse.nullish(),
-				oidc: responseSSOOIDCSettings.nullish(),
-				ssoId: z.string().nullish(),
-				name: z.string().nullish(),
-				authenticationOnly: z.boolean().nullish(),
-				jitDisabled: z.boolean().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'tenant',
-						'saml',
-						'oidc',
-						'ssoId',
-						'name',
-						'authenticationOnly',
-						'jitDisabled',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			tenant: responseTenant.nullish(),
+			saml: responseSamlSettingsResponse.nullish(),
+			oidc: responseSSOOIDCSettings.nullish(),
+			ssoId: z.string().nullish(),
+			name: z.string().nullish(),
+			authenticationOnly: z.boolean().nullish(),
+			jitDisabled: z.boolean().nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/sso/settings/new`,
 			method: 'POST',
@@ -6442,7 +5938,7 @@ const operations = {
 		'Update template',
 		'write',
 		z.strictObject({ body: requestMessagingTemplate }),
-		z.object({
+		z.looseObject({
 			type: z.enum(['email', 'text', 'voice']),
 			method: z.string(),
 			id: z.string().nullish(),
@@ -6458,7 +5954,7 @@ const operations = {
 		'Create template',
 		'write',
 		z.strictObject({ body: requestMessagingTemplate }),
-		z.object({
+		z.looseObject({
 			type: z.enum(['email', 'text', 'voice']),
 			method: z.string(),
 			id: z.string().nullish(),
@@ -6490,19 +5986,13 @@ const operations = {
 		'Create Tenants Batch',
 		'destructive',
 		z.strictObject({ body: requestCreateTenantsBatchRequest }),
-		z
-			.object({
-				createdTenants: z.array(responseCreatedTenantResponse).nullish(),
-				failedTenants: z
-					.array(responseCreateTenantBatchFailureResponse)
-					.nullish(),
-				additionalErrors: z.record(z.string(), z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['createdTenants', 'failedTenants', 'additionalErrors'].includes(k),
-				),
-			),
+		z.looseObject({
+			createdTenants: z.array(responseCreatedTenantResponse).nullish(),
+			failedTenants: z
+				.array(responseCreateTenantBatchFailureResponse)
+				.nullish(),
+			additionalErrors: z.record(z.string(), z.string()).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/tenant/create/batch`,
 			method: 'POST',
@@ -6513,19 +6003,13 @@ const operations = {
 		'Update Tenants Batch',
 		'destructive',
 		z.strictObject({ body: requestUpdateTenantsBatchRequest }),
-		z
-			.object({
-				updatedTenantIds: z.array(z.string()).nullish(),
-				failedTenants: z
-					.array(responseUpdateTenantBatchFailureResponse)
-					.nullish(),
-				additionalErrors: z.record(z.string(), z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['updatedTenantIds', 'failedTenants', 'additionalErrors'].includes(k),
-				),
-			),
+		z.looseObject({
+			updatedTenantIds: z.array(z.string()).nullish(),
+			failedTenants: z
+				.array(responseUpdateTenantBatchFailureResponse)
+				.nullish(),
+			additionalErrors: z.record(z.string(), z.string()).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/tenant/update/batch`,
 			method: 'POST',
@@ -6560,19 +6044,13 @@ const operations = {
 		'Delete Tenants Batch',
 		'destructive',
 		z.strictObject({ body: requestDeleteTenantsBatchRequest }),
-		z
-			.object({
-				deletedTenantIds: z.array(z.string()).nullish(),
-				failedTenants: z
-					.array(responseDeleteTenantBatchFailureResponse)
-					.nullish(),
-				additionalErrors: z.record(z.string(), z.string()).nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					['deletedTenantIds', 'failedTenants', 'additionalErrors'].includes(k),
-				),
-			),
+		z.looseObject({
+			deletedTenantIds: z.array(z.string()).nullish(),
+			failedTenants: z
+				.array(responseDeleteTenantBatchFailureResponse)
+				.nullish(),
+			additionalErrors: z.record(z.string(), z.string()).nullish(),
+		}),
 		(a) => ({
 			path: `/v1/mgmt/tenant/delete/batch`,
 			method: 'POST',
@@ -6595,7 +6073,7 @@ const operations = {
 		'Create Tenant',
 		'write',
 		z.strictObject({ body: requestCreateTenantRequest }),
-		z.object({ id: z.string() }),
+		z.looseObject({ id: z.string() }),
 		(a) => ({ path: `/v1/mgmt/tenant/create`, method: 'POST', body: a.body }),
 	),
 	'tenant.updateTenant': operation(
@@ -6674,31 +6152,16 @@ const operations = {
 		'Create Role',
 		'destructive',
 		z.strictObject({ body: requestCreateRoleRequest }),
-		z
-			.object({
-				name: z.string().nullish(),
-				description: z.string().nullish(),
-				permissionNames: z.array(z.string()).nullish(),
-				createdTime: z.int().nullish(),
-				tenantId: z.string().nullish(),
-				default: z.boolean().nullish(),
-				private: z.boolean().nullish(),
-				id: z.string().nullish(),
-			})
-			.refine((v) =>
-				Object.keys(v).some((k) =>
-					[
-						'name',
-						'description',
-						'permissionNames',
-						'createdTime',
-						'tenantId',
-						'default',
-						'private',
-						'id',
-					].includes(k),
-				),
-			),
+		z.looseObject({
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+			permissionNames: z.array(z.string()).nullish(),
+			createdTime: z.int().nullish(),
+			tenantId: z.string().nullish(),
+			default: z.boolean().nullish(),
+			private: z.boolean().nullish(),
+			id: z.string().nullish(),
+		}),
 		(a) => ({ path: `/v1/mgmt/role/create`, method: 'POST', body: a.body }),
 	),
 };

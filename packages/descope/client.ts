@@ -117,7 +117,13 @@ export async function send(pair: string, request: Request): Promise<unknown> {
 			if (!text.trim() || /^[\s]*[<{[]/.test(text)) throw new Error();
 			return { text };
 		}
+		// Audit connector configuration can include receiver credentials and custom headers.
+		const auditConnector = request.path.startsWith(
+			'/v1/mgmt/company/audit/connector',
+		);
 		return JSON.parse(bytes.toString('utf8'), (field, value: unknown) =>
+			(auditConnector &&
+				/^(configuration|headers|authorization)$/i.test(field)) ||
 			/^(cleartext|secret|clientsecret|signingsecret|webhooksecret|token|accesstoken|refreshtoken|idtoken|sessiontoken|password|hashedpassword|privatekey|signingkey|apikey|credentials|recoverycodes|accesskeyvalue|pemfile)$/i.test(
 				field.replace(/[^a-z]/gi, ''),
 			)
