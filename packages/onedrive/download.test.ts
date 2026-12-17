@@ -26,7 +26,7 @@ const authorized: boolean[] = [];
 
 const LINK = 'https://public.example.com/onedrive/dl?tempauth=abc';
 
-const authOf = (url: RequestInfo | URL, init?: RequestInit) =>
+const authOf = (url: string | URL | Request, init?: RequestInit) =>
 	new Headers(
 		init?.headers ?? (url instanceof Request ? url.headers : undefined),
 	).has('Authorization');
@@ -49,7 +49,7 @@ function graph(opts: {
 	item?: Item;
 	link?: { status: number; contentType?: string };
 }) {
-	global.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+	global.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
 		const address = url instanceof Request ? url.url : String(url);
 		asked.push(address);
 		authorized.push(authOf(url, init));
