@@ -366,7 +366,9 @@ async function executeWalmartOperation(
 	} else {
 		result = protectWalmartOutput(result, accessTokenOf(ctx.key));
 		if (
-			id === 'inventory.listWfs' &&
+			(id === 'inventory.listWfs' ||
+				id === 'inventory.listLegacyWfs' ||
+				id.startsWith('wfs.')) &&
 			result &&
 			typeof result === 'object' &&
 			!Array.isArray(result)

@@ -271,11 +271,18 @@ describe('Walmart Marketplace contract', () => {
 	});
 });
 
-it('keeps only documented WFS numeric pagination headers', async () => {
+it.each([
+	'inventory.listWfs',
+	'inventory.listLegacyWfs',
+	'wfs.getInventoryLog',
+	'wfs.listShipmentErrors',
+	'wfs.listShipmentItems',
+	'wfs.listShipments',
+])('keeps only documented numeric pagination headers for %s', async (id) => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json({
 			headers: {
-				totalCount: 27,
+				totalCount: '27',
 				limit: 10,
 				offset: 20,
 				authorization: 'mock-sensitive',
@@ -283,11 +290,10 @@ it('keeps only documented WFS numeric pagination headers', async () => {
 			payload: { inventory: [] },
 		}),
 	);
-	const c = createCorsair({
-		plugins: [walmart({ accessToken: merchantToken })],
-	});
-	await expect(c.walmart.api.inventory.listWfs({})).resolves.toEqual({
-		headers: { totalCount: 27, limit: 10, offset: 20 },
+	await expect(
+		endpointFor(id)(context, docs.apiExamples[id]?.args),
+	).resolves.toEqual({
+		headers: { totalCount: '27', limit: 10, offset: 20 },
 		payload: { inventory: [] },
 	});
 });

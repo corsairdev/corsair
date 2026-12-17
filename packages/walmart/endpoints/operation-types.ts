@@ -7424,9 +7424,57 @@ export type WalmartOperationOutputs = {
 		/** Indicates whether the keys Seller used are correctly associated. */
 		is_channel_match?: boolean | null;
 	};
-	'claims.addInformation': Record<string, WalmartJsonValue>;
+	'claims.addInformation': {
+		data?: {
+			message?: string | null;
+			documents?: Array<{
+				id?: string | null;
+				fileName?: string | null;
+				fileType?: string | null;
+				documentType?: string | null;
+			}> | null;
+		} | null;
+	};
 	'claims.downloadDocuments': FileOutput;
-	'claims.get': Record<string, WalmartJsonValue>;
+	'claims.get': {
+		data?: {
+			claimInfo?: {
+				claimNumber?: number | string | null;
+				claimsGroup?: string | null;
+				claimType?: string | null;
+				status?: string | null;
+				returnOrderId?: string | null;
+				purchaseOrderId?: string | null;
+				orderNo?: string | null;
+				trackingNo?: string | null;
+				carrier?: string | null;
+				claimAmount?: {
+					amount?: number | string | null;
+					currency?: string | null;
+				} | null;
+				paymentStatus?: string | null;
+				autoRejectCountdownMessage?: string | null;
+			} | null;
+			orderDetails?: {
+				customerName?: string | null;
+				fulfillmentCenterId?: string | null;
+				fulfillmentCenterName?: string | null;
+				shipMethod?: string | null;
+				orderedDate?: string | null;
+				deliverByDate?: string | null;
+				shipByDate?: string | null;
+				itemsDetails?: Array<{
+					quantity?: string | null;
+					sku?: string | null;
+					productName?: string | null;
+					chargesPerItem?: {
+						amount?: number | string | null;
+						currency?: string | null;
+					} | null;
+				}> | null;
+			} | null;
+		} | null;
+	};
 	'claims.getHistory': {
 		data?: {
 			currentClaimStatus?: string | null;
@@ -7444,8 +7492,31 @@ export type WalmartOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'claims.list': Record<string, WalmartJsonValue>;
-	'claims.submit': Record<string, WalmartJsonValue>;
+	'claims.list': {
+		data?: {
+			claims?: Array<{
+				claimNumber?: string | null;
+				claimDate?: string | null;
+				claimType?: string | null;
+				purchaseOrderId?: string | null;
+				claimAmount?: {
+					amount?: number | string | null;
+					currency?: string | null;
+				} | null;
+				trackingNo?: string | null;
+				status?: string | null;
+			}> | null;
+			totalPages?: number | string | null;
+			currentPage?: number | string | null;
+			totalElements?: number | string | null;
+		} | null;
+	};
+	'claims.submit': {
+		data?: {
+			claimNumber?: string | null;
+			message?: string | null;
+		} | null;
+	};
 	'disputes.getStatus': {
 		/** Statuses for the requested items. */
 		itemResponse?: Array<{
