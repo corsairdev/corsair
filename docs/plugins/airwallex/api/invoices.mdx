@@ -1,0 +1,2747 @@
+---
+title: "Airwallex API: Invoices"
+sidebarTitle: "Invoices"
+description: "Airwallex API reference for Invoices: 17 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createInvoice
+
+`invoices.createInvoice`
+
+Create an Invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.invoices.createInvoice({
+	body: { billing_customer_id: 'sample', currency: 'sample', request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  billing_customer_id: string,
+  collection_method?: string,
+  currency: string,
+  days_until_due?: number,
+  default_tax_percent?: number,
+  discounts?: {
+    coupon: {
+      id: string
+    },
+    type: string
+  }[],
+  due_at?: string,
+  enable_automatic_tax?: boolean,
+  footer?: string,
+  legal_entity_id?: string,
+  linked_payment_account_id?: string,
+  memo?: string,
+  metadata?: Record<string, string>,
+  number?: string,
+  payment_options?: {
+    payment_method_save?: {
+      mode?: string,
+      next_triggered_by?: string
+    },
+    payment_method_types?: string[]
+  },
+  payment_source_id?: string,
+  request_id: string,
+  ui_options?: {
+    theme_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_due` | `number` | Yes | — |
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `bank_transfer_instructions` | `object \| null` | No | — |
+| `billing_customer` | `object \| null` | No | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `collection_method` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `credit_note_amount_after_payment` | `number \| null` | No | — |
+| `credit_note_amount_before_payment` | `number \| null` | No | — |
+| `currency` | `string` | Yes | — |
+| `days_until_due` | `number \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+| `e_invoicing_document_id` | `string \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `finalized_at` | `string \| null` | No | — |
+| `footer` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `last_payment_attempt_at` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `memo` | `string \| null` | No | — |
+| `next_payment_attempt_at` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+| `paid_out_of_band` | `boolean` | Yes | — |
+| `past_payment_attempt_count` | `number \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `payment_status` | `string` | Yes | — |
+| `remaining_payment_attempt_count` | `number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `subscription_id` | `string \| null` | No | — |
+| `ui_options` | `object \| null` | No | — |
+| `total_amount` | `number` | Yes | — |
+| `total_discount_amounts` | `object[]` | Yes | — |
+| `total_tax_amount` | `number` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `voided_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bank_transfer_instructions full type">
+
+```text
+{
+  currency: string,
+  account_name: string,
+  account_category?: CHECKING | SAVINGS | BUSINESS | null,
+  bank_name?: string | null,
+  swift_code?: string | null,
+  transit_number?: string | null,
+  institution_number?: string | null,
+  charge_type?: OUR | null,
+  merchant_address?: {
+    country_code: string,
+    state?: string | null,
+    suburb?: string | null,
+    postcode?: string | null,
+    street_address?: string[] | null
+  } | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_customer full type">
+
+```text
+{
+  name?: string | null,
+  type?: BUSINESS | INDIVIDUAL | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null,
+  payment_method_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ui_options full type">
+
+```text
+{
+  theme_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_discount_amounts full type">
+
+```text
+{
+  amount: number,
+  applied_discount_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteInvoice
+
+`invoices.deleteInvoice`
+
+Delete a Draft Invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.invoices.deleteInvoice({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## invoicesAddLineItems
+
+`invoices.invoicesAddLineItems`
+
+Create Invoice Line Items and Add Them to an Invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.invoices.invoicesAddLineItems({
+	id: 'sample',
+	body: {
+		line_items: [{ description: 'sample' }],
+		request_id: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  line_items: {
+    description?: string,
+    discounts?: {
+      coupon: {
+        id: string
+      },
+      type: string
+    }[],
+    metadata?: Record<string, string>,
+    price?: {
+      description?: string,
+      flat_amount?: number,
+      pricing_model: string,
+      product?: {
+        description?: string,
+        metadata?: Record<string, string>,
+        name: string,
+        tax_code?: string,
+        unit?: string
+      },
+      product_id?: string,
+      tax_included?: boolean,
+      unit_amount?: number
+    },
+    price_id?: string,
+    quantity?: number,
+    tax_percent?: number
+  }[],
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_due` | `number` | Yes | — |
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `bank_transfer_instructions` | `object \| null` | No | — |
+| `billing_customer` | `object \| null` | No | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `collection_method` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `credit_note_amount_after_payment` | `number \| null` | No | — |
+| `credit_note_amount_before_payment` | `number \| null` | No | — |
+| `currency` | `string` | Yes | — |
+| `days_until_due` | `number \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+| `e_invoicing_document_id` | `string \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `finalized_at` | `string \| null` | No | — |
+| `footer` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `last_payment_attempt_at` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `memo` | `string \| null` | No | — |
+| `next_payment_attempt_at` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+| `paid_out_of_band` | `boolean` | Yes | — |
+| `past_payment_attempt_count` | `number \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `payment_status` | `string` | Yes | — |
+| `remaining_payment_attempt_count` | `number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `subscription_id` | `string \| null` | No | — |
+| `ui_options` | `object \| null` | No | — |
+| `total_amount` | `number` | Yes | — |
+| `total_discount_amounts` | `object[]` | Yes | — |
+| `total_tax_amount` | `number` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `voided_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bank_transfer_instructions full type">
+
+```text
+{
+  currency: string,
+  account_name: string,
+  account_category?: CHECKING | SAVINGS | BUSINESS | null,
+  bank_name?: string | null,
+  swift_code?: string | null,
+  transit_number?: string | null,
+  institution_number?: string | null,
+  charge_type?: OUR | null,
+  merchant_address?: {
+    country_code: string,
+    state?: string | null,
+    suburb?: string | null,
+    postcode?: string | null,
+    street_address?: string[] | null
+  } | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_customer full type">
+
+```text
+{
+  name?: string | null,
+  type?: BUSINESS | INDIVIDUAL | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null,
+  payment_method_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ui_options full type">
+
+```text
+{
+  theme_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_discount_amounts full type">
+
+```text
+{
+  amount: number,
+  applied_discount_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoicesDeleteLineItems
+
+`invoices.invoicesDeleteLineItems`
+
+Delete Invoice Line Items Within an Invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.invoices.invoicesDeleteLineItems({
+	id: 'sample',
+	body: {
+		line_item_ids: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  line_item_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_due` | `number` | Yes | — |
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `bank_transfer_instructions` | `object \| null` | No | — |
+| `billing_customer` | `object \| null` | No | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `collection_method` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `credit_note_amount_after_payment` | `number \| null` | No | — |
+| `credit_note_amount_before_payment` | `number \| null` | No | — |
+| `currency` | `string` | Yes | — |
+| `days_until_due` | `number \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+| `e_invoicing_document_id` | `string \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `finalized_at` | `string \| null` | No | — |
+| `footer` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `last_payment_attempt_at` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `memo` | `string \| null` | No | — |
+| `next_payment_attempt_at` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+| `paid_out_of_band` | `boolean` | Yes | — |
+| `past_payment_attempt_count` | `number \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `payment_status` | `string` | Yes | — |
+| `remaining_payment_attempt_count` | `number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `subscription_id` | `string \| null` | No | — |
+| `ui_options` | `object \| null` | No | — |
+| `total_amount` | `number` | Yes | — |
+| `total_discount_amounts` | `object[]` | Yes | — |
+| `total_tax_amount` | `number` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `voided_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bank_transfer_instructions full type">
+
+```text
+{
+  currency: string,
+  account_name: string,
+  account_category?: CHECKING | SAVINGS | BUSINESS | null,
+  bank_name?: string | null,
+  swift_code?: string | null,
+  transit_number?: string | null,
+  institution_number?: string | null,
+  charge_type?: OUR | null,
+  merchant_address?: {
+    country_code: string,
+    state?: string | null,
+    suburb?: string | null,
+    postcode?: string | null,
+    street_address?: string[] | null
+  } | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_customer full type">
+
+```text
+{
+  name?: string | null,
+  type?: BUSINESS | INDIVIDUAL | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null,
+  payment_method_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ui_options full type">
+
+```text
+{
+  theme_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_discount_amounts full type">
+
+```text
+{
+  amount: number,
+  applied_discount_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoicesFinalize
+
+`invoices.invoicesFinalize`
+
+Finalize an Invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.invoices.invoicesFinalize({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_due` | `number` | Yes | — |
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `bank_transfer_instructions` | `object \| null` | No | — |
+| `billing_customer` | `object \| null` | No | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `collection_method` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `credit_note_amount_after_payment` | `number \| null` | No | — |
+| `credit_note_amount_before_payment` | `number \| null` | No | — |
+| `currency` | `string` | Yes | — |
+| `days_until_due` | `number \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+| `e_invoicing_document_id` | `string \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `finalized_at` | `string \| null` | No | — |
+| `footer` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `last_payment_attempt_at` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `memo` | `string \| null` | No | — |
+| `next_payment_attempt_at` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+| `paid_out_of_band` | `boolean` | Yes | — |
+| `past_payment_attempt_count` | `number \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `payment_status` | `string` | Yes | — |
+| `remaining_payment_attempt_count` | `number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `subscription_id` | `string \| null` | No | — |
+| `ui_options` | `object \| null` | No | — |
+| `total_amount` | `number` | Yes | — |
+| `total_discount_amounts` | `object[]` | Yes | — |
+| `total_tax_amount` | `number` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `voided_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bank_transfer_instructions full type">
+
+```text
+{
+  currency: string,
+  account_name: string,
+  account_category?: CHECKING | SAVINGS | BUSINESS | null,
+  bank_name?: string | null,
+  swift_code?: string | null,
+  transit_number?: string | null,
+  institution_number?: string | null,
+  charge_type?: OUR | null,
+  merchant_address?: {
+    country_code: string,
+    state?: string | null,
+    suburb?: string | null,
+    postcode?: string | null,
+    street_address?: string[] | null
+  } | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_customer full type">
+
+```text
+{
+  name?: string | null,
+  type?: BUSINESS | INDIVIDUAL | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null,
+  payment_method_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ui_options full type">
+
+```text
+{
+  theme_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_discount_amounts full type">
+
+```text
+{
+  amount: number,
+  applied_discount_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoicesListLineItems
+
+`invoices.invoicesListLineItems`
+
+List all Invoice Line Items
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.invoices.invoicesListLineItems({ id: 'sample', page: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  amount: number,
+  applied_discounts: {
+    amount_off?: number | null,
+    applied_to: string,
+    applied_to_id: string,
+    billing_customer_id: string,
+    checkout_id?: string | null,
+    created_at?: string | null,
+    currency?: string | null,
+    discount_model: string,
+    duration?: {
+      period: number,
+      period_unit: string
+    } | null,
+    duration_type: string,
+    ends_at?: string | null,
+    id: string,
+    name: string,
+    percentage_off?: number | null,
+    source: string,
+    source_id?: string | null,
+    starts_at: string,
+    updated_at?: string | null
+  }[],
+  created_at: string,
+  currency: string,
+  description?: string | null,
+  discount_amounts: {
+    amount: number,
+    applied_discount_id: string
+  }[],
+  id: string,
+  invoice_id: string,
+  label?: string | null,
+  line_item_group_id?: string | null,
+  period_ends_at?: string | null,
+  period_starts_at?: string | null,
+  price?: {
+    active: boolean,
+    billing_type?: string | null,
+    created_at: string,
+    currency: string,
+    description?: string | null,
+    flat_amount?: number | null,
+    id: string,
+    lot?: {
+      rounding_mode: string,
+      size: number
+    } | null,
+    meter_id?: string | null,
+    metered: boolean,
+    pricing_model: string,
+    product: {
+      active: boolean,
+      created_at: string,
+      description?: string | null,
+      id: string,
+      name: string,
+      tax_code?: string | null,
+      unit: string,
+      updated_at: string
+    },
+    product_id: string,
+    recurring?: {
+      period: number,
+      period_unit: string
+    } | null,
+    tax_included: boolean,
+    tiers?: {
+      flat_amount?: number | null,
+      level?: number | null,
+      lot?: {
+        rounding_mode: string,
+        size: number
+      } | null,
+      unit_amount?: number | null,
+      unit_description?: string | null,
+      upper_bound?: number | null
+    }[] | null,
+    type: string,
+    unit_amount?: number | null,
+    unit_description?: string | null,
+    updated_at: string,
+    purpose?: CHARGE | CREDIT_CONSUMPTION | null,
+    credit_unit_id?: string | null
+  } | null,
+  quantity?: number | null,
+  price_tier?: {
+    flat_amount?: number | null,
+    level: number,
+    lower_bound?: number | null,
+    unit_amount?: number | null,
+    upper_bound?: number | null
+  } | null,
+  rate_card_item?: {
+    created_at: string,
+    dimension_values: Record<string, string>,
+    id: string,
+    lot?: {
+      rounding_mode: string,
+      size: number
+    } | null,
+    pricing_model: string,
+    rate_card_id: string,
+    tiers?: {
+      flat_amount?: number | null,
+      level?: number | null,
+      lot?: {
+        rounding_mode: string,
+        size: number
+      } | null,
+      unit_amount?: number | null,
+      unit_description?: string | null,
+      upper_bound?: number | null
+    }[] | null,
+    unit_amount?: number | null,
+    unit_description?: string | null
+  } | null,
+  rate_card_item_tier?: {
+    flat_amount?: number | null,
+    level: number,
+    lower_bound?: number | null,
+    unit_amount?: number | null,
+    upper_bound?: number | null
+  } | null,
+  remaining_creditable_amount?: number | null,
+  remaining_creditable_quantity?: number | null,
+  tax_amount?: number | null,
+  tax_breakdown?: {
+    name: string,
+    tax_amount: number,
+    tax_percent: number,
+    taxable_amount: number
+  }[] | null,
+  tax_percent?: number | null,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoicesPreview
+
+`invoices.invoicesPreview`
+
+Preview an Invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.invoices.invoicesPreview({
+	body: { billing_customer_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  billing_customer_id?: string,
+  billing_cycle_anchor_at?: string,
+  default_tax_percent?: number,
+  discounts?: {
+    coupon: {
+      id: string
+    },
+    type: string
+  }[],
+  enable_automatic_tax?: boolean,
+  ends_at?: string,
+  items?: {
+    discounts?: {
+      coupon: {
+        id: string
+      },
+      type: string
+    }[],
+    price_id?: string,
+    quantity?: number,
+    rate_card_id?: string,
+    rate_card_version?: number,
+    tax_percent?: number,
+    id?: string,
+    deleted?: boolean,
+    proration_mode?: NONE | PRORATED | ALL | CUSTOM,
+    proration_value?: JsonValue
+  }[],
+  legal_entity_id?: string,
+  starts_at?: string,
+  subscription_id?: string,
+  trial_ends_at?: string,
+  billing_action?: DEFER_CHARGE_AND_KEEP_CYCLE | IMMEDIATE_CHARGE_AND_KEEP_CYCLE | IMMEDIATE_CHARGE_AND_RESET_CYCLE,
+  default_proration_mode?: NONE | PRORATED | ALL,
+  proration_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `subscription_id` | `string \| null` | No | — |
+| `total_amount` | `number` | Yes | — |
+| `total_discount_amounts` | `object[]` | Yes | — |
+| `total_tax_amount` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  amount: number,
+  applied_discounts: {
+    amount_off?: number | null,
+    applied_to: string,
+    applied_to_id: string,
+    billing_customer_id: string,
+    checkout_id?: string | null,
+    created_at?: string | null,
+    currency?: string | null,
+    discount_model: string,
+    duration?: {
+      period: number,
+      period_unit: string
+    } | null,
+    duration_type: string,
+    ends_at?: string | null,
+    id: string,
+    name: string,
+    percentage_off?: number | null,
+    source: string,
+    source_id?: string | null,
+    starts_at: string,
+    updated_at?: string | null
+  }[],
+  currency: string,
+  discount_amounts: {
+    amount: number,
+    applied_discount_id: string
+  }[],
+  period_ends_at?: string | null,
+  period_starts_at?: string | null,
+  price: {
+    active: boolean,
+    billing_type?: string | null,
+    created_at: string,
+    currency: string,
+    description?: string | null,
+    flat_amount?: number | null,
+    id: string,
+    lot?: {
+      rounding_mode: string,
+      size: number
+    } | null,
+    meter_id?: string | null,
+    metered: boolean,
+    pricing_model: string,
+    product_id: string,
+    recurring?: {
+      period: number,
+      period_unit: string
+    } | null,
+    tax_included: boolean,
+    tiers?: {
+      flat_amount?: number | null,
+      level?: number | null,
+      lot?: {
+        rounding_mode: string,
+        size: number
+      } | null,
+      unit_amount?: number | null,
+      unit_description?: string | null,
+      upper_bound?: number | null
+    }[] | null,
+    type: string,
+    unit_amount?: number | null,
+    unit_description?: string | null,
+    updated_at: string,
+    purpose?: CHARGE | CREDIT_CONSUMPTION | null,
+    credit_unit_id?: string | null
+  },
+  quantity: number,
+  remaining_creditable_quantity?: number | null,
+  tax_amount?: number | null,
+  tax_breakdown?: {
+    name: string,
+    tax_amount: number,
+    tax_percent: number,
+    taxable_amount: number
+  }[] | null,
+  tax_percent?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="total_discount_amounts full type">
+
+```text
+{
+  amount: number,
+  applied_discount_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoicesRetrieveLineItem
+
+`invoices.invoicesRetrieveLineItem`
+
+Retrieve an Invoice Line Item
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.invoices.invoicesRetrieveLineItem({ id: 'sample', item_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `item_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | Yes | — |
+| `applied_discounts` | `object[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `discount_amounts` | `object[]` | Yes | — |
+| `id` | `string` | Yes | — |
+| `invoice_id` | `string` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `line_item_group_id` | `string \| null` | No | — |
+| `period_ends_at` | `string \| null` | No | — |
+| `period_starts_at` | `string \| null` | No | — |
+| `price` | `object \| null` | No | — |
+| `quantity` | `number \| null` | No | — |
+| `price_tier` | `object \| null` | No | — |
+| `rate_card_item` | `object \| null` | No | — |
+| `rate_card_item_tier` | `object \| null` | No | — |
+| `remaining_creditable_amount` | `number \| null` | No | — |
+| `remaining_creditable_quantity` | `number \| null` | No | — |
+| `tax_amount` | `number \| null` | No | — |
+| `tax_breakdown` | `object[] \| null` | No | — |
+| `tax_percent` | `number \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="discount_amounts full type">
+
+```text
+{
+  amount: number,
+  applied_discount_id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  active: boolean,
+  billing_type?: string | null,
+  created_at: string,
+  currency: string,
+  description?: string | null,
+  flat_amount?: number | null,
+  id: string,
+  lot?: {
+    rounding_mode: string,
+    size: number
+  } | null,
+  meter_id?: string | null,
+  metered: boolean,
+  pricing_model: string,
+  product: {
+    active: boolean,
+    created_at: string,
+    description?: string | null,
+    id: string,
+    name: string,
+    tax_code?: string | null,
+    unit: string,
+    updated_at: string
+  },
+  product_id: string,
+  recurring?: {
+    period: number,
+    period_unit: string
+  } | null,
+  tax_included: boolean,
+  tiers?: {
+    flat_amount?: number | null,
+    level?: number | null,
+    lot?: {
+      rounding_mode: string,
+      size: number
+    } | null,
+    unit_amount?: number | null,
+    unit_description?: string | null,
+    upper_bound?: number | null
+  }[] | null,
+  type: string,
+  unit_amount?: number | null,
+  unit_description?: string | null,
+  updated_at: string,
+  purpose?: CHARGE | CREDIT_CONSUMPTION | null,
+  credit_unit_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price_tier full type">
+
+```text
+{
+  flat_amount?: number | null,
+  level: number,
+  lower_bound?: number | null,
+  unit_amount?: number | null,
+  upper_bound?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rate_card_item full type">
+
+```text
+{
+  created_at: string,
+  dimension_values: Record<string, string>,
+  id: string,
+  lot?: {
+    rounding_mode: string,
+    size: number
+  } | null,
+  pricing_model: string,
+  rate_card_id: string,
+  tiers?: {
+    flat_amount?: number | null,
+    level?: number | null,
+    lot?: {
+      rounding_mode: string,
+      size: number
+    } | null,
+    unit_amount?: number | null,
+    unit_description?: string | null,
+    upper_bound?: number | null
+  }[] | null,
+  unit_amount?: number | null,
+  unit_description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rate_card_item_tier full type">
+
+```text
+{
+  flat_amount?: number | null,
+  level: number,
+  lower_bound?: number | null,
+  unit_amount?: number | null,
+  upper_bound?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tax_breakdown full type">
+
+```text
+{
+  name: string,
+  tax_amount: number,
+  tax_percent: number,
+  taxable_amount: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoicesUpdateLineItems
+
+`invoices.invoicesUpdateLineItems`
+
+Update Invoice Line Items in an Invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.invoices.invoicesUpdateLineItems({
+	id: 'sample',
+	body: {
+		line_items: [{ id: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  line_items: {
+    description?: string,
+    discounts?: {
+      coupon: {
+        id: string
+      },
+      type?: string
+    }[],
+    id: string,
+    metadata?: Record<string, string>,
+    quantity?: number,
+    tax_percent?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_due` | `number` | Yes | — |
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `bank_transfer_instructions` | `object \| null` | No | — |
+| `billing_customer` | `object \| null` | No | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `collection_method` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `credit_note_amount_after_payment` | `number \| null` | No | — |
+| `credit_note_amount_before_payment` | `number \| null` | No | — |
+| `currency` | `string` | Yes | — |
+| `days_until_due` | `number \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+| `e_invoicing_document_id` | `string \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `finalized_at` | `string \| null` | No | — |
+| `footer` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `last_payment_attempt_at` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `memo` | `string \| null` | No | — |
+| `next_payment_attempt_at` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+| `paid_out_of_band` | `boolean` | Yes | — |
+| `past_payment_attempt_count` | `number \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `payment_status` | `string` | Yes | — |
+| `remaining_payment_attempt_count` | `number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `subscription_id` | `string \| null` | No | — |
+| `ui_options` | `object \| null` | No | — |
+| `total_amount` | `number` | Yes | — |
+| `total_discount_amounts` | `object[]` | Yes | — |
+| `total_tax_amount` | `number` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `voided_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bank_transfer_instructions full type">
+
+```text
+{
+  currency: string,
+  account_name: string,
+  account_category?: CHECKING | SAVINGS | BUSINESS | null,
+  bank_name?: string | null,
+  swift_code?: string | null,
+  transit_number?: string | null,
+  institution_number?: string | null,
+  charge_type?: OUR | null,
+  merchant_address?: {
+    country_code: string,
+    state?: string | null,
+    suburb?: string | null,
+    postcode?: string | null,
+    street_address?: string[] | null
+  } | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_customer full type">
+
+```text
+{
+  name?: string | null,
+  type?: BUSINESS | INDIVIDUAL | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null,
+  payment_method_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ui_options full type">
+
+```text
+{
+  theme_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_discount_amounts full type">
+
+```text
+{
+  amount: number,
+  applied_discount_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoicesVoid
+
+`invoices.invoicesVoid`
+
+Void an Invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.invoices.invoicesVoid({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_due` | `number` | Yes | — |
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `bank_transfer_instructions` | `object \| null` | No | — |
+| `billing_customer` | `object \| null` | No | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `collection_method` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `credit_note_amount_after_payment` | `number \| null` | No | — |
+| `credit_note_amount_before_payment` | `number \| null` | No | — |
+| `currency` | `string` | Yes | — |
+| `days_until_due` | `number \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+| `e_invoicing_document_id` | `string \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `finalized_at` | `string \| null` | No | — |
+| `footer` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `last_payment_attempt_at` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `memo` | `string \| null` | No | — |
+| `next_payment_attempt_at` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+| `paid_out_of_band` | `boolean` | Yes | — |
+| `past_payment_attempt_count` | `number \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `payment_status` | `string` | Yes | — |
+| `remaining_payment_attempt_count` | `number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `subscription_id` | `string \| null` | No | — |
+| `ui_options` | `object \| null` | No | — |
+| `total_amount` | `number` | Yes | — |
+| `total_discount_amounts` | `object[]` | Yes | — |
+| `total_tax_amount` | `number` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `voided_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bank_transfer_instructions full type">
+
+```text
+{
+  currency: string,
+  account_name: string,
+  account_category?: CHECKING | SAVINGS | BUSINESS | null,
+  bank_name?: string | null,
+  swift_code?: string | null,
+  transit_number?: string | null,
+  institution_number?: string | null,
+  charge_type?: OUR | null,
+  merchant_address?: {
+    country_code: string,
+    state?: string | null,
+    suburb?: string | null,
+    postcode?: string | null,
+    street_address?: string[] | null
+  } | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_customer full type">
+
+```text
+{
+  name?: string | null,
+  type?: BUSINESS | INDIVIDUAL | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null,
+  payment_method_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ui_options full type">
+
+```text
+{
+  theme_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_discount_amounts full type">
+
+```text
+{
+  amount: number,
+  applied_discount_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoices
+
+`invoices.listInvoices`
+
+List all Invoices
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.invoices.listInvoices({ page: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_customer_id` | `string` | No | — |
+| `subscription_id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `payment_status` | `string` | No | — |
+| `from_created_at` | `string` | No | — |
+| `to_created_at` | `string` | No | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  amount_due: number,
+  applied_discounts: {
+    amount_off?: number | null,
+    applied_to: string,
+    applied_to_id: string,
+    billing_customer_id: string,
+    checkout_id?: string | null,
+    created_at?: string | null,
+    currency?: string | null,
+    discount_model: string,
+    duration?: {
+      period: number,
+      period_unit: string
+    } | null,
+    duration_type: string,
+    ends_at?: string | null,
+    id: string,
+    name: string,
+    percentage_off?: number | null,
+    source: string,
+    source_id?: string | null,
+    starts_at: string,
+    updated_at?: string | null
+  }[],
+  automatic_tax_status: APPLIED | LOCATION_NOT_SUPPORTED | LOCATION_NOT_REGISTERED_BY_MERCHANT | ADDRESS_INCOMPLETE | DISABLED,
+  bank_transfer_instructions?: {
+    currency: string,
+    account_name: string,
+    account_category?: CHECKING | SAVINGS | BUSINESS | null,
+    bank_name?: string | null,
+    swift_code?: string | null,
+    transit_number?: string | null,
+    institution_number?: string | null,
+    charge_type?: OUR | null,
+    merchant_address?: {
+      country_code: string,
+      state?: string | null,
+      suburb?: string | null,
+      postcode?: string | null,
+      street_address?: string[] | null
+    } | null,
+    reference?: string | null
+  } | null,
+  billing_customer?: {
+    name?: string | null,
+    type?: BUSINESS | INDIVIDUAL | null
+  } | null,
+  billing_customer_id: string,
+  collection_method?: string | null,
+  created_at: string,
+  credit_note_amount_after_payment?: number | null,
+  credit_note_amount_before_payment?: number | null,
+  currency: string,
+  days_until_due?: number | null,
+  default_tax_percent?: number | null,
+  due_at?: string | null,
+  e_invoicing_document_id?: string | null,
+  enable_automatic_tax: boolean,
+  finalized_at?: string | null,
+  footer?: string | null,
+  id: string,
+  last_payment_attempt_at?: string | null,
+  legal_entity_id?: string | null,
+  linked_payment_account_id?: string | null,
+  memo?: string | null,
+  next_payment_attempt_at?: string | null,
+  number?: string | null,
+  paid_at?: string | null,
+  paid_out_of_band: boolean,
+  past_payment_attempt_count?: number | null,
+  payment_options?: {
+    payment_method_save?: {
+      mode?: string | null,
+      next_triggered_by?: string | null
+    } | null,
+    payment_method_types?: string[] | null
+  } | null,
+  payment_source_id?: string | null,
+  payment_status: string,
+  remaining_payment_attempt_count?: number | null,
+  status: string,
+  subscription_id?: string | null,
+  ui_options?: {
+    theme_id?: string | null
+  } | null,
+  total_amount: number,
+  total_discount_amounts: {
+    amount: number,
+    applied_discount_id: string
+  }[],
+  total_tax_amount: number,
+  updated_at: string,
+  voided_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLineItemGroups
+
+`invoices.listLineItemGroups`
+
+List all Invoice Line Item Groups
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.invoices.listLineItemGroups({ id: 'sample', page: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  invoice_id: string,
+  label?: string | null,
+  period_ends_at?: string | null,
+  period_starts_at?: string | null,
+  total_amount?: number | null,
+  total_discount_amount?: number | null,
+  total_quantity?: number | null,
+  total_remaining_creditable_amount?: number | null,
+  total_remaining_creditable_quantity?: number | null,
+  total_tax_amount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAsPaid
+
+`invoices.markAsPaid`
+
+Mark an Invoice As Paid
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.invoices.markAsPaid({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_due` | `number` | Yes | — |
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `bank_transfer_instructions` | `object \| null` | No | — |
+| `billing_customer` | `object \| null` | No | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `collection_method` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `credit_note_amount_after_payment` | `number \| null` | No | — |
+| `credit_note_amount_before_payment` | `number \| null` | No | — |
+| `currency` | `string` | Yes | — |
+| `days_until_due` | `number \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+| `e_invoicing_document_id` | `string \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `finalized_at` | `string \| null` | No | — |
+| `footer` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `last_payment_attempt_at` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `memo` | `string \| null` | No | — |
+| `next_payment_attempt_at` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+| `paid_out_of_band` | `boolean` | Yes | — |
+| `past_payment_attempt_count` | `number \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `payment_status` | `string` | Yes | — |
+| `remaining_payment_attempt_count` | `number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `subscription_id` | `string \| null` | No | — |
+| `ui_options` | `object \| null` | No | — |
+| `total_amount` | `number` | Yes | — |
+| `total_discount_amounts` | `object[]` | Yes | — |
+| `total_tax_amount` | `number` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `voided_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bank_transfer_instructions full type">
+
+```text
+{
+  currency: string,
+  account_name: string,
+  account_category?: CHECKING | SAVINGS | BUSINESS | null,
+  bank_name?: string | null,
+  swift_code?: string | null,
+  transit_number?: string | null,
+  institution_number?: string | null,
+  charge_type?: OUR | null,
+  merchant_address?: {
+    country_code: string,
+    state?: string | null,
+    suburb?: string | null,
+    postcode?: string | null,
+    street_address?: string[] | null
+  } | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_customer full type">
+
+```text
+{
+  name?: string | null,
+  type?: BUSINESS | INDIVIDUAL | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null,
+  payment_method_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ui_options full type">
+
+```text
+{
+  theme_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_discount_amounts full type">
+
+```text
+{
+  amount: number,
+  applied_discount_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## payInvoice
+
+`invoices.payInvoice`
+
+Pay an Invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.invoices.payInvoice({
+	id: 'sample',
+	body: { payment_source_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payment_source_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_due` | `number` | Yes | — |
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `bank_transfer_instructions` | `object \| null` | No | — |
+| `billing_customer` | `object \| null` | No | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `collection_method` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `credit_note_amount_after_payment` | `number \| null` | No | — |
+| `credit_note_amount_before_payment` | `number \| null` | No | — |
+| `currency` | `string` | Yes | — |
+| `days_until_due` | `number \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+| `e_invoicing_document_id` | `string \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `finalized_at` | `string \| null` | No | — |
+| `footer` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `last_payment_attempt_at` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `memo` | `string \| null` | No | — |
+| `next_payment_attempt_at` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+| `paid_out_of_band` | `boolean` | Yes | — |
+| `past_payment_attempt_count` | `number \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `payment_status` | `string` | Yes | — |
+| `remaining_payment_attempt_count` | `number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `subscription_id` | `string \| null` | No | — |
+| `ui_options` | `object \| null` | No | — |
+| `total_amount` | `number` | Yes | — |
+| `total_discount_amounts` | `object[]` | Yes | — |
+| `total_tax_amount` | `number` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `voided_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bank_transfer_instructions full type">
+
+```text
+{
+  currency: string,
+  account_name: string,
+  account_category?: CHECKING | SAVINGS | BUSINESS | null,
+  bank_name?: string | null,
+  swift_code?: string | null,
+  transit_number?: string | null,
+  institution_number?: string | null,
+  charge_type?: OUR | null,
+  merchant_address?: {
+    country_code: string,
+    state?: string | null,
+    suburb?: string | null,
+    postcode?: string | null,
+    street_address?: string[] | null
+  } | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_customer full type">
+
+```text
+{
+  name?: string | null,
+  type?: BUSINESS | INDIVIDUAL | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null,
+  payment_method_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ui_options full type">
+
+```text
+{
+  theme_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_discount_amounts full type">
+
+```text
+{
+  amount: number,
+  applied_discount_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveInvoice
+
+`invoices.retrieveInvoice`
+
+Retrieve an Invoice
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.invoices.retrieveInvoice({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_due` | `number` | Yes | — |
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `bank_transfer_instructions` | `object \| null` | No | — |
+| `billing_customer` | `object \| null` | No | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `collection_method` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `credit_note_amount_after_payment` | `number \| null` | No | — |
+| `credit_note_amount_before_payment` | `number \| null` | No | — |
+| `currency` | `string` | Yes | — |
+| `days_until_due` | `number \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+| `e_invoicing_document_id` | `string \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `finalized_at` | `string \| null` | No | — |
+| `footer` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `last_payment_attempt_at` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `memo` | `string \| null` | No | — |
+| `next_payment_attempt_at` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+| `paid_out_of_band` | `boolean` | Yes | — |
+| `past_payment_attempt_count` | `number \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `payment_status` | `string` | Yes | — |
+| `remaining_payment_attempt_count` | `number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `subscription_id` | `string \| null` | No | — |
+| `ui_options` | `object \| null` | No | — |
+| `total_amount` | `number` | Yes | — |
+| `total_discount_amounts` | `object[]` | Yes | — |
+| `total_tax_amount` | `number` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `voided_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bank_transfer_instructions full type">
+
+```text
+{
+  currency: string,
+  account_name: string,
+  account_category?: CHECKING | SAVINGS | BUSINESS | null,
+  bank_name?: string | null,
+  swift_code?: string | null,
+  transit_number?: string | null,
+  institution_number?: string | null,
+  charge_type?: OUR | null,
+  merchant_address?: {
+    country_code: string,
+    state?: string | null,
+    suburb?: string | null,
+    postcode?: string | null,
+    street_address?: string[] | null
+  } | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_customer full type">
+
+```text
+{
+  name?: string | null,
+  type?: BUSINESS | INDIVIDUAL | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null,
+  payment_method_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ui_options full type">
+
+```text
+{
+  theme_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_discount_amounts full type">
+
+```text
+{
+  amount: number,
+  applied_discount_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveLineItemGroups
+
+`invoices.retrieveLineItemGroups`
+
+Retrieve an Invoice Line Item Group
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.invoices.retrieveLineItemGroups({ id: 'sample', group_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `invoice_id` | `string` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `period_ends_at` | `string \| null` | No | — |
+| `period_starts_at` | `string \| null` | No | — |
+| `total_amount` | `number \| null` | No | — |
+| `total_discount_amount` | `number \| null` | No | — |
+| `total_quantity` | `number \| null` | No | — |
+| `total_remaining_creditable_amount` | `number \| null` | No | — |
+| `total_remaining_creditable_quantity` | `number \| null` | No | — |
+| `total_tax_amount` | `number \| null` | No | — |
+
+
+
+---
+
+## updateInvoice
+
+`invoices.updateInvoice`
+
+Update an Invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.invoices.updateInvoice({
+	id: 'sample',
+	body: { billing_customer_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  billing_customer_id?: string,
+  collection_method?: string,
+  currency?: string,
+  days_until_due?: number,
+  default_tax_percent?: number,
+  discounts?: {
+    coupon: {
+      id: string
+    },
+    type?: string
+  }[],
+  due_at?: string,
+  enable_automatic_tax?: boolean,
+  footer?: string,
+  legal_entity_id?: string,
+  linked_payment_account_id?: string,
+  memo?: string,
+  metadata?: Record<string, string>,
+  payment_options?: {
+    payment_method_save?: {
+      mode?: string,
+      next_triggered_by?: string
+    },
+    payment_method_types?: string[]
+  },
+  payment_source_id?: string,
+  ui_options?: {
+    theme_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_due` | `number` | Yes | — |
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `bank_transfer_instructions` | `object \| null` | No | — |
+| `billing_customer` | `object \| null` | No | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `collection_method` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `credit_note_amount_after_payment` | `number \| null` | No | — |
+| `credit_note_amount_before_payment` | `number \| null` | No | — |
+| `currency` | `string` | Yes | — |
+| `days_until_due` | `number \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `due_at` | `string \| null` | No | — |
+| `e_invoicing_document_id` | `string \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `finalized_at` | `string \| null` | No | — |
+| `footer` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `last_payment_attempt_at` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `memo` | `string \| null` | No | — |
+| `next_payment_attempt_at` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+| `paid_out_of_band` | `boolean` | Yes | — |
+| `past_payment_attempt_count` | `number \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `payment_status` | `string` | Yes | — |
+| `remaining_payment_attempt_count` | `number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `subscription_id` | `string \| null` | No | — |
+| `ui_options` | `object \| null` | No | — |
+| `total_amount` | `number` | Yes | — |
+| `total_discount_amounts` | `object[]` | Yes | — |
+| `total_tax_amount` | `number` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `voided_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bank_transfer_instructions full type">
+
+```text
+{
+  currency: string,
+  account_name: string,
+  account_category?: CHECKING | SAVINGS | BUSINESS | null,
+  bank_name?: string | null,
+  swift_code?: string | null,
+  transit_number?: string | null,
+  institution_number?: string | null,
+  charge_type?: OUR | null,
+  merchant_address?: {
+    country_code: string,
+    state?: string | null,
+    suburb?: string | null,
+    postcode?: string | null,
+    street_address?: string[] | null
+  } | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_customer full type">
+
+```text
+{
+  name?: string | null,
+  type?: BUSINESS | INDIVIDUAL | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null,
+  payment_method_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ui_options full type">
+
+```text
+{
+  theme_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_discount_amounts full type">
+
+```text
+{
+  amount: number,
+  applied_discount_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

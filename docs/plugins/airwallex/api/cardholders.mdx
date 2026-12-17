@@ -1,0 +1,475 @@
+---
+title: "Airwallex API: Cardholders"
+sidebarTitle: "Cardholders"
+description: "Airwallex API reference for Cardholders: 5 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCardholder
+
+`cardholders.createCardholder`
+
+Create a Cardholder
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.cardholders.createCardholder({
+	body: {
+		email: 'sample@example.org',
+		individual: {
+			address: {
+				city: 'sample',
+				country: 'sample',
+				line1: 'sample',
+				postcode: 'sample',
+			},
+			date_of_birth: '2026-01-01',
+			express_consent_obtained: 'sample',
+			name: { first_name: 'sample', last_name: 'sample' },
+		},
+		type: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  individual: {
+    address: {
+      city: string,
+      country: string,
+      line1: string,
+      line2?: string,
+      postcode: string,
+      state?: string
+    },
+    cardholder_agreement_terms_consent_obtained?: string,
+    date_of_birth: string,
+    employers?: {
+      business_identifiers?: {
+        country_code?: string,
+        number?: string,
+        type?: BRN | EIN | SSN | VAT
+      }[],
+      business_name?: string
+    }[],
+    express_consent_obtained: string,
+    identification?: {
+      country: string,
+      document_back_file_id?: string,
+      document_front_file_id?: string,
+      expiry_date: string,
+      gender?: M | F,
+      number: string,
+      state?: string,
+      type: PASSPORT | DRIVERS_LICENSE | ID_CARD
+    },
+    name: {
+      first_name: string,
+      last_name: string,
+      middle_name?: string,
+      title?: string
+    },
+    nationality?: string,
+    paperless_notification_consent_obtained?: string,
+    privacy_policy_terms_consent_obtained?: string,
+    tax_identification_number?: string
+  },
+  mobile_number?: string,
+  postal_address?: {
+    city: string,
+    country: string,
+    line1: string,
+    line2?: string,
+    postcode: string,
+    state?: string
+  },
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardholder_id` | `string \| null` | No | — |
+| `individual` | `object \| null` | No | — |
+| `postal_address` | `object \| null` | No | — |
+| `status` | `INCOMPLETE \| PENDING \| READY \| DISABLED \| DELETED \| null` | No | — |
+| `type` | `INDIVIDUAL \| DELEGATE \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="individual full type">
+
+```text
+{
+  employers?: {
+    business_identifiers?: {
+      country_code?: string | null,
+      number?: string | null,
+      type?: BRN | EIN | SSN | VAT | null
+    }[] | null,
+    business_name?: string | null
+  }[] | null,
+  name: {
+    middle_name?: string | null,
+    title?: string | null
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="postal_address full type">
+
+```text
+{
+  city: string,
+  country: string,
+  line1: string,
+  line2?: string | null,
+  postcode: string,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCardholder
+
+`cardholders.deleteCardholder`
+
+Delete a Cardholder
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.cardholders.deleteCardholder({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardholder_id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## listCardholders
+
+`cardholders.listCardholders`
+
+List all Cardholders
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.cardholders.listCardholders({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardholder_status` | `PENDING \| READY \| DISABLED \| INCOMPLETE` | No | — |
+| `email` | `string` | No | — |
+| `page_num` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  cardholder_id?: string | null,
+  individual?: {
+    employers?: {
+      business_identifiers?: {
+        country_code?: string | null,
+        number?: string | null,
+        type?: BRN | EIN | SSN | VAT | null
+      }[] | null,
+      business_name?: string | null
+    }[] | null,
+    name: {
+      middle_name?: string | null,
+      title?: string | null
+    }
+  } | null,
+  postal_address?: {
+    city: string,
+    country: string,
+    line1: string,
+    line2?: string | null,
+    postcode: string,
+    state?: string | null
+  } | null,
+  status?: INCOMPLETE | PENDING | READY | DISABLED | DELETED | null,
+  type?: INDIVIDUAL | DELEGATE | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveCardholder
+
+`cardholders.retrieveCardholder`
+
+Retrieve the Cardholder Details
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.cardholders.retrieveCardholder({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardholder_id` | `string \| null` | No | — |
+| `individual` | `object \| null` | No | — |
+| `postal_address` | `object \| null` | No | — |
+| `status` | `INCOMPLETE \| PENDING \| READY \| DISABLED \| DELETED \| null` | No | — |
+| `type` | `INDIVIDUAL \| DELEGATE \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="individual full type">
+
+```text
+{
+  employers?: {
+    business_identifiers?: {
+      country_code?: string | null,
+      number?: string | null,
+      type?: BRN | EIN | SSN | VAT | null
+    }[] | null,
+    business_name?: string | null
+  }[] | null,
+  name: {
+    middle_name?: string | null,
+    title?: string | null
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="postal_address full type">
+
+```text
+{
+  city: string,
+  country: string,
+  line1: string,
+  line2?: string | null,
+  postcode: string,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCardholder
+
+`cardholders.updateCardholder`
+
+Update a Cardholder
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.cardholders.updateCardholder({
+	id: 'sample',
+	body: {
+		individual: {
+			address: {
+				city: 'sample',
+				country: 'sample',
+				line1: 'sample',
+				postcode: 'sample',
+			},
+			date_of_birth: '2026-01-01',
+			express_consent_obtained: 'sample',
+			name: { first_name: 'sample', last_name: 'sample' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  individual?: {
+    address: {
+      city: string,
+      country: string,
+      line1: string,
+      line2?: string,
+      postcode: string,
+      state?: string
+    },
+    cardholder_agreement_terms_consent_obtained?: string,
+    date_of_birth: string,
+    employers?: {
+      business_identifiers?: {
+        country_code?: string,
+        number?: string,
+        type?: BRN | EIN | SSN | VAT
+      }[],
+      business_name?: string
+    }[],
+    express_consent_obtained: string,
+    identification?: {
+      country: string,
+      document_back_file_id?: string,
+      document_front_file_id?: string,
+      expiry_date: string,
+      gender?: M | F,
+      number: string,
+      state?: string,
+      type: PASSPORT | DRIVERS_LICENSE | ID_CARD
+    },
+    name: {
+      first_name: string,
+      last_name: string,
+      middle_name?: string,
+      title?: string
+    },
+    nationality?: string,
+    paperless_notification_consent_obtained?: string,
+    privacy_policy_terms_consent_obtained?: string,
+    tax_identification_number?: string
+  },
+  mobile_number?: string,
+  postal_address?: {
+    city: string,
+    country: string,
+    line1: string,
+    line2?: string,
+    postcode: string,
+    state?: string
+  },
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardholder_id` | `string \| null` | No | — |
+| `individual` | `object \| null` | No | — |
+| `postal_address` | `object \| null` | No | — |
+| `status` | `INCOMPLETE \| PENDING \| READY \| DISABLED \| DELETED \| null` | No | — |
+| `type` | `INDIVIDUAL \| DELEGATE \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="individual full type">
+
+```text
+{
+  employers?: {
+    business_identifiers?: {
+      country_code?: string | null,
+      number?: string | null,
+      type?: BRN | EIN | SSN | VAT | null
+    }[] | null,
+    business_name?: string | null
+  }[] | null,
+  name: {
+    middle_name?: string | null,
+    title?: string | null
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="postal_address full type">
+
+```text
+{
+  city: string,
+  country: string,
+  line1: string,
+  line2?: string | null,
+  postcode: string,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

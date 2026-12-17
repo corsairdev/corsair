@@ -57,6 +57,7 @@ export const BaseProviders = [
 	'airparser',
 	'airtable',
 	'airtop',
+	'airwallex',
 	'aivoov',
 	'akta',
 	'alchemy',
@@ -1658,6 +1659,7 @@ export const ProviderDisplayNames = {
 	airparser: 'Airparser',
 	airtable: 'Airtable',
 	airtop: 'Airtop',
+	airwallex: 'Airwallex',
 	aivoov: 'AiVOOV',
 	akta: 'Akta',
 	alchemy: 'Alchemy',
@@ -3266,6 +3268,7 @@ export type AllProviders =
 	| 'airparser'
 	| 'airtable'
 	| 'airtop'
+	| 'airwallex'
 	| 'aivoov'
 	| 'akta'
 	| 'alchemy'
