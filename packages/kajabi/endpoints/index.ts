@@ -34,10 +34,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	return { endpoint, description, riskLevel, input, output };
 }
 
-const sampleResponse = z.union([
-	z.array(z.json()),
-	z.looseObject({ id: z.string(), event: z.string(), payload: z.json() }),
-]);
+const sampleResponse = z.array(z.json());
 const operations = {
 	'me.myUserProfile': operation(
 		'My user profile',
