@@ -3470,7 +3470,7 @@ const operations: {
 	),
 	'price.evaluateMultiplePrices': operation(
 		'price.evaluateMultiplePrices',
-		'read',
+		'destructive',
 		'Evaluate multiple prices',
 		args159,
 		result159,
@@ -3482,7 +3482,7 @@ const operations: {
 	),
 	'price.evaluatePreviewEvents': operation(
 		'price.evaluatePreviewEvents',
-		'read',
+		'destructive',
 		'Evaluate preview events',
 		args160,
 		result159,
@@ -3542,7 +3542,7 @@ const operations: {
 	),
 	'price.evaluatePrice': operation(
 		'price.evaluatePrice',
-		'read',
+		'destructive',
 		'Evaluate price',
 		args165,
 		result165,

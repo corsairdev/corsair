@@ -170,9 +170,9 @@ pnpm add @corsair-dev/orb
 | `plan.updatePlan` | `orb.api.plan.updatePlan` | `destructive` | Update plan by id |
 | `plan.updatePlanExternal` | `orb.api.plan.updatePlanExternal` | `destructive` | Update plan by external ID |
 | `price.createPrice` | `orb.api.price.createPrice` | `write` | Create price |
-| `price.evaluateMultiplePrices` | `orb.api.price.evaluateMultiplePrices` | `read` | Evaluate multiple prices |
-| `price.evaluatePreviewEvents` | `orb.api.price.evaluatePreviewEvents` | `read` | Evaluate preview events |
-| `price.evaluatePrice` | `orb.api.price.evaluatePrice` | `read` | Evaluate price |
+| `price.evaluateMultiplePrices` | `orb.api.price.evaluateMultiplePrices` | `destructive` | Evaluate multiple prices |
+| `price.evaluatePreviewEvents` | `orb.api.price.evaluatePreviewEvents` | `destructive` | Evaluate preview events |
+| `price.evaluatePrice` | `orb.api.price.evaluatePrice` | `destructive` | Evaluate price |
 | `price.fetchPrice` | `orb.api.price.fetchPrice` | `read` | Fetch price |
 | `price.fetchPriceExternalId` | `orb.api.price.fetchPriceExternalId` | `read` | Fetch price by external price id |
 | `price.listPrices` | `orb.api.price.listPrices` | `read` | List prices |

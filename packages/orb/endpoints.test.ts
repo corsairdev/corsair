@@ -165,3 +165,30 @@ it('sends the stored key when default options also provide one', async () => {
 		new Headers(mock.mock.calls[0]?.[1]?.headers).get('Authorization'),
 	).toBe('Bearer stored');
 });
+
+it.each([
+	'fetchWebhookEndpoint',
+	'updateWebhookEndpoint',
+	'listWebhookEndpoints',
+])('strips receiver credentials from %s', async (name) => {
+	const route = cases.find((c) => c.id === 'webhookEndpoint.' + name)!;
+	const summary = cases.find(
+		(c) => c.id === 'webhookEndpoint.fetchWebhookEndpoint',
+	)!.response as object;
+	const response = (item: object) =>
+		name === 'listWebhookEndpoints'
+			? { ...(route.response as object), data: [item] }
+			: item;
+	mock.mockResolvedValueOnce(
+		reply({
+			...route,
+			response: response({
+				...summary,
+				secret: 'hidden',
+				headers: { Authorization: 'hidden' },
+				url: 'hidden',
+			}),
+		}),
+	);
+	expect(await request(route, await resolve())).toEqual(response(summary));
+});
