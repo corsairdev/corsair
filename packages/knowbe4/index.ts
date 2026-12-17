@@ -89,13 +89,14 @@ export function knowbe4<const T extends KnowBe4PluginOptions>(
 				storedValue(() => ctx.keys?.get_api_key?.()),
 				storedValue(() => ctx.keys?.get_region?.()),
 			]);
-			const values =
+			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				saved.every((v) => !v)
-					? [options.key, options.region]
-					: saved;
+				ctx.hasExplicitAccount === false;
+			const optionValues = [options.key, options.region];
+			const values = saved.map(
+				(value, index) => value ?? (fallback ? optionValues[index] : undefined),
+			);
 			if (values.some((v) => !v || !/^[!-~]+$/.test(v)))
 				throw new AuthMissingError('knowbe4', 'api_key');
 			return values.join('\n');

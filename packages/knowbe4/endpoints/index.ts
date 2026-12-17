@@ -55,18 +55,21 @@ const account = z.object({
 	subscription_level: z.string().nullish(),
 });
 const risk = z.object({ risk_score: z.number().nullish(), date: text });
-const user = z.object({
-	id,
-	current_risk_score: z.number().nullish(),
-	phish_prone_percentage: z.number().nullish(),
-	status: z.string().nullish(),
-});
 const group = z.object({
 	id,
 	name: text,
 	group_type: z.string().nullish(),
 	current_risk_score: z.number().nullish(),
 	member_count: z.number().nullish(),
+	status: z.string().nullish(),
+});
+const user = z.object({
+	id,
+	groups: z
+		.array(z.union([id, group.partial().required({ id: true })]))
+		.nullish(),
+	current_risk_score: z.number().nullish(),
+	phish_prone_percentage: z.number().nullish(),
 	status: z.string().nullish(),
 });
 const phishing = z.object({
@@ -120,6 +123,7 @@ const campaign = z.object({
 });
 const enrollment = z.object({
 	enrollment_id: id,
+	store_purchase_id: id.nullish(),
 	campaign_id: id.nullish(),
 	user: z.object({ id }).nullish(),
 	module_name: z.string().nullish(),
