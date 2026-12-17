@@ -1,0 +1,272 @@
+---
+title: "Orb API: Migration"
+sidebarTitle: "Migration"
+description: "Orb API reference for Migration: 5 `orb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Orb API reference](/plugins/orb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelMigrationById
+
+`migration.cancelMigrationById`
+
+Cancel migration by ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.migration.cancelMigrationById({ migration_id: 'sample', 'Idempotency-Key': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `migration_id` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `plan_id` | `string` | Yes | — |
+| `effective_time` | `string \| start_of_term \| end_of_term \| start_of_invoice \| end_of_invoice \| null` | Yes | — |
+| `status` | `not_started \| in_progress \| completed \| action_needed \| canceled` | Yes | — |
+| `started_at` | `string \| null` | Yes | — |
+| `ended_at` | `string \| null` | Yes | — |
+| `target_plan_version_number` | `number` | Yes | — |
+
+
+
+---
+
+## createMigration
+
+`migration.createMigration`
+
+Create migration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.migration.createMigration({
+	'Idempotency-Key': 'sample',
+	body: { target_plan_version_number: 1, effective_time: 'immediately' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  plan_id?: string | null,
+  external_plan_id?: string | null,
+  target_plan_version_number: number,
+  effective_time: immediately | requested_date | start_of_term | end_of_term | start_of_invoice | end_of_invoice,
+  effective_date?: string | null,
+  included_subscription_ids?: string[] | null,
+  excluded_subscription_ids?: string[] | null,
+  statuses?: (active | upcoming)[],
+  plan_version_numbers?: number[] | null,
+  in_trial?: boolean | null,
+  allow_invoice_credit_or_void?: boolean,
+  can_defer_billing?: boolean,
+  reason?: string | null,
+  skip_grace_period?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `plan_id` | `string` | Yes | — |
+| `effective_time` | `string \| start_of_term \| end_of_term \| start_of_invoice \| end_of_invoice \| null` | Yes | — |
+| `status` | `not_started \| in_progress \| completed \| action_needed \| canceled` | Yes | — |
+| `started_at` | `string \| null` | Yes | — |
+| `ended_at` | `string \| null` | Yes | — |
+| `target_plan_version_number` | `number` | Yes | — |
+
+
+
+---
+
+## fetchMigrationById
+
+`migration.fetchMigrationById`
+
+Fetch migration by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.migration.fetchMigrationById({ migration_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `migration_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `plan_id` | `string` | Yes | — |
+| `effective_time` | `string \| start_of_term \| end_of_term \| start_of_invoice \| end_of_invoice \| null` | Yes | — |
+| `status` | `not_started \| in_progress \| completed \| action_needed \| canceled` | Yes | — |
+| `started_at` | `string \| null` | Yes | — |
+| `ended_at` | `string \| null` | Yes | — |
+| `target_plan_version_number` | `number` | Yes | — |
+
+
+
+---
+
+## listAllMigrations
+
+`migration.listAllMigrations`
+
+List all migrations
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.migration.listAllMigrations({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `plan_id` | `string \| null` | No | — |
+| `external_plan_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  plan_id: string,
+  effective_time: string | start_of_term | end_of_term | start_of_invoice | end_of_invoice | null,
+  status: not_started | in_progress | completed | action_needed | canceled,
+  started_at: string | null,
+  ended_at: string | null,
+  target_plan_version_number: number
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMigrationSubscriptions
+
+`migration.listMigrationSubscriptions`
+
+List migration subscriptions
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.migration.listMigrationSubscriptions({ migration_id: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `migration_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `subscription_id[]` | `string[] \| null` | No | — |
+| `status[]` | `(scheduling \| scheduled \| completed \| skipped \| failed)[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscription_id: string,
+  customer: {
+    id: string,
+    external_customer_id: string | null
+  },
+  status: scheduling | scheduled | completed | skipped | failed,
+  effective_date: string | null,
+  failure_reason: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

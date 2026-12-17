@@ -1,0 +1,544 @@
+---
+title: "Orb API: License"
+sidebarTitle: "License"
+description: "Orb API reference for License: 9 `orb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Orb API reference](/plugins/orb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkSetLicenseState
+
+`license.bulkSetLicenseState`
+
+Set license states in bulk
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.license.bulkSetLicenseState({
+	'Idempotency-Key': 'sample',
+	body: {
+		subscription_id: 'sample',
+		operations: [{ license_type_id: 'sample', external_license_id: 'sample', active: true }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscription_id: string,
+  operations: {
+    license_type_id: string,
+    external_license_id: string,
+    active: boolean,
+    date?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  license_type_id: string,
+  external_license_id: string,
+  result: created | reactivated | deactivated | unchanged,
+  license: {
+    id: string,
+    subscription_id: string,
+    license_type_id: string,
+    external_license_id: string,
+    status: active | inactive,
+    start_date: string,
+    end_date: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLicense
+
+`license.createLicense`
+
+Create a new license for a user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.license.createLicense({
+	'Idempotency-Key': 'sample',
+	body: { subscription_id: 'sample', license_type_id: 'sample', external_license_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscription_id: string,
+  license_type_id: string,
+  external_license_id: string,
+  start_date?: string | null,
+  end_date?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `subscription_id` | `string` | Yes | — |
+| `license_type_id` | `string` | Yes | — |
+| `external_license_id` | `string` | Yes | — |
+| `status` | `active \| inactive` | Yes | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string \| null` | Yes | — |
+
+
+
+---
+
+## deactivateLicense
+
+`license.deactivateLicense`
+
+Deactivate license
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.license.deactivateLicense({
+	license_id: 'sample',
+	'Idempotency-Key': 'sample',
+	body: { end_date: '2026-01-01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license_id` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end_date?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `subscription_id` | `string` | Yes | — |
+| `license_type_id` | `string` | Yes | — |
+| `external_license_id` | `string` | Yes | — |
+| `status` | `active \| inactive` | Yes | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string \| null` | Yes | — |
+
+
+
+---
+
+## fetchLicense
+
+`license.fetchLicense`
+
+Fetch license
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.license.fetchLicense({ license_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `subscription_id` | `string` | Yes | — |
+| `license_type_id` | `string` | Yes | — |
+| `external_license_id` | `string` | Yes | — |
+| `status` | `active \| inactive` | Yes | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string \| null` | Yes | — |
+
+
+
+---
+
+## fetchLicenseExternalId
+
+`license.fetchLicenseExternalId`
+
+Fetch license by external license id
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.license.fetchLicenseExternalId({ external_license_id: 'sample', subscription_id: 'sample', license_type_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_license_id` | `string` | Yes | — |
+| `subscription_id` | `string` | Yes | — |
+| `license_type_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `subscription_id` | `string` | Yes | — |
+| `license_type_id` | `string` | Yes | — |
+| `external_license_id` | `string` | Yes | — |
+| `status` | `active \| inactive` | Yes | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string \| null` | Yes | — |
+
+
+
+---
+
+## getLicenseUsageByExternalId
+
+`license.getLicenseUsageByExternalId`
+
+Get usage for a license by external license ID
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.license.getLicenseUsageByExternalId({
+	external_license_id: 'sample',
+	limit: 1,
+	subscription_id: 'sample',
+	license_type_id: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_license_id` | `string` | Yes | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `group_by` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `subscription_id` | `string` | Yes | — |
+| `license_type_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  license_id?: string | null | null,
+  subscription_id: string,
+  license_type_id: string,
+  external_license_id?: string | null | null,
+  start_date: string,
+  end_date: string,
+  allocated_credits: number,
+  consumed_credits: number,
+  remaining_credits: number,
+  pricing_unit: string,
+  allocation_eligible_credits?: number | null | null,
+  shared_pool_credits?: number | null | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLicenseUsageById
+
+`license.getLicenseUsageById`
+
+Get usage for a specific license
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.license.getLicenseUsageById({ license_id: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license_id` | `string` | Yes | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `group_by` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  license_id?: string | null | null,
+  subscription_id: string,
+  license_type_id: string,
+  external_license_id?: string | null | null,
+  start_date: string,
+  end_date: string,
+  allocated_credits: number,
+  consumed_credits: number,
+  remaining_credits: number,
+  pricing_unit: string,
+  allocation_eligible_credits?: number | null | null,
+  shared_pool_credits?: number | null | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLicenseUsageByType
+
+`license.getLicenseUsageByType`
+
+Get usage for all licenses of a type on a subscription
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.license.getLicenseUsageByType({ limit: 1, subscription_id: 'sample', license_type_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `group_by` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `subscription_id` | `string` | Yes | — |
+| `license_type_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  license_id?: string | null | null,
+  subscription_id: string,
+  license_type_id: string,
+  external_license_id?: string | null | null,
+  start_date: string,
+  end_date: string,
+  allocated_credits: number,
+  consumed_credits: number,
+  remaining_credits: number,
+  pricing_unit: string,
+  allocation_eligible_credits?: number | null | null,
+  shared_pool_credits?: number | null | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLicenses
+
+`license.listLicenses`
+
+List licenses
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.license.listLicenses({ limit: 1, subscription_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `subscription_id` | `string` | Yes | — |
+| `license_type_id` | `string \| null` | No | — |
+| `external_license_id` | `string \| null` | No | — |
+| `status` | `active \| inactive \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  subscription_id: string,
+  license_type_id: string,
+  external_license_id: string,
+  status: active | inactive,
+  start_date: string,
+  end_date: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

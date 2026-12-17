@@ -1,0 +1,754 @@
+displayName: Orb
+description: Manage Orb usage events, customer credits, plans, subscriptions, invoices and pricing.
+category: commerce
+domain: withorb.com
+overviewNote: Use an Orb API key. Pass JSON under body. Supply Idempotency-Key for POST and PATCH requests. For pagination use the next cursor returned
+  by Orb. Store webhook_signing_secret on each account and send the raw body to processWebhook at a tenant-specific URL. Verification uses HMAC-SHA256 with
+  the v1 prefix and X-Orb-Timestamp. The clock tolerance is five minutes.
+apiExamples:
+  billingEntity.listBillingEntities:
+    limit: 1
+  billingEntity.createBillingEntity:
+    Idempotency-Key: sample
+    body:
+      name: sample
+      legal_name: sample
+      address:
+        country: sample
+  billingEntity.fetchBillingEntityExternalId:
+    external_billing_entity_id: sample
+  billingEntity.updateBillingEntityExternalId:
+    external_billing_entity_id: sample
+    body:
+      name: sample
+  billingEntity.archiveBillingEntityExternalId:
+    external_billing_entity_id: sample
+    Idempotency-Key: sample
+  billingEntity.unarchiveBillingEntityExternalId:
+    external_billing_entity_id: sample
+    Idempotency-Key: sample
+  billingEntity.fetchBillingEntity:
+    billing_entity_id: sample
+  billingEntity.updateBillingEntity:
+    billing_entity_id: sample
+    body:
+      name: sample
+  billingEntity.archiveBillingEntity:
+    billing_entity_id: sample
+    Idempotency-Key: sample
+  billingEntity.unarchiveBillingEntity:
+    billing_entity_id: sample
+    Idempotency-Key: sample
+  paymentGatewayConnection.listPaymentGatewayConnections:
+    limit: 1
+  paymentGatewayConnection.fetchPaymentGatewayConnection:
+    payment_gateway_connection_id: sample
+  alert.listAlerts:
+    limit: 1
+  alert.createCustomerAlert:
+    customer_id: sample
+    Idempotency-Key: sample
+    body:
+      type: credit_balance_depleted
+      currency: sample
+  alert.createCustomerAlertExternalCustomerId:
+    external_customer_id: sample
+    Idempotency-Key: sample
+    body:
+      type: credit_balance_depleted
+      currency: sample
+  alert.createPlanAlert:
+    plan_id: sample
+    Idempotency-Key: sample
+    body:
+      thresholds:
+      - value: 1
+      type: usage_exceeded
+  alert.createSubscriptionAlert:
+    subscription_id: sample
+    Idempotency-Key: sample
+    body:
+      thresholds:
+      - value: 1
+      type: usage_exceeded
+  alert.updateAlert:
+    alert_configuration_id: sample
+    body:
+      thresholds:
+      - value: 1
+  alert.deleteAlert:
+    alert_configuration_id: sample
+  alert.disableAlert:
+    alert_configuration_id: sample
+    Idempotency-Key: sample
+  alert.enableAlert:
+    alert_configuration_id: sample
+    Idempotency-Key: sample
+  alert.fetchAlert:
+    alert_id: sample
+  coupon.listCoupons:
+    limit: 1
+  coupon.createCoupon:
+    Idempotency-Key: sample
+    body:
+      redemption_code: sample
+      discount:
+        discount_type: percentage
+        percentage_discount: 1
+  coupon.fetchCoupon:
+    coupon_id: sample
+  coupon.archiveCoupon:
+    coupon_id: sample
+    Idempotency-Key: sample
+  coupon.listCouponSubscriptions:
+    coupon_id: sample
+    limit: 1
+  credit.fetchCreditBlock:
+    block_id: sample
+  credit.updateCreditBlock:
+    block_id: sample
+    body: {}
+  credit.deleteCreditBlock:
+    block_id: sample
+  credit.listCreditBlockInvoices:
+    block_id: sample
+  creditNote.listCreditNotes:
+    limit: 1
+  creditNote.createCreditNote:
+    Idempotency-Key: sample
+    body:
+      line_items:
+      - invoice_line_item_id: sample
+        amount: sample
+      reason: duplicate
+  creditNote.fetchCreditNote:
+    credit_note_id: sample
+  customer.listCustomers:
+    limit: 1
+  customer.createCustomer:
+    Idempotency-Key: sample
+    body:
+      name: sample
+      email: sample@example.org
+  customer.fetchCustomerExternalId:
+    external_customer_id: sample
+  customer.updateCustomerExternalId:
+    external_customer_id: sample
+    body:
+      name: sample
+  customer.fetchCustomerCostsExternalId:
+    external_customer_id: sample
+  credit.fetchCustomerCreditsExternalId:
+    external_customer_id: sample
+    limit: 1
+  credit.fetchCustomerCreditBalanceSummaryExternalId:
+    external_customer_id: sample
+  credit.fetchCustomerCreditsLedgerExternalId:
+    external_customer_id: sample
+    limit: 1
+  credit.createLedgerEntryExternalId:
+    external_customer_id: sample
+    Idempotency-Key: sample
+    body:
+      entry_type: increment
+      amount: 1
+  credit.listTopUpsExternalId:
+    external_customer_id: sample
+    limit: 1
+  credit.createTopUpExternalId:
+    external_customer_id: sample
+    Idempotency-Key: sample
+    body:
+      currency: sample
+      threshold: sample
+      amount: sample
+      per_unit_cost_basis: sample
+      invoice_settings:
+        auto_collection: true
+        net_terms: 1
+  credit.deleteTopUpExternalId:
+    top_up_id: sample
+    external_customer_id: sample
+  customer.listCustomerPaymentGatewayConnectionsExternalId:
+    external_customer_id: sample
+  customer.createCustomerPaymentGatewayConnectionExternalId:
+    external_customer_id: sample
+    Idempotency-Key: sample
+    body:
+      payment_gateway_connection_id: sample
+  customer.updateCustomerPaymentGatewayConnectionExternalId:
+    payment_gateway_connection_id: sample
+    external_customer_id: sample
+    body:
+      provider_customer_id: sample
+  customer.deleteCustomerPaymentGatewayConnectionExternalId:
+    payment_gateway_connection_id: sample
+    external_customer_id: sample
+  customer.createCustomerPortalSessionByExternalId:
+    external_customer_id: sample
+    Idempotency-Key: sample
+    body:
+      expires_in_minutes: 1
+  customer.syncCustomerPaymentMethodsFromGatewayByExternalId:
+    external_customer_id: sample
+    Idempotency-Key: sample
+  customer.fetchCustomer:
+    customer_id: sample
+  customer.updateCustomer:
+    customer_id: sample
+    body:
+      name: sample
+  customer.deleteCustomer:
+    customer_id: sample
+  customer.listBalanceTransactions:
+    customer_id: sample
+    limit: 1
+  customer.createCustomerBalanceTransaction:
+    customer_id: sample
+    Idempotency-Key: sample
+    body:
+      amount: sample
+      type: increment
+  customer.fetchCustomerCosts:
+    customer_id: sample
+  credit.fetchCustomerCredits:
+    customer_id: sample
+    limit: 1
+  credit.fetchCustomerCreditBalanceSummary:
+    customer_id: sample
+  credit.fetchCustomerCreditsLedger:
+    customer_id: sample
+    limit: 1
+  credit.createLedgerEntry:
+    customer_id: sample
+    Idempotency-Key: sample
+    body:
+      entry_type: increment
+      amount: 1
+  credit.listTopUps:
+    customer_id: sample
+    limit: 1
+  credit.createTopUp:
+    customer_id: sample
+    Idempotency-Key: sample
+    body:
+      currency: sample
+      threshold: sample
+      amount: sample
+      per_unit_cost_basis: sample
+      invoice_settings:
+        auto_collection: true
+        net_terms: 1
+  credit.deleteTopUp:
+    top_up_id: sample
+    customer_id: sample
+  customer.listCustomerPaymentGatewayConnections:
+    customer_id: sample
+  customer.createCustomerPaymentGatewayConnection:
+    customer_id: sample
+    Idempotency-Key: sample
+    body:
+      payment_gateway_connection_id: sample
+  customer.updateCustomerPaymentGatewayConnection:
+    payment_gateway_connection_id: sample
+    customer_id: sample
+    body:
+      provider_customer_id: sample
+  customer.deleteCustomerPaymentGatewayConnection:
+    payment_gateway_connection_id: sample
+    customer_id: sample
+  customer.createCustomerPortalSession:
+    customer_id: sample
+    Idempotency-Key: sample
+    body:
+      expires_in_minutes: 1
+  customer.syncCustomerPaymentMethodsFromGateway:
+    customer_id: sample
+    Idempotency-Key: sample
+  dimensionalPriceGroup.listDimensionalPriceGroups:
+    limit: 1
+  dimensionalPriceGroup.createDimensionalPriceGroup:
+    Idempotency-Key: sample
+    body:
+      name: sample
+      dimensions:
+      - sample
+      billable_metric_id: sample
+  dimensionalPriceGroup.fetchDimensionalPriceGroupExternalId:
+    external_dimensional_price_group_id: sample
+  dimensionalPriceGroup.updateDimensionalPriceGroupExternal:
+    external_dimensional_price_group_id: sample
+    body:
+      external_dimensional_price_group_id: sample
+  dimensionalPriceGroup.fetchDimensionalPriceGroup:
+    dimensional_price_group_id: sample
+  dimensionalPriceGroup.updateDimensionalPriceGroup:
+    dimensional_price_group_id: sample
+    body:
+      external_dimensional_price_group_id: sample
+  dimensionalPriceGroup.listDimensionalPriceGroupPrices:
+    dimensional_price_group_id: sample
+    limit: 1
+  dimensionalPriceGroup.createDimensionalPriceGroupPrices:
+    dimensional_price_group_id: sample
+    Idempotency-Key: sample
+    body:
+      item_id: sample
+      cadence: one_time
+      currency: sample
+      model_type: unit
+      prices:
+      - dimension_values:
+        - sample
+        amounts:
+        - 1
+  event.listBackfills:
+    limit: 1
+  event.createBackfill:
+    Idempotency-Key: sample
+    body:
+      timeframe_start: '2026-01-01T00:00:00Z'
+      timeframe_end: '2026-01-01T00:00:00Z'
+  event.fetchBackfill:
+    backfill_id: sample
+  event.closeBackfill:
+    backfill_id: sample
+    Idempotency-Key: sample
+  event.revertBackfill:
+    backfill_id: sample
+    Idempotency-Key: sample
+  event.searchEvents:
+    Idempotency-Key: sample
+    body:
+      event_ids:
+      - sample
+  event.getEventVolume:
+    limit: 1
+    timeframe_start: '2026-01-01T00:00:00Z'
+  event.amendEvent:
+    event_id: sample
+    body:
+      event_name: sample
+      timestamp: '2026-01-01T00:00:00Z'
+      properties:
+        item: sample
+  event.deprecateEvent:
+    event_id: sample
+  event.ingest:
+    Idempotency-Key: sample
+    body:
+      events:
+      - event_name: sample
+        timestamp: '2026-01-01T00:00:00Z'
+        properties:
+          item: sample
+        idempotency_key: sample
+  invoice.createInvoiceLineItem:
+    Idempotency-Key: sample
+    body:
+      start_date: '2026-01-01'
+      end_date: '2026-01-01'
+      quantity: 1
+      invoice_id: sample
+      amount: sample
+  invoice.listInvoices:
+    limit: 1
+  invoice.createInvoice:
+    Idempotency-Key: sample
+    body:
+      currency: sample
+      invoice_date: '2026-01-01'
+      line_items:
+      - start_date: '2026-01-01'
+        end_date: '2026-01-01'
+        quantity: 1
+        name: sample
+        item_id: sample
+        model_type: unit
+        unit_config:
+          unit_amount: sample
+  invoice.listInvoicesSummary:
+    limit: 1
+  invoice.issueInvoiceSummary:
+    invoice_id: sample
+    Idempotency-Key: sample
+    body:
+      synchronous: true
+  invoice.fetchUpcomingInvoice:
+    subscription_id: sample
+  invoice.fetchInvoice:
+    invoice_id: sample
+  invoice.updateInvoice:
+    invoice_id: sample
+    body:
+      net_terms: 1
+  invoice.deleteInvoiceLineItem:
+    invoice_id: sample
+    line_item_id: sample
+  invoice.issueInvoice:
+    invoice_id: sample
+    Idempotency-Key: sample
+    body:
+      synchronous: true
+  invoice.markInvoiceAsPaid:
+    invoice_id: sample
+    Idempotency-Key: sample
+    body:
+      payment_received_date: '2026-01-01'
+  invoice.payInvoice:
+    invoice_id: sample
+    Idempotency-Key: sample
+    body:
+      shared_payment_token_id: sample
+  invoice.regenerateInvoicePdf:
+    invoice_id: sample
+    Idempotency-Key: sample
+  invoice.regenerateReceiptPdf:
+    invoice_id: sample
+    Idempotency-Key: sample
+  invoice.voidInvoice:
+    invoice_id: sample
+    Idempotency-Key: sample
+  item.listItems:
+    limit: 1
+  item.createItem:
+    Idempotency-Key: sample
+    body:
+      name: sample
+  item.fetchItem:
+    item_id: sample
+  item.updateItem:
+    item_id: sample
+    body:
+      name: sample
+  item.archiveItem:
+    item_id: sample
+    Idempotency-Key: sample
+  licenseType.listLicenseTypes:
+    limit: 1
+  licenseType.createLicenseType:
+    Idempotency-Key: sample
+    body:
+      name: sample
+      grouping_key: sample
+  licenseType.fetchLicenseType:
+    license_type_id: sample
+  license.listLicenses:
+    limit: 1
+    subscription_id: sample
+  license.createLicense:
+    Idempotency-Key: sample
+    body:
+      subscription_id: sample
+      license_type_id: sample
+      external_license_id: sample
+  license.bulkSetLicenseState:
+    Idempotency-Key: sample
+    body:
+      subscription_id: sample
+      operations:
+      - license_type_id: sample
+        external_license_id: sample
+        active: true
+  license.fetchLicenseExternalId:
+    external_license_id: sample
+    subscription_id: sample
+    license_type_id: sample
+  license.getLicenseUsageByExternalId:
+    external_license_id: sample
+    limit: 1
+    subscription_id: sample
+    license_type_id: sample
+  license.getLicenseUsageByType:
+    limit: 1
+    subscription_id: sample
+    license_type_id: sample
+  license.fetchLicense:
+    license_id: sample
+  license.deactivateLicense:
+    license_id: sample
+    Idempotency-Key: sample
+    body:
+      end_date: '2026-01-01'
+  license.getLicenseUsageById:
+    license_id: sample
+    limit: 1
+  metric.listMetrics:
+    limit: 1
+  metric.createMetric:
+    Idempotency-Key: sample
+    body:
+      sql: sample
+      name: sample
+      item_id: sample
+      description: sample
+  metric.fetchMetric:
+    metric_id: sample
+  metric.updateMetric:
+    metric_id: sample
+    body:
+      name: sample
+  metric.archiveMetric:
+    metric_id: sample
+    Idempotency-Key: sample
+  metric.publishMetric:
+    metric_id: sample
+    Idempotency-Key: sample
+  metric.unarchiveMetric:
+    metric_id: sample
+    Idempotency-Key: sample
+  migration.listAllMigrations:
+    limit: 1
+  migration.createMigration:
+    Idempotency-Key: sample
+    body:
+      target_plan_version_number: 1
+      effective_time: immediately
+  migration.fetchMigrationById:
+    migration_id: sample
+  migration.cancelMigrationById:
+    migration_id: sample
+    Idempotency-Key: sample
+  migration.listMigrationSubscriptions:
+    migration_id: sample
+    limit: 1
+  availability.ping: {}
+  plan.listPlans:
+    limit: 1
+  plan.createPlan:
+    Idempotency-Key: sample
+    body:
+      name: sample
+      currency: sample
+      prices:
+      - price:
+          model_type: unit
+          unit_config:
+            unit_amount: sample
+          name: sample
+          item_id: sample
+          cadence: one_time
+  plan.fetchPlanExternalId:
+    external_plan_id: sample
+  plan.updatePlanExternal:
+    external_plan_id: sample
+    body:
+      name: sample
+  plan.fetchPlanVersionDraftExternalId:
+    external_plan_id: sample
+  plan.savePlanVersionDraftExternalId:
+    external_plan_id: sample
+    body:
+      add_prices:
+      - price:
+          model_type: unit
+          unit_config:
+            unit_amount: sample
+          name: sample
+          item_id: sample
+          cadence: one_time
+  plan.discardPlanVersionDraftExternalId:
+    external_plan_id: sample
+  plan.publishPlanVersionDraftExternalId:
+    external_plan_id: sample
+    Idempotency-Key: sample
+    body:
+      set_as_default: true
+  plan.setDefaultVersionExternalId:
+    external_plan_id: sample
+    Idempotency-Key: sample
+    body:
+      version: 1
+  plan.createPlanVersionExternalId:
+    external_plan_id: sample
+    Idempotency-Key: sample
+    body:
+      version: 1
+  plan.fetchPlanVersionExternalId:
+    version: sample
+    external_plan_id: sample
+  plan.fetchPlan:
+    plan_id: sample
+  plan.updatePlan:
+    plan_id: sample
+    body:
+      name: sample
+  plan.fetchPlanVersionDraft:
+    plan_id: sample
+  plan.savePlanVersionDraft:
+    plan_id: sample
+    body:
+      add_prices:
+      - price:
+          model_type: unit
+          unit_config:
+            unit_amount: sample
+          name: sample
+          item_id: sample
+          cadence: one_time
+  plan.discardPlanVersionDraft:
+    plan_id: sample
+  plan.publishPlanVersionDraft:
+    plan_id: sample
+    Idempotency-Key: sample
+    body:
+      set_as_default: true
+  plan.listMigrations:
+    plan_id: sample
+    limit: 1
+  plan.fetchMigration:
+    plan_id: sample
+    migration_id: sample
+  plan.cancelMigration:
+    plan_id: sample
+    migration_id: sample
+    Idempotency-Key: sample
+  plan.setDefaultVersion:
+    plan_id: sample
+    Idempotency-Key: sample
+    body:
+      version: 1
+  plan.createPlanVersion:
+    plan_id: sample
+    Idempotency-Key: sample
+    body:
+      version: 1
+  plan.fetchPlanVersion:
+    version: sample
+    plan_id: sample
+  price.listPrices:
+    limit: 1
+  price.createPrice:
+    Idempotency-Key: sample
+    body:
+      model_type: unit
+      unit_config:
+        unit_amount: sample
+      name: sample
+      item_id: sample
+      cadence: one_time
+      currency: sample
+  price.evaluateMultiplePrices:
+    Idempotency-Key: sample
+    body:
+      timeframe_start: '2026-01-01T00:00:00Z'
+      timeframe_end: '2026-01-01T00:00:00Z'
+  price.evaluatePreviewEvents:
+    Idempotency-Key: sample
+    body:
+      timeframe_start: '2026-01-01T00:00:00Z'
+      timeframe_end: '2026-01-01T00:00:00Z'
+  price.fetchPriceExternalId:
+    external_price_id: sample
+  price.updatePriceByExternalId:
+    external_price_id: sample
+    body: {}
+  price.fetchPrice:
+    price_id: sample
+  price.updatePrice:
+    price_id: sample
+    body: {}
+  price.evaluatePrice:
+    price_id: sample
+    Idempotency-Key: sample
+    body:
+      timeframe_start: '2026-01-01T00:00:00Z'
+      timeframe_end: '2026-01-01T00:00:00Z'
+  subscriptionChange.listSubscriptionChanges:
+    limit: 1
+  subscriptionChange.fetchSubscriptionChange:
+    subscription_change_id: sample
+  subscriptionChange.applySubscriptionChange:
+    subscription_change_id: sample
+    Idempotency-Key: sample
+    body:
+      previously_collected_amount: sample
+  subscriptionChange.cancelSubscriptionChange:
+    subscription_change_id: sample
+    Idempotency-Key: sample
+  subscription.listSubscriptions:
+    limit: 1
+  subscription.createSubscription:
+    Idempotency-Key: sample
+    body:
+      usage_customer_ids:
+      - sample
+  subscription.listSubscriptionsSummary:
+    limit: 1
+  subscription.fetchSubscription:
+    subscription_id: sample
+  subscription.updateSubscription:
+    subscription_id: sample
+    body:
+      default_invoice_memo: sample
+  subscription.cancelSubscription:
+    subscription_id: sample
+    Idempotency-Key: sample
+    body:
+      cancel_option: end_of_subscription_term
+  subscription.fetchSubscriptionCosts:
+    subscription_id: sample
+  priceInterval.addEditPriceIntervals:
+    subscription_id: sample
+    Idempotency-Key: sample
+    body:
+      add:
+      - start_date: '2026-01-01'
+  subscription.redeemCoupon:
+    subscription_id: sample
+    Idempotency-Key: sample
+    body:
+      change_option: requested_date
+  subscription.fetchSubscriptionSchedule:
+    subscription_id: sample
+    limit: 1
+  subscription.schedulePlanChange:
+    subscription_id: sample
+    Idempotency-Key: sample
+    body:
+      change_option: requested_date
+  subscription.triggerPhase:
+    subscription_id: sample
+    Idempotency-Key: sample
+    body:
+      effective_date: '2026-01-01'
+  subscription.unscheduleCancellation:
+    subscription_id: sample
+    Idempotency-Key: sample
+  subscription.unscheduleFixedFeeQuantity:
+    subscription_id: sample
+    Idempotency-Key: sample
+    body:
+      price_id: sample
+  subscription.unschedulePlanChange:
+    subscription_id: sample
+    Idempotency-Key: sample
+  subscription.updateFixedFeeQuantity:
+    subscription_id: sample
+    Idempotency-Key: sample
+    body:
+      price_id: sample
+      quantity: 1
+  subscription.updateTrial:
+    subscription_id: sample
+    Idempotency-Key: sample
+    body:
+      trial_end_date: '2026-01-01T00:00:00Z'
+  subscription.fetchSubscriptionUsage:
+    subscription_id: sample
+  webhookEndpoint.listWebhookEndpoints:
+    limit: 1
+  webhookEndpoint.fetchWebhookEndpoint:
+    webhook_endpoint_id: sample
+  webhookEndpoint.updateWebhookEndpoint:
+    webhook_endpoint_id: sample
+    body:
+      url: sample
+  webhookEndpoint.deleteWebhookEndpoint:
+    webhook_endpoint_id: sample
+  webhookEndpoint.disableWebhookEndpoint:
+    webhook_endpoint_id: sample
+    Idempotency-Key: sample
+  webhookEndpoint.enableWebhookEndpoint:
+    webhook_endpoint_id: sample
+    Idempotency-Key: sample

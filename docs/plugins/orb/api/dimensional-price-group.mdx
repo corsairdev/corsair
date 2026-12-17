@@ -1,0 +1,2418 @@
+---
+title: "Orb API: Dimensional Price Group"
+sidebarTitle: "Dimensional Price Group"
+description: "Orb API reference for Dimensional Price Group: 8 `orb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Orb API reference](/plugins/orb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDimensionalPriceGroup
+
+`dimensionalPriceGroup.createDimensionalPriceGroup`
+
+Create dimensional price group
+
+**Risk:** `write`
+
+```ts
+await corsair.orb.api.dimensionalPriceGroup.createDimensionalPriceGroup({
+	'Idempotency-Key': 'sample',
+	body: {
+		name: 'sample',
+		dimensions: ['sample'],
+		billable_metric_id: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata?: Record<string, string | null> | null,
+  name: string,
+  external_dimensional_price_group_id?: string | null,
+  dimensions: string[],
+  billable_metric_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `external_dimensional_price_group_id` | `string \| null` | Yes | — |
+| `dimensions` | `string[]` | Yes | — |
+| `billable_metric_id` | `string` | Yes | — |
+| `price_count` | `number` | Yes | — |
+
+
+
+---
+
+## createDimensionalPriceGroupPrices
+
+`dimensionalPriceGroup.createDimensionalPriceGroupPrices`
+
+Create dimensional price group prices
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.dimensionalPriceGroup.createDimensionalPriceGroupPrices({
+	dimensional_price_group_id: 'sample',
+	'Idempotency-Key': 'sample',
+	body: {
+		item_id: 'sample',
+		cadence: 'one_time',
+		currency: 'sample',
+		model_type: 'unit',
+		prices: [{
+			dimension_values: ['sample'],
+			amounts: [1],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensional_price_group_id` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  item_id: string,
+  cadence: one_time | monthly | quarterly | semi_annual | annual,
+  currency: string,
+  model_type: unit | tiered,
+  tiers?: {
+    first_unit: number,
+    last_unit?: number | null
+  }[] | null,
+  prices: {
+    dimension_values: string[],
+    amounts: number[],
+    name?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    model_type: unit,
+    unit_config: {
+      unit_amount: string,
+      scaling_factor?: number | null | null,
+      prorated?: boolean | null
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+      currency: string,
+      allows_rollover: boolean,
+      custom_expiration: {
+        duration: number,
+        duration_unit: day | month
+      } | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[] | null,
+      license_type_id?: string | null | null
+    } | null,
+    composite_price_filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    invoice_grouping_key: string | null,
+    license_type?: {
+      id: string,
+      name: string,
+      grouping_key: string
+    } | null | null,
+    discount: {
+      discount_type: percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      percentage_discount: number
+    } | {
+      discount_type: trial,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      trial_amount_discount?: string | null | null,
+      trial_percentage_discount?: number | null | null
+    } | {
+      discount_type: usage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      usage_discount: number
+    } | {
+      discount_type: amount,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      amount_discount: string
+    } | {
+      discount_type: tiered_percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      tiers: {
+        lower_bound: number,
+        upper_bound?: number | null | null,
+        percentage: number
+      }[]
+    } | null,
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null
+  } | {
+    model_type: tiered,
+    tiered_config: {
+      tiers: {
+        first_unit: number,
+        last_unit?: number | null | null,
+        unit_amount: string
+      }[],
+      prorated?: boolean | null
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+      currency: string,
+      allows_rollover: boolean,
+      custom_expiration: {
+        duration: number,
+        duration_unit: day | month
+      } | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[] | null,
+      license_type_id?: string | null | null
+    } | null,
+    composite_price_filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    invoice_grouping_key: string | null,
+    license_type?: {
+      id: string,
+      name: string,
+      grouping_key: string
+    } | null | null,
+    discount: {
+      discount_type: percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      percentage_discount: number
+    } | {
+      discount_type: trial,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      trial_amount_discount?: string | null | null,
+      trial_percentage_discount?: number | null | null
+    } | {
+      discount_type: usage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      usage_discount: number
+    } | {
+      discount_type: amount,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      amount_discount: string
+    } | {
+      discount_type: tiered_percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      tiers: {
+        lower_bound: number,
+        upper_bound?: number | null | null,
+        percentage: number
+      }[]
+    } | null,
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null
+  } | {
+    model_type: bulk,
+    bulk_config: {
+      tiers: {
+        maximum_units?: number | null | null,
+        unit_amount: string
+      }[]
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+      currency: string,
+      allows_rollover: boolean,
+      custom_expiration: {
+        duration: number,
+        duration_unit: day | month
+      } | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[] | null,
+      license_type_id?: string | null | null
+    } | null,
+    composite_price_filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    invoice_grouping_key: string | null,
+    license_type?: {
+      id: string,
+      name: string,
+      grouping_key: string
+    } | null | null,
+    discount: {
+      discount_type: percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      percentage_discount: number
+    } | {
+      discount_type: trial,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      trial_amount_discount?: string | null | null,
+      trial_percentage_discount?: number | null | null
+    } | {
+      discount_type: usage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      usage_discount: number
+    } | {
+      discount_type: amount,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      amount_discount: string
+    } | {
+      discount_type: tiered_percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      tiers: {
+        lower_bound: number,
+        upper_bound?: number | null | null,
+        percentage: number
+      }[]
+    } | null,
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null
+  } | {
+    model_type: bulk_with_filters,
+    bulk_with_filters_config: {
+      tiers: {
+        tier_lower_bound?: string | null | null,
+        unit_amount: string
+      }[],
+      filters: {
+        property_key: string,
+        property_value: string
+      }[]
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+      currency: string,
+      allows_rollover: boolean,
+      custom_expiration: {
+        duration: number,
+        duration_unit: day | month
+      } | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[] | null,
+      license_type_id?: string | null | null
+    } | null,
+    composite_price_filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    invoice_grouping_key: string | null,
+    license_type?: {
+      id: string,
+      name: string,
+      grouping_key: string
+    } | null | null,
+    discount: {
+      discount_type: percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      percentage_discount: number
+    } | {
+      discount_type: trial,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      trial_amount_discount?: string | null | null,
+      trial_percentage_discount?: number | null | null
+    } | {
+      discount_type: usage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      usage_discount: number
+    } | {
+      discount_type: amount,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      amount_discount: string
+    } | {
+      discount_type: tiered_percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      tiers: {
+        lower_bound: number,
+        upper_bound?: number | null | null,
+        percentage: number
+      }[]
+    } | null,
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null
+  } | {
+    model_type: package,
+    package_config: {
+      package_amount: string,
+      package_size: number
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+      currency: string,
+      allows_rollover: boolean,
+      custom_expiration: {
+        duration: number,
+        duration_unit: day | month
+      } | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[] | null,
+      license_type_id?: string | null | null
+    } | null,
+    composite_price_filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    invoice_grouping_key: string | null,
+    license_type?: {
+      id: string,
+      name: string,
+      grouping_key: string
+    } | null | null,
+    discount: {
+      discount_type: percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      percentage_discount: number
+    } | {
+      discount_type: trial,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      trial_amount_discount?: string | null | null,
+      trial_percentage_discount?: number | null | null
+    } | {
+      discount_type: usage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      usage_discount: number
+    } | {
+      discount_type: amount,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      amount_discount: string
+    } | {
+      discount_type: tiered_percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      tiers: {
+        lower_bound: number,
+        upper_bound?: number | null | null,
+        percentage: number
+      }[]
+    } | null,
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null
+  } | {
+    model_type: matrix,
+    matrix_config: {
+      dimensions: (string | null)[],
+      default_unit_amount: string,
+      scaling_factor?: number | null | null,
+      matrix_values: {
+        unit_amount: string,
+        scaling_factor?: number | null | null,
+        dimension_values: (string | null)[]
+      }[]
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+      currency: string,
+      allows_rollover: boolean,
+      custom_expiration: {
+        duration: number,
+        duration_unit: day | month
+      } | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[] | null,
+      license_type_id?: string | null | null
+    } | null,
+    composite_price_filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    invoice_grouping_key: string | null,
+    license_type?: {
+      id: string,
+      name: string,
+      grouping_key: string
+    } | null | null,
+    discount: {
+      discount_type: percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      percentage_discount: number
+    } | {
+      discount_type: trial,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      trial_amount_discount?: string | null | null,
+      trial_percentage_discount?: number | null | null
+    } | {
+      discount_type: usage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      usage_discount: number
+    } | {
+      discount_type: amount,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      amount_discount: string
+    } | {
+      discount_type: tiered_percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      tiers: {
+        lower_bound: number,
+        upper_bound?: number | null | null,
+        percentage: number
+      }[]
+    } | null,
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null
+  } | {
+    model_type: threshold_total_amount,
+    threshold_total_amount_config: {
+      consumption_table: {
+        threshold: string,
+        total_amount: string
+      }[],
+      prorate?: boolean | null | null
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+… 4,806 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fetchDimensionalPriceGroup
+
+`dimensionalPriceGroup.fetchDimensionalPriceGroup`
+
+Fetch dimensional price group
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.dimensionalPriceGroup.fetchDimensionalPriceGroup({ dimensional_price_group_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensional_price_group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `external_dimensional_price_group_id` | `string \| null` | Yes | — |
+| `dimensions` | `string[]` | Yes | — |
+| `billable_metric_id` | `string` | Yes | — |
+| `price_count` | `number` | Yes | — |
+
+
+
+---
+
+## fetchDimensionalPriceGroupExternalId
+
+`dimensionalPriceGroup.fetchDimensionalPriceGroupExternalId`
+
+Fetch dimensional price group by external ID
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.dimensionalPriceGroup.fetchDimensionalPriceGroupExternalId({ external_dimensional_price_group_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_dimensional_price_group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `external_dimensional_price_group_id` | `string \| null` | Yes | — |
+| `dimensions` | `string[]` | Yes | — |
+| `billable_metric_id` | `string` | Yes | — |
+| `price_count` | `number` | Yes | — |
+
+
+
+---
+
+## listDimensionalPriceGroupPrices
+
+`dimensionalPriceGroup.listDimensionalPriceGroupPrices`
+
+List dimensional price group prices
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.dimensionalPriceGroup.listDimensionalPriceGroupPrices({ dimensional_price_group_id: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensional_price_group_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `status` | `active \| archived \| all` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    model_type: unit,
+    unit_config: {
+      unit_amount: string,
+      scaling_factor?: number | null | null,
+      prorated?: boolean | null
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+      currency: string,
+      allows_rollover: boolean,
+      custom_expiration: {
+        duration: number,
+        duration_unit: day | month
+      } | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[] | null,
+      license_type_id?: string | null | null
+    } | null,
+    composite_price_filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    invoice_grouping_key: string | null,
+    license_type?: {
+      id: string,
+      name: string,
+      grouping_key: string
+    } | null | null,
+    discount: {
+      discount_type: percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      percentage_discount: number
+    } | {
+      discount_type: trial,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      trial_amount_discount?: string | null | null,
+      trial_percentage_discount?: number | null | null
+    } | {
+      discount_type: usage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      usage_discount: number
+    } | {
+      discount_type: amount,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      amount_discount: string
+    } | {
+      discount_type: tiered_percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      tiers: {
+        lower_bound: number,
+        upper_bound?: number | null | null,
+        percentage: number
+      }[]
+    } | null,
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null
+  } | {
+    model_type: tiered,
+    tiered_config: {
+      tiers: {
+        first_unit: number,
+        last_unit?: number | null | null,
+        unit_amount: string
+      }[],
+      prorated?: boolean | null
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+      currency: string,
+      allows_rollover: boolean,
+      custom_expiration: {
+        duration: number,
+        duration_unit: day | month
+      } | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[] | null,
+      license_type_id?: string | null | null
+    } | null,
+    composite_price_filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    invoice_grouping_key: string | null,
+    license_type?: {
+      id: string,
+      name: string,
+      grouping_key: string
+    } | null | null,
+    discount: {
+      discount_type: percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      percentage_discount: number
+    } | {
+      discount_type: trial,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      trial_amount_discount?: string | null | null,
+      trial_percentage_discount?: number | null | null
+    } | {
+      discount_type: usage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      usage_discount: number
+    } | {
+      discount_type: amount,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      amount_discount: string
+    } | {
+      discount_type: tiered_percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      tiers: {
+        lower_bound: number,
+        upper_bound?: number | null | null,
+        percentage: number
+      }[]
+    } | null,
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null
+  } | {
+    model_type: bulk,
+    bulk_config: {
+      tiers: {
+        maximum_units?: number | null | null,
+        unit_amount: string
+      }[]
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+      currency: string,
+      allows_rollover: boolean,
+      custom_expiration: {
+        duration: number,
+        duration_unit: day | month
+      } | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[] | null,
+      license_type_id?: string | null | null
+    } | null,
+    composite_price_filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    invoice_grouping_key: string | null,
+    license_type?: {
+      id: string,
+      name: string,
+      grouping_key: string
+    } | null | null,
+    discount: {
+      discount_type: percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      percentage_discount: number
+    } | {
+      discount_type: trial,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      trial_amount_discount?: string | null | null,
+      trial_percentage_discount?: number | null | null
+    } | {
+      discount_type: usage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      usage_discount: number
+    } | {
+      discount_type: amount,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      amount_discount: string
+    } | {
+      discount_type: tiered_percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      tiers: {
+        lower_bound: number,
+        upper_bound?: number | null | null,
+        percentage: number
+      }[]
+    } | null,
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null
+  } | {
+    model_type: bulk_with_filters,
+    bulk_with_filters_config: {
+      tiers: {
+        tier_lower_bound?: string | null | null,
+        unit_amount: string
+      }[],
+      filters: {
+        property_key: string,
+        property_value: string
+      }[]
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+      currency: string,
+      allows_rollover: boolean,
+      custom_expiration: {
+        duration: number,
+        duration_unit: day | month
+      } | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[] | null,
+      license_type_id?: string | null | null
+    } | null,
+    composite_price_filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    invoice_grouping_key: string | null,
+    license_type?: {
+      id: string,
+      name: string,
+      grouping_key: string
+    } | null | null,
+    discount: {
+      discount_type: percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      percentage_discount: number
+    } | {
+      discount_type: trial,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      trial_amount_discount?: string | null | null,
+      trial_percentage_discount?: number | null | null
+    } | {
+      discount_type: usage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      usage_discount: number
+    } | {
+      discount_type: amount,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      amount_discount: string
+    } | {
+      discount_type: tiered_percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      tiers: {
+        lower_bound: number,
+        upper_bound?: number | null | null,
+        percentage: number
+      }[]
+    } | null,
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null
+  } | {
+    model_type: package,
+    package_config: {
+      package_amount: string,
+      package_size: number
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+      currency: string,
+      allows_rollover: boolean,
+      custom_expiration: {
+        duration: number,
+        duration_unit: day | month
+      } | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[] | null,
+      license_type_id?: string | null | null
+    } | null,
+    composite_price_filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    invoice_grouping_key: string | null,
+    license_type?: {
+      id: string,
+      name: string,
+      grouping_key: string
+    } | null | null,
+    discount: {
+      discount_type: percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      percentage_discount: number
+    } | {
+      discount_type: trial,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      trial_amount_discount?: string | null | null,
+      trial_percentage_discount?: number | null | null
+    } | {
+      discount_type: usage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      usage_discount: number
+    } | {
+      discount_type: amount,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      amount_discount: string
+    } | {
+      discount_type: tiered_percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      tiers: {
+        lower_bound: number,
+        upper_bound?: number | null | null,
+        percentage: number
+      }[]
+    } | null,
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null
+  } | {
+    model_type: matrix,
+    matrix_config: {
+      dimensions: (string | null)[],
+      default_unit_amount: string,
+      scaling_factor?: number | null | null,
+      matrix_values: {
+        unit_amount: string,
+        scaling_factor?: number | null | null,
+        dimension_values: (string | null)[]
+      }[]
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+      currency: string,
+      allows_rollover: boolean,
+      custom_expiration: {
+        duration: number,
+        duration_unit: day | month
+      } | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[] | null,
+      license_type_id?: string | null | null
+    } | null,
+    composite_price_filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    invoice_grouping_key: string | null,
+    license_type?: {
+      id: string,
+      name: string,
+      grouping_key: string
+    } | null | null,
+    discount: {
+      discount_type: percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      percentage_discount: number
+    } | {
+      discount_type: trial,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      trial_amount_discount?: string | null | null,
+      trial_percentage_discount?: number | null | null
+    } | {
+      discount_type: usage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      usage_discount: number
+    } | {
+      discount_type: amount,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      amount_discount: string
+    } | {
+      discount_type: tiered_percentage,
+      applies_to_price_ids?: string[] | null | null,
+      filters?: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: JsonValue[]
+      }[] | null | null,
+      reason?: string | null | null,
+      tiers: {
+        lower_bound: number,
+        upper_bound?: number | null | null,
+        percentage: number
+      }[]
+    } | null,
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null
+  } | {
+    model_type: threshold_total_amount,
+    threshold_total_amount_config: {
+      consumption_table: {
+        threshold: string,
+        total_amount: string
+      }[],
+      prorate?: boolean | null | null
+    },
+    id: string,
+    name: string,
+    external_price_id: string | null,
+    replaces_price_id: string | null,
+    price_type: usage_price | fixed_price | composite_price,
+    created_at: string,
+    cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+    billing_mode: in_advance | in_arrear,
+    billing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    },
+    invoicing_cycle_configuration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    billable_metric: {
+      id: string
+    } | null,
+    dimensional_price_configuration?: {
+      dimensional_price_group_id: string,
+      dimension_values: string[]
+    } | null | null,
+    fixed_price_quantity: number | null,
+    plan_phase_order: number | null,
+    currency: string,
+    conversion_rate: number | null,
+    conversion_rate_config: {
+      conversion_rate_type: unit,
+      unit_config: {
+        unit_amount: string
+      }
+    } | {
+      conversion_rate_type: tiered,
+      tiered_config: {
+        tiers: {
+          first_unit: number,
+          last_unit?: JsonValue | null | null,
+          unit_amount: string
+        }[]
+      }
+    } | null,
+    item: {
+      id: string,
+      name: string
+    },
+    credit_allocation: {
+… 4,806 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDimensionalPriceGroups
+
+`dimensionalPriceGroup.listDimensionalPriceGroups`
+
+List dimensional price groups
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.dimensionalPriceGroup.listDimensionalPriceGroups({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `billable_metric_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  external_dimensional_price_group_id: string | null,
+  dimensions: string[],
+  billable_metric_id: string,
+  price_count: number
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDimensionalPriceGroup
+
+`dimensionalPriceGroup.updateDimensionalPriceGroup`
+
+Update dimensional price group
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.dimensionalPriceGroup.updateDimensionalPriceGroup({
+	dimensional_price_group_id: 'sample',
+	body: { external_dimensional_price_group_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensional_price_group_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata?: Record<string, string | null> | null,
+  external_dimensional_price_group_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `external_dimensional_price_group_id` | `string \| null` | Yes | — |
+| `dimensions` | `string[]` | Yes | — |
+| `billable_metric_id` | `string` | Yes | — |
+| `price_count` | `number` | Yes | — |
+
+
+
+---
+
+## updateDimensionalPriceGroupExternal
+
+`dimensionalPriceGroup.updateDimensionalPriceGroupExternal`
+
+Update dimensional price group by external ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.dimensionalPriceGroup.updateDimensionalPriceGroupExternal({
+	external_dimensional_price_group_id: 'sample',
+	body: { external_dimensional_price_group_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_dimensional_price_group_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata?: Record<string, string | null> | null,
+  external_dimensional_price_group_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `external_dimensional_price_group_id` | `string \| null` | Yes | — |
+| `dimensions` | `string[]` | Yes | — |
+| `billable_metric_id` | `string` | Yes | — |
+| `price_count` | `number` | Yes | — |
+
+
+
+---
+
