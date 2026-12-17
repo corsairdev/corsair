@@ -306,7 +306,7 @@ const outputCampaignUpdate = z.looseObject({
 	body: z.string().optional(),
 	altbody: z.string().nullish(),
 	archive: z.boolean().optional(),
-	archive_template_id: z.number().refine(Number.isInteger).optional(),
+	archive_template_id: z.number().refine(Number.isInteger).nullish(),
 	archive_meta: z.record(z.string(), z.json()).nullable().optional(),
 });
 const outputCampaignStats = z.looseObject({
@@ -913,7 +913,9 @@ const operations = {
 			}),
 		}),
 		z.looseObject({
-			data: z.boolean().optional(),
+			data: z
+				.union([z.boolean(), z.looseObject({ has_optin: z.boolean() })])
+				.optional(),
 			has_optin: z.boolean().optional(),
 		}),
 		'Requires app.enable_public_subscription_api (disabled by default). Independent of the public subscription page and does not enforce CAPTCHA. Configure rate limits or access restrictions at your reverse proxy as needed.',
@@ -1104,17 +1106,22 @@ const operations = {
 		'subscribers.manageSubscriberListById',
 		'PUT',
 		'/api/subscribers/lists/{id}',
-		z.strictObject({
-			id: z
-				.int()
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-			body: listChange,
-		}),
+		z
+			.strictObject({
+				id: z
+					.int()
+					.refine(
+						(v) =>
+							String(v).trim().length > 0 &&
+							!['.', '..'].includes(String(v).trim()),
+						'Use a resource ID',
+					),
+				body: listChange,
+			})
+			.transform(({ id, body }) => ({
+				id,
+				body: { ...body, ids: body.ids ?? [id] },
+			})),
 		z.looseObject({ data: z.boolean() }),
 		'handles bulk addition or removal of subscribers for a specified list id',
 		'destructive',

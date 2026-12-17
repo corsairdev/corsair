@@ -128,7 +128,11 @@ export async function send(
 			continue;
 
 		if (Array.isArray(value)) {
-			for (const item of value) url.searchParams.append(field, String(item));
+			for (const item of value)
+				url.searchParams.append(
+					path === '/api/campaigns' && field === 'tags' ? 'tag' : field,
+					String(item),
+				);
 		} else url.searchParams.set(field, String(value));
 	}
 	const payload = args.body;
