@@ -40,7 +40,7 @@ pnpm add @corsair-dev/zulip
 | `channels.subscribe` | `zulip.api.channels.subscribe` | `destructive` | Subscribe to a channel |
 | `channels.unsubscribe` | `zulip.api.channels.unsubscribe` | `destructive` | Unsubscribe from a channel |
 | `channels.updateChannelFolder` | `zulip.api.channels.updateChannelFolder` | `destructive` | Update a channel folder |
-| `channels.updateStream` | `zulip.api.channels.updateStream` | `write` | Update a channel |
+| `channels.updateStream` | `zulip.api.channels.updateStream` | `destructive` | Update a channel |
 | `channels.updateSubscriptionProperty` | `zulip.api.channels.updateSubscriptionProperty` | `write` | Update a subscription setting |
 | `channels.updateSubscriptionSettings` | `zulip.api.channels.updateSubscriptionSettings` | `write` | Bulk update subscription settings |
 | `channels.updateUserTopic` | `zulip.api.channels.updateUserTopic` | `write` | Update personal preferences for a topic |

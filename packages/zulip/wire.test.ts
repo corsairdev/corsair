@@ -962,7 +962,7 @@ it('channels.updateChannelFolder sends PATCH with destructive permissions', asyn
 		name: 'Example',
 	});
 });
-it('channels.updateStream sends PATCH with write permissions', async () => {
+it('channels.updateStream sends PATCH with destructive permissions', async () => {
 	const args: Parameters<typeof api.channels.updateStream>[0] = {
 		stream_id: 1,
 		body: { description: 'Example' },
@@ -971,7 +971,9 @@ it('channels.updateStream sends PATCH with write permissions', async () => {
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
-	expect(zulipEndpointMeta['channels.updateStream'].riskLevel).toBe('write');
+	expect(zulipEndpointMeta['channels.updateStream'].riskLevel).toBe(
+		'destructive',
+	);
 	await expect(readonly.channels.updateStream(args)).rejects.toThrow();
 	expect(wire).not.toHaveBeenCalled();
 	expect(await api.channels.updateStream(args)).toEqual(expected);
@@ -4807,4 +4809,38 @@ it('users.updateUserGroupSubgroups sends POST with destructive permissions', asy
 	expect(Object.fromEntries(new URLSearchParams(String(init?.body)))).toEqual({
 		delete: '[1]',
 	});
+});
+
+it('removes bot tokens and configuration from queue registration and bot events', async () => {
+	const services = [
+		{ base_url: 'https://example.org', interface: 1 },
+		{ service_name: 'fixture' },
+	];
+	const rawBot = {
+		user_id: 12,
+		services: [
+			{ ...services[0], token: 'private' },
+			{ ...services[1], config_data: { secret: 'private' } },
+		],
+	};
+	const bot = { user_id: 12, services };
+	const events = ['add', 'update'].map((op) => ({
+		type: 'realm_bot',
+		op,
+		bot: rawBot,
+	}));
+	const result = { result: 'success', msg: '' };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ ...result, realm_bots: [rawBot] }))
+		.mockResolvedValueOnce(Response.json({ ...result, events }));
+	expect(
+		await api.realTimeEvents.registerQueue({ body: { apply_markdown: false } }),
+	).toEqual({ ...result, realm_bots: [bot] });
+	expect(
+		await api.realTimeEvents.getEvents({
+			queue_id: 'queue_1',
+			dont_block: true,
+		}),
+	).toEqual({ ...result, events: events.map((event) => ({ ...event, bot })) });
 });

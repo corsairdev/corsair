@@ -508,7 +508,16 @@ const outputBot = z
 		default_sending_stream: z.json().nullable().optional(),
 		default_events_register_stream: z.json().nullable().optional(),
 		default_all_public_streams: z.json().optional(),
-		services: z.json().optional(),
+		// Exclude outgoing webhook tokens and embedded bot configuration.
+		services: z
+			.array(
+				z.object({
+					base_url: z.string().optional(),
+					interface: z.number().optional(),
+					service_name: z.string().optional(),
+				}),
+			)
+			.optional(),
 	})
 	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
 const outputRealmAuthenticationMethod = z
@@ -1632,7 +1641,7 @@ const operations = {
 		}),
 		outputJsonSuccess,
 		'Update a channel',
-		'write',
+		'destructive',
 	),
 	'channels.updateSubscriptionProperty': operation(
 		'channels.updateSubscriptionProperty',
@@ -3894,22 +3903,7 @@ const operations = {
 								id: outputEventIdSchema.optional(),
 								type: z.enum(['realm_bot']).optional(),
 								op: z.enum(['update']).optional(),
-								bot: z
-									.object({
-										user_id: z.json().optional(),
-										default_sending_stream: z.json().nullable().optional(),
-										default_events_register_stream: z
-											.json()
-											.nullable()
-											.optional(),
-										default_all_public_streams: z.json().optional(),
-										services: z.json().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
+								bot: outputBot.optional(),
 							})
 							.refine(
 								(value) => Object.keys(value).length > 0,
