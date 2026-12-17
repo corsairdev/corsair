@@ -967,34 +967,6 @@ it('campaigns.update sends POST with destructive permissions', async () => {
 	);
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
-it('compliance.create sends POST with destructive permissions', async () => {
-	const args: Parameters<typeof api.compliance.create>[0] = {};
-	const expected = { api_id: 'api_1' } as const;
-	const wire = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
-	expect(plivoEndpointMeta['compliance.create'].riskLevel).toBe('destructive');
-	await expect(readonly.compliance.create(args)).rejects.toThrow();
-	expect(wire).not.toHaveBeenCalled();
-	expect(await api.compliance.create(args)).toEqual(expected);
-	expect(wire).toHaveBeenCalledTimes(1);
-	const [target, init] = wire.mock.calls[0]!;
-	const url = new URL(String(target));
-	expect(url.origin + url.pathname).toBe(
-		'https://api.plivo.com/v1/Account/fixture/PhoneNumber/Compliance/',
-	);
-	expect(init?.method).toBe('POST');
-	expect(init?.redirect).toBe('manual');
-	expect(
-		Object.fromEntries(
-			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
-		),
-	).toEqual({});
-	expect(new Headers(init?.headers).get('Authorization')).toBe(
-		'Basic Zml4dHVyZTpzZWNvbmQ=',
-	);
-	expect(init?.body).toBeUndefined();
-});
 it('compliance.delete sends DELETE with destructive permissions', async () => {
 	const args: Parameters<typeof api.compliance.delete>[0] = {
 		compliance_id: 'compliance_1',
@@ -1054,7 +1026,16 @@ it('compliance.get sends GET with read permissions', async () => {
 	expect(init?.body).toBeUndefined();
 });
 it('compliance.link sends POST with destructive permissions', async () => {
-	const args: Parameters<typeof api.compliance.link>[0] = {};
+	const args: Parameters<typeof api.compliance.link>[0] = {
+		body: {
+			numbers: [
+				{
+					number: '+12025550123',
+					compliance_application_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+				},
+			],
+		},
+	};
 	const expected = { api_id: 'api_1' } as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
@@ -1079,7 +1060,7 @@ it('compliance.link sends POST with destructive permissions', async () => {
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
-	expect(init?.body).toBeUndefined();
+	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
 it('compliance.list sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.compliance.list>[0] = {
@@ -1125,36 +1106,6 @@ it('compliance.requirements sends GET with read permissions', async () => {
 		'https://api.plivo.com/v1/Account/fixture/PhoneNumber/Compliance/Requirements',
 	);
 	expect(init?.method).toBe('GET');
-	expect(init?.redirect).toBe('manual');
-	expect(
-		Object.fromEntries(
-			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
-		),
-	).toEqual({});
-	expect(new Headers(init?.headers).get('Authorization')).toBe(
-		'Basic Zml4dHVyZTpzZWNvbmQ=',
-	);
-	expect(init?.body).toBeUndefined();
-});
-it('compliance.update sends PATCH with destructive permissions', async () => {
-	const args: Parameters<typeof api.compliance.update>[0] = {
-		compliance_id: 'compliance_1',
-	};
-	const expected = { api_id: 'api_1' } as const;
-	const wire = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
-	expect(plivoEndpointMeta['compliance.update'].riskLevel).toBe('destructive');
-	await expect(readonly.compliance.update(args)).rejects.toThrow();
-	expect(wire).not.toHaveBeenCalled();
-	expect(await api.compliance.update(args)).toEqual(expected);
-	expect(wire).toHaveBeenCalledTimes(1);
-	const [target, init] = wire.mock.calls[0]!;
-	const url = new URL(String(target));
-	expect(url.origin + url.pathname).toBe(
-		'https://api.plivo.com/v1/Account/fixture/PhoneNumber/Compliance/compliance_1',
-	);
-	expect(init?.method).toBe('PATCH');
 	expect(init?.redirect).toBe('manual');
 	expect(
 		Object.fromEntries(
@@ -1494,6 +1445,9 @@ it('inventory.buy sends POST with destructive permissions', async () => {
 });
 it('inventory.list sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.inventory.list>[0] = {
+		country_iso: 'US',
+		type: 'local',
+		pattern: '415',
 		limit: 1,
 		offset: 1,
 	};
@@ -1515,7 +1469,13 @@ it('inventory.list sends GET with read permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({ limit: ['1'], offset: ['1'] });
+	).toEqual({
+		country_iso: ['US'],
+		type: ['local'],
+		pattern: ['415'],
+		limit: ['1'],
+		offset: ['1'],
+	});
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
@@ -2302,6 +2262,12 @@ it('numbers.list sends GET with read permissions', async () => {
 it('numbers.update sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.numbers.update>[0] = {
 		number: '+12025550123',
+		body: {
+			alias: 'Main',
+			app_id: '123',
+			subaccount: 'MA123',
+			cnam_lookup: 'enabled',
+		},
 	};
 	const expected = { api_id: 'api_1' } as const;
 	const wire = jest
@@ -2327,7 +2293,7 @@ it('numbers.update sends POST with destructive permissions', async () => {
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
-	expect(init?.body).toBeUndefined();
+	expect(JSON.parse(String(init?.body))).toEqual(args.body);
 });
 it('participants.delete sends DELETE with destructive permissions', async () => {
 	const args: Parameters<typeof api.participants.delete>[0] = {
@@ -3261,7 +3227,18 @@ it('verification.list sends GET with read permissions', async () => {
 		limit: 1,
 		offset: 1,
 	};
-	const expected = { objects: [] } as const;
+	const expected = {
+		sessions: [
+			{
+				session_uuid: '51e965f3-65a5-4ca0-9542-57154118a991',
+				status: 'expired',
+				count: 1,
+				channel: 'sms',
+				attempt_details: [],
+				charges: {},
+			},
+		],
+	} as const;
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected, { status: 200 }));
@@ -3317,4 +3294,10 @@ it('verification.validate sends POST with destructive permissions', async () => 
 		'Basic Zml4dHVyZTpzZWNvbmQ=',
 	);
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
+});
+
+it('does not expose multipart compliance operations or form callbacks', () => {
+	expect(Object.keys(api.compliance)).not.toContain('create');
+	expect(Object.keys(api.compliance)).not.toContain('update');
+	expect(plivo().webhooks).toEqual({});
 });

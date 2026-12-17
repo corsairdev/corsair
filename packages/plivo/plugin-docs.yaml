@@ -4,8 +4,8 @@ category: chat
 domain: plivo.com
 recommendedAuth: api_key
 overviewNote: |
-  Store the Auth ID with set_api_key and the Auth Token with set_api_secret. Lists accept limit and offset. Calls, messages, phone number purchases and registrations may incur charges. For signed voice status callbacks via Hub, configure POST and save the Auth Token with set_webhook_signature. Preserve the full public URL, form body and V3 headers. Deduplicate by nonce before triggering side effects.
-  The [V3 signature](https://www.plivo.com/docs/voice/concepts/signature-validation) covers the callback URL, sorted form fields and nonce. Use POST through Hub for voice status or messaging callbacks. [Messaging V2](https://www.plivo.com/docs/messaging/concepts/signature-validation) signs the base URI and nonce only. The receiver returns a constant receipt. Never act on unsigned message fields. Excludes credential issuance, SIP and trunk configuration, XML call control, binary content and operations without a clear success contract.
+  Store the Auth ID with set_api_key and the Auth Token with set_api_secret. Lists accept limit and offset. Calls, messages, phone number purchases and registrations may incur charges.
+  Voice and messaging callbacks require form body support in core. Compliance application creation and editing require multipart uploads. These operations are unavailable.
   See the [API reference](https://www.plivo.com/docs/messaging/api/overview). Store credentials separately for each account. Configuration options apply only to the default tenant without an explicit account.
 examples:
   read:
@@ -79,20 +79,18 @@ apiExamples:
     args: {"limit": 1, "offset": 1}
   campaigns.update:
     args: {"campaign_id": "campaign_1", "body": {"campaign_alias": "campaign_alias_1"}}
-  compliance.create:
-    args: {}
+
   compliance.delete:
     args: {"compliance_id": "compliance_1"}
   compliance.get:
     args: {"compliance_id": "compliance_1"}
   compliance.link:
-    args: {}
+    args: {"body": {"numbers": [{"number": "+12025550123", "compliance_application_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"}]}}
   compliance.list:
     args: {"limit": 1, "offset": 1}
   compliance.requirements:
     args: {}
-  compliance.update:
-    args: {"compliance_id": "compliance_1"}
+
   conferences.delete:
     args: {"conference_name": "conference_name_1"}
   conferences.deleteAll:
@@ -116,7 +114,7 @@ apiExamples:
   inventory.buy:
     args: {"number": "+12025550123"}
   inventory.list:
-    args: {"limit": 1, "offset": 1}
+    args: {"country_iso": "US", "limit": 10, "offset": 0}
   masking.create:
     args: {"body": {"first_party": "first_party_1", "second_party": "second_party_1"}}
   masking.get:
@@ -170,7 +168,7 @@ apiExamples:
   numbers.list:
     args: {"limit": 1, "offset": 1}
   numbers.update:
-    args: {"number": "+12025550123"}
+    args: {"number": "+12025550123", "body": {"alias": "Main", "app_id": "123", "subaccount": "MA123", "cnam_lookup": "enabled"}}
   participants.delete:
     args: {"mpc_name": "mpc_name_1", "member_id": "member_1"}
   participants.get:

@@ -1382,19 +1382,6 @@ const operations = {
 		'Update a Campaign',
 		'destructive',
 	),
-	'compliance.create': operation(
-		'compliance.create',
-		'POST',
-		'/v1/Account/{auth_id}/PhoneNumber/Compliance/',
-		z.strictObject({}),
-		z.object({
-			api_id: z.string(),
-			compliance_id: z.string().nullable().optional(),
-			message: z.string().nullable().optional(),
-		}),
-		'Create a Compliance Application',
-		'destructive',
-	),
 	'compliance.delete': operation(
 		'compliance.delete',
 		'DELETE',
@@ -1523,7 +1510,18 @@ const operations = {
 		'compliance.link',
 		'POST',
 		'/v1/Account/{auth_id}/PhoneNumber/Compliance/Link/',
-		z.strictObject({}),
+		z.strictObject({
+			body: z.strictObject({
+				numbers: z
+					.array(
+						z.strictObject({
+							number: z.string().min(1),
+							compliance_application_id: z.string().min(1),
+						}),
+					)
+					.min(1),
+			}),
+		}),
 		z.object({
 			api_id: z.string(),
 			total_count: z.number().nullable().optional(),
@@ -1668,47 +1666,6 @@ const operations = {
 		}),
 		'The Requirements Object',
 		'read',
-	),
-	'compliance.update': operation(
-		'compliance.update',
-		'PATCH',
-		'/v1/Account/{auth_id}/PhoneNumber/Compliance/{compliance_id}',
-		z.strictObject({
-			compliance_id: z
-				.string()
-				.min(1)
-				.refine(
-					(v) =>
-						String(v).trim().length > 0 &&
-						!['.', '..'].includes(String(v).trim()),
-					'Use a resource ID',
-				),
-		}),
-		z.object({
-			api_id: z.string(),
-			message: z.string().nullable().optional(),
-			compliance: z
-				.object({
-					compliance_id: z.string().nullable().optional(),
-					alias: z.string().nullable().optional(),
-					status: z.string().nullable().optional(),
-					country_iso: z.string().nullable().optional(),
-					number_type: z.string().nullable().optional(),
-					user_type: z.string().nullable().optional(),
-					callback_url: z.string().nullable().optional(),
-					callback_method: z.string().nullable().optional(),
-					created_at: z.string().nullable().optional(),
-					updated_at: z.string().nullable().optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				)
-				.nullable()
-				.optional(),
-		}),
-		'Update a Compliance Application',
-		'destructive',
 	),
 	'conferences.delete': operation(
 		'conferences.delete',
@@ -2018,6 +1975,13 @@ const operations = {
 		'GET',
 		'/v1/Account/{auth_id}/PhoneNumber/',
 		z.strictObject({
+			country_iso: z.string().regex(/^[A-Z]{2}$/),
+			type: z
+				.enum(['local', 'fixed', 'mobile', 'national', 'tollfree'])
+				.optional(),
+			pattern: z.string().optional(),
+			region: z.string().optional(),
+			services: z.string().optional(),
 			limit: z.int().min(1).optional(),
 			offset: z.int().min(0).optional(),
 		}),
@@ -3271,6 +3235,19 @@ const operations = {
 		'POST',
 		'/v1/Account/{auth_id}/Number/{number}/',
 		z.strictObject({
+			body: z
+				.strictObject({
+					app_id: z.string().optional(),
+					alias: z.string().optional(),
+					subaccount: z.string().optional(),
+					cnam_lookup: z.enum(['enabled', 'disabled']).optional(),
+					compliance_application_id: z.string().min(1).optional(),
+				})
+				.refine(
+					(fields) =>
+						Object.values(fields).some((value) => value !== undefined),
+					'Provide at least one update',
+				),
 			number: z
 				.string()
 				.min(1)
@@ -4593,9 +4570,12 @@ const operations = {
 					'Missing result fields',
 				)
 				.optional(),
-			objects: z.array(
+			sessions: z.array(
 				z
 					.object({
+						count: z.int().optional(),
+						attempt_details: z.array(z.record(z.string(), z.json())).optional(),
+						charges: z.record(z.string(), z.json()).optional(),
 						session_uuid: z.string().nullable().optional(),
 						app_uuid: z.string().nullable().optional(),
 						alias: z.string().nullable().optional(),
@@ -4687,13 +4667,11 @@ export const plivoEndpoints = {
 		update: operations['campaigns.update'].endpoint,
 	},
 	compliance: {
-		create: operations['compliance.create'].endpoint,
 		delete: operations['compliance.delete'].endpoint,
 		get: operations['compliance.get'].endpoint,
 		link: operations['compliance.link'].endpoint,
 		list: operations['compliance.list'].endpoint,
 		requirements: operations['compliance.requirements'].endpoint,
-		update: operations['compliance.update'].endpoint,
 	},
 	conferences: {
 		delete: operations['conferences.delete'].endpoint,

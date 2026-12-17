@@ -44,13 +44,11 @@ pnpm add @corsair-dev/plivo
 | `campaigns.import` | `plivo.api.campaigns.import` | `destructive` | Import a Campaign (Beta) |
 | `campaigns.list` | `plivo.api.campaigns.list` | `read` | List All Campaigns |
 | `campaigns.update` | `plivo.api.campaigns.update` | `destructive` | Update a Campaign |
-| `compliance.create` | `plivo.api.compliance.create` | `destructive` | Create a Compliance Application |
 | `compliance.delete` | `plivo.api.compliance.delete` | `destructive` | Delete a Compliance Application |
 | `compliance.get` | `plivo.api.compliance.get` | `read` | Get a Compliance Application |
 | `compliance.link` | `plivo.api.compliance.link` | `destructive` | Bulk Link Numbers to Compliance |
 | `compliance.list` | `plivo.api.compliance.list` | `read` | List Compliance Applications |
 | `compliance.requirements` | `plivo.api.compliance.requirements` | `read` | The Requirements Object |
-| `compliance.update` | `plivo.api.compliance.update` | `destructive` | Update a Compliance Application |
 | `conferences.delete` | `plivo.api.conferences.delete` | `destructive` | Hang Up a Conference |
 | `conferences.deleteAll` | `plivo.api.conferences.deleteAll` | `destructive` | Hang Up All Conferences |
 | `conferences.get` | `plivo.api.conferences.get` | `read` | Retrieve a Conference |
@@ -130,7 +128,7 @@ Auth: API key. Corsair prompts your tenant for credentials on first use.
 
 ## Webhooks
 
-Handles 2 webhook events. See the reference for payloads and `webhookHooks`.
+No webhooks.
 
 ## Reference
 
