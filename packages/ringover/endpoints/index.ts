@@ -38,223 +38,192 @@ function operation<
 	return { endpoint, input, output, description, riskLevel };
 }
 
-const outputformatnumber = z
-	.object({
-		raw: z.number().refine(Number.isInteger).optional(),
-		country_code: z.string().optional(),
-		country: z.string().optional(),
-		e164: z.string().optional(),
-		international: z.string().optional(),
-		international_alt: z.string().optional(),
-		national: z.string().optional(),
-		national_alt: z.string().optional(),
-		rfc3966: z.string().optional(),
-		is_short_code: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputnumber = z
-	.object({
-		number: z.number().refine(Number.isInteger).optional(),
-		label: z.string().optional(),
-		type: z.string().optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		ivr_id: z.number().refine(Number.isInteger).optional(),
-		conference_id: z.number().refine(Number.isInteger).optional(),
-		is_sms: z.boolean().optional(),
-		is_sms_write: z.boolean().optional(),
-		is_callable: z.boolean().optional(),
-		format: outputformatnumber.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputuserfull = z
-	.object({
-		user_id: z.number().refine(Number.isInteger).optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		initial: z.string().optional(),
-		color: z.string().optional(),
-		firstname: z.string().optional(),
-		lastname: z.string().optional(),
-		company: z.string().optional(),
-		email: z.string().optional(),
-		picture: z.string().optional(),
-		concat_name: z.string().optional(),
-		numbers: z.array(outputnumber).optional(),
-		plan: z
-			.object({
-				id: z.number().refine(Number.isInteger).optional(),
-				name: z.string().optional(),
-				type: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		plantype: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputscenario = z
-	.object({
-		scenario_id: z.number().refine(Number.isInteger).optional(),
-		ivr_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		color: z.string().optional(),
-		scenario_type: z
-			.enum(['menu', 'announce', 'queue', 'sms', 'webhook', 'input'])
-			.optional(),
-		is_default: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputivr = z
-	.object({
-		ivr_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		color: z
-			.enum([
-				'ff6b6b',
-				'F06292',
-				'BA68C8',
-				'9575CD',
-				'7986CB',
-				'64B5F6',
-				'4FC3F7',
-				'4DD0E1',
-				'4DB6AC',
-				'81C784',
-				'AED581',
-				'DCE775',
-				'FFD54F',
-				'FFB74D',
-				'FF8A65',
-				'A1887F',
-				'E0E0E0',
-				'90A4AE',
-			])
-			.optional(),
-		numbers: z.array(outputnumber).optional(),
-		scenarios: z.array(outputscenario).optional(),
-		is_open: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputconference = z
-	.object({
-		conference_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		numbers: z.array(outputnumber).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputtag = z
-	.object({
-		tag_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		color: z
-			.enum([
-				'ff6b6b',
-				'F06292',
-				'BA68C8',
-				'9575CD',
-				'7986CB',
-				'64B5F6',
-				'4FC3F7',
-				'4DD0E1',
-				'4DB6AC',
-				'81C784',
-				'AED581',
-				'DCE775',
-				'FFD54F',
-				'FFB74D',
-				'FF8A65',
-				'A1887F',
-				'E0E0E0',
-				'90A4AE',
-			])
-			.optional(),
-		description: z.string().optional(),
-		creation_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputgrouplight = z
-	.object({
-		group_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		total_users_count: z.number().refine(Number.isInteger).optional(),
-		color: z.string().optional(),
-		is_jumper: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputteam = z
-	.object({
-		team_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		total_numbers_count: z.number().refine(Number.isInteger).optional(),
-		numbers: z.array(outputnumber).optional(),
-		total_users_count: z.number().refine(Number.isInteger).optional(),
-		users: z.array(outputuserfull).optional(),
-		total_ivrs_count: z.number().refine(Number.isInteger).optional(),
-		ivrs: z.array(outputivr).optional(),
-		total_conferences_count: z.number().refine(Number.isInteger).optional(),
-		conferences: z.array(outputconference).optional(),
-		total_tags_count: z.number().refine(Number.isInteger).optional(),
-		tags: z.array(outputtag).optional(),
-		total_groups_count: z.number().refine(Number.isInteger).optional(),
-		groups: z.array(outputgrouplight).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputgrouplist = z
-	.object({
-		list_count: z.number().refine(Number.isInteger).optional(),
-		list: z.array(outputgrouplight).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputgroupuser = z
-	.object({
-		user_id: z.number().refine(Number.isInteger).optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		initial: z.string().optional(),
-		color: z.string().optional(),
-		firstname: z.string().optional(),
-		lastname: z.string().optional(),
-		company: z.string().optional(),
-		email: z.string().optional(),
-		picture: z.string().optional(),
-		concat_name: z.string().optional(),
-		ring_duration: z.number().refine(Number.isInteger).optional(),
-		order: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputgroupfull = z
-	.object({
-		group_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		total_users_count: z.number().refine(Number.isInteger).optional(),
-		color: z.string().optional(),
-		is_jumper: z.boolean().optional(),
-		users: z.array(outputgroupuser).nullable().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputformatnumber = z.looseObject({
+	raw: z.number().refine(Number.isInteger).optional(),
+	country_code: z.string().optional(),
+	country: z.string().optional(),
+	e164: z.string().optional(),
+	international: z.string().optional(),
+	international_alt: z.string().optional(),
+	national: z.string().optional(),
+	national_alt: z.string().optional(),
+	rfc3966: z.string().optional(),
+	is_short_code: z.boolean().optional(),
+});
+const outputnumber = z.looseObject({
+	number: z.number().refine(Number.isInteger).optional(),
+	label: z.string().optional(),
+	type: z.string().optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	ivr_id: z.number().refine(Number.isInteger).optional(),
+	conference_id: z.number().refine(Number.isInteger).optional(),
+	is_sms: z.boolean().optional(),
+	is_sms_write: z.boolean().optional(),
+	is_callable: z.boolean().optional(),
+	format: outputformatnumber.optional(),
+});
+const outputuserfull = z.looseObject({
+	user_id: z.number().refine(Number.isInteger).optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	initial: z.string().optional(),
+	color: z.string().optional(),
+	firstname: z.string().optional(),
+	lastname: z.string().optional(),
+	company: z.string().optional(),
+	email: z.string().optional(),
+	picture: z.string().optional(),
+	concat_name: z.string().optional(),
+	numbers: z.array(outputnumber).optional(),
+	plan: z
+		.looseObject({
+			id: z.number().refine(Number.isInteger).optional(),
+			name: z.string().optional(),
+			type: z.string().optional(),
+		})
+		.optional(),
+	plantype: z.string().optional(),
+});
+const outputscenario = z.looseObject({
+	scenario_id: z.number().refine(Number.isInteger).optional(),
+	ivr_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	color: z.string().optional(),
+	scenario_type: z
+		.enum(['menu', 'announce', 'queue', 'sms', 'webhook', 'input'])
+		.optional(),
+	is_default: z.boolean().optional(),
+});
+const outputivr = z.looseObject({
+	ivr_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	color: z
+		.enum([
+			'ff6b6b',
+			'F06292',
+			'BA68C8',
+			'9575CD',
+			'7986CB',
+			'64B5F6',
+			'4FC3F7',
+			'4DD0E1',
+			'4DB6AC',
+			'81C784',
+			'AED581',
+			'DCE775',
+			'FFD54F',
+			'FFB74D',
+			'FF8A65',
+			'A1887F',
+			'E0E0E0',
+			'90A4AE',
+		])
+		.optional(),
+	numbers: z.array(outputnumber).optional(),
+	scenarios: z.array(outputscenario).optional(),
+	is_open: z.boolean().optional(),
+});
+const outputconference = z.looseObject({
+	conference_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	numbers: z.array(outputnumber).optional(),
+});
+const outputtag = z.looseObject({
+	tag_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	color: z
+		.enum([
+			'ff6b6b',
+			'F06292',
+			'BA68C8',
+			'9575CD',
+			'7986CB',
+			'64B5F6',
+			'4FC3F7',
+			'4DD0E1',
+			'4DB6AC',
+			'81C784',
+			'AED581',
+			'DCE775',
+			'FFD54F',
+			'FFB74D',
+			'FF8A65',
+			'A1887F',
+			'E0E0E0',
+			'90A4AE',
+		])
+		.optional(),
+	description: z.string().optional(),
+	creation_date: z.string().optional(),
+});
+const outputgrouplight = z.looseObject({
+	group_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	total_users_count: z.number().refine(Number.isInteger).optional(),
+	color: z.string().optional(),
+	is_jumper: z.boolean().optional(),
+});
+const outputteam = z.looseObject({
+	team_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string(),
+	total_numbers_count: z.number().refine(Number.isInteger).optional(),
+	numbers: z.array(outputnumber).optional(),
+	total_users_count: z.number().refine(Number.isInteger).optional(),
+	users: z.array(outputuserfull).optional(),
+	total_ivrs_count: z.number().refine(Number.isInteger).optional(),
+	ivrs: z.array(outputivr).optional(),
+	total_conferences_count: z.number().refine(Number.isInteger).optional(),
+	conferences: z.array(outputconference).optional(),
+	total_tags_count: z.number().refine(Number.isInteger).optional(),
+	tags: z.array(outputtag).optional(),
+	total_groups_count: z.number().refine(Number.isInteger).optional(),
+	groups: z.array(outputgrouplight).optional(),
+});
+const outputgrouplist = z.looseObject({
+	list_count: z.number().refine(Number.isInteger).optional(),
+	list: z.array(outputgrouplight).optional(),
+});
+const outputgroupuser = z.looseObject({
+	user_id: z.number().refine(Number.isInteger).optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	initial: z.string().optional(),
+	color: z.string().optional(),
+	firstname: z.string().optional(),
+	lastname: z.string().optional(),
+	company: z.string().optional(),
+	email: z.string().optional(),
+	picture: z.string().optional(),
+	concat_name: z.string().optional(),
+	ring_duration: z.number().refine(Number.isInteger).optional(),
+	order: z.number().refine(Number.isInteger).optional(),
+});
+const outputgroupfull = z.looseObject({
+	group_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	total_users_count: z.number().refine(Number.isInteger).optional(),
+	color: z.string().optional(),
+	is_jumper: z.boolean().optional(),
+	users: z.array(outputgroupuser).nullable().optional(),
+});
 const inputaddusergroup = z.array(z.number().refine(Number.isInteger));
-const outputuserlist = z
-	.object({
-		list_count: z.number().refine(Number.isInteger).optional(),
-		list: z.array(outputuserfull).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputtimeranges = z
-	.object({
-		day: z.number().refine(Number.isInteger).optional(),
-		start: z.number().refine(Number.isInteger).optional(),
-		end: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputuserplannings = z
-	.object({
-		team_id: z.number().refine(Number.isInteger).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		tz_identifier: z.string().optional(),
-		tz_now: z.string().optional(),
-		planning_enable: z.boolean().optional(),
-		is_planning: z.boolean().optional(),
-		is_snoozed: z.boolean().optional(),
-		time_ranges: z.array(outputtimeranges).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputuserlist = z.looseObject({
+	list_count: z.number().refine(Number.isInteger).optional(),
+	list: z.array(outputuserfull).optional(),
+});
+const outputtimeranges = z.looseObject({
+	day: z.number().refine(Number.isInteger).optional(),
+	start: z.number().refine(Number.isInteger).optional(),
+	end: z.number().refine(Number.isInteger).optional(),
+});
+const outputuserplannings = z.looseObject({
+	team_id: z.number().refine(Number.isInteger).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	tz_identifier: z.string().optional(),
+	tz_now: z.string().optional(),
+	planning_enable: z.boolean().optional(),
+	is_planning: z.boolean().optional(),
+	is_snoozed: z.boolean().optional(),
+	time_ranges: z.array(outputtimeranges).optional(),
+});
 const inputtimeranges = z.strictObject({
 	day: z.number().refine(Number.isInteger).optional(),
 	start: z.number().refine(Number.isInteger).optional(),
@@ -264,305 +233,261 @@ const inputtimerangesshort = z.strictObject({
 	start: z.number().refine(Number.isInteger).optional(),
 	end: z.number().refine(Number.isInteger).optional(),
 });
-const outputuserpresences = z
-	.object({
-		team_id: z.number().refine(Number.isInteger).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		in_call: z.number().refine(Number.isInteger).optional(),
-		connected_devices: z.number().refine(Number.isInteger).optional(),
-		planning_enable: z.boolean().optional(),
-		is_planning: z.boolean().optional(),
-		is_planned_snooze: z.boolean().optional(),
-		is_snoozed: z.boolean().optional(),
-		snooze_type: z.string().optional(),
-		snooze_end: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputsnoozelog = z
-	.object({
-		state: z.string().optional(),
-		name: z.string().optional(),
-		label: z.string().optional(),
-		label_fr: z.string().optional(),
-		label_en: z.string().optional(),
-		label_es: z.string().optional(),
-		comment: z.string().optional(),
-		creation_date: z.string().optional(),
-		end_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputsnoozeloglist = z
-	.object({
-		user_id: z.number().refine(Number.isInteger).optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		last_id_offset_setted: z.number().refine(Number.isInteger).optional(),
-		limit_count_setted: z.number().refine(Number.isInteger).optional(),
-		snooze_log_list_count: z.number().refine(Number.isInteger).optional(),
-		snooze_log_list: z.array(outputsnoozelog).optional(),
-		total_snooze_log_count: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputnumberlist = z
-	.object({
-		list_count: z.number().refine(Number.isInteger).optional(),
-		list: z.array(outputnumber).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputivrwithoutnumber = z
-	.object({
-		ivr_id: z.number().refine(Number.isInteger).optional(),
-		color: z
-			.enum([
-				'ff6b6b',
-				'F06292',
-				'BA68C8',
-				'9575CD',
-				'7986CB',
-				'64B5F6',
-				'4FC3F7',
-				'4DD0E1',
-				'4DB6AC',
-				'81C784',
-				'AED581',
-				'DCE775',
-				'FFD54F',
-				'FFB74D',
-				'FF8A65',
-				'A1887F',
-				'E0E0E0',
-				'90A4AE',
-			])
-			.optional(),
-		name: z.string().optional(),
-		scenarios: z
-			.array(
-				z
-					.object({
-						scenario_id: z.number().refine(Number.isInteger).optional(),
-						ivr_id: z.number().refine(Number.isInteger).optional(),
-						name: z.string().optional(),
-						color: z.string().optional(),
-						scenario_type: z
-							.enum(['menu', 'announce', 'queue', 'sms', 'webhook', 'input'])
-							.optional(),
-						is_default: z.boolean().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-		is_open: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputivrlist = z
-	.object({
-		list_count: z.number().refine(Number.isInteger).optional(),
-		list: z.array(outputivrwithoutnumber).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputscenariolist = z
-	.object({
-		list_count: z.number().refine(Number.isInteger).optional(),
-		list: z.array(outputscenario).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputtaglist = z
-	.object({
-		list_count: z.number().refine(Number.isInteger).optional(),
-		list: z.array(outputtag).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputconferencelist = z
-	.object({
-		list_count: z.number().refine(Number.isInteger).optional(),
-		list: z.array(outputconference).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcalluserlight = z
-	.object({
-		user_id: z.number().refine(Number.isInteger).optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		initial: z.string().optional(),
-		color: z.string().optional(),
-		firstname: z.string().optional(),
-		lastname: z.string().optional(),
-		company: z.string().optional(),
-		email: z.string().optional(),
-		picture: z.string().optional(),
-		concat_name: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputivrlight = z
-	.object({
-		ivr_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		color: z
-			.enum([
-				'ff6b6b',
-				'F06292',
-				'BA68C8',
-				'9575CD',
-				'7986CB',
-				'64B5F6',
-				'4FC3F7',
-				'4DD0E1',
-				'4DB6AC',
-				'81C784',
-				'AED581',
-				'DCE775',
-				'FFD54F',
-				'FFB74D',
-				'FF8A65',
-				'A1887F',
-				'E0E0E0',
-				'90A4AE',
-			])
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcontact = z
-	.object({
-		contact_id: z.number().refine(Number.isInteger).optional(),
-		is_shared: z.boolean().optional(),
-		im_owner: z.string().optional(),
-		social_service: z.string().nullable().optional(),
-		social_service_id: z.string().optional(),
-		social_profile_url: z.string().nullable().optional(),
-		social_data: z.string().nullable().optional(),
-		firstname: z.string().optional(),
-		lastname: z.string().optional(),
-		company: z.string().optional(),
-		concat_name: z.string().optional(),
-		color: z.string().optional(),
-		initial: z.string().optional(),
-		profile_picture: z.string().nullable().optional(),
-		creation_date: z.string().optional(),
-		numbers: z.array(z.number().refine(Number.isInteger)).nullable().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcallmediaerror = z
-	.object({
-		code: z.enum(['unavailable', 'error', 'invalid']).optional(),
-		message: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcallsummary = z
-	.object({
-		status: z.string().optional(),
-		language: z.string().optional(),
-		text: z.string().nullable().optional(),
-		error: outputcallmediaerror.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcalltranscription = z
-	.object({
-		status: z.string().optional(),
-		status_message: z.string().optional(),
-		duration: z.number().optional(),
-		speech_duration: z.number().nullable().optional(),
-		prediction_time: z.number().optional(),
-		language: z.string().optional(),
-		speeches: z
-			.array(
-				z
-					.object({
-						channelId: z.number().refine(Number.isInteger).optional(),
-						speaker_id: z.number().refine(Number.isInteger).optional(),
-						start: z.number().optional(),
-						end: z.number().optional(),
-						duration: z.number().optional(),
-						text: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-		error: outputcallmediaerror.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcall = z
-	.object({
-		cdr_id: z.number().refine(Number.isInteger).optional(),
-		call_id: z.string().optional(),
-		channel_id: z.string().optional(),
-		type: z.string().optional(),
-		direction: z.enum(['in', 'out']).optional(),
-		is_answered: z.boolean().optional(),
-		last_state: z
-			.enum([
-				'CANCELLED',
-				'ANSWERED',
-				'MISSED',
-				'FAILED',
-				'QUEUE_TIMEOUT',
-				'BLIND_TRANSFERED',
-				'VOICEMAIL',
-				'PERMANENT_TRANSFERED',
-				'NOANSWER_TRANSFERED',
-				'FAX_RECEIVED',
-				'FAX_FAILED',
-				'FAX_OUT_SENT',
-				'INCORRECT_PINCODE',
-				'FAX_OUT_NOT_SENT',
-				'ANNOUNCE',
-			])
-			.optional(),
-		start_time: z.string().optional(),
-		answered_time: z.string().optional(),
-		end_time: z.string().optional(),
-		incall_duration: z.number().refine(Number.isInteger).optional(),
-		total_duration: z.number().refine(Number.isInteger).optional(),
-		contact_number: z.string().optional(),
-		queue_duration: z.number().optional(),
-		ringing_duration: z.number().optional(),
-		hold_duration: z.number().optional(),
-		aftercall_duration: z.number().optional(),
-		ivr_duration: z.number().optional(),
-		hangup_by: z.string().optional(),
-		from_number: z.string().optional(),
-		to_number: z.string().optional(),
-		note: z.string().optional(),
-		star: z.string().optional(),
-		tags: z.array(outputtag).optional(),
-		voicemail: z.string().optional(),
-		record: z.string().optional(),
-		private_record: z.string().optional(),
-		fax: z.string().optional(),
-		user: outputcalluserlight.optional(),
-		conference: outputconference.optional(),
-		ivr: outputivrlight.optional(),
-		contact: z.union([outputcontact, z.null()]).optional(),
-		summary: z.union([outputcallsummary, z.null()]).optional(),
-		transcription: z.union([outputcalltranscription, z.null()]).optional(),
-		amd: z.boolean().optional(),
-		is_archived: z.number().refine(Number.isInteger).optional(),
-		scenario_name: z.string().optional(),
-		scenario_id: z.string().optional(),
-		digits_entered: z.array(z.string()).optional(),
-		missed: z.string().optional(),
-		notes: z.record(z.string(), z.json()).optional(),
-		locations: z.string().optional(),
-		groups: z.array(z.number().refine(Number.isInteger)).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcallslist = z
-	.object({
-		user_id: z.number().refine(Number.isInteger).optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		limit_count_setted: z.number().refine(Number.isInteger).optional(),
-		limit_offset_setted: z.number().refine(Number.isInteger).optional(),
-		last_id_offset_setted: z.number().refine(Number.isInteger).optional(),
-		filter: z.string().optional(),
-		call_list_count: z.number().refine(Number.isInteger).optional(),
-		call_list: z.array(outputcall).optional(),
-		total_call_count: z.number().refine(Number.isInteger).optional(),
-		total_missed_call_count: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputuserpresences = z.looseObject({
+	team_id: z.number().refine(Number.isInteger).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	in_call: z.number().refine(Number.isInteger).optional(),
+	connected_devices: z.number().refine(Number.isInteger).optional(),
+	planning_enable: z.boolean().optional(),
+	is_planning: z.boolean().optional(),
+	is_planned_snooze: z.boolean().optional(),
+	is_snoozed: z.boolean().optional(),
+	snooze_type: z.string().optional(),
+	snooze_end: z.string().optional(),
+});
+const outputsnoozelog = z.looseObject({
+	state: z.string().optional(),
+	name: z.string().optional(),
+	label: z.string().optional(),
+	label_fr: z.string().optional(),
+	label_en: z.string().optional(),
+	label_es: z.string().optional(),
+	comment: z.string().optional(),
+	creation_date: z.string().optional(),
+	end_date: z.string().optional(),
+});
+const outputsnoozeloglist = z.looseObject({
+	user_id: z.number().refine(Number.isInteger).optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	last_id_offset_setted: z.number().refine(Number.isInteger).optional(),
+	limit_count_setted: z.number().refine(Number.isInteger).optional(),
+	snooze_log_list_count: z.number().refine(Number.isInteger).optional(),
+	snooze_log_list: z.array(outputsnoozelog).optional(),
+	total_snooze_log_count: z.number().refine(Number.isInteger).optional(),
+});
+const outputnumberlist = z.looseObject({
+	list_count: z.number().refine(Number.isInteger).optional(),
+	list: z.array(outputnumber).optional(),
+});
+const outputivrwithoutnumber = z.looseObject({
+	ivr_id: z.number().refine(Number.isInteger).optional(),
+	color: z
+		.enum([
+			'ff6b6b',
+			'F06292',
+			'BA68C8',
+			'9575CD',
+			'7986CB',
+			'64B5F6',
+			'4FC3F7',
+			'4DD0E1',
+			'4DB6AC',
+			'81C784',
+			'AED581',
+			'DCE775',
+			'FFD54F',
+			'FFB74D',
+			'FF8A65',
+			'A1887F',
+			'E0E0E0',
+			'90A4AE',
+		])
+		.optional(),
+	name: z.string().optional(),
+	scenarios: z
+		.array(
+			z.looseObject({
+				scenario_id: z.number().refine(Number.isInteger).optional(),
+				ivr_id: z.number().refine(Number.isInteger).optional(),
+				name: z.string().optional(),
+				color: z.string().optional(),
+				scenario_type: z
+					.enum(['menu', 'announce', 'queue', 'sms', 'webhook', 'input'])
+					.optional(),
+				is_default: z.boolean().optional(),
+			}),
+		)
+		.optional(),
+	is_open: z.boolean().optional(),
+});
+const outputivrlist = z.looseObject({
+	list_count: z.number().refine(Number.isInteger).optional(),
+	list: z.array(outputivrwithoutnumber).optional(),
+});
+const outputscenariolist = z.looseObject({
+	list_count: z.number().refine(Number.isInteger).optional(),
+	list: z.array(outputscenario).optional(),
+});
+const outputtaglist = z.looseObject({
+	list_count: z.number().refine(Number.isInteger).optional(),
+	list: z.array(outputtag).optional(),
+});
+const outputconferencelist = z.looseObject({
+	list_count: z.number().refine(Number.isInteger).optional(),
+	list: z.array(outputconference).optional(),
+});
+const outputcalluserlight = z.looseObject({
+	user_id: z.number().refine(Number.isInteger).optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	initial: z.string().optional(),
+	color: z.string().optional(),
+	firstname: z.string().optional(),
+	lastname: z.string().optional(),
+	company: z.string().optional(),
+	email: z.string().optional(),
+	picture: z.string().optional(),
+	concat_name: z.string().optional(),
+});
+const outputivrlight = z.looseObject({
+	ivr_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	color: z
+		.enum([
+			'ff6b6b',
+			'F06292',
+			'BA68C8',
+			'9575CD',
+			'7986CB',
+			'64B5F6',
+			'4FC3F7',
+			'4DD0E1',
+			'4DB6AC',
+			'81C784',
+			'AED581',
+			'DCE775',
+			'FFD54F',
+			'FFB74D',
+			'FF8A65',
+			'A1887F',
+			'E0E0E0',
+			'90A4AE',
+		])
+		.optional(),
+});
+const outputcontact = z.looseObject({
+	contact_id: z.number().refine(Number.isInteger).optional(),
+	is_shared: z.boolean().optional(),
+	im_owner: z.string().optional(),
+	social_service: z.string().nullable().optional(),
+	social_service_id: z.string().optional(),
+	social_profile_url: z.string().nullable().optional(),
+	social_data: z.string().nullable().optional(),
+	firstname: z.string().optional(),
+	lastname: z.string().optional(),
+	company: z.string().optional(),
+	concat_name: z.string().optional(),
+	color: z.string().optional(),
+	initial: z.string().optional(),
+	profile_picture: z.string().nullable().optional(),
+	creation_date: z.string().optional(),
+	numbers: z.array(z.number().refine(Number.isInteger)).nullable().optional(),
+});
+const outputcallmediaerror = z.looseObject({
+	code: z.enum(['unavailable', 'error', 'invalid']).optional(),
+	message: z.string().optional(),
+});
+const outputcallsummary = z.looseObject({
+	status: z.string().optional(),
+	language: z.string().optional(),
+	text: z.string().nullable().optional(),
+	error: outputcallmediaerror.optional(),
+});
+const outputcalltranscription = z.looseObject({
+	status: z.string().optional(),
+	status_message: z.string().optional(),
+	duration: z.number().optional(),
+	speech_duration: z.number().nullable().optional(),
+	prediction_time: z.number().optional(),
+	language: z.string().optional(),
+	speeches: z
+		.array(
+			z.looseObject({
+				channelId: z.number().refine(Number.isInteger).optional(),
+				speaker_id: z.number().refine(Number.isInteger).optional(),
+				start: z.number().optional(),
+				end: z.number().optional(),
+				duration: z.number().optional(),
+				text: z.string().optional(),
+			}),
+		)
+		.optional(),
+	error: outputcallmediaerror.optional(),
+});
+const outputcall = z.looseObject({
+	cdr_id: z.number().refine(Number.isInteger).optional(),
+	call_id: z.string().optional(),
+	channel_id: z.string().optional(),
+	type: z.string().optional(),
+	direction: z.enum(['in', 'out']).optional(),
+	is_answered: z.boolean().optional(),
+	last_state: z
+		.enum([
+			'CANCELLED',
+			'ANSWERED',
+			'MISSED',
+			'FAILED',
+			'QUEUE_TIMEOUT',
+			'BLIND_TRANSFERED',
+			'VOICEMAIL',
+			'PERMANENT_TRANSFERED',
+			'NOANSWER_TRANSFERED',
+			'FAX_RECEIVED',
+			'FAX_FAILED',
+			'FAX_OUT_SENT',
+			'INCORRECT_PINCODE',
+			'FAX_OUT_NOT_SENT',
+			'ANNOUNCE',
+		])
+		.optional(),
+	start_time: z.string().optional(),
+	answered_time: z.string().optional(),
+	end_time: z.string().optional(),
+	incall_duration: z.number().refine(Number.isInteger).optional(),
+	total_duration: z.number().refine(Number.isInteger).optional(),
+	contact_number: z.string().optional(),
+	queue_duration: z.number().optional(),
+	ringing_duration: z.number().optional(),
+	hold_duration: z.number().optional(),
+	aftercall_duration: z.number().optional(),
+	ivr_duration: z.number().optional(),
+	hangup_by: z.string().optional(),
+	from_number: z.string().optional(),
+	to_number: z.string().optional(),
+	note: z.string().optional(),
+	star: z.string().optional(),
+	tags: z.array(outputtag).optional(),
+	voicemail: z.string().optional(),
+	record: z.string().optional(),
+	private_record: z.string().optional(),
+	fax: z.string().optional(),
+	user: outputcalluserlight.optional(),
+	conference: outputconference.optional(),
+	ivr: outputivrlight.optional(),
+	contact: z.union([outputcontact, z.null()]).optional(),
+	summary: z.union([outputcallsummary, z.null()]).optional(),
+	transcription: z.union([outputcalltranscription, z.null()]).optional(),
+	amd: z.boolean().optional(),
+	is_archived: z.number().refine(Number.isInteger).optional(),
+	scenario_name: z.string().optional(),
+	scenario_id: z.string().optional(),
+	digits_entered: z.array(z.string()).optional(),
+	missed: z.string().optional(),
+	notes: z.record(z.string(), z.json()).optional(),
+	locations: z.string().optional(),
+	groups: z.array(z.number().refine(Number.isInteger)).optional(),
+});
+const outputcallslist = z.looseObject({
+	user_id: z.number().refine(Number.isInteger).optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	limit_count_setted: z.number().refine(Number.isInteger).optional(),
+	limit_offset_setted: z.number().refine(Number.isInteger).optional(),
+	last_id_offset_setted: z.number().refine(Number.isInteger).optional(),
+	filter: z.string().optional(),
+	call_list_count: z.number().refine(Number.isInteger).optional(),
+	call_list: z.array(outputcall).optional(),
+	total_call_count: z.number().refine(Number.isInteger).optional(),
+	total_missed_call_count: z.number().refine(Number.isInteger).optional(),
+});
 const inputivrfilter = z.strictObject({
 	ivr_id: z.number().refine(Number.isInteger).optional(),
 	numbers: z.array(z.int()).nullable().optional(),
@@ -620,25 +545,19 @@ const inputcallsfilter = z.strictObject({
 	limit_offset: z.number().refine(Number.isInteger).nullable().optional(),
 	last_id_returned: z.number().refine(Number.isInteger).nullable().optional(),
 });
-const outputcallslistid = z
-	.object({
-		list_count: z.number().refine(Number.isInteger).optional(),
-		list: z.array(outputcall).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputsurvey = z
-	.object({
-		channel_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		value: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputsurveyslist = z
-	.object({
-		total_count: z.number().refine(Number.isInteger).optional(),
-		survey_list: z.array(outputsurvey).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputcallslistid = z.looseObject({
+	list_count: z.number().refine(Number.isInteger).optional(),
+	list: z.array(outputcall).optional(),
+});
+const outputsurvey = z.looseObject({
+	channel_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	value: z.string().optional(),
+});
+const outputsurveyslist = z.looseObject({
+	total_count: z.number().refine(Number.isInteger).optional(),
+	survey_list: z.array(outputsurvey).optional(),
+});
 const inputcurrentcallsfilter = z.strictObject({
 	status: z
 		.array(z.enum(['ANSWERED', 'RINGING']))
@@ -663,198 +582,166 @@ const inputcurrentcallsfilter = z.strictObject({
 	limit_count: z.number().refine(Number.isInteger).nullable().optional(),
 	limit_offset: z.number().refine(Number.isInteger).nullable().optional(),
 });
-const outputcurrentcall = z
-	.object({
-		call_id: z.string().optional(),
-		type: z.string().optional(),
-		direction: z.enum(['IN', 'OUT']).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		ivr_id: z.number().refine(Number.isInteger).optional(),
-		from_number: z.string().optional(),
-		to_number: z.string().optional(),
-		interface: z.enum(['WEBRTC', 'SIP', 'MOBILE', 'APP']).nullable().optional(),
-		status: z.enum(['ANSWERED', 'RINGING']).nullable().optional(),
-		recording: z.boolean().optional(),
-		mute: z.boolean().optional(),
-		hold: z.boolean().optional(),
-		channel_id: z.string().optional(),
-		creation_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcurrentcallslist = z
-	.object({
-		user_id: z.number().refine(Number.isInteger).optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		limit_offset_setted: z.number().refine(Number.isInteger).optional(),
-		limit_count_setted: z.number().refine(Number.isInteger).optional(),
-		total_current_calls_count: z.number().refine(Number.isInteger).optional(),
-		current_calls_list_count: z.number().refine(Number.isInteger).optional(),
-		current_calls_list: z.array(outputcurrentcall).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcampaigncallscript = z
-	.object({
-		script_uuid: z.string().optional(),
-		generic_uuid: z.string().optional(),
-		name: z.string().optional(),
-		data: z.string().optional(),
-		is_enabled: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcampaigncalllistlight = z
-	.object({
-		campaign_calllist_uuid: z.string().optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		campaign_tags: z.array(z.number().refine(Number.isInteger)).optional(),
-		users_list: z.array(z.number().refine(Number.isInteger)).optional(),
-		groups_list: z.array(z.number().refine(Number.isInteger)).optional(),
-		fifo_left_to_call: z.number().refine(Number.isInteger).optional(),
-		update_date: z.string().optional(),
-		creation_date: z.string().optional(),
-		deletion_date: z.string().optional(),
-		max_retry: z.number().refine(Number.isInteger).optional(),
-		retry_time: z.number().refine(Number.isInteger).optional(),
-		ivr_id: z.number().refine(Number.isInteger).optional(),
-		start_date: z.string().optional(),
-		campaign_count_numbers: z.number().refine(Number.isInteger).optional(),
-		campaign_count_active_numbers: z
-			.number()
-			.refine(Number.isInteger)
-			.optional(),
-		campaign_count_users: z.number().refine(Number.isInteger).optional(),
-		campaign_count_groups: z.number().refine(Number.isInteger).optional(),
-		is_private: z.boolean().optional(),
-		is_running: z.boolean().optional(),
-		stop_reason: z.string().optional(),
-		script: outputcampaigncallscript.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcampaigncalllistlist = z
-	.object({
-		team_id: z.number().refine(Number.isInteger).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		limit_offset_setted: z.number().refine(Number.isInteger).optional(),
-		limit_count_setted: z.number().refine(Number.isInteger).optional(),
-		campaign_calllist_list: z
-			.array(outputcampaigncalllistlight)
-			.nullable()
-			.optional(),
-		campaign_calllist_list_count: z
-			.number()
-			.refine(Number.isInteger)
-			.optional(),
-		total_team_campaigns: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcampaigncalllistarchivelogs = z
-	.object({
-		team_id: z.number().refine(Number.isInteger).optional(),
-		archived_by_user_id: z.number().refine(Number.isInteger).optional(),
-		unarchived_by_user_id: z.number().refine(Number.isInteger).optional(),
-		archived_start_date: z.string().optional(),
-		unarchived_start_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcampaigncallliststartlogs = z
-	.object({
-		team_id: z.number().refine(Number.isInteger).optional(),
-		started_by_user_id: z.number().refine(Number.isInteger).optional(),
-		stopped_by_user_id: z.number().refine(Number.isInteger).optional(),
-		start_date: z.string().optional(),
-		stop_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcampaigncalllistfull = z
-	.object({
-		campaign_calllist_uuid: z.string().optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		campaign_tags: z.array(z.number().refine(Number.isInteger)).optional(),
-		users_list: z.array(z.number().refine(Number.isInteger)).optional(),
-		groups_list: z.array(z.number().refine(Number.isInteger)).optional(),
-		fifo_left_to_call: z.number().refine(Number.isInteger).optional(),
-		update_date: z.string().optional(),
-		creation_date: z.string().optional(),
-		deletion_date: z.string().optional(),
-		max_retry: z.number().refine(Number.isInteger).optional(),
-		retry_time: z.number().refine(Number.isInteger).optional(),
-		ivr_id: z.number().refine(Number.isInteger).optional(),
-		start_date: z.string().optional(),
-		campaign_count_numbers: z.number().refine(Number.isInteger).optional(),
-		campaign_count_active_numbers: z
-			.number()
-			.refine(Number.isInteger)
-			.optional(),
-		campaign_count_users: z.number().refine(Number.isInteger).optional(),
-		campaign_count_groups: z.number().refine(Number.isInteger).optional(),
-		is_private: z.boolean().optional(),
-		is_running: z.boolean().optional(),
-		stop_reason: z.string().optional(),
-		script: outputcampaigncallscript.optional(),
-		total_numbers_list_count: z.number().refine(Number.isInteger).optional(),
-		total_archive_logs: z.number().refine(Number.isInteger).optional(),
-		archive_logs: z.array(outputcampaigncalllistarchivelogs).optional(),
-		total_start_logs: z.number().refine(Number.isInteger).optional(),
-		start_logs: z.array(outputcampaigncallliststartlogs).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputcurrentcall = z.looseObject({
+	call_id: z.string().optional(),
+	type: z.string().optional(),
+	direction: z.enum(['IN', 'OUT']).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	ivr_id: z.number().refine(Number.isInteger).optional(),
+	from_number: z.string().optional(),
+	to_number: z.string().optional(),
+	interface: z.enum(['WEBRTC', 'SIP', 'MOBILE', 'APP']).nullable().optional(),
+	status: z.enum(['ANSWERED', 'RINGING']).nullable().optional(),
+	recording: z.boolean().optional(),
+	mute: z.boolean().optional(),
+	hold: z.boolean().optional(),
+	channel_id: z.string().optional(),
+	creation_date: z.string().optional(),
+});
+const outputcurrentcallslist = z.looseObject({
+	user_id: z.number().refine(Number.isInteger).optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	limit_offset_setted: z.number().refine(Number.isInteger).optional(),
+	limit_count_setted: z.number().refine(Number.isInteger).optional(),
+	total_current_calls_count: z.number().refine(Number.isInteger).optional(),
+	current_calls_list_count: z.number().refine(Number.isInteger).optional(),
+	current_calls_list: z.array(outputcurrentcall).optional(),
+});
+const outputcampaigncallscript = z.looseObject({
+	script_uuid: z.string().optional(),
+	generic_uuid: z.string().optional(),
+	name: z.string().optional(),
+	data: z.string().optional(),
+	is_enabled: z.boolean().optional(),
+});
+const outputcampaigncalllistlight = z.looseObject({
+	campaign_calllist_uuid: z.string().optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	campaign_tags: z.array(z.number().refine(Number.isInteger)).optional(),
+	users_list: z.array(z.number().refine(Number.isInteger)).optional(),
+	groups_list: z.array(z.number().refine(Number.isInteger)).optional(),
+	fifo_left_to_call: z.number().refine(Number.isInteger).optional(),
+	update_date: z.string().optional(),
+	creation_date: z.string().optional(),
+	deletion_date: z.string().optional(),
+	max_retry: z.number().refine(Number.isInteger).optional(),
+	retry_time: z.number().refine(Number.isInteger).optional(),
+	ivr_id: z.number().refine(Number.isInteger).optional(),
+	start_date: z.string().optional(),
+	campaign_count_numbers: z.number().refine(Number.isInteger).optional(),
+	campaign_count_active_numbers: z.number().refine(Number.isInteger).optional(),
+	campaign_count_users: z.number().refine(Number.isInteger).optional(),
+	campaign_count_groups: z.number().refine(Number.isInteger).optional(),
+	is_private: z.boolean().optional(),
+	is_running: z.boolean().optional(),
+	stop_reason: z.string().optional(),
+	script: outputcampaigncallscript.optional(),
+});
+const outputcampaigncalllistlist = z.looseObject({
+	team_id: z.number().refine(Number.isInteger).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	limit_offset_setted: z.number().refine(Number.isInteger).optional(),
+	limit_count_setted: z.number().refine(Number.isInteger).optional(),
+	campaign_calllist_list: z
+		.array(outputcampaigncalllistlight)
+		.nullable()
+		.optional(),
+	campaign_calllist_list_count: z.number().refine(Number.isInteger).optional(),
+	total_team_campaigns: z.number().refine(Number.isInteger).optional(),
+});
+const outputcampaigncalllistarchivelogs = z.looseObject({
+	team_id: z.number().refine(Number.isInteger).optional(),
+	archived_by_user_id: z.number().refine(Number.isInteger).optional(),
+	unarchived_by_user_id: z.number().refine(Number.isInteger).optional(),
+	archived_start_date: z.string().optional(),
+	unarchived_start_date: z.string().optional(),
+});
+const outputcampaigncallliststartlogs = z.looseObject({
+	team_id: z.number().refine(Number.isInteger).optional(),
+	started_by_user_id: z.number().refine(Number.isInteger).optional(),
+	stopped_by_user_id: z.number().refine(Number.isInteger).optional(),
+	start_date: z.string().optional(),
+	stop_date: z.string().optional(),
+});
+const outputcampaigncalllistfull = z.looseObject({
+	campaign_calllist_uuid: z.string().optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	campaign_tags: z.array(z.number().refine(Number.isInteger)).optional(),
+	users_list: z.array(z.number().refine(Number.isInteger)).optional(),
+	groups_list: z.array(z.number().refine(Number.isInteger)).optional(),
+	fifo_left_to_call: z.number().refine(Number.isInteger).optional(),
+	update_date: z.string().optional(),
+	creation_date: z.string().optional(),
+	deletion_date: z.string().optional(),
+	max_retry: z.number().refine(Number.isInteger).optional(),
+	retry_time: z.number().refine(Number.isInteger).optional(),
+	ivr_id: z.number().refine(Number.isInteger).optional(),
+	start_date: z.string().optional(),
+	campaign_count_numbers: z.number().refine(Number.isInteger).optional(),
+	campaign_count_active_numbers: z.number().refine(Number.isInteger).optional(),
+	campaign_count_users: z.number().refine(Number.isInteger).optional(),
+	campaign_count_groups: z.number().refine(Number.isInteger).optional(),
+	is_private: z.boolean().optional(),
+	is_running: z.boolean().optional(),
+	stop_reason: z.string().optional(),
+	script: outputcampaigncallscript.optional(),
+	total_numbers_list_count: z.number().refine(Number.isInteger).optional(),
+	total_archive_logs: z.number().refine(Number.isInteger).optional(),
+	archive_logs: z.array(outputcampaigncalllistarchivelogs).optional(),
+	total_start_logs: z.number().refine(Number.isInteger).optional(),
+	start_logs: z.array(outputcampaigncallliststartlogs).optional(),
+});
 const inputcampaigncallstart = z.strictObject({
 	start_date: z.string().optional(),
 });
-const outputcampaigncalllistnumbers = z
-	.object({
-		number_id: z.number().refine(Number.isInteger).optional(),
-		campaign_calllist_uuid: z.string().optional(),
-		to_number: z.number().refine(Number.isInteger).optional(),
-		to_number_format: outputformatnumber.optional(),
-		retry: z.number().refine(Number.isInteger).optional(),
-		max_retry: z.number().refine(Number.isInteger).optional(),
-		done_date: z.string().optional(),
-		creation_date: z.string().optional(),
-		scheduled_callback_date: z.string().optional(),
-		call_by_user_id: z.number().refine(Number.isInteger).optional(),
-		call_id: z.number().refine(Number.isInteger).optional(),
-		json_csv_infos: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcampaigncalllistnumberslist = z
-	.object({
-		campaign_calllist_uuid: z.string().optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		campaign_tags: z.array(z.number().refine(Number.isInteger)).optional(),
-		users_list: z.array(z.number().refine(Number.isInteger)).optional(),
-		groups_list: z.array(z.number().refine(Number.isInteger)).optional(),
-		fifo_left_to_call: z.number().refine(Number.isInteger).optional(),
-		update_date: z.string().optional(),
-		creation_date: z.string().optional(),
-		deletion_date: z.string().optional(),
-		max_retry: z.number().refine(Number.isInteger).optional(),
-		retry_time: z.number().refine(Number.isInteger).optional(),
-		ivr_id: z.number().refine(Number.isInteger).optional(),
-		start_date: z.string().optional(),
-		campaign_count_numbers: z.number().refine(Number.isInteger).optional(),
-		campaign_count_active_numbers: z
-			.number()
-			.refine(Number.isInteger)
-			.optional(),
-		campaign_count_users: z.number().refine(Number.isInteger).optional(),
-		campaign_count_groups: z.number().refine(Number.isInteger).optional(),
-		is_private: z.boolean().optional(),
-		is_running: z.boolean().optional(),
-		stop_reason: z.string().optional(),
-		script: outputcampaigncallscript.optional(),
-		limit_offset_setted: z.number().refine(Number.isInteger).optional(),
-		limit_count_setted: z.number().refine(Number.isInteger).optional(),
-		total_numbers_list_count: z.number().refine(Number.isInteger).optional(),
-		numbers_list: z.array(outputcampaigncalllistnumbers).nullable().optional(),
-		numbers_list_len: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputcampaigncalllistnumbers = z.looseObject({
+	number_id: z.number().refine(Number.isInteger).optional(),
+	campaign_calllist_uuid: z.string().optional(),
+	to_number: z.number().refine(Number.isInteger).optional(),
+	to_number_format: outputformatnumber.optional(),
+	retry: z.number().refine(Number.isInteger).optional(),
+	max_retry: z.number().refine(Number.isInteger).optional(),
+	done_date: z.string().optional(),
+	creation_date: z.string().optional(),
+	scheduled_callback_date: z.string().optional(),
+	call_by_user_id: z.number().refine(Number.isInteger).optional(),
+	call_id: z.number().refine(Number.isInteger).optional(),
+	json_csv_infos: z.string().optional(),
+});
+const outputcampaigncalllistnumberslist = z.looseObject({
+	campaign_calllist_uuid: z.string().optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	campaign_tags: z.array(z.number().refine(Number.isInteger)).optional(),
+	users_list: z.array(z.number().refine(Number.isInteger)).optional(),
+	groups_list: z.array(z.number().refine(Number.isInteger)).optional(),
+	fifo_left_to_call: z.number().refine(Number.isInteger).optional(),
+	update_date: z.string().optional(),
+	creation_date: z.string().optional(),
+	deletion_date: z.string().optional(),
+	max_retry: z.number().refine(Number.isInteger).optional(),
+	retry_time: z.number().refine(Number.isInteger).optional(),
+	ivr_id: z.number().refine(Number.isInteger).optional(),
+	start_date: z.string().optional(),
+	campaign_count_numbers: z.number().refine(Number.isInteger).optional(),
+	campaign_count_active_numbers: z.number().refine(Number.isInteger).optional(),
+	campaign_count_users: z.number().refine(Number.isInteger).optional(),
+	campaign_count_groups: z.number().refine(Number.isInteger).optional(),
+	is_private: z.boolean().optional(),
+	is_running: z.boolean().optional(),
+	stop_reason: z.string().optional(),
+	script: outputcampaigncallscript.optional(),
+	limit_offset_setted: z.number().refine(Number.isInteger).optional(),
+	limit_count_setted: z.number().refine(Number.isInteger).optional(),
+	total_numbers_list_count: z.number().refine(Number.isInteger).optional(),
+	numbers_list: z.array(outputcampaigncalllistnumbers).nullable().optional(),
+	numbers_list_len: z.number().refine(Number.isInteger).optional(),
+});
 const inputcampaigncalllistaddnumbers = z.strictObject({
 	to_numbers: z
 		.array(
@@ -866,15 +753,13 @@ const inputcampaigncalllistaddnumbers = z.strictObject({
 		)
 		.optional(),
 });
-const outputnumberresp = z
-	.object({ to_number: z.number().refine(Number.isInteger).optional() })
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcampaigncalllistaddnumbersresponse = z
-	.object({
-		numbers_added_in_queue: z.array(outputnumberresp).optional(),
-		numbers_already_in_queue: z.array(outputnumberresp).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputnumberresp = z.looseObject({
+	to_number: z.number().refine(Number.isInteger).optional(),
+});
+const outputcampaigncalllistaddnumbersresponse = z.looseObject({
+	numbers_added_in_queue: z.array(outputnumberresp).optional(),
+	numbers_already_in_queue: z.array(outputnumberresp).optional(),
+});
 const inputcampaigncalllistnumbersaddcolumns = z.strictObject({
 	name: z.string(),
 	numbers_data: z.record(z.string(), z.string()).optional(),
@@ -891,122 +776,100 @@ const inputcampaigncalllistnumberswitchcolumn = z.strictObject({
 	column1: inputcampaigncalllistnumbercolumn.optional(),
 	column2: inputcampaigncalllistnumbercolumn.optional(),
 });
-const outputcampaigncalllistgroups = z
-	.object({
-		campaign_calllist_uuid: z.string().optional(),
-		group_id: z.number().refine(Number.isInteger).optional(),
-		creation_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcampaigncalllistgroupslist = z
-	.object({
-		campaign_calllist_uuid: z.string().optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		campaign_tags: z.array(z.number().refine(Number.isInteger)).optional(),
-		users_list: z.array(z.number().refine(Number.isInteger)).optional(),
-		groups_list: z.array(outputcampaigncalllistgroups).nullable().optional(),
-		fifo_left_to_call: z.number().refine(Number.isInteger).optional(),
-		update_date: z.string().optional(),
-		creation_date: z.string().optional(),
-		deletion_date: z.string().optional(),
-		max_retry: z.number().refine(Number.isInteger).optional(),
-		retry_time: z.number().refine(Number.isInteger).optional(),
-		ivr_id: z.number().refine(Number.isInteger).optional(),
-		start_date: z.string().optional(),
-		campaign_count_numbers: z.number().refine(Number.isInteger).optional(),
-		campaign_count_active_numbers: z
-			.number()
-			.refine(Number.isInteger)
-			.optional(),
-		campaign_count_users: z.number().refine(Number.isInteger).optional(),
-		campaign_count_groups: z.number().refine(Number.isInteger).optional(),
-		is_private: z.boolean().optional(),
-		is_running: z.boolean().optional(),
-		stop_reason: z.string().optional(),
-		script: outputcampaigncallscript.optional(),
-		limit_offset_setted: z.number().refine(Number.isInteger).optional(),
-		limit_count_setted: z.number().refine(Number.isInteger).optional(),
-		total_groups_list_count: z.number().refine(Number.isInteger).optional(),
-		groups_list_len: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputcampaigncalllistgroups = z.looseObject({
+	campaign_calllist_uuid: z.string().optional(),
+	group_id: z.number().refine(Number.isInteger).optional(),
+	creation_date: z.string().optional(),
+});
+const outputcampaigncalllistgroupslist = z.looseObject({
+	campaign_calllist_uuid: z.string().optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	campaign_tags: z.array(z.number().refine(Number.isInteger)).optional(),
+	users_list: z.array(z.number().refine(Number.isInteger)).optional(),
+	groups_list: z.array(outputcampaigncalllistgroups).nullable().optional(),
+	fifo_left_to_call: z.number().refine(Number.isInteger).optional(),
+	update_date: z.string().optional(),
+	creation_date: z.string().optional(),
+	deletion_date: z.string().optional(),
+	max_retry: z.number().refine(Number.isInteger).optional(),
+	retry_time: z.number().refine(Number.isInteger).optional(),
+	ivr_id: z.number().refine(Number.isInteger).optional(),
+	start_date: z.string().optional(),
+	campaign_count_numbers: z.number().refine(Number.isInteger).optional(),
+	campaign_count_active_numbers: z.number().refine(Number.isInteger).optional(),
+	campaign_count_users: z.number().refine(Number.isInteger).optional(),
+	campaign_count_groups: z.number().refine(Number.isInteger).optional(),
+	is_private: z.boolean().optional(),
+	is_running: z.boolean().optional(),
+	stop_reason: z.string().optional(),
+	script: outputcampaigncallscript.optional(),
+	limit_offset_setted: z.number().refine(Number.isInteger).optional(),
+	limit_count_setted: z.number().refine(Number.isInteger).optional(),
+	total_groups_list_count: z.number().refine(Number.isInteger).optional(),
+	groups_list_len: z.number().refine(Number.isInteger).optional(),
+});
 const inputcampaigncalllistgroupscreate = z.strictObject({
 	to_groups: z.array(z.number().refine(Number.isInteger)).optional(),
 });
-const outputcampaigncalllistgroupscreateresponse = z
-	.object({
-		groups_added_in_queue: z
-			.array(z.number().refine(Number.isInteger))
-			.optional(),
-		groups_already_in_queue: z
-			.array(z.number().refine(Number.isInteger))
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcampaigncalllistgroupsdeleteresponse = z
-	.object({
-		groups_deleted_from_queue: z
-			.array(z.number().refine(Number.isInteger))
-			.optional(),
-		groups_not_in_queue: z
-			.array(z.number().refine(Number.isInteger))
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcampaigncalllistusers = z
-	.object({
-		campaign_calllist_uuid: z.string().optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		creation_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcampaigncalllistuserslist = z
-	.object({
-		campaign_calllist_uuid: z.string().optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		campaign_tags: z.array(z.number().refine(Number.isInteger)).optional(),
-		users_list: z.array(outputcampaigncalllistusers).nullable().optional(),
-		groups_list: z.array(z.number().refine(Number.isInteger)).optional(),
-		fifo_left_to_call: z.number().refine(Number.isInteger).optional(),
-		update_date: z.string().optional(),
-		creation_date: z.string().optional(),
-		deletion_date: z.string().optional(),
-		max_retry: z.number().refine(Number.isInteger).optional(),
-		retry_time: z.number().refine(Number.isInteger).optional(),
-		ivr_id: z.number().refine(Number.isInteger).optional(),
-		start_date: z.string().optional(),
-		campaign_count_numbers: z.number().refine(Number.isInteger).optional(),
-		campaign_count_active_numbers: z
-			.number()
-			.refine(Number.isInteger)
-			.optional(),
-		campaign_count_users: z.number().refine(Number.isInteger).optional(),
-		campaign_count_groups: z.number().refine(Number.isInteger).optional(),
-		is_private: z.boolean().optional(),
-		is_running: z.boolean().optional(),
-		stop_reason: z.string().optional(),
-		script: outputcampaigncallscript.optional(),
-		limit_offset_setted: z.number().refine(Number.isInteger).optional(),
-		limit_count_setted: z.number().refine(Number.isInteger).optional(),
-		total_users_list_count: z.number().refine(Number.isInteger).optional(),
-		users_list_len: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputlogs = z
-	.object({
-		campaign_calllist_uuid: z.string().optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		log_type: z.string().optional(),
-		action_type: z.string().optional(),
-		creation_date: z.string().optional(),
-		meta_datas: z.record(z.string(), z.json()).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputcampaigncalllistgroupscreateresponse = z.looseObject({
+	groups_added_in_queue: z
+		.array(z.number().refine(Number.isInteger))
+		.optional(),
+	groups_already_in_queue: z
+		.array(z.number().refine(Number.isInteger))
+		.optional(),
+});
+const outputcampaigncalllistgroupsdeleteresponse = z.looseObject({
+	groups_deleted_from_queue: z
+		.array(z.number().refine(Number.isInteger))
+		.optional(),
+	groups_not_in_queue: z.array(z.number().refine(Number.isInteger)).optional(),
+});
+const outputcampaigncalllistusers = z.looseObject({
+	campaign_calllist_uuid: z.string().optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	creation_date: z.string().optional(),
+});
+const outputcampaigncalllistuserslist = z.looseObject({
+	campaign_calllist_uuid: z.string().optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	campaign_tags: z.array(z.number().refine(Number.isInteger)).optional(),
+	users_list: z.array(outputcampaigncalllistusers).nullable().optional(),
+	groups_list: z.array(z.number().refine(Number.isInteger)).optional(),
+	fifo_left_to_call: z.number().refine(Number.isInteger).optional(),
+	update_date: z.string().optional(),
+	creation_date: z.string().optional(),
+	deletion_date: z.string().optional(),
+	max_retry: z.number().refine(Number.isInteger).optional(),
+	retry_time: z.number().refine(Number.isInteger).optional(),
+	ivr_id: z.number().refine(Number.isInteger).optional(),
+	start_date: z.string().optional(),
+	campaign_count_numbers: z.number().refine(Number.isInteger).optional(),
+	campaign_count_active_numbers: z.number().refine(Number.isInteger).optional(),
+	campaign_count_users: z.number().refine(Number.isInteger).optional(),
+	campaign_count_groups: z.number().refine(Number.isInteger).optional(),
+	is_private: z.boolean().optional(),
+	is_running: z.boolean().optional(),
+	stop_reason: z.string().optional(),
+	script: outputcampaigncallscript.optional(),
+	limit_offset_setted: z.number().refine(Number.isInteger).optional(),
+	limit_count_setted: z.number().refine(Number.isInteger).optional(),
+	total_users_list_count: z.number().refine(Number.isInteger).optional(),
+	users_list_len: z.number().refine(Number.isInteger).optional(),
+});
+const outputlogs = z.looseObject({
+	campaign_calllist_uuid: z.string().optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	log_type: z.string().optional(),
+	action_type: z.string().optional(),
+	creation_date: z.string().optional(),
+	meta_datas: z.record(z.string(), z.json()).optional(),
+});
 const inputworkflownode = z.strictObject({
 	id: z.string().max(64),
 	type: z.enum([
@@ -1049,25 +912,21 @@ const inputworkflowcreatetemplatebody = z.strictObject({
 	name: z.string().min(1),
 	graph: inputworkflowgraph.optional(),
 });
-const outputworkflowtemplate = z
-	.object({
-		uuid: z.string().optional(),
-		name: z.string().optional(),
-		status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).optional(),
-		draft_version_uuid: z.string().optional(),
-		published_version_uuid: z.string().optional(),
-		creation_date: z.string().optional(),
-		update_date: z.string().optional(),
-		deletion_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputworkflowtemplatepage = z
-	.object({
-		items: z.array(outputworkflowtemplate).optional(),
-		next_cursor: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputworkflownode = z.object({
+const outputworkflowtemplate = z.looseObject({
+	uuid: z.string().optional(),
+	name: z.string().optional(),
+	status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).optional(),
+	draft_version_uuid: z.string().optional(),
+	published_version_uuid: z.string().optional(),
+	creation_date: z.string().optional(),
+	update_date: z.string().optional(),
+	deletion_date: z.string().optional(),
+});
+const outputworkflowtemplatepage = z.looseObject({
+	items: z.array(outputworkflowtemplate).optional(),
+	next_cursor: z.string().optional(),
+});
+const outputworkflownode = z.looseObject({
 	id: z.string(),
 	type: z.enum([
 		'CALL',
@@ -1081,7 +940,7 @@ const outputworkflownode = z.object({
 	]),
 	config: z.record(z.string(), z.json()).optional(),
 });
-const outputworkflowtrigger = z.object({
+const outputworkflowtrigger = z.looseObject({
 	type: z.enum([
 		'DELAY_ELAPSED',
 		'CALL_ANSWERED',
@@ -1093,31 +952,29 @@ const outputworkflowtrigger = z.object({
 	]),
 	action_uuid: z.string().optional(),
 });
-const outputworkflowedge = z.object({
+const outputworkflowedge = z.looseObject({
 	id: z.string(),
 	from: z.string(),
 	to: z.string(),
 	trigger: outputworkflowtrigger,
 	delay_seconds: z.number().refine(Number.isInteger).optional(),
 });
-const outputworkflowgraph = z.object({
+const outputworkflowgraph = z.looseObject({
 	entry_node_id: z.string(),
 	nodes: z.array(outputworkflownode),
 	edges: z.array(outputworkflowedge),
 });
-const outputworkflowtemplateextended = z
-	.object({
-		uuid: z.string().optional(),
-		name: z.string().optional(),
-		status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).optional(),
-		draft_version_uuid: z.string().optional(),
-		published_version_uuid: z.string().optional(),
-		creation_date: z.string().optional(),
-		update_date: z.string().optional(),
-		deletion_date: z.string().optional(),
-		draft_graph: outputworkflowgraph.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputworkflowtemplateextended = z.looseObject({
+	uuid: z.string().optional(),
+	name: z.string().optional(),
+	status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).optional(),
+	draft_version_uuid: z.string().optional(),
+	published_version_uuid: z.string().optional(),
+	creation_date: z.string().optional(),
+	update_date: z.string().optional(),
+	deletion_date: z.string().optional(),
+	draft_graph: outputworkflowgraph.optional(),
+});
 const inputworkflowpatchtemplatebody = z.strictObject({
 	name: z.string().min(1).optional(),
 	archive: z.boolean().optional(),
@@ -1125,15 +982,13 @@ const inputworkflowpatchtemplatebody = z.strictObject({
 const inputworkfloweditdraftbody = z.strictObject({
 	graph: inputworkflowgraph,
 });
-const outputworkflowtemplateversion = z
-	.object({
-		uuid: z.string().optional(),
-		version_number: z.number().refine(Number.isInteger).optional(),
-		is_published: z.boolean().optional(),
-		published_at: z.string().optional(),
-		creation_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputworkflowtemplateversion = z.looseObject({
+	uuid: z.string().optional(),
+	version_number: z.number().refine(Number.isInteger).optional(),
+	is_published: z.boolean().optional(),
+	published_at: z.string().optional(),
+	creation_date: z.string().optional(),
+});
 const inputworkflowcreatecampaignbody = z.strictObject({
 	name: z.string().min(1),
 	template_uuid: z.string(),
@@ -1145,73 +1000,63 @@ const inputworkflowcreatecampaignbody = z.strictObject({
 	script_uuid: z.string().optional(),
 	tags: z.array(z.string()).max(20).optional(),
 });
-const outputworkflowagent = z
-	.object({
-		user_id: z.number().refine(Number.isInteger).optional(),
-		creation_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputworkflowcounters = z
-	.object({
-		total: z.number().refine(Number.isInteger).optional(),
-		in_sequence: z.number().refine(Number.isInteger).optional(),
-		by_status: z
-			.record(z.string(), z.number().refine(Number.isInteger))
-			.optional(),
-		by_last_outcome: z
-			.record(z.string(), z.number().refine(Number.isInteger))
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputworkflowcampaignextended = z
-	.object({
-		uuid: z.string().optional(),
-		name: z.string().optional(),
-		template_uuid: z.string().optional(),
-		version_uuid: z.string().optional(),
-		status: z
-			.enum(['DRAFT', 'PUBLISHED', 'STARTED', 'PAUSED', 'ARCHIVED', 'DONE'])
-			.optional(),
-		objective_type: z.string().optional(),
-		objective_target: z.number().refine(Number.isInteger).optional(),
-		queue_order: z.enum(['LIFO', 'FIFO']).optional(),
-		script_uuid: z.string().optional(),
-		tags: z.array(z.string()).optional(),
-		started_at: z.string().optional(),
-		creation_date: z.string().optional(),
-		update_date: z.string().optional(),
-		deletion_date: z.string().optional(),
-		agents: z.array(outputworkflowagent).optional(),
-		my_senders: z.record(z.string(), z.string()).optional(),
-		counters: outputworkflowcounters.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputworkflowcampaign = z
-	.object({
-		uuid: z.string().optional(),
-		name: z.string().optional(),
-		template_uuid: z.string().optional(),
-		version_uuid: z.string().optional(),
-		status: z
-			.enum(['DRAFT', 'PUBLISHED', 'STARTED', 'PAUSED', 'ARCHIVED', 'DONE'])
-			.optional(),
-		objective_type: z.string().optional(),
-		objective_target: z.number().refine(Number.isInteger).optional(),
-		queue_order: z.enum(['LIFO', 'FIFO']).optional(),
-		script_uuid: z.string().optional(),
-		tags: z.array(z.string()).optional(),
-		started_at: z.string().optional(),
-		creation_date: z.string().optional(),
-		update_date: z.string().optional(),
-		deletion_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputworkflowcampaignpage = z
-	.object({
-		items: z.array(outputworkflowcampaign).optional(),
-		next_cursor: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputworkflowagent = z.looseObject({
+	user_id: z.number().refine(Number.isInteger).optional(),
+	creation_date: z.string().optional(),
+});
+const outputworkflowcounters = z.looseObject({
+	total: z.number().refine(Number.isInteger).optional(),
+	in_sequence: z.number().refine(Number.isInteger).optional(),
+	by_status: z
+		.record(z.string(), z.number().refine(Number.isInteger))
+		.optional(),
+	by_last_outcome: z
+		.record(z.string(), z.number().refine(Number.isInteger))
+		.optional(),
+});
+const outputworkflowcampaignextended = z.looseObject({
+	uuid: z.string().optional(),
+	name: z.string().optional(),
+	template_uuid: z.string().optional(),
+	version_uuid: z.string().optional(),
+	status: z
+		.enum(['DRAFT', 'PUBLISHED', 'STARTED', 'PAUSED', 'ARCHIVED', 'DONE'])
+		.optional(),
+	objective_type: z.string().optional(),
+	objective_target: z.number().refine(Number.isInteger).optional(),
+	queue_order: z.enum(['LIFO', 'FIFO']).optional(),
+	script_uuid: z.string().optional(),
+	tags: z.array(z.string()).optional(),
+	started_at: z.string().optional(),
+	creation_date: z.string().optional(),
+	update_date: z.string().optional(),
+	deletion_date: z.string().optional(),
+	agents: z.array(outputworkflowagent).optional(),
+	my_senders: z.record(z.string(), z.string()).optional(),
+	counters: outputworkflowcounters.optional(),
+});
+const outputworkflowcampaign = z.looseObject({
+	uuid: z.string().optional(),
+	name: z.string().optional(),
+	template_uuid: z.string().optional(),
+	version_uuid: z.string().optional(),
+	status: z
+		.enum(['DRAFT', 'PUBLISHED', 'STARTED', 'PAUSED', 'ARCHIVED', 'DONE'])
+		.optional(),
+	objective_type: z.string().optional(),
+	objective_target: z.number().refine(Number.isInteger).optional(),
+	queue_order: z.enum(['LIFO', 'FIFO']).optional(),
+	script_uuid: z.string().optional(),
+	tags: z.array(z.string()).optional(),
+	started_at: z.string().optional(),
+	creation_date: z.string().optional(),
+	update_date: z.string().optional(),
+	deletion_date: z.string().optional(),
+});
+const outputworkflowcampaignpage = z.looseObject({
+	items: z.array(outputworkflowcampaign).optional(),
+	next_cursor: z.string().optional(),
+});
 const inputworkflowpatchcampaignbody = z.strictObject({
 	name: z.string().min(1).optional(),
 	version_uuid: z.string().optional(),
@@ -1226,22 +1071,18 @@ const inputworkflowpatchcampaignbody = z.strictObject({
 const inputworkflowsetstatusbody = z.strictObject({
 	status: z.enum(['STARTED', 'PAUSED', 'ARCHIVED']),
 });
-const outputworkflowsettingchange = z
-	.object({
-		uuid: z.string().optional(),
-		setting: z.string().optional(),
-		previous_value: z.string().optional(),
-		new_value: z.string().optional(),
-		changed_by: z.number().refine(Number.isInteger).optional(),
-		creation_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputworkflowsettingchangepage = z
-	.object({
-		items: z.array(outputworkflowsettingchange).optional(),
-		next_cursor: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputworkflowsettingchange = z.looseObject({
+	uuid: z.string().optional(),
+	setting: z.string().optional(),
+	previous_value: z.string().optional(),
+	new_value: z.string().optional(),
+	changed_by: z.number().refine(Number.isInteger).optional(),
+	creation_date: z.string().optional(),
+});
+const outputworkflowsettingchangepage = z.looseObject({
+	items: z.array(outputworkflowsettingchange).optional(),
+	next_cursor: z.string().optional(),
+});
 const inputworkflowimportlead = z.strictObject({
 	phone_number: z.string().optional(),
 	email: z.string().optional(),
@@ -1251,59 +1092,50 @@ const inputworkflowimportlead = z.strictObject({
 const inputworkflowimportleadsbody = z.strictObject({
 	leads: z.array(inputworkflowimportlead).min(1).max(1000),
 });
-const outputworkflowimportitem = z
-	.object({
-		index: z.number().refine(Number.isInteger).optional(),
-		status: z.enum(['created', 'attached', 'skipped']).optional(),
-		code: z.string().optional(),
-		lead_uuid: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputworkflowimportreport = z
-	.object({
-		summary: z
-			.object({
-				created: z.number().refine(Number.isInteger).optional(),
-				attached: z.number().refine(Number.isInteger).optional(),
-				skipped: z.number().refine(Number.isInteger).optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		items: z.array(outputworkflowimportitem).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputworkflowlead = z
-	.object({
-		uuid: z.string().optional(),
-		campaign_uuid: z.string().optional(),
-		version_uuid: z.string().optional(),
-		type: z.enum(['HUMAN', 'COMPANY']).optional(),
-		phone_number: z.string().optional(),
-		contact_entity_uuid: z.string().optional(),
-		email: z.string().optional(),
-		external_id: z.string().optional(),
-		assigned_user_id: z.number().refine(Number.isInteger).optional(),
-		variables: z.record(z.string(), z.string()).optional(),
-		status: z
-			.enum(['PENDING', 'RUNNING', 'WAITING', 'COMPLETED', 'STOPPED', 'FAILED'])
-			.optional(),
-		current_node_id: z.string().optional(),
-		call_state: z.enum(['pending', 'in_flight', 'done']).optional(),
-		attempts_count: z.number().refine(Number.isInteger).optional(),
-		next_attempt_at: z.string().optional(),
-		last_outcome: z.string().optional(),
-		last_disposition: z.string().optional(),
-		last_called_by: z.number().refine(Number.isInteger).optional(),
-		creation_date: z.string().optional(),
-		update_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputworkflowleadpage = z
-	.object({
-		items: z.array(outputworkflowlead).optional(),
-		next_cursor: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputworkflowimportitem = z.looseObject({
+	index: z.number().refine(Number.isInteger).optional(),
+	status: z.enum(['created', 'attached', 'skipped']).optional(),
+	code: z.string().optional(),
+	lead_uuid: z.string().optional(),
+});
+const outputworkflowimportreport = z.looseObject({
+	summary: z
+		.looseObject({
+			created: z.number().refine(Number.isInteger).optional(),
+			attached: z.number().refine(Number.isInteger).optional(),
+			skipped: z.number().refine(Number.isInteger).optional(),
+		})
+		.optional(),
+	items: z.array(outputworkflowimportitem).optional(),
+});
+const outputworkflowlead = z.looseObject({
+	uuid: z.string().optional(),
+	campaign_uuid: z.string().optional(),
+	version_uuid: z.string().optional(),
+	type: z.enum(['HUMAN', 'COMPANY']).optional(),
+	phone_number: z.string().optional(),
+	contact_entity_uuid: z.string().optional(),
+	email: z.string().optional(),
+	external_id: z.string().optional(),
+	assigned_user_id: z.number().refine(Number.isInteger).optional(),
+	variables: z.record(z.string(), z.string()).optional(),
+	status: z
+		.enum(['PENDING', 'RUNNING', 'WAITING', 'COMPLETED', 'STOPPED', 'FAILED'])
+		.optional(),
+	current_node_id: z.string().optional(),
+	call_state: z.enum(['pending', 'in_flight', 'done']).optional(),
+	attempts_count: z.number().refine(Number.isInteger).optional(),
+	next_attempt_at: z.string().optional(),
+	last_outcome: z.string().optional(),
+	last_disposition: z.string().optional(),
+	last_called_by: z.number().refine(Number.isInteger).optional(),
+	creation_date: z.string().optional(),
+	update_date: z.string().optional(),
+});
+const outputworkflowleadpage = z.looseObject({
+	items: z.array(outputworkflowlead).optional(),
+	next_cursor: z.string().optional(),
+});
 const inputteamtaskrequest = z.strictObject({
 	type: z.string().optional(),
 	status: z.array(z.string()).optional(),
@@ -1316,21 +1148,19 @@ const inputteamtaskrequest = z.strictObject({
 	order_by: z.string().optional(),
 	order_direction: z.string().optional(),
 });
-const outputtask = z
-	.object({
-		teamId: z.number().refine(Number.isInteger).optional(),
-		userId: z.number().refine(Number.isInteger).optional(),
-		type_id: z.number().refine(Number.isInteger).optional(),
-		data: z.string().optional(),
-		details: z.string().optional(),
-		type: z.string().optional(),
-		priority: z.number().refine(Number.isInteger).optional(),
-		createdBy: z.number().refine(Number.isInteger).optional(),
-		status: z.string().optional(),
-		scheduledDate: z.string().optional(),
-		deletionDate: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputtask = z.looseObject({
+	teamId: z.number().refine(Number.isInteger).optional(),
+	userId: z.number().refine(Number.isInteger).optional(),
+	type_id: z.number().refine(Number.isInteger).optional(),
+	data: z.string().optional(),
+	details: z.string().optional(),
+	type: z.string().optional(),
+	priority: z.number().refine(Number.isInteger).optional(),
+	createdBy: z.number().refine(Number.isInteger).optional(),
+	status: z.string().optional(),
+	scheduledDate: z.string().optional(),
+	deletionDate: z.string().optional(),
+});
 const inputcreatetaskbatch = z.strictObject({
 	type: z.enum(['CALL', 'SMS', 'MEET']),
 	data: z.string().optional(),
@@ -1342,91 +1172,71 @@ const inputcreatetaskbatch = z.strictObject({
 	call_uuid: z.string().optional(),
 	user_id: z.number().refine(Number.isInteger).optional(),
 });
-const outputuserlight = z
-	.object({
-		user_id: z.number().refine(Number.isInteger).optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		initial: z.string().optional(),
-		color: z.string().optional(),
-		firstname: z.string().optional(),
-		lastname: z.string().optional(),
-		company: z.string().optional(),
-		email: z.string().optional(),
-		picture: z.string().optional(),
-		concat_name: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputtranscriptionsobject = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		standard_id: z.number().refine(Number.isInteger).nullable().optional(),
-		cdr_id: z.number().refine(Number.isInteger).optional(),
-		call_id: z.string().optional(),
-		channel_id: z.string().optional(),
-		provider: z.string().optional(),
-		user: outputuserlight.optional(),
-		contact: outputcontact.optional(),
-		transcription_data: z
-			.object({
-				duration: z.string().optional(),
-				num_channels: z.number().refine(Number.isInteger).optional(),
-				speeches: z
-					.array(
-						z
-							.object({
-								channelId: z.number().refine(Number.isInteger).optional(),
-								start: z.number().optional(),
-								end: z.number().optional(),
-								duration: z.number().optional(),
-								text: z.string().optional(),
-								words: z
-									.array(
-										z
-											.object({
-												text: z.string().optional(),
-												start: z.number().optional(),
-												end: z.number().optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									)
-									.optional(),
-								named_entities: z
-									.array(
-										z
-											.object({
-												label: z.string().optional(),
-												text: z.string().optional(),
-												score: z.number().optional(),
-												start: z.number().refine(Number.isInteger).optional(),
-												end: z.number().refine(Number.isInteger).optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									)
-									.optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							),
-					)
-					.optional(),
-				text: z.string().optional(),
-				prediction_time: z.number().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		transcription_status: z.string().optional(),
-		creation_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputuserlight = z.looseObject({
+	user_id: z.number().refine(Number.isInteger).optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	initial: z.string().optional(),
+	color: z.string().optional(),
+	firstname: z.string().optional(),
+	lastname: z.string().optional(),
+	company: z.string().optional(),
+	email: z.string().optional(),
+	picture: z.string().optional(),
+	concat_name: z.string().optional(),
+});
+const outputtranscriptionsobject = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	standard_id: z.number().refine(Number.isInteger).nullable().optional(),
+	cdr_id: z.number().refine(Number.isInteger).optional(),
+	call_id: z.string().optional(),
+	channel_id: z.string().optional(),
+	provider: z.string().optional(),
+	user: outputuserlight.optional(),
+	contact: outputcontact.optional(),
+	transcription_data: z
+		.looseObject({
+			duration: z.string().optional(),
+			num_channels: z.number().refine(Number.isInteger).optional(),
+			speeches: z
+				.array(
+					z.looseObject({
+						channelId: z.number().refine(Number.isInteger).optional(),
+						start: z.number().optional(),
+						end: z.number().optional(),
+						duration: z.number().optional(),
+						text: z.string().optional(),
+						words: z
+							.array(
+								z.looseObject({
+									text: z.string().optional(),
+									start: z.number().optional(),
+									end: z.number().optional(),
+								}),
+							)
+							.optional(),
+						named_entities: z
+							.array(
+								z.looseObject({
+									label: z.string().optional(),
+									text: z.string().optional(),
+									score: z.number().optional(),
+									start: z.number().refine(Number.isInteger).optional(),
+									end: z.number().refine(Number.isInteger).optional(),
+								}),
+							)
+							.optional(),
+					}),
+				)
+				.optional(),
+			text: z.string().optional(),
+			prediction_time: z.number().optional(),
+		})
+		.optional(),
+	transcription_status: z.string().optional(),
+	creation_date: z.string().optional(),
+});
 const outputtranscriptionlist = z.array(outputtranscriptionsobject);
 const inputinviteuseruserrequest = z.strictObject({
 	number: z.number().refine(Number.isInteger).optional(),
@@ -1439,131 +1249,116 @@ const inputinviteuserrequest = z.strictObject({
 	invited_by: z.number().refine(Number.isInteger).optional(),
 	users: z.array(inputinviteuseruserrequest).optional(),
 });
-const outputinviteuserresponse = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		email: z.string().optional(),
-		firstname: z.string().optional(),
-		lastname: z.string().optional(),
-		is_admin: z.boolean().optional(),
-		is_billing: z.boolean().optional(),
-		is_supervisor_currentscalls: z.boolean().optional(),
-		is_supervisor_logs: z.boolean().optional(),
-		is_supervisor_stats: z.boolean().optional(),
-		is_supervisor_campaign: z.boolean().optional(),
-		is_technical: z.boolean().optional(),
+const outputinviteuserresponse = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	email: z.string().optional(),
+	firstname: z.string().optional(),
+	lastname: z.string().optional(),
+	is_admin: z.boolean().optional(),
+	is_billing: z.boolean().optional(),
+	is_supervisor_currentscalls: z.boolean().optional(),
+	is_supervisor_logs: z.boolean().optional(),
+	is_supervisor_stats: z.boolean().optional(),
+	is_supervisor_campaign: z.boolean().optional(),
+	is_technical: z.boolean().optional(),
+	plan_id: z.number().refine(Number.isInteger).optional(),
+	plan_name: z.string().optional(),
+	superadmin: z.boolean().optional(),
+	user_status: z.string().optional(),
+	avatar: z.string().optional(),
+	admin: z.string().optional(),
+	waiting: z.boolean().optional(),
+});
+const outputplansdataresponse = z.array(
+	z.looseObject({
 		plan_id: z.number().refine(Number.isInteger).optional(),
 		plan_name: z.string().optional(),
-		superadmin: z.boolean().optional(),
-		user_status: z.string().optional(),
-		avatar: z.string().optional(),
-		admin: z.string().optional(),
-		waiting: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputplansdataresponse = z.array(
-	z
-		.object({
-			plan_id: z.number().refine(Number.isInteger).optional(),
-			plan_name: z.string().optional(),
-			nb_licences_used: z.number().refine(Number.isInteger).optional(),
-			nb_licences: z.number().refine(Number.isInteger).optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
+		nb_licences_used: z.number().refine(Number.isInteger).optional(),
+		nb_licences: z.number().refine(Number.isInteger).optional(),
+	}),
 );
-const outputkeyword = z
-	.object({
-		keyword_id: z.number().refine(Number.isInteger).optional(),
-		label: z.string().optional(),
-		language: z.string().optional(),
-		segment_id: z.number().refine(Number.isInteger).optional(),
-		created_by: z.number().refine(Number.isInteger).optional(),
-		creation_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmoment = z
-	.object({
-		moment_id: z.number().refine(Number.isInteger).optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		label: z.string().optional(),
-		color: z.string().optional(),
-		emoji: z.string().optional(),
-		keywords: z.array(outputkeyword).optional(),
-		group_ids: z.array(z.number().refine(Number.isInteger)).optional(),
-		created_by: z.number().refine(Number.isInteger).optional(),
-		updated_by: z.number().refine(Number.isInteger).optional(),
-		creation_date: z.string().optional(),
-		update_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputspeaker = z
-	.object({
-		phone_number: z.number().optional(),
-		channel_index: z.number().optional(),
-		user_id: z.number().optional(),
-		mood_score: z.number().optional(),
-		speech_time: z.number().optional(),
-		words_rate: z.number().optional(),
-		longest_monologue: z.number().optional(),
-		number_of_pauses_within_speech: z.number().optional(),
-		average_duration_of_pauses_within_speech: z.number().optional(),
-		number_of_pauses_between_speakers: z.number().optional(),
-		average_duration_of_pauses_between_speakers: z.number().optional(),
-		number_of_interruptions: z.number().optional(),
-		number_of_questions: z.number().optional(),
-		creation_date: z.string().optional(),
-		update_date: z.string().optional(),
-		interruptions: z
-			.object({ segment_id: z.number().optional() })
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		speaker_type: z.enum(['client', 'agent']).optional(),
-		mood_label: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputnote = z
-	.object({
-		note_id: z.number().refine(Number.isInteger).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		message: z.string().optional(),
-		creation_date: z.string().optional(),
-		update_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputgetCallEmpowerResBody = z
-	.object({
-		call_uuid: z.string().optional(),
-		call_id: z.string().optional(),
-		channel_id: z.string().optional(),
-		external_id: z.string().optional(),
-		audio_url: z.string().optional(),
-		video_url: z.string().optional(),
-		audio_duration: z.number().optional(),
-		call_direction: z.string().optional(),
-		call_source: z.string().optional(),
-		favorite: z.boolean().optional(),
-		title: z.string().optional(),
-		call_date: z.string().optional(),
-		creation_date: z.string().optional(),
-		language: z.string().optional(),
-		state: z.string().optional(),
-		moments: z.array(outputmoment).optional(),
-		speakers: z.array(outputspeaker).optional(),
-		tags_ids: z.array(z.number().refine(Number.isInteger)).optional(),
-		transcription_url: z.string().optional(),
-		summary_url: z.string().optional(),
-		waveform_url: z.string().optional(),
-		recap_url: z.string().optional(),
-		manager_rating: z.number().refine(Number.isInteger).optional(),
-		platform_name: z.string().optional(),
-		duration: z.number().refine(Number.isInteger).optional(),
-		num_channels: z.number().refine(Number.isInteger).optional(),
-		dead_air: z.number().refine(Number.isInteger).optional(),
-		notes: z.array(outputnote).optional(),
-		visited: z.number().refine(Number.isInteger).optional(),
-		last_visited: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputkeyword = z.looseObject({
+	keyword_id: z.number().refine(Number.isInteger).optional(),
+	label: z.string().optional(),
+	language: z.string().optional(),
+	segment_id: z.number().refine(Number.isInteger).optional(),
+	created_by: z.number().refine(Number.isInteger).optional(),
+	creation_date: z.string().optional(),
+});
+const outputmoment = z.looseObject({
+	moment_id: z.number().refine(Number.isInteger).optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	label: z.string().optional(),
+	color: z.string().optional(),
+	emoji: z.string().optional(),
+	keywords: z.array(outputkeyword).optional(),
+	group_ids: z.array(z.number().refine(Number.isInteger)).optional(),
+	created_by: z.number().refine(Number.isInteger).optional(),
+	updated_by: z.number().refine(Number.isInteger).optional(),
+	creation_date: z.string().optional(),
+	update_date: z.string().optional(),
+});
+const outputspeaker = z.looseObject({
+	phone_number: z.number().optional(),
+	channel_index: z.number().optional(),
+	user_id: z.number().optional(),
+	mood_score: z.number().optional(),
+	speech_time: z.number().optional(),
+	words_rate: z.number().optional(),
+	longest_monologue: z.number().optional(),
+	number_of_pauses_within_speech: z.number().optional(),
+	average_duration_of_pauses_within_speech: z.number().optional(),
+	number_of_pauses_between_speakers: z.number().optional(),
+	average_duration_of_pauses_between_speakers: z.number().optional(),
+	number_of_interruptions: z.number().optional(),
+	number_of_questions: z.number().optional(),
+	creation_date: z.string().optional(),
+	update_date: z.string().optional(),
+	interruptions: z
+		.looseObject({ segment_id: z.number().optional() })
+		.optional(),
+	speaker_type: z.enum(['client', 'agent']).optional(),
+	mood_label: z.string().optional(),
+});
+const outputnote = z.looseObject({
+	note_id: z.number().refine(Number.isInteger).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	message: z.string().optional(),
+	creation_date: z.string().optional(),
+	update_date: z.string().optional(),
+});
+const outputgetCallEmpowerResBody = z.looseObject({
+	call_uuid: z.string().optional(),
+	call_id: z.string().optional(),
+	channel_id: z.string().optional(),
+	external_id: z.string().optional(),
+	audio_url: z.string().optional(),
+	video_url: z.string().optional(),
+	audio_duration: z.number().optional(),
+	call_direction: z.string().optional(),
+	call_source: z.string().optional(),
+	favorite: z.boolean().optional(),
+	title: z.string().optional(),
+	call_date: z.string().optional(),
+	creation_date: z.string().optional(),
+	language: z.string().optional(),
+	state: z.string().optional(),
+	moments: z.array(outputmoment).optional(),
+	speakers: z.array(outputspeaker).optional(),
+	tags_ids: z.array(z.number().refine(Number.isInteger)).optional(),
+	transcription_url: z.string().optional(),
+	summary_url: z.string().optional(),
+	waveform_url: z.string().optional(),
+	recap_url: z.string().optional(),
+	manager_rating: z.number().refine(Number.isInteger).optional(),
+	platform_name: z.string().optional(),
+	duration: z.number().refine(Number.isInteger).optional(),
+	num_channels: z.number().refine(Number.isInteger).optional(),
+	dead_air: z.number().refine(Number.isInteger).optional(),
+	notes: z.array(outputnote).optional(),
+	visited: z.number().refine(Number.isInteger).optional(),
+	last_visited: z.string().optional(),
+});
 const inputempowerLogsCallsRequest = z.strictObject({
 	start_date: z.string().optional(),
 	end_date: z.string().optional(),
@@ -1602,243 +1397,198 @@ const inputempowerLogsCallsRequest = z.strictObject({
 	is_persona: z.boolean().optional(),
 	contexts: z.array(z.string()).optional(),
 });
-const outputempowerLogsCallsResponse = z
-	.object({
-		total_calls: z.number().refine(Number.isInteger).optional(),
-		total_pages: z.number().refine(Number.isInteger).optional(),
-		limit_offset_setted: z.number().refine(Number.isInteger).optional(),
-		limit_count_setted: z.number().refine(Number.isInteger).optional(),
-		cdr_list_count: z.number().refine(Number.isInteger).optional(),
-		cdr_list: z
-			.array(
-				z
-					.object({
-						call_uuid: z.string().optional(),
-						external_id: z.string().optional(),
-						provider: z.string().nullable().optional(),
-						call_date: z.string().optional(),
-						audio_duration: z.number().optional(),
-						context: z.string().nullable().optional(),
-						call_source: z.string().optional(),
-						is_favorite: z.boolean().optional(),
-						language: z.string().optional(),
-						transcription_state: z.string().optional(),
-						moments: z.array(z.number().refine(Number.isInteger)).optional(),
-						call_category_uuid: z.string().optional(),
-						speakers: z
-							.array(
-								z
-									.object({
-										phone_number: z
-											.number()
-											.refine(Number.isInteger)
-											.optional(),
-										user_id: z.string().optional(),
-										nickname: z.string().optional(),
-										speaker_type: z.string().optional(),
-										mood_label: z.string().optional(),
-										CallUUIstr: z.string().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									),
-							)
-							.optional(),
-						tags: z
-							.array(z.number().refine(Number.isInteger))
-							.nullable()
-							.optional(),
-						recap_url: z.string().optional(),
-						sales_analysis_url: z.string().optional(),
-						transcription_url: z.string().optional(),
-						call_rating: z.number().refine(Number.isInteger).optional(),
-						sales_framework_score: z.number().optional(),
-						framework_uuid: z.string().nullable().optional(),
-						updated_by: z.number().refine(Number.isInteger).optional(),
-						update_date: z.string().optional(),
-						platform_name: z.string().nullable().optional(),
-						moment_keywords: z
-							.array(
-								z
-									.object({
-										moment_id: z.number().refine(Number.isInteger).optional(),
-										keyword_count: z
-											.number()
-											.refine(Number.isInteger)
-											.optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									),
-							)
-							.optional(),
-						call_url: z.string().optional(),
-						meet_url: z.string().optional(),
-						meeting_name: z.string().optional(),
-						call_name: z.string().optional(),
-						is_private: z.number().refine(Number.isInteger).optional(),
-						flags: z
-							.array(z.number().refine(Number.isInteger))
-							.nullable()
-							.optional(),
-						persona_uuid: z.string().nullable().optional(),
-						metadata: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputempowerLogsCallsResponse = z.looseObject({
+	total_calls: z.number().refine(Number.isInteger).optional(),
+	total_pages: z.number().refine(Number.isInteger).optional(),
+	limit_offset_setted: z.number().refine(Number.isInteger).optional(),
+	limit_count_setted: z.number().refine(Number.isInteger).optional(),
+	cdr_list_count: z.number().refine(Number.isInteger).optional(),
+	cdr_list: z
+		.array(
+			z.looseObject({
+				call_uuid: z.string().optional(),
+				external_id: z.string().optional(),
+				provider: z.string().nullable().optional(),
+				call_date: z.string().optional(),
+				audio_duration: z.number().optional(),
+				context: z.string().nullable().optional(),
+				call_source: z.string().optional(),
+				is_favorite: z.boolean().optional(),
+				language: z.string().optional(),
+				transcription_state: z.string().optional(),
+				moments: z.array(z.number().refine(Number.isInteger)).optional(),
+				call_category_uuid: z.string().optional(),
+				speakers: z
+					.array(
+						z.looseObject({
+							phone_number: z.number().refine(Number.isInteger).optional(),
+							user_id: z.string().optional(),
+							nickname: z.string().optional(),
+							speaker_type: z.string().optional(),
+							mood_label: z.string().optional(),
+							CallUUIstr: z.string().optional(),
+						}),
+					)
+					.optional(),
+				tags: z
+					.array(z.number().refine(Number.isInteger))
+					.nullable()
+					.optional(),
+				recap_url: z.string().optional(),
+				sales_analysis_url: z.string().optional(),
+				transcription_url: z.string().optional(),
+				call_rating: z.number().refine(Number.isInteger).optional(),
+				sales_framework_score: z.number().optional(),
+				framework_uuid: z.string().nullable().optional(),
+				updated_by: z.number().refine(Number.isInteger).optional(),
+				update_date: z.string().optional(),
+				platform_name: z.string().nullable().optional(),
+				moment_keywords: z
+					.array(
+						z.looseObject({
+							moment_id: z.number().refine(Number.isInteger).optional(),
+							keyword_count: z.number().refine(Number.isInteger).optional(),
+						}),
+					)
+					.optional(),
+				call_url: z.string().optional(),
+				meet_url: z.string().optional(),
+				meeting_name: z.string().optional(),
+				call_name: z.string().optional(),
+				is_private: z.number().refine(Number.isInteger).optional(),
+				flags: z
+					.array(z.number().refine(Number.isInteger))
+					.nullable()
+					.optional(),
+				persona_uuid: z.string().nullable().optional(),
+				metadata: z.string().optional(),
+			}),
+		)
+		.optional(),
+});
 const inputChatHistoryItem = z.strictObject({
 	role: z.string(),
 	content: z.string(),
 });
-const outputmood = z
-	.object({
-		mood_id: z.number().refine(Number.isInteger).optional(),
-		mood_score: z.number().optional(),
-		mood_label: z.string().optional(),
-		segment_id: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcallEmpower = z
-	.object({
-		call_uuid: z.string().optional(),
-		call_id: z.string().optional(),
-		channel_id: z.string().optional(),
-		external_id: z.string().optional(),
-		audio_url: z.string().optional(),
-		video_url: z.string().optional(),
-		audio_duration: z.number().optional(),
-		call_direction: z.string().optional(),
-		call_source: z.string().optional(),
-		favorite: z.boolean().optional(),
-		title: z.string().optional(),
-		call_date: z.string().optional(),
-		creation_date: z.string().optional(),
-		language: z.string().optional(),
-		state: z.string().optional(),
-		moments: z.array(outputmoment).optional(),
-		speakers: z.array(outputspeaker).optional(),
-		tags_ids: z.array(z.number().refine(Number.isInteger)).optional(),
-		transcription_url: z.string().optional(),
-		summary_url: z.string().optional(),
-		waveform_url: z.string().optional(),
-		recap_url: z.string().optional(),
-		manager_rating: z.number().refine(Number.isInteger).optional(),
-		platform_name: z.string().optional(),
-		duration: z.number().refine(Number.isInteger).optional(),
-		num_channels: z.number().refine(Number.isInteger).optional(),
-		dead_air: z.number().refine(Number.isInteger).optional(),
-		moods: z.array(outputmood).optional(),
-		notes: z.array(outputnote).optional(),
-		visited: z.number().refine(Number.isInteger).optional(),
-		last_visited: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputsummary = z
-	.object({
-		extractive: z
-			.array(
-				z
-					.object({
-						index: z.number().optional(),
-						text: z.string().optional(),
-						channelID: z.number().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-		keywords: z
-			.array(
-				z
-					.object({ score: z.number().optional(), text: z.string().optional() })
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputrecap = z
-	.object({
-		summary: z
-			.object({
-				french: z.string().optional(),
-				english: z.string().optional(),
-				spanish: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		type: z.string().optional(),
-		importance: z.boolean().optional(),
-		importance_score: z.number().refine(Number.isInteger).optional(),
-		review_reasons: z.array(z.string()).optional(),
-		call_rating: z.number().refine(Number.isInteger).optional(),
-		politeness_professionalism: z.boolean().optional(),
-		call_reasons: z.array(z.string()).optional(),
-		pain_points: z.array(z.string()).optional(),
-		follow_up_actions: z.array(z.string()).optional(),
-		resolutions_steps: z.array(z.string()).optional(),
-		call_outcome: z.string().optional(),
-		customer_sentiment: z.string().optional(),
-		salles_opportunities: z.array(z.string()).optional(),
-		language: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputmood = z.looseObject({
+	mood_id: z.number().refine(Number.isInteger).optional(),
+	mood_score: z.number().optional(),
+	mood_label: z.string().optional(),
+	segment_id: z.number().refine(Number.isInteger).optional(),
+});
+const outputcallEmpower = z.looseObject({
+	call_uuid: z.string().optional(),
+	call_id: z.string().optional(),
+	channel_id: z.string().optional(),
+	external_id: z.string().optional(),
+	audio_url: z.string().optional(),
+	video_url: z.string().optional(),
+	audio_duration: z.number().optional(),
+	call_direction: z.string().optional(),
+	call_source: z.string().optional(),
+	favorite: z.boolean().optional(),
+	title: z.string().optional(),
+	call_date: z.string().optional(),
+	creation_date: z.string().optional(),
+	language: z.string().optional(),
+	state: z.string().optional(),
+	moments: z.array(outputmoment).optional(),
+	speakers: z.array(outputspeaker).optional(),
+	tags_ids: z.array(z.number().refine(Number.isInteger)).optional(),
+	transcription_url: z.string().optional(),
+	summary_url: z.string().optional(),
+	waveform_url: z.string().optional(),
+	recap_url: z.string().optional(),
+	manager_rating: z.number().refine(Number.isInteger).optional(),
+	platform_name: z.string().optional(),
+	duration: z.number().refine(Number.isInteger).optional(),
+	num_channels: z.number().refine(Number.isInteger).optional(),
+	dead_air: z.number().refine(Number.isInteger).optional(),
+	moods: z.array(outputmood).optional(),
+	notes: z.array(outputnote).optional(),
+	visited: z.number().refine(Number.isInteger).optional(),
+	last_visited: z.string().optional(),
+});
+const outputsummary = z.looseObject({
+	extractive: z
+		.array(
+			z.looseObject({
+				index: z.number().optional(),
+				text: z.string().optional(),
+				channelID: z.number().optional(),
+			}),
+		)
+		.optional(),
+	keywords: z
+		.array(
+			z.looseObject({
+				score: z.number().optional(),
+				text: z.string().optional(),
+			}),
+		)
+		.optional(),
+});
+const outputrecap = z.looseObject({
+	summary: z
+		.looseObject({
+			french: z.string().optional(),
+			english: z.string().optional(),
+			spanish: z.string().optional(),
+		})
+		.optional(),
+	type: z.string().optional(),
+	importance: z.boolean().optional(),
+	importance_score: z.number().refine(Number.isInteger).optional(),
+	review_reasons: z.array(z.string()).optional(),
+	call_rating: z.number().refine(Number.isInteger).optional(),
+	politeness_professionalism: z.boolean().optional(),
+	call_reasons: z.array(z.string()).optional(),
+	pain_points: z.array(z.string()).optional(),
+	follow_up_actions: z.array(z.string()).optional(),
+	resolutions_steps: z.array(z.string()).optional(),
+	call_outcome: z.string().optional(),
+	customer_sentiment: z.string().optional(),
+	salles_opportunities: z.array(z.string()).optional(),
+	language: z.string().optional(),
+});
 const inputeventtransfer = z.strictObject({
 	phone_number: z.number().refine(Number.isInteger).optional(),
 });
 const inputeventdtmf = z.strictObject({ dtmf: z.string().optional() });
-const outputnumberlightwithformat = z
-	.object({
-		number: z.number().refine(Number.isInteger).optional(),
-		type: z.string().optional(),
-		format: outputformatnumber.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcontactfull = z
-	.object({
-		contact_id: z.number().refine(Number.isInteger).optional(),
-		is_shared: z.boolean().optional(),
-		im_owner: z.boolean().optional(),
-		social_service: z.string().nullable().optional(),
-		social_service_id: z.string().nullable().optional(),
-		social_profile_url: z.string().nullable().optional(),
-		social_data: z.string().nullable().optional(),
-		firstname: z.string().optional(),
-		lastname: z.string().optional(),
-		company: z.string().optional(),
-		concat_name: z.string().optional(),
-		color: z.string().optional(),
-		initial: z.string().optional(),
-		profile_picture: z.string().optional(),
-		creation_date: z.string().optional(),
-		emails: z.array(z.string()).nullable().optional(),
-		numbers: z.array(outputnumberlightwithformat).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputcontactlist = z
-	.object({
-		list_count: z.number().refine(Number.isInteger).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		limit_count_setted: z.number().refine(Number.isInteger).optional(),
-		limit_offset_setted: z.number().refine(Number.isInteger).optional(),
-		total_contact_count: z.number().refine(Number.isInteger).optional(),
-		contact_list_count: z.number().refine(Number.isInteger).optional(),
-		contact_list: z.array(outputcontactfull).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputnumberlightwithformat = z.looseObject({
+	number: z.number().refine(Number.isInteger).optional(),
+	type: z.string().optional(),
+	format: outputformatnumber.optional(),
+});
+const outputcontactfull = z.looseObject({
+	contact_id: z.number().refine(Number.isInteger).optional(),
+	is_shared: z.boolean().optional(),
+	im_owner: z.boolean().optional(),
+	social_service: z.string().nullable().optional(),
+	social_service_id: z.string().nullable().optional(),
+	social_profile_url: z.string().nullable().optional(),
+	social_data: z.string().nullable().optional(),
+	firstname: z.string().optional(),
+	lastname: z.string().optional(),
+	company: z.string().optional(),
+	concat_name: z.string().optional(),
+	color: z.string().optional(),
+	initial: z.string().optional(),
+	profile_picture: z.string().optional(),
+	creation_date: z.string().optional(),
+	emails: z.array(z.string()).nullable().optional(),
+	numbers: z.array(outputnumberlightwithformat).optional(),
+});
+const outputcontactlist = z.looseObject({
+	list_count: z.number().refine(Number.isInteger).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	limit_count_setted: z.number().refine(Number.isInteger).optional(),
+	limit_offset_setted: z.number().refine(Number.isInteger).optional(),
+	total_contact_count: z.number().refine(Number.isInteger).optional(),
+	contact_list_count: z.number().refine(Number.isInteger).optional(),
+	contact_list: z.array(outputcontactfull).optional(),
+});
 const inputcontactfilter = z.strictObject({
 	pagination: z.string().nullable().optional(),
 	alphabetical_order: z.string().nullable().optional(),
@@ -1860,247 +1610,209 @@ const inputnewcontact = z.strictObject({
 const inputnewcontactrequest = z.strictObject({
 	contacts: z.array(inputnewcontact).max(50).optional(),
 });
-const outputnewnumbercontact = z
-	.object({
-		number: z.number().refine(Number.isInteger).optional(),
-		type: z.enum(['home', 'office', 'mobile', 'fax', 'other']).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputnewcontact = z
-	.object({
-		firstname: z.string().optional(),
-		lastname: z.string().optional(),
-		company: z.string().optional(),
-		is_shared: z.boolean().optional(),
-		numbers: z.array(outputnewnumbercontact).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputnewnumbercontact = z.looseObject({
+	number: z.number().refine(Number.isInteger).optional(),
+	type: z.enum(['home', 'office', 'mobile', 'fax', 'other']).optional(),
+});
+const outputnewcontact = z.looseObject({
+	firstname: z.string().optional(),
+	lastname: z.string().optional(),
+	company: z.string().optional(),
+	is_shared: z.boolean().optional(),
+	numbers: z.array(outputnewnumbercontact).optional(),
+});
 const inputnumbercontactlist = z.array(inputnewnumbercontact);
 const inputnumberlight = z.strictObject({
 	number: z.int().optional(),
 	type: z.string().optional(),
 });
-const outputconvuserlight = z
-	.object({
-		user_id: z.number().refine(Number.isInteger).optional(),
-		initial: z.string().optional(),
-		color: z.string().optional(),
-		firstname: z.string().optional(),
-		lastname: z.string().optional(),
-		company: z.string().optional(),
-		concat_name: z.string().optional(),
-		email: z.string().optional(),
-		picture: z.string().optional(),
-		is_sms_write: z.boolean().optional(),
-		is_administrator: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmemberringover = z
-	.object({
-		user_id: z.number().refine(Number.isInteger).optional(),
-		initial: z.string().optional(),
-		color: z.string().optional(),
-		firstname: z.string().optional(),
-		lastname: z.string().optional(),
-		company: z.string().optional(),
-		concat_name: z.string().optional(),
-		email: z.string().optional(),
-		picture: z.string().optional(),
-		is_sms_write: z.boolean().optional(),
-		is_administrator: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmemberivr = z
-	.object({
-		id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		scenario_id: z.number().refine(Number.isInteger).optional(),
-		color: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmember = z
-	.object({
-		conversation_user_id: z.number().refine(Number.isInteger).optional(),
-		user: outputmemberringover.optional(),
-		ivr: outputmemberivr.optional(),
-		group: z
-			.object({
-				id: z.number().refine(Number.isInteger).optional(),
-				name: z.string().optional(),
-				color: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		alphanumeric: z.string().nullable().optional(),
-		number: outputformatnumber.optional(),
-		contact: outputcontact.optional(),
-		picture: z.string().nullable().optional(),
-		is_administrator: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmessage = z
-	.object({
-		message_id: z.number().refine(Number.isInteger).optional(),
-		mdr_uuid: z.string().optional(),
-		thread: z
-			.object({
-				thread_uuid: z.string().optional(),
-				conversation_id_linked: z.number().refine(Number.isInteger).optional(),
-				conversation_sms_id_linked: z
-					.number()
-					.refine(Number.isInteger)
-					.optional(),
-				nb_response: z.number().refine(Number.isInteger).optional(),
-				buffer_section: z.number().refine(Number.isInteger).optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		conversation_id: z.number().refine(Number.isInteger).optional(),
-		conversation_user_id: z.number().refine(Number.isInteger).optional(),
-		user: outputuserlight.optional(),
-		contact: outputcontact.optional(),
-		number: outputformatnumber.optional(),
-		buffer: z.string().optional(),
-		total_price: z.number().refine(Number.isInteger).optional(),
-		total_plan: z.number().refine(Number.isInteger).optional(),
-		is_failed: z.boolean().optional(),
-		nb_fragments: z.number().refine(Number.isInteger).optional(),
-		direction: z.enum(['IN', 'OUT']).nullable().optional(),
-		is_archived: z.boolean().optional(),
-		archive_date: z.string().optional(),
-		creation_date: z.string().optional(),
-		update_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputadminrulesitems = z
-	.object({
-		can_invite: z.boolean().optional(),
-		can_leave: z.boolean().optional(),
-		can_kick: z.boolean().optional(),
-		can_join: z.boolean().optional(),
-		can_view_history: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputconversationlight = z
-	.object({
-		conversation_id: z.number().refine(Number.isInteger).optional(),
-		is_sms_write: z.boolean().optional(),
-		is_mms_write: z.boolean().optional(),
-		type: z.enum(['INTERNAL', 'EXTERNAL', 'COLLABORATIVE']).optional(),
-		tags: z.array(z.string()).optional(),
-		star: z
-			.array(z.enum(['STAR1', 'STAR2', 'STAR3', 'CHECK', 'WARNING']))
-			.nullable()
-			.optional(),
-		favorite: z.boolean().optional(),
-		name: z.string().optional(),
-		purpose: z.string().optional(),
-		user_list: outputconvuserlight.optional(),
-		internal: z.array(outputmember).nullable().optional(),
-		external: z.array(outputmember).nullable().optional(),
-		unread_messages_count: z.number().refine(Number.isInteger).optional(),
-		last_message: outputmessage.optional(),
-		total_messages_count: z.number().refine(Number.isInteger).optional(),
-		is_archived: z.boolean().optional(),
-		adminrules: z.array(outputadminrulesitems).optional(),
-		can_thread_in: z.number().refine(Number.isInteger).optional(),
-		is_commented_by: z.number().refine(Number.isInteger).optional(),
-		unread_comment: z.number().refine(Number.isInteger).optional(),
-		creation_date: z.string().optional(),
-		update_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputconversationlist = z
-	.object({
-		team_id: z.number().refine(Number.isInteger).optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		filter: z.enum(['ALL', 'INTERNAL', 'EXTERNAL', 'COLLABORATIVE']).optional(),
-		limit_offset_setted: z.number().refine(Number.isInteger).optional(),
-		limit_count_setted: z.number().refine(Number.isInteger).optional(),
-		total_conversation_count: z.number().refine(Number.isInteger).optional(),
-		conversation_list: z.array(outputconversationlight).nullable().optional(),
-		conversation_list_count: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputconvuserlight = z.looseObject({
+	user_id: z.number().refine(Number.isInteger).optional(),
+	initial: z.string().optional(),
+	color: z.string().optional(),
+	firstname: z.string().optional(),
+	lastname: z.string().optional(),
+	company: z.string().optional(),
+	concat_name: z.string().optional(),
+	email: z.string().optional(),
+	picture: z.string().optional(),
+	is_sms_write: z.boolean().optional(),
+	is_administrator: z.boolean().optional(),
+});
+const outputmemberringover = z.looseObject({
+	user_id: z.number().refine(Number.isInteger).optional(),
+	initial: z.string().optional(),
+	color: z.string().optional(),
+	firstname: z.string().optional(),
+	lastname: z.string().optional(),
+	company: z.string().optional(),
+	concat_name: z.string().optional(),
+	email: z.string().optional(),
+	picture: z.string().optional(),
+	is_sms_write: z.boolean().optional(),
+	is_administrator: z.boolean().optional(),
+});
+const outputmemberivr = z.looseObject({
+	id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	scenario_id: z.number().refine(Number.isInteger).optional(),
+	color: z.string().optional(),
+});
+const outputmember = z.looseObject({
+	conversation_user_id: z.number().refine(Number.isInteger).optional(),
+	user: outputmemberringover.optional(),
+	ivr: outputmemberivr.optional(),
+	group: z
+		.looseObject({
+			id: z.number().refine(Number.isInteger).optional(),
+			name: z.string().optional(),
+			color: z.string().optional(),
+		})
+		.optional(),
+	alphanumeric: z.string().nullable().optional(),
+	number: outputformatnumber.optional(),
+	contact: outputcontact.optional(),
+	picture: z.string().nullable().optional(),
+	is_administrator: z.boolean().optional(),
+});
+const outputmessage = z.looseObject({
+	message_id: z.number().refine(Number.isInteger).optional(),
+	mdr_uuid: z.string().optional(),
+	thread: z
+		.looseObject({
+			thread_uuid: z.string().optional(),
+			conversation_id_linked: z.number().refine(Number.isInteger).optional(),
+			conversation_sms_id_linked: z
+				.number()
+				.refine(Number.isInteger)
+				.optional(),
+			nb_response: z.number().refine(Number.isInteger).optional(),
+			buffer_section: z.number().refine(Number.isInteger).optional(),
+		})
+		.optional(),
+	conversation_id: z.number().refine(Number.isInteger).optional(),
+	conversation_user_id: z.number().refine(Number.isInteger).optional(),
+	user: outputuserlight.optional(),
+	contact: outputcontact.optional(),
+	number: outputformatnumber.optional(),
+	buffer: z.string().optional(),
+	total_price: z.number().refine(Number.isInteger).optional(),
+	total_plan: z.number().refine(Number.isInteger).optional(),
+	is_failed: z.boolean().optional(),
+	nb_fragments: z.number().refine(Number.isInteger).optional(),
+	direction: z.enum(['IN', 'OUT']).nullable().optional(),
+	is_archived: z.boolean().optional(),
+	archive_date: z.string().optional(),
+	creation_date: z.string().optional(),
+	update_date: z.string().optional(),
+});
+const outputadminrulesitems = z.looseObject({
+	can_invite: z.boolean().optional(),
+	can_leave: z.boolean().optional(),
+	can_kick: z.boolean().optional(),
+	can_join: z.boolean().optional(),
+	can_view_history: z.boolean().optional(),
+});
+const outputconversationlight = z.looseObject({
+	conversation_id: z.number().refine(Number.isInteger).optional(),
+	is_sms_write: z.boolean().optional(),
+	is_mms_write: z.boolean().optional(),
+	type: z.enum(['INTERNAL', 'EXTERNAL', 'COLLABORATIVE']).optional(),
+	tags: z.array(z.string()).optional(),
+	star: z
+		.array(z.enum(['STAR1', 'STAR2', 'STAR3', 'CHECK', 'WARNING']))
+		.nullable()
+		.optional(),
+	favorite: z.boolean().optional(),
+	name: z.string().optional(),
+	purpose: z.string().optional(),
+	user_list: outputconvuserlight.optional(),
+	internal: z.array(outputmember).nullable().optional(),
+	external: z.array(outputmember).nullable().optional(),
+	unread_messages_count: z.number().refine(Number.isInteger).optional(),
+	last_message: outputmessage.optional(),
+	total_messages_count: z.number().refine(Number.isInteger).optional(),
+	is_archived: z.boolean().optional(),
+	adminrules: z.array(outputadminrulesitems).optional(),
+	can_thread_in: z.number().refine(Number.isInteger).optional(),
+	is_commented_by: z.number().refine(Number.isInteger).optional(),
+	unread_comment: z.number().refine(Number.isInteger).optional(),
+	creation_date: z.string().optional(),
+	update_date: z.string().optional(),
+});
+const outputconversationlist = z.looseObject({
+	team_id: z.number().refine(Number.isInteger).optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	filter: z.enum(['ALL', 'INTERNAL', 'EXTERNAL', 'COLLABORATIVE']).optional(),
+	limit_offset_setted: z.number().refine(Number.isInteger).optional(),
+	limit_count_setted: z.number().refine(Number.isInteger).optional(),
+	total_conversation_count: z.number().refine(Number.isInteger).optional(),
+	conversation_list: z.array(outputconversationlight).nullable().optional(),
+	conversation_list_count: z.number().refine(Number.isInteger).optional(),
+});
 const inputbodypurpose = z.strictObject({ purpose: z.string().optional() });
-const outputmemberlist = z
-	.object({
-		conversation_id: z.number().refine(Number.isInteger).optional(),
-		list_member: z.array(outputmember).nullable().optional(),
-		list_member_count: z
-			.number()
-			.refine(Number.isInteger)
-			.nullable()
-			.optional(),
-		list_internal_member: z.array(outputmember).nullable().optional(),
-		list_internal_member_count: z
-			.number()
-			.refine(Number.isInteger)
-			.nullable()
-			.optional(),
-		list_external_member: z.array(outputmember).nullable().optional(),
-		list_external_member_count: z
-			.number()
-			.refine(Number.isInteger)
-			.nullable()
-			.optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputconversationmessagelist = z
-	.object({
-		conversation_id: z.number().refine(Number.isInteger).optional(),
-		is_sms_write: z.boolean().optional(),
-		type: z.enum(['INTERNAL', 'EXTERNAL', 'COLLABORATIVE']).optional(),
-		name: z.string().optional(),
-		purpose: z.string().optional(),
-		unread_messages_count: z.number().refine(Number.isInteger).optional(),
-		last_id_returned_setted: z.number().refine(Number.isInteger).optional(),
-		limit_count_setted: z.number().refine(Number.isInteger).optional(),
-		total_messages_count: z.number().refine(Number.isInteger).optional(),
-		message_list_count: z.number().refine(Number.isInteger).optional(),
-		message_list: z.array(outputmessage).optional(),
-		is_archived: z.boolean().optional(),
-		creation_date: z.string().optional(),
-		update_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputresponseonewaysms = z
-	.object({ mdr_uuid: z.string().optional() })
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputmemberlist = z.looseObject({
+	conversation_id: z.number().refine(Number.isInteger).optional(),
+	list_member: z.array(outputmember).nullable().optional(),
+	list_member_count: z.number().refine(Number.isInteger).nullable().optional(),
+	list_internal_member: z.array(outputmember).nullable().optional(),
+	list_internal_member_count: z
+		.number()
+		.refine(Number.isInteger)
+		.nullable()
+		.optional(),
+	list_external_member: z.array(outputmember).nullable().optional(),
+	list_external_member_count: z
+		.number()
+		.refine(Number.isInteger)
+		.nullable()
+		.optional(),
+});
+const outputconversationmessagelist = z.looseObject({
+	conversation_id: z.number().refine(Number.isInteger).optional(),
+	is_sms_write: z.boolean().optional(),
+	type: z.enum(['INTERNAL', 'EXTERNAL', 'COLLABORATIVE']).optional(),
+	name: z.string().optional(),
+	purpose: z.string().optional(),
+	unread_messages_count: z.number().refine(Number.isInteger).optional(),
+	last_id_returned_setted: z.number().refine(Number.isInteger).optional(),
+	limit_count_setted: z.number().refine(Number.isInteger).optional(),
+	total_messages_count: z.number().refine(Number.isInteger).optional(),
+	message_list_count: z.number().refine(Number.isInteger).optional(),
+	message_list: z.array(outputmessage).optional(),
+	is_archived: z.boolean().optional(),
+	creation_date: z.string().optional(),
+	update_date: z.string().optional(),
+});
+const outputresponseonewaysms = z.looseObject({
+	mdr_uuid: z.string().optional(),
+});
 const inputbodysmsoptout = z.strictObject({ phone_number: z.string() });
 const inputbodysmsoptin = z.strictObject({ phone_number: z.string() });
-const outputprofile = z
-	.object({
-		profile_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputprofile = z.looseObject({
+	profile_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+});
 const outputprofilelist = z.array(outputprofile);
-const outputuserspresences = z
-	.object({
-		list_count: z.number().refine(Number.isInteger).optional(),
-		list: z.array(outputuserpresences).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputblacklist = z
-	.object({
-		user_id: z.number().refine(Number.isInteger).optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		number: z.number().refine(Number.isInteger).optional(),
-		comment: z.string().nullable().optional(),
-		direction: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputblacklistlist = z
-	.object({
-		team_id: z.number().refine(Number.isInteger).optional(),
-		limit_offset_setted: z.number().refine(Number.isInteger).optional(),
-		limit_count_setted: z.number().refine(Number.isInteger).optional(),
-		total_blacklist_count: z.number().refine(Number.isInteger).optional(),
-		blacklist_list_count: z.number().refine(Number.isInteger).optional(),
-		blacklist_list: z.array(outputblacklist).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputuserspresences = z.looseObject({
+	list_count: z.number().refine(Number.isInteger).optional(),
+	list: z.array(outputuserpresences).optional(),
+});
+const outputblacklist = z.looseObject({
+	user_id: z.number().refine(Number.isInteger).optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	number: z.number().refine(Number.isInteger).optional(),
+	comment: z.string().nullable().optional(),
+	direction: z.string().optional(),
+});
+const outputblacklistlist = z.looseObject({
+	team_id: z.number().refine(Number.isInteger).optional(),
+	limit_offset_setted: z.number().refine(Number.isInteger).optional(),
+	limit_count_setted: z.number().refine(Number.isInteger).optional(),
+	total_blacklist_count: z.number().refine(Number.isInteger).optional(),
+	blacklist_list_count: z.number().refine(Number.isInteger).optional(),
+	blacklist_list: z.array(outputblacklist).optional(),
+});
 const inputrequestnewblacklist = z.strictObject({
 	number: z.number().refine(Number.isInteger).optional(),
 	comment: z.string().nullable().optional(),
@@ -2113,12 +1825,10 @@ const inputrequestcallback = z.strictObject({
 	device: z.enum(['ALL', 'APP', 'WEB', 'SIP', 'MOB', 'EXT']),
 	clir: z.boolean().optional(),
 });
-const outputcallbacklist = z
-	.object({
-		call_id: z.number().refine(Number.isInteger).optional(),
-		channel_id: z.number().refine(Number.isInteger).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputcallbacklist = z.looseObject({
+	call_id: z.number().refine(Number.isInteger).optional(),
+	channel_id: z.number().refine(Number.isInteger).optional(),
+});
 const inputSalesforceIntegration = z.strictObject({
 	object: z.string().optional(),
 	object_id: z.string().optional(),
@@ -2133,16 +1843,14 @@ const inputrequestivrcallback = z.strictObject({
 	timeout: z.number().refine(Number.isInteger).optional(),
 	integrations: inputIntegrations.optional(),
 });
-const outputsnoozelabel = z
-	.object({
-		name: z.string().optional(),
-		label: z.string().optional(),
-		label_fr: z.string().optional(),
-		label_en: z.string().optional(),
-		label_es: z.string().optional(),
-		color: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputsnoozelabel = z.looseObject({
+	name: z.string().optional(),
+	label: z.string().optional(),
+	label_fr: z.string().optional(),
+	label_en: z.string().optional(),
+	label_es: z.string().optional(),
+	color: z.string().optional(),
+});
 const inputwhatsapptemplatecategory = z.enum([
 	'MARKETING',
 	'UTILITY',
@@ -2166,148 +1874,126 @@ const inputwhatsapptemplatecomponentinput = z.strictObject({
 	buttons: z.array(inputwhatsapptemplatebuttoninput).optional(),
 	variables: z.array(inputwhatsapptemplatevariable).optional(),
 });
-const outputwhatsappaccount = z
-	.object({
-		account_name: z.string().optional(),
-		account_namespace: z.string().optional(),
-		account_number: z.number().refine(Number.isInteger).optional(),
-		account_uuid: z.string().optional(),
-		application_id: z.string().optional(),
-		creation_date: z.string().optional(),
-		status: z.string().optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		update_date: z.string().optional(),
-		users: z.array(z.number().refine(Number.isInteger)).optional(),
-		groups: z.array(z.number().refine(Number.isInteger)).optional(),
-		uuid: z.string().optional(),
-		waba_id: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputwhatsappaccount = z.looseObject({
+	account_name: z.string().optional(),
+	account_namespace: z.string().optional(),
+	account_number: z.number().refine(Number.isInteger).optional(),
+	account_uuid: z.string().optional(),
+	application_id: z.string().optional(),
+	creation_date: z.string().optional(),
+	status: z.string().optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	update_date: z.string().optional(),
+	users: z.array(z.number().refine(Number.isInteger)).optional(),
+	groups: z.array(z.number().refine(Number.isInteger)).optional(),
+	uuid: z.string().optional(),
+	waba_id: z.string().optional(),
+});
 const outputwhatsappaccountlist = z.array(outputwhatsappaccount);
-const outputwhatsapptemplatevariable = z.object({
+const outputwhatsapptemplatevariable = z.looseObject({
 	variable_label: z.string(),
 	example_value: z.string().optional(),
 });
-const outputwhatsapptemplatecomponent = z
-	.object({
-		type: z.enum(['HEADER', 'BODY', 'FOOTER', 'BUTTONS']).optional(),
-		format: z.string().optional(),
-		value: z.string().optional(),
-		buttons: z
-			.array(
-				z
-					.object({
-						type: z.enum(['QUICK_REPLY', 'URL', 'PHONE_NUMBER']).optional(),
-						text: z.string().optional(),
-						url: z.string().optional(),
-						phone_number: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
-			)
-			.optional(),
-		variables: z.array(outputwhatsapptemplatevariable).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputwhatsapptemplatecomponent = z.looseObject({
+	type: z.enum(['HEADER', 'BODY', 'FOOTER', 'BUTTONS']).optional(),
+	format: z.string().optional(),
+	value: z.string().optional(),
+	buttons: z
+		.array(
+			z.looseObject({
+				type: z.enum(['QUICK_REPLY', 'URL', 'PHONE_NUMBER']).optional(),
+				text: z.string().optional(),
+				url: z.string().optional(),
+				phone_number: z.string().optional(),
+			}),
+		)
+		.optional(),
+	variables: z.array(outputwhatsapptemplatevariable).optional(),
+});
 const outputwhatsapptemplatelist = z.array(
-	z
-		.object({
-			account_uuid: z.string().optional(),
-			content: z.string().optional(),
-			creation_date: z.string().optional(),
-			status: z.string().optional(),
-			template_uuid: z.string().optional(),
-			title: z.string().optional(),
-			components: z.array(outputwhatsapptemplatecomponent).optional(),
-		})
-		.refine((value) => Object.keys(value).length > 0, 'Missing result fields'),
-);
-const outputwhatsappconversation = z
-	.object({
-		account_name: z.string().optional(),
-		account_namespace: z.string().optional(),
-		account_number: z.number().refine(Number.isInteger).optional(),
+	z.looseObject({
 		account_uuid: z.string().optional(),
-		application_id: z.string().optional(),
+		content: z.string().optional(),
 		creation_date: z.string().optional(),
-		external_number: z
-			.object({
-				alphanumeric: z.string().optional(),
-				number: z.number().refine(Number.isInteger).optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		internal_number: z
-			.object({
-				alphanumeric: z.string().optional(),
-				number: z.number().refine(Number.isInteger).optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		is_archived: z.boolean().optional(),
-		is_favorite: z.boolean().optional(),
-		last_message: z
-			.object({
-				OCost: z.number().refine(Number.isInteger).optional(),
-				Orate: z.number().refine(Number.isInteger).optional(),
-				creation_date: z.string().optional(),
-				data: z.string().optional(),
-				direction: z.string().optional(),
-				failed_cause: z.string().nullable().optional(),
-				is_failed: z.boolean().optional(),
-				schedule_date: z.string().nullable().optional(),
-				status: z.string().optional(),
-				update_date: z.string().optional(),
-				user_id: z.number().refine(Number.isInteger).optional(),
-				uuid: z.string().optional(),
-			})
-			.refine((value) => Object.keys(value).length > 0, 'Missing result fields')
-			.optional(),
-		last_message_data: z.string().optional(),
-		note_count: z.number().refine(Number.isInteger).optional(),
-		star: z.string().nullable().optional(),
 		status: z.string().optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		unread_message_count: z.number().refine(Number.isInteger).optional(),
-		unread_note_count: z.number().refine(Number.isInteger).optional(),
-		update_date: z.string().optional(),
-		uuid: z.string().optional(),
-		waba_id: z.string().optional(),
-		window_start_date: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputwhatsappconversationlist = z
-	.object({
-		limit_offset_setted: z.number().refine(Number.isInteger).optional(),
-		limit_count_setted: z.number().refine(Number.isInteger).optional(),
-		total_conversation_count: z.number().refine(Number.isInteger).optional(),
-		conversation_list_count: z.number().refine(Number.isInteger).optional(),
-		conversation_list: z.array(outputwhatsappconversation).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputwhatsappmessage = z
-	.object({
-		uuid: z.string().optional(),
-		data: z.string().optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		direction: z.string().optional(),
-		status: z.string().optional(),
-		is_failed: z.boolean().optional(),
-		failed_cause: z.string().optional(),
-		creation_date: z.string().optional(),
-		update_date: z.string().optional(),
-		schedule_date: z.string().optional(),
-		reply_to: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputwhatsappmessagelist = z
-	.object({
-		total_messages_count: z.number().refine(Number.isInteger).optional(),
-		messages: z.array(outputwhatsappmessage).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+		template_uuid: z.string().optional(),
+		title: z.string().optional(),
+		components: z.array(outputwhatsapptemplatecomponent).optional(),
+	}),
+);
+const outputwhatsappconversation = z.looseObject({
+	account_name: z.string().optional(),
+	account_namespace: z.string().optional(),
+	account_number: z.number().refine(Number.isInteger).optional(),
+	account_uuid: z.string().optional(),
+	application_id: z.string().optional(),
+	creation_date: z.string().optional(),
+	external_number: z
+		.looseObject({
+			alphanumeric: z.string().optional(),
+			number: z.number().refine(Number.isInteger).optional(),
+		})
+		.optional(),
+	internal_number: z
+		.looseObject({
+			alphanumeric: z.string().optional(),
+			number: z.number().refine(Number.isInteger).optional(),
+		})
+		.optional(),
+	is_archived: z.boolean().optional(),
+	is_favorite: z.boolean().optional(),
+	last_message: z
+		.looseObject({
+			OCost: z.number().refine(Number.isInteger).optional(),
+			Orate: z.number().refine(Number.isInteger).optional(),
+			creation_date: z.string().optional(),
+			data: z.string().optional(),
+			direction: z.string().optional(),
+			failed_cause: z.string().nullable().optional(),
+			is_failed: z.boolean().optional(),
+			schedule_date: z.string().nullable().optional(),
+			status: z.string().optional(),
+			update_date: z.string().optional(),
+			user_id: z.number().refine(Number.isInteger).optional(),
+			uuid: z.string().optional(),
+		})
+		.optional(),
+	last_message_data: z.string().optional(),
+	note_count: z.number().refine(Number.isInteger).optional(),
+	star: z.string().nullable().optional(),
+	status: z.string().optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	unread_message_count: z.number().refine(Number.isInteger).optional(),
+	unread_note_count: z.number().refine(Number.isInteger).optional(),
+	update_date: z.string().optional(),
+	uuid: z.string().optional(),
+	waba_id: z.string().optional(),
+	window_start_date: z.string().optional(),
+});
+const outputwhatsappconversationlist = z.looseObject({
+	limit_offset_setted: z.number().refine(Number.isInteger).optional(),
+	limit_count_setted: z.number().refine(Number.isInteger).optional(),
+	total_conversation_count: z.number().refine(Number.isInteger).optional(),
+	conversation_list_count: z.number().refine(Number.isInteger).optional(),
+	conversation_list: z.array(outputwhatsappconversation).optional(),
+});
+const outputwhatsappmessage = z.looseObject({
+	uuid: z.string().optional(),
+	data: z.string().optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	direction: z.string().optional(),
+	status: z.string().optional(),
+	is_failed: z.boolean().optional(),
+	failed_cause: z.string().optional(),
+	creation_date: z.string().optional(),
+	update_date: z.string().optional(),
+	schedule_date: z.string().optional(),
+	reply_to: z.string().optional(),
+});
+const outputwhatsappmessagelist = z.looseObject({
+	total_messages_count: z.number().refine(Number.isInteger).optional(),
+	messages: z.array(outputwhatsappmessage).optional(),
+});
 const inputmeetcreatebody = z.strictObject({
 	type: z.enum(['instant', 'scheduled']),
 	host_user_id: z.number().refine(Number.isInteger).optional(),
@@ -2318,72 +2004,62 @@ const inputmeetcreatebody = z.strictObject({
 	participants: z.array(z.email()).optional(),
 	hide_participant_emails: z.boolean().optional(),
 });
-const outputmeetcreated = z
-	.object({
-		event_uuid: z.string().optional(),
-		type: z.enum(['instant', 'scheduled']).optional(),
-		title: z.string().optional(),
-		join_url: z.string().optional(),
-		pin: z.string().optional(),
-		calendar_synced: z.boolean().optional(),
-		calendar_provider: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmeetteamparticipant = z
-	.object({
-		user_id: z.number().refine(Number.isInteger).optional(),
-		name: z.string().optional(),
-		is_host: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmeetevent = z
-	.object({
-		event_uuid: z.string().optional(),
-		event_sync_uuid: z.string().optional(),
-		event_invitation_uuid: z.string().optional(),
-		title: z.string().optional(),
-		description: z.string().optional(),
-		url: z.string().optional(),
-		pin: z.string().optional(),
-		type: z.string().optional(),
-		host_name: z.string().optional(),
-		host_email: z.string().optional(),
-		host_user_id: z.number().refine(Number.isInteger).optional(),
-		is_host: z.boolean().optional(),
-		total_participants: z.number().refine(Number.isInteger).optional(),
-		start_time: z.string().optional(),
-		end_time: z.string().optional(),
-		status: z.string().optional(),
-		event_status: z.string().optional(),
-		source: z.string().optional(),
-		participants: z.array(outputmeetteamparticipant).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmeetpage = z
-	.object({
-		list: z.array(outputmeetevent).optional(),
-		limit: z.number().refine(Number.isInteger).optional(),
-		has_more: z.boolean().optional(),
-		total_count: z.number().refine(Number.isInteger).optional(),
-		next_offset: z.number().refine(Number.isInteger).optional(),
-		next_cursor: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmeettoday = z
-	.object({
-		event_uuid: z.string().optional(),
-		event_slug: z.string().optional(),
-		title: z.string().optional(),
-		description: z.string().optional(),
-		created_at: z.string().optional(),
-		source: z.string().optional(),
-		egress_id: z.string().optional(),
-		sync_to_empower: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmeettodaylist = z
-	.object({ list: z.array(outputmeettoday).optional() })
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputmeetcreated = z.looseObject({
+	event_uuid: z.string().optional(),
+	type: z.enum(['instant', 'scheduled']).optional(),
+	title: z.string().optional(),
+	join_url: z.string().optional(),
+	pin: z.string().optional(),
+	calendar_synced: z.boolean().optional(),
+	calendar_provider: z.string().optional(),
+});
+const outputmeetteamparticipant = z.looseObject({
+	user_id: z.number().refine(Number.isInteger).optional(),
+	name: z.string().optional(),
+	is_host: z.boolean().optional(),
+});
+const outputmeetevent = z.looseObject({
+	event_uuid: z.string().optional(),
+	event_sync_uuid: z.string().optional(),
+	event_invitation_uuid: z.string().optional(),
+	title: z.string().optional(),
+	description: z.string().optional(),
+	url: z.string().optional(),
+	pin: z.string().optional(),
+	type: z.string().optional(),
+	host_name: z.string().optional(),
+	host_email: z.string().optional(),
+	host_user_id: z.number().refine(Number.isInteger).optional(),
+	is_host: z.boolean().optional(),
+	total_participants: z.number().refine(Number.isInteger).optional(),
+	start_time: z.string().optional(),
+	end_time: z.string().optional(),
+	status: z.string().optional(),
+	event_status: z.string().optional(),
+	source: z.string().optional(),
+	participants: z.array(outputmeetteamparticipant).optional(),
+});
+const outputmeetpage = z.looseObject({
+	list: z.array(outputmeetevent).optional(),
+	limit: z.number().refine(Number.isInteger).optional(),
+	has_more: z.boolean().optional(),
+	total_count: z.number().refine(Number.isInteger).optional(),
+	next_offset: z.number().refine(Number.isInteger).optional(),
+	next_cursor: z.string().optional(),
+});
+const outputmeettoday = z.looseObject({
+	event_uuid: z.string().optional(),
+	event_slug: z.string().optional(),
+	title: z.string().optional(),
+	description: z.string().optional(),
+	created_at: z.string().optional(),
+	source: z.string().optional(),
+	egress_id: z.string().optional(),
+	sync_to_empower: z.boolean().optional(),
+});
+const outputmeettodaylist = z.looseObject({
+	list: z.array(outputmeettoday).optional(),
+});
 const inputmeetcalendarbody = z.strictObject({
 	search: z.string().optional(),
 	scrolling_date: z.string().optional(),
@@ -2394,45 +2070,37 @@ const inputmeetcalendarbody = z.strictObject({
 	statuses: z.array(z.enum(['past', 'next', 'ongoing'])).min(1),
 	platforms: z.array(z.string()).optional(),
 });
-const outputmeetsession = z
-	.object({
-		event_sync_uuid: z.string().optional(),
-		event_uuid: z.string().optional(),
-		title: z.string().optional(),
-		meeting_status: z.string().optional(),
-		start_time: z.string().optional(),
-		end_time: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmeetsessionlist = z
-	.object({ list: z.array(outputmeetsession).optional() })
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmeetparticipant = z
-	.object({
-		participant_uuid: z.string().optional(),
-		email: z.string().optional(),
-		calendar_email: z.string().optional(),
-		name: z.string().optional(),
-		is_host: z.boolean().optional(),
-		user_id: z.number().refine(Number.isInteger).optional(),
-		calendar_status: z.string().optional(),
-		has_joined: z.boolean().optional(),
-		is_invited: z.boolean().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmeetcontact = z
-	.object({
-		user_id: z.number().refine(Number.isInteger).optional(),
-		team_id: z.number().refine(Number.isInteger).optional(),
-		contact_uuid: z.string().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
-const outputmeetparticipants = z
-	.object({
-		participants: z.array(outputmeetparticipant).optional(),
-		contacts: z.array(outputmeetcontact).optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputmeetsession = z.looseObject({
+	event_sync_uuid: z.string().optional(),
+	event_uuid: z.string().optional(),
+	title: z.string().optional(),
+	meeting_status: z.string().optional(),
+	start_time: z.string().optional(),
+	end_time: z.string().optional(),
+});
+const outputmeetsessionlist = z.looseObject({
+	list: z.array(outputmeetsession).optional(),
+});
+const outputmeetparticipant = z.looseObject({
+	participant_uuid: z.string().optional(),
+	email: z.string().optional(),
+	calendar_email: z.string().optional(),
+	name: z.string().optional(),
+	is_host: z.boolean().optional(),
+	user_id: z.number().refine(Number.isInteger).optional(),
+	calendar_status: z.string().optional(),
+	has_joined: z.boolean().optional(),
+	is_invited: z.boolean().optional(),
+});
+const outputmeetcontact = z.looseObject({
+	user_id: z.number().refine(Number.isInteger).optional(),
+	team_id: z.number().refine(Number.isInteger).optional(),
+	contact_uuid: z.string().optional(),
+});
+const outputmeetparticipants = z.looseObject({
+	participants: z.array(outputmeetparticipant).optional(),
+	contacts: z.array(outputmeetcontact).optional(),
+});
 // Only operations that document a no-content variant accept this receipt.
 const noContent = z.strictObject({ status: z.literal(204) });
 const operations = {
@@ -2451,7 +2119,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Remove a number from the team blacklist',
 		'destructive',
 		200,
@@ -2480,7 +2148,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		"Remove a number from a user's blacklist",
 		'destructive',
 		200,
@@ -2588,7 +2256,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Update the comment on a team blacklisted number',
 		'write',
 		200,
@@ -2626,7 +2294,7 @@ const operations = {
 						'Use a resource ID',
 					),
 			}),
-			z.object({ status: z.literal(200) }),
+			z.looseObject({ status: z.literal(200) }),
 			"Update the comment on a user's blacklisted number",
 			'write',
 			200,
@@ -2636,7 +2304,7 @@ const operations = {
 		'POST',
 		'/blacklists/numbers',
 		z.strictObject({ body: inputrequestnewblacklist }),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Add a number to the team blacklist',
 		'write',
 		200,
@@ -2657,7 +2325,7 @@ const operations = {
 				),
 			body: inputrequestnewblacklist,
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		"Add a number to a user's blacklist",
 		'write',
 		200,
@@ -2701,7 +2369,7 @@ const operations = {
 				archive_cdr: z.boolean(),
 			}),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Archive call logs',
 		'destructive',
 		200,
@@ -2720,7 +2388,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Archive a call by call ID',
 		'destructive',
 		200,
@@ -2747,7 +2415,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Archive a specific call channel',
 		'destructive',
 		200,
@@ -2861,7 +2529,7 @@ const operations = {
 				),
 			to_numbers: z.array(z.number().refine(Number.isInteger)).min(1),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		"Remove contacts from a campaign's call queue",
 		'destructive',
 		200,
@@ -2881,7 +2549,7 @@ const operations = {
 				),
 			name: z.string(),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Delete a custom data column from campaign contacts',
 		'destructive',
 		200,
@@ -2900,7 +2568,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Remove all tags from a campaign',
 		'destructive',
 		200,
@@ -2927,7 +2595,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Remove a specific tag from a campaign',
 		'destructive',
 		200,
@@ -2947,19 +2615,14 @@ const operations = {
 				),
 			to_Users: z.array(z.number().refine(Number.isInteger)).optional(),
 		}),
-		z
-			.object({
-				Users_deleted_from_queue: z
-					.array(z.number().refine(Number.isInteger))
-					.optional(),
-				Users_not_in_queue: z
-					.array(z.number().refine(Number.isInteger))
-					.optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({
+			Users_deleted_from_queue: z
+				.array(z.number().refine(Number.isInteger))
+				.optional(),
+			Users_not_in_queue: z
+				.array(z.number().refine(Number.isInteger))
+				.optional(),
+		}),
 		'Remove users from a campaign',
 		'destructive',
 	),
@@ -3108,7 +2771,7 @@ const operations = {
 						'Use a resource ID',
 					),
 			}),
-			z.object({ status: z.literal(200) }),
+			z.looseObject({ status: z.literal(200) }),
 			'Update maximum retry attempts',
 			'destructive',
 			200,
@@ -3135,7 +2798,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Rename a campaign',
 		'destructive',
 		200,
@@ -3164,7 +2827,7 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Update metadata for campaign contacts',
 		'destructive',
 		200,
@@ -3185,7 +2848,7 @@ const operations = {
 					),
 				body: inputcampaigncalllistnumberrenamecolumn,
 			}),
-			z.object({ status: z.literal(200) }),
+			z.looseObject({ status: z.literal(200) }),
 			'Rename a custom data column in campaign contacts',
 			'destructive',
 			200,
@@ -3206,7 +2869,7 @@ const operations = {
 					),
 				body: inputcampaigncalllistnumberswitchcolumn,
 			}),
-			z.object({ status: z.literal(200) }),
+			z.looseObject({ status: z.literal(200) }),
 			'Swap the position of two custom columns',
 			'destructive',
 			200,
@@ -3226,7 +2889,7 @@ const operations = {
 				),
 			body: inputcampaigncallstart,
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Start a campaign',
 		'destructive',
 		200,
@@ -3246,7 +2909,7 @@ const operations = {
 				),
 			body: inputcampaigncallstart,
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		"Edit a campaign's scheduled start date",
 		'destructive',
 		200,
@@ -3265,7 +2928,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Stop a running campaign',
 		'destructive',
 		200,
@@ -3323,7 +2986,7 @@ const operations = {
 				),
 			body: inputcampaigncalllistnumbersaddcolumns,
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Add a custom data column to campaign contacts',
 		'destructive',
 		200,
@@ -3342,7 +3005,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Reset a campaign to its initial state',
 		'destructive',
 		200,
@@ -3362,19 +3025,14 @@ const operations = {
 				),
 			body: z.strictObject({ to_Users: z.array(z.int()).optional() }),
 		}),
-		z
-			.object({
-				Users_added_in_queue: z
-					.array(z.number().refine(Number.isInteger))
-					.optional(),
-				Users_already_in_queue: z
-					.array(z.number().refine(Number.isInteger))
-					.optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({
+			Users_added_in_queue: z
+				.array(z.number().refine(Number.isInteger))
+				.optional(),
+			Users_already_in_queue: z
+				.array(z.number().refine(Number.isInteger))
+				.optional(),
+		}),
 		'Assign individual users to a campaign',
 		'destructive',
 	),
@@ -3393,7 +3051,7 @@ const operations = {
 				),
 			body: z.strictObject({ script_uuid: z.string().optional() }),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Assign or remove a call script',
 		'destructive',
 		200,
@@ -3413,7 +3071,7 @@ const operations = {
 				),
 			body: z.strictObject({ tags: z.array(z.int()).optional() }),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Replace all tags on a campaign',
 		'destructive',
 		200,
@@ -3433,7 +3091,7 @@ const operations = {
 				),
 			body: inputeventdtmf,
 		}),
-		z.object({ status: z.literal(201) }),
+		z.looseObject({ status: z.literal(201) }),
 		'Send DTMF tones during a live call',
 		'destructive',
 		201,
@@ -3452,7 +3110,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(201) }),
+		z.looseObject({ status: z.literal(201) }),
 		'Hang up a live call channel',
 		'destructive',
 		201,
@@ -3471,7 +3129,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(201) }),
+		z.looseObject({ status: z.literal(201) }),
 		'Toggle hold on a live call channel',
 		'write',
 		201,
@@ -3490,7 +3148,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(201) }),
+		z.looseObject({ status: z.literal(201) }),
 		'Toggle mute on a live call channel',
 		'write',
 		201,
@@ -3509,7 +3167,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(201) }),
+		z.looseObject({ status: z.literal(201) }),
 		'Toggle recording on a live call channel',
 		'destructive',
 		201,
@@ -3529,7 +3187,7 @@ const operations = {
 				),
 			body: inputeventtransfer,
 		}),
-		z.object({ status: z.literal(201) }),
+		z.looseObject({ status: z.literal(201) }),
 		'Transfer a live call to another number or user',
 		'destructive',
 		201,
@@ -3586,7 +3244,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Update a conference participant PIN code',
 		'destructive',
 		200,
@@ -3606,7 +3264,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(201) }),
+		z.looseObject({ status: z.literal(201) }),
 		'Delete a contact',
 		'destructive',
 		201,
@@ -3626,7 +3284,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(201) }),
+		z.looseObject({ status: z.literal(201) }),
 		'Delete all phone numbers of a contact',
 		'destructive',
 		201,
@@ -3655,7 +3313,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(201) }),
+		z.looseObject({ status: z.literal(201) }),
 		'Delete a specific phone number from a contact',
 		'destructive',
 		201,
@@ -3717,7 +3375,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		"Update a contact's company",
 		'write',
 		200,
@@ -3745,7 +3403,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		"Update a contact's first name",
 		'write',
 		200,
@@ -3773,7 +3431,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		"Update a contact's last name",
 		'write',
 		200,
@@ -3793,7 +3451,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Toggle shared status of a contact',
 		'write',
 		200,
@@ -3805,7 +3463,7 @@ const operations = {
 		z.strictObject({
 			body: z.union([inputcontactfilter, inputnewcontactrequest]),
 		}),
-		z.union([noContent, outputcontactlist]),
+		z.union([noContent, z.array(z.int()), outputcontactlist]),
 		'Retrieve or create contacts',
 		'write',
 	),
@@ -3825,7 +3483,7 @@ const operations = {
 				),
 			body: inputnumbercontactlist,
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Add phone number(s) to a contact',
 		'write',
 		200,
@@ -3875,7 +3533,7 @@ const operations = {
 				),
 			body: inputnumberlight,
 		}),
-		z.object({ status: z.literal(201) }),
+		z.looseObject({ status: z.literal(201) }),
 		"Update a contact's phone number",
 		'write',
 		201,
@@ -3894,7 +3552,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Permanently archive a conversation (level 2)',
 		'destructive',
 		200,
@@ -3914,7 +3572,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Archive a conversation (level 1 — soft)',
 		'destructive',
 		200,
@@ -3935,7 +3593,7 @@ const operations = {
 				),
 			body: inputbodypurpose,
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Set the purpose of a conversation',
 		'destructive',
 		200,
@@ -4016,7 +3674,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Rename a conversation',
 		'destructive',
 		200,
@@ -4036,7 +3694,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Unarchive a conversation',
 		'destructive',
 		200,
@@ -4052,7 +3710,7 @@ const operations = {
 				transcription_only: z.boolean().optional(),
 			}),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Delete analyzed calls or their media',
 		'destructive',
 		200,
@@ -4079,7 +3737,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Disassociate a flag from a call',
 		'destructive',
 		200,
@@ -4134,15 +3792,10 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z
-			.object({
-				summary: z.array(outputsummary).optional(),
-				recap: outputrecap.optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({
+			summary: z.array(outputsummary).optional(),
+			recap: outputrecap.optional(),
+		}),
 		'Get AI-generated call summary',
 		'read',
 	),
@@ -4187,22 +3840,17 @@ const operations = {
 		z.union([
 			noContent,
 			z.array(
-				z
-					.object({
-						flag_id: z.string().optional(),
-						team_id: z.number().refine(Number.isInteger).optional(),
-						name: z.string().optional(),
-						description: z.string().optional(),
-						color: z.string().optional(),
-						created_by: z.number().refine(Number.isInteger).optional(),
-						reason: z.string().optional(),
-						creation_date: z.string().optional(),
-						update_date: z.string().optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
+				z.looseObject({
+					flag_id: z.string().optional(),
+					team_id: z.number().refine(Number.isInteger).optional(),
+					name: z.string().optional(),
+					description: z.string().optional(),
+					color: z.string().optional(),
+					created_by: z.number().refine(Number.isInteger).optional(),
+					reason: z.string().optional(),
+					creation_date: z.string().optional(),
+					update_date: z.string().optional(),
+				}),
 			),
 		]),
 		'List team flags',
@@ -4251,105 +3899,72 @@ const operations = {
 		z.union([
 			noContent,
 			z.array(
-				z
-					.object({
-						recap: z
-							.object({
-								summary: z
-									.object({
-										french: z.string().optional(),
-										english: z.string().nullable().optional(),
-										spanish: z.string().nullable().optional(),
-									})
-									.refine(
-										(value) => Object.keys(value).length > 0,
-										'Missing result fields',
-									)
-									.optional(),
-								type: z.string().optional(),
-								important: z.boolean().optional(),
-								importance_score: z
-									.number()
-									.refine(Number.isInteger)
-									.optional(),
-								review_reasons: z.array(z.string()).optional(),
-								customer_satisfaction_score: z
-									.number()
-									.refine(Number.isInteger)
-									.nullable()
-									.optional(),
-								information_accuracy: z.string().nullable().optional(),
-								politeness_professionalism: z.boolean().optional(),
-								call_reasons: z.array(z.string()).optional(),
-								pain_points: z.array(z.string()).optional(),
-								follow_up_actions: z.array(z.string()).optional(),
-								resolution_steps: z.array(z.string()).optional(),
-								call_outcome: z.string().optional(),
-								customer_sentiment: z.string().optional(),
-								sales_opportunities: z.array(z.string()).optional(),
-								call_rating: z.number().refine(Number.isInteger).optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							)
-							.optional(),
-						call_score: z.number().refine(Number.isInteger).optional(),
-						moments: z.array(outputmoment).optional(),
-						transcription: z
-							.object({
-								duration: z.number().optional(),
-								num_channels: z
-									.number()
-									.refine(Number.isInteger)
-									.nullable()
-									.optional(),
-								speeches: z
-									.array(
-										z
-											.object({
-												channelId: z
-													.number()
-													.refine(Number.isInteger)
-													.optional(),
-												start: z.number().optional(),
-												end: z.number().optional(),
-												duration: z.number().optional(),
-												text: z.string().optional(),
-												words: z
-													.array(
-														z
-															.object({
-																text: z.string().optional(),
-																start: z.number().optional(),
-																end: z.number().optional(),
-															})
-															.refine(
-																(value) => Object.keys(value).length > 0,
-																'Missing result fields',
-															),
-													)
-													.optional(),
-											})
-											.refine(
-												(value) => Object.keys(value).length > 0,
-												'Missing result fields',
-											),
-									)
-									.optional(),
-								text: z.string().nullable().optional(),
-								prediction_time: z.number().optional(),
-							})
-							.refine(
-								(value) => Object.keys(value).length > 0,
-								'Missing result fields',
-							)
-							.optional(),
-					})
-					.refine(
-						(value) => Object.keys(value).length > 0,
-						'Missing result fields',
-					),
+				z.looseObject({
+					recap: z
+						.looseObject({
+							summary: z
+								.looseObject({
+									french: z.string().optional(),
+									english: z.string().nullable().optional(),
+									spanish: z.string().nullable().optional(),
+								})
+								.optional(),
+							type: z.string().optional(),
+							important: z.boolean().optional(),
+							importance_score: z.number().refine(Number.isInteger).optional(),
+							review_reasons: z.array(z.string()).optional(),
+							customer_satisfaction_score: z
+								.number()
+								.refine(Number.isInteger)
+								.nullable()
+								.optional(),
+							information_accuracy: z.string().nullable().optional(),
+							politeness_professionalism: z.boolean().optional(),
+							call_reasons: z.array(z.string()).optional(),
+							pain_points: z.array(z.string()).optional(),
+							follow_up_actions: z.array(z.string()).optional(),
+							resolution_steps: z.array(z.string()).optional(),
+							call_outcome: z.string().optional(),
+							customer_sentiment: z.string().optional(),
+							sales_opportunities: z.array(z.string()).optional(),
+							call_rating: z.number().refine(Number.isInteger).optional(),
+						})
+						.optional(),
+					call_score: z.number().refine(Number.isInteger).optional(),
+					moments: z.array(outputmoment).optional(),
+					transcription: z
+						.looseObject({
+							duration: z.number().optional(),
+							num_channels: z
+								.number()
+								.refine(Number.isInteger)
+								.nullable()
+								.optional(),
+							speeches: z
+								.array(
+									z.looseObject({
+										channelId: z.number().refine(Number.isInteger).optional(),
+										start: z.number().optional(),
+										end: z.number().optional(),
+										duration: z.number().optional(),
+										text: z.string().optional(),
+										words: z
+											.array(
+												z.looseObject({
+													text: z.string().optional(),
+													start: z.number().optional(),
+													end: z.number().optional(),
+												}),
+											)
+											.optional(),
+									}),
+								)
+								.optional(),
+							text: z.string().nullable().optional(),
+							prediction_time: z.number().optional(),
+						})
+						.optional(),
+				}),
 			),
 		]),
 		'Retrieve call summaries by date range or user',
@@ -4372,107 +3987,69 @@ const operations = {
 		}),
 		z.union([
 			noContent,
-			z
-				.object({
-					charts: z.record(z.string(), z.json()).optional(),
-					graph: z
-						.array(
-							z
-								.object({
-									t_date: z.string().optional(),
-									avg_talk_ratio: z.number().optional(),
-									avg_longest_monologue: z.number().optional(),
-									avg_number_of_interruptions: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									avg_words_rate: z.number().optional(),
-									avg_call_rating: z.number().optional(),
-									avg_number_of_interactivity: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									avg_duration_in_s: z.number().optional(),
-									sum_mood_positive: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									sum_mood_neutral: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									sum_mood_negative: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									sum_mood_slightly_positive: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									sum_mood_slightly_negative: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									sum_mood_is_null: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
-						)
-						.optional(),
-					users: z
-						.array(
-							z
-								.object({
-									user_id: z.number().refine(Number.isInteger).optional(),
-									total_call: z.number().refine(Number.isInteger).optional(),
-									min_longest_monologue: z.number().optional(),
-									max_longest_monologue: z.number().optional(),
-									avg_talk_ratio: z.number().optional(),
-									avg_longest_monologue: z.number().optional(),
-									avg_call_rating: z.number().optional(),
-									avg_duration_in_s: z.number().optional(),
-									sum_mood_neutral: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									sum_mood_slightly_negative: z
-										.number()
-										.refine(Number.isInteger)
-										.optional(),
-									most_used_moments: z
-										.array(
-											z
-												.object({
-													moment_id: z
-														.number()
-														.refine(Number.isInteger)
-														.optional(),
-													moment_label: z.string().optional(),
-													count: z.number().refine(Number.isInteger).optional(),
-												})
-												.refine(
-													(value) => Object.keys(value).length > 0,
-													'Missing result fields',
-												),
-										)
-										.optional(),
-								})
-								.refine(
-									(value) => Object.keys(value).length > 0,
-									'Missing result fields',
-								),
-						)
-						.optional(),
-				})
-				.refine(
-					(value) => Object.keys(value).length > 0,
-					'Missing result fields',
-				),
+			z.looseObject({
+				charts: z.record(z.string(), z.json()).optional(),
+				graph: z
+					.array(
+						z.looseObject({
+							t_date: z.string().optional(),
+							avg_talk_ratio: z.number().optional(),
+							avg_longest_monologue: z.number().optional(),
+							avg_number_of_interruptions: z
+								.number()
+								.refine(Number.isInteger)
+								.optional(),
+							avg_words_rate: z.number().optional(),
+							avg_call_rating: z.number().optional(),
+							avg_number_of_interactivity: z
+								.number()
+								.refine(Number.isInteger)
+								.optional(),
+							avg_duration_in_s: z.number().optional(),
+							sum_mood_positive: z.number().refine(Number.isInteger).optional(),
+							sum_mood_neutral: z.number().refine(Number.isInteger).optional(),
+							sum_mood_negative: z.number().refine(Number.isInteger).optional(),
+							sum_mood_slightly_positive: z
+								.number()
+								.refine(Number.isInteger)
+								.optional(),
+							sum_mood_slightly_negative: z
+								.number()
+								.refine(Number.isInteger)
+								.optional(),
+							sum_mood_is_null: z.number().refine(Number.isInteger).optional(),
+						}),
+					)
+					.optional(),
+				users: z
+					.array(
+						z.looseObject({
+							user_id: z.number().refine(Number.isInteger).optional(),
+							total_call: z.number().refine(Number.isInteger).optional(),
+							min_longest_monologue: z.number().optional(),
+							max_longest_monologue: z.number().optional(),
+							avg_talk_ratio: z.number().optional(),
+							avg_longest_monologue: z.number().optional(),
+							avg_call_rating: z.number().optional(),
+							avg_duration_in_s: z.number().optional(),
+							sum_mood_neutral: z.number().refine(Number.isInteger).optional(),
+							sum_mood_slightly_negative: z
+								.number()
+								.refine(Number.isInteger)
+								.optional(),
+							most_used_moments: z
+								.array(
+									z.looseObject({
+										moment_id: z.number().refine(Number.isInteger).optional(),
+										moment_label: z.string().optional(),
+										count: z.number().refine(Number.isInteger).optional(),
+									}),
+								)
+								.optional(),
+						}),
+					)
+					.optional(),
+			}),
 		]),
 		'Download Empower analytics and statistics',
 		'read',
@@ -4492,15 +4069,10 @@ const operations = {
 				user_id: z.int(),
 			}),
 		}),
-		z
-			.object({
-				transcription: z.array(z.string()).optional(),
-				response: z.string().optional(),
-			})
-			.refine(
-				(value) => Object.keys(value).length > 0,
-				'Missing result fields',
-			),
+		z.looseObject({
+			transcription: z.array(z.string()).optional(),
+			response: z.string().optional(),
+		}),
 		'Send a message to Empower AI chat',
 		'destructive',
 	),
@@ -4526,7 +4098,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Associate a flag with a call',
 		'write',
 		200,
@@ -4556,7 +4128,7 @@ const operations = {
 				),
 			body: z.array(z.int()),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Remove users from a group',
 		'destructive',
 		200,
@@ -4609,7 +4181,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Toggle free access on a group',
 		'write',
 		200,
@@ -4647,7 +4219,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Update ring duration for a user in a group',
 		'write',
 		200,
@@ -4668,7 +4240,7 @@ const operations = {
 				),
 			body: inputaddusergroup,
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Add a user to a group',
 		'write',
 		200,
@@ -4896,7 +4468,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Permanently archive a message (level 2)',
 		'destructive',
 		200,
@@ -4925,7 +4497,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Unarchive a message',
 		'destructive',
 		200,
@@ -4954,7 +4526,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Archive a message (level 1 — soft)',
 		'destructive',
 		200,
@@ -5034,7 +4606,7 @@ const operations = {
 				conference_id: z.number().refine(Number.isInteger).optional(),
 			}),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Assign a phone number to a user, IVR, or conference',
 		'destructive',
 		200,
@@ -5109,7 +4681,7 @@ const operations = {
 				scheduled_at: z.string().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			message_id: z.number().refine(Number.isInteger),
 			conv_id: z.number().refine(Number.isInteger).optional(),
 		}),
@@ -5137,7 +4709,7 @@ const operations = {
 		'POST',
 		'/sms/opt-in',
 		z.strictObject({ body: inputbodysmsoptin }),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Opt a number back in to SMS',
 		'destructive',
 		200,
@@ -5147,7 +4719,7 @@ const operations = {
 		'POST',
 		'/sms/opt-out',
 		z.strictObject({ body: inputbodysmsoptout }),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Opt a number out of SMS',
 		'destructive',
 		200,
@@ -5221,7 +4793,7 @@ const operations = {
 				description: z.string().optional(),
 			}),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Create a new call tag',
 		'write',
 		200,
@@ -5313,7 +4885,7 @@ const operations = {
 				),
 			type: z.enum(['DELETED', 'ARCHIVED']).optional(),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Delete or archive a user',
 		'destructive',
 		200,
@@ -5419,7 +4991,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Assign a profile to a user',
 		'write',
 		200,
@@ -5440,7 +5012,7 @@ const operations = {
 				),
 			body: z.array(inputtimeranges),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		"Replace a user's entire weekly planning",
 		'write',
 		200,
@@ -5477,7 +5049,7 @@ const operations = {
 				),
 			body: z.array(inputtimerangesshort),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		"Replace a user's planning for a specific day",
 		'write',
 		200,
@@ -5501,7 +5073,7 @@ const operations = {
 				duration: z.int().nullable().optional(),
 			}),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		"Set or clear a user's snooze status",
 		'write',
 		200,
@@ -5537,7 +5109,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Delete a WhatsApp template',
 		'destructive',
 		200,
@@ -5622,7 +5194,7 @@ const operations = {
 				components: z.array(inputwhatsapptemplatecomponentinput),
 			}),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Update a WhatsApp template',
 		'destructive',
 		200,
@@ -5634,7 +5206,7 @@ const operations = {
 		z.strictObject({
 			body: z.strictObject({ conversation_uuid: z.string(), data: z.string() }),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Send a WhatsApp message',
 		'destructive',
 		200,
@@ -5651,7 +5223,7 @@ const operations = {
 				variables: z.record(z.string(), z.string()).optional(),
 			}),
 		}),
-		z.object({ status: z.literal(200) }),
+		z.looseObject({ status: z.literal(200) }),
 		'Send a WhatsApp template message',
 		'destructive',
 		200,
@@ -5688,7 +5260,7 @@ const operations = {
 					'Use a resource ID',
 				),
 		}),
-		z.object({ status: z.literal(204) }),
+		z.looseObject({ status: z.literal(204) }),
 		'Delete a workflow campaign that never ran',
 		'destructive',
 		204,
