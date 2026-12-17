@@ -1,5 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
+import type {
+	CorsairWebhook,
+	RawWebhookRequest,
+	WebhookRequest,
+} from 'corsair/core';
 import { z } from 'zod';
 import type { CashfreeContext } from './index';
 
@@ -22,17 +26,16 @@ function equal(a: string, b: string) {
 		y = Buffer.from(b);
 	return x.length === y.length && timingSafeEqual(x, y);
 }
-function verify(
-	req: Pick<RawWebhookRequest, 'headers'> & { rawBody?: string },
-	secret: string,
-) {
-	const raw = req.rawBody,
-		signature = header(req, 'x-webhook-signature');
-	if (!secret || !signature || !raw || signature.length > 2048) return false;
+function verify(req: WebhookRequest, secret: string) {
 	const ts = header(req, 'x-webhook-timestamp');
 	if (!ts || !/^\d{10}(?:\d{3})?$/.test(ts)) return false;
 	const time = Number(ts) * (ts.length === 10 ? 1000 : 1);
 	if (Math.abs(Date.now() - time) > 300000) return false;
+	// The authenticated envelope includes the original provider timestamp.
+	if (req.hubVerified === true) return true;
+	const raw = req.rawBody,
+		signature = header(req, 'x-webhook-signature');
+	if (!secret || !signature || !raw || signature.length > 2048) return false;
 	return equal(
 		signature,
 		createHmac('sha256', secret)
@@ -52,9 +55,7 @@ const receive: CorsairWebhook<
 			statusCode: 401,
 			error: 'Invalid Cashfree webhook',
 		};
-		// Core sets hubVerified only after authenticating the tunnel envelope.
-		if (!req.rawBody || (req.hubVerified !== true && !verify(req, ctx.key)))
-			return invalid;
+		if (!req.rawBody || !verify(req, ctx.key)) return invalid;
 		try {
 			const result = event.safeParse(JSON.parse(req.rawBody));
 			if (result.success) return { success: true, data: result.data };
