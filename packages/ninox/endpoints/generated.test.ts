@@ -166,6 +166,8 @@ describe('generated catalog', () => {
 		expect(meta['widgets.update']?.riskLevel).toBe('destructive');
 		// An outgoing webhook sends record data out on every later event.
 		expect(meta['webhooks.create']?.riskLevel).toBe('destructive');
+		// Undoing a batch can remove what it created, rows included.
+		expect(meta['schema.undo']?.riskLevel).toBe('destructive');
 		expect(meta['scripts.executeAsync']).toMatchObject({
 			riskLevel: 'destructive',
 			irreversible: true,

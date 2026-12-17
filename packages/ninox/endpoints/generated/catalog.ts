@@ -450,7 +450,7 @@ export const ninoxGeneratedEndpointMeta = {
 	'schema.undo': {
 		description:
 			'Undo one schema, settings or layout batch by the historyEntryId its answer gave. Refused once any later schema change was made.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 	},
 	'scripts.executeAsync': {
 		description:
