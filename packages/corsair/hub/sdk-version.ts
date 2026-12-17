@@ -1,5 +1,5 @@
 /** Equal to package.json's version; scripts/release-on-merge.mjs updates both. */
-export const CORSAIR_SDK_VERSION = '0.2.146';
+export const CORSAIR_SDK_VERSION = '0.2.147';
 
 /**
  * Features this SDK build handles; the hub reads it to pick response shapes.
