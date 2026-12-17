@@ -205,3 +205,18 @@ it.each([
 		.mockResolvedValueOnce(reply(withSecrets(test.response) as object));
 	await expect(invoke(test)).resolves.toEqual(test.response);
 });
+
+it.each([
+	'products.get',
+	'products.create',
+	'products.update',
+	'products.list',
+] as const)('%s accepts absent and null brands', (id) => {
+	for (const product of [{ title: 'Example' }, { brand: null }]) {
+		const response =
+			id === 'products.list' ? { products: [product] } : { product };
+		expect(rechargeEndpointSchemas[id].output.parse(response)).toEqual(
+			response,
+		);
+	}
+});

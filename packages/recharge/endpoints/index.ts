@@ -305,7 +305,7 @@ const operations = {
 	),
 	'addresses.update': operation(
 		'Update an address',
-		'write',
+		'destructive',
 		z.strictObject({
 			id: segment,
 			commit: z.boolean().optional(),
@@ -2018,7 +2018,7 @@ const operations = {
 	),
 	'customers.update': operation(
 		'Update a customer',
-		'write',
+		'destructive',
 		z.strictObject({
 			id: segment,
 			body: z.strictObject({
@@ -2267,7 +2267,7 @@ const operations = {
 	),
 	'discounts.update': operation(
 		'Update a discount',
-		'write',
+		'destructive',
 		z.strictObject({
 			id: segment,
 			body: z.strictObject({
@@ -3297,7 +3297,7 @@ const operations = {
 		}),
 		z.looseObject({
 			product: z.looseObject({
-				brand: z.string(),
+				brand: z.string().nullish(),
 				description: z.string().nullish(),
 				external_created_at: z.string().nullish(),
 				external_product_id: z.string().nullish(),
@@ -3316,7 +3316,7 @@ const operations = {
 		z.strictObject({ external_product_id: segment }),
 		z.looseObject({
 			product: z.looseObject({
-				brand: z.string(),
+				brand: z.string().nullish(),
 				description: z.string().nullish(),
 				external_created_at: z.string().nullish(),
 				external_product_id: z.string().nullish(),
@@ -3342,7 +3342,7 @@ const operations = {
 		z.looseObject({
 			next_cursor: z.string().nullish(),
 			previous_cursor: z.string().nullish(),
-			products: z.array(z.looseObject({ brand: z.string() })),
+			products: z.array(z.looseObject({ brand: z.string().nullish() })),
 		}),
 		(a) => ({
 			path: `/products`,
@@ -3428,7 +3428,7 @@ const operations = {
 		}),
 		z.looseObject({
 			product: z.looseObject({
-				brand: z.string(),
+				brand: z.string().nullish(),
 				description: z.string().nullish(),
 				external_created_at: z.string().nullish(),
 				external_product_id: z.string().nullish(),

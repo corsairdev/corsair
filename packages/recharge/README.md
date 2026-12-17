@@ -20,7 +20,7 @@ pnpm add @corsair-dev/recharge
 | `addresses.list` | `recharge.api.addresses.list` | `read` | List addresses |
 | `addresses.merge` | `recharge.api.addresses.merge` | `destructive` | Merge addresses |
 | `addresses.skipFutureCharge` | `recharge.api.addresses.skipFutureCharge` | `destructive` | Skip future charge |
-| `addresses.update` | `recharge.api.addresses.update` | `write` | Update an address |
+| `addresses.update` | `recharge.api.addresses.update` | `destructive` | Update an address |
 | `addresses.validate` | `recharge.api.addresses.validate` | `read` | Validate an address |
 | `batches.create` | `recharge.api.batches.create` | `destructive` | Create a batch |
 | `batches.delete` | `recharge.api.batches.delete` | `destructive` | Delete a batch |
@@ -89,12 +89,12 @@ pnpm add @corsair-dev/recharge
 | `customers.list` | `recharge.api.customers.list` | `read` | List customers |
 | `customers.notificationPreferencesGet` | `recharge.api.customers.notificationPreferencesGet` | `read` | Retrieve a customer's notification preferences |
 | `customers.notificationPreferencesUpdate` | `recharge.api.customers.notificationPreferencesUpdate` | `destructive` | Update a customer's notification preferences |
-| `customers.update` | `recharge.api.customers.update` | `write` | Update a customer |
+| `customers.update` | `recharge.api.customers.update` | `destructive` | Update a customer |
 | `discounts.create` | `recharge.api.discounts.create` | `write` | Create a discount |
 | `discounts.delete` | `recharge.api.discounts.delete` | `destructive` | Delete a discount |
 | `discounts.get` | `recharge.api.discounts.get` | `read` | Retrieve a discount |
 | `discounts.list` | `recharge.api.discounts.list` | `read` | List discounts |
-| `discounts.update` | `recharge.api.discounts.update` | `write` | Update a discount |
+| `discounts.update` | `recharge.api.discounts.update` | `destructive` | Update a discount |
 | `events.list` | `recharge.api.events.list` | `read` | List events |
 | `giftPurchases.delete` | `recharge.api.giftPurchases.delete` | `destructive` | Cancel a gift purchase |
 | `giftPurchases.get` | `recharge.api.giftPurchases.get` | `read` | Retrieve a gift purchase |
