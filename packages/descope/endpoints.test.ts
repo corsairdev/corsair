@@ -303,3 +303,38 @@ it('excludes password import fields from user creation', () => {
 		).toBe(false);
 	}
 });
+
+it.each(['user.searchUsers', 'user.updateUser'])(
+	'%s sends null attributes and accepts typed attribute values',
+	async (id) => {
+		const entry = cases.find((row) => row.id === id)!;
+		const customAttributes = {
+			department: null,
+			remote: true,
+			level: 3,
+			teams: ['support'],
+			token2: 'business-field',
+		};
+		const user = { customAttributes, userTenants: [{ customAttributes }] };
+		const response = id === 'user.searchUsers' ? { users: [user] } : { user };
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(response));
+		const body = { loginId: 'member', customAttributes };
+		await expect(invoke({ ...entry, args: { body } })).resolves.toEqual(
+			response,
+		);
+		expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual(body);
+	},
+);
+it('excludes TOTP migration seeds from batch user creation', () => {
+	const input = descopeEndpointSchemas['user.createUsers'].input;
+	expect(
+		input.safeParse({ body: { users: [{ loginId: 'member' }] } }).success,
+	).toBe(true);
+	expect(
+		input.safeParse({
+			body: { users: [{ loginId: 'member', seed: 'private' }] },
+		}).success,
+	).toBe(false);
+});

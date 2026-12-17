@@ -350,13 +350,17 @@ const responseAnalytic = z.looseObject({
 	cnt: z.string().nullish(),
 	referrer: z.string().nullish(),
 });
+const customAttributes = z.record(
+	z.string(),
+	z.union([z.string(), z.boolean(), z.number(), z.array(z.json())]).nullable(),
+);
 const responseUserTenants = z.looseObject({
 	tenantId: z.string().nullish(),
 	roleNames: z.array(z.string()).nullish(),
 	tenantName: z.string().nullish(),
 	permissions: z.array(z.string()).nullish(),
 	roleIds: z.array(z.string()).nullish(),
-	customAttributes: z.record(z.string(), z.string()).nullish(),
+	customAttributes: customAttributes.nullish(),
 });
 const responseUserFamilies = z.looseObject({
 	familyId: z.string().nullish(),
@@ -378,7 +382,7 @@ const responseResponseUser = z.looseObject({
 	externalIds: z.array(z.string()).nullish(),
 	picture: z.string().nullish(),
 	test: z.boolean().nullish(),
-	customAttributes: z.record(z.string(), z.string()).nullish(),
+	customAttributes: customAttributes.nullish(),
 	createdTime: z.int().nullish(),
 	TOTP: z.boolean().nullish(),
 	SAML: z.boolean().nullish(),
@@ -465,7 +469,7 @@ const requestSearchUsersRequest = z.strictObject({
 	ssoOnly: z.boolean().optional(),
 	withTestUser: z.boolean().optional(),
 	testUsersOnly: z.boolean().optional(),
-	customAttributes: z.record(z.string(), z.string()).optional(),
+	customAttributes: customAttributes.optional(),
 	statuses: z
 		.array(z.enum(['enabled', 'disabled', 'invited', 'expired']))
 		.optional(),
@@ -568,7 +572,7 @@ const requestCreateUserRequest = z.strictObject({
 	userTenants: z.array(requestmanagementv1AssociatedTenant).optional(),
 	invite: z.boolean().optional(),
 	test: z.boolean().optional(),
-	customAttributes: z.record(z.string(), z.string()).optional(),
+	customAttributes: customAttributes.optional(),
 	picture: z.string().optional(),
 	sendMail: z.boolean().optional(),
 	sendSMS: z.boolean().optional(),
@@ -599,13 +603,13 @@ const requestCreateUsers = z.strictObject({
 	userTenants: z.array(requestmanagementv1AssociatedTenant).optional(),
 	test: z.boolean().optional(),
 	picture: z.string().optional(),
-	customAttributes: z.record(z.string(), z.string()).optional(),
+	customAttributes: customAttributes.optional(),
 	additionalIdentifiers: z.array(z.string()).optional(),
 	givenName: z.string().optional(),
 	middleName: z.string().optional(),
 	familyName: z.string().optional(),
 	ssoAppIds: z.array(z.string()).optional(),
-	seed: z.string().optional(),
+
 	status: z.enum(['enabled', 'disabled', 'invited', 'expired']).optional(),
 	createdTime: z.int().optional(),
 	recoveryEmail: z.string().optional(),
@@ -638,7 +642,7 @@ const requestUpdateUserRequest = z.strictObject({
 	name: z.string().optional(),
 	roleNames: z.array(z.string()).optional(),
 	userTenants: z.array(requestmanagementv1AssociatedTenant).optional(),
-	customAttributes: z.record(z.string(), z.string()).optional(),
+	customAttributes: customAttributes.optional(),
 	picture: z.string().optional(),
 	additionalIdentifiers: z.array(z.string()).optional(),
 	givenName: z.string().optional(),
