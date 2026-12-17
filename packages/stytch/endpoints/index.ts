@@ -44,7 +44,7 @@ const segment = z
 	.min(1)
 	.refine((v) => !['.', '..'].includes(v) && !/[\/\\\x00-\x1f]/.test(v));
 
-const responseapiconnectedappsv1ConnectedApp = z.object({
+const responseapiconnectedappsv1ConnectedApp = z.looseObject({
 	client_id: z.string(),
 	client_name: z.string(),
 	client_description: z.string(),
@@ -59,11 +59,13 @@ const responseapiconnectedappsv1ConnectedApp = z.object({
 	logo_url: z.string().nullish(),
 	client_id_metadata_url: z.string().nullish(),
 });
-const responseapiconnectedappsv1connectedappsclientsGetResponse = z.object({
-	request_id: z.string(),
-	connected_app: responseapiconnectedappsv1ConnectedApp,
-	status_code: z.int(),
-});
+const responseapiconnectedappsv1connectedappsclientsGetResponse = z.looseObject(
+	{
+		request_id: z.string(),
+		connected_app: responseapiconnectedappsv1ConnectedApp,
+		status_code: z.int(),
+	},
+);
 const requestapiconnectedappsv1connectedappsclientsUpdateRequest =
 	z.strictObject({
 		client_name: z.string().optional(),
@@ -78,28 +80,31 @@ const requestapiconnectedappsv1connectedappsclientsUpdateRequest =
 		bypass_consent_for_offline_access: z.boolean().optional(),
 		id_token_template_content: z.string().optional(),
 	});
-const responseapiconnectedappsv1connectedappsclientsUpdateResponse = z.object({
-	request_id: z.string(),
-	connected_app: responseapiconnectedappsv1ConnectedApp,
-	status_code: z.int(),
-});
-const responseapiconnectedappsv1connectedappsclientsDeleteResponse = z.object({
-	request_id: z.string(),
-	client_id: z.string(),
-	status_code: z.int(),
-});
+const responseapiconnectedappsv1connectedappsclientsUpdateResponse =
+	z.looseObject({
+		request_id: z.string(),
+		connected_app: responseapiconnectedappsv1ConnectedApp,
+		status_code: z.int(),
+	});
+const responseapiconnectedappsv1connectedappsclientsDeleteResponse =
+	z.looseObject({
+		request_id: z.string(),
+		client_id: z.string(),
+		status_code: z.int(),
+	});
 const requestapiconnectedappsv1connectedappsclientsSearchRequest =
 	z.strictObject({ cursor: z.string().optional(), limit: z.int().optional() });
-const responseapiconnectedappsv1ResultsMetadata = z.object({
+const responseapiconnectedappsv1ResultsMetadata = z.looseObject({
 	total: z.int(),
 	next_cursor: z.string().nullish(),
 });
-const responseapiconnectedappsv1connectedappsclientsSearchResponse = z.object({
-	request_id: z.string(),
-	connected_apps: z.array(responseapiconnectedappsv1ConnectedApp),
-	results_metadata: responseapiconnectedappsv1ResultsMetadata,
-	status_code: z.int(),
-});
+const responseapiconnectedappsv1connectedappsclientsSearchResponse =
+	z.looseObject({
+		request_id: z.string(),
+		connected_apps: z.array(responseapiconnectedappsv1ConnectedApp),
+		results_metadata: responseapiconnectedappsv1ResultsMetadata,
+		status_code: z.int(),
+	});
 const requestapib2bscimv1scimconnectionUpdateRequestIdentityProvider = z.enum([
 	'generic',
 	'okta',
@@ -123,12 +128,12 @@ const requestapib2bscimv1b2bscimconnectionUpdateRequest = z.strictObject({
 		.array(requestapib2bscimv1SCIMGroupImplicitRoleAssignments)
 		.optional(),
 });
-const responseapib2bscimv1SCIMGroupImplicitRoleAssignments = z.object({
+const responseapib2bscimv1SCIMGroupImplicitRoleAssignments = z.looseObject({
 	role_id: z.string(),
 	group_id: z.string(),
 	group_name: z.string(),
 });
-const responseapib2bscimv1SCIMConnection = z.object({
+const responseapib2bscimv1SCIMConnection = z.looseObject({
 	organization_id: z.string(),
 	connection_id: z.string(),
 	status: z.string(),
@@ -139,28 +144,28 @@ const responseapib2bscimv1SCIMConnection = z.object({
 		responseapib2bscimv1SCIMGroupImplicitRoleAssignments,
 	),
 });
-const responseapib2bscimv1b2bscimconnectionUpdateResponse = z.object({
+const responseapib2bscimv1b2bscimconnectionUpdateResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 	connection: responseapib2bscimv1SCIMConnection.nullish(),
 });
-const responseapib2bscimv1b2bscimconnectionDeleteResponse = z.object({
+const responseapib2bscimv1b2bscimconnectionDeleteResponse = z.looseObject({
 	request_id: z.string(),
 	connection_id: z.string(),
 	status_code: z.int(),
 });
-const responseapib2bscimv1SCIMGroup = z.object({
+const responseapib2bscimv1SCIMGroup = z.looseObject({
 	group_id: z.string(),
 	group_name: z.string(),
 	organization_id: z.string(),
 	connection_id: z.string(),
 });
-const responseapib2bscimv1b2bscimconnectionGetGroupsResponse = z.object({
+const responseapib2bscimv1b2bscimconnectionGetGroupsResponse = z.looseObject({
 	scim_groups: z.array(responseapib2bscimv1SCIMGroup),
 	status_code: z.int(),
 	next_cursor: z.string().nullish(),
 });
-const responseapib2bscimv1b2bscimconnectionGetResponse = z.object({
+const responseapib2bscimv1b2bscimconnectionGetResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 	connection: responseapib2bscimv1SCIMConnection.nullish(),
@@ -199,25 +204,25 @@ const requestapiorganizationv1CreateRequest = z.strictObject({
 		.optional(),
 	allowed_third_party_connected_apps: z.array(z.string()).optional(),
 });
-const responseapiorganizationv1ActiveSSOConnection = z.object({
+const responseapiorganizationv1ActiveSSOConnection = z.looseObject({
 	connection_id: z.string(),
 	display_name: z.string(),
 	identity_provider: z.string(),
 });
-const responseapiorganizationv1CustomRolePermission = z.object({
+const responseapiorganizationv1CustomRolePermission = z.looseObject({
 	resource_id: z.string(),
 	actions: z.array(z.json()),
 });
-const responseapiorganizationv1CustomRole = z.object({
+const responseapiorganizationv1CustomRole = z.looseObject({
 	role_id: z.string(),
 	description: z.string(),
 	permissions: z.array(responseapiorganizationv1CustomRolePermission),
 });
-const responseapiorganizationv1ActiveSCIMConnection = z.object({
+const responseapiorganizationv1ActiveSCIMConnection = z.looseObject({
 	connection_id: z.string(),
 	display_name: z.string(),
 });
-const responseapiorganizationv1Organization = z.object({
+const responseapiorganizationv1Organization = z.looseObject({
 	organization_id: z.string(),
 	organization_name: z.string(),
 	organization_logo_url: z.string(),
@@ -232,7 +237,7 @@ const responseapiorganizationv1Organization = z.object({
 	allowed_auth_methods: z.array(z.string()),
 	mfa_policy: z.string(),
 	rbac_email_implicit_role_assignments: z.array(
-		z.object({ domain: z.string(), role_id: z.string() }),
+		z.looseObject({ domain: z.string(), role_id: z.string() }),
 	),
 	mfa_methods: z.string(),
 	allowed_mfa_methods: z.array(z.string()),
@@ -251,12 +256,12 @@ const responseapiorganizationv1Organization = z.object({
 		responseapiorganizationv1ActiveSCIMConnection.nullish(),
 	allowed_oauth_tenants: z.record(z.string(), z.json()).nullish(),
 });
-const responseapiorganizationv1CreateResponse = z.object({
+const responseapiorganizationv1CreateResponse = z.looseObject({
 	request_id: z.string(),
 	organization: responseapiorganizationv1Organization,
 	status_code: z.int(),
 });
-const responseapiorganizationv1GetResponse = z.object({
+const responseapiorganizationv1GetResponse = z.looseObject({
 	request_id: z.string(),
 	organization: responseapiorganizationv1Organization,
 	status_code: z.int(),
@@ -293,12 +298,12 @@ const requestapiorganizationv1UpdateRequest = z.strictObject({
 		.optional(),
 	allowed_third_party_connected_apps: z.array(z.string()).optional(),
 });
-const responseapiorganizationv1UpdateResponse = z.object({
+const responseapiorganizationv1UpdateResponse = z.looseObject({
 	request_id: z.string(),
 	organization: responseapiorganizationv1Organization,
 	status_code: z.int(),
 });
-const responseapiorganizationv1DeleteResponse = z.object({
+const responseapiorganizationv1DeleteResponse = z.looseObject({
 	request_id: z.string(),
 	organization_id: z.string(),
 	status_code: z.int(),
@@ -312,38 +317,39 @@ const requestapiorganizationv1SearchRequest = z.strictObject({
 	limit: z.int().optional(),
 	query: requestapiorganizationv1SearchQuery.optional(),
 });
-const responseapiorganizationv1ResultsMetadata = z.object({
+const responseapiorganizationv1ResultsMetadata = z.looseObject({
 	total: z.int(),
 	next_cursor: z.string().nullish(),
 });
-const responseapiorganizationv1SearchResponse = z.object({
+const responseapiorganizationv1SearchResponse = z.looseObject({
 	request_id: z.string(),
 	organizations: z.array(responseapiorganizationv1Organization),
 	results_metadata: responseapiorganizationv1ResultsMetadata,
 	status_code: z.int(),
 });
-const responseapiorganizationv1MetricsResponse = z.object({
+const responseapiorganizationv1MetricsResponse = z.looseObject({
 	request_id: z.string(),
 	member_count: z.int(),
 	status_code: z.int(),
 });
-const responseapiorganizationv1OrganizationConnectedApp = z.object({
+const responseapiorganizationv1OrganizationConnectedApp = z.looseObject({
 	connected_app_id: z.string(),
 	name: z.string(),
 	description: z.string(),
 	client_type: z.string(),
 	logo_url: z.string().nullish(),
 });
-const responseapiorganizationv1ConnectedAppsResponse = z.object({
+const responseapiorganizationv1ConnectedAppsResponse = z.looseObject({
 	request_id: z.string(),
 	connected_apps: z.array(responseapiorganizationv1OrganizationConnectedApp),
 	status_code: z.int(),
 });
-const responseapiorganizationv1OrganizationConnectedAppActiveMember = z.object({
-	member_id: z.string(),
-	granted_scopes: z.array(z.string()),
-});
-const responseapiorganizationv1GetConnectedAppResponse = z.object({
+const responseapiorganizationv1OrganizationConnectedAppActiveMember =
+	z.looseObject({
+		member_id: z.string(),
+		granted_scopes: z.array(z.string()),
+	});
+const responseapiorganizationv1GetConnectedAppResponse = z.looseObject({
 	connected_app_id: z.string(),
 	name: z.string(),
 	description: z.string(),
@@ -354,7 +360,7 @@ const responseapiorganizationv1GetConnectedAppResponse = z.object({
 	status_code: z.int(),
 	logo_url: z.string().nullish(),
 });
-const responseapiorganizationv1DeleteExternalIdResponse = z.object({
+const responseapiorganizationv1DeleteExternalIdResponse = z.looseObject({
 	request_id: z.string(),
 	organization: responseapiorganizationv1Organization,
 	status_code: z.int(),
@@ -374,42 +380,42 @@ const requestapiorganizationv1organizationsmembersUpdateRequest =
 		external_id: z.string().optional(),
 		unlink_email: z.boolean().optional(),
 	});
-const responseapiorganizationv1SSORegistration = z.object({
+const responseapiorganizationv1SSORegistration = z.looseObject({
 	connection_id: z.string(),
 	external_id: z.string(),
 	registration_id: z.string(),
 	sso_attributes: z.record(z.string(), z.json()).nullish(),
 });
-const responseapiorganizationv1OAuthRegistration = z.object({
+const responseapiorganizationv1OAuthRegistration = z.looseObject({
 	provider_type: z.string(),
 	provider_subject: z.string(),
 	member_oauth_registration_id: z.string(),
 	profile_picture_url: z.string().nullish(),
 	locale: z.string().nullish(),
 });
-const responseapiorganizationv1RetiredEmail = z.object({
+const responseapiorganizationv1RetiredEmail = z.looseObject({
 	email_id: z.string(),
 	email_address: z.string(),
 });
-const responseapiorganizationv1MemberRoleSource = z.object({
+const responseapiorganizationv1MemberRoleSource = z.looseObject({
 	type: z.string(),
 	details: z.record(z.string(), z.json()).nullish(),
 });
-const responseapiorganizationv1MemberRole = z.object({
+const responseapiorganizationv1MemberRole = z.looseObject({
 	role_id: z.string(),
 	sources: z.array(responseapiorganizationv1MemberRoleSource),
 });
-const responseapib2bscimv1Email = z.object({
+const responseapib2bscimv1Email = z.looseObject({
 	value: z.string(),
 	type: z.string(),
 	primary: z.boolean(),
 });
-const responseapib2bscimv1PhoneNumber = z.object({
+const responseapib2bscimv1PhoneNumber = z.looseObject({
 	value: z.string(),
 	type: z.string(),
 	primary: z.boolean(),
 });
-const responseapib2bscimv1Address = z.object({
+const responseapib2bscimv1Address = z.looseObject({
 	formatted: z.string(),
 	street_address: z.string(),
 	locality: z.string(),
@@ -419,32 +425,32 @@ const responseapib2bscimv1Address = z.object({
 	type: z.string(),
 	primary: z.boolean(),
 });
-const responseapib2bscimv1IMs = z.object({
+const responseapib2bscimv1IMs = z.looseObject({
 	value: z.string(),
 	type: z.string(),
 	primary: z.boolean(),
 });
-const responseapib2bscimv1Photo = z.object({
+const responseapib2bscimv1Photo = z.looseObject({
 	value: z.string(),
 	type: z.string(),
 	primary: z.boolean(),
 });
-const responseapib2bscimv1Entitlement = z.object({
+const responseapib2bscimv1Entitlement = z.looseObject({
 	value: z.string(),
 	type: z.string(),
 	primary: z.boolean(),
 });
-const responseapib2bscimv1Role = z.object({
+const responseapib2bscimv1Role = z.looseObject({
 	value: z.string(),
 	type: z.string(),
 	primary: z.boolean(),
 });
-const responseapib2bscimv1X509Certificate = z.object({
+const responseapib2bscimv1X509Certificate = z.looseObject({
 	value: z.string(),
 	type: z.string(),
 	primary: z.boolean(),
 });
-const responseapib2bscimv1Name = z.object({
+const responseapib2bscimv1Name = z.looseObject({
 	formatted: z.string(),
 	family_name: z.string(),
 	given_name: z.string(),
@@ -452,12 +458,12 @@ const responseapib2bscimv1Name = z.object({
 	honorific_prefix: z.string(),
 	honorific_suffix: z.string(),
 });
-const responseapib2bscimv1Manager = z.object({
+const responseapib2bscimv1Manager = z.looseObject({
 	value: z.string(),
 	ref: z.string(),
 	display_name: z.string(),
 });
-const responseapib2bscimv1EnterpriseExtension = z.object({
+const responseapib2bscimv1EnterpriseExtension = z.looseObject({
 	employee_number: z.string(),
 	cost_center: z.string(),
 	division: z.string(),
@@ -465,12 +471,12 @@ const responseapib2bscimv1EnterpriseExtension = z.object({
 	organization: z.string(),
 	manager: responseapib2bscimv1Manager.nullish(),
 });
-const responseapib2bscimv1SCIMAttributes = z.object({
+const responseapib2bscimv1SCIMAttributes = z.looseObject({
 	user_name: z.string(),
 	id: z.string(),
 	external_id: z.string(),
 	active: z.boolean(),
-	groups: z.array(z.object({ value: z.string(), display: z.string() })),
+	groups: z.array(z.looseObject({ value: z.string(), display: z.string() })),
 	display_name: z.string(),
 	nick_name: z.string(),
 	profile_url: z.string(),
@@ -490,13 +496,13 @@ const responseapib2bscimv1SCIMAttributes = z.object({
 	name: responseapib2bscimv1Name.nullish(),
 	enterprise_extension: responseapib2bscimv1EnterpriseExtension.nullish(),
 });
-const responseapiorganizationv1SCIMRegistration = z.object({
+const responseapiorganizationv1SCIMRegistration = z.looseObject({
 	connection_id: z.string(),
 	registration_id: z.string(),
 	external_id: z.string().nullish(),
 	scim_attributes: responseapib2bscimv1SCIMAttributes.nullish(),
 });
-const responseapiorganizationv1Member = z.object({
+const responseapiorganizationv1Member = z.looseObject({
 	organization_id: z.string(),
 	member_id: z.string(),
 	email_address: z.string(),
@@ -523,20 +529,22 @@ const responseapiorganizationv1Member = z.object({
 	lock_created_at: z.string().nullish(),
 	lock_expires_at: z.string().nullish(),
 });
-const responseapiorganizationv1organizationsmembersUpdateResponse = z.object({
-	request_id: z.string(),
-	member_id: z.string(),
-	member: responseapiorganizationv1Member,
-	organization: responseapiorganizationv1Organization,
-	status_code: z.int(),
-});
-const responseapiorganizationv1organizationsmembersDeleteResponse = z.object({
-	request_id: z.string(),
-	member_id: z.string(),
-	status_code: z.int(),
-});
+const responseapiorganizationv1organizationsmembersUpdateResponse =
+	z.looseObject({
+		request_id: z.string(),
+		member_id: z.string(),
+		member: responseapiorganizationv1Member,
+		organization: responseapiorganizationv1Organization,
+		status_code: z.int(),
+	});
+const responseapiorganizationv1organizationsmembersDeleteResponse =
+	z.looseObject({
+		request_id: z.string(),
+		member_id: z.string(),
+		status_code: z.int(),
+	});
 const responseapiorganizationv1organizationsmembersReactivateResponse =
-	z.object({
+	z.looseObject({
 		request_id: z.string(),
 		member_id: z.string(),
 		member: responseapiorganizationv1Member,
@@ -544,7 +552,7 @@ const responseapiorganizationv1organizationsmembersReactivateResponse =
 		status_code: z.int(),
 	});
 const responseapiorganizationv1organizationsmembersDeleteMFAPhoneNumberResponse =
-	z.object({
+	z.looseObject({
 		request_id: z.string(),
 		member_id: z.string(),
 		member: responseapiorganizationv1Member,
@@ -552,7 +560,7 @@ const responseapiorganizationv1organizationsmembersDeleteMFAPhoneNumberResponse 
 		status_code: z.int(),
 	});
 const responseapiorganizationv1organizationsmembersDeleteTOTPResponse =
-	z.object({
+	z.looseObject({
 		request_id: z.string(),
 		member_id: z.string(),
 		member: responseapiorganizationv1Member,
@@ -566,15 +574,16 @@ const requestapiorganizationv1organizationsmembersSearchRequest =
 		limit: z.int().optional(),
 		query: requestapiorganizationv1SearchQuery.optional(),
 	});
-const responseapiorganizationv1organizationsmembersSearchResponse = z.object({
-	request_id: z.string(),
-	members: z.array(responseapiorganizationv1Member),
-	results_metadata: responseapiorganizationv1ResultsMetadata,
-	organizations: z.record(z.string(), responseapiorganizationv1Organization),
-	status_code: z.int(),
-});
+const responseapiorganizationv1organizationsmembersSearchResponse =
+	z.looseObject({
+		request_id: z.string(),
+		members: z.array(responseapiorganizationv1Member),
+		results_metadata: responseapiorganizationv1ResultsMetadata,
+		organizations: z.record(z.string(), responseapiorganizationv1Organization),
+		status_code: z.int(),
+	});
 const responseapiorganizationv1organizationsmembersDeletePasswordResponse =
-	z.object({
+	z.looseObject({
 		request_id: z.string(),
 		member_id: z.string(),
 		member: responseapiorganizationv1Member,
@@ -587,7 +596,7 @@ const requestapiorganizationv1organizationsmembersUnlinkRetiredEmailRequest =
 		email_address: z.string().optional(),
 	});
 const responseapiorganizationv1organizationsmembersUnlinkRetiredEmailResponse =
-	z.object({
+	z.looseObject({
 		request_id: z.string(),
 		member_id: z.string(),
 		organization_id: z.string(),
@@ -604,14 +613,14 @@ const requestapiorganizationv1organizationsmembersStartEmailUpdateRequest =
 		delivery_method: z.enum(['EMAIL_MAGIC_LINK', 'EMAIL_OTP']).optional(),
 	});
 const responseapiorganizationv1organizationsmembersStartEmailUpdateResponse =
-	z.object({
+	z.looseObject({
 		request_id: z.string(),
 		member_id: z.string(),
 		member: responseapiorganizationv1Member,
 		organization: responseapiorganizationv1Organization,
 		status_code: z.int(),
 	});
-const responseapiorganizationv1MemberConnectedApp = z.object({
+const responseapiorganizationv1MemberConnectedApp = z.looseObject({
 	connected_app_id: z.string(),
 	name: z.string(),
 	description: z.string(),
@@ -620,13 +629,13 @@ const responseapiorganizationv1MemberConnectedApp = z.object({
 	logo_url: z.string().nullish(),
 });
 const responseapiorganizationv1organizationsmembersGetConnectedAppsResponse =
-	z.object({
+	z.looseObject({
 		request_id: z.string(),
 		connected_apps: z.array(responseapiorganizationv1MemberConnectedApp),
 		status_code: z.int(),
 	});
 const responseapiorganizationv1organizationsmembersDeleteExternalIdResponse =
-	z.object({
+	z.looseObject({
 		request_id: z.string(),
 		member_id: z.string(),
 		member: responseapiorganizationv1Member,
@@ -646,14 +655,15 @@ const requestapiorganizationv1organizationsmembersCreateRequest =
 		roles: z.array(z.string()).optional(),
 		external_id: z.string().optional(),
 	});
-const responseapiorganizationv1organizationsmembersCreateResponse = z.object({
-	request_id: z.string(),
-	member_id: z.string(),
-	member: responseapiorganizationv1Member,
-	organization: responseapiorganizationv1Organization,
-	status_code: z.int(),
-});
-const responseapiorganizationv1organizationsmembersGetResponse = z.object({
+const responseapiorganizationv1organizationsmembersCreateResponse =
+	z.looseObject({
+		request_id: z.string(),
+		member_id: z.string(),
+		member: responseapiorganizationv1Member,
+		organization: responseapiorganizationv1Organization,
+		status_code: z.int(),
+	});
+const responseapiorganizationv1organizationsmembersGetResponse = z.looseObject({
 	request_id: z.string(),
 	member_id: z.string(),
 	member: responseapiorganizationv1Member,
@@ -661,7 +671,7 @@ const responseapiorganizationv1organizationsmembersGetResponse = z.object({
 	status_code: z.int(),
 });
 const responseapiorganizationv1organizationsmembersconnectedappsRevokeResponse =
-	z.object({ request_id: z.string(), status_code: z.int() });
+	z.looseObject({ request_id: z.string(), status_code: z.int() });
 const requestapiuserv1Name = z.strictObject({
 	first_name: z.string().optional(),
 	middle_name: z.string().optional(),
@@ -682,17 +692,17 @@ const requestapiuserv1CreateRequest = z.strictObject({
 	external_id: z.string().optional(),
 	roles: z.array(z.string()).optional(),
 });
-const responseapiuserv1Email = z.object({
+const responseapiuserv1Email = z.looseObject({
 	email_id: z.string(),
 	email: z.string(),
 	verified: z.boolean(),
 });
-const responseapiuserv1PhoneNumber = z.object({
+const responseapiuserv1PhoneNumber = z.looseObject({
 	phone_id: z.string(),
 	phone_number: z.string(),
 	verified: z.boolean(),
 });
-const responseapiuserv1WebAuthnRegistration = z.object({
+const responseapiuserv1WebAuthnRegistration = z.looseObject({
 	webauthn_registration_id: z.string(),
 	domain: z.string(),
 	user_agent: z.string(),
@@ -700,36 +710,36 @@ const responseapiuserv1WebAuthnRegistration = z.object({
 	authenticator_type: z.string(),
 	name: z.string(),
 });
-const responseapiuserv1OAuthProvider = z.object({
+const responseapiuserv1OAuthProvider = z.looseObject({
 	provider_type: z.string(),
 	provider_subject: z.string(),
 	profile_picture_url: z.string(),
 	locale: z.string(),
 	oauth_user_registration_id: z.string(),
 });
-const responseapiuserv1CryptoWallet = z.object({
+const responseapiuserv1CryptoWallet = z.looseObject({
 	crypto_wallet_id: z.string(),
 	crypto_wallet_address: z.string(),
 	crypto_wallet_type: z.string(),
 	verified: z.boolean(),
 });
-const responseapiuserv1BiometricRegistration = z.object({
+const responseapiuserv1BiometricRegistration = z.looseObject({
 	biometric_registration_id: z.string(),
 	verified: z.boolean(),
 });
-const responseapiuserv1Name = z.object({
+const responseapiuserv1Name = z.looseObject({
 	first_name: z.string().nullish(),
 	middle_name: z.string().nullish(),
 	last_name: z.string().nullish(),
 });
-const responseapiuserv1User = z.object({
+const responseapiuserv1User = z.looseObject({
 	user_id: z.string(),
 	emails: z.array(responseapiuserv1Email),
 	status: z.string(),
 	phone_numbers: z.array(responseapiuserv1PhoneNumber),
 	webauthn_registrations: z.array(responseapiuserv1WebAuthnRegistration),
 	providers: z.array(responseapiuserv1OAuthProvider),
-	totps: z.array(z.object({ totp_id: z.string(), verified: z.boolean() })),
+	totps: z.array(z.looseObject({ totp_id: z.string(), verified: z.boolean() })),
 	crypto_wallets: z.array(responseapiuserv1CryptoWallet),
 	biometric_registrations: z.array(responseapiuserv1BiometricRegistration),
 	is_locked: z.boolean(),
@@ -740,7 +750,7 @@ const responseapiuserv1User = z.object({
 	lock_created_at: z.string().nullish(),
 	lock_expires_at: z.string().nullish(),
 });
-const responseapiuserv1CreateResponse = z.object({
+const responseapiuserv1CreateResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	email_id: z.string(),
@@ -749,7 +759,7 @@ const responseapiuserv1CreateResponse = z.object({
 	user: responseapiuserv1User,
 	status_code: z.int(),
 });
-const responseapiuserv1GetResponse = z.object({
+const responseapiuserv1GetResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	emails: z.array(responseapiuserv1Email),
@@ -757,7 +767,7 @@ const responseapiuserv1GetResponse = z.object({
 	phone_numbers: z.array(responseapiuserv1PhoneNumber),
 	webauthn_registrations: z.array(responseapiuserv1WebAuthnRegistration),
 	providers: z.array(responseapiuserv1OAuthProvider),
-	totps: z.array(z.object({ totp_id: z.string(), verified: z.boolean() })),
+	totps: z.array(z.looseObject({ totp_id: z.string(), verified: z.boolean() })),
 	crypto_wallets: z.array(responseapiuserv1CryptoWallet),
 	biometric_registrations: z.array(responseapiuserv1BiometricRegistration),
 	is_locked: z.boolean(),
@@ -777,7 +787,7 @@ const requestapiuserv1UpdateRequest = z.strictObject({
 	external_id: z.string().optional(),
 	roles: z.array(z.string()).optional(),
 });
-const responseapiuserv1UpdateResponse = z.object({
+const responseapiuserv1UpdateResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	emails: z.array(responseapiuserv1Email),
@@ -786,7 +796,7 @@ const responseapiuserv1UpdateResponse = z.object({
 	user: responseapiuserv1User,
 	status_code: z.int(),
 });
-const responseapiuserv1DeleteResponse = z.object({
+const responseapiuserv1DeleteResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	status_code: z.int(),
@@ -800,71 +810,71 @@ const requestapiuserv1SearchRequest = z.strictObject({
 	limit: z.int().optional(),
 	query: requestapiuserv1SearchUsersQuery.optional(),
 });
-const responseapiuserv1ResultsMetadata = z.object({
+const responseapiuserv1ResultsMetadata = z.looseObject({
 	total: z.int(),
 	next_cursor: z.string().nullish(),
 });
-const responseapiuserv1SearchResponse = z.object({
+const responseapiuserv1SearchResponse = z.looseObject({
 	request_id: z.string(),
 	results: z.array(responseapiuserv1User),
 	results_metadata: responseapiuserv1ResultsMetadata,
 	status_code: z.int(),
 });
-const responseapiuserv1DeleteEmailResponse = z.object({
+const responseapiuserv1DeleteEmailResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	user: responseapiuserv1User,
 	status_code: z.int(),
 });
-const responseapiuserv1DeletePhoneNumberResponse = z.object({
+const responseapiuserv1DeletePhoneNumberResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	user: responseapiuserv1User,
 	status_code: z.int(),
 });
-const responseapiuserv1DeleteWebAuthnRegistrationResponse = z.object({
+const responseapiuserv1DeleteWebAuthnRegistrationResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	user: responseapiuserv1User,
 	status_code: z.int(),
 });
-const responseapiuserv1DeleteBiometricRegistrationResponse = z.object({
+const responseapiuserv1DeleteBiometricRegistrationResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	user: responseapiuserv1User,
 	status_code: z.int(),
 });
-const responseapiuserv1DeleteTOTPResponse = z.object({
+const responseapiuserv1DeleteTOTPResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	user: responseapiuserv1User,
 	status_code: z.int(),
 });
-const responseapiuserv1DeleteCryptoWalletResponse = z.object({
+const responseapiuserv1DeleteCryptoWalletResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	user: responseapiuserv1User,
 	status_code: z.int(),
 });
-const responseapiuserv1DeletePasswordResponse = z.object({
+const responseapiuserv1DeletePasswordResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	user: responseapiuserv1User,
 	status_code: z.int(),
 });
-const responseapiuserv1DeleteOAuthRegistrationResponse = z.object({
+const responseapiuserv1DeleteOAuthRegistrationResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	user: responseapiuserv1User,
 	status_code: z.int(),
 });
-const responseapiuserv1DeleteExternalIdResponse = z.object({
+const responseapiuserv1DeleteExternalIdResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	user: responseapiuserv1User,
 	status_code: z.int(),
 });
-const responseapiuserv1UserConnectedApp = z.object({
+const responseapiuserv1UserConnectedApp = z.looseObject({
 	connected_app_id: z.string(),
 	name: z.string(),
 	description: z.string(),
@@ -872,12 +882,12 @@ const responseapiuserv1UserConnectedApp = z.object({
 	scopes_granted: z.string(),
 	logo_url: z.string().nullish(),
 });
-const responseapiuserv1ConnectedAppsResponse = z.object({
+const responseapiuserv1ConnectedAppsResponse = z.looseObject({
 	request_id: z.string(),
 	connected_apps: z.array(responseapiuserv1UserConnectedApp),
 	status_code: z.int(),
 });
-const responseapiuserv1RevokeResponse = z.object({
+const responseapiuserv1RevokeResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 });
@@ -943,159 +953,159 @@ const responseapisessionv1sessionsAuthenticationFactorDeliveryMethod = z.enum([
 	'oauth_access_token_exchange',
 	'trusted_token_exchange',
 ]);
-const responseapisessionv1EmailFactor = z.object({
+const responseapisessionv1EmailFactor = z.looseObject({
 	email_id: z.string(),
 	email_address: z.string(),
 });
-const responseapisessionv1PhoneNumberFactor = z.object({
+const responseapisessionv1PhoneNumberFactor = z.looseObject({
 	phone_id: z.string(),
 	phone_number: z.string(),
 });
-const responseapisessionv1GoogleOAuthFactor = z.object({
+const responseapisessionv1GoogleOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1MicrosoftOAuthFactor = z.object({
+const responseapisessionv1MicrosoftOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1AppleOAuthFactor = z.object({
+const responseapisessionv1AppleOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1WebAuthnFactor = z.object({
+const responseapisessionv1WebAuthnFactor = z.looseObject({
 	webauthn_registration_id: z.string(),
 	domain: z.string(),
 	user_agent: z.string().nullish(),
 });
-const responseapisessionv1GithubOAuthFactor = z.object({
+const responseapisessionv1GithubOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1FacebookOAuthFactor = z.object({
+const responseapisessionv1FacebookOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1CryptoWalletFactor = z.object({
+const responseapisessionv1CryptoWalletFactor = z.looseObject({
 	crypto_wallet_id: z.string(),
 	crypto_wallet_address: z.string(),
 	crypto_wallet_type: z.string(),
 });
-const responseapisessionv1AmazonOAuthFactor = z.object({
+const responseapisessionv1AmazonOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1BitbucketOAuthFactor = z.object({
+const responseapisessionv1BitbucketOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1CoinbaseOAuthFactor = z.object({
+const responseapisessionv1CoinbaseOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1DiscordOAuthFactor = z.object({
+const responseapisessionv1DiscordOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1FigmaOAuthFactor = z.object({
+const responseapisessionv1FigmaOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1GitLabOAuthFactor = z.object({
+const responseapisessionv1GitLabOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1InstagramOAuthFactor = z.object({
+const responseapisessionv1InstagramOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1LinkedInOAuthFactor = z.object({
+const responseapisessionv1LinkedInOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1ShopifyOAuthFactor = z.object({
+const responseapisessionv1ShopifyOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1SlackOAuthFactor = z.object({
+const responseapisessionv1SlackOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1SnapchatOAuthFactor = z.object({
+const responseapisessionv1SnapchatOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1SpotifyOAuthFactor = z.object({
+const responseapisessionv1SpotifyOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1SteamOAuthFactor = z.object({
+const responseapisessionv1SteamOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1TikTokOAuthFactor = z.object({
+const responseapisessionv1TikTokOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1TwitchOAuthFactor = z.object({
+const responseapisessionv1TwitchOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1TwitterOAuthFactor = z.object({
+const responseapisessionv1TwitterOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1SAMLSSOFactor = z.object({
+const responseapisessionv1SAMLSSOFactor = z.looseObject({
 	id: z.string(),
 	provider_id: z.string(),
 	external_id: z.string(),
 });
-const responseapisessionv1OIDCSSOFactor = z.object({
+const responseapisessionv1OIDCSSOFactor = z.looseObject({
 	id: z.string(),
 	provider_id: z.string(),
 	external_id: z.string(),
 });
-const responseapisessionv1SalesforceOAuthFactor = z.object({
+const responseapisessionv1SalesforceOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1YahooOAuthFactor = z.object({
+const responseapisessionv1YahooOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1HubspotOAuthFactor = z.object({
+const responseapisessionv1HubspotOAuthFactor = z.looseObject({
 	id: z.string(),
 	provider_subject: z.string(),
 	email_id: z.string().nullish(),
 });
-const responseapisessionv1ImpersonatedFactor = z.object({
+const responseapisessionv1ImpersonatedFactor = z.looseObject({
 	impersonator_id: z.string(),
 	impersonator_email_address: z.string(),
 });
-const responseapisessionv1AuthenticationFactor = z.object({
+const responseapisessionv1AuthenticationFactor = z.looseObject({
 	type: responseapisessionv1sessionsAuthenticationFactorType,
 	delivery_method:
 		responseapisessionv1sessionsAuthenticationFactorDeliveryMethod,
@@ -1108,7 +1118,7 @@ const responseapisessionv1AuthenticationFactor = z.object({
 	microsoft_oauth_factor: responseapisessionv1MicrosoftOAuthFactor.nullish(),
 	apple_oauth_factor: responseapisessionv1AppleOAuthFactor.nullish(),
 	webauthn_factor: responseapisessionv1WebAuthnFactor.nullish(),
-	authenticator_app_factor: z.object({ totp_id: z.string() }).nullish(),
+	authenticator_app_factor: z.looseObject({ totp_id: z.string() }).nullish(),
 	github_oauth_factor: responseapisessionv1GithubOAuthFactor.nullish(),
 	facebook_oauth_factor: responseapisessionv1FacebookOAuthFactor.nullish(),
 	crypto_wallet_factor: responseapisessionv1CryptoWalletFactor.nullish(),
@@ -1128,27 +1138,37 @@ const responseapisessionv1AuthenticationFactor = z.object({
 	tik_tok_oauth_factor: responseapisessionv1TikTokOAuthFactor.nullish(),
 	twitch_oauth_factor: responseapisessionv1TwitchOAuthFactor.nullish(),
 	twitter_oauth_factor: responseapisessionv1TwitterOAuthFactor.nullish(),
-	embeddable_magic_link_factor: z.object({ embedded_id: z.string() }).nullish(),
+	embeddable_magic_link_factor: z
+		.looseObject({ embedded_id: z.string() })
+		.nullish(),
 	biometric_factor: z
-		.object({ biometric_registration_id: z.string() })
+		.looseObject({ biometric_registration_id: z.string() })
 		.nullish(),
 	saml_sso_factor: responseapisessionv1SAMLSSOFactor.nullish(),
 	oidc_sso_factor: responseapisessionv1OIDCSSOFactor.nullish(),
 	salesforce_oauth_factor: responseapisessionv1SalesforceOAuthFactor.nullish(),
 	yahoo_oauth_factor: responseapisessionv1YahooOAuthFactor.nullish(),
 	hubspot_oauth_factor: responseapisessionv1HubspotOAuthFactor.nullish(),
-	slack_oauth_exchange_factor: z.object({ email_id: z.string() }).nullish(),
-	hubspot_oauth_exchange_factor: z.object({ email_id: z.string() }).nullish(),
-	github_oauth_exchange_factor: z.object({ email_id: z.string() }).nullish(),
-	google_oauth_exchange_factor: z.object({ email_id: z.string() }).nullish(),
+	slack_oauth_exchange_factor: z
+		.looseObject({ email_id: z.string() })
+		.nullish(),
+	hubspot_oauth_exchange_factor: z
+		.looseObject({ email_id: z.string() })
+		.nullish(),
+	github_oauth_exchange_factor: z
+		.looseObject({ email_id: z.string() })
+		.nullish(),
+	google_oauth_exchange_factor: z
+		.looseObject({ email_id: z.string() })
+		.nullish(),
 	impersonated_factor: responseapisessionv1ImpersonatedFactor.nullish(),
-	trusted_auth_token_factor: z.object({ token_id: z.string() }).nullish(),
+	trusted_auth_token_factor: z.looseObject({ token_id: z.string() }).nullish(),
 });
-const responseapiattributev1Attributes = z.object({
+const responseapiattributev1Attributes = z.looseObject({
 	ip_address: z.string().nullish(),
 	user_agent: z.string().nullish(),
 });
-const responseapisessionv1Session = z.object({
+const responseapisessionv1Session = z.looseObject({
 	session_id: z.string(),
 	user_id: z.string(),
 	authentication_factors: z.array(responseapisessionv1AuthenticationFactor),
@@ -1158,16 +1178,16 @@ const responseapisessionv1Session = z.object({
 	expires_at: z.string().nullish(),
 	attributes: responseapiattributev1Attributes.nullish(),
 });
-const responseapisessionv1GetResponse = z.object({
+const responseapisessionv1GetResponse = z.looseObject({
 	request_id: z.string(),
 	sessions: z.array(responseapisessionv1Session),
 	status_code: z.int(),
 });
-const responseapisessionv1RevokeResponse = z.object({
+const responseapisessionv1RevokeResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 });
-const responseapib2bsessionv1MemberSession = z.object({
+const responseapib2bsessionv1MemberSession = z.looseObject({
 	member_session_id: z.string(),
 	member_id: z.string(),
 	started_at: z.string(),
@@ -1178,56 +1198,57 @@ const responseapib2bsessionv1MemberSession = z.object({
 	roles: z.array(z.string()),
 	organization_slug: z.string(),
 });
-const responseapib2bsessionv1GetResponse = z.object({
+const responseapib2bsessionv1GetResponse = z.looseObject({
 	request_id: z.string(),
 	member_sessions: z.array(responseapib2bsessionv1MemberSession),
 	status_code: z.int(),
 });
-const responseapib2bsessionv1RevokeResponse = z.object({
+const responseapib2bsessionv1RevokeResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 });
-const responseapib2brbacv1PolicyRolePermission = z.object({
+const responseapib2brbacv1PolicyRolePermission = z.looseObject({
 	resource_id: z.string(),
 	actions: z.array(z.json()),
 });
-const responseapib2brbacv1PolicyRole = z.object({
+const responseapib2brbacv1PolicyRole = z.looseObject({
 	role_id: z.string(),
 	description: z.string(),
 	permissions: z.array(responseapib2brbacv1PolicyRolePermission),
 });
-const responseapib2brbacv1PolicyResource = z.object({
+const responseapib2brbacv1PolicyResource = z.looseObject({
 	resource_id: z.string(),
 	description: z.string(),
 	actions: z.array(z.string()),
 });
-const responseapib2brbacv1PolicyScopePermission = z.object({
+const responseapib2brbacv1PolicyScopePermission = z.looseObject({
 	resource_id: z.string(),
 	actions: z.array(z.json()),
 });
-const responseapib2brbacv1PolicyScope = z.object({
+const responseapib2brbacv1PolicyScope = z.looseObject({
 	scope: z.string(),
 	description: z.string(),
 	permissions: z.array(responseapib2brbacv1PolicyScopePermission),
 });
-const responseapib2brbacv1Policy = z.object({
+const responseapib2brbacv1Policy = z.looseObject({
 	roles: z.array(responseapib2brbacv1PolicyRole),
 	resources: z.array(responseapib2brbacv1PolicyResource),
 	scopes: z.array(responseapib2brbacv1PolicyScope),
 });
-const responseapib2brbacv1PolicyResponse = z.object({
+const responseapib2brbacv1PolicyResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 	policy: responseapib2brbacv1Policy.nullish(),
 });
-const responseapib2brbacv1OrgPolicy = z.object({
+const responseapib2brbacv1OrgPolicy = z.looseObject({
 	roles: z.array(responseapib2brbacv1PolicyRole),
 });
-const responseapib2brbacv1b2brbacorganizationsGetOrgPolicyResponse = z.object({
-	request_id: z.string(),
-	org_policy: responseapib2brbacv1OrgPolicy,
-	status_code: z.int(),
-});
+const responseapib2brbacv1b2brbacorganizationsGetOrgPolicyResponse =
+	z.looseObject({
+		request_id: z.string(),
+		org_policy: responseapib2brbacv1OrgPolicy,
+		status_code: z.int(),
+	});
 const requestapib2brbacv1PolicyRolePermission = z.strictObject({
 	resource_id: z.string(),
 	actions: z.array(z.json()),
@@ -1242,58 +1263,59 @@ const requestapib2brbacv1OrgPolicy = z.strictObject({
 });
 const requestapib2brbacv1b2brbacorganizationsSetOrgPolicyRequest =
 	z.strictObject({ org_policy: requestapib2brbacv1OrgPolicy });
-const responseapib2brbacv1b2brbacorganizationsSetOrgPolicyResponse = z.object({
-	request_id: z.string(),
-	org_policy: responseapib2brbacv1OrgPolicy,
-	status_code: z.int(),
-});
-const responseapiconsumerrbacv1PolicyRolePermission = z.object({
+const responseapib2brbacv1b2brbacorganizationsSetOrgPolicyResponse =
+	z.looseObject({
+		request_id: z.string(),
+		org_policy: responseapib2brbacv1OrgPolicy,
+		status_code: z.int(),
+	});
+const responseapiconsumerrbacv1PolicyRolePermission = z.looseObject({
 	resource_id: z.string(),
 	actions: z.array(z.json()),
 });
-const responseapiconsumerrbacv1PolicyRole = z.object({
+const responseapiconsumerrbacv1PolicyRole = z.looseObject({
 	role_id: z.string(),
 	description: z.string(),
 	permissions: z.array(responseapiconsumerrbacv1PolicyRolePermission),
 });
-const responseapiconsumerrbacv1PolicyResource = z.object({
+const responseapiconsumerrbacv1PolicyResource = z.looseObject({
 	resource_id: z.string(),
 	description: z.string(),
 	actions: z.array(z.string()),
 });
-const responseapiconsumerrbacv1PolicyScopePermission = z.object({
+const responseapiconsumerrbacv1PolicyScopePermission = z.looseObject({
 	resource_id: z.string(),
 	actions: z.array(z.json()),
 });
-const responseapiconsumerrbacv1PolicyScope = z.object({
+const responseapiconsumerrbacv1PolicyScope = z.looseObject({
 	scope: z.string(),
 	description: z.string(),
 	permissions: z.array(responseapiconsumerrbacv1PolicyScopePermission),
 });
-const responseapiconsumerrbacv1Policy = z.object({
+const responseapiconsumerrbacv1Policy = z.looseObject({
 	roles: z.array(responseapiconsumerrbacv1PolicyRole),
 	resources: z.array(responseapiconsumerrbacv1PolicyResource),
 	scopes: z.array(responseapiconsumerrbacv1PolicyScope),
 });
-const responseapiconsumerrbacv1PolicyResponse = z.object({
+const responseapiconsumerrbacv1PolicyResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 	policy: responseapiconsumerrbacv1Policy.nullish(),
 });
-const responseapidebugv1WhoamiResponse = z.object({
+const responseapidebugv1WhoamiResponse = z.looseObject({
 	request_id: z.string(),
 	project_id: z.string(),
 	name: z.string(),
 	status_code: z.int(),
 });
-const responseapim2mv1M2MClient = z.object({
+const responseapim2mv1M2MClient = z.looseObject({
 	client_id: z.string(),
 	client_name: z.string(),
 	client_description: z.string(),
 	status: z.string(),
 	scopes: z.array(z.string()),
 });
-const responseapim2mv1m2mclientsGetResponse = z.object({
+const responseapim2mv1m2mclientsGetResponse = z.looseObject({
 	request_id: z.string(),
 	m2m_client: responseapim2mv1M2MClient,
 	status_code: z.int(),
@@ -1305,12 +1327,12 @@ const requestapim2mv1m2mclientsUpdateRequest = z.strictObject({
 	scopes: z.array(z.string()).optional(),
 	trusted_metadata: z.record(z.string(), z.json()).optional(),
 });
-const responseapim2mv1m2mclientsUpdateResponse = z.object({
+const responseapim2mv1m2mclientsUpdateResponse = z.looseObject({
 	request_id: z.string(),
 	m2m_client: responseapim2mv1M2MClient,
 	status_code: z.int(),
 });
-const responseapim2mv1m2mclientsDeleteResponse = z.object({
+const responseapim2mv1m2mclientsDeleteResponse = z.looseObject({
 	request_id: z.string(),
 	client_id: z.string(),
 	status_code: z.int(),
@@ -1324,11 +1346,11 @@ const requestapim2mv1m2mclientsSearchRequest = z.strictObject({
 	limit: z.int().optional(),
 	query: requestapim2mv1M2MSearchQuery.optional(),
 });
-const responseapim2mv1ResultsMetadata = z.object({
+const responseapim2mv1ResultsMetadata = z.looseObject({
 	total: z.int(),
 	next_cursor: z.string().nullish(),
 });
-const responseapim2mv1m2mclientsSearchResponse = z.object({
+const responseapim2mv1m2mclientsSearchResponse = z.looseObject({
 	request_id: z.string(),
 	m2m_clients: z.array(responseapim2mv1M2MClient),
 	results_metadata: responseapim2mv1ResultsMetadata,
@@ -1345,13 +1367,13 @@ const requestapimagicv1magiclinksemailInviteRequest = z.strictObject({
 	trusted_metadata: z.record(z.string(), z.json()).optional(),
 	untrusted_metadata: z.record(z.string(), z.json()).optional(),
 });
-const responseapimagicv1magiclinksemailInviteResponse = z.object({
+const responseapimagicv1magiclinksemailInviteResponse = z.looseObject({
 	request_id: z.string(),
 	user_id: z.string(),
 	email_id: z.string(),
 	status_code: z.int(),
 });
-const responseapimagicv1magiclinksemailRevokeInviteResponse = z.object({
+const responseapimagicv1magiclinksemailRevokeInviteResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 });
@@ -1368,7 +1390,7 @@ const requestapib2bmagicv1b2bmagiclinksemailInviteRequest = z.strictObject({
 	roles: z.array(z.string()).optional(),
 	invite_expiration_minutes: z.int().optional(),
 });
-const responseapib2bmagicv1b2bmagiclinksemailInviteResponse = z.object({
+const responseapib2bmagicv1b2bmagiclinksemailInviteResponse = z.looseObject({
 	request_id: z.string(),
 	member_id: z.string(),
 	member: responseapiorganizationv1Member,
@@ -1381,13 +1403,14 @@ const requestapib2bpasswordv1b2bpasswordsemailRequireResetRequest =
 		organization_id: z.string().optional(),
 		member_id: z.string().optional(),
 	});
-const responseapib2bpasswordv1b2bpasswordsemailRequireResetResponse = z.object({
-	request_id: z.string(),
-	status_code: z.int(),
-	member_id: z.string().nullish(),
-	member: responseapiorganizationv1Member.nullish(),
-	organization: responseapiorganizationv1Organization.nullish(),
-});
+const responseapib2bpasswordv1b2bpasswordsemailRequireResetResponse =
+	z.looseObject({
+		request_id: z.string(),
+		status_code: z.int(),
+		member_id: z.string().nullish(),
+		member: responseapiorganizationv1Member.nullish(),
+		organization: responseapiorganizationv1Organization.nullish(),
+	});
 const responseapiprojectv1projectProjectMetricMetricType = z.enum([
 	'UNKNOWN',
 	'USER_COUNT',
@@ -1395,17 +1418,17 @@ const responseapiprojectv1projectProjectMetricMetricType = z.enum([
 	'MEMBER_COUNT',
 	'M2M_CLIENT_COUNT',
 ]);
-const responseapiprojectv1ProjectMetric = z.object({
+const responseapiprojectv1ProjectMetric = z.looseObject({
 	metric_type: responseapiprojectv1projectProjectMetricMetricType,
 	count: z.int(),
 });
-const responseapiprojectv1MetricsResponse = z.object({
+const responseapiprojectv1MetricsResponse = z.looseObject({
 	request_id: z.string(),
 	project_id: z.string(),
 	metrics: z.array(responseapiprojectv1ProjectMetric),
 	status_code: z.int(),
 });
-const responseapissov1X509Certificate = z.object({
+const responseapissov1X509Certificate = z.looseObject({
 	certificate_id: z.string(),
 	certificate: z.string(),
 	issuer: z.string(),
@@ -1413,7 +1436,7 @@ const responseapissov1X509Certificate = z.object({
 	expires_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const responseapissov1SAMLConnection = z.object({
+const responseapissov1SAMLConnection = z.looseObject({
 	organization_id: z.string(),
 	connection_id: z.string(),
 	status: z.string(),
@@ -1425,10 +1448,10 @@ const responseapissov1SAMLConnection = z.object({
 	signing_certificates: z.array(responseapissov1X509Certificate),
 	verification_certificates: z.array(responseapissov1X509Certificate),
 	saml_connection_implicit_role_assignments: z.array(
-		z.object({ role_id: z.string() }),
+		z.looseObject({ role_id: z.string() }),
 	),
 	saml_group_implicit_role_assignments: z.array(
-		z.object({ role_id: z.string(), group: z.string() }),
+		z.looseObject({ role_id: z.string(), group: z.string() }),
 	),
 	alternative_audience_uri: z.string(),
 	identity_provider: z.string(),
@@ -1438,7 +1461,7 @@ const responseapissov1SAMLConnection = z.object({
 	allow_gateway_callback: z.boolean(),
 	attribute_mapping: z.record(z.string(), z.json()).nullish(),
 });
-const responseapissov1OIDCConnection = z.object({
+const responseapissov1OIDCConnection = z.looseObject({
 	organization_id: z.string(),
 	connection_id: z.string(),
 	status: z.string(),
@@ -1454,7 +1477,7 @@ const responseapissov1OIDCConnection = z.object({
 	custom_scopes: z.string(),
 	attribute_mapping: z.record(z.string(), z.json()).nullish(),
 });
-const responseapissov1Connection = z.object({
+const responseapissov1Connection = z.looseObject({
 	organization_id: z.string(),
 	connection_id: z.string(),
 	external_organization_id: z.string(),
@@ -1462,20 +1485,20 @@ const responseapissov1Connection = z.object({
 	display_name: z.string(),
 	status: z.string(),
 	external_connection_implicit_role_assignments: z.array(
-		z.object({ role_id: z.string() }),
+		z.looseObject({ role_id: z.string() }),
 	),
 	external_group_implicit_role_assignments: z.array(
-		z.object({ role_id: z.string(), group: z.string() }),
+		z.looseObject({ role_id: z.string(), group: z.string() }),
 	),
 });
-const responseapissov1GetConnectionsResponse = z.object({
+const responseapissov1GetConnectionsResponse = z.looseObject({
 	request_id: z.string(),
 	saml_connections: z.array(responseapissov1SAMLConnection),
 	oidc_connections: z.array(responseapissov1OIDCConnection),
 	external_connections: z.array(responseapissov1Connection),
 	status_code: z.int(),
 });
-const responseapissov1DeleteConnectionResponse = z.object({
+const responseapissov1DeleteConnectionResponse = z.looseObject({
 	request_id: z.string(),
 	connection_id: z.string(),
 	status_code: z.int(),
@@ -1502,7 +1525,7 @@ const requestapissov1ssooidcCreateConnectionRequest = z.strictObject({
 	identity_provider:
 		requestapissov1ssooidcCreateConnectionRequestIdentityProvider.optional(),
 });
-const responseapissov1ssooidcCreateConnectionResponse = z.object({
+const responseapissov1ssooidcCreateConnectionResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 	connection: responseapissov1OIDCConnection.nullish(),
@@ -1538,7 +1561,7 @@ const requestapissov1ssooidcUpdateConnectionRequest = z.strictObject({
 	custom_scopes: z.string().optional(),
 	attribute_mapping: z.record(z.string(), z.json()).optional(),
 });
-const responseapissov1ssooidcUpdateConnectionResponse = z.object({
+const responseapissov1ssooidcUpdateConnectionResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 	connection: responseapissov1OIDCConnection.nullish(),
@@ -1566,7 +1589,7 @@ const requestapissov1ssosamlCreateConnectionRequest = z.strictObject({
 	identity_provider:
 		requestapissov1ssosamlCreateConnectionRequestIdentityProvider.optional(),
 });
-const responseapissov1ssosamlCreateConnectionResponse = z.object({
+const responseapissov1ssosamlCreateConnectionResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 	connection: responseapissov1SAMLConnection.nullish(),
@@ -1614,26 +1637,29 @@ const requestapissov1ssosamlUpdateConnectionRequest = z.strictObject({
 	saml_encryption_private_key: z.string().optional(),
 	allow_gateway_callback: z.boolean().optional(),
 });
-const responseapissov1ssosamlUpdateConnectionResponse = z.object({
+const responseapissov1ssosamlUpdateConnectionResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 	connection: responseapissov1SAMLConnection.nullish(),
 });
-const responseapissov1ssosamlUpdateByURLResponse = z.object({
+const responseapissov1ssosamlUpdateByURLResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 	connection: responseapissov1SAMLConnection.nullish(),
 });
-const responseapissov1ssosamlDeleteVerificationCertificateResponse = z.object({
-	request_id: z.string(),
-	certificate_id: z.string(),
-	status_code: z.int(),
-});
-const responseapissov1ssosamlDeleteEncryptionPrivateKeyResponse = z.object({
-	request_id: z.string(),
-	private_key_id: z.string(),
-	status_code: z.int(),
-});
+const responseapissov1ssosamlDeleteVerificationCertificateResponse =
+	z.looseObject({
+		request_id: z.string(),
+		certificate_id: z.string(),
+		status_code: z.int(),
+	});
+const responseapissov1ssosamlDeleteEncryptionPrivateKeyResponse = z.looseObject(
+	{
+		request_id: z.string(),
+		private_key_id: z.string(),
+		status_code: z.int(),
+	},
+);
 const requestapissov1ssoexternalCreateConnectionRequest = z.strictObject({
 	external_organization_id: z.string(),
 	external_connection_id: z.string(),
@@ -1645,7 +1671,7 @@ const requestapissov1ssoexternalCreateConnectionRequest = z.strictObject({
 		.array(requestapissov1SAMLGroupImplicitRoleAssignment)
 		.optional(),
 });
-const responseapissov1ssoexternalCreateConnectionResponse = z.object({
+const responseapissov1ssoexternalCreateConnectionResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 	connection: responseapissov1Connection.nullish(),
@@ -1663,7 +1689,7 @@ const requestapissov1ssoexternalUpdateConnectionRequest = z.strictObject({
 		.array(requestapissov1GroupImplicitRoleAssignment)
 		.optional(),
 });
-const responseapissov1ssoexternalUpdateConnectionResponse = z.object({
+const responseapissov1ssoexternalUpdateConnectionResponse = z.looseObject({
 	request_id: z.string(),
 	status_code: z.int(),
 	connection: responseapissov1Connection.nullish(),
