@@ -280,6 +280,7 @@ const responseFailureCode8 = z.literal([
 	'ISSUER_UNAVAILABLE',
 	'INVALID_CVV',
 	'DECLINED_BY_PROCESSOR',
+	'CAPTURE_AMOUNT_EXCEEDED',
 	'CAPTURE_AMOUNT_EXCEEDED ',
 	'AUTHENTICATION_FAILED',
 	'PROCESSOR_ERROR',
@@ -396,6 +397,7 @@ const responseFailureCode17 = z.literal([
 	'INVALID_ACCOUNT_DETAILS',
 	'AUTHENTICATION_FAILED',
 	'CARD_DECLINED',
+	'CAPTURE_AMOUNT_EXCEEDED',
 	'CAPTURE_AMOUNT_EXCEEDED ',
 	'INSUFFICIENT_BALANCE',
 	'ISSUER_UNAVAILABLE',
@@ -708,6 +710,7 @@ const responseComponentsConfiguration39 = responseObject({
 	return_url: z.string().nullable().nullish(),
 }).nullable();
 const responseCancelSessionByIdResult40 = responseObject({
+	payment_link_url: z.string().nullish(),
 	payment_session_id: z.string().nullish(),
 	created: z.string().nullish(),
 	updated: z.string().nullish(),

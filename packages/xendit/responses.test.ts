@@ -19,3 +19,30 @@ it.each(examples)('parses $op response %#', ({ op, body }) => {
 		);
 	expect(result.success).toBe(true);
 });
+
+it('preserves the provider checkout link on session creation and lookup', () => {
+	for (const op of [
+		'session.createSession',
+		'session.getSessionById',
+	] as const) {
+		const body = examples.find((e) => e.op === op)!.body;
+		expect(outputs[op].parse(body).payment_link_url).toBe(
+			'https://xen.to/kGxPCi60',
+		);
+	}
+});
+it('accepts the capture amount failure code with and without the spec padding', () => {
+	for (const op of [
+		'paymentRequest.getPaymentRequest',
+		'paymentToken.getPaymentToken',
+	] as const) {
+		for (const failure_code of [
+			'CAPTURE_AMOUNT_EXCEEDED',
+			'CAPTURE_AMOUNT_EXCEEDED ',
+		]) {
+			expect(outputs[op].parse({ failure_code }).failure_code).toBe(
+				failure_code,
+			);
+		}
+	}
+});
