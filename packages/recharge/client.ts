@@ -17,6 +17,8 @@ export type Request = {
 	query?: Record<string, string | boolean | number | undefined>;
 	body?: unknown;
 	empty?: number;
+	allowNoContent?: boolean;
+	allowOk?: boolean;
 };
 
 export async function send(key: string, request: Request): Promise<unknown> {
@@ -80,13 +82,14 @@ export async function send(key: string, request: Request): Promise<unknown> {
 				{ retryAfter: Number.isFinite(ms) ? Math.max(0, ms) : undefined },
 			);
 		}
-		if (request.empty === response.status) {
-			const text = await response.text();
-			if ((response.status === 204 && !text) || text.trim() === '{}')
-				return { status: response.status };
-			throw new Error();
-		}
+		if (
+			response.status === 204 &&
+			(request.empty === 204 || request.allowNoContent)
+		)
+			return { status: 204 };
+		const receipt = request.empty === response.status;
 		const reader = response.body?.getReader();
+		if (!reader && receipt) return { status: response.status };
 		if (!reader) throw new Error();
 		const chunks: Uint8Array[] = [];
 		let size = 0;
@@ -101,8 +104,17 @@ export async function send(key: string, request: Request): Promise<unknown> {
 			chunks.push(value);
 		}
 		const bytes = Buffer.concat(chunks);
-		if (!size) throw new Error();
-		return JSON.parse(bytes.toString('utf8'));
+		const text = bytes.toString('utf8');
+		if (receipt) {
+			if (
+				!size ||
+				text.trim() === '{}' ||
+				(request.allowOk && text.trim() === 'ok')
+			)
+				return { status: response.status };
+			throw new Error();
+		}
+		return JSON.parse(text);
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
 		throw new Error(

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { RechargeContext } from './index';
 
 const resources = z.enum([
+	'store',
 	'subscription',
 	'charge',
 	'customer',

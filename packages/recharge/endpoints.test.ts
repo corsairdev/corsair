@@ -220,3 +220,20 @@ it.each([
 		);
 	}
 });
+
+it.each([
+	['notifications.send', 204, null],
+	['notifications.send', 200, null],
+	['webhooks.test', 200, 'ok'],
+	['batches.terminate', 202, null],
+] as const)(
+	'accepts a documented %s receipt with HTTP %i',
+	async (id, status, body) => {
+		const test = cases.find((c) => c.id === id)!;
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(body, { status }));
+		await expect(invoke(test)).resolves.toEqual({ status });
+		expect(fetcher).toHaveBeenCalledTimes(1);
+	},
+);

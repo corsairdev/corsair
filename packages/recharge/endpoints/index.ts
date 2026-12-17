@@ -45,6 +45,147 @@ const webhookMetadata = z.object({
 	version: z.string().nullish(),
 	included_objects: z.array(z.string()).nullish(),
 });
+const shippingRates = z.array(
+	z.looseObject({
+		checkout: z.looseObject({ subtotal_price: z.string().nullish() }).nullish(),
+	}),
+);
+const checkoutBody = z.strictObject({
+	analytics_data: z
+		.strictObject({
+			utm_params: z
+				.array(
+					z.strictObject({
+						utm_campaign: z.string().optional(),
+						utm_content: z.string().optional(),
+						utm_data_source: z.string(),
+						utm_source: z.string().optional(),
+						utm_medium: z.string().optional(),
+						utm_term: z.string().optional(),
+						utm_timestamp: z.string(),
+					}),
+				)
+				.optional(),
+		})
+		.optional(),
+	applied_discounts: z
+		.array(z.strictObject({ discount_code: z.string().optional() }))
+		.optional(),
+	applied_shipping_rate: z
+		.strictObject({ handle: z.string().optional() })
+		.optional(),
+	custom_shipping_rate_options: z
+		.array(
+			z.strictObject({
+				code: z.string(),
+				price: z.string(),
+				title: z.string(),
+				handle: z.string(),
+			}),
+		)
+		.optional(),
+	billing_address: z
+		.strictObject({
+			address1: z.string(),
+			address2: z.string().optional(),
+			city: z.string(),
+			company: z.string().optional(),
+			country_code: z.string(),
+			first_name: z.string().optional(),
+			last_name: z.string(),
+			phone: z.string().optional(),
+			province: z.string().optional(),
+			zip: z.string().optional(),
+		})
+		.optional(),
+	currency: z.string().optional(),
+	email: z.string().optional(),
+	external_checkout_id: z.string().optional(),
+	external_checkout_source: z
+		.enum(['big_commerce', 'headless', 'magento', 'shopify'])
+		.optional(),
+	line_items: z.array(
+		z.strictObject({
+			external_line_item_id: z
+				.strictObject({ ecommerce: z.string().optional() })
+				.optional(),
+			external_product_id: z.strictObject({ ecommerce: z.string() }).optional(),
+			external_variant_id: z.strictObject({ ecommerce: z.string() }),
+			handle: z.string().optional(),
+			images: z
+				.strictObject({
+					large: z.string().optional(),
+					medium: z.string().optional(),
+					small: z.string().optional(),
+					original: z.string().optional(),
+				})
+				.optional(),
+			properties: z
+				.array(
+					z.strictObject({
+						name: z.string().optional(),
+						value: z.string().optional(),
+					}),
+				)
+				.optional(),
+			quantity: z.int(),
+			recurring_unit_price: z.string().optional(),
+			requires_shipping: z.boolean().optional(),
+			sku: z.string().optional(),
+			subscription_preferences: z
+				.strictObject({
+					charge_interval_frequency: z.int().optional(),
+					cutoff_day_of_month: z.int().optional(),
+					cutoff_day_of_week: z.int().optional(),
+					expire_after_specific_number_of_charges: z.int().optional(),
+					order_day_of_month: z.int().optional(),
+					order_day_of_week: z.int().optional(),
+					order_interval_frequency: z.int().optional(),
+					interval_unit: z.enum(['day', 'week', 'month']).optional(),
+				})
+				.optional(),
+			taxable: z.boolean().optional(),
+			title: z.string().optional(),
+			unit_price: z.string().optional(),
+			variant_title: z.string().optional(),
+			weight: z.int().optional(),
+		}),
+	),
+	note: z.string().optional(),
+	order_attributes: z
+		.array(
+			z.strictObject({
+				name: z.string().optional(),
+				value: z.string().optional(),
+			}),
+		)
+		.optional(),
+	payments: z
+		.array(
+			z.strictObject({
+				payment_type: z.string(),
+				payment_processor: z.string(),
+				payment_token: z.string(),
+				authorization_token: z.string().optional(),
+			}),
+		)
+		.optional(),
+	shipping_address: z
+		.strictObject({
+			address1: z.string(),
+			address2: z.string().optional(),
+			city: z.string(),
+			company: z.string().optional(),
+			country_code: z.string(),
+			first_name: z.string().optional(),
+			last_name: z.string(),
+			phone: z.string().optional(),
+			province: z.string().optional(),
+			shipping_lines_override: z.array(z.string()).optional(),
+			zip: z.string().optional(),
+		})
+		.optional(),
+});
 const operations = {
 	'store.get': operation(
 		'Retrieve a store',
@@ -904,144 +1045,7 @@ const operations = {
 		z.strictObject({
 			get_shipping_rates: z.boolean().optional(),
 			partial_shipping: z.boolean().optional(),
-			body: z.strictObject({
-				analytics_data: z
-					.strictObject({
-						utm_params: z
-							.array(
-								z.strictObject({
-									utm_campaign: z.string().optional(),
-									utm_content: z.string().optional(),
-									utm_data_source: z.string(),
-									utm_source: z.string().optional(),
-									utm_medium: z.string().optional(),
-									utm_term: z.string().optional(),
-									utm_timestamp: z.string(),
-								}),
-							)
-							.optional(),
-					})
-					.optional(),
-				applied_discounts: z
-					.array(z.strictObject({ discount_code: z.string().optional() }))
-					.optional(),
-				applied_shipping_rate: z
-					.strictObject({ handle: z.string().optional() })
-					.optional(),
-				custom_shipping_rate_options: z
-					.array(
-						z.strictObject({
-							code: z.string(),
-							price: z.string(),
-							title: z.string(),
-							handle: z.string(),
-						}),
-					)
-					.optional(),
-				billing_address: z
-					.strictObject({
-						address1: z.string(),
-						address2: z.string().optional(),
-						city: z.string(),
-						company: z.string().optional(),
-						country_code: z.string(),
-						first_name: z.string().optional(),
-						last_name: z.string(),
-						phone: z.string().optional(),
-						province: z.string().optional(),
-						zip: z.string().optional(),
-					})
-					.optional(),
-				currency: z.string().optional(),
-				email: z.string().optional(),
-				external_checkout_id: z.string().optional(),
-				external_checkout_source: z
-					.enum(['big_commerce', 'headless', 'magento', 'shopify'])
-					.optional(),
-				line_items: z.array(
-					z.strictObject({
-						external_line_item_id: z
-							.strictObject({ ecommerce: z.string().optional() })
-							.optional(),
-						external_product_id: z
-							.strictObject({ ecommerce: z.string() })
-							.optional(),
-						external_variant_id: z.strictObject({ ecommerce: z.string() }),
-						handle: z.string().optional(),
-						images: z
-							.strictObject({
-								large: z.string().optional(),
-								medium: z.string().optional(),
-								small: z.string().optional(),
-								original: z.string().optional(),
-							})
-							.optional(),
-						properties: z
-							.array(
-								z.strictObject({
-									name: z.string().optional(),
-									value: z.string().optional(),
-								}),
-							)
-							.optional(),
-						quantity: z.int(),
-						recurring_unit_price: z.string().optional(),
-						requires_shipping: z.boolean().optional(),
-						sku: z.string().optional(),
-						subscription_preferences: z
-							.strictObject({
-								charge_interval_frequency: z.int().optional(),
-								cutoff_day_of_month: z.int().optional(),
-								cutoff_day_of_week: z.int().optional(),
-								expire_after_specific_number_of_charges: z.int().optional(),
-								order_day_of_month: z.int().optional(),
-								order_day_of_week: z.int().optional(),
-								order_interval_frequency: z.int().optional(),
-								interval_unit: z.enum(['day', 'week', 'month']).optional(),
-							})
-							.optional(),
-						taxable: z.boolean().optional(),
-						title: z.string().optional(),
-						unit_price: z.string().optional(),
-						variant_title: z.string().optional(),
-						weight: z.int().optional(),
-					}),
-				),
-				note: z.string().optional(),
-				order_attributes: z
-					.array(
-						z.strictObject({
-							name: z.string().optional(),
-							value: z.string().optional(),
-						}),
-					)
-					.optional(),
-				payments: z
-					.array(
-						z.strictObject({
-							payment_type: z.string(),
-							payment_processor: z.string(),
-							payment_token: z.string(),
-							authorization_token: z.string().optional(),
-						}),
-					)
-					.optional(),
-				shipping_address: z
-					.strictObject({
-						address1: z.string(),
-						address2: z.string().optional(),
-						city: z.string(),
-						company: z.string().optional(),
-						country_code: z.string(),
-						first_name: z.string().optional(),
-						last_name: z.string(),
-						phone: z.string().optional(),
-						province: z.string().optional(),
-						shipping_lines_override: z.array(z.string()).optional(),
-						zip: z.string().optional(),
-					})
-					.optional(),
-			}),
+			body: checkoutBody,
 		}),
 		z.looseObject({
 			checkout: z.looseObject({
@@ -1105,13 +1109,10 @@ const operations = {
 		'Retrieve shipping rates',
 		'read',
 		z.strictObject({ token: segment }),
-		z.looseObject({
-			shipping_rates: z.array(
-				z.looseObject({
-					checkout: z.looseObject({ subtotal_price: z.string() }),
-				}),
-			),
-		}),
+		z.union([
+			z.looseObject({ available_shipping_rates: shippingRates }),
+			z.looseObject({ shipping_rates: shippingRates }),
+		]),
 		(a) => ({
 			path: `/checkouts/${encodeURIComponent(a['token'])}/shipping_rates`,
 		}),
@@ -4643,7 +4644,7 @@ const operations = {
 		'Import a checkout',
 		'destructive',
 		z.strictObject({
-			body: z.strictObject({
+			body: checkoutBody.extend({
 				payments: z
 					.array(
 						z.strictObject({
@@ -4678,17 +4679,19 @@ const operations = {
 						}),
 					)
 					.optional(),
-				line_items: z.strictObject({
-					tax_lines: z
-						.array(
-							z.strictObject({
-								price: z.string().optional(),
-								rate: z.string().optional(),
-								title: z.string().optional(),
-							}),
-						)
-						.optional(),
-				}),
+				line_items: z.array(
+					checkoutBody.shape.line_items.element.extend({
+						tax_lines: z
+							.array(
+								z.strictObject({
+									price: z.string().optional(),
+									rate: z.number().optional(),
+									title: z.string().optional(),
+								}),
+							)
+							.optional(),
+					}),
+				),
 				total_price: z.string().optional(),
 				send_avalara_invoice: z.boolean().optional(),
 				send_taxjar_invoice: z.boolean().optional(),
@@ -4709,7 +4712,11 @@ const operations = {
 				updated_at: z.string().nullish(),
 			}),
 		}),
-		(a) => ({ path: `/checkouts/import`, method: 'POST', body: a.body }),
+		(a) => ({
+			path: `/checkouts/import`,
+			method: 'POST',
+			body: { checkout: a.body },
+		}),
 	),
 	'checkouts.process': operation(
 		'Process a checkout',
@@ -5436,8 +5443,8 @@ const operations = {
 				]),
 				template_vars: z
 					.strictObject({
-						'template_vars.address_id': z.int().optional(),
-						'template_vars.charge_id': z.boolean().optional(),
+						address_id: z.int().optional(),
+						charge_id: z.int().optional(),
 						payment_method_id: z.int().optional(),
 						include_deleted: z.boolean().optional(),
 						apply_to_all_subscription_addresses: z.boolean().optional(),
@@ -5465,12 +5472,13 @@ const operations = {
 					.optional(),
 			}),
 		}),
-		z.strictObject({ status: z.literal(200) }),
+		z.strictObject({ status: z.literal([200, 204]) }),
 		(a) => ({
 			path: `/customers/${encodeURIComponent(a['id'])}/notifications`,
 			method: 'POST',
 			body: a.body,
 			empty: 200,
+			allowNoContent: true,
 		}),
 	),
 	'onetimes.create': operation(
@@ -6974,6 +6982,7 @@ const operations = {
 			path: `/webhooks/${encodeURIComponent(a['id'])}/test`,
 			method: 'POST',
 			empty: 200,
+			allowOk: true,
 		}),
 	),
 	'webhooks.update': operation(

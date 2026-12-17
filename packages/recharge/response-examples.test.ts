@@ -10,3 +10,10 @@ const examples = require('./response-examples.json') as {
 it.each(examples)('parses vendor example $# for $id', ({ id, response }) => {
 	expect(outputs[id].parse(response)).toBeDefined();
 });
+
+it('accepts available shipping rates before a subtotal is calculated', () => {
+	const result = {
+		available_shipping_rates: [{ checkout: { subtotal_price: null } }],
+	};
+	expect(outputs['checkouts.getShippingAddress'].parse(result)).toEqual(result);
+});

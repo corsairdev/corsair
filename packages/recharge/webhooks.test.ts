@@ -39,3 +39,11 @@ it.each([
 		success: false,
 	});
 });
+
+it('accepts a signed store update and returns only its ID', async () => {
+	const delivery = JSON.stringify({ store: { id: 42, email: 'private' } });
+	await expect(run(delivery, sign(delivery))).resolves.toEqual({
+		success: true,
+		data: { resource: 'store', id: 42 },
+	});
+});

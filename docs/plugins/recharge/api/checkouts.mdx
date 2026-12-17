@@ -266,25 +266,28 @@ await corsair.recharge.api.checkouts.getShippingAddress({ token: 'sample 42' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `shipping_rates` | `object[]` | Yes | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="shipping_rates full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  checkout: {
-    subtotal_price: string
-  }
-}[]
+  available_shipping_rates: {
+    checkout?: {
+      subtotal_price?: string | null
+    } | null
+  }[]
+} | {
+  shipping_rates: {
+    checkout?: {
+      subtotal_price?: string | null
+    } | null
+  }[]
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -300,7 +303,10 @@ Import a checkout
 ```ts
 await corsair.recharge.api.checkouts.import({
 	body: {
-		line_items: {},
+		line_items: [{
+			external_variant_id: { ecommerce: '42' },
+			quantity: 1,
+		}],
 	},
 });
 ```
@@ -316,6 +322,96 @@ await corsair.recharge.api.checkouts.import({
 
 ```text
 {
+  analytics_data?: {
+    utm_params?: {
+      utm_campaign?: string,
+      utm_content?: string,
+      utm_data_source: string,
+      utm_source?: string,
+      utm_medium?: string,
+      utm_term?: string,
+      utm_timestamp: string
+    }[]
+  },
+  applied_discounts?: {
+    discount_code?: string
+  }[],
+  applied_shipping_rate?: {
+    handle?: string
+  },
+  custom_shipping_rate_options?: {
+    code: string,
+    price: string,
+    title: string,
+    handle: string
+  }[],
+  billing_address?: {
+    address1: string,
+    address2?: string,
+    city: string,
+    company?: string,
+    country_code: string,
+    first_name?: string,
+    last_name: string,
+    phone?: string,
+    province?: string,
+    zip?: string
+  },
+  currency?: string,
+  email?: string,
+  external_checkout_id?: string,
+  external_checkout_source?: big_commerce | headless | magento | shopify,
+  line_items: {
+    external_line_item_id?: {
+      ecommerce?: string
+    },
+    external_product_id?: {
+      ecommerce: string
+    },
+    external_variant_id: {
+      ecommerce: string
+    },
+    handle?: string,
+    images?: {
+      large?: string,
+      medium?: string,
+      small?: string,
+      original?: string
+    },
+    properties?: {
+      name?: string,
+      value?: string
+    }[],
+    quantity: number,
+    recurring_unit_price?: string,
+    requires_shipping?: boolean,
+    sku?: string,
+    subscription_preferences?: {
+      charge_interval_frequency?: number,
+      cutoff_day_of_month?: number,
+      cutoff_day_of_week?: number,
+      expire_after_specific_number_of_charges?: number,
+      order_day_of_month?: number,
+      order_day_of_week?: number,
+      order_interval_frequency?: number,
+      interval_unit?: day | week | month
+    },
+    taxable?: boolean,
+    title?: string,
+    unit_price?: string,
+    variant_title?: string,
+    weight?: number,
+    tax_lines?: {
+      price?: string,
+      rate?: number,
+      title?: string
+    }[]
+  }[],
+  note?: string,
+  order_attributes?: {
+    name?: string,
+    value?: string
+  }[],
   payments?: {
     payment_processor?: string,
     payment_type?: string,
@@ -323,6 +419,19 @@ await corsair.recharge.api.checkouts.import({
     authorization_token?: string,
     payment_token?: string
   }[],
+  shipping_address?: {
+    address1: string,
+    address2?: string,
+    city: string,
+    company?: string,
+    country_code: string,
+    first_name?: string,
+    last_name: string,
+    phone?: string,
+    province?: string,
+    shipping_lines_override?: string[],
+    zip?: string
+  },
   payment_data?: string[],
   shipping_lines?: {
     code?: string,
@@ -338,13 +447,6 @@ await corsair.recharge.api.checkouts.import({
     rate?: string,
     title?: string
   }[],
-  line_items: {
-    tax_lines?: {
-      price?: string,
-      rate?: string,
-      title?: string
-    }[]
-  },
   total_price?: string,
   send_avalara_invoice?: boolean,
   send_taxjar_invoice?: boolean
