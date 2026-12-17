@@ -1,0 +1,753 @@
+---
+title: "Fivetran API: Destinations"
+sidebarTitle: "Destinations"
+description: "Fivetran API reference for Destinations: 13 `fivetran.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fivetran API reference](/plugins/fivetran/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approveDestinationCertificate
+
+`destinations.approveDestinationCertificate`
+
+Approve a Certificate for the Destination
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.destinations.approveDestinationCertificate({
+	destinationId: 'item',
+	body: { hash: 'sample', encoded_cert: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hash: string,
+  encoded_cert: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  hash: string,
+  type: string,
+  sha1: string,
+  sha256: string,
+  public_key: string,
+  validated_date: string,
+  validated_by: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDestination
+
+`destinations.createDestination`
+
+Create a Destination
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.destinations.createDestination({
+	body: { group_id: 'sample', service: 'sample', time_zone_offset: '-11' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  group_id: string,
+  service: string,
+  region?: GCP_US_EAST4 | GCP_US_WEST1 | GCP_US_CENTRAL1 | GCP_EUROPE_WEST3 | GCP_AUSTRALIA_SOUTHEAST1 | GCP_NORTHAMERICA_NORTHEAST1 | GCP_EUROPE_WEST2 | GCP_ASIA_SOUTHEAST1 | GCP_ASIA_SOUTHEAST2 | GCP_ASIA_SOUTH1 | GCP_ASIA_NORTHEAST1 | GCP_ASIA_NORTHEAST3 | GCP_ME_CENTRAL2 | AWS_US_EAST_1 | AWS_US_EAST_2 | AWS_US_WEST_2 | AWS_AP_NORTHEAST_1 | AWS_AP_NORTHEAST_2 | AWS_AP_SOUTHEAST_1 | AWS_AP_SOUTHEAST_2 | AWS_AP_SOUTHEAST_3 | AWS_EU_CENTRAL_1 | AWS_EU_NORTH_1 | AWS_EU_WEST_1 | AWS_EU_WEST_2 | AWS_EU_WEST_3 | AWS_AP_SOUTH_1 | AWS_CA_CENTRAL_1 | AWS_US_GOV_WEST_1 | AZURE_EASTUS2 | AZURE_AUSTRALIAEAST | AZURE_UKSOUTH | AZURE_WESTEUROPE | AZURE_CENTRALUS | AZURE_CANADACENTRAL | AZURE_UAENORTH | AZURE_SOUTHEASTASIA | AZURE_EASTUS | AZURE_JAPANEAST | AZURE_CENTRALINDIA | AZURE_GERMANYWESTCENTRAL | AZURE_WESTUS2 | AZURE_WESTUS3 | AZURE_SOUTHCENTRALUS | AZURE_SWITZERLANDNORTH | AZURE_KOREACENTRAL,
+  time_zone_offset: 0 | -11 | -10 | -9 | -8 | -7 | -6 | -5 | -4 | -3 | -2 | -1 | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 | +11 | +12,
+  trust_certificates?: boolean,
+  trust_fingerprints?: boolean,
+  run_setup_tests?: boolean,
+  daylight_saving_time_enabled?: boolean,
+  hybrid_deployment_agent_id?: string,
+  private_link_id?: string,
+  networking_method?: Directly | PrivateLink | SshTunnel | ProxyAgent,
+  proxy_agent_id?: string,
+  external_secrets_manager_id?: string,
+  config?: Record<string, JsonValue>,
+  auth?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  service: string,
+  region: GCP_US_EAST4 | GCP_US_WEST1 | GCP_US_CENTRAL1 | GCP_EUROPE_WEST3 | GCP_AUSTRALIA_SOUTHEAST1 | GCP_NORTHAMERICA_NORTHEAST1 | GCP_EUROPE_WEST2 | GCP_ASIA_SOUTHEAST1 | GCP_ASIA_SOUTHEAST2 | GCP_ASIA_SOUTH1 | GCP_ASIA_NORTHEAST1 | GCP_ASIA_NORTHEAST3 | GCP_ME_CENTRAL2 | AWS_US_EAST_1 | AWS_US_EAST_2 | AWS_US_WEST_2 | AWS_AP_NORTHEAST_1 | AWS_AP_NORTHEAST_2 | AWS_AP_SOUTHEAST_1 | AWS_AP_SOUTHEAST_2 | AWS_AP_SOUTHEAST_3 | AWS_EU_CENTRAL_1 | AWS_EU_NORTH_1 | AWS_EU_WEST_1 | AWS_EU_WEST_2 | AWS_EU_WEST_3 | AWS_AP_SOUTH_1 | AWS_CA_CENTRAL_1 | AWS_US_GOV_WEST_1 | AZURE_EASTUS2 | AZURE_AUSTRALIAEAST | AZURE_UKSOUTH | AZURE_WESTEUROPE | AZURE_CENTRALUS | AZURE_CANADACENTRAL | AZURE_UAENORTH | AZURE_SOUTHEASTASIA | AZURE_EASTUS | AZURE_JAPANEAST | AZURE_CENTRALINDIA | AZURE_GERMANYWESTCENTRAL | AZURE_WESTUS2 | AZURE_WESTUS3 | AZURE_SOUTHCENTRALUS | AZURE_SWITZERLANDNORTH | AZURE_KOREACENTRAL,
+  group_id: string,
+  time_zone_offset: 0 | -11 | -10 | -9 | -8 | -7 | -6 | -5 | -4 | -3 | -2 | -1 | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 | +11 | +12,
+  setup_status: INCOMPLETE | CONNECTED | BROKEN,
+  daylight_saving_time_enabled?: boolean | null,
+  private_link_id?: string | null,
+  networking_method?: Directly | PrivateLink | SshTunnel | ProxyAgent | null,
+  local_processing_agent_id?: string | null,
+  hybrid_deployment_agent_id?: string | null,
+  proxy_agent_id?: string | null,
+  external_secrets_manager_id?: string | null,
+  setup_tests?: {
+    title: string,
+    status: PASSED | SKIPPED | WARNING | FAILED | JOB_FAILED,
+    message?: string | null,
+    details?: Record<string, JsonValue> | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDestination
+
+`destinations.deleteDestination`
+
+Delete a Destination
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.destinations.deleteDestination({ destinationId: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## destinationDetails
+
+`destinations.destinationDetails`
+
+Retrieve Destination Details
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.destinations.destinationDetails({ destinationId: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  service: string,
+  region: GCP_US_EAST4 | GCP_US_WEST1 | GCP_US_CENTRAL1 | GCP_EUROPE_WEST3 | GCP_AUSTRALIA_SOUTHEAST1 | GCP_NORTHAMERICA_NORTHEAST1 | GCP_EUROPE_WEST2 | GCP_ASIA_SOUTHEAST1 | GCP_ASIA_SOUTHEAST2 | GCP_ASIA_SOUTH1 | GCP_ASIA_NORTHEAST1 | GCP_ASIA_NORTHEAST3 | GCP_ME_CENTRAL2 | AWS_US_EAST_1 | AWS_US_EAST_2 | AWS_US_WEST_2 | AWS_AP_NORTHEAST_1 | AWS_AP_NORTHEAST_2 | AWS_AP_SOUTHEAST_1 | AWS_AP_SOUTHEAST_2 | AWS_AP_SOUTHEAST_3 | AWS_EU_CENTRAL_1 | AWS_EU_NORTH_1 | AWS_EU_WEST_1 | AWS_EU_WEST_2 | AWS_EU_WEST_3 | AWS_AP_SOUTH_1 | AWS_CA_CENTRAL_1 | AWS_US_GOV_WEST_1 | AZURE_EASTUS2 | AZURE_AUSTRALIAEAST | AZURE_UKSOUTH | AZURE_WESTEUROPE | AZURE_CENTRALUS | AZURE_CANADACENTRAL | AZURE_UAENORTH | AZURE_SOUTHEASTASIA | AZURE_EASTUS | AZURE_JAPANEAST | AZURE_CENTRALINDIA | AZURE_GERMANYWESTCENTRAL | AZURE_WESTUS2 | AZURE_WESTUS3 | AZURE_SOUTHCENTRALUS | AZURE_SWITZERLANDNORTH | AZURE_KOREACENTRAL,
+  group_id: string,
+  time_zone_offset: 0 | -11 | -10 | -9 | -8 | -7 | -6 | -5 | -4 | -3 | -2 | -1 | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 | +11 | +12,
+  setup_status: INCOMPLETE | CONNECTED | BROKEN,
+  daylight_saving_time_enabled?: boolean | null,
+  private_link_id?: string | null,
+  networking_method?: Directly | PrivateLink | SshTunnel | ProxyAgent | null,
+  local_processing_agent_id?: string | null,
+  hybrid_deployment_agent_id?: string | null,
+  proxy_agent_id?: string | null,
+  external_secrets_manager_id?: string | null,
+  setup_tests?: {
+    title: string,
+    status: PASSED | SKIPPED | WARNING | FAILED | JOB_FAILED,
+    message?: string | null,
+    details?: Record<string, JsonValue> | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDestinationCertificateDetails
+
+`destinations.getDestinationCertificateDetails`
+
+Retrieve Destination Certificate Details
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.destinations.getDestinationCertificateDetails({ destinationId: 'item', hash: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | — |
+| `hash` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  hash: string,
+  type: string,
+  sha1: string,
+  sha256: string,
+  public_key: string,
+  validated_date: string,
+  validated_by: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDestinationCertificatesList
+
+`destinations.getDestinationCertificatesList`
+
+List Certificates Approved for the Destination
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.destinations.getDestinationCertificatesList({ destinationId: 'item', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items: {
+    id: string,
+    name: string,
+    hash: string,
+    type: string,
+    sha1: string,
+    sha256: string,
+    public_key: string,
+    validated_date: string,
+    validated_by: string
+  }[],
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDestinationFingerprintDetails
+
+`destinations.getDestinationFingerprintDetails`
+
+Retrieve Destination Fingerprint Details
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.destinations.getDestinationFingerprintDetails({ destinationId: 'item', hash: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | — |
+| `hash` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  hash: string,
+  public_key: string,
+  validated_date: string,
+  validated_by: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDestinationFingerprintsList
+
+`destinations.getDestinationFingerprintsList`
+
+List Fingerprints Approved for the Destination
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.destinations.getDestinationFingerprintsList({ destinationId: 'item', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items: {
+    id: string,
+    hash: string,
+    public_key: string,
+    validated_date: string,
+    validated_by: string
+  }[],
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDestinations
+
+`destinations.listDestinations`
+
+List All Destinations Within Account
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.destinations.listDestinations({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items: {
+    id: string,
+    service: string,
+    region: GCP_US_EAST4 | GCP_US_WEST1 | GCP_US_CENTRAL1 | GCP_EUROPE_WEST3 | GCP_AUSTRALIA_SOUTHEAST1 | GCP_NORTHAMERICA_NORTHEAST1 | GCP_EUROPE_WEST2 | GCP_ASIA_SOUTHEAST1 | GCP_ASIA_SOUTHEAST2 | GCP_ASIA_SOUTH1 | GCP_ASIA_NORTHEAST1 | GCP_ASIA_NORTHEAST3 | GCP_ME_CENTRAL2 | AWS_US_EAST_1 | AWS_US_EAST_2 | AWS_US_WEST_2 | AWS_AP_NORTHEAST_1 | AWS_AP_NORTHEAST_2 | AWS_AP_SOUTHEAST_1 | AWS_AP_SOUTHEAST_2 | AWS_AP_SOUTHEAST_3 | AWS_EU_CENTRAL_1 | AWS_EU_NORTH_1 | AWS_EU_WEST_1 | AWS_EU_WEST_2 | AWS_EU_WEST_3 | AWS_AP_SOUTH_1 | AWS_CA_CENTRAL_1 | AWS_US_GOV_WEST_1 | AZURE_EASTUS2 | AZURE_AUSTRALIAEAST | AZURE_UKSOUTH | AZURE_WESTEUROPE | AZURE_CENTRALUS | AZURE_CANADACENTRAL | AZURE_UAENORTH | AZURE_SOUTHEASTASIA | AZURE_EASTUS | AZURE_JAPANEAST | AZURE_CENTRALINDIA | AZURE_GERMANYWESTCENTRAL | AZURE_WESTUS2 | AZURE_WESTUS3 | AZURE_SOUTHCENTRALUS | AZURE_SWITZERLANDNORTH | AZURE_KOREACENTRAL,
+    group_id: string,
+    time_zone_offset: 0 | -11 | -10 | -9 | -8 | -7 | -6 | -5 | -4 | -3 | -2 | -1 | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 | +11 | +12,
+    setup_status: INCOMPLETE | CONNECTED | BROKEN,
+    daylight_saving_time_enabled?: boolean | null,
+    private_link_id?: string | null,
+    networking_method?: Directly | PrivateLink | SshTunnel | ProxyAgent | null,
+    local_processing_agent_id?: string | null,
+    hybrid_deployment_agent_id?: string | null,
+    proxy_agent_id?: string | null,
+    external_secrets_manager_id?: string | null
+  }[],
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modifyDestination
+
+`destinations.modifyDestination`
+
+Update a Destination
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.destinations.modifyDestination({
+	destinationId: 'item',
+	body: { time_zone_offset: '-11' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  region?: GCP_US_EAST4 | GCP_US_WEST1 | GCP_US_CENTRAL1 | GCP_EUROPE_WEST3 | GCP_AUSTRALIA_SOUTHEAST1 | GCP_NORTHAMERICA_NORTHEAST1 | GCP_EUROPE_WEST2 | GCP_ASIA_SOUTHEAST1 | GCP_ASIA_SOUTHEAST2 | GCP_ASIA_SOUTH1 | GCP_ASIA_NORTHEAST1 | GCP_ASIA_NORTHEAST3 | GCP_ME_CENTRAL2 | AWS_US_EAST_1 | AWS_US_EAST_2 | AWS_US_WEST_2 | AWS_AP_NORTHEAST_1 | AWS_AP_NORTHEAST_2 | AWS_AP_SOUTHEAST_1 | AWS_AP_SOUTHEAST_2 | AWS_AP_SOUTHEAST_3 | AWS_EU_CENTRAL_1 | AWS_EU_NORTH_1 | AWS_EU_WEST_1 | AWS_EU_WEST_2 | AWS_EU_WEST_3 | AWS_AP_SOUTH_1 | AWS_CA_CENTRAL_1 | AWS_US_GOV_WEST_1 | AZURE_EASTUS2 | AZURE_AUSTRALIAEAST | AZURE_UKSOUTH | AZURE_WESTEUROPE | AZURE_CENTRALUS | AZURE_CANADACENTRAL | AZURE_UAENORTH | AZURE_SOUTHEASTASIA | AZURE_EASTUS | AZURE_JAPANEAST | AZURE_CENTRALINDIA | AZURE_GERMANYWESTCENTRAL | AZURE_WESTUS2 | AZURE_WESTUS3 | AZURE_SOUTHCENTRALUS | AZURE_SWITZERLANDNORTH | AZURE_KOREACENTRAL,
+  config?: Record<string, JsonValue>,
+  trust_certificates?: boolean,
+  trust_fingerprints?: boolean,
+  time_zone_offset: 0 | -11 | -10 | -9 | -8 | -7 | -6 | -5 | -4 | -3 | -2 | -1 | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 | +11 | +12,
+  run_setup_tests?: boolean,
+  daylight_saving_time_enabled?: boolean,
+  hybrid_deployment_agent_id?: string,
+  private_link_id?: string,
+  networking_method?: Directly | PrivateLink | SshTunnel | ProxyAgent,
+  proxy_agent_id?: string,
+  external_secrets_manager_id?: string,
+  external_secrets_keys_config?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  service: string,
+  region: GCP_US_EAST4 | GCP_US_WEST1 | GCP_US_CENTRAL1 | GCP_EUROPE_WEST3 | GCP_AUSTRALIA_SOUTHEAST1 | GCP_NORTHAMERICA_NORTHEAST1 | GCP_EUROPE_WEST2 | GCP_ASIA_SOUTHEAST1 | GCP_ASIA_SOUTHEAST2 | GCP_ASIA_SOUTH1 | GCP_ASIA_NORTHEAST1 | GCP_ASIA_NORTHEAST3 | GCP_ME_CENTRAL2 | AWS_US_EAST_1 | AWS_US_EAST_2 | AWS_US_WEST_2 | AWS_AP_NORTHEAST_1 | AWS_AP_NORTHEAST_2 | AWS_AP_SOUTHEAST_1 | AWS_AP_SOUTHEAST_2 | AWS_AP_SOUTHEAST_3 | AWS_EU_CENTRAL_1 | AWS_EU_NORTH_1 | AWS_EU_WEST_1 | AWS_EU_WEST_2 | AWS_EU_WEST_3 | AWS_AP_SOUTH_1 | AWS_CA_CENTRAL_1 | AWS_US_GOV_WEST_1 | AZURE_EASTUS2 | AZURE_AUSTRALIAEAST | AZURE_UKSOUTH | AZURE_WESTEUROPE | AZURE_CENTRALUS | AZURE_CANADACENTRAL | AZURE_UAENORTH | AZURE_SOUTHEASTASIA | AZURE_EASTUS | AZURE_JAPANEAST | AZURE_CENTRALINDIA | AZURE_GERMANYWESTCENTRAL | AZURE_WESTUS2 | AZURE_WESTUS3 | AZURE_SOUTHCENTRALUS | AZURE_SWITZERLANDNORTH | AZURE_KOREACENTRAL,
+  group_id: string,
+  time_zone_offset: 0 | -11 | -10 | -9 | -8 | -7 | -6 | -5 | -4 | -3 | -2 | -1 | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 | +11 | +12,
+  setup_status: INCOMPLETE | CONNECTED | BROKEN,
+  daylight_saving_time_enabled?: boolean | null,
+  private_link_id?: string | null,
+  networking_method?: Directly | PrivateLink | SshTunnel | ProxyAgent | null,
+  local_processing_agent_id?: string | null,
+  hybrid_deployment_agent_id?: string | null,
+  proxy_agent_id?: string | null,
+  external_secrets_manager_id?: string | null,
+  setup_tests?: {
+    title: string,
+    status: PASSED | SKIPPED | WARNING | FAILED | JOB_FAILED,
+    message?: string | null,
+    details?: Record<string, JsonValue> | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokeDestinationCertificate
+
+`destinations.revokeDestinationCertificate`
+
+Revoke Destination Certificate
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.destinations.revokeDestinationCertificate({ destinationId: 'item', hash: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | — |
+| `hash` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## revokeDestinationFingerprint
+
+`destinations.revokeDestinationFingerprint`
+
+Revoke Destination Fingerprint
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.destinations.revokeDestinationFingerprint({ destinationId: 'item', hash: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | — |
+| `hash` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## runDestinationSetupTests
+
+`destinations.runDestinationSetupTests`
+
+Run Destination Setup Tests
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.destinations.runDestinationSetupTests({
+	destinationId: 'item',
+	body: { trust_certificates: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  trust_certificates?: boolean,
+  trust_fingerprints?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  service: string,
+  region: GCP_US_EAST4 | GCP_US_WEST1 | GCP_US_CENTRAL1 | GCP_EUROPE_WEST3 | GCP_AUSTRALIA_SOUTHEAST1 | GCP_NORTHAMERICA_NORTHEAST1 | GCP_EUROPE_WEST2 | GCP_ASIA_SOUTHEAST1 | GCP_ASIA_SOUTHEAST2 | GCP_ASIA_SOUTH1 | GCP_ASIA_NORTHEAST1 | GCP_ASIA_NORTHEAST3 | GCP_ME_CENTRAL2 | AWS_US_EAST_1 | AWS_US_EAST_2 | AWS_US_WEST_2 | AWS_AP_NORTHEAST_1 | AWS_AP_NORTHEAST_2 | AWS_AP_SOUTHEAST_1 | AWS_AP_SOUTHEAST_2 | AWS_AP_SOUTHEAST_3 | AWS_EU_CENTRAL_1 | AWS_EU_NORTH_1 | AWS_EU_WEST_1 | AWS_EU_WEST_2 | AWS_EU_WEST_3 | AWS_AP_SOUTH_1 | AWS_CA_CENTRAL_1 | AWS_US_GOV_WEST_1 | AZURE_EASTUS2 | AZURE_AUSTRALIAEAST | AZURE_UKSOUTH | AZURE_WESTEUROPE | AZURE_CENTRALUS | AZURE_CANADACENTRAL | AZURE_UAENORTH | AZURE_SOUTHEASTASIA | AZURE_EASTUS | AZURE_JAPANEAST | AZURE_CENTRALINDIA | AZURE_GERMANYWESTCENTRAL | AZURE_WESTUS2 | AZURE_WESTUS3 | AZURE_SOUTHCENTRALUS | AZURE_SWITZERLANDNORTH | AZURE_KOREACENTRAL,
+  group_id: string,
+  time_zone_offset: 0 | -11 | -10 | -9 | -8 | -7 | -6 | -5 | -4 | -3 | -2 | -1 | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 | +11 | +12,
+  setup_status: INCOMPLETE | CONNECTED | BROKEN,
+  daylight_saving_time_enabled?: boolean | null,
+  private_link_id?: string | null,
+  networking_method?: Directly | PrivateLink | SshTunnel | ProxyAgent | null,
+  local_processing_agent_id?: string | null,
+  hybrid_deployment_agent_id?: string | null,
+  proxy_agent_id?: string | null,
+  external_secrets_manager_id?: string | null,
+  setup_tests?: {
+    title: string,
+    status: PASSED | SKIPPED | WARNING | FAILED | JOB_FAILED,
+    message?: string | null,
+    details?: Record<string, JsonValue> | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
