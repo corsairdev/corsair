@@ -1,0 +1,357 @@
+displayName: Ringover
+description: "Manage Ringover calls, SMS, WhatsApp, campaigns, contacts, teams and workflows, and receive signed notifications."
+category: chat
+domain: ringover.com
+recommendedAuth: api_key
+overviewNote: |
+  Store the public access token with set_api_key. Set region to eu (default) or us. Use the documented pagination fields on each list. Webhook verification needs the public URL provided by Hub. Direct SDK delivery without that URL is unsupported. For Hub webhooks store JSON with signingKey and, for contact.call, contactKey using set_webhook_signature. Preserve the public URL, raw body and all Ringover signature headers. Deduplicate deliveries at the receiver.
+  Accepts V1 HS512 JWT and V3 HMAC-SHA256 signatures, preferring V3 on dual-signed events. Contact search only supplies a shared secret and is excluded. Omits credential and webhook management, SCIM, binary and CSV uploads, undocumented success payloads on reads and deprecated routes. Status-only writes return the exact documented HTTP status.
+  See the [API reference](https://developer.ringover.com/). Store credentials separately for each account. Configuration options apply only to the default tenant without an explicit account.
+examples:
+  read:
+    path: teams.getTeams
+    args: {}
+  write:
+    path: sms.postPushSms
+    args: {"body": {"from_number": "from_number_1", "to_number": "to_number_1", "content": "Example"}}
+apiExamples:
+  blacklist.deleteBlacklistsNumbersPhonenumber:
+    args: {"phoneNumber": 1}
+  blacklist.deleteUsersUseridBlacklistsNumbersPhonenumber:
+    args: {"userId": 1, "phoneNumber": 1}
+  blacklist.getBlacklistsNumbers:
+    args: {}
+  blacklist.getBlacklistsNumbersPhonenumber:
+    args: {"phoneNumber": 1}
+  blacklist.getUsersUseridBlacklistsNumbers:
+    args: {"userId": 1}
+  blacklist.getUsersUseridBlacklistsNumbersPhonenumber:
+    args: {"userId": 1, "phoneNumber": 1}
+  blacklist.patchBlacklistsNumbersPhonenumberCommentNewcomment:
+    args: {"phoneNumber": 1, "newComment": "newcomment_1"}
+  blacklist.patchUsersUseridBlacklistsNumbersPhonenumberCommentNewcomment:
+    args: {"userId": 1, "phoneNumber": 1, "newComment": "newcomment_1"}
+  blacklist.postBlacklistsNumbers:
+    args: {"body": {"number": 1}}
+  blacklist.postUsersUseridBlacklistsNumbers:
+    args: {"userId": 1, "body": {"number": 1}}
+  callbacks.postCallback:
+    args: {"body": {"to_number": 1, "device": "ALL"}}
+  callbacks.postIvrsIvridCallback:
+    args: {"ivrId": 1, "body": {"from_number": 1}}
+  calls.archiveCallLogs:
+    args: {"body": {"channel_ids": ["channels_1"], "archive_cdr": false}}
+  calls.deleteCallsCallid:
+    args: {"callId": "callid_1"}
+  calls.deleteCallsCallidChannelsChannelid:
+    args: {"callId": "callid_1", "channelId": "channelid_1"}
+  calls.getCalls:
+    args: {}
+  calls.getCallsCallid:
+    args: {"callId": "callid_1"}
+  calls.getCallsCallidSurveys:
+    args: {"callId": "callid_1"}
+  calls.postCalls:
+    args: {"body": {"filter": "ALL"}}
+  calls.postCallsCurrent:
+    args: {"body": {"status": ["ANSWERED"]}}
+  campaigns.deleteCampaignsCallCampaignscalllistuuidGroups:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1"}
+  campaigns.deleteCampaignsCallCampaignscalllistuuidNumbers:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "to_numbers": [1]}
+  campaigns.deleteCampaignsCallCampaignscalllistuuidNumbersColumns:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "name": "Example"}
+  campaigns.deleteCampaignsCallCampaignscalllistuuidTags:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1"}
+  campaigns.deleteCampaignsCallCampaignscalllistuuidTagsTagid:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "tagID": 1}
+  campaigns.deleteCampaignsCallCampaignscalllistuuidUsers:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1"}
+  campaigns.getCampaignsCall:
+    args: {}
+  campaigns.getCampaignsCallCampaignscalllistuuid:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1"}
+  campaigns.getCampaignsCallCampaignscalllistuuidGroups:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1"}
+  campaigns.getCampaignsCallCampaignscalllistuuidLogs:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1"}
+  campaigns.getCampaignsCallCampaignscalllistuuidNumbers:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1"}
+  campaigns.getCampaignsCallCampaignscalllistuuidUsers:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1"}
+  campaigns.getCampaignsCallUser:
+    args: {}
+  campaigns.patchCampaignsCallCampaignscalllistuuidMaxretryNewmaxretry:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "newMaxRetry": "newmaxretry_1"}
+  campaigns.patchCampaignsCallCampaignscalllistuuidNameNewname:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "newname": "newname_1"}
+  campaigns.patchCampaignsCallCampaignscalllistuuidNumbers:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "body": {"to_numbers": [{"to_number": 1}]}}
+  campaigns.patchCampaignsCallCampaignscalllistuuidNumbersColumnsRename:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "body": {"old_name": "old_name_1", "new_name": "new_name_1"}}
+  campaigns.patchCampaignsCallCampaignscalllistuuidNumbersColumnsSwitch:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "body": {"column1": {"name": "Example"}}}
+  campaigns.patchCampaignsCallCampaignscalllistuuidStart:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "body": {"start_date": "start_date_1"}}
+  campaigns.patchCampaignsCallCampaignscalllistuuidStartEdit:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "body": {"start_date": "start_date_1"}}
+  campaigns.patchCampaignsCallCampaignscalllistuuidStop:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1"}
+  campaigns.postCampaignsCallCampaignscalllistuuidGroups:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "body": {"to_groups": [1]}}
+  campaigns.postCampaignsCallCampaignscalllistuuidNumbers:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "body": {"to_numbers": [{"to_number": 1}]}}
+  campaigns.postCampaignsCallCampaignscalllistuuidNumbersColumns:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "body": {"name": "Example"}}
+  campaigns.postCampaignsCallCampaignscalllistuuidReset:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1"}
+  campaigns.postCampaignsCallCampaignscalllistuuidUsers:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "body": {"to_Users": [1]}}
+  campaigns.putCampaignsCallCampaignscalllistuuidScript:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "body": {"script_uuid": "script_uuid_1"}}
+  campaigns.putCampaignsCallCampaignscalllistuuidTags:
+    args: {"campaignscalllistuuid": "campaignscalllistuuid_1", "body": {"tags": [1]}}
+  channels.postChannelsChannelidEventsDtmf:
+    args: {"channelId": "channelid_1", "body": {"dtmf": "dtmf_1"}}
+  channels.postChannelsChannelidEventsHangup:
+    args: {"channelId": "channelid_1"}
+  channels.postChannelsChannelidEventsHoldToggle:
+    args: {"channelId": "channelid_1"}
+  channels.postChannelsChannelidEventsMuteToggle:
+    args: {"channelId": "channelid_1"}
+  channels.postChannelsChannelidEventsRecordToggle:
+    args: {"channelId": "channelid_1"}
+  channels.postChannelsChannelidEventsTransfer:
+    args: {"channelId": "channelid_1", "body": {"phone_number": 1}}
+  conferences.getConferences:
+    args: {}
+  conferences.getConferencesConferenceid:
+    args: {"conferenceId": 1}
+  conferences.patchConferencesConferenceidPincodePincodeid:
+    args: {"conferenceId": 1, "pincodeId": 1}
+  contacts.deleteContactsContactid:
+    args: {"contactId": 1}
+  contacts.deleteContactsContactidNumbers:
+    args: {"contactId": 1}
+  contacts.deleteContactsContactidNumbersNumber:
+    args: {"contactId": 1, "number": 1}
+  contacts.getContacts:
+    args: {}
+  contacts.getContactsContactid:
+    args: {"contactId": 1}
+  contacts.patchContactsContactidCompanyCompany:
+    args: {"contactId": 1, "company": "company_1"}
+  contacts.patchContactsContactidFirstnameFirstname:
+    args: {"contactId": 1, "firstname": "firstname_1"}
+  contacts.patchContactsContactidLastnameLastname:
+    args: {"contactId": 1, "lastname": "lastname_1"}
+  contacts.patchContactsContactidSharedToggle:
+    args: {"contactId": 1}
+  contacts.postContacts:
+    args: {"body": {"pagination": "pagination_1"}}
+  contacts.postContactsContactidNumbers:
+    args: {"contactId": 1, "body": [{"number": 1}]}
+  contacts.putContactsContactid:
+    args: {"contactId": 1, "body": {"firstname": "firstname_1"}}
+  contacts.putContactsContactidNumbersNumber:
+    args: {"contactId": 1, "number": 1, "body": {"number": 1}}
+  conversations.conversationDeleteArchive:
+    args: {"convId": 1}
+  conversations.conversationPostArchive:
+    args: {"convId": 1}
+  conversations.conversationSetPurpose:
+    args: {"convId": 1, "body": {"purpose": "purpose_1"}}
+  conversations.getConversations:
+    args: {}
+  conversations.getConversationsConvid:
+    args: {"convId": 1}
+  conversations.getConversationsConvidMembers:
+    args: {"convId": 1}
+  conversations.postConversationsConvidRenameNewname:
+    args: {"convId": 1, "newName": "newname_1"}
+  conversations.postConversationsConvidUnarchive:
+    args: {"convId": 1}
+  empower.deleteEmpowerCalls:
+    args: {"body": {"call_uuids": ["call_uuids_1"]}}
+  empower.deleteEmpowerFlagFlagidCallCalluuid:
+    args: {"flag_id": 1, "call_uuid": "call_uuid_1"}
+  empower.getEmpowerCallCalluuid:
+    args: {"callUUID": "calluuid_1"}
+  empower.getEmpowerCallCalluuidMoments:
+    args: {"callUUID": "calluuid_1"}
+  empower.getEmpowerCallCalluuidSummary:
+    args: {"callUUID": "calluuid_1"}
+  empower.getEmpowerCalls:
+    args: {"offset": 1, "limit": 1}
+  empower.getEmpowerFlags:
+    args: {}
+  empower.getEmpowerPlatformPlatformnameChannelChannelid:
+    args: {"platformName": "platformname_1", "channelID": 1}
+  empower.getSummaryByDateOrUserID:
+    args: {"body": {"start_date": "2026-01-02T00:00:00Z", "end_date": "2026-01-02T00:00:00Z", "user_id": 1, "limit": 1, "offset": 1}}
+  empower.postEmpowerAnalytics:
+    args: {"body": {"type": "type_1"}}
+  empower.postEmpowerChat:
+    args: {"body": {"chat_history": [{"role": "role_1", "content": "Example"}], "call_id": "call_1", "message": "message_1", "transcription": ["transcription_1"], "user_id": 1}}
+  empower.postEmpowerFlagFlagidCallCalluuid:
+    args: {"flag_id": 1, "call_uuid": "call_uuid_1"}
+  empower.postEmpowerLogsCalls:
+    args: {"body": {"number": 1}}
+  groups.deleteGroupsGroupidUsers:
+    args: {"groupId": 1, "body": [1]}
+  groups.getGroups:
+    args: {}
+  groups.getGroupsGroupid:
+    args: {"groupId": 1}
+  groups.patchGroupsGroupidIsjumperToggle:
+    args: {"groupId": 1}
+  groups.patchGroupsGroupidUsersUseridRingDurationRingduration:
+    args: {"groupId": 1, "userId": 1, "ringDuration": 1}
+  groups.postGroupsGroupidUsers:
+    args: {"groupId": 1, "body": [1]}
+  ivrs.getIvrs:
+    args: {}
+  ivrs.getIvrsIvrid:
+    args: {"ivrId": 1}
+  ivrs.getIvrsIvridScenarios:
+    args: {"ivrId": 1}
+  ivrs.getIvrsIvridScenariosScenarioid:
+    args: {"ivrId": 1, "scenarioId": 1}
+  ivrs.getScenarios:
+    args: {}
+  ivrs.getScenariosScenarioid:
+    args: {"scenarioId": 1}
+  meets.createMeet:
+    args: {"body": {"type": "instant"}}
+  meets.getMeetSession:
+    args: {"event_sync_uuid": "event_sync_uuid_1"}
+  meets.listMeetCalendar:
+    args: {"body": {"statuses": ["past"]}}
+  meets.listMeetEvents:
+    args: {"offset": 1, "limit": 1}
+  meets.listMeetParticipants:
+    args: {"event_uuid": "event_uuid_1"}
+  meets.listMeetSessions:
+    args: {"event_uuid": "event_uuid_1"}
+  meets.listMeetsToday:
+    args: {}
+  messages.conversationDeleteMessageArchive:
+    args: {"convId": 1, "messageId": 1}
+  messages.conversationMessageUnarchive:
+    args: {"convId": 1, "messageId": 1}
+  messages.conversationPostMessageArchive:
+    args: {"convId": 1, "messageId": 1}
+  messages.getConversationsConvidMessages:
+    args: {"convId": 1}
+  numbers.getNumbers:
+    args: {}
+  numbers.getNumbersNumber:
+    args: {"number": 1}
+  numbers.patchNumbersNumber:
+    args: {"number": 1, "body": {"user_id": 1}}
+  presences.getPresences:
+    args: {}
+  presences.getUsersUseridPresences:
+    args: {"userId": 1}
+  profiles.getProfiles:
+    args: {}
+  profiles.getProfilesProfileid:
+    args: {"profileId": 1}
+  sms.postPushSms:
+    args: {"body": {"from_number": "from_number_1", "to_number": "to_number_1", "content": "Example"}}
+  sms.postPushSmsV1:
+    args: {"body": {"from_alphanum": "from_alphanum_1", "to_number": 1, "content": "Example"}}
+  sms.postSmsOptIn:
+    args: {"body": {"phone_number": "+12025550123"}}
+  sms.postSmsOptOut:
+    args: {"body": {"phone_number": "+12025550123"}}
+  snoozes.getSnoozes:
+    args: {}
+  tags.getTags:
+    args: {}
+  tags.getTagsTagid:
+    args: {"tagId": 1}
+  tags.postTags:
+    args: {"body": {"name": "Example"}}
+  task.postPublicTasksTeam:
+    args: {"body": {"status": ["status_1"]}}
+  task.postPublicTasksTeamCreateBatch:
+    args: {"body": {"type": "CALL", "status": "IN_PROGRESS", "scheduled_date": "2026-01-02T00:00:00Z", "numbers": ["numbers_1"]}}
+  teams.getTeamPlansData:
+    args: {}
+  teams.getTeams:
+    args: {}
+  transcriptions.getTranscriptions:
+    args: {}
+  transcriptions.getTranscriptionsCallid:
+    args: {"callId": "callid_1"}
+  users.deleteUsersUserid:
+    args: {"userId": 1}
+  users.getUsers:
+    args: {}
+  users.getUsersUserid:
+    args: {"userId": 1}
+  users.getUsersUseridPlannings:
+    args: {"userId": 1}
+  users.getUsersUseridSnoozeLog:
+    args: {"userId": 1}
+  users.inviteUser:
+    args: {"body": {"invited_by": 1}}
+  users.postUsersUseridProfilesProfileid:
+    args: {"userId": 1, "profileId": 1}
+  users.putUsersUseridPlannings:
+    args: {"userId": 1, "body": [{"day": 1}]}
+  users.putUsersUseridPlanningsDay:
+    args: {"userId": 1, "day": "monday", "body": [{"start": 1}]}
+  users.putUsersUseridSnooze:
+    args: {"userId": 1, "body": {"name": "Example"}}
+  whatsapp.createWhatsappTemplate:
+    args: {"body": {"name": "Example", "account_uuid": "account_uuid_1"}}
+  whatsapp.deleteWhatsappTemplate:
+    args: {"template_uuid": "template_uuid_1"}
+  whatsapp.getWhatsappAccounts:
+    args: {}
+  whatsapp.getWhatsappConversations:
+    args: {"body": {"limit_count": 1}}
+  whatsapp.getWhatsappMessages:
+    args: {"conversation_uuid": "conversation_uuid_1"}
+  whatsapp.getWhatsappTemplates:
+    args: {"account_uuid": "account_uuid_1"}
+  whatsapp.putWhatsappTemplate:
+    args: {"template_uuid": "template_uuid_1", "body": {"category": "MARKETING", "components": [{"type": "HEADER"}]}}
+  whatsapp.sendWhatsappMessage:
+    args: {"body": {"conversation_uuid": "conversation_uuid_1", "data": "data_1"}}
+  whatsapp.sendWhatsappTemplate:
+    args: {"body": {"template_uuid": "template_uuid_1", "external_number": 1}}
+  workflow.createWorkflowCampaign:
+    args: {"body": {"name": "Example", "template_uuid": "template_uuid_1", "version_uuid": "version_uuid_1"}}
+  workflow.createWorkflowTemplate:
+    args: {"body": {"name": "Example"}}
+  workflow.deleteWorkflowCampaign:
+    args: {"campaign_uuid": "campaign_uuid_1"}
+  workflow.editWorkflowTemplateDraft:
+    args: {"template_uuid": "template_uuid_1", "body": {"graph": {"entry_node_id": "entry_node_1", "nodes": [{"id": "example_1", "type": "CALL"}], "edges": [{"id": "example_1", "from": "+12025550123", "to": "+12025550123", "trigger": {"type": "DELAY_ELAPSED"}}]}}}
+  workflow.getWorkflowCampaign:
+    args: {"campaign_uuid": "campaign_uuid_1"}
+  workflow.getWorkflowLead:
+    args: {"lead_uuid": "lead_uuid_1"}
+  workflow.getWorkflowTemplate:
+    args: {"template_uuid": "template_uuid_1"}
+  workflow.importWorkflowLeads:
+    args: {"campaign_uuid": "campaign_uuid_1", "body": {"leads": [{"phone_number": "+12025550123"}]}}
+  workflow.listWorkflowCampaignSettingChanges:
+    args: {"campaign_uuid": "campaign_uuid_1", "limit": 1}
+  workflow.listWorkflowCampaigns:
+    args: {"limit": 1}
+  workflow.listWorkflowLeads:
+    args: {"campaign_uuid": "campaign_uuid_1", "limit": 1}
+  workflow.listWorkflowTemplates:
+    args: {"limit": 1}
+  workflow.patchWorkflowCampaign:
+    args: {"campaign_uuid": "campaign_uuid_1", "body": {"name": "Example"}}
+  workflow.patchWorkflowTemplate:
+    args: {"template_uuid": "template_uuid_1", "body": {"name": "Example"}}
+  workflow.publishWorkflowTemplate:
+    args: {"template_uuid": "template_uuid_1"}
+  workflow.setWorkflowCampaignStatus:
+    args: {"campaign_uuid": "campaign_uuid_1", "body": {"status": "STARTED"}}

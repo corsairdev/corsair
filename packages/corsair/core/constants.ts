@@ -1215,6 +1215,7 @@ export const BaseProviders = [
 	'revolt',
 	'revolutbusiness',
 	'ringcentral',
+	'ringover',
 	'rippling',
 	'ritekit',
 	'roam',
@@ -2825,6 +2826,7 @@ export const ProviderDisplayNames = {
 	revolt: 'Revolt (Stoat)',
 	revolutbusiness: 'Revolut Business',
 	ringcentral: 'RingCentral',
+	ringover: 'Ringover',
 	rippling: 'Rippling',
 	ritekit: 'RiteKit',
 	roam: 'Roam HQ',
@@ -4442,6 +4444,7 @@ export type AllProviders =
 	| 'revolt'
 	| 'revolutbusiness'
 	| 'ringcentral'
+	| 'ringover'
 	| 'rippling'
 	| 'ritekit'
 	| 'roam'
