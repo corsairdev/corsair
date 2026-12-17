@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { OnView } from './on-view';
 
 export function Copy({ text, label }: { text: string; label?: string }) {
 	const [state, setState] = useState<'ready' | 'copied' | 'manual'>('ready');
@@ -147,7 +148,6 @@ export function Approvals() {
 	return (
 		<section className="as-width as-half as-slice" id="modes">
 			<div>
-				<span className="as-sign">Approval modes</span>
 				<h2>
 					Which actions
 					<br />
@@ -162,7 +162,7 @@ export function Approvals() {
 						<button
 							type="button"
 							key={m.name}
-							aria-pressed={m === mode}
+							aria-pressed={m.name === mode.name}
 							onClick={() => setMode(m)}
 						>
 							{m.name}
@@ -176,7 +176,9 @@ export function Approvals() {
 			<div className="as-gates" aria-live="polite">
 				{mode.actions.map((state, i) => (
 					<div key={examples[i]}>
-						<Barrier state={state} />
+						<OnView className="as-sketch">
+							<Barrier state={state} />
+						</OnView>
 						<strong>{examples[i]}</strong>
 						<span data-status={state}>{state}</span>
 					</div>

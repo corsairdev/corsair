@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { OnView } from './on-view';
 
 // A dash longer than the longest individual pen stroke also works on compound
 // paths. Use short strokes for the fine details to keep their drawing speed even.
@@ -35,5 +36,9 @@ export function Drawing({
 	children: ReactNode;
 	live?: boolean;
 }) {
-	return <div className={live ? 'as-live' : 'as-print'}>{children}</div>;
+	return live ? (
+		<div className="as-live">{children}</div>
+	) : (
+		<OnView className="as-print">{children}</OnView>
+	);
 }

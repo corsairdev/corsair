@@ -8,6 +8,7 @@ import { Junction, Terminus } from './details';
 import type { Questions } from './faq';
 import { QuestionsList } from './faq';
 import { Brand, Connect, Header } from './header';
+import { OnView } from './on-view';
 import { Plate } from './plates';
 import { home, products, prompt, slugs } from './products';
 import './base.css';
@@ -36,10 +37,12 @@ export function Hero({
 	title,
 	children,
 	drawing,
+	ticket,
 }: {
 	title: ReactNode;
 	children: ReactNode;
 	drawing: ReactNode;
+	ticket?: ReactNode;
 }) {
 	return (
 		<>
@@ -47,12 +50,14 @@ export function Hero({
 				<div className="as-intro">
 					<h1>{title}</h1>
 					<p>{children}</p>
-					<div className="as-actions">
-						<Link className="as-start" href={CLAIM_HREF}>
-							Get started free
-						</Link>
-						<Connect />
-					</div>
+					{ticket ?? (
+						<div className="as-actions">
+							<Link className="as-start" href={CLAIM_HREF}>
+								Get started free
+							</Link>
+							<Connect />
+						</div>
+					)}
 					<div className="as-clients">
 						{['Claude', 'ChatGPT', 'Cursor', 'Codex'].map((name, i) => (
 							<span key={name}>
@@ -78,29 +83,36 @@ export function Hero({
 								{name}
 							</span>
 						))}
+						{ticket && (
+							<a href="/connect" className="as-link">
+								30+ agents
+							</a>
+						)}
 					</div>
 				</div>
 				{drawing}
 			</section>
-			<div className="as-band">
-				<div className="as-width as-works">
-					<span className="as-sign">Also works with</span>
-					{[
-						'VS Code',
-						'Windsurf',
-						'Raycast',
-						'Zed',
-						'Warp',
-						'Goose',
-						'Vercel AI SDK',
-					].map((name) => (
-						<span key={name}>{name}</span>
-					))}
-					<a className="as-link" href="/connect">
-						30+ agents
-					</a>
+			{!ticket && (
+				<div className="as-band">
+					<div className="as-width as-works">
+						<span className="as-sign">Also works with</span>
+						{[
+							'VS Code',
+							'Windsurf',
+							'Raycast',
+							'Zed',
+							'Warp',
+							'Goose',
+							'Vercel AI SDK',
+						].map((name) => (
+							<span key={name}>{name}</span>
+						))}
+						<a className="as-link" href="/connect">
+							30+ agents
+						</a>
+					</div>
 				</div>
-			</div>
+			)}
 			{/* Customer marks belong here once each company opts in. */}
 		</>
 	);
@@ -194,7 +206,9 @@ function Close() {
 					<Copy text={MCP_URL} />
 				</div>
 			</div>
-			<Terminus />
+			<OnView className="as-sketch">
+				<Terminus />
+			</OnView>
 		</section>
 	);
 }

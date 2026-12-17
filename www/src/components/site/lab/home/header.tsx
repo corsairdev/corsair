@@ -66,7 +66,7 @@ function useDismiss(close: () => void) {
 	}, [close]);
 	return ref;
 }
-const clients = [
+export const clients = [
 	['Claude Code', 'claude-cli://open?q='],
 	['Cursor', 'cursor://anysphere.cursor-deeplink/prompt?text='],
 	['Codex', 'codex://new?prompt='],
