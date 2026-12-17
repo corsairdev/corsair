@@ -734,6 +734,7 @@ export const BaseProviders = [
 	'infisical',
 	'influxdb',
 	'inkbox',
+	'insightly',
 	'insightoai',
 	'instabox',
 	'instacart',
@@ -2326,6 +2327,7 @@ export const ProviderDisplayNames = {
 	infisical: 'Infisical',
 	influxdb: 'InfluxDB',
 	inkbox: 'Inkbox',
+	insightly: 'Insightly',
 	insightoai: 'Insighto.ai',
 	instabox: 'InstaBox',
 	instacart: 'Instacart',
@@ -3925,6 +3927,7 @@ export type AllProviders =
 	| 'infisical'
 	| 'influxdb'
 	| 'inkbox'
+	| 'insightly'
 	| 'insightoai'
 	| 'instabox'
 	| 'instacart'
