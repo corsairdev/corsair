@@ -1,0 +1,360 @@
+---
+title: "Airwallex API: Conversion"
+sidebarTitle: "Conversion"
+description: "Airwallex API reference for Conversion: 3 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createConversion
+
+`conversion.createConversion`
+
+Create a Conversion
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.conversion.createConversion({
+	body: { buy_currency: 'sample', request_id: 'sample', sell_currency: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  application_fee_options?: {
+    amount?: string,
+    currency?: string,
+    metadata?: Record<string, string>,
+    percentage?: string,
+    source_type?: CONVERSION | TRANSFER,
+    type?: FIXED | PERCENTAGE
+  }[],
+  buy_amount?: string,
+  buy_currency: string,
+  conversion_date?: string,
+  funding_source?: {
+    debit_type?: DIRECT_DEBIT | FASTER_DIRECT_DEBIT,
+    id: string
+  },
+  metadata?: Record<string, string>,
+  quote_id?: string,
+  request_id: string,
+  sell_amount?: string,
+  sell_currency: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_fee_options` | `object[] \| null` | No | — |
+| `application_fees` | `object[] \| null` | No | — |
+| `awx_rate` | `number` | Yes | — |
+| `buy_amount` | `number` | Yes | — |
+| `buy_currency` | `string` | Yes | — |
+| `client_rate` | `number` | Yes | — |
+| `conversion_date` | `string` | Yes | — |
+| `conversion_id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `currency_pair` | `string` | Yes | — |
+| `dealt_currency` | `string` | Yes | — |
+| `funding` | `object \| null` | No | — |
+| `funding_source` | `object \| null` | No | — |
+| `mid_rate` | `number` | Yes | — |
+| `quote_id` | `string \| null` | No | — |
+| `rate_details` | `object[] \| null` | No | — |
+| `request_id` | `string` | Yes | — |
+| `sell_amount` | `number` | Yes | — |
+| `sell_currency` | `string` | Yes | — |
+| `settlement_cutoff_at` | `string` | Yes | — |
+| `short_reference_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="application_fee_options full type">
+
+```text
+{
+  amount?: string | null,
+  currency?: string | null,
+  percentage?: string | null,
+  source_type?: CONVERSION | TRANSFER | null,
+  type?: FIXED | PERCENTAGE | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="application_fees full type">
+
+```text
+{
+  amount?: string | null,
+  currency?: string | null,
+  source_type?: CONVERSION | TRANSFER | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="funding full type">
+
+```text
+{
+  debit_type?: DIRECT_DEBIT | FASTER_DIRECT_DEBIT | null,
+  failure_reason?: string | null,
+  funding_source_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="funding_source full type">
+
+```text
+{
+  debit_type?: DIRECT_DEBIT | FASTER_DIRECT_DEBIT | null,
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="rate_details full type">
+
+```text
+{
+  buy_amount?: number | null,
+  level?: CLIENT | AWX | PLATFORM_CLIENT | null,
+  rate?: number | null,
+  sell_amount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConversion
+
+`conversion.listConversion`
+
+List all Conversions
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.conversion.listConversion({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buy_currency` | `string` | No | — |
+| `from_created_at` | `string` | No | — |
+| `page_num` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `request_id` | `string` | No | — |
+| `sell_currency` | `string` | No | — |
+| `status` | `string` | No | — |
+| `to_created_at` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  application_fee_options?: {
+    amount?: string | null,
+    currency?: string | null,
+    percentage?: string | null,
+    source_type?: CONVERSION | TRANSFER | null,
+    type?: FIXED | PERCENTAGE | null
+  }[] | null,
+  application_fees?: {
+    amount?: string | null,
+    currency?: string | null,
+    source_type?: CONVERSION | TRANSFER | null
+  }[] | null,
+  awx_rate: number,
+  buy_amount: number,
+  buy_currency: string,
+  client_rate: number,
+  conversion_date: string,
+  conversion_id: string,
+  created_at: string,
+  currency_pair: string,
+  dealt_currency: string,
+  funding?: {
+    debit_type?: DIRECT_DEBIT | FASTER_DIRECT_DEBIT | null,
+    failure_reason?: string | null,
+    funding_source_id?: string | null,
+    status?: string | null
+  } | null,
+  funding_source?: {
+    debit_type?: DIRECT_DEBIT | FASTER_DIRECT_DEBIT | null,
+    id: string
+  } | null,
+  mid_rate: number,
+  quote_id?: string | null,
+  rate_details?: {
+    buy_amount?: number | null,
+    level?: CLIENT | AWX | PLATFORM_CLIENT | null,
+    rate?: number | null,
+    sell_amount?: number | null
+  }[] | null,
+  request_id: string,
+  sell_amount: number,
+  sell_currency: string,
+  settlement_cutoff_at: string,
+  short_reference_id: string,
+  status: string,
+  updated_at: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveConversion
+
+`conversion.retrieveConversion`
+
+Retrieve a Conversion
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.conversion.retrieveConversion({ conversion_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversion_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_fee_options` | `object[] \| null` | No | — |
+| `application_fees` | `object[] \| null` | No | — |
+| `awx_rate` | `number` | Yes | — |
+| `buy_amount` | `number` | Yes | — |
+| `buy_currency` | `string` | Yes | — |
+| `client_rate` | `number` | Yes | — |
+| `conversion_date` | `string` | Yes | — |
+| `conversion_id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `currency_pair` | `string` | Yes | — |
+| `dealt_currency` | `string` | Yes | — |
+| `funding` | `object \| null` | No | — |
+| `funding_source` | `object \| null` | No | — |
+| `mid_rate` | `number` | Yes | — |
+| `quote_id` | `string \| null` | No | — |
+| `rate_details` | `object[] \| null` | No | — |
+| `request_id` | `string` | Yes | — |
+| `sell_amount` | `number` | Yes | — |
+| `sell_currency` | `string` | Yes | — |
+| `settlement_cutoff_at` | `string` | Yes | — |
+| `short_reference_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="application_fee_options full type">
+
+```text
+{
+  amount?: string | null,
+  currency?: string | null,
+  percentage?: string | null,
+  source_type?: CONVERSION | TRANSFER | null,
+  type?: FIXED | PERCENTAGE | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="application_fees full type">
+
+```text
+{
+  amount?: string | null,
+  currency?: string | null,
+  source_type?: CONVERSION | TRANSFER | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="funding full type">
+
+```text
+{
+  debit_type?: DIRECT_DEBIT | FASTER_DIRECT_DEBIT | null,
+  failure_reason?: string | null,
+  funding_source_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="funding_source full type">
+
+```text
+{
+  debit_type?: DIRECT_DEBIT | FASTER_DIRECT_DEBIT | null,
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="rate_details full type">
+
+```text
+{
+  buy_amount?: number | null,
+  level?: CLIENT | AWX | PLATFORM_CLIENT | null,
+  rate?: number | null,
+  sell_amount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

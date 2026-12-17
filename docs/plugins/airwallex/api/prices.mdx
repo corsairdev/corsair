@@ -1,0 +1,426 @@
+---
+title: "Airwallex API: Prices"
+sidebarTitle: "Prices"
+description: "Airwallex API reference for Prices: 4 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPrice
+
+`prices.createPrice`
+
+Create a Price
+
+**Risk:** `write`
+
+```ts
+await corsair.airwallex.api.prices.createPrice({
+	body: { currency: 'sample', product_id: 'sample', request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active?: boolean,
+  billing_type?: string,
+  currency: string,
+  description?: string,
+  flat_amount?: number,
+  lot?: {
+    rounding_mode: string,
+    size: number
+  },
+  metadata?: Record<string, string>,
+  meter_id?: string,
+  metered?: boolean,
+  pricing_model?: string,
+  product_id: string,
+  recurring?: {
+    period?: number,
+    period_unit: string
+  },
+  request_id: string,
+  tax_included?: boolean,
+  tiers?: {
+    flat_amount?: number,
+    lot?: {
+      rounding_mode: string,
+      size: number
+    },
+    unit_amount?: number,
+    unit_description?: string,
+    upper_bound?: number
+  }[],
+  unit_amount?: number,
+  unit_description?: string,
+  purpose?: CHARGE | CREDIT_CONSUMPTION,
+  credit_unit_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | Yes | — |
+| `billing_type` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `flat_amount` | `number \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `lot` | `object \| null` | No | — |
+| `meter_id` | `string \| null` | No | — |
+| `metered` | `boolean` | Yes | — |
+| `pricing_model` | `string` | Yes | — |
+| `product_id` | `string` | Yes | — |
+| `recurring` | `object \| null` | No | — |
+| `tax_included` | `boolean` | Yes | — |
+| `tiers` | `object[] \| null` | No | — |
+| `type` | `string` | Yes | — |
+| `unit_amount` | `number \| null` | No | — |
+| `unit_description` | `string \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+| `purpose` | `CHARGE \| CREDIT_CONSUMPTION \| null` | No | — |
+| `credit_unit_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lot full type">
+
+```text
+{
+  rounding_mode: string,
+  size: number
+} | null
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+} | null
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  flat_amount?: number | null,
+  level: number,
+  lot?: {
+    rounding_mode: string,
+    size: number
+  } | null,
+  unit_amount?: number | null,
+  unit_description?: string | null,
+  upper_bound?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrices
+
+`prices.listPrices`
+
+List all Prices
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.prices.listPrices({ page: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | No | — |
+| `active` | `boolean` | No | — |
+| `currency` | `string` | No | — |
+| `recurring_period` | `number` | No | — |
+| `recurring_period_unit` | `DAY \| WEEK \| MONTH \| YEAR` | No | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  active: boolean,
+  billing_type?: string | null,
+  created_at: string,
+  currency: string,
+  description?: string | null,
+  flat_amount?: number | null,
+  id: string,
+  lot?: {
+    rounding_mode: string,
+    size: number
+  } | null,
+  meter_id?: string | null,
+  metered: boolean,
+  pricing_model: string,
+  product_id: string,
+  recurring?: {
+    period: number,
+    period_unit: string
+  } | null,
+  tax_included: boolean,
+  tiers?: {
+    flat_amount?: number | null,
+    level: number,
+    lot?: {
+      rounding_mode: string,
+      size: number
+    } | null,
+    unit_amount?: number | null,
+    unit_description?: string | null,
+    upper_bound?: number | null
+  }[] | null,
+  type: string,
+  unit_amount?: number | null,
+  unit_description?: string | null,
+  updated_at: string,
+  purpose?: CHARGE | CREDIT_CONSUMPTION | null,
+  credit_unit_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrievePrice
+
+`prices.retrievePrice`
+
+Retrieve a Price
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.prices.retrievePrice({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | Yes | — |
+| `billing_type` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `flat_amount` | `number \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `lot` | `object \| null` | No | — |
+| `meter_id` | `string \| null` | No | — |
+| `metered` | `boolean` | Yes | — |
+| `pricing_model` | `string` | Yes | — |
+| `product_id` | `string` | Yes | — |
+| `recurring` | `object \| null` | No | — |
+| `tax_included` | `boolean` | Yes | — |
+| `tiers` | `object[] \| null` | No | — |
+| `type` | `string` | Yes | — |
+| `unit_amount` | `number \| null` | No | — |
+| `unit_description` | `string \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+| `purpose` | `CHARGE \| CREDIT_CONSUMPTION \| null` | No | — |
+| `credit_unit_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lot full type">
+
+```text
+{
+  rounding_mode: string,
+  size: number
+} | null
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+} | null
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  flat_amount?: number | null,
+  level: number,
+  lot?: {
+    rounding_mode: string,
+    size: number
+  } | null,
+  unit_amount?: number | null,
+  unit_description?: string | null,
+  upper_bound?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePrice
+
+`prices.updatePrice`
+
+Update a Price
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.prices.updatePrice({
+	id: 'sample',
+	body: { active: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active?: boolean,
+  description?: string,
+  metadata?: Record<string, string>,
+  request_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | Yes | — |
+| `billing_type` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `flat_amount` | `number \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `lot` | `object \| null` | No | — |
+| `meter_id` | `string \| null` | No | — |
+| `metered` | `boolean` | Yes | — |
+| `pricing_model` | `string` | Yes | — |
+| `product_id` | `string` | Yes | — |
+| `recurring` | `object \| null` | No | — |
+| `tax_included` | `boolean` | Yes | — |
+| `tiers` | `object[] \| null` | No | — |
+| `type` | `string` | Yes | — |
+| `unit_amount` | `number \| null` | No | — |
+| `unit_description` | `string \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+| `purpose` | `CHARGE \| CREDIT_CONSUMPTION \| null` | No | — |
+| `credit_unit_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lot full type">
+
+```text
+{
+  rounding_mode: string,
+  size: number
+} | null
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+} | null
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  flat_amount?: number | null,
+  level: number,
+  lot?: {
+    rounding_mode: string,
+    size: number
+  } | null,
+  unit_amount?: number | null,
+  unit_description?: string | null,
+  upper_bound?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

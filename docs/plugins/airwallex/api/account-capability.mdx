@@ -1,0 +1,252 @@
+---
+title: "Airwallex API: Account Capability"
+sidebarTitle: "Account Capability"
+description: "Airwallex API reference for Account Capability: 4 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`accountCapability.apply`
+
+Apply for Account Capabilities
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.accountCapability.apply({
+	body: {
+		funding_limits: [{ currency: 'sample', limit: 1, type: 'DIRECT_DEBIT_DEPOSIT' }],
+		request_id: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  funding_limits: {
+    currency: string,
+    limit: number,
+    type: DIRECT_DEBIT_DEPOSIT | FASTER_DIRECT_DEBIT_DEPOSIT
+  }[],
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## enable
+
+`accountCapability.enable`
+
+Enable an Account Capability
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.accountCapability.enable({
+	id: 'sample',
+	body: { id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enroll_sme_program?: boolean,
+  id: string
+} | {
+  business_declarant_info?: {
+    bank_details: {
+      account_number: string,
+      bank_name: string,
+      cnaps_code: string,
+      mobile_number?: string
+    },
+    contact_email: string,
+    economic_category_code?: string,
+    is_special_economic_zone?: boolean,
+    special_economic_zone_business_type?: string
+  },
+  entity_type: string,
+  id: string,
+  individual_declarant_info?: {
+    bank_details: {
+      account_number: string,
+      bank_name: string,
+      cnaps_code?: string,
+      mobile_number: string
+    },
+    contact_email: string,
+    person_id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `string` | Yes | — |
+| `details` | `object \| null` | No | — |
+| `entity_type` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  reason_codes?: string[] | null,
+  mcc?: string | null,
+  mcc_candidates?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFundingLimits
+
+`accountCapability.listFundingLimits`
+
+List all Funding Limits
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.accountCapability.listFundingLimits({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ccy` | `string` | No | — |
+| `effective_at` | `string` | No | — |
+| `mandate_type` | `string` | No | — |
+| `page_num` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  availables?: Record<string, number> | null,
+  currency: string,
+  effective_at?: string | null,
+  limit: number,
+  mandate_type?: string | null,
+  requested_limit?: number | null,
+  status: ACTIVE | REQUESTED,
+  type: DIRECT_DEBIT_DEPOSIT | FASTER_DIRECT_DEBIT_DEPOSIT,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveAccountCapability
+
+`accountCapability.retrieveAccountCapability`
+
+Retrieve an Account Capability
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.accountCapability.retrieveAccountCapability({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `string` | Yes | — |
+| `details` | `object \| null` | No | — |
+| `entity_type` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  reason_codes?: string[] | null,
+  mcc?: string | null,
+  mcc_candidates?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

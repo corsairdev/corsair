@@ -1,0 +1,132 @@
+---
+title: "Airwallex plugin"
+sidebarTitle: "Overview"
+description: "Manage Airwallex balances, transfers, foreign exchange, payments, billing and connected accounts."
+---
+
+Use **Airwallex** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use api_key and client_id from the same account. Select live or sandbox. The plugin requests an access token at login, caches it per environment and credential pair, and expires it 30 seconds early. Requests target API version 2026-08-21. Store webhook_signing_secret on each account and send the raw body to processWebhook at a tenant-specific URL. Verification uses HMAC-SHA256 of x-timestamp and the raw body, encoded in hexadecimal. The clock tolerance is five minutes.
+
+**What you get:**
+
+- 451 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/airwallex better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/airwallex better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/airwallex better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/airwallex better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { airwallex } from '@corsair-dev/airwallex';
+
+export const corsair = createCorsair({
+	plugins: [
+		airwallex(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `airwallex({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'airwallex',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`accountCapability.listFundingLimits`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.airwallex.api.accountCapability.listFundingLimits({ page_size: 1 });
+```
+
+
+**`accountCapability.apply`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.airwallex.api.accountCapability.apply({
+	body: {
+		funding_limits: [{ currency: 'sample', limit: 1, type: 'DIRECT_DEBIT_DEPOSIT' }],
+		request_id: 'sample',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/airwallex/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/airwallex/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/airwallex/api">
+    Every `airwallex.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/airwallex/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
