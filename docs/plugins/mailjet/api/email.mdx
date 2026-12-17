@@ -1,0 +1,251 @@
+---
+title: "Mailjet API: Email"
+sidebarTitle: "Email"
+description: "Mailjet API reference for Email: 2 `mailjet.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mailjet API reference](/plugins/mailjet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`email.send`
+
+Send an email message via Send API v3.1
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailjet.api.email.send({
+	body: {
+		SandboxMode: true,
+		Messages: [{
+			From: { Email: 'sender@example.com' },
+			To: [{ Email: 'reader@example.com' }],
+			Subject: 'Hello',
+			TextPart: 'Welcome',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SandboxMode?: boolean,
+  AdvanceErrorHandling?: boolean,
+  Globals?: {
+    From?: {
+      Email?: string,
+      Name?: string
+    }
+  },
+  Messages: {
+    From?: {
+      Email?: string,
+      Name?: string
+    },
+    Sender?: {
+      Email: string,
+      Name?: string
+    },
+    To: {
+      Email: string,
+      Name?: string
+    }[],
+    Cc?: {
+      Email: string,
+      Name?: string
+    }[],
+    Bcc?: {
+      Email: string,
+      Name?: string
+    }[],
+    ReplyTo?: {
+      Email: string,
+      Name?: string
+    },
+    Subject?: string,
+    TextPart?: string,
+    HTMLPart?: string,
+    TemplateID?: number,
+    TemplateLanguage?: boolean,
+    TemplateErrorReporting?: {
+      Email: string,
+      Name?: string
+    },
+    TemplateErrorDeliver?: boolean,
+    Attachments?: {
+      Filename: string,
+      ContentType: string,
+      Base64Content: string
+    }[],
+    InlinedAttachments?: {
+      Filename: string,
+      ContentType: string,
+      Base64Content: string,
+      ContentID?: string
+    }[],
+    Priority?: number,
+    CustomCampaign?: string,
+    DeduplicateCampaign?: boolean,
+    TrackOpens?: account_default | disabled | enabled | anon,
+    TrackClicks?: account_default | disabled | enabled | anon,
+    CustomID?: string,
+    EventPayload?: string,
+    URLTags?: string,
+    Headers?: Record<string, JsonValue>,
+    Variables?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Messages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Messages full type">
+
+```text
+{
+  Status: string,
+  Errors?: {
+    ErrorIdentifier: string,
+    ErrorCode?: string,
+    StatusCode: number,
+    ErrorMessage: string,
+    ErrorRelatedTo?: string[]
+  }[],
+  CustomID?: string,
+  To?: {
+    Email?: string,
+    MessageUUID?: string,
+    MessageID?: number,
+    MessageHref?: string
+  }[],
+  Cc?: {
+    Email?: string,
+    MessageUUID?: string,
+    MessageID?: number,
+    MessageHref?: string
+  }[],
+  Bcc?: {
+    Email?: string,
+    MessageUUID?: string,
+    MessageID?: number,
+    MessageHref?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendLegacy
+
+`email.sendLegacy`
+
+Send an email message via Send API v3
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailjet.api.email.sendLegacy({
+	body: {
+		FromEmail: 'sender@example.com',
+		Recipients: [{ Email: 'reader@example.com' }],
+		Subject: 'Hello',
+		'Text-part': 'Welcome',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FromEmail?: string,
+  FromName?: string,
+  Sender?: boolean,
+  Recipients?: {
+    Email: string,
+    Name?: string,
+    Vars?: Record<string, JsonValue>
+  }[],
+  To?: string,
+  Cc?: string,
+  Bcc?: string,
+  Subject?: string,
+  Text-part?: string,
+  Html-part?: string,
+  Mj-TemplateID?: number,
+  Mj-TemplateLanguage?: boolean,
+  Mj-TemplateErrorReporting?: string,
+  Mj-TemplateErrorDeliver?: string,
+  Attachments?: JsonValue[],
+  Inline_attachments?: JsonValue[],
+  Mj-prio?: number,
+  Mj-campaign?: string,
+  Mj-deduplicatecampaign?: number,
+  Mj-trackopen?: number,
+  Mj-trackclick?: number,
+  Mj-CustomID?: string,
+  Mj-EventPayload?: string,
+  Headers?: Record<string, JsonValue>,
+  Vars?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Sent` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Sent full type">
+
+```text
+{
+  Email?: string,
+  MessageID?: number,
+  MessageUUID?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
