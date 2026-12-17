@@ -1,0 +1,199 @@
+---
+title: "Plivo API: Streams"
+sidebarTitle: "Streams"
+description: "Plivo API reference for Streams: 4 `plivo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plivo API reference](/plugins/plivo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`streams.create`
+
+Start an Audio Stream
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plivo.api.streams.create({
+	call_uuid: 'call_uuid_1',
+	body: { service_url: 'wss://example.com/stream' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  service_url: string,
+  bidirectional?: boolean,
+  audio_track?: string,
+  stream_timeout?: number,
+  content_type?: string,
+  status_callback_url?: string,
+  status_callback_method?: string,
+  extra_headers?: string,
+  noise_cancellation?: string,
+  noise_cancellation_level?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_id` | `string` | Yes | — |
+| `message` | `string` | No | — |
+| `stream_id` | `string` | No | — |
+
+
+
+---
+
+## delete
+
+`streams.delete`
+
+Stop a Specific Audio Stream
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plivo.api.streams.delete({ call_uuid: 'call_uuid_1', stream_id: 'stream_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_uuid` | `string` | Yes | — |
+| `stream_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`streams.get`
+
+Retrieve an Audio Stream
+
+**Risk:** `read`
+
+```ts
+await corsair.plivo.api.streams.get({ call_uuid: 'call_uuid_1', stream_id: 'stream_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_uuid` | `string` | Yes | — |
+| `stream_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `string \| null` | No | — |
+| `call_uuid` | `string \| null` | No | — |
+| `service_url` | `string \| null` | No | — |
+| `bidirectional` | `boolean \| null` | No | — |
+| `audio_track` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `end_time` | `string \| null` | No | — |
+| `bill_duration` | `number \| null` | No | — |
+| `billed_amount` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`streams.list`
+
+List All Audio Streams
+
+**Risk:** `read`
+
+```ts
+await corsair.plivo.api.streams.list({ call_uuid: 'call_uuid_1', limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_uuid` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_id` | `string` | No | — |
+| `meta` | `object \| null` | No | — |
+| `objects` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  total_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="objects full type">
+
+```text
+{
+  stream_id?: string | null,
+  call_uuid?: string | null,
+  service_url?: string | null,
+  audio_track?: string | null,
+  bidirectional?: boolean | null,
+  start_time?: string | null,
+  end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
