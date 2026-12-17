@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
@@ -82,7 +83,15 @@ export async function send(
 	);
 	const url = new URL('https://gateway.seven.io/api' + resource);
 	const headers = new Headers({ Accept: 'application/json' });
-	headers.set('X-Api-Key', key);
+	const credential = z
+		.union([
+			z.object({ access: z.string().min(1) }),
+			z.object({ apiKey: z.string().min(1) }),
+		])
+		.parse(JSON.parse(key));
+	if ('access' in credential)
+		headers.set('Authorization', 'Bearer ' + credential.access);
+	else headers.set('X-Api-Key', credential.apiKey);
 	for (const [field, value] of Object.entries(args)) {
 		if (
 			value === undefined ||

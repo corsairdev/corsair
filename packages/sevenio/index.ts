@@ -9,7 +9,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveApiKey } from './client';
 import {
 	sevenioEndpointMeta,
@@ -28,10 +28,11 @@ import {
 
 export const sevenioAuthConfig = {
 	api_key: {},
+	oauth_2: {},
 } as const satisfies PluginAuthConfig;
 
 export type SevenIoPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	key?: string;
 	webhookHooks?: SevenIoPlugin<SevenIoPluginOptions>['webhookHooks'];
 	hooks?: SevenIoPlugin<SevenIoPluginOptions>['hooks'];
@@ -63,12 +64,24 @@ export function sevenio<const T extends SevenIoPluginOptions>(
 	// All options are optional. TypeScript cannot infer the caller's generic T from {}.
 	incoming: SevenIoPluginOptions & T = {} as SevenIoPluginOptions & T,
 ): SevenIoPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = {
+		...incoming,
+		authType: incoming.authType ?? ('api_key' as const),
+	};
+	const tokenUrl = 'https://oauth.seven.io/token';
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
 		id: 'sevenio',
 		authConfig: sevenioAuthConfig,
+		oauthConfig: {
+			providerName: 'seven.io',
+			authUrl: 'https://oauth.seven.io/authorize',
+			tokenUrl,
+			scopes: [],
+			requiresRegisteredRedirect: true,
+			tokenAuthMethod: 'basic',
+		},
 		schema: SevenIoSchema,
 		options,
 		hooks: options.hooks,
@@ -102,7 +115,28 @@ export function sevenio<const T extends SevenIoPluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
-			return resolveApiKey(ctx, options.key);
+			if (options.authType === 'oauth_2' && ctx.authType !== 'oauth_2')
+				throw new AuthMissingError('sevenio', 'oauth_2');
+			if (ctx.authType === 'oauth_2') {
+				if (!ctx.keys) throw new AuthMissingError('sevenio', 'oauth_2');
+				const access = await getOAuthAccessToken(ctx, {
+					plugin: 'sevenio',
+					tokenUrl,
+					tokenAuthMethod: 'basic',
+				});
+
+				// Core retries reads with the return value of _refreshAuth as the entire key.
+				const encode = (access: string) => JSON.stringify({ access });
+				const refreshable: typeof ctx & {
+					_refreshAuth?: () => Promise<string>;
+				} = ctx;
+				const refresh = refreshable._refreshAuth;
+				if (refresh)
+					refreshable._refreshAuth = async () => encode(await refresh());
+				return encode(access);
+			}
+
+			return JSON.stringify({ apiKey: await resolveApiKey(ctx, options.key) });
 		},
 	};
 }
