@@ -96,11 +96,13 @@ export function salesmate<const T extends SalesmatePluginOptions>(
 			const useDefaults =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				!(key || linkName || sessionToken);
-			const parsed = connection.safeParse(
-				useDefaults ? options : { key, linkName, sessionToken },
-			);
+				ctx.hasExplicitAccount === false;
+			const parsed = connection.safeParse({
+				key: key ?? (useDefaults ? options.key : undefined),
+				linkName: linkName ?? (useDefaults ? options.linkName : undefined),
+				sessionToken:
+					sessionToken ?? (useDefaults ? options.sessionToken : undefined),
+			});
 			if (!parsed.success) throw new AuthMissingError('salesmate', 'api_key');
 			return JSON.stringify(parsed.data);
 		},

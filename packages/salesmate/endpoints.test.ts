@@ -208,10 +208,36 @@ it('fails closed on partial storage', async () => {
 		build(
 			{
 				tenantId: 'default',
-				hasExplicitAccount: false,
+				hasExplicitAccount: true,
 				keys: { get_api_key: async () => 'stored' },
 			} as unknown as Parameters<typeof build>[0],
 			'endpoint',
 		),
 	).rejects.toBeInstanceOf(AuthMissingError);
+});
+
+it('uses saved credentials and fills missing default fields from options on the wire', async () => {
+	const build = plugin.keyBuilder!;
+	const resolved = await build(
+		{
+			tenantId: 'default',
+			hasExplicitAccount: false,
+			keys: {
+				get_api_key: async () => 'saved',
+				get_link_name: async () => null,
+			},
+		} as unknown as Parameters<typeof build>[0],
+		'endpoint',
+	);
+	expect(JSON.parse(resolved)).toEqual({ ...values, key: 'saved' });
+	const spy = jest.spyOn(globalThis, 'fetch');
+
+	spy.mockResolvedValueOnce(reply(cases[0]!.response, cases[0]));
+	const send = plugin.endpoints!.user.getActiveUsers;
+	await send({ key: resolved } as Parameters<typeof send>[0], {
+		query: { status: 'active' },
+	});
+	expect(spy.mock.calls.at(-1)?.[0]).toBe(
+		'https://acme.salesmate.io/apis/core/v4/users?status=active',
+	);
 });
