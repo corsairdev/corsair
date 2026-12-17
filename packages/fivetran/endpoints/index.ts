@@ -28,7 +28,15 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			);
 		}
 		const result = output.safeParse(await send(ctx.key, wire(parsed.data)));
-		if (!result.success)
+		// An error-only envelope is not a successful result, even with HTTP 200.
+		if (
+			!result.success ||
+			(result.data &&
+				typeof result.data === 'object' &&
+				'error' in result.data &&
+				Object.keys(result.data).length === 1 &&
+				result.data.error != null)
+		)
 			throw new Error(
 				'Unexpected Fivetran response. ' +
 					(riskLevel === 'read'
@@ -45,7 +53,7 @@ const segment = z
 	.refine((v) => !['.', '..'].includes(v) && !/[\/\\\x00-\x1f]/.test(v));
 
 const logId = segment.refine((id) => id !== 'account');
-const responseAccountInfoResponse = z.object({
+const responseAccountInfoResponse = z.looseObject({
 	account_id: z.string(),
 	account_name: z.string().nullish(),
 	user_id: z.string().nullish(),
@@ -57,17 +65,17 @@ const requestTrustCertificateRequest = z.strictObject({
 	connection_id: z.string().optional(),
 	destination_id: z.string().optional(),
 });
-const responseConnectionTask = z.object({
+const responseConnectionTask = z.looseObject({
 	code: z.json().nullish(),
 	message: z.json().nullish(),
 	details: z.json().nullish(),
 });
-const responseConnectionWarning = z.object({
+const responseConnectionWarning = z.looseObject({
 	code: z.json().nullish(),
 	message: z.json().nullish(),
 	details: z.json().nullish(),
 });
-const responseConnectorSchedule = z.object({
+const responseConnectorSchedule = z.looseObject({
 	cron: z.string().nullish(),
 	interval: z.int().nullish(),
 	schedule_type: z
@@ -89,27 +97,27 @@ const responseConnectorSchedule = z.object({
 	time_of_day: z.string().nullish(),
 	time_zone: z.string().nullish(),
 });
-const responseSetupTestResultResponse = z.object({
+const responseSetupTestResultResponse = z.looseObject({
 	title: z.string(),
 	status: z.enum(['PASSED', 'SKIPPED', 'WARNING', 'FAILED', 'JOB_FAILED']),
 	message: z.string().nullish(),
 	details: z.record(z.string(), z.json()).nullish(),
 });
-const responseConnectCardResponse = z.object({
+const responseConnectCardResponse = z.looseObject({
 	token: z.string().nullish(),
 	uri: z.string().nullish(),
 });
-const responseConnectCardConfig = z.object({
+const responseConnectCardConfig = z.looseObject({
 	redirect_uri: z.string(),
 	hide_setup_guide: z.boolean().nullish(),
 	all_fields: z.boolean().nullish(),
 });
-const responseConnectorResponse = z.object({
+const responseConnectorResponse = z.looseObject({
 	id: z.string(),
 	service: z.string(),
 	schema: z.string(),
 	paused: z.boolean(),
-	status: z.object({
+	status: z.looseObject({
 		tasks: z.array(responseConnectionTask).nullish(),
 		warnings: z.array(responseConnectionWarning).nullish(),
 		setup_state: z.string(),
@@ -153,7 +161,7 @@ const responseConnectorResponse = z.object({
 	connect_card: responseConnectCardResponse.nullish(),
 	connect_card_config: responseConnectCardConfig.nullish(),
 	destination_configuration: z
-		.object({ virtual_warehouse: z.string().nullish() })
+		.looseObject({ virtual_warehouse: z.string().nullish() })
 		.nullish(),
 	destination_schema_names: z
 		.enum(['FIVETRAN_NAMING', 'SOURCE_NAMING'])
@@ -225,12 +233,12 @@ const requestNewConnectorRequestV1 = z.strictObject({
 	config: z.record(z.string(), z.json()).optional(),
 	auth: z.record(z.string(), z.json()).optional(),
 });
-const responseConnectorResponseV1 = z.object({
+const responseConnectorResponseV1 = z.looseObject({
 	id: z.string(),
 	service: z.string(),
 	schema: z.string(),
 	paused: z.boolean(),
-	status: z.object({
+	status: z.looseObject({
 		tasks: z.array(responseConnectionTask).nullish(),
 		warnings: z.array(responseConnectionWarning).nullish(),
 		setup_state: z.string(),
@@ -241,7 +249,7 @@ const responseConnectorResponseV1 = z.object({
 		rescheduled_for: z.string().nullish(),
 	}),
 	schedule: z
-		.object({
+		.looseObject({
 			cron: z.string().nullish(),
 			interval: z.int().nullish(),
 			schedule_type: z
@@ -301,7 +309,7 @@ const responseConnectorResponseV1 = z.object({
 	connect_card_config: responseConnectCardConfig.nullish(),
 	hybrid_deployment_agent_id: z.string().nullish(),
 	destination_configuration: z
-		.object({ virtual_warehouse: z.string().nullish() })
+		.looseObject({ virtual_warehouse: z.string().nullish() })
 		.nullish(),
 	destination_schema_names: z
 		.enum(['FIVETRAN_NAMING', 'SOURCE_NAMING'])
@@ -364,7 +372,7 @@ const requestUpdateConnectorRequest = z.strictObject({
 		.enum(['FIVETRAN_NAMING', 'SOURCE_NAMING'])
 		.optional(),
 });
-const responseCertificateDetailsResponse = z.object({
+const responseCertificateDetailsResponse = z.looseObject({
 	id: z.string(),
 	name: z.string(),
 	hash: z.string(),
@@ -386,7 +394,7 @@ const requestConnectCardConfigRequest = z.strictObject({
 		all_fields: z.boolean().optional(),
 	}),
 });
-const responseConnectorConnectCardResponse = z.object({
+const responseConnectorConnectCardResponse = z.looseObject({
 	connector_id: z.string(),
 	connect_card: responseConnectCardResponse.nullish(),
 	connect_card_config: responseConnectCardConfig.nullish(),
@@ -394,14 +402,14 @@ const responseConnectorConnectCardResponse = z.object({
 const requestDismissConnectionWarningsRequest = z.strictObject({
 	warning_types: z.array(z.string()).optional(),
 });
-const responseConnectionErrorResponse = z.object({
+const responseConnectionErrorResponse = z.looseObject({
 	type: z.string(),
 	title: z.string(),
 	reason: z.string(),
 	message: z.string(),
 	created_at: z.string(),
 });
-const responseFingerprintDetailsResponse = z.object({
+const responseFingerprintDetailsResponse = z.looseObject({
 	id: z.string(),
 	hash: z.string(),
 	public_key: z.string(),
@@ -415,7 +423,7 @@ const requestMoveConnectionsRequest = z.strictObject({
 		.optional(),
 	force_move: z.boolean().optional(),
 });
-const responseMoveConnectionsResponse = z.object({
+const responseMoveConnectionsResponse = z.looseObject({
 	connection_id: z.string(),
 	source_group_id: z.string(),
 	destination_group_id: z.string(),
@@ -423,7 +431,7 @@ const responseMoveConnectionsResponse = z.object({
 	moved_at: z.string().nullish(),
 	job_id: z.string().nullish(),
 });
-const responseMoveConnectionJobResponse = z.object({
+const responseMoveConnectionJobResponse = z.looseObject({
 	id: z.string(),
 	status: z.enum([
 		'PENDING',
@@ -446,12 +454,12 @@ const responseMoveConnectionJobResponse = z.object({
 const requestResyncConnectorRequest = z.strictObject({
 	scope: z.record(z.string(), z.array(z.string())).optional(),
 });
-const responseColumnEnabledPatchSettings = z.object({
+const responseColumnEnabledPatchSettings = z.looseObject({
 	allowed: z.boolean(),
 	reason: z.string().nullish(),
 	reason_code: z.enum(['SYSTEM_COLUMN', 'DELETED', 'OTHER']).nullish(),
 });
-const responseColumnConfigResponse = z.object({
+const responseColumnConfigResponse = z.looseObject({
 	name_in_destination: z.string(),
 	enabled: z.boolean(),
 	hashed: z.boolean(),
@@ -459,12 +467,12 @@ const responseColumnConfigResponse = z.object({
 	is_primary_key: z.boolean().nullish(),
 	target_data_type: z.string().nullish(),
 });
-const responseTableEnabledPatchSettings = z.object({
+const responseTableEnabledPatchSettings = z.looseObject({
 	allowed: z.json(),
 	reason: z.json().nullish(),
 	reason_code: z.json().nullish(),
 });
-const responseTableConfigResponse = z.object({
+const responseTableConfigResponse = z.looseObject({
 	sync_mode: z.enum(['SOFT_DELETE', 'HISTORY', 'LIVE']).nullish(),
 	name_in_destination: z.string(),
 	enabled: z.boolean(),
@@ -473,7 +481,7 @@ const responseTableConfigResponse = z.object({
 	supports_columns_config: z.boolean(),
 	supports_history_mode: z.boolean(),
 	row_filter: z
-		.object({
+		.looseObject({
 			name: z.json().nullish(),
 			description: z.json().nullish(),
 			operator: z.json().nullish(),
@@ -482,12 +490,12 @@ const responseTableConfigResponse = z.object({
 		.nullish(),
 	parent_table: z.string().nullish(),
 });
-const responseSchemaConfigResponse = z.object({
+const responseSchemaConfigResponse = z.looseObject({
 	name_in_destination: z.string(),
 	enabled: z.boolean(),
 	tables: z.record(z.string(), responseTableConfigResponse.nullish()),
 });
-const responseStandardConfigResponse = z.object({
+const responseStandardConfigResponse = z.looseObject({
 	enable_new_by_default: z.boolean().nullish(),
 	schemas: z.record(z.string(), responseSchemaConfigResponse.nullish()),
 	row_filtering_supported: z.boolean().nullish(),
@@ -538,13 +546,13 @@ const requestDropColumnSchemaRequest = z.strictObject({
 const requestDropColumnsRequest = z.strictObject({
 	schemas: z.record(z.string(), requestDropColumnSchemaRequest),
 });
-const responseTableColumnsConfigResponse = z.object({
+const responseTableColumnsConfigResponse = z.looseObject({
 	columns: z.record(z.string(), responseColumnConfigResponse.nullish()),
 });
 const requestUpdateFunctionOrConnectorSdkState = z.strictObject({
 	state: z.record(z.string(), z.json()).optional(),
 });
-const responseConnectorSyncTriggerResponse = z.object({
+const responseConnectorSyncTriggerResponse = z.looseObject({
 	result: z.enum([
 		'STARTED',
 		'PAUSED',
@@ -553,28 +561,28 @@ const responseConnectorSyncTriggerResponse = z.object({
 		'NOT_STARTED',
 	]),
 });
-const responseConnectorSyncHistoryResponse = z.object({
+const responseConnectorSyncHistoryResponse = z.looseObject({
 	start: z.string().nullish(),
 	end: z.string().nullish(),
 	status: z.string(),
 	reason: z.string().nullish(),
-	stages: z.object({
+	stages: z.looseObject({
 		extract: z
-			.object({
+			.looseObject({
 				volume: z.number().nullish(),
 				duration: z.number().nullish(),
 				rows: z.int().nullish(),
 			})
 			.nullish(),
 		process: z
-			.object({
+			.looseObject({
 				volume: z.number().nullish(),
 				duration: z.number().nullish(),
 				rows: z.int().nullish(),
 			})
 			.nullish(),
 		load: z
-			.object({
+			.looseObject({
 				volume: z.number().nullish(),
 				duration: z.number().nullish(),
 				rows: z.int().nullish(),
@@ -587,13 +595,13 @@ const requestRunSetupTestsRequest = z.strictObject({
 	trust_certificates: z.boolean().optional(),
 	trust_fingerprints: z.boolean().optional(),
 });
-const responseConnectionWarningResponse = z.object({
+const responseConnectionWarningResponse = z.looseObject({
 	type: z.string(),
 	title: z.string(),
 	message: z.string(),
 	created_at: z.string().nullish(),
 });
-const responseConnectorSdkPackageResponse = z.object({
+const responseConnectorSdkPackageResponse = z.looseObject({
 	id: z.string(),
 	connection_ids: z.array(z.string()),
 	created_by: z.string(),
@@ -603,7 +611,7 @@ const responseConnectorSdkPackageResponse = z.object({
 	file_sha256_hash: z.string().nullish(),
 	download_enabled: z.boolean(),
 });
-const responseDestinationResponse = z.object({
+const responseDestinationResponse = z.looseObject({
 	id: z.string(),
 	service: z.string(),
 	region: z.enum([
@@ -681,7 +689,14 @@ const responseDestinationResponse = z.object({
 		'+11',
 		'+12',
 	]),
-	setup_status: z.enum(['INCOMPLETE', 'CONNECTED', 'BROKEN']),
+	setup_status: z.enum([
+		'INCOMPLETE',
+		'CONNECTED',
+		'BROKEN',
+		'incomplete',
+		'connected',
+		'broken',
+	]),
 	daylight_saving_time_enabled: z.boolean().nullish(),
 	private_link_id: z.string().nullish(),
 	networking_method: z
@@ -785,7 +800,7 @@ const requestNewDestinationRequest = z.strictObject({
 	config: z.record(z.string(), z.json()).optional(),
 	auth: z.record(z.string(), z.json()).optional(),
 });
-const responseDestinationExtendedResponse = z.object({
+const responseDestinationExtendedResponse = z.looseObject({
 	id: z.string(),
 	service: z.string(),
 	region: z.enum([
@@ -863,7 +878,14 @@ const responseDestinationExtendedResponse = z.object({
 		'+11',
 		'+12',
 	]),
-	setup_status: z.enum(['INCOMPLETE', 'CONNECTED', 'BROKEN']),
+	setup_status: z.enum([
+		'INCOMPLETE',
+		'CONNECTED',
+		'BROKEN',
+		'incomplete',
+		'connected',
+		'broken',
+	]),
 	daylight_saving_time_enabled: z.boolean().nullish(),
 	private_link_id: z.string().nullish(),
 	networking_method: z
@@ -972,17 +994,17 @@ const requestRunSetupTestsRequestrundestinationsetuptests = z.strictObject({
 	trust_certificates: z.boolean().optional(),
 	trust_fingerprints: z.boolean().optional(),
 });
-const responseLogAlert = z.object({
+const responseLogAlert = z.looseObject({
 	code: z.json().nullish(),
 	message: z.json().nullish(),
 	details: z.json().nullish(),
 });
-const responseLogResponse = z.object({
+const responseLogResponse = z.looseObject({
 	id: z.string(),
 	service: z.string(),
 	enabled: z.boolean(),
 	status: z
-		.object({
+		.looseObject({
 			tasks: z.array(responseLogAlert).nullish(),
 			setup_state: z.string().nullish(),
 		})
@@ -995,12 +1017,12 @@ const requestAddLogRequest = z.strictObject({
 	enabled: z.boolean().optional(),
 	run_setup_tests: z.boolean().optional(),
 });
-const responseLogExtendedResponse = z.object({
+const responseLogExtendedResponse = z.looseObject({
 	id: z.string(),
 	service: z.string(),
 	enabled: z.boolean(),
 	status: z
-		.object({
+		.looseObject({
 			tasks: z.array(responseLogAlert).nullish(),
 			setup_state: z.string().nullish(),
 		})
@@ -1018,7 +1040,7 @@ const requestUpdateLogRequest = z.strictObject({
 	config: z.json().optional(),
 	run_setup_tests: z.boolean().optional(),
 });
-const responseLoggingServiceSetupTestResponse = z.object({
+const responseLoggingServiceSetupTestResponse = z.looseObject({
 	setup_tests: z.array(responseSetupTestResultResponse).nullish(),
 });
 const requestUpdateLogRequestupdatelogservice = z.strictObject({
@@ -1026,13 +1048,13 @@ const requestUpdateLogRequestupdatelogservice = z.strictObject({
 	config: z.record(z.string(), z.json()).optional(),
 	run_setup_tests: z.boolean().optional(),
 });
-const responseSecretsManagerResponse = z.object({
+const responseSecretsManagerResponse = z.looseObject({
 	id: z.string().nullish(),
 	type: z
 		.enum(['AWS_SECRET_MANAGER', 'AZURE_KEY_VAULT', 'HASHICORP_VAULT'])
 		.nullish(),
 	name: z.string().nullish(),
-	config: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
+	config: z.record(z.string(), z.json()).nullish(),
 	is_hybrid_deployment: z.boolean().nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
@@ -1043,7 +1065,7 @@ const requestSecretsManagerCreateRequest = z.strictObject({
 	config: z.record(z.string(), z.json()),
 	is_hybrid_deployment: z.boolean().optional(),
 });
-const responseSecretsManagerEntityItem = z.object({
+const responseSecretsManagerEntityItem = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	enabled: z.boolean().nullish(),
@@ -1054,12 +1076,12 @@ const responseSecretsManagerEntityItem = z.object({
 const requestSecretsManagerUpdateRequest = z.strictObject({
 	config: z.record(z.string(), z.json()),
 });
-const responseGroupResponse = z.object({
+const responseGroupResponse = z.looseObject({
 	id: z.string(),
 	name: z.string(),
 	created_at: z.string(),
 });
-const responseUserResponse = z.object({
+const responseUserResponse = z.looseObject({
 	id: z.string(),
 	email: z.string(),
 	verified: z.boolean(),
@@ -1079,12 +1101,12 @@ const requestAddUserToGroupRequest = z.strictObject({
 	email: z.string().optional(),
 	role: z.string().optional(),
 });
-const responseHybridDeploymentAgentUsageResponse = z.object({
+const responseHybridDeploymentAgentUsageResponse = z.looseObject({
 	schema: z.string(),
 	service: z.string(),
 	connection_id: z.string(),
 });
-const responseHybridDeploymentAgentWithUsageResponse = z.object({
+const responseHybridDeploymentAgentWithUsageResponse = z.looseObject({
 	id: z.string(),
 	version: z.string(),
 	enabled: z.boolean(),
@@ -1098,7 +1120,7 @@ const responseHybridDeploymentAgentWithUsageResponse = z.object({
 	updated_at: z.string(),
 	last_used_at: z.string(),
 });
-const responseLogServiceMetadataResponseShort = z.object({
+const responseLogServiceMetadataResponseShort = z.looseObject({
 	id: z.string(),
 	name: z.string(),
 	type: z.enum(['Log']),
@@ -1117,7 +1139,7 @@ const responseLogServiceMetadataResponseShort = z.object({
 		.nullish(),
 	service_status_updated_at: z.string().nullish(),
 });
-const responseLogServiceMetadataResponse = z.object({
+const responseLogServiceMetadataResponse = z.looseObject({
 	id: z.string(),
 	name: z.string(),
 	type: z.enum(['Log']),
@@ -1137,7 +1159,7 @@ const responseLogServiceMetadataResponse = z.object({
 		.nullish(),
 	service_status_updated_at: z.string().nullish(),
 });
-const responseFeature = z.object({
+const responseFeature = z.looseObject({
 	id: z
 		.enum([
 			'CUSTOM_DATA',
@@ -1156,7 +1178,7 @@ const responseFeature = z.object({
 		.nullish(),
 	notes: z.string().nullish(),
 });
-const responseMetadataResponseShort = z.object({
+const responseMetadataResponseShort = z.looseObject({
 	id: z.string(),
 	name: z.string(),
 	type: z.enum([
@@ -1200,7 +1222,7 @@ const responseMetadataResponseShort = z.object({
 	service_status_updated_at: z.string().nullish(),
 	supports_schema_reload: z.boolean().nullish(),
 });
-const responseMetadataResponse = z.object({
+const responseMetadataResponse = z.looseObject({
 	id: z.string(),
 	name: z.string(),
 	type: z.enum([
@@ -1247,7 +1269,7 @@ const responseMetadataResponse = z.object({
 	supports_schema_reload: z.boolean().nullish(),
 	external_secrets_keys_config: z.record(z.string(), z.json()).nullish(),
 });
-const responsePrivateLinkResponse = z.object({
+const responsePrivateLinkResponse = z.looseObject({
 	id: z.string(),
 	name: z.string(),
 	region: z.enum([
@@ -1389,7 +1411,7 @@ const requestPrivateLinkCreateRequest = z.strictObject({
 		'DATABRICKS_GCP',
 	]),
 });
-const responseProxyAgentWithCountsResponse = z.object({
+const responseProxyAgentWithCountsResponse = z.looseObject({
 	id: z.string().nullish(),
 	account_id: z.string().nullish(),
 	registered_at: z.string().nullish(),
@@ -1450,88 +1472,72 @@ const responseProxyAgentWithCountsResponse = z.object({
 	connector_count: z.int().nullish(),
 	destination_count: z.int().nullish(),
 });
-const responseProxyAgentUsageResponse = z.object({
+const responseProxyAgentUsageResponse = z.looseObject({
 	id: z.string().nullish(),
 	schema: z.string().nullish(),
 	service: z.string().nullish(),
 });
-const responseProxyAgentWithUsageResponse = z
-	.object({
-		id: z.string().nullish(),
-		account_id: z.string().nullish(),
-		registered_at: z.string().nullish(),
-		region: z
-			.enum([
-				'GCP_US_EAST4',
-				'GCP_US_WEST1',
-				'GCP_US_CENTRAL1',
-				'GCP_EUROPE_WEST3',
-				'GCP_AUSTRALIA_SOUTHEAST1',
-				'GCP_NORTHAMERICA_NORTHEAST1',
-				'GCP_EUROPE_WEST2',
-				'GCP_ASIA_SOUTHEAST1',
-				'GCP_ASIA_SOUTHEAST2',
-				'GCP_ASIA_SOUTH1',
-				'GCP_ASIA_NORTHEAST1',
-				'GCP_ASIA_NORTHEAST3',
-				'GCP_ME_CENTRAL2',
-				'AWS_US_EAST_1',
-				'AWS_US_EAST_2',
-				'AWS_US_WEST_2',
-				'AWS_AP_NORTHEAST_1',
-				'AWS_AP_NORTHEAST_2',
-				'AWS_AP_SOUTHEAST_1',
-				'AWS_AP_SOUTHEAST_2',
-				'AWS_AP_SOUTHEAST_3',
-				'AWS_EU_CENTRAL_1',
-				'AWS_EU_NORTH_1',
-				'AWS_EU_WEST_1',
-				'AWS_EU_WEST_2',
-				'AWS_EU_WEST_3',
-				'AWS_AP_SOUTH_1',
-				'AWS_CA_CENTRAL_1',
-				'AWS_US_GOV_WEST_1',
-				'AZURE_EASTUS2',
-				'AZURE_AUSTRALIAEAST',
-				'AZURE_UKSOUTH',
-				'AZURE_WESTEUROPE',
-				'AZURE_CENTRALUS',
-				'AZURE_CANADACENTRAL',
-				'AZURE_UAENORTH',
-				'AZURE_SOUTHEASTASIA',
-				'AZURE_EASTUS',
-				'AZURE_JAPANEAST',
-				'AZURE_CENTRALINDIA',
-				'AZURE_GERMANYWESTCENTRAL',
-				'AZURE_WESTUS2',
-				'AZURE_WESTUS3',
-				'AZURE_SOUTHCENTRALUS',
-				'AZURE_SWITZERLANDNORTH',
-				'AZURE_KOREACENTRAL',
-			])
-			.nullish(),
-		created_by: z.string().nullish(),
-		display_name: z.string().nullish(),
-		version: z.string().nullish(),
-		status: z.enum(['NOT_FOUND', 'CONNECTED', 'NOT_CONNECTED']).nullish(),
-		usage: z.array(responseProxyAgentUsageResponse).nullish(),
-	})
-	.refine((v) =>
-		Object.keys(v).some((k) =>
-			[
-				'id',
-				'account_id',
-				'registered_at',
-				'region',
-				'created_by',
-				'display_name',
-				'version',
-				'status',
-				'usage',
-			].includes(k),
-		),
-	);
-const responseRoleResponse = z.object({
+const responseProxyAgentWithUsageResponse = z.looseObject({
+	id: z.string().nullish(),
+	account_id: z.string().nullish(),
+	registered_at: z.string().nullish(),
+	region: z
+		.enum([
+			'GCP_US_EAST4',
+			'GCP_US_WEST1',
+			'GCP_US_CENTRAL1',
+			'GCP_EUROPE_WEST3',
+			'GCP_AUSTRALIA_SOUTHEAST1',
+			'GCP_NORTHAMERICA_NORTHEAST1',
+			'GCP_EUROPE_WEST2',
+			'GCP_ASIA_SOUTHEAST1',
+			'GCP_ASIA_SOUTHEAST2',
+			'GCP_ASIA_SOUTH1',
+			'GCP_ASIA_NORTHEAST1',
+			'GCP_ASIA_NORTHEAST3',
+			'GCP_ME_CENTRAL2',
+			'AWS_US_EAST_1',
+			'AWS_US_EAST_2',
+			'AWS_US_WEST_2',
+			'AWS_AP_NORTHEAST_1',
+			'AWS_AP_NORTHEAST_2',
+			'AWS_AP_SOUTHEAST_1',
+			'AWS_AP_SOUTHEAST_2',
+			'AWS_AP_SOUTHEAST_3',
+			'AWS_EU_CENTRAL_1',
+			'AWS_EU_NORTH_1',
+			'AWS_EU_WEST_1',
+			'AWS_EU_WEST_2',
+			'AWS_EU_WEST_3',
+			'AWS_AP_SOUTH_1',
+			'AWS_CA_CENTRAL_1',
+			'AWS_US_GOV_WEST_1',
+			'AZURE_EASTUS2',
+			'AZURE_AUSTRALIAEAST',
+			'AZURE_UKSOUTH',
+			'AZURE_WESTEUROPE',
+			'AZURE_CENTRALUS',
+			'AZURE_CANADACENTRAL',
+			'AZURE_UAENORTH',
+			'AZURE_SOUTHEASTASIA',
+			'AZURE_EASTUS',
+			'AZURE_JAPANEAST',
+			'AZURE_CENTRALINDIA',
+			'AZURE_GERMANYWESTCENTRAL',
+			'AZURE_WESTUS2',
+			'AZURE_WESTUS3',
+			'AZURE_SOUTHCENTRALUS',
+			'AZURE_SWITZERLANDNORTH',
+			'AZURE_KOREACENTRAL',
+		])
+		.nullish(),
+	created_by: z.string().nullish(),
+	display_name: z.string().nullish(),
+	version: z.string().nullish(),
+	status: z.enum(['NOT_FOUND', 'CONNECTED', 'NOT_CONNECTED']).nullish(),
+	usage: z.array(responseProxyAgentUsageResponse).nullish(),
+});
+const responseRoleResponse = z.looseObject({
 	name: z.string(),
 	description: z.string().nullish(),
 	scope: z.array(z.enum(['ACCOUNT', 'DESTINATION', 'CONNECTOR', 'TEAM'])),
@@ -1539,7 +1545,7 @@ const responseRoleResponse = z.object({
 	is_deprecated: z.boolean(),
 	replacement_role_name: z.string(),
 });
-const responseTeamResponse = z.object({
+const responseTeamResponse = z.looseObject({
 	id: z.string(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
@@ -1555,12 +1561,12 @@ const requestUpdateTeamRequest = z.strictObject({
 	description: z.string().optional(),
 	role: z.string().optional(),
 });
-const responseMembershipResponse = z.object({
+const responseMembershipResponse = z.looseObject({
 	id: z.string(),
 	role: z.string(),
 	created_at: z.string(),
 });
-const responseTeamMembershipResponse = z.object({
+const responseTeamMembershipResponse = z.looseObject({
 	user_id: z.string(),
 	role: z.string(),
 	created_at: z.string(),
@@ -1569,7 +1575,7 @@ const requestTeamMembershipRequest = z.strictObject({
 	user_id: z.string(),
 	role: z.string().optional(),
 });
-const responseTransformationProjectResponse = z.object({
+const responseTransformationProjectResponse = z.looseObject({
 	id: z.string().nullish(),
 	type: z.enum(['DBT_CORE']).nullish(),
 	created_at: z.string().nullish(),
@@ -1582,7 +1588,7 @@ const requestNewTransformationProjectRequest = z.strictObject({
 	type: z.enum(['DBT_CORE']).optional(),
 	run_tests: z.boolean().optional(),
 });
-const responseTransformationProjectDetailsResponse = z.object({
+const responseTransformationProjectDetailsResponse = z.looseObject({
 	id: z.string().nullish(),
 	type: z.enum(['DBT_CORE']).nullish(),
 	status: z.enum(['NOT_READY', 'READY', 'ERROR']).nullish(),
@@ -1592,7 +1598,7 @@ const responseTransformationProjectDetailsResponse = z.object({
 	group_id: z.string().nullish(),
 	setup_tests: z.array(responseSetupTestResultResponse).nullish(),
 });
-const responseTransformationResponse = z.object({
+const responseTransformationResponse = z.looseObject({
 	id: z.string(),
 	status: z.enum([
 		'NEW',
@@ -1606,7 +1612,7 @@ const responseTransformationResponse = z.object({
 		'PARTIALLY_SUCCEEDED',
 		'RESCHEDULED',
 	]),
-	schedule: z.object({
+	schedule: z.looseObject({
 		cron: z.array(z.string()).nullish(),
 		interval: z.int().nullish(),
 		schedule_type: z.enum(['INTEGRATED', 'TIME_OF_DAY', 'INTERVAL', 'CRON']),
@@ -1664,7 +1670,7 @@ const requestNewTransformationRequest = z.strictObject({
 	type: z.enum(['DBT_CORE', 'QUICKSTART']).optional(),
 	paused: z.boolean().optional(),
 });
-const responseTransformationPackageMetadataResponse = z.object({
+const responseTransformationPackageMetadataResponse = z.looseObject({
 	id: z.string(),
 	name: z.string(),
 	version: z.string(),
@@ -1693,7 +1699,7 @@ const requestUpdateUserRequest = z.strictObject({
 	family_name: z.string().optional(),
 	given_name: z.string().optional(),
 });
-const responseWebhookResponse = z.object({
+const responseWebhookResponse = z.looseObject({
 	id: z.string(),
 	type: z.enum(['group', 'account']),
 	url: z.string(),
@@ -1721,7 +1727,7 @@ const requestWebhookRequestmodifywebhook = z.strictObject({
 	active: z.boolean().optional(),
 	secret: z.string().optional(),
 });
-const responseWebhookTestResponse = z.object({
+const responseWebhookTestResponse = z.looseObject({
 	succeed: z.boolean(),
 	status: z.int(),
 	message: z.string().nullish(),
@@ -1734,7 +1740,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -1743,7 +1749,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseGroupResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -1757,7 +1763,7 @@ const operations = {
 		'Get Account Info from the API Key',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -1781,7 +1787,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -1790,7 +1796,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseConnectorResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -1811,7 +1817,7 @@ const operations = {
 		'Retrieve Connection Details',
 		'read',
 		z.strictObject({ connectionId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -1834,7 +1840,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -1843,7 +1849,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseCertificateDetailsResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -1857,7 +1863,7 @@ const operations = {
 		'Retrieve Connection Certificate Details',
 		'read',
 		z.strictObject({ connectionId: segment, hash: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -1880,7 +1886,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -1889,7 +1895,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseConnectionErrorResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -1907,7 +1913,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -1916,7 +1922,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseFingerprintDetailsResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -1930,7 +1936,7 @@ const operations = {
 		'Retrieve Connection Fingerprint Details',
 		'read',
 		z.strictObject({ connectionId: segment, hash: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -1949,7 +1955,7 @@ const operations = {
 		'Retrieve Move Connection Job Status',
 		'read',
 		z.strictObject({ connectionId: segment, jobId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -1968,7 +1974,7 @@ const operations = {
 		'Retrieve a Connection Schema Config',
 		'read',
 		z.strictObject({ connectionId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -1991,7 +1997,7 @@ const operations = {
 			schemaName: segment,
 			tableName: segment,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2010,7 +2016,7 @@ const operations = {
 		'Retrieve Connection State',
 		'read',
 		z.strictObject({ connectionId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2019,7 +2025,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({ state: z.record(z.string(), z.json()) }),
+			data: z.looseObject({ state: z.record(z.string(), z.json()) }),
 		}),
 		(a) => ({
 			path: `/v1/connections/${encodeURIComponent(a['connectionId'])}/state`,
@@ -2036,7 +2042,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2045,7 +2051,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseConnectorSyncHistoryResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2069,7 +2075,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2078,7 +2084,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseConnectionWarningResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2095,7 +2101,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2104,7 +2110,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseConnectorSdkPackageResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2118,7 +2124,7 @@ const operations = {
 		'Retrieve Connector SDK Package Details',
 		'read',
 		z.strictObject({ package_id: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2140,7 +2146,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2149,10 +2155,13 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
-				items: z.array(responseDestinationResponse),
-				next_cursor: z.string().nullish(),
-			}),
+			data: z.union([
+				responseDestinationResponse,
+				z.looseObject({
+					items: z.array(responseDestinationResponse),
+					next_cursor: z.string().nullish(),
+				}),
+			]),
 		}),
 		(a) => ({
 			path: `/v1/destinations`,
@@ -2163,7 +2172,7 @@ const operations = {
 		'Retrieve Destination Details',
 		'read',
 		z.strictObject({ destinationId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2186,7 +2195,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2195,7 +2204,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseCertificateDetailsResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2209,7 +2218,7 @@ const operations = {
 		'Retrieve Destination Certificate Details',
 		'read',
 		z.strictObject({ destinationId: segment, hash: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2232,7 +2241,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2241,7 +2250,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseFingerprintDetailsResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2255,7 +2264,7 @@ const operations = {
 		'Retrieve Destination Fingerprint Details',
 		'read',
 		z.strictObject({ destinationId: segment, hash: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2277,7 +2286,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2286,7 +2295,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseLogResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2300,7 +2309,7 @@ const operations = {
 		'Retrieve Account Log Service',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2317,7 +2326,7 @@ const operations = {
 		'Retrieve Group Log Service Details',
 		'read',
 		z.strictObject({ logId }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2337,7 +2346,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2346,7 +2355,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseSecretsManagerResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2363,7 +2372,7 @@ const operations = {
 			esm_id: z.string().optional(),
 			type: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2372,7 +2381,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseSecretsManagerEntityItem),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2386,7 +2395,7 @@ const operations = {
 		'Retrieve External Secrets Manager Details',
 		'read',
 		z.strictObject({ esmId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2405,7 +2414,7 @@ const operations = {
 		'List Entities Using an External Secrets Manager',
 		'read',
 		z.strictObject({ esmId: segment, type: z.string().optional() }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2414,7 +2423,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseSecretsManagerEntityItem),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2428,7 +2437,7 @@ const operations = {
 		'Retrieve Group Details',
 		'read',
 		z.strictObject({ groupId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2450,7 +2459,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2459,7 +2468,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseConnectorResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2473,7 +2482,7 @@ const operations = {
 		'Retrieve Group Public SSH Key',
 		'read',
 		z.strictObject({ groupId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2482,7 +2491,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({ public_key: z.string() }),
+			data: z.looseObject({ public_key: z.string() }),
 		}),
 		(a) => ({
 			path: `/v1/groups/${encodeURIComponent(a['groupId'])}/public-key`,
@@ -2492,7 +2501,7 @@ const operations = {
 		'Retrieve Group Service Account',
 		'read',
 		z.strictObject({ groupId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2501,7 +2510,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({ service_account: z.string() }),
+			data: z.looseObject({ service_account: z.string() }),
 		}),
 		(a) => ({
 			path: `/v1/groups/${encodeURIComponent(a['groupId'])}/service-account`,
@@ -2516,7 +2525,7 @@ const operations = {
 			limit: z.int().optional(),
 			active: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2525,7 +2534,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseUserResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2543,7 +2552,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2552,7 +2561,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseHybridDeploymentAgentWithUsageResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2566,7 +2575,7 @@ const operations = {
 		'Returns Hybrid Deployment Agent Details',
 		'read',
 		z.strictObject({ agentId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2588,7 +2597,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2597,7 +2606,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseLogServiceMetadataResponseShort),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2611,7 +2620,7 @@ const operations = {
 		'Retrieve Log Service Type Metadata',
 		'read',
 		z.strictObject({ service: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2633,7 +2642,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2642,7 +2651,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseMetadataResponseShort),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2656,7 +2665,7 @@ const operations = {
 		'Retrieve Connector Configuration Metadata',
 		'read',
 		z.strictObject({ service: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2678,7 +2687,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2687,7 +2696,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responsePrivateLinkResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2701,7 +2710,7 @@ const operations = {
 		'Retrieve Private Link Details',
 		'read',
 		z.strictObject({ privateLinkId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2723,7 +2732,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2732,7 +2741,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseProxyAgentWithCountsResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2746,7 +2755,13 @@ const operations = {
 		'Retrieve Proxy Agent Details',
 		'read',
 		z.strictObject({ agentId: segment }),
-		responseProxyAgentWithUsageResponse,
+		z.union([
+			z.looseObject({
+				code: z.string(),
+				data: responseProxyAgentWithUsageResponse,
+			}),
+			responseProxyAgentWithUsageResponse,
+		]),
 		(a) => ({ path: `/v1/proxy/${encodeURIComponent(a['agentId'])}` }),
 	),
 	'proxy.getProxyAgentConnections': operation(
@@ -2757,7 +2772,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2766,8 +2781,8 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
-				items: z.array(z.object({ connection_id: z.string().nullish() })),
+			data: z.looseObject({
+				items: z.array(z.looseObject({ connection_id: z.string().nullish() })),
 				next_cursor: z.string().nullish(),
 			}),
 		}),
@@ -2783,7 +2798,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2792,7 +2807,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseRoleResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2809,7 +2824,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2818,7 +2833,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseTeamResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2832,7 +2847,7 @@ const operations = {
 		'Retrieve Team Details',
 		'read',
 		z.strictObject({ teamId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2853,7 +2868,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2862,7 +2877,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseMembershipResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2876,7 +2891,7 @@ const operations = {
 		'Retrieve Connection Membership',
 		'read',
 		z.strictObject({ teamId: segment, connectionId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2899,7 +2914,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2908,7 +2923,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseMembershipResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2922,7 +2937,7 @@ const operations = {
 		'Retrieve Group Membership Details',
 		'read',
 		z.strictObject({ teamId: segment, groupId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2946,7 +2961,7 @@ const operations = {
 			limit: z.int().optional(),
 			active: z.boolean().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2955,7 +2970,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseTeamMembershipResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -2969,7 +2984,7 @@ const operations = {
 		'Retrieve User Membership in a Team',
 		'read',
 		z.strictObject({ teamId: segment, userId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -2991,7 +3006,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3000,7 +3015,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseTransformationProjectResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -3014,7 +3029,7 @@ const operations = {
 		'Retrieve Transformation Project Details',
 		'read',
 		z.strictObject({ projectId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3039,7 +3054,7 @@ const operations = {
 			project_id: z.string().optional(),
 			type: z.enum(['DBT_CORE', 'QUICKSTART']).optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3048,7 +3063,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseTransformationResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -3073,7 +3088,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3082,7 +3097,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseTransformationPackageMetadataResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -3101,7 +3116,7 @@ const operations = {
 		'Retrieve a Quickstart Package Metadata Details',
 		'read',
 		z.strictObject({ package_definition_id: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3120,7 +3135,7 @@ const operations = {
 		'Retrieve Transformation Details',
 		'read',
 		z.strictObject({ transformationId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3145,7 +3160,7 @@ const operations = {
 			user_type: z.string().optional(),
 			has_api_key: z.string().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3154,7 +3169,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseUserResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -3174,7 +3189,7 @@ const operations = {
 		'Retrieve User Details',
 		'read',
 		z.strictObject({ userId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3195,7 +3210,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3204,7 +3219,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseMembershipResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -3218,7 +3233,7 @@ const operations = {
 		'Retrieve Connection Membership',
 		'read',
 		z.strictObject({ userId: segment, connectionId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3241,7 +3256,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3250,7 +3265,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseMembershipResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -3264,7 +3279,7 @@ const operations = {
 		'Retrieve Group Membership Details',
 		'read',
 		z.strictObject({ userId: segment, groupId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3286,7 +3301,7 @@ const operations = {
 			cursor: z.string().optional(),
 			limit: z.int().optional(),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3295,7 +3310,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({
+			data: z.looseObject({
 				items: z.array(responseWebhookResponse),
 				next_cursor: z.string().nullish(),
 			}),
@@ -3309,7 +3324,7 @@ const operations = {
 		'Retrieve Webhook Details',
 		'read',
 		z.strictObject({ webhookId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3326,7 +3341,7 @@ const operations = {
 		'(Deprecated) Approve a Certificate',
 		'destructive',
 		z.strictObject({ body: requestTrustCertificateRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3342,7 +3357,7 @@ const operations = {
 		'Create a Connection',
 		'destructive',
 		z.strictObject({ body: requestNewConnectorRequestV1 }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3359,7 +3374,7 @@ const operations = {
 		'Delete a Connection',
 		'destructive',
 		z.strictObject({ connectionId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3381,7 +3396,7 @@ const operations = {
 			connectionId: segment,
 			body: requestUpdateConnectorRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3405,7 +3420,7 @@ const operations = {
 			connectionId: segment,
 			body: requestApproveCertificateRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3426,7 +3441,7 @@ const operations = {
 		'Revoke Connection Certificate',
 		'destructive',
 		z.strictObject({ connectionId: segment, hash: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3448,7 +3463,7 @@ const operations = {
 			connectionId: segment,
 			body: requestConnectCardConfigRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3472,7 +3487,7 @@ const operations = {
 			connectionId: segment,
 			body: requestDismissConnectionWarningsRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3492,7 +3507,7 @@ const operations = {
 		'Revoke Connection Fingerprint',
 		'destructive',
 		z.strictObject({ connectionId: segment, hash: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3514,7 +3529,7 @@ const operations = {
 			connectionId: segment,
 			body: requestMoveConnectionsRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3538,7 +3553,7 @@ const operations = {
 			connectionId: segment,
 			body: requestResyncConnectorRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3561,7 +3576,7 @@ const operations = {
 			connectionId: segment,
 			body: requestStandardConfigCreateRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3585,7 +3600,7 @@ const operations = {
 			connectionId: segment,
 			body: requestStandardConfigUpdateRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3606,7 +3621,7 @@ const operations = {
 		'Drop Blocked Columns from the Destination.',
 		'destructive',
 		z.strictObject({ connectionId: segment, body: requestDropColumnsRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3629,7 +3644,7 @@ const operations = {
 			connectionId: segment,
 			body: z.strictObject({ exclude_mode: z.string().optional() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3653,7 +3668,7 @@ const operations = {
 			connectionId: segment,
 			body: z.record(z.string(), z.array(z.string())),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3677,7 +3692,7 @@ const operations = {
 			schemaName: segment,
 			body: requestSchemaUpdateRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3703,7 +3718,7 @@ const operations = {
 			tableName: segment,
 			body: requestTableUpdateRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3729,7 +3744,7 @@ const operations = {
 			tableName: segment,
 			columnName: segment,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3754,7 +3769,7 @@ const operations = {
 			columnName: segment,
 			body: requestColumnUpdateRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3778,7 +3793,7 @@ const operations = {
 			connectionId: segment,
 			body: requestUpdateFunctionOrConnectorSdkState,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3787,7 +3802,7 @@ const operations = {
 				'SuccessWithWarning',
 			]),
 			message: z.string().nullish(),
-			data: z.object({ state: z.record(z.string(), z.json()) }),
+			data: z.looseObject({ state: z.record(z.string(), z.json()) }),
 		}),
 		(a) => ({
 			path: `/v1/connections/${encodeURIComponent(a['connectionId'])}/state`,
@@ -3802,7 +3817,7 @@ const operations = {
 			connectionId: segment,
 			body: z.strictObject({ force: z.boolean().optional() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3826,7 +3841,7 @@ const operations = {
 			connectionId: segment,
 			body: requestRunSetupTestsRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3847,7 +3862,7 @@ const operations = {
 		'Delete Connector SDK Package',
 		'destructive',
 		z.strictObject({ package_id: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3866,7 +3881,7 @@ const operations = {
 		'Create a Destination',
 		'destructive',
 		z.strictObject({ body: requestNewDestinationRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3883,7 +3898,7 @@ const operations = {
 		'Delete a Destination',
 		'destructive',
 		z.strictObject({ destinationId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3905,7 +3920,7 @@ const operations = {
 			destinationId: segment,
 			body: requestUpdateDestinationRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3929,7 +3944,7 @@ const operations = {
 			destinationId: segment,
 			body: requestApproveCertificateRequestapprovedestinationcertificate,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3950,7 +3965,7 @@ const operations = {
 		'Revoke Destination Certificate',
 		'destructive',
 		z.strictObject({ destinationId: segment, hash: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3969,7 +3984,7 @@ const operations = {
 		'Revoke Destination Fingerprint',
 		'destructive',
 		z.strictObject({ destinationId: segment, hash: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -3991,7 +4006,7 @@ const operations = {
 			destinationId: segment,
 			body: requestRunSetupTestsRequestrundestinationsetuptests,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4012,7 +4027,7 @@ const operations = {
 		'Create a Group Log Service',
 		'destructive',
 		z.strictObject({ body: requestAddLogRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4029,7 +4044,7 @@ const operations = {
 		'Create Account Log Service',
 		'destructive',
 		z.strictObject({ body: requestAddAccountLogRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4050,7 +4065,7 @@ const operations = {
 		'Delete Account Log Service',
 		'destructive',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4066,7 +4081,7 @@ const operations = {
 		'Update Account Log Service',
 		'destructive',
 		z.strictObject({ body: requestUpdateLogRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4087,7 +4102,7 @@ const operations = {
 		'Run Account Log Service Setup Tests',
 		'destructive',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4104,7 +4119,7 @@ const operations = {
 		'Delete a Group Log Service',
 		'destructive',
 		z.strictObject({ logId }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4126,7 +4141,7 @@ const operations = {
 			logId,
 			body: requestUpdateLogRequestupdatelogservice,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4147,7 +4162,7 @@ const operations = {
 		'Run Group Log Service Setup Tests',
 		'destructive',
 		z.strictObject({ logId }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4167,7 +4182,7 @@ const operations = {
 		'Create an External Secrets Manager',
 		'write',
 		z.strictObject({ body: requestSecretsManagerCreateRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4188,7 +4203,7 @@ const operations = {
 		'Delete an External Secrets Manager',
 		'destructive',
 		z.strictObject({ esmId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4210,7 +4225,7 @@ const operations = {
 			esmId: segment,
 			body: requestSecretsManagerUpdateRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4231,7 +4246,7 @@ const operations = {
 		'Delete a Group',
 		'destructive',
 		z.strictObject({ groupId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4253,7 +4268,7 @@ const operations = {
 			groupId: segment,
 			body: z.strictObject({ name: z.string().optional() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4274,7 +4289,7 @@ const operations = {
 		'Add a User to a Group',
 		'destructive',
 		z.strictObject({ groupId: segment, body: requestAddUserToGroupRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4294,7 +4309,7 @@ const operations = {
 		'Remove a User from a Group',
 		'destructive',
 		z.strictObject({ groupId: segment, userId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4313,7 +4328,7 @@ const operations = {
 		'Delete a Hybrid Deployment Agent',
 		'destructive',
 		z.strictObject({ agentId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4332,7 +4347,7 @@ const operations = {
 		'Create a Private Link',
 		'write',
 		z.strictObject({ body: requestPrivateLinkCreateRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4349,7 +4364,7 @@ const operations = {
 		'Delete a Private Link',
 		'destructive',
 		z.strictObject({ privateLinkId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4371,7 +4386,7 @@ const operations = {
 			privateLinkId: segment,
 			body: z.record(z.string(), z.json()),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4392,7 +4407,7 @@ const operations = {
 		'Delete a Proxy Agent',
 		'destructive',
 		z.strictObject({ agentId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4411,7 +4426,7 @@ const operations = {
 		'Create a Team',
 		'write',
 		z.strictObject({ body: requestTeamRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4428,7 +4443,7 @@ const operations = {
 		'Delete a Team',
 		'destructive',
 		z.strictObject({ teamId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4447,7 +4462,7 @@ const operations = {
 		'Update a Team',
 		'write',
 		z.strictObject({ teamId: segment, body: requestUpdateTeamRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4471,7 +4486,7 @@ const operations = {
 			teamId: segment,
 			body: z.strictObject({ id: z.string(), role: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4492,7 +4507,7 @@ const operations = {
 		'Delete Connection Membership',
 		'destructive',
 		z.strictObject({ teamId: segment, connectionId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4515,7 +4530,7 @@ const operations = {
 			connectionId: segment,
 			body: z.strictObject({ role: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4539,7 +4554,7 @@ const operations = {
 			teamId: segment,
 			body: z.strictObject({ id: z.string(), role: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4560,7 +4575,7 @@ const operations = {
 		'Delete Group Membership',
 		'destructive',
 		z.strictObject({ teamId: segment, groupId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4583,7 +4598,7 @@ const operations = {
 			groupId: segment,
 			body: z.strictObject({ role: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4604,7 +4619,7 @@ const operations = {
 		'Delete Team from Account',
 		'destructive',
 		z.strictObject({ teamId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4623,7 +4638,7 @@ const operations = {
 		'Add a User to the Team',
 		'destructive',
 		z.strictObject({ teamId: segment, body: requestTeamMembershipRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4644,7 +4659,7 @@ const operations = {
 		'Delete a User from a Team',
 		'destructive',
 		z.strictObject({ teamId: segment, userId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4667,7 +4682,7 @@ const operations = {
 			userId: segment,
 			body: z.strictObject({ role: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4688,7 +4703,7 @@ const operations = {
 		'Create Transformation Project',
 		'destructive',
 		z.strictObject({ body: requestNewTransformationProjectRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4709,7 +4724,7 @@ const operations = {
 		'Delete Transformation Project',
 		'destructive',
 		z.strictObject({ projectId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4734,7 +4749,7 @@ const operations = {
 				run_tests: z.boolean().optional(),
 			}),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4755,7 +4770,7 @@ const operations = {
 		'Test Transformation Project',
 		'destructive',
 		z.strictObject({ projectId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4775,7 +4790,7 @@ const operations = {
 		'Create a Transformation',
 		'destructive',
 		z.strictObject({ body: requestNewTransformationRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4792,7 +4807,7 @@ const operations = {
 		'Delete a Transformation',
 		'destructive',
 		z.strictObject({ transformationId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4814,7 +4829,7 @@ const operations = {
 			transformationId: segment,
 			body: requestUpdateTransformationRequest,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4835,7 +4850,7 @@ const operations = {
 		'Cancel Running Transformation',
 		'destructive',
 		z.strictObject({ transformationId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4857,7 +4872,7 @@ const operations = {
 			transformationId: segment,
 			body: z.strictObject({ full_refresh: z.boolean().optional() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4877,7 +4892,7 @@ const operations = {
 		'Upgrade Transformation Package',
 		'destructive',
 		z.strictObject({ transformationId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4896,7 +4911,7 @@ const operations = {
 		'Invite a User',
 		'destructive',
 		z.strictObject({ body: requestNewUserRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4913,7 +4928,7 @@ const operations = {
 		'Delete a User',
 		'destructive',
 		z.strictObject({ userId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4932,7 +4947,7 @@ const operations = {
 		'Update a User',
 		'destructive',
 		z.strictObject({ userId: segment, body: requestUpdateUserRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4956,7 +4971,7 @@ const operations = {
 			userId: segment,
 			body: z.strictObject({ id: z.string(), role: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -4977,7 +4992,7 @@ const operations = {
 		'Delete Connection Membership',
 		'destructive',
 		z.strictObject({ userId: segment, connectionId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -5001,7 +5016,7 @@ const operations = {
 			connectionId: segment,
 			body: z.strictObject({ role: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -5025,7 +5040,7 @@ const operations = {
 			userId: segment,
 			body: z.strictObject({ id: z.string(), role: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -5046,7 +5061,7 @@ const operations = {
 		'Delete Group Membership',
 		'destructive',
 		z.strictObject({ userId: segment, groupId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -5069,7 +5084,7 @@ const operations = {
 			groupId: segment,
 			body: z.strictObject({ role: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -5089,7 +5104,7 @@ const operations = {
 		'Delete Account Role',
 		'destructive',
 		z.strictObject({ userId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -5108,7 +5123,7 @@ const operations = {
 		'Create an Account Webhook',
 		'destructive',
 		z.strictObject({ body: requestWebhookRequest }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -5128,7 +5143,7 @@ const operations = {
 			groupId: segment,
 			body: requestWebhookRequestcreategroupwebhook,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -5149,7 +5164,7 @@ const operations = {
 		'Delete a Webhook',
 		'destructive',
 		z.strictObject({ webhookId: segment }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -5171,7 +5186,7 @@ const operations = {
 			webhookId: segment,
 			body: requestWebhookRequestmodifywebhook,
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -5195,7 +5210,7 @@ const operations = {
 			webhookId: segment,
 			body: z.strictObject({ event: z.string() }),
 		}),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',
@@ -5216,7 +5231,7 @@ const operations = {
 		'Create a Group',
 		'write',
 		z.strictObject({ body: z.strictObject({ name: z.string().optional() }) }),
-		z.object({
+		z.looseObject({
 			code: z.enum([
 				'Success',
 				'Created',

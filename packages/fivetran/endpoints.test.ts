@@ -254,3 +254,19 @@ it('strips receiver credentials from webhook details', async () => {
 	);
 	await expect(invoke(fixture)).resolves.toEqual(response);
 });
+
+it('keeps extension fields while removing nested credentials', async () => {
+	const entry = cases.find((row) => row.id === 'account.getAccountInfo')!;
+	const extra = {
+		region: 'west',
+		client_secret: 'private',
+		headers: { Authorization: 'private' },
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ ...entry.response, extra }));
+	await expect(invoke(entry)).resolves.toEqual({
+		...entry.response,
+		extra: { region: 'west' },
+	});
+});
