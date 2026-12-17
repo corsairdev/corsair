@@ -55,3 +55,16 @@ it('accepts imported transactions and payment changes without adjustment access'
 	update.data.adjustments = undefined;
 	expect(outputs[op].parse(update).data.id).toBe(update.data.id);
 });
+
+it('preserves only the card availability flags in checkout settings', () => {
+	for (const op of [
+		'settings.getCheckoutPaymentMethod',
+		'settings.updateCheckoutPaymentMethod',
+	] as const) {
+		const { data } = outputs[op].parse(examples.find((e) => e.op === op)!.body);
+		expect(data.payment_methods.card).toEqual({
+			enabled: expect.any(Boolean),
+			available: expect.any(Boolean),
+		});
+	}
+});

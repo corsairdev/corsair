@@ -746,6 +746,7 @@ const inputUpdateCheckoutFeaturesBody47 = z.strictObject({
 });
 const args19 = z.strictObject({ body: inputUpdateCheckoutFeaturesBody47 });
 const responsePaymentMethods48 = responseObject({
+	card: z.object({ enabled: z.boolean(), available: z.boolean() }).optional(),
 	alipay: responseObject({ enabled: z.boolean(), available: z.boolean() }),
 	apple_pay: responseObject({ enabled: z.boolean(), available: z.boolean() }),
 	bancontact: responseObject({ enabled: z.boolean(), available: z.boolean() }),
