@@ -37,6 +37,8 @@ const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
  * field names can hold spaces or an ampersand; they are encoded like any
  * other value.
  */
+// unknown: a validated input value whose type differs per route (a name, an
+// id or a number); it is only turned into a string here.
 export function encodeNinoxPathValue(name: string, raw: unknown): string {
 	const value = String(raw);
 	if (value === '' || value === '.' || value === '..') {

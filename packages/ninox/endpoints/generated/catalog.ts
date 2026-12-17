@@ -246,7 +246,7 @@ export const ninoxGeneratedEndpointMeta = {
 	},
 	'files.uploadToRecord': {
 		description:
-			'Uploads a file and attaches it to a record in a single multipart/form-data request, with the file in the `file` form field, like the Ninox 3 files endpoint. No presigned URL or complete step is needed. The file is streamed to storage without being held in memory whole, up to about 448 GiB per file, or the storage quota if that is lower. For a larger file, up to 5 TiB, use the presigned upload (`.../files/upload-url`, then `.../files/complete`). The returned object can also be stored in a file-type field.',
+			'Upload a file and attach it to a record in one multipart request (the file in the `file` field). Through Corsair the file can be up to 50 MB; for a larger one use files.createUploadUrl, upload the parts to the URLs it returns, then files.completeUpload.',
 		riskLevel: 'write',
 	},
 	'functions.create': {
@@ -354,7 +354,7 @@ export const ninoxGeneratedEndpointMeta = {
 	},
 	'reports.create': {
 		description:
-			"Creates a report (print layout) for a table. Omit `objects` to auto-generate a layout from the table's current fields, matching the report designer's automatic layout option. Send an **array** instead to create, update and remove several reports in one call, like the Ninox 3 reports endpoint: an entry with no `id` is created, one with an `id` is updated, and one with `_deleted: true` is removed. The array form answers 200 with `{createdAndUpdated, removed}`; a single object answers 201 with the report, as before. Entries are applied in order and are not one transaction, so a failure part-way leaves the earlier entries applied.",
+			"Create a report (print layout) for a table. Leave `objects` out and Ninox lays it out from the table's current fields, like the report designer's automatic layout. reports.update changes a report and reports.delete removes one.",
 		riskLevel: 'write',
 	},
 	'reports.delete': {

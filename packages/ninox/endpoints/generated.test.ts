@@ -18,6 +18,8 @@ jest.mock('corsair/http', () => ({
 const logEvent = jest.fn();
 jest.mock('corsair/core', () => ({
 	...jest.requireActual('corsair/core'),
+	// unknown[]: the call is passed through to a jest.fn() as it came, so the
+	// test can assert on it; the real signature lives in corsair/core.
 	logEventFromContext: (...args: unknown[]) => logEvent(...args),
 }));
 const transport = jest.mocked(request);
@@ -356,6 +358,56 @@ describe('generated requests', () => {
 		expect(options.formData?.hasHeader).toBe('true');
 		expect(options.formData?.file).toBeInstanceOf(Blob);
 		expect(await (options.formData?.file as Blob).text()).toBe('name\nAna\n');
+	});
+
+	it('uploads a file to a record as multipart', async () => {
+		transport.mockResolvedValueOnce({ data: { name: 'scan.pdf', size: 4 } });
+		const result = await call('files.uploadToRecord', {
+			moduleName: 'crm',
+			tableName: 'contacts',
+			recordId: 7,
+			file: {
+				base64: Buffer.from('%PDF').toString('base64'),
+				filename: 'scan.pdf',
+				contentType: 'application/pdf',
+			},
+		});
+		const { options } = lastRequest();
+		expect(options.method).toBe('POST');
+		expect(options.url).toBe(
+			`/workspace/${SAVED}/modules/crm/tables/contacts/records/7/files`,
+		);
+		expect(options.body).toBeUndefined();
+		expect(Object.keys(options.formData ?? {})).toEqual(['file']);
+		const file = options.formData?.file as File;
+		expect(file).toBeInstanceOf(Blob);
+		expect(file.name).toBe('scan.pdf');
+		expect(file.type).toBe('application/pdf');
+		expect(await file.text()).toBe('%PDF');
+		expect(result).toEqual({ data: { name: 'scan.pdf', size: 4 } });
+	});
+
+	it('uploads a report template as multipart', async () => {
+		const answer = { data: { fileName: 'carbone-report000001.docx' } };
+		transport.mockResolvedValueOnce(answer);
+		const result = await call('reports.uploadTemplate', {
+			reportId: 'report000001',
+			file: {
+				base64: Buffer.from('PK').toString('base64'),
+				filename: 'invoice.docx',
+				contentType:
+					'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+			},
+		});
+		const { options } = lastRequest();
+		expect(options.method).toBe('POST');
+		expect(options.url).toBe(`/workspace/${SAVED}/reports/report000001/files`);
+		expect(options.body).toBeUndefined();
+		const file = options.formData?.file as File;
+		expect(file).toBeInstanceOf(Blob);
+		expect(file.name).toBe('invoice.docx');
+		expect(await file.text()).toBe('PK');
+		expect(result).toEqual(answer);
 	});
 
 	it('returns a downloaded report template as a file', async () => {
