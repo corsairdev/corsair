@@ -13,6 +13,7 @@ import { highlevelTokenClaims } from './location-token';
 
 const BASE = 'https://services.leadconnectorhq.com';
 const UNINSTALL_API_VERSION = 'v3';
+const UNINSTALL_REASON = 'Disconnected in Corsair by the user';
 
 export type HighLevelUninstallResult = 'revoked' | 'failed' | 'noToken';
 
@@ -33,13 +34,17 @@ export async function uninstallHighLevelApp(
 	// An OAuth token without the claims HighLevel's call needs can't be
 	// uninstalled from here; the person can still remove the app in HighLevel.
 	if (!appId || !authClassId) return 'failed';
-	const body =
+	const target =
 		authClass === 'Company'
 			? { companyId: authClassId }
 			: authClass === 'Location'
 				? { locationId: authClassId }
 				: undefined;
-	if (!body) return 'failed';
+	if (!target) return 'failed';
+	// HighLevel refuses an uninstall made with the app's own token without a
+	// reason: 400 "Reason is required when uninstalling the application as a
+	// developer." Its docs list `reason` as optional; the API does not.
+	const body = { ...target, reason: UNINSTALL_REASON };
 
 	const response = await fetch(
 		`${BASE}/marketplace/app/${encodeURIComponent(appId)}/installations`,
