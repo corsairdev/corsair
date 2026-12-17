@@ -1,0 +1,297 @@
+---
+title: "MailChannels API: Outbound"
+sidebarTitle: "Outbound"
+description: "MailChannels API reference for Outbound: 5 `mailchannels.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MailChannels API reference](/plugins/mailchannels/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAlertCounts
+
+`outbound.getAlertCounts`
+
+Get alert counts
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.outbound.getAlertCounts({
+	body: { end_date: 'end_date_1', sender_id: 'sender_1', start_date: 'start_date_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end_date: string,
+  interval?: days | hours | weeks,
+  sender_id: string,
+  start_date: string,
+  sub_account_filter?: parent | subaccount
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, number>`
+
+
+---
+
+## getAlerts
+
+`outbound.getAlerts`
+
+Get alerts
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.outbound.getAlerts({
+	body: { end_date: 'end_date_1', sender_id: 'sender_1', start_date: 'start_date_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  condition_name?: SENDING_SPAM | INVALID_RECIPIENTS | POOR_DELIVERABILITY | SB01 | SB02 | STF | ESA | IP_VOLUME | IP_NDR_VOLUME | IP_ENV_SENDER | FBL_BLOCK_550,
+  end_date: string,
+  env_sender?: string,
+  env_sender_domain?: string,
+  ip_address?: string,
+  sender_id: string,
+  start_date: string,
+  sub_account_filter?: parent | subaccount
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  auth_id?: string,
+  condition?: {
+    description?: string,
+    type?: string
+  },
+  condition_name?: string,
+  envelope_sender?: string,
+  ip_address?: string,
+  parent?: string | null,
+  sender_id?: string,
+  timestamp?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSenderProfile
+
+`outbound.getSenderProfile`
+
+Get sender profile
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.outbound.getSenderProfile({
+	body: { end_date: 'end_date_1', senderid: 'senderid_1', start_date: 'start_date_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end_date: string,
+  interval?: days | hours | weeks,
+  senderid: string,
+  start_date: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `counts` | `object` | Yes | — |
+| `policyDisposition` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+Record<string, {
+  blocked: number,
+  delivered: number,
+  queued: number,
+  rejected: number,
+  sent: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestSenderDelisting
+
+`outbound.requestSenderDelisting`
+
+Request sender delisting
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.outbound.requestSenderDelisting({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | No | — |
+| `sender` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## searchTrafficLogs
+
+`outbound.searchTrafficLogs`
+
+Search traffic logs
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.outbound.searchTrafficLogs({
+	body: { delivered: 'Y' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_at` | `number` | No | — |
+| `count` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  delivered?: Y | N,
+  end_date?: string,
+  lastcmd?: string,
+  message_id?: string,
+  rcpt?: string,
+  rspcode?: number,
+  rspmsg?: string,
+  sender?: string,
+  sender_id?: string,
+  spam_disposition?: CONFIRMED | SUSPECT | BULK | UNKNOWN,
+  start_date?: string,
+  subject?: string,
+  upstream?: string,
+  upstream_hostname?: string,
+  virus_disposition?: CONFIRMED | HIGH | MEDIUM | UNKNOWN
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notice` | `string` | No | — |
+| `results` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  @timestamp?: string,
+  auth?: string,
+  delivered?: string,
+  lastcmd?: string,
+  message_id?: string,
+  rcpt?: string,
+  remediation_options?: DELIST,
+  rspcode?: string,
+  rspmsg?: string,
+  sender?: string,
+  sender_id?: string,
+  size?: number,
+  spam_disposition?: string,
+  subject?: string,
+  upstream_hostname?: string,
+  virus_disposition?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

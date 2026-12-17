@@ -874,6 +874,7 @@ export const BaseProviders = [
 	'mailbluster',
 	'mailboxlayer',
 	'mailboxvalidator',
+	'mailchannels',
 	'mailcheck',
 	'mailchimp',
 	'mailcoach',
@@ -2481,6 +2482,7 @@ export const ProviderDisplayNames = {
 	mailbluster: 'MailBluster',
 	mailboxlayer: 'MailboxLayer',
 	mailboxvalidator: 'MailboxValidator',
+	mailchannels: 'MailChannels',
 	mailcheck: 'Mailcheck',
 	mailchimp: 'Mailchimp',
 	mailcoach: 'Mailcoach',
@@ -4095,6 +4097,7 @@ export type AllProviders =
 	| 'mailbluster'
 	| 'mailboxlayer'
 	| 'mailboxvalidator'
+	| 'mailchannels'
 	| 'mailcheck'
 	| 'mailchimp'
 	| 'mailcoach'

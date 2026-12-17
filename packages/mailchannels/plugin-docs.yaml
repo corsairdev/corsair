@@ -1,0 +1,143 @@
+displayName: MailChannels
+description: "Send and preview MailChannels email, inspect delivery metrics, manage inbound domains and search outbound traffic."
+category: email
+domain: mailchannels.com
+recommendedAuth: api_key
+overviewNote: |
+  Store the API key with set_api_key. Each service requires its own permissions. Use email.preview before sending. To verify [webhook batches](https://docs.mailchannels.com/email-api/webhooks), store JSON with keyId, publicKey (PEM) and customerHandle using set_webhook_signature. Pin the public key from the official webhook public-key endpoint. Update it after rotation. Forward unmodified JSON and signature headers.
+  Includes Email API, inbound provisioning and outbound search operations. Excludes password and API key management, login links, inline private keys and raw file uploads. The webhook verifier accepts the documented single Ed25519 signature over Content-Digest within five minutes. It checks every customer handle and emits only event names and timestamps.
+  See the [API reference](https://docs.mailchannels.com/email-api.yaml). Store credentials separately for each account. Configuration options apply only to the default tenant without an explicit account.
+examples:
+  read:
+    path: email.usage
+    args: {}
+  write:
+    path: email.registerCustomTrackingDomain
+    args: {"body": {"hostname": "hostname_1", "name": "Example", "scope": "click"}}
+apiExamples:
+  email.activateSubAccount:
+    args: {"handle": "handle_1"}
+  email.checkDomain:
+    args: {"body": {"domain": "domain_1"}}
+  email.createDKIMKeyPair:
+    args: {"domain": "domain_1", "body": {"selector": "selector_1"}}
+  email.createSubAccount:
+    args: {"body": {"company_name": "company_name_1"}}
+  email.createSuppressionEntries:
+    args: {"body": {"suppression_entries": [{"recipient": "recipient_1"}]}}
+  email.deleteCustomTrackingDomain:
+    args: {"hostname": "hostname_1", "scope": "click"}
+  email.deleteCustomerWebhooks:
+    args: {}
+  email.deleteSubAccount:
+    args: {"handle": "handle_1"}
+  email.deleteSubAccountLimit:
+    args: {"handle": "handle_1"}
+  email.deleteSuppressionEntry:
+    args: {"recipient": "recipient_1"}
+  email.preview:
+    args: {"dry-run": true, "body": {"content": [{"type": "type_1", "value": "value_1"}], "from": {"email": "member@example.com"}, "personalizations": [{"to": [{"email": "member@example.com"}]}], "subject": "subject_1"}}
+  email.registerCustomTrackingDomain:
+    args: {"body": {"hostname": "hostname_1", "name": "Example", "scope": "click"}}
+  email.removeWebhookFailureThreshold:
+    args: {"endpoint": "endpoint_1"}
+  email.resendEvents:
+    args: {"batch_id": 1}
+  email.retrieveCustomTrackingDomains:
+    args: {"limit": 1, "offset": 1}
+  email.retrieveCustomerWebhooks:
+    args: {}
+  email.retrieveDKIMKeys:
+    args: {"domain": "domain_1", "offset": 1, "limit": 1}
+  email.retrieveEngagementMetrics:
+    args: {}
+  email.retrievePerformanceMetrics:
+    args: {}
+  email.retrieveRecipientBehaviourMetrics:
+    args: {}
+  email.retrieveSenderMetrics:
+    args: {"sender_type": "campaigns", "limit": 1, "offset": 1}
+  email.retrieveSubAccountLimit:
+    args: {"handle": "handle_1"}
+  email.retrieveSubAccountUsageStats:
+    args: {"handle": "handle_1"}
+  email.retrieveSubAccounts:
+    args: {"limit": 1, "offset": 1}
+  email.retrieveSuppressionList:
+    args: {"limit": 1, "offset": 1}
+  email.retrieveVolumeMetrics:
+    args: {}
+  email.retrieveWebhookBatches:
+    args: {"limit": 1, "offset": 1}
+  email.rotateDKIMKeyPair:
+    args: {"domain": "domain_1", "selector": "selector_1", "body": {"new_key": {"selector": "selector_1"}}}
+  email.send:
+    args: {"body": {"content": [{"type": "type_1", "value": "value_1"}], "from": {"email": "member@example.com"}, "personalizations": [{"to": [{"email": "member@example.com"}]}], "subject": "subject_1"}}
+  email.sendAsync:
+    args: {"body": {"content": [{"type": "type_1", "value": "value_1"}], "from": {"email": "member@example.com"}, "personalizations": [{"to": [{"email": "member@example.com"}]}], "subject": "subject_1"}}
+  email.setSubAccountLimit:
+    args: {"handle": "handle_1", "body": {"sends": 1}}
+  email.suspendSubAccount:
+    args: {"handle": "handle_1"}
+  email.updateCustomTrackingDomain:
+    args: {"hostname": "hostname_1", "scope": "click", "body": {"name": "Example"}}
+  email.updateDKIMKeyStatus:
+    args: {"domain": "domain_1", "selector": "selector_1", "body": {"status": "revoked"}}
+  email.updateWebhookSettings:
+    args: {"endpoint": "endpoint_1", "body": {"failure_threshold": 1}}
+  email.usage:
+    args: {}
+  email.validateEnrolledWebhook:
+    args: {"body": {"request_id": "request_1"}}
+  inbound.addDomainListEntry:
+    args: {"domain": "domain_1", "listname": "blocklist", "body": {"item": "item_1"}}
+  inbound.addItemToCustomerList:
+    args: {"listname": "blocklist", "body": {"item": "item_1"}}
+  inbound.addItemToRecipientList:
+    args: {"email": "member@example.com", "listname": "blocklist", "body": {"item": "item_1"}}
+  inbound.bulkProvisionDomains:
+    args: {"subscriptionHandle": "subscriptionhandle_1", "body": {"domains": [{"domain": "domain_1"}]}}
+  inbound.createDomainAlias:
+    args: {"domain": "domain_1", "alias": "alias_1"}
+  inbound.deleteDomainListEntry:
+    args: {"domain": "domain_1", "listname": "blocklist", "item": "item_1"}
+  inbound.deleteItemFromCustomerList:
+    args: {"listname": "blocklist", "item": "item_1"}
+  inbound.deleteItemFromRecipientList:
+    args: {"email": "member@example.com", "listname": "blocklist", "item": "item_1"}
+  inbound.fetchDownstreamAddresses:
+    args: {"domain": "domain_1", "limit": 1, "offset": 1}
+  inbound.getCustomerListEntries:
+    args: {"listname": "blocklist"}
+  inbound.getDomainListEntries:
+    args: {"domain": "domain_1", "listname": "blocklist"}
+  inbound.getRecipientListEntries:
+    args: {"email": "member@example.com", "listname": "blocklist"}
+  inbound.listDomains:
+    args: {"limit": 1, "offset": 1}
+  inbound.listSubscriptions:
+    args: {}
+  inbound.provisionDomain:
+    args: {"body": {"domain": "domain_1", "subscriptionHandle": "subscriptionhandle_1", "admins": ["admins_1"], "downstreamAddresses": [{"priority": 1, "weight": 1, "port": 1, "target": "target_1"}], "aliases": ["aliases_1"]}}
+  inbound.removeDomain:
+    args: {"domain": "domain_1"}
+  inbound.removeDomainAlias:
+    args: {"domain": "domain_1", "alias": "alias_1"}
+  inbound.setDownstreamAddress:
+    args: {"domain": "domain_1", "body": {"records": [{"priority": 1, "weight": 1, "port": 1, "target": "target_1"}]}}
+  inbound.status:
+    args: {}
+  inbound.submitReport:
+    args: {"report_type": "false_negative", "body": {"messageContent": "messagecontent_1"}}
+  inbound.updateDomainSettings:
+    args: {"domain": "domain_1", "body": {"abusePolicy": "block"}}
+  outbound.getAlertCounts:
+    args: {"body": {"end_date": "end_date_1", "sender_id": "sender_1", "start_date": "start_date_1"}}
+  outbound.getAlerts:
+    args: {"body": {"end_date": "end_date_1", "sender_id": "sender_1", "start_date": "start_date_1"}}
+  outbound.getSenderProfile:
+    args: {"body": {"end_date": "end_date_1", "senderid": "senderid_1", "start_date": "start_date_1"}}
+  outbound.requestSenderDelisting:
+    args: {}
+  outbound.searchTrafficLogs:
+    args: {"body": {"delivered": "Y"}}
