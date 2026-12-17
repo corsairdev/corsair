@@ -199,18 +199,51 @@ it('rejects unknown inputs without sending them', async () => {
 	expect(fetcher).not.toHaveBeenCalled();
 });
 
-it('never completes a partial account with options', async () => {
-	const build = plugin.keyBuilder!;
-	for (const field of ['api_key', 'client_id', 'region', 'project_key']) {
-		await expect(
-			build(
-				{
-					tenantId: 'default',
-					hasExplicitAccount: false,
-					keys: { ['get_' + field]: async () => 'stored' },
-				} as unknown as Parameters<typeof build>[0],
-				'endpoint',
-			),
-		).rejects.toBeInstanceOf(AuthMissingError);
+import { randomBytes } from 'node:crypto';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+
+it('uses stored key and configured companion fields only in default scope', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'commercetools');
+		const { commercetools: account } = createCorsair({
+			plugins: [
+				commercetools({
+					key: 'ignored',
+					clientId: 'client',
+					region: 'us-central1.gcp',
+					projectKey: 'demo',
+				}),
+			],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key('fixture');
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(reply(cases[0]!.response));
+		await account.api.project.get({});
+		expect(fetcher.mock.calls[0]?.[1]?.headers).toEqual({
+			Authorization: 'Bearer fixture',
+		});
+		expect(oauth.resolveAccess).toHaveBeenCalledWith(
+			expect.stringContaining('fixture'),
+		);
+	} finally {
+		cleanup();
 	}
+});
+it('does not fill missing fields on a selected account', async () => {
+	const build = plugin.keyBuilder!;
+	await expect(
+		build(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: true,
+				keys: { get_api_key: async () => 'fixture' },
+			} as unknown as Parameters<typeof build>[0],
+			'endpoint',
+		),
+	).rejects.toBeInstanceOf(AuthMissingError);
 });

@@ -103,15 +103,21 @@ export function commercetools<const T extends CommercetoolsPluginOptions>(
 				storedValue(() => ctx.keys?.get_region?.()),
 				storedValue(() => ctx.keys?.get_project_key?.()),
 			]);
-			const useOptions =
+			const fallback =
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false &&
-				!stored.some(Boolean);
+				ctx.hasExplicitAccount === false;
+			const optionValues = [
+				options.key,
+				options.clientId,
+				options.region,
+				options.projectKey,
+			];
 			const parsed = credentials.safeParse(
-				useOptions
-					? [options.key, options.clientId, options.region, options.projectKey]
-					: stored,
+				stored.map(
+					(value, index) =>
+						value ?? (fallback ? optionValues[index] : undefined),
+				),
 			);
 			if (!parsed.success)
 				throw new AuthMissingError('commercetools', 'api_key');
