@@ -92,12 +92,19 @@ export function shopware<const T extends ShopwarePluginOptions>(
 			ctx: KeyBuilderContext<ShopwarePluginOptions, typeof shopwareAuthConfig>,
 			source,
 		) => {
+			const fallback =
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false;
 			if (source === 'webhook') {
-				const [shop, secret] = await Promise.all([
+				const [savedIdentity, secret] = await Promise.all([
 					storedValue(() => ctx.keys?.get_shop_url?.()),
 					storedValue(() => ctx.keys?.get_webhook_signing_secret?.()),
 				]);
-				return shop && secret ? shop + '\n' + secret : '';
+				const shop = savedIdentity ?? (fallback ? options.shopUrl : undefined);
+				return shop && secret && !/[\r\n]/.test(shop) && !/[\r\n]/.test(secret)
+					? shop + '\n' + secret
+					: '';
 			}
 			if (source !== 'endpoint') return '';
 
@@ -106,10 +113,7 @@ export function shopware<const T extends ShopwarePluginOptions>(
 				storedValue(() => ctx.keys?.get_client_id?.()),
 				storedValue(() => ctx.keys?.get_shop_url?.()),
 			]);
-			const fallback =
-				ctx.tenantId === 'default' &&
-				'hasExplicitAccount' in ctx &&
-				ctx.hasExplicitAccount === false;
+
 			const optionValues = [options.key, options.clientId, options.shopUrl];
 			const parsed = credentials.safeParse(
 				stored.map(

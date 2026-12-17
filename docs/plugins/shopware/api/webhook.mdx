@@ -19,7 +19,9 @@ Aggregate webhook
 
 ```ts
 await corsair.shopware.api.webhook.aggregate({
-	body: { limit: 1 },
+	body: {
+		aggregations: [{ name: 'webhooks', type: 'count', field: 'webhook.id' }],
+	},
 });
 ```
 
@@ -34,20 +36,11 @@ await corsair.shopware.api.webhook.aggregate({
 
 ```text
 {
-  limit?: number,
-  page?: number,
-  filter?: Record<string, JsonValue>[],
-  sort?: Record<string, JsonValue>[],
-  query?: Record<string, JsonValue>[],
-  post-filter?: Record<string, JsonValue>[],
-  associations?: Record<string, JsonValue>,
-  aggregations?: Record<string, JsonValue>[],
-  grouping?: string[],
-  fields?: string[],
-  includes?: Record<string, string[]>,
-  term?: string,
-  total-count-mode?: number,
-  ids?: string[]
+  aggregations: {
+    name: webhooks,
+    type: count,
+    field: webhook.id
+  }[]
 }
 ```
 </Accordion>
@@ -55,19 +48,23 @@ await corsair.shopware.api.webhook.aggregate({
 
 
 
-**Output:** `object \| Record<string, Record<string, JsonValue>>`
+**Output:** `object`
 
 <AccordionGroup>
 <Accordion title="Output full type">
 
 ```text
 {
-  data: Record<string, JsonValue>[],
-  total?: number | null,
-  aggregations?: Record<string, JsonValue> | null
+  webhooks: {
+    count: number
+  }
 } | {
-  aggregations: Record<string, JsonValue>
-} | Record<string, Record<string, JsonValue>>
+  aggregations: {
+    webhooks: {
+      count: number
+    }
+  }
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -130,6 +127,8 @@ await corsair.shopware.api.webhook.create({
 {
   id: string,
   name?: string | null,
+  eventName?: string | null,
+  onlyLiveVersion?: boolean | null,
   active?: boolean | null,
   createdAt?: string | null,
   updatedAt?: string | null
@@ -205,6 +204,8 @@ await corsair.shopware.api.webhook.get({ id: 'sample 42' });
 {
   id: string,
   name?: string | null,
+  eventName?: string | null,
+  onlyLiveVersion?: boolean | null,
   active?: boolean | null,
   createdAt?: string | null,
   updatedAt?: string | null
@@ -243,9 +244,25 @@ await corsair.shopware.api.webhook.list({ limit: 1, page: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `Record<string, JsonValue>[]` | Yes | — |
+| `data` | `object[]` | Yes | — |
 | `total` | `number \| null` | No | — |
-| `aggregations` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  eventName?: string | null,
+  onlyLiveVersion?: boolean | null,
+  active?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -301,9 +318,25 @@ await corsair.shopware.api.webhook.search({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `Record<string, JsonValue>[]` | Yes | — |
+| `data` | `object[]` | Yes | — |
 | `total` | `number \| null` | No | — |
-| `aggregations` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  eventName?: string | null,
+  onlyLiveVersion?: boolean | null,
+  active?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -366,6 +399,8 @@ await corsair.shopware.api.webhook.update({
 {
   id: string,
   name?: string | null,
+  eventName?: string | null,
+  onlyLiveVersion?: boolean | null,
   active?: boolean | null,
   createdAt?: string | null,
   updatedAt?: string | null

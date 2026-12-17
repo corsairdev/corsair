@@ -245,3 +245,63 @@ it('does not fill missing fields on a selected account', async () => {
 		),
 	).rejects.toBeInstanceOf(AuthMissingError);
 });
+
+it.each([
+	'webhook.aggregate',
+	'webhook.get',
+	'webhook.list',
+	'webhook.search',
+	'webhook.create',
+	'webhook.update',
+])('%s strips receiver credentials', async (id) => {
+	const test = cases.find((entry) => entry.id === id)!;
+	function withSecrets(value: unknown): unknown {
+		if (Array.isArray(value)) return value.map(withSecrets);
+		if (!value || typeof value !== 'object') return value;
+		return {
+			...Object.fromEntries(
+				Object.entries(value).map(([k, v]) => [k, withSecrets(v)]),
+			),
+			signing_secret: 'private',
+			webhook_secret: 'private',
+			signingSecret: 'private',
+			secret: 'private',
+			token: 'private',
+			url: 'https://user:private@example.org',
+			endpointUrl: 'https://example.org/?token=private',
+			headers: { Authorization: 'private' },
+			custom_headers: [{ name: 'Authorization', value: 'private' }],
+			destination: {
+				accessSecret: 'private',
+				authentication: { token: 'private' },
+			},
+		};
+	}
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(withSecrets(test.response) as object));
+	await expect(invoke(test)).resolves.toEqual(test.response);
+});
+
+it.each([
+	['default', false, 'https://shop.example.org\nfixture'],
+	['default', true, ''],
+	['other', false, ''],
+	['default', undefined, ''],
+] as const)(
+	'binds webhook identity for %s explicit=%s',
+	async (tenantId, hasExplicitAccount, expected) => {
+		const build = plugin.keyBuilder!;
+		const ctx = {
+			tenantId,
+			hasExplicitAccount,
+			keys: {
+				get_shop_url: async () => null,
+				get_webhook_signing_secret: async () => 'fixture',
+			},
+		};
+		await expect(
+			build(ctx as unknown as Parameters<typeof build>[0], 'webhook'),
+		).resolves.toBe(expected);
+	},
+);

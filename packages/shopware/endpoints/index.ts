@@ -66,6 +66,21 @@ const criteria = z.strictObject({
 	ids: z.array(z.string()).optional(),
 });
 
+// Receiver URLs, credentials and custom headers must stay out of responses.
+const webhookMetadata = z.object({
+	id: z.string(),
+	name: z.string().nullish(),
+	eventName: z.string().nullish(),
+	onlyLiveVersion: z.boolean().nullish(),
+	active: z.boolean().nullish(),
+	createdAt: z.string().nullish(),
+	updatedAt: z.string().nullish(),
+});
+const webhookCount = z.object({ webhooks: z.object({ count: z.number() }) });
+const webhookList = z.object({
+	data: z.array(webhookMetadata),
+	total: z.number().nullish(),
+});
 const operations = {
 	'product.list': operation(
 		'List product',
@@ -9445,23 +9460,27 @@ const operations = {
 	'webhook.aggregate': operation(
 		'Aggregate webhook',
 		'read',
-		z.strictObject({ body: criteria }),
-		aggregate,
+		z.strictObject({
+			body: z.strictObject({
+				aggregations: z
+					.array(
+						z.strictObject({
+							name: z.literal('webhooks'),
+							type: z.literal('count'),
+							field: z.literal('webhook.id'),
+						}),
+					)
+					.length(1),
+			}),
+		}),
+		z.union([webhookCount, z.object({ aggregations: webhookCount })]),
 		(a) => ({ path: `/aggregate/webhook`, method: 'POST', body: a.body }),
 	),
 	'webhook.get': operation(
 		'Get webhook',
 		'read',
 		z.strictObject({ id: segment }),
-		z.looseObject({
-			data: z.looseObject({
-				id: z.string(),
-				name: z.string().nullish(),
-				active: z.boolean().nullish(),
-				createdAt: z.string().nullish(),
-				updatedAt: z.string().nullish(),
-			}),
-		}),
+		z.object({ data: webhookMetadata }),
 		(a) => ({ path: `/webhook/${encodeURIComponent(a['id'])}` }),
 	),
 	'webhook.list': operation(
@@ -9472,7 +9491,7 @@ const operations = {
 			page: z.int().optional(),
 			query: z.string().optional(),
 		}),
-		list,
+		webhookList,
 		(a) => ({
 			path: `/webhook`,
 			query: { limit: a['limit'], page: a['page'], query: a['query'] },
@@ -9482,7 +9501,7 @@ const operations = {
 		'Search webhook',
 		'read',
 		z.strictObject({ body: criteria }),
-		list,
+		webhookList,
 		(a) => ({ path: `/search/webhook`, method: 'POST', body: a.body }),
 	),
 	'category.delete': operation(
@@ -13641,15 +13660,7 @@ const operations = {
 				ownerIntegration: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
-		z.looseObject({
-			data: z.looseObject({
-				id: z.string(),
-				name: z.string().nullish(),
-				active: z.boolean().nullish(),
-				createdAt: z.string().nullish(),
-				updatedAt: z.string().nullish(),
-			}),
-		}),
+		z.object({ data: webhookMetadata }),
 		(a) => ({
 			path: `/webhook`,
 			method: 'POST',
@@ -13686,15 +13697,7 @@ const operations = {
 				ownerIntegration: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
-		z.looseObject({
-			data: z.looseObject({
-				id: z.string(),
-				name: z.string().nullish(),
-				active: z.boolean().nullish(),
-				createdAt: z.string().nullish(),
-				updatedAt: z.string().nullish(),
-			}),
-		}),
+		z.object({ data: webhookMetadata }),
 		(a) => ({
 			path: `/webhook/${encodeURIComponent(a['id'])}`,
 			method: 'PATCH',
