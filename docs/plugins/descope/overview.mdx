@@ -1,0 +1,131 @@
+---
+title: "Descope plugin"
+sidebarTitle: "Overview"
+description: "Manage Descope users, tenants, roles, permissions, sessions and project resources."
+---
+
+Use **Descope** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Store credentials on each account. Each stored credential takes precedence. Options fill missing fields only in the default tenant when the SDK confirms that no account was selected. Store project_id and a project management key as api_key. The smoke test lists roles. An operation whose contract declares no response content returns httpStatus only after an empty body or empty JSON object. Use the default Descope production API host.
+
+Enable Stream Audit Events on the Descope Audit Webhook connector. Store its HMAC secret with set_webhook_signature. The receiver verifies X-Descope-Webhook-S256 as a base64 HMAC-SHA256 over the raw JSON array and returns each action and occurrence time. Bind the receiver to its account server-side. Pass the original body and headers unchanged and deduplicate retries. events.receive exposes metadata only.
+
+**What you get:**
+
+- 235 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/descope better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/descope better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/descope better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/descope better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { descope } from '@corsair-dev/descope';
+
+export const corsair = createCorsair({
+	plugins: [
+		descope(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `descope({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'descope',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Load All Roles**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.descope.api.role.loadAllRoles({});
+```
+
+
+**Create Role**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.descope.api.role.createRole({
+	body: { name: 'sample' },
+});
+```
+
+
+See the full list on the [API](/plugins/descope/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/descope/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/descope/api">
+    Every `descope.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/descope/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

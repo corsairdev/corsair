@@ -1,0 +1,166 @@
+---
+title: "xAI API: Messages"
+sidebarTitle: "Messages"
+description: "xAI API reference for Messages: 1 `xai.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [xAI API reference](/plugins/xai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`messages.create`
+
+Create a messages response. This endpoint is compatible with the Anthropic API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.messages.create({
+	body: {
+		messages: [{ content: 'sample', role: 'sample' }],
+		model: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  max_tokens?: number,
+  messages: {
+    content: string | (
+      {
+        cache_control?: JsonValue,
+        text: JsonValue,
+        type: JsonValue
+      } | {
+        cache_control?: JsonValue,
+        source: JsonValue,
+        type: JsonValue
+      } | {
+        cache_control?: JsonValue,
+        id: JsonValue,
+        input: JsonValue,
+        name: JsonValue,
+        type: JsonValue
+      } | {
+        cache_control?: JsonValue,
+        content: JsonValue,
+        is_error?: JsonValue,
+        tool_use_id: JsonValue,
+        type: JsonValue
+      } | {
+        data: JsonValue,
+        type: JsonValue
+      } | {
+        signature?: JsonValue,
+        thinking: JsonValue,
+        type: JsonValue
+      }
+    )[],
+    role: string
+  }[],
+  metadata?: null | {
+    user_id?: string | null
+  },
+  model: string,
+  stop_sequences?: string[] | null,
+  stream?: false,
+  system?: null | string | {
+    cache_control?: JsonValue,
+    text: string,
+    type: string
+  }[],
+  temperature?: number | null,
+  tool_choice?: null | {
+    type: auto
+  } | {
+    type: any
+  } | {
+    name: string,
+    type: tool
+  },
+  tools?: {
+    cache_control?: JsonValue,
+    description: string,
+    input_schema: {
+      properties: JsonValue,
+      required?: string[] | null,
+      type: string
+    },
+    name: string
+  }[] | null,
+  top_k?: number | null,
+  top_p?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `id` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+| `stop_reason` | `string \| null \| null` | No | — |
+| `stop_sequence` | `string \| null \| null` | No | — |
+| `type` | `string` | Yes | — |
+| `usage` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+(
+  {
+    text: string,
+    type: text
+  } | {
+    signature: string,
+    thinking: string,
+    type: thinking
+  } | {
+    data: string,
+    type: redacted_thinking
+  } | {
+    id: string,
+    input: JsonValue,
+    name: string,
+    type: tool_use
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cache_creation_input_tokens: number,
+  cache_read_input_tokens: number,
+  input_tokens: number,
+  output_tokens: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

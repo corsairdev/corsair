@@ -1,0 +1,415 @@
+---
+title: "Fivetran API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Fivetran API reference for Webhooks: 7 `fivetran.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fivetran API reference](/plugins/fivetran/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAccountWebhook
+
+`webhooks.createAccountWebhook`
+
+Create an Account Webhook
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.webhooks.createAccountWebhook({
+	body: {
+		url: 'https://example.org/events',
+		events: ['sync_end'],
+		secret: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  events: string[],
+  active?: boolean,
+  secret: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: group | account,
+  url: string,
+  events: string[],
+  active: boolean,
+  group_id?: string | null,
+  created_at: string,
+  created_by: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createGroupWebhook
+
+`webhooks.createGroupWebhook`
+
+Create a Group Webhook
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.webhooks.createGroupWebhook({
+	groupId: 'item',
+	body: {
+		url: 'https://example.org/events',
+		events: ['sync_end'],
+		secret: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  events: string[],
+  active?: boolean,
+  secret: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: group | account,
+  url: string,
+  events: string[],
+  active: boolean,
+  group_id?: string | null,
+  created_at: string,
+  created_by: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteWebhook
+
+`webhooks.deleteWebhook`
+
+Delete a Webhook
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.webhooks.deleteWebhook({ webhookId: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## listAllWebhooks
+
+`webhooks.listAllWebhooks`
+
+List all Webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.webhooks.listAllWebhooks({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items: {
+    id: string,
+    type: group | account,
+    url: string,
+    events: string[],
+    active: boolean,
+    group_id?: string | null,
+    created_at: string,
+    created_by: string
+  }[],
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modifyWebhook
+
+`webhooks.modifyWebhook`
+
+Update a Webhook
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.webhooks.modifyWebhook({
+	webhookId: 'item',
+	body: { url: 'https://example.org/events' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url?: string,
+  events?: string[],
+  active?: boolean,
+  secret?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: group | account,
+  url: string,
+  events: string[],
+  active: boolean,
+  group_id?: string | null,
+  created_at: string,
+  created_by: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testWebhook
+
+`webhooks.testWebhook`
+
+Test a Webhook
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.webhooks.testWebhook({
+	webhookId: 'item',
+	body: { event: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  succeed: boolean,
+  status: number,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhookDetails
+
+`webhooks.webhookDetails`
+
+Retrieve Webhook Details
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.webhooks.webhookDetails({ webhookId: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: group | account,
+  url: string,
+  events: string[],
+  active: boolean,
+  group_id?: string | null,
+  created_at: string,
+  created_by: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

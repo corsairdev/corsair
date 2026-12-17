@@ -1,0 +1,1573 @@
+---
+title: "VTEX API: Orders"
+sidebarTitle: "Orders"
+description: "VTEX API reference for Orders: 24 `vtex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VTEX API reference](/plugins/vtex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelOrder
+
+`orders.cancelOrder`
+
+Cancel order
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.orders.cancelOrder({
+	orderId: 'sample 42',
+	body: { reason: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| null` | No | — |
+| `orderId` | `string` | Yes | — |
+| `receipt` | `string \| null` | No | — |
+
+
+
+---
+
+## createOrderModifications
+
+`orders.createOrderModifications`
+
+Create order modifications
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.orders.createOrderModifications({
+	accountName: 'sample',
+	changeOrderId: 'sample 42',
+	body: { reason: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountName` | `string` | Yes | — |
+| `changeOrderId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: string,
+  replace?: Record<string, JsonValue>[],
+  settings?: {
+    paymentConfiguration?: Record<string, JsonValue>,
+    rolloutConfiguration?: Record<string, JsonValue>,
+    pipelineConfiguration?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `workflowId` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `manualDiscountValue` | `number \| null` | No | — |
+| `manualIncrementValue` | `number \| null` | No | — |
+| `totalChangeValue` | `number \| null` | No | — |
+| `totals` | `string[] \| null` | No | — |
+| `add` | `string[] \| null` | No | — |
+| `remove` | `string[] \| null` | No | — |
+| `replace` | `JsonValue[] \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="origin full type">
+
+```text
+{
+  account: string,
+  orderId?: string | null,
+  component?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrUpdateHookConfiguration
+
+`orders.createOrUpdateHookConfiguration`
+
+Create or update hook configuration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.orders.createOrUpdateHookConfiguration({
+	body: {
+		filter: { type: 'sample' },
+		hook: {
+			url: 'sample',
+			headers: {},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter: {
+    type: string,
+    status?: (string | string)[],
+    expression?: string,
+    disableSingleFire?: boolean
+  },
+  hook: {
+    url: string,
+    headers: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Domain` | `string` | Yes | — |
+| `OrderId` | `string \| null` | No | — |
+| `State` | `string \| null` | No | — |
+| `LastState` | `string \| null` | No | — |
+| `LastChange` | `string \| null` | No | — |
+| `CurrentChange` | `string \| null` | No | — |
+| `Origin` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Origin full type">
+
+```text
+{
+  Account: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFeedConfiguration
+
+`orders.getFeedConfiguration`
+
+Get feed configuration
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.orders.getFeedConfiguration({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | Yes | — |
+| `queue` | `object \| null` | No | — |
+| `quantity` | `number \| null` | No | — |
+| `approximateAgeOfOldestMessageInSeconds` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  type: string,
+  expression?: string | null,
+  disableSingleFire?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="queue full type">
+
+```text
+{
+  visibilityTimeoutInSeconds: number,
+  MessageRetentionPeriodInSeconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrder
+
+`orders.getOrder`
+
+Get order
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.orders.getOrder({ orderId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+| `sequence` | `string \| null` | No | — |
+| `marketplaceOrderId` | `string \| null` | No | — |
+| `marketplaceServicesEndpoint` | `string \| null` | No | — |
+| `sellerOrderId` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `affiliateId` | `string \| null` | No | — |
+| `salesChannel` | `string \| null` | No | — |
+| `merchantName` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `workflowIsInError` | `boolean \| null` | No | — |
+| `statusDescription` | `string \| null` | No | — |
+| `value` | `number \| null` | No | — |
+| `creationDate` | `string \| null` | No | — |
+| `lastChange` | `string \| null` | No | — |
+| `orderGroup` | `string \| null` | No | — |
+| `followUpEmail` | `string \| null` | No | — |
+| `lastMessage` | `string \| null` | No | — |
+| `hostname` | `string \| null` | No | — |
+| `isCompleted` | `boolean \| null` | No | — |
+| `roundingError` | `number \| null` | No | — |
+| `orderFormId` | `string \| null` | No | — |
+| `allowCancellation` | `boolean \| null` | No | — |
+| `allowEdition` | `boolean \| null` | No | — |
+| `isCheckedIn` | `boolean \| null` | No | — |
+| `authorizedDate` | `string \| null` | No | — |
+| `invoicedDate` | `string \| null` | No | — |
+| `cancelReason` | `string \| null` | No | — |
+| `checkedInPickupPointId` | `string \| null` | No | — |
+| `totals` | `JsonValue[] \| null` | No | — |
+| `sellers` | `JsonValue[] \| null` | No | — |
+| `clientPreferencesData` | `object \| null` | No | — |
+| `cancellationData` | `object \| null` | No | — |
+| `taxData` | `object \| null` | No | — |
+| `subscriptionData` | `object \| null` | No | — |
+| `itemMetadata` | `object \| null` | No | — |
+| `marketplace` | `object \| null` | No | — |
+| `storePreferencesData` | `object \| null` | No | — |
+| `customData` | `object \| null` | No | — |
+| `commercialConditionData` | `string \| null` | No | — |
+| `openTextField` | `JsonValue \| null` | No | — |
+| `invoiceData` | `object \| null` | No | — |
+| `changesAttachment` | `object \| null` | No | — |
+| `callCenterOperatorData` | `object \| null` | No | — |
+| `packageAttachment` | `object \| null` | No | — |
+| `paymentData` | `object \| null` | No | — |
+| `shippingData` | `object \| null` | No | — |
+| `ratesAndBenefitsData` | `object \| null` | No | — |
+| `marketingData` | `object \| null` | No | — |
+| `giftRegistryData` | `object \| null` | No | — |
+| `clientProfileData` | `object \| null` | No | — |
+| `items` | `JsonValue[] \| null` | No | — |
+| `marketplaceItems` | `string[] \| null` | No | — |
+| `authorizationPolicyData` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clientPreferencesData full type">
+
+```text
+{
+  locale: string,
+  optinNewsLetter?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cancellationData full type">
+
+```text
+{
+  RequestedByUser: boolean,
+  RequestedBySystem?: boolean | null,
+  RequestedBySellerNotification?: boolean | null,
+  RequestedByPaymentNotification?: boolean | null,
+  Reason?: string | null,
+  CancellationDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxData full type">
+
+```text
+{
+  areTaxesDesignatedByMarketplace: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="subscriptionData full type">
+
+```text
+{
+  SubscriptionGroupId: string
+} | null
+```
+</Accordion>
+
+<Accordion title="itemMetadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="marketplace full type">
+
+```text
+{
+  baseURL: string,
+  isCertified?: boolean | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="storePreferencesData full type">
+
+```text
+{
+  countryCode: string,
+  currencyCode?: string | null,
+  currencyLocale?: number | null,
+  currencySymbol?: string | null,
+  timeZone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customData full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="invoiceData full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="changesAttachment full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="callCenterOperatorData full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  userName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packageAttachment full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentData full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingData full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="ratesAndBenefitsData full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="marketingData full type">
+
+```text
+{
+  id: string,
+  utmSource?: string | null,
+  utmPartner?: string | null,
+  utmMedium?: string | null,
+  utmCampaign?: string | null,
+  coupon?: string | null,
+  utmiCampaign?: string | null,
+  utmipage?: string | null,
+  utmiPart?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="giftRegistryData full type">
+
+```text
+{
+  giftRegistryId: string,
+  giftRegistryType?: string | null,
+  giftRegistryTypeName?: string | null,
+  addressId?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clientProfileData full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  documentType?: string | null,
+  document?: string | null,
+  phone?: string | null,
+  corporateName?: string | null,
+  tradeName?: string | null,
+  corporateDocument?: string | null,
+  stateInscription?: string | null,
+  corporatePhone?: string | null,
+  isCorporate?: boolean | null,
+  userProfileId?: string | null,
+  userProfileVersion?: string | null,
+  customerClass?: string | null,
+  customerCode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrderModificationsDetails
+
+`orders.getOrderModificationsDetails`
+
+Get order modifications details
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.orders.getOrderModificationsDetails({ an: 'sample', changeOrderId: 'sample 42', changeRequestId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `an` | `string` | Yes | — |
+| `changeOrderId` | `string` | Yes | — |
+| `changeRequestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `workflowId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `inProgress` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `manualDiscountValue` | `number \| null` | No | — |
+| `manualIncrementValue` | `number \| null` | No | — |
+| `totalChangeValue` | `number \| null` | No | — |
+| `totals` | `JsonValue[] \| null` | No | — |
+| `add` | `string[] \| null` | No | — |
+| `remove` | `string[] \| null` | No | — |
+| `replace` | `JsonValue[] \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="origin full type">
+
+```text
+{
+  account: string,
+  orderId?: string | null,
+  component?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrderModificationsHistory
+
+`orders.getOrderModificationsHistory`
+
+Get order modifications history
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.orders.getOrderModificationsHistory({ an: 'sample', changeOrderId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `an` | `string` | Yes | — |
+| `changeOrderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `JsonValue[]` | Yes | — |
+| `actions` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getOrderModificationsSettings
+
+`orders.getOrderModificationsSettings`
+
+Get Order modifications settings
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.orders.getOrderModificationsSettings({ an: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `an` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentConfiguration` | `object` | Yes | — |
+| `rolloutConfiguration` | `object \| null` | No | — |
+| `pipelineConfiguration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paymentConfiguration full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="rolloutConfiguration full type">
+
+```text
+{
+  usingDefaultBehavior: boolean,
+  enableApi?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pipelineConfiguration full type">
+
+```text
+{
+  enableTaxHubRecalculation: boolean,
+  compensateShippingChanges?: boolean | null,
+  enablePromotionRecalculation?: boolean | null,
+  enableNativeTaxRecalculation?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrderModificationsSummary
+
+`orders.getOrderModificationsSummary`
+
+Get order modifications summary
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.orders.getOrderModificationsSummary({ orderId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `original` | `JsonValue[]` | Yes | — |
+| `added` | `JsonValue[] \| null` | No | — |
+| `removed` | `JsonValue[] \| null` | No | — |
+| `replaced` | `JsonValue[] \| null` | No | — |
+| `manualDiscountValueAggregated` | `number \| null` | No | — |
+| `manualIncrementValueAggregated` | `number \| null` | No | — |
+| `totalChangeValueAggregated` | `number \| null` | No | — |
+| `totals` | `JsonValue \| null` | No | — |
+| `lastChange` | `string \| null` | No | — |
+
+
+
+---
+
+## getOrdersByOrderGroupID
+
+`orders.getOrdersByOrderGroupID`
+
+Get orders by order group ID
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.orders.getOrdersByOrderGroupID({ orderGroup: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderGroup` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  orderId: string,
+  sequence?: string | null,
+  marketplaceOrderId?: string | null,
+  marketplaceServicesEndpoint?: string | null,
+  sellerOrderId?: string | null,
+  origin?: string | null,
+  affiliateId?: string | null,
+  salesChannel?: string | null,
+  merchantName?: string | null,
+  status?: string | null,
+  statusDescription?: string | null,
+  value?: number | null,
+  creationDate?: string | null,
+  lastChange?: string | null,
+  orderGroup?: string | null,
+  followUpEmail?: string | null,
+  lastMessage?: string | null,
+  hostname?: string | null,
+  roundingError?: number | null,
+  orderFormId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getWindowToChangeSeller
+
+`orders.getWindowToChangeSeller`
+
+Get window to change seller
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.orders.getWindowToChangeSeller({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `number`
+
+
+---
+
+## listOrders
+
+`orders.listOrders`
+
+List orders
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.orders.listOrders({ page: 1, per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderBy` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `f_hasInputInvoice` | `boolean` | No | — |
+| `q` | `string` | No | — |
+| `f_shippingEstimate` | `string` | No | — |
+| `f_invoicedDate` | `string` | No | — |
+| `f_creationDate` | `string` | No | — |
+| `f_authorizedDate` | `string` | No | — |
+| `f_UtmSource` | `string` | No | — |
+| `f_sellerNames` | `string` | No | — |
+| `f_callCenterOperatorName` | `string` | No | — |
+| `f_salesChannel` | `string` | No | — |
+| `salesChannelId` | `string` | No | — |
+| `f_affiliateId` | `string` | No | — |
+| `f_status` | `string` | No | — |
+| `incompleteOrders` | `boolean` | No | — |
+| `f_paymentNames` | `string` | No | — |
+| `f_RnB` | `string` | No | — |
+| `sequence` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `orderGroup` | `string` | No | — |
+| `clientEmail` | `string` | No | — |
+| `clientDoc` | `string` | No | — |
+| `clientCorporateDoc` | `string` | No | — |
+| `product_Ids` | `string` | No | — |
+| `sku_Ids` | `string` | No | — |
+| `listId` | `string` | No | — |
+| `tid` | `string` | No | — |
+| `pci_tid` | `string` | No | — |
+| `paymentId` | `string` | No | — |
+| `nsu` | `string` | No | — |
+| `f_isInstore` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `JsonValue[]` | Yes | — |
+| `facets` | `string[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  total: number,
+  pages?: number | null,
+  currentPage?: number | null,
+  perPage?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orderInvoiceNotification
+
+`orders.orderInvoiceNotification`
+
+Order invoice notification
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.orders.orderInvoiceNotification({
+	orderId: 'sample 42',
+	body: {
+		type: 'Output',
+		issuanceDate: 'sample',
+		invoiceNumber: 'sample',
+		invoiceValue: 'sample',
+		items: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: Output | Input,
+  issuanceDate: string,
+  invoiceNumber: string,
+  invoiceValue: string,
+  invoiceKey?: string,
+  invoiceUrl?: string,
+  embeddedInvoice?: string,
+  courier?: string,
+  trackingNumber?: string,
+  trackingUrl?: string,
+  dispatchedDate?: string,
+  items: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| null` | No | — |
+| `orderId` | `string` | Yes | — |
+| `receipt` | `string \| null` | No | — |
+
+
+
+---
+
+## previewOrderModifications
+
+`orders.previewOrderModifications`
+
+Preview order modifications
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.orders.previewOrderModifications({
+	an: 'sample',
+	changeOrderId: 'sample 42',
+	body: {
+		reason: 'sample',
+		replace: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `an` | `string` | Yes | — |
+| `changeOrderId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: string,
+  replace: Record<string, JsonValue>[],
+  settings?: {
+    paymentConfiguration?: Record<string, JsonValue>,
+    rolloutConfiguration?: Record<string, JsonValue>,
+    pipelineConfiguration?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reason` | `string` | Yes | — |
+| `manualDiscountValue` | `number \| null` | No | — |
+| `manualIncrementValue` | `number \| null` | No | — |
+| `totalChangeValue` | `number \| null` | No | — |
+| `totals` | `JsonValue[] \| null` | No | — |
+| `add` | `string[] \| null` | No | — |
+| `remove` | `string[] \| null` | No | — |
+| `replace` | `JsonValue[] \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="origin full type">
+
+```text
+{
+  account: string,
+  orderId?: string | null,
+  component?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registerModificationsOnOrder
+
+`orders.registerModificationsOnOrder`
+
+Register modifications on order
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.orders.registerModificationsOnOrder({
+	orderId: 'sample 42',
+	body: {
+		requestId: 'sample',
+		reason: 'sample',
+		discountValue: 1,
+		incrementValue: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requestId: string,
+  reason: string,
+  discountValue: number,
+  incrementValue: number,
+  itemsRemoved?: Record<string, JsonValue>[],
+  itemsAdded?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| null` | No | — |
+| `orderId` | `string` | Yes | — |
+| `receipt` | `string \| null` | No | — |
+
+
+
+---
+
+## retrieveFeedItems
+
+`orders.retrieveFeedItems`
+
+Retrieve feed items
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.orders.retrieveFeedItems({ maxlot: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxlot` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  eventId: string,
+  handle?: string | null,
+  domain?: string | null,
+  state?: string | null,
+  lastState?: string | null,
+  orderId?: string | null,
+  lastChange?: string | null,
+  currentChange?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retrieveOrderConversation
+
+`orders.retrieveOrderConversation`
+
+Retrieve order conversation
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.orders.retrieveOrderConversation({ orderId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  subject?: string | null,
+  firstWords?: string | null,
+  body?: string | null,
+  hasAttachment?: boolean | null,
+  date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retrievePaymentTransaction
+
+`orders.retrievePaymentTransaction`
+
+Retrieve payment transaction
+
+**Risk:** `read`
+
+```ts
+await corsair.vtex.api.orders.retrievePaymentTransaction({ orderId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `isActive` | `boolean \| null` | No | — |
+| `transactionId` | `string \| null` | No | — |
+| `merchantName` | `string \| null` | No | — |
+| `payments` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## retryOrderModifications
+
+`orders.retryOrderModifications`
+
+Retry order modifications
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.orders.retryOrderModifications({
+	an: 'sample',
+	changeOrderId: 'sample 42',
+	changeRequestId: 'sample 42',
+	body: { reason: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `an` | `string` | Yes | — |
+| `changeOrderId` | `string` | Yes | — |
+| `changeRequestId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: string,
+  replace?: Record<string, JsonValue>[],
+  settings?: {
+    paymentConfiguration?: Record<string, JsonValue>,
+    rolloutConfiguration?: Record<string, JsonValue>,
+    pipelineConfiguration?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## startHandlingOrder
+
+`orders.startHandlingOrder`
+
+Start handling order
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.orders.startHandlingOrder({ orderId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## testJSONataExpression
+
+`orders.testJSONataExpression`
+
+Test JSONata expression
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.orders.testJSONataExpression({
+	body: { Expression: 'sample', Document: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Expression: string,
+  Document: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## updateOrderModificationsSettings
+
+`orders.updateOrderModificationsSettings`
+
+Update Order modifications settings
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.orders.updateOrderModificationsSettings({
+	an: 'sample',
+	body: {
+		paymentConfiguration: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `an` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  paymentConfiguration?: {
+    customPaymentSystemsAllowed?: (string | string)[]
+  },
+  rolloutConfiguration?: {
+    enableApi?: boolean,
+    enableAdminOrders?: Record<string, JsonValue>,
+    enableMyOrders?: Record<string, JsonValue>
+  },
+  pipelineConfiguration?: {
+    enableTaxHubRecalculation?: boolean,
+    compensateShippingChanges?: boolean,
+    enablePromotionRecalculation?: boolean,
+    enableNativeTaxRecalculation?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentConfiguration` | `object` | Yes | — |
+| `rolloutConfiguration` | `object \| null` | No | — |
+| `pipelineConfiguration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paymentConfiguration full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="rolloutConfiguration full type">
+
+```text
+{
+  usingDefaultBehavior: boolean,
+  enableApi?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pipelineConfiguration full type">
+
+```text
+{
+  enableTaxHubRecalculation: boolean,
+  compensateShippingChanges?: boolean | null,
+  enablePromotionRecalculation?: boolean | null,
+  enableNativeTaxRecalculation?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOrderSPartialInvoiceSendTrackingNumber
+
+`orders.updateOrderSPartialInvoiceSendTrackingNumber`
+
+Update order's partial invoice (send tracking number)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.orders.updateOrderSPartialInvoiceSendTrackingNumber({
+	orderId: 'sample 42',
+	invoiceNumber: 'sample 42',
+	body: {
+		trackingNumber: 'sample',
+		trackingUrl: 'sample',
+		dispatchedDate: 'sample',
+		courier: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+| `invoiceNumber` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  trackingNumber: string,
+  trackingUrl: string,
+  dispatchedDate: string,
+  courier: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| null` | No | — |
+| `orderId` | `string` | Yes | — |
+| `receipt` | `string \| null` | No | — |
+
+
+
+---
+
+## updateOrderTrackingStatus
+
+`orders.updateOrderTrackingStatus`
+
+Update order tracking status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtex.api.orders.updateOrderTrackingStatus({
+	orderId: 'sample 42',
+	invoiceNumber: 'sample 42',
+	body: {
+		isDelivered: true,
+		deliveredDate: 'sample',
+		events: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+| `invoiceNumber` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  isDelivered: boolean,
+  deliveredDate: string,
+  events: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| null` | No | — |
+| `orderId` | `string` | Yes | — |
+| `receipt` | `string \| null` | No | — |
+
+
+
+---
+
