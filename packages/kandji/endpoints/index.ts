@@ -427,13 +427,19 @@ const operations = {
 		}),
 	),
 	'devices.erase': operation(
-		'Permanently erase a device using default options',
+		'Permanently erase a device with an optional six-digit PIN',
 		'destructive',
-		byId,
+		byId.extend({
+			PIN: z
+				.string()
+				.regex(/^\d{6}$/)
+				.optional(),
+		}),
 		receipt,
 		(a) => ({
 			method: 'POST',
 			path: '/api/v1/devices/' + a.deviceId + '/action/erase',
+			body: a.PIN === undefined ? undefined : { PIN: a.PIN },
 			receipt: 'empty',
 		}),
 	),

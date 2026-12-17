@@ -16,7 +16,7 @@ pnpm add @corsair-dev/kandji
 | `blueprints.list` | `kandji.api.blueprints.list` | `read` | List blueprints |
 | `devices.apps` | `kandji.api.devices.apps` | `read` | List installed applications |
 | `devices.details` | `kandji.api.devices.details` | `read` | Read general device details |
-| `devices.erase` | `kandji.api.devices.erase` | `destructive` | Permanently erase a device using default options |
+| `devices.erase` | `kandji.api.devices.erase` | `destructive` | Permanently erase a device with an optional six-digit PIN |
 | `devices.get` | `kandji.api.devices.get` | `read` | Read device inventory |
 | `devices.library` | `kandji.api.devices.library` | `read` | List library item status |
 | `devices.list` | `kandji.api.devices.list` | `read` | List managed devices |

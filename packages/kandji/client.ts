@@ -106,6 +106,10 @@ export async function send(
 			}
 			return { httpStatus: response.status };
 		}
+		const lock = request.receipt === 'lock';
+		if (lock && (response.status !== 200 || response.headers.has('location')))
+			throw new Error();
+		if (lock && !response.body) return { httpStatus: response.status };
 		const reader = response.body?.getReader();
 		if (!reader) throw new Error();
 		const chunks: Uint8Array[] = [];
@@ -121,16 +125,19 @@ export async function send(
 			chunks.push(value);
 		}
 		const bytes = Buffer.concat(chunks);
+		if (lock && !size) return { httpStatus: response.status };
 		if (!size) throw new Error();
 		const result = JSON.parse(bytes.toString('utf8'));
-		if (request.receipt === 'lock') {
-			// The console retains the generated PIN. Never expose it to the caller.
+		if (lock) {
 			if (
-				response.status !== 200 ||
-				typeof result?.PIN !== 'string' ||
-				!result.PIN
+				result &&
+				typeof result === 'object' &&
+				!Array.isArray(result) &&
+				Object.keys(result).length === 0
 			)
-				throw new Error();
+				return { httpStatus: response.status };
+			// The console retains the generated PIN. Never expose it to the caller.
+			if (typeof result?.PIN !== 'string' || !result.PIN) throw new Error();
 			return { httpStatus: response.status };
 		}
 		return result;

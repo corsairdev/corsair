@@ -1,4 +1,6 @@
+import { randomBytes } from 'node:crypto';
 import { AuthMissingError, createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { kandji, kandjiEndpointSchemas } from './index';
 import { smoke } from './smoke';
 
@@ -207,16 +209,68 @@ it('accepts the EU host and does not expose lock credentials', async () => {
 		'https://tenant.api.eu.kandji.io/api/v1/devices/12345678-1234-4123-8123-123456789012/action/lock',
 	);
 });
-it('never fills incomplete saved credentials from options', async () => {
+it('never fills missing fields for an explicitly selected account', async () => {
 	const build = plugin.keyBuilder!;
 	await expect(
 		build(
 			{
 				tenantId: 'default',
-				hasExplicitAccount: false,
+				hasExplicitAccount: true,
 				keys: { get_api_key: async () => 'saved' },
 			} as unknown as Parameters<typeof build>[0],
 			'endpoint',
 		),
 	).rejects.toThrow(AuthMissingError);
+});
+
+it('uses the stored API key and fills missing fields from default account options', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'kandji');
+		const { kandji: account } = createCorsair({
+			plugins: [kandji({ key: 'unused', ...settings })],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(reply(cases[0]!.response));
+		await account.api.devices.list({ limit: 5 });
+		const [url, init] = fetcher.mock.calls.at(-1)!;
+		expect(url).toBe('https://demo.api.kandji.io' + cases[0]!.path);
+		expect(init?.headers).toMatchObject({ Authorization: 'Bearer fixture' });
+	} finally {
+		cleanup();
+	}
+});
+
+it.each([null, '', '{}'])(
+	'acknowledges a lock without a PIN (%p)',
+	async (body) => {
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(body));
+		await expect(
+			invoke(cases.find((c) => c.id === 'devices.lock')!),
+		).resolves.toEqual({ httpStatus: 200 });
+		expect(fetcher).toHaveBeenCalledTimes(1);
+	},
+);
+it('sends an optional erase PIN as a string and returns only the receipt', async () => {
+	const erase = cases.find((c) => c.id === 'devices.erase')!;
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null));
+	await expect(
+		invoke({ ...erase, args: { ...erase.args, PIN: '012345' } }),
+	).resolves.toEqual({ httpStatus: 200 });
+	expect(fetcher.mock.calls[0]?.[1]?.body).toBe(
+		JSON.stringify({ PIN: '012345' }),
+	);
+	await expect(
+		invoke({ ...erase, args: { ...erase.args, PIN: '123' } }),
+	).rejects.toThrow();
+	expect(fetcher).toHaveBeenCalledTimes(1);
 });
