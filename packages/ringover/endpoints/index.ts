@@ -4,6 +4,7 @@ import { send } from '../client';
 import type { RingoverContext } from '../index';
 
 function operation<
+	// The shared constraint permits different fields. Each route supplies its own schema.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(

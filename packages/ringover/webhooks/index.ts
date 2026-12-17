@@ -24,6 +24,7 @@ export const ringoverWebhookSchemas = {
 	},
 };
 type Action = 'events.received';
+// Webhooks arrive as text or decoded JSON. Parsing alone cannot establish the event shape.
 function parseBody(body: unknown): unknown {
 	if (typeof body !== 'string') return body;
 	try {
@@ -33,6 +34,7 @@ function parseBody(body: unknown): unknown {
 	}
 }
 
+// Only the receipt schema can narrow an untrusted payload to a supported event.
 function actionOf(body: unknown): Action | null {
 	return receipt.safeParse(parseBody(body)).success ? 'events.received' : null;
 }

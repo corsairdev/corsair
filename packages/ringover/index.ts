@@ -106,6 +106,7 @@ export function ringover<const T extends RingoverPluginOptions>(
 			const apiKey = await resolveApiKey(ctx, options.key);
 			const savedRegion = await ctx.keys
 				?.get_region?.()
+				// A key store can reject with any value. Narrow it before inspecting the message.
 				.catch((error: unknown) => {
 					if (error instanceof Error && /no dek found/i.test(error.message))
 						return undefined;
