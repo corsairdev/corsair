@@ -247,3 +247,42 @@ it('does not fill missing fields on a selected account', async () => {
 		),
 	).rejects.toBeInstanceOf(AuthMissingError);
 });
+
+it.each([
+	'subscriptions.getById',
+	'subscriptions.getKeyByKey',
+	'subscriptions.list',
+	'subscriptions.create',
+	'subscriptions.deleteById',
+	'subscriptions.deleteKeyByKey',
+	'subscriptions.updateById',
+	'subscriptions.updateKeyByKey',
+])('%s strips receiver credentials', async (id) => {
+	const test = cases.find((entry) => entry.id === id)!;
+	function withSecrets(value: unknown): unknown {
+		if (Array.isArray(value)) return value.map(withSecrets);
+		if (!value || typeof value !== 'object') return value;
+		return {
+			...Object.fromEntries(
+				Object.entries(value).map(([k, v]) => [k, withSecrets(v)]),
+			),
+			signing_secret: 'private',
+			webhook_secret: 'private',
+			signingSecret: 'private',
+			secret: 'private',
+			token: 'private',
+			url: 'https://user:private@example.org',
+			endpointUrl: 'https://example.org/?token=private',
+			headers: { Authorization: 'private' },
+			custom_headers: [{ name: 'Authorization', value: 'private' }],
+			destination: {
+				accessSecret: 'private',
+				authentication: { token: 'private' },
+			},
+		};
+	}
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(withSecrets(test.response) as object));
+	await expect(invoke(test)).resolves.toEqual(test.response);
+});

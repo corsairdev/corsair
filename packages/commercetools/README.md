@@ -490,7 +490,7 @@ pnpm add @corsair-dev/commercetools
 | `variantProjections.getKeyByKey` | `commercetools.api.variantProjections.getKeyByKey` | `read` | Get /variant-projections/key={key} |
 | `variantProjections.list` | `commercetools.api.variantProjections.list` | `read` | List /variant-projections |
 | `variants.create` | `commercetools.api.variants.create` | `write` | Create /variants |
-| `variants.createBulk` | `commercetools.api.variants.createBulk` | `write` | Create /variants/bulk |
+| `variants.createBulk` | `commercetools.api.variants.createBulk` | `destructive` | Create /variants/bulk |
 | `variants.deleteById` | `commercetools.api.variants.deleteById` | `destructive` | Delete /variants/{ID} |
 | `variants.deleteKeyByKey` | `commercetools.api.variants.deleteKeyByKey` | `destructive` | Delete /variants/key={key} |
 | `variants.getById` | `commercetools.api.variants.getById` | `read` | Get /variants/{ID} |

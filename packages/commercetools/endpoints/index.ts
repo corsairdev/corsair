@@ -38,6 +38,15 @@ const segment = z
 	.min(1)
 	.refine((v) => v !== '.' && v !== '..' && !/[\x00-\x1f\x7f]/.test(v));
 
+// Receiver URLs, credentials and custom headers must stay out of responses.
+const webhookMetadata = z.object({
+	id: z.string(),
+	version: z.int().nullish(),
+	key: z.string().nullish(),
+	createdAt: z.string().nullish(),
+	lastModifiedAt: z.string().nullish(),
+	status: z.string().nullish(),
+});
 const operations = {
 	'project.get': operation(
 		'Get project',
@@ -5437,26 +5446,14 @@ const operations = {
 		'Get /subscriptions/{ID}',
 		'read',
 		z.strictObject({ ID: segment }),
-		z.looseObject({
-			id: z.string(),
-			version: z.int().nullish(),
-			key: z.string().nullish(),
-			createdAt: z.string().nullish(),
-			lastModifiedAt: z.string().nullish(),
-		}),
+		webhookMetadata,
 		(a) => ({ path: `/subscriptions/${encodeURIComponent(a['ID'])}` }),
 	),
 	'subscriptions.getKeyByKey': operation(
 		'Get /subscriptions/key={key}',
 		'read',
 		z.strictObject({ key: segment }),
-		z.looseObject({
-			id: z.string(),
-			version: z.int().nullish(),
-			key: z.string().nullish(),
-			createdAt: z.string().nullish(),
-			lastModifiedAt: z.string().nullish(),
-		}),
+		webhookMetadata,
 		(a) => ({ path: `/subscriptions/key=${encodeURIComponent(a['key'])}` }),
 	),
 	'subscriptions.list': operation(
@@ -5470,8 +5467,8 @@ const operations = {
 			where: z.array(z.string()).optional(),
 			'/^var[.][a-zA-Z0-9]+$/': z.array(z.string()).optional(),
 		}),
-		z.looseObject({
-			results: z.array(z.record(z.string(), z.json())),
+		z.object({
+			results: z.array(webhookMetadata),
 			count: z.int().nullish(),
 			limit: z.int().nullish(),
 			offset: z.int().nullish(),
@@ -5881,7 +5878,7 @@ const operations = {
 	),
 	'variants.createBulk': operation(
 		'Create /variants/bulk',
-		'write',
+		'destructive',
 		z.strictObject({
 			versionControl: z.string().optional(),
 			body: z.strictObject({
@@ -13015,26 +13012,14 @@ const operations = {
 				format: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
-		z.looseObject({
-			id: z.string(),
-			version: z.int().nullish(),
-			key: z.string().nullish(),
-			createdAt: z.string().nullish(),
-			lastModifiedAt: z.string().nullish(),
-		}),
+		webhookMetadata,
 		(a) => ({ path: `/subscriptions`, method: 'POST', body: a.body }),
 	),
 	'subscriptions.deleteById': operation(
 		'Delete /subscriptions/{ID}',
 		'destructive',
 		z.strictObject({ ID: segment, version: z.number() }),
-		z.looseObject({
-			id: z.string(),
-			version: z.int().nullish(),
-			key: z.string().nullish(),
-			createdAt: z.string().nullish(),
-			lastModifiedAt: z.string().nullish(),
-		}),
+		webhookMetadata,
 		(a) => ({
 			path: `/subscriptions/${encodeURIComponent(a['ID'])}`,
 			query: { version: a['version'] },
@@ -13045,13 +13030,7 @@ const operations = {
 		'Delete /subscriptions/key={key}',
 		'destructive',
 		z.strictObject({ key: segment, version: z.number() }),
-		z.looseObject({
-			id: z.string(),
-			version: z.int().nullish(),
-			key: z.string().nullish(),
-			createdAt: z.string().nullish(),
-			lastModifiedAt: z.string().nullish(),
-		}),
+		webhookMetadata,
 		(a) => ({
 			path: `/subscriptions/key=${encodeURIComponent(a['key'])}`,
 			query: { version: a['version'] },
@@ -13068,13 +13047,7 @@ const operations = {
 				actions: z.array(z.record(z.string(), z.json())),
 			}),
 		}),
-		z.looseObject({
-			id: z.string(),
-			version: z.int().nullish(),
-			key: z.string().nullish(),
-			createdAt: z.string().nullish(),
-			lastModifiedAt: z.string().nullish(),
-		}),
+		webhookMetadata,
 		(a) => ({
 			path: `/subscriptions/${encodeURIComponent(a['ID'])}`,
 			method: 'POST',
@@ -13091,13 +13064,7 @@ const operations = {
 				actions: z.array(z.record(z.string(), z.json())),
 			}),
 		}),
-		z.looseObject({
-			id: z.string(),
-			version: z.int().nullish(),
-			key: z.string().nullish(),
-			createdAt: z.string().nullish(),
-			lastModifiedAt: z.string().nullish(),
-		}),
+		webhookMetadata,
 		(a) => ({
 			path: `/subscriptions/key=${encodeURIComponent(a['key'])}`,
 			method: 'POST',
