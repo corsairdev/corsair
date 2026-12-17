@@ -127,14 +127,15 @@ export const connection = z.object({
 export async function send(resolved: string, request: Request) {
 	const credentials = connection.parse(JSON.parse(resolved));
 	const { method, path, query, encoding } = request;
+	const privacy = path.startsWith('/api/public/');
 	const url = new URL(
-		(credentials.region === 'eu'
+		(!privacy && credentials.region === 'eu'
 			? 'https://c.eu.heap-api.com'
 			: 'https://heapanalytics.com') + path,
 	);
 	if (query) url.search = fields(query, request.repeat).toString();
 	const headers: Record<string, string> = { ...request.headers };
-	if (path.startsWith('/api/public/')) {
+	if (privacy) {
 		if (!credentials.deletionKey)
 			throw new Error('Heap requires a deletion key');
 		const data = await exchange(

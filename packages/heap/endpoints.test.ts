@@ -264,3 +264,31 @@ it('uses saved credentials and fills missing default fields from options on the 
 		'https://heapanalytics.com/api/public/v0/deletion_status/c93fae81-f67a-46d6-acf1-0c3ba1c3e5a6',
 	);
 });
+
+it('uses the shared deletion service for EU authentication, requests and status', async () => {
+	const {
+		heap: { api: eu },
+	} = createCorsair({ plugins: [heap({ ...values, region: 'eu' })] });
+	const base = 'https://heapanalytics.com/api/public/v0/';
+	const id = 'c93fae81-f67a-46d6-acf1-0c3ba1c3e5a6';
+	const status = { deletion_request_id: id, status: 'pending' };
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(grant())
+		.mockResolvedValueOnce(
+			Response.json({
+				...status,
+				deletion_request_location: base + 'deletion_status/' + id,
+			}),
+		)
+		.mockResolvedValueOnce(grant())
+		.mockResolvedValueOnce(Response.json(status));
+	await eu.privacy.deleteUsers({ users: [{ identity: 'buyer' }] });
+	await eu.privacy.status({ id });
+	expect(spy.mock.calls.map(([url]) => url)).toEqual([
+		base + 'auth_token',
+		base + 'user_deletion',
+		base + 'auth_token',
+		base + 'deletion_status/' + id,
+	]);
+});
