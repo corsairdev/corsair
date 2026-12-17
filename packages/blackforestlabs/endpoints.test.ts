@@ -241,3 +241,9 @@ it('omits echoed webhook secrets from receipts', async () => {
 		}),
 	).resolves.toEqual(receipt);
 });
+
+it('preserves additional credit response fields', async () => {
+	const credits = { ...cases[0]!.response, extra: { remaining: 0 } };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(credits));
+	await expect(invoke(cases[0]!)).resolves.toEqual(credits);
+});
