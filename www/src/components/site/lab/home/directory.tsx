@@ -36,7 +36,7 @@ export function Directory() {
 			<div className="as-deck">
 				<div>
 					<h2>Find your apps.</h2>
-					<Link href="/integrations" className="as-link">
+					<Link href="/lab/home/integrations" className="as-link">
 						Browse all integrations
 					</Link>
 				</div>
@@ -59,7 +59,7 @@ export function Directory() {
 			</div>
 			<div className="as-arcade">
 				{results.slice(0, 6).map(({ name, id, count }) => (
-					<Link key={id} href={'/integrations/' + id}>
+					<Link key={id} href={'/lab/home/integrations/' + id}>
 						<div>
 							<Arch />
 							{examples[id] ? (

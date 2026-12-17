@@ -7,7 +7,7 @@ const google =
 const checked = '2026-12-17';
 // Count named tools across available groups. Stripe documents the underlying
 // methods reachable by its general tools, which is a closer comparison.
-const comparisons = [
+export const comparisons = [
 	[
 		'github',
 		'97 tools',
@@ -34,6 +34,8 @@ const comparisons = [
 	],
 	['googlechat', '14 tools', 'Chat v1', google],
 	['googledocs', '2 tools', 'Docs v1', google],
+	['googleslides', '4 tools', 'Slides v1', google],
+	['googlesheets', '9 tools', 'Sheets v1', google],
 ];
 export function Coverage() {
 	return (
@@ -57,7 +59,7 @@ export function Coverage() {
 					</tr>
 				</thead>
 				<tbody>
-					{comparisons.map(([id, tools, scope, url]) => {
+					{comparisons.slice(0, 6).map(([id, tools, scope, url]) => {
 						const app = apps.find((a) => a.id === id);
 						if (!app) return null;
 						return (

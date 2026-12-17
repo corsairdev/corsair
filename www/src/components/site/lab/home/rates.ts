@@ -24,3 +24,8 @@ const rates: [string, string, number][] = [
 ];
 
 export const snapshot = { date: '2026-12-17', rates };
+
+// Compare the provider id with the name on the same dated price list.
+export const managedProviders = new Set(
+	snapshot.rates.map(([name]) => name.toLowerCase().replace(/[^a-z0-9]/g, '')),
+);
