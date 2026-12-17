@@ -45,9 +45,9 @@ const modules = z.looseObject({
 	types: z.array(text),
 	information: z.record(text, z.json()),
 });
-const message = z.object({ message: text });
-const status = z.object({ status: z.literal('successful') });
-const picklist = z.object({
+const message = z.looseObject({ message: text });
+const status = z.looseObject({ status: z.literal('successful') });
+const picklist = z.looseObject({
 	success: z.literal(true),
 	result: z.union([
 		z.record(text, z.number()),
@@ -60,7 +60,7 @@ const operations = {
 		'Read the signed-in user',
 		'read',
 		z.strictObject({}),
-		z.object({
+		z.looseObject({
 			success: z.literal(true),
 			result: z.looseObject({ id: text, user_name: text }),
 		}),
@@ -70,14 +70,18 @@ const operations = {
 		'List accessible modules',
 		'read',
 		z.strictObject({ fieldTypeList: z.string().optional() }),
-		z.object({ success: z.literal(true), result: modules }),
-		(a) => ({ method: 'GET', path: '/restapi/v1/vtiger/default/listtypes' }),
+		z.looseObject({ success: z.literal(true), result: modules }),
+		(a) => ({
+			method: 'GET',
+			path: '/restapi/v1/vtiger/default/listtypes',
+			query: { 'fieldTypeList[]': a.fieldTypeList },
+		}),
 	),
 	'modules.relatedtypes': operation(
 		'List related modules',
 		'read',
 		z.strictObject({ elementType: text }),
-		z.object({ success: z.literal(true), result: modules }),
+		z.looseObject({ success: z.literal(true), result: modules }),
 		(a) => ({
 			method: 'GET',
 			path: '/restapi/v1/vtiger/default/relatedtypes',
@@ -88,9 +92,12 @@ const operations = {
 		'Describe module fields and permissions',
 		'read',
 		z.strictObject({ elementType: text }),
-		z.object({
+		z.looseObject({
 			success: z.literal(true),
-			result: z.looseObject({ name: text, fields: z.array(fields) }),
+			result: z.looseObject({
+				name: text,
+				fields: z.array(z.record(z.string(), z.json())),
+			}),
 		}),
 		(a) => ({
 			method: 'GET',
@@ -102,7 +109,7 @@ const operations = {
 		'Get a record by web service ID',
 		'read',
 		z.strictObject({ id }),
-		z.object({ success: z.literal(true), result: record }),
+		z.looseObject({ success: z.literal(true), result: record }),
 		(a) => ({
 			method: 'GET',
 			path: '/restapi/v1/vtiger/default/retrieve',
@@ -113,7 +120,7 @@ const operations = {
 		'Create a module record',
 		'write',
 		z.strictObject({ elementType: text, element: fields }),
-		z.object({ success: z.literal(true), result: record }),
+		z.looseObject({ success: z.literal(true), result: record }),
 		(a) => ({
 			method: 'POST',
 			path: '/restapi/v1/vtiger/default/create',
@@ -125,7 +132,7 @@ const operations = {
 		'Replace record fields',
 		'destructive',
 		z.strictObject({ element: z.looseObject({ id }) }),
-		z.object({ success: z.literal(true), result: record }),
+		z.looseObject({ success: z.literal(true), result: record }),
 		(a) => ({
 			method: 'POST',
 			path: '/restapi/v1/vtiger/default/update',
@@ -137,7 +144,7 @@ const operations = {
 		'Revise selected fields',
 		'write',
 		z.strictObject({ element: z.looseObject({ id }) }),
-		z.object({ success: z.literal(true), result: record }),
+		z.looseObject({ success: z.literal(true), result: record }),
 		(a) => ({
 			method: 'POST',
 			path: '/restapi/v1/vtiger/default/revise',
@@ -149,7 +156,7 @@ const operations = {
 		'Delete a record',
 		'destructive',
 		z.strictObject({ id }),
-		z.object({ success: z.literal(true), result: status }),
+		z.looseObject({ success: z.literal(true), result: status }),
 		(a) => ({
 			method: 'POST',
 			path: '/restapi/v1/vtiger/default/delete',
@@ -161,7 +168,7 @@ const operations = {
 		'Reopen a closed record',
 		'write',
 		z.strictObject({ id }),
-		z.object({ success: z.literal(true), result: message }),
+		z.looseObject({ success: z.literal(true), result: message }),
 		(a) => ({
 			method: 'POST',
 			path: '/restapi/v1/vtiger/default/reopen',
@@ -173,7 +180,7 @@ const operations = {
 		'Query a module with a SELECT statement',
 		'read',
 		z.strictObject({ query: text.regex(/^select\s/i) }),
-		z.object({ success: z.literal(true), result: records }),
+		z.looseObject({ success: z.literal(true), result: records }),
 		(a) => ({
 			method: 'GET',
 			path: '/restapi/v1/vtiger/default/query',
@@ -188,9 +195,9 @@ const operations = {
 			elementType: text,
 			syncType: z.enum(['user', 'userandgroup', 'application']),
 		}),
-		z.object({
+		z.looseObject({
 			success: z.literal(true),
-			result: z.object({
+			result: z.looseObject({
 				updated: z.array(z.union([text, record])),
 				deleted: z.array(text),
 				more: z.boolean(),
@@ -209,7 +216,7 @@ const operations = {
 		z.strictObject({
 			element: z.strictObject({ leadId: z.array(id).min(1), entities: fields }),
 		}),
-		z.object({ success: z.literal(true), result: z.record(text, text) }),
+		z.looseObject({ success: z.literal(true), result: z.record(text, text) }),
 		(a) => ({
 			method: 'POST',
 			path: '/restapi/v1/vtiger/default/convertlead',
@@ -221,7 +228,7 @@ const operations = {
 		'List records related to a record',
 		'read',
 		z.strictObject({ id, relatedLabel: text, relatedType: text }),
-		z.object({ success: z.literal(true), result: records }),
+		z.looseObject({ success: z.literal(true), result: records }),
 		(a) => ({
 			method: 'GET',
 			path: '/restapi/v1/vtiger/default/retrieve_related',
@@ -232,7 +239,7 @@ const operations = {
 		'Query related records',
 		'read',
 		z.strictObject({ id, relatedLabel: text, query: text }),
-		z.object({ success: z.literal(true), result: records }),
+		z.looseObject({ success: z.literal(true), result: records }),
 		(a) => ({
 			method: 'GET',
 			path: '/restapi/v1/vtiger/default/query_related',
@@ -247,7 +254,7 @@ const operations = {
 			relatedRecordId: id,
 			relationIdLabel: text,
 		}),
-		z.object({ success: z.literal(true), result: message }),
+		z.looseObject({ success: z.literal(true), result: message }),
 		(a) => ({
 			method: 'POST',
 			path: '/restapi/v1/vtiger/default/add_related',
@@ -259,7 +266,7 @@ const operations = {
 		'Remove a relationship',
 		'destructive',
 		z.strictObject({ sourceRecordId: id, relatedRecordId: id }),
-		z.object({ success: z.literal(true), result: status }),
+		z.looseObject({ success: z.literal(true), result: status }),
 		(a) => ({
 			method: 'POST',
 			path: '/restapi/v1/vtiger/default/delete_related',
@@ -271,7 +278,7 @@ const operations = {
 		'Attach tags',
 		'write',
 		z.strictObject({ id, tags: z.array(text).min(1) }),
-		z.object({ success: z.literal(true), result: message }),
+		z.looseObject({ success: z.literal(true), result: message }),
 		(a) => ({
 			method: 'POST',
 			path: '/restapi/v1/vtiger/default/tags_add',
@@ -283,9 +290,9 @@ const operations = {
 		'List tags',
 		'read',
 		z.strictObject({ id }),
-		z.object({
+		z.looseObject({
 			success: z.literal(true),
-			result: z.object({ tags: z.array(text) }),
+			result: z.looseObject({ tags: z.array(text) }),
 		}),
 		(a) => ({
 			method: 'GET',
@@ -297,7 +304,7 @@ const operations = {
 		'Remove tags',
 		'destructive',
 		z.strictObject({ id, tags: z.array(text), delete_all: z.boolean() }),
-		z.object({ success: z.literal(true), result: message }),
+		z.looseObject({ success: z.literal(true), result: message }),
 		(a) => ({
 			method: 'POST',
 			path: '/restapi/v1/vtiger/default/tag_delete',
@@ -309,7 +316,7 @@ const operations = {
 		'Download file contents',
 		'read',
 		z.strictObject({ id: text }),
-		z.object({
+		z.looseObject({
 			success: z.literal(true),
 			result: z.looseObject({
 				fileid: z.union([text, z.int()]),
@@ -331,7 +338,7 @@ const operations = {
 			value: text,
 			searchIn: z.record(text, z.array(text)).optional(),
 		}),
-		z.object({ success: z.literal(true), result: records }),
+		z.looseObject({ success: z.literal(true), result: records }),
 		(a) => ({
 			method: 'GET',
 			path: '/restapi/v1/vtiger/default/lookup',
@@ -342,7 +349,7 @@ const operations = {
 		'Read an account hierarchy',
 		'read',
 		z.strictObject({ id }),
-		z.object({ success: z.literal(true), result: z.array(record) }),
+		z.looseObject({ success: z.literal(true), result: z.array(record) }),
 		(a) => ({
 			method: 'GET',
 			path: '/restapi/v1/vtiger/default/get_account_hierarchy',
@@ -353,9 +360,11 @@ const operations = {
 		'Read picklist dependencies',
 		'read',
 		z.strictObject({ module: text, sourcefield: text, targetfield: text }),
-		z.object({
+		z.looseObject({
 			success: z.literal(true),
-			result: z.looseObject({ valuemapping: z.array(fields) }),
+			result: z.looseObject({
+				valuemapping: z.array(z.record(z.string(), z.json())),
+			}),
 		}),
 		(a) => ({
 			method: 'GET',
@@ -373,7 +382,7 @@ const operations = {
 				values: z.array(text).min(1),
 			}),
 		}),
-		z.object({ success: z.literal(true), result: picklist }),
+		z.looseObject({ success: z.literal(true), result: picklist }),
 		(a) => ({
 			method: 'POST',
 			path: '/restapi/v1/vtiger/default/add_picklist',
@@ -392,7 +401,7 @@ const operations = {
 				new_value: text,
 			}),
 		}),
-		z.object({ success: z.literal(true), result: picklist }),
+		z.looseObject({ success: z.literal(true), result: picklist }),
 		(a) => ({
 			method: 'POST',
 			path: '/restapi/v1/vtiger/default/edit_picklist',
@@ -411,7 +420,7 @@ const operations = {
 				replace_with: text,
 			}),
 		}),
-		z.object({ success: z.literal(true), result: picklist }),
+		z.looseObject({ success: z.literal(true), result: picklist }),
 		(a) => ({
 			method: 'POST',
 			path: '/restapi/v1/vtiger/default/delete_picklist',
