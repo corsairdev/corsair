@@ -272,3 +272,47 @@ it('does not fill missing fields on a selected account', async () => {
 		),
 	).rejects.toBeInstanceOf(AuthMissingError);
 });
+
+it.each([
+	[
+		'orders.createOrUpdateHookConfiguration',
+		{
+			Domain: 'order',
+			Origin: {
+				Account: 'merchant',
+				Key: 'private',
+				signing_secret: 'private',
+				secret: 'private',
+				token: 'private',
+				signingSecret: 'private',
+				headers: { Authorization: 'private' },
+				authentication: { token: 'private' },
+				custom_headers: [{ name: 'Authorization', value: 'private' }],
+			},
+			hook: {
+				signing_secret: 'private',
+				secret: 'private',
+				token: 'private',
+				signingSecret: 'private',
+				headers: { Authorization: 'private' },
+				authentication: { token: 'private' },
+				custom_headers: [{ name: 'Authorization', value: 'private' }],
+			},
+			signing_secret: 'private',
+			secret: 'private',
+			token: 'private',
+			signingSecret: 'private',
+			headers: { Authorization: 'private' },
+			authentication: { token: 'private' },
+			custom_headers: [{ name: 'Authorization', value: 'private' }],
+		},
+		{ Domain: 'order', Origin: { Account: 'merchant' } },
+	],
+] as const)(
+	'%s strips receiver credentials',
+	async (id, response, expected) => {
+		const test = cases.find((entry) => entry.id === id)!;
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply(response));
+		await expect(invoke(test)).resolves.toEqual(expected);
+	},
+);

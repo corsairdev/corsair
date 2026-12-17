@@ -238,11 +238,11 @@ pnpm add @corsair-dev/vtex
 | `logistics.activateDock` | `vtex.api.logistics.activateDock` | `write` | Activate dock |
 | `logistics.addBlockedDeliveryWindows` | `vtex.api.logistics.addBlockedDeliveryWindows` | `write` | Add blocked delivery windows |
 | `logistics.calculateSLA` | `vtex.api.logistics.calculateSLA` | `read` | Calculate SLA |
-| `logistics.createBatchInventoryJob` | `vtex.api.logistics.createBatchInventoryJob` | `write` | Create batch inventory job |
+| `logistics.createBatchInventoryJob` | `vtex.api.logistics.createBatchInventoryJob` | `destructive` | Create batch inventory job |
 | `logistics.createOrUpdateDock` | `vtex.api.logistics.createOrUpdateDock` | `write` | Create or update dock |
 | `logistics.createOrUpdatePickupPoint` | `vtex.api.logistics.createOrUpdatePickupPoint` | `write` | Create or update pickup point |
 | `logistics.createOrUpdatePolygon` | `vtex.api.logistics.createOrUpdatePolygon` | `write` | Create or update polygon |
-| `logistics.createReservation` | `vtex.api.logistics.createReservation` | `write` | Create reservation |
+| `logistics.createReservation` | `vtex.api.logistics.createReservation` | `destructive` | Create reservation |
 | `logistics.deactivateDock` | `vtex.api.logistics.deactivateDock` | `destructive` | Deactivate dock |
 | `logistics.deleteDock` | `vtex.api.logistics.deleteDock` | `destructive` | Delete dock |
 | `logistics.deletePickupPoint` | `vtex.api.logistics.deletePickupPoint` | `destructive` | Delete pickup point |
@@ -275,13 +275,13 @@ pnpm add @corsair-dev/vtex
 | `logistics.retrieveShippingPolicyByID` | `vtex.api.logistics.retrieveShippingPolicyByID` | `read` | Retrieve shipping policy by ID |
 | `logistics.saveSupplyLot` | `vtex.api.logistics.saveSupplyLot` | `write` | Save supply lot |
 | `logistics.searchCapacityReservationsInTimeRange` | `vtex.api.logistics.searchCapacityReservationsInTimeRange` | `read` | Search capacity reservations in time range |
-| `logistics.transferSupplyLot` | `vtex.api.logistics.transferSupplyLot` | `write` | Transfer supply lot |
+| `logistics.transferSupplyLot` | `vtex.api.logistics.transferSupplyLot` | `destructive` | Transfer supply lot |
 | `logistics.updateInventoryLeadTimeBySKUAndWarehouse` | `vtex.api.logistics.updateInventoryLeadTimeBySKUAndWarehouse` | `write` | Update inventory lead time by SKU and warehouse |
 | `logistics.updateInventoryQuantityBySKUAndWarehouse` | `vtex.api.logistics.updateInventoryQuantityBySKUAndWarehouse` | `write` | Update inventory quantity by SKU and warehouse |
 | `logistics.updatePickupPointSearchRadius` | `vtex.api.logistics.updatePickupPointSearchRadius` | `write` | Update pickup point search radius |
 | `logistics.updateWeightRangeConfiguration` | `vtex.api.logistics.updateWeightRangeConfiguration` | `write` | Update weight range configuration |
-| `marketplace.acceptSellerLead` | `vtex.api.marketplace.acceptSellerLead` | `write` | Accept seller lead |
-| `marketplace.createSellerFromLead` | `vtex.api.marketplace.createSellerFromLead` | `write` | Create seller from lead |
+| `marketplace.acceptSellerLead` | `vtex.api.marketplace.acceptSellerLead` | `destructive` | Accept seller lead |
+| `marketplace.createSellerFromLead` | `vtex.api.marketplace.createSellerFromLead` | `destructive` | Create seller from lead |
 | `marketplace.deleteAffiliateByID` | `vtex.api.marketplace.deleteAffiliateByID` | `destructive` | Delete affiliate by ID |
 | `marketplace.deleteSellerLead` | `vtex.api.marketplace.deleteSellerLead` | `destructive` | Delete seller lead |
 | `marketplace.getAffiliateByID` | `vtex.api.marketplace.getAffiliateByID` | `read` | Get affiliate by ID |
@@ -291,7 +291,7 @@ pnpm add @corsair-dev/vtex
 | `marketplace.getSalesChannelMappingData` | `vtex.api.marketplace.getSalesChannelMappingData` | `read` | Get sales channel mapping data |
 | `marketplace.getSellerCommissionsByCategoryID` | `vtex.api.marketplace.getSellerCommissionsByCategoryID` | `read` | Get seller commissions by category ID |
 | `marketplace.getSellerLeadSDataByID` | `vtex.api.marketplace.getSellerLeadSDataByID` | `read` | Get seller lead's data by ID |
-| `marketplace.inviteSellerLead` | `vtex.api.marketplace.inviteSellerLead` | `write` | Invite seller lead |
+| `marketplace.inviteSellerLead` | `vtex.api.marketplace.inviteSellerLead` | `destructive` | Invite seller lead |
 | `marketplace.listAffiliates` | `vtex.api.marketplace.listAffiliates` | `read` | List affiliates |
 | `marketplace.listSellerCommissionsBySellerID` | `vtex.api.marketplace.listSellerCommissionsBySellerID` | `read` | List seller commissions by seller ID |
 | `marketplace.listSellerLeads` | `vtex.api.marketplace.listSellerLeads` | `read` | List seller leads |
@@ -441,14 +441,14 @@ pnpm add @corsair-dev/vtex
 | `subscriptions.listSubscriptions` | `vtex.api.subscriptions.listSubscriptions` | `read` | List subscriptions |
 | `subscriptions.removeItemFromSubscription` | `vtex.api.subscriptions.removeItemFromSubscription` | `destructive` | Remove item from subscription |
 | `subscriptions.updateSubscriptionByID` | `vtex.api.subscriptions.updateSubscriptionByID` | `destructive` | Update subscription by ID |
-| `suggestions.activateAutoApproveInMarketplaceSAccount` | `vtex.api.suggestions.activateAutoApproveInMarketplaceSAccount` | `write` | Activate autoApprove in marketplace's account |
+| `suggestions.activateAutoApproveInMarketplaceSAccount` | `vtex.api.suggestions.activateAutoApproveInMarketplaceSAccount` | `destructive` | Activate autoApprove in marketplace's account |
 | `suggestions.getAccountSApprovalSettings` | `vtex.api.suggestions.getAccountSApprovalSettings` | `read` | Get account's approval settings |
 | `suggestions.getAccountSMatcherSettings` | `vtex.api.suggestions.getAccountSMatcherSettings` | `read` | Get account's matcher settings |
 | `suggestions.getAutoApproveStatusInAccountSettings` | `vtex.api.suggestions.getAutoApproveStatusInAccountSettings` | `read` | Get autoApprove status in account settings |
 | `suggestions.getSellerSApprovalSettings` | `vtex.api.suggestions.getSellerSApprovalSettings` | `read` | Get seller's approval settings |
-| `suggestions.matchMultipleReceivedSKUs` | `vtex.api.suggestions.matchMultipleReceivedSKUs` | `write` | Match multiple received SKUs |
-| `suggestions.matchReceivedSKUsIndividually` | `vtex.api.suggestions.matchReceivedSKUsIndividually` | `write` | Match received SKUs individually |
-| `suggestions.saveAccountSApprovalSettings` | `vtex.api.suggestions.saveAccountSApprovalSettings` | `write` | Save account's approval settings |
+| `suggestions.matchMultipleReceivedSKUs` | `vtex.api.suggestions.matchMultipleReceivedSKUs` | `destructive` | Match multiple received SKUs |
+| `suggestions.matchReceivedSKUsIndividually` | `vtex.api.suggestions.matchReceivedSKUsIndividually` | `destructive` | Match received SKUs individually |
+| `suggestions.saveAccountSApprovalSettings` | `vtex.api.suggestions.saveAccountSApprovalSettings` | `destructive` | Save account's approval settings |
 | `tasks.createNote` | `vtex.api.tasks.createNote` | `destructive` | Create note |
 | `tasks.listTasks` | `vtex.api.tasks.listTasks` | `read` | List tasks |
 

@@ -4801,7 +4801,7 @@ const operations = {
 	),
 	'logistics.createBatchInventoryJob': operation(
 		'Create batch inventory job',
-		'write',
+		'destructive',
 		z.strictObject({}),
 		z.looseObject({
 			batchId: z.string(),
@@ -4938,7 +4938,7 @@ const operations = {
 	),
 	'logistics.createReservation': operation(
 		'Create reservation',
-		'write',
+		'destructive',
 		z.strictObject({
 			body: z.strictObject({
 				salesChannel: z.string(),
@@ -5666,7 +5666,7 @@ const operations = {
 	),
 	'logistics.transferSupplyLot': operation(
 		'Transfer supply lot',
-		'write',
+		'destructive',
 		z.strictObject({
 			skuId: segment,
 			warehouseId: segment,
@@ -5745,7 +5745,7 @@ const operations = {
 	),
 	'marketplace.acceptSellerLead': operation(
 		'Accept seller lead',
-		'write',
+		'destructive',
 		z.strictObject({
 			sellerLeadId: segment,
 			body: z.strictObject({
@@ -5763,7 +5763,7 @@ const operations = {
 	),
 	'marketplace.createSellerFromLead': operation(
 		'Create seller from lead',
-		'write',
+		'destructive',
 		z.strictObject({ isActive: z.boolean().optional(), sellerLeadId: segment }),
 		z.strictObject({ status: z.literal(204) }),
 		(a) => ({
@@ -5936,7 +5936,7 @@ const operations = {
 	),
 	'marketplace.inviteSellerLead': operation(
 		'Invite seller lead',
-		'write',
+		'destructive',
 		z.strictObject({
 			body: z.strictObject({
 				sellerEmail: z.string(),
@@ -8598,7 +8598,7 @@ const operations = {
 	),
 	'suggestions.activateAutoApproveInMarketplaceSAccount': operation(
 		"Activate autoApprove in marketplace's account",
-		'write',
+		'destructive',
 		z.strictObject({ body: z.strictObject({ Enabled: z.boolean() }) }),
 		z.looseObject({ Enabled: z.boolean() }),
 		(a) => ({
@@ -8685,7 +8685,7 @@ const operations = {
 	),
 	'suggestions.matchMultipleReceivedSKUs': operation(
 		'Match multiple received SKUs',
-		'write',
+		'destructive',
 		z.strictObject({
 			actionName: segment,
 			body: z.array(
@@ -8722,7 +8722,7 @@ const operations = {
 	),
 	'suggestions.matchReceivedSKUsIndividually': operation(
 		'Match received SKUs individually',
-		'write',
+		'destructive',
 		z.strictObject({
 			sellerId: segment,
 			sellerskuid: segment,
@@ -8780,7 +8780,7 @@ const operations = {
 	),
 	'suggestions.saveAccountSApprovalSettings': operation(
 		"Save account's approval settings",
-		'write',
+		'destructive',
 		z.strictObject({
 			body: z.strictObject({
 				Score: z.strictObject({ Approve: z.int(), Reject: z.int() }),
@@ -12719,7 +12719,7 @@ const operations = {
 				}),
 			}),
 		}),
-		z.looseObject({
+		z.object({
 			Domain: z.string(),
 			OrderId: z.string().nullish(),
 			State: z.string().nullish(),
@@ -12727,7 +12727,7 @@ const operations = {
 			LastChange: z.string().nullish(),
 			CurrentChange: z.string().nullish(),
 			Origin: z
-				.looseObject({ Account: z.string(), Key: z.string().nullish() })
+				.object({ Account: z.string() })
 				.refine((v) => Object.keys(v).length > 0)
 				.nullish(),
 		}),
