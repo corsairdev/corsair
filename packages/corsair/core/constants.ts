@@ -1041,6 +1041,7 @@ export const BaseProviders = [
 	'outline',
 	'outlook',
 	'outreach',
+	'paddle',
 	'pagerduty',
 	'pandadoc',
 	'paradym',
@@ -2638,6 +2639,7 @@ export const ProviderDisplayNames = {
 	outline: 'Outline',
 	outlook: 'Outlook',
 	outreach: 'Outreach',
+	paddle: 'Paddle',
 	pagerduty: 'PagerDuty',
 	pandadoc: 'PandaDoc',
 	paradym: 'Paradym',
@@ -4242,6 +4244,7 @@ export type AllProviders =
 	| 'outline'
 	| 'outlook'
 	| 'outreach'
+	| 'paddle'
 	| 'pagerduty'
 	| 'pandadoc'
 	| 'paradym'
