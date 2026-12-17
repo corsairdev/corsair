@@ -765,6 +765,7 @@ export const BaseProviders = [
 	'justworks',
 	'kadoa',
 	'kaggle',
+	'kajabi',
 	'kalshi',
 	'kanbanize',
 	'kanbantool',
@@ -2320,6 +2321,7 @@ export const ProviderDisplayNames = {
 	justworks: 'Justworks',
 	kadoa: 'Kadoa',
 	kaggle: 'Kaggle',
+	kajabi: 'Kajabi',
 	kalshi: 'Kalshi',
 	kanbanize: 'Kanbanize',
 	kanbantool: 'Kanban Tool',
@@ -3882,6 +3884,7 @@ export type AllProviders =
 	| 'justworks'
 	| 'kadoa'
 	| 'kaggle'
+	| 'kajabi'
 	| 'kalshi'
 	| 'kanbanize'
 	| 'kanbantool'
