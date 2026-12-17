@@ -205,3 +205,24 @@ it('accepts a deferred chat receipt and refuses streaming before fetch', async (
 	).resolves.toEqual({ request_id: 'job' });
 	expect(fetcher).toHaveBeenCalledTimes(1);
 });
+it('removes echoed MCP credentials from stored responses', async () => {
+	const c = cases.find((row) => row.id === 'responses.get')!;
+	const tool = {
+		type: 'mcp',
+		server_label: 'tools',
+		server_url: 'https://example.org',
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			...c.response,
+			tools: [
+				{
+					...tool,
+					headers: { Authorization: 'private' },
+					authorization: 'private',
+				},
+			],
+		}),
+	);
+	await expect(invoke(c)).resolves.toEqual({ ...c.response, tools: [tool] });
+});

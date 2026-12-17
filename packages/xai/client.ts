@@ -122,7 +122,22 @@ export async function send(key: string, request: Request): Promise<unknown> {
 			if (!text.trim() || /^[\s]*[<{[]/.test(text)) throw new Error();
 			return { text };
 		}
-		return JSON.parse(bytes.toString('utf8'));
+		return JSON.parse(bytes.toString('utf8'), (_field, value: unknown) => {
+			if (
+				value &&
+				typeof value === 'object' &&
+				'type' in value &&
+				value.type === 'mcp'
+			) {
+				const {
+					authorization: _auth,
+					headers: _headers,
+					...safe
+				} = value as Record<string, unknown>;
+				return safe;
+			}
+			return value;
+		});
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
 		throw new Error(
