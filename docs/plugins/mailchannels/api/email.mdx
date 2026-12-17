@@ -1,0 +1,2037 @@
+---
+title: "MailChannels API: Email"
+sidebarTitle: "Email"
+description: "MailChannels API reference for Email: 37 `mailchannels.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MailChannels API reference](/plugins/mailchannels/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activateSubAccount
+
+`email.activateSubAccount`
+
+Activate Sub-account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.activateSubAccount({ handle: 'handle_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## checkDomain
+
+`email.checkDomain`
+
+DKIM, SPF & Domain Lockdown Check
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.checkDomain({
+	body: { domain: 'domain_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dkim_settings?: {
+    dkim_domain?: string,
+    dkim_selector?: string
+  }[],
+  domain: string,
+  envelope_from_domain?: string,
+  sender_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `check_results` | `object` | No | — |
+| `references` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="check_results full type">
+
+```text
+{
+  dkim?: {
+    dkim_domain?: string,
+    dkim_key_status?: string,
+    dkim_selector?: string,
+    reason?: string,
+    verdict?: passed | failed
+  }[],
+  domain_lockdown?: {
+    reason?: string,
+    verdict?: passed | failed
+  },
+  sender_domain?: {
+    a?: {
+      reason?: string,
+      verdict?: passed | failed
+    },
+    mx?: {
+      reason?: string,
+      verdict?: passed | failed
+    },
+    verdict?: passed | failed
+  },
+  spf?: {
+    reason?: string,
+    spfRecord?: string,
+    spfRecordError?: string,
+    verdict?: passed | failed | soft failed | temporary error | permanent error | neutral | none | unknown
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDKIMKeyPair
+
+`email.createDKIMKeyPair`
+
+Create DKIM Key Pair
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.createDKIMKeyPair({
+	domain: 'domain_1',
+	body: { selector: 'selector_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  algorithm?: rsa,
+  key_length?: number,
+  selector: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `algorithm` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `dkim_dns_records` | `object[]` | No | — |
+| `domain` | `string` | Yes | — |
+| `gracePeriodExpiresAt` | `string \| null` | No | — |
+| `key_length` | `number` | No | — |
+| `public_key` | `string` | Yes | — |
+| `retiresAt` | `string \| null` | No | — |
+| `selector` | `string` | Yes | — |
+| `status` | `active \| retired \| revoked \| rotated` | Yes | — |
+| `status_modified_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dkim_dns_records full type">
+
+```text
+(
+  {
+    name: string,
+    type: string,
+    value: string
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubAccount
+
+`email.createSubAccount`
+
+Create Sub-account
+
+**Risk:** `write`
+
+```ts
+await corsair.mailchannels.api.email.createSubAccount({
+	body: { company_name: 'company_name_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_name: string,
+  handle?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_name` | `string` | No | — |
+| `enabled` | `boolean` | Yes | — |
+| `handle` | `string` | Yes | — |
+
+
+
+---
+
+## createSuppressionEntries
+
+`email.createSuppressionEntries`
+
+Create Suppression Entries
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.createSuppressionEntries({
+	body: {
+		suppression_entries: [{ recipient: 'recipient_1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  add_to_sub_accounts?: boolean,
+  suppression_entries: {
+    notes?: string | null,
+    recipient: string,
+    suppression_types?: (transactional | non-transactional)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `201` | Yes | — |
+
+
+
+---
+
+## deleteCustomerWebhooks
+
+`email.deleteCustomerWebhooks`
+
+Delete Customer Webhooks
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.deleteCustomerWebhooks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteCustomTrackingDomain
+
+`email.deleteCustomTrackingDomain`
+
+Delete Custom Tracking Domain
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.deleteCustomTrackingDomain({ hostname: 'hostname_1', scope: 'click' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostname` | `string` | Yes | — |
+| `scope` | `click \| open \| unsubscribe` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteSubAccount
+
+`email.deleteSubAccount`
+
+Delete Sub-account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.deleteSubAccount({ handle: 'handle_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteSubAccountLimit
+
+`email.deleteSubAccountLimit`
+
+Delete Sub-account Limit
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.deleteSubAccountLimit({ handle: 'handle_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteSuppressionEntry
+
+`email.deleteSuppressionEntry`
+
+Delete Suppression Entry
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.deleteSuppressionEntry({ recipient: 'recipient_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient` | `string` | Yes | — |
+| `source` | `api \| unsubscribe_link \| list_unsubscribe \| hard_bounce \| spam_complaint \| all` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## preview
+
+`email.preview`
+
+Render an email without delivery
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.preview({
+	'dry-run': true,
+	body: {
+		content: [{ type: 'type_1', value: 'value_1' }],
+		from: { email: 'member@example.com' },
+		personalizations: [{
+			to: [{ email: 'member@example.com' }],
+		}],
+		subject: 'subject_1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dry-run` | `true` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attachments?: {
+    content: string,
+    content_id?: string,
+    filename: string,
+    type?: string
+  }[],
+  campaign_id?: string,
+  content: {
+    template_type?: mustache,
+    type: string,
+    value: string
+  }[],
+  dkim_domain?: string,
+  dkim_selector?: string,
+  envelope_from?: {
+    email: string,
+    name?: string
+  },
+  from: {
+    email: string,
+    name?: string
+  },
+  headers?: Record<string, string>,
+  personalizations: {
+    bcc?: {
+      email: string,
+      name?: string
+    }[],
+    cc?: {
+      email: string,
+      name?: string
+    }[],
+    dkim_domain?: string,
+    dkim_selector?: string,
+    dynamic_template_data?: Record<string, JsonValue>,
+    envelope_from?: {
+      email: string,
+      name?: string
+    },
+    from?: {
+      email: string,
+      name?: string
+    },
+    headers?: Record<string, string>,
+    reply_to?: {
+      email: string,
+      name?: string
+    },
+    subject?: string,
+    to: {
+      email: string,
+      name?: string
+    }[]
+  }[],
+  reply_to?: {
+    email: string,
+    name?: string
+  },
+  subject: string,
+  tracking_settings?: {
+    click_tracking?: {
+      custom_domain_name?: string,
+      enable?: boolean
+    },
+    open_tracking?: {
+      custom_domain_name?: string,
+      enable?: boolean
+    }
+  },
+  transactional?: boolean | null,
+  unsubscribe_settings?: {
+    custom_domain_name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | — |
+
+
+
+---
+
+## registerCustomTrackingDomain
+
+`email.registerCustomTrackingDomain`
+
+Register Custom Tracking Domain
+
+**Risk:** `write`
+
+```ts
+await corsair.mailchannels.api.email.registerCustomTrackingDomain({
+	body: { hostname: 'hostname_1', name: 'Example', scope: 'click' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hostname: string,
+  name: string,
+  scope: click | open | unsubscribe
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string` | Yes | — |
+| `hostname` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `scope` | `click \| open \| unsubscribe` | Yes | — |
+| `status` | `active \| disabled` | Yes | — |
+
+
+
+---
+
+## removeWebhookFailureThreshold
+
+`email.removeWebhookFailureThreshold`
+
+Remove Webhook Failure Threshold
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.removeWebhookFailureThreshold({ endpoint: 'endpoint_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## resendEvents
+
+`email.resendEvents`
+
+Resend Events
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.resendEvents({ batch_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `number` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `customer_handle` | `string` | Yes | — |
+| `duration_in_ms` | `number \| null` | No | — |
+| `event_count` | `number` | Yes | — |
+| `status_code` | `number \| null` | No | — |
+| `webhook` | `string` | Yes | — |
+
+
+
+---
+
+## retrieveCustomerWebhooks
+
+`email.retrieveCustomerWebhooks`
+
+Retrieve Customer Webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.retrieveCustomerWebhooks({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  failure_threshold?: number | null,
+  webhook: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retrieveCustomTrackingDomains
+
+`email.retrieveCustomTrackingDomains`
+
+Retrieve Custom Tracking Domains
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.retrieveCustomTrackingDomains({ limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `status` | `active \| disabled` | No | — |
+| `scope` | `click \| open \| unsubscribe` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_tracking_domains` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="custom_tracking_domains full type">
+
+```text
+{
+  created_at: string,
+  hostname: string,
+  name: string,
+  scope: click | open | unsubscribe,
+  status: active | disabled
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveDKIMKeys
+
+`email.retrieveDKIMKeys`
+
+Retrieve DKIM Keys
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.retrieveDKIMKeys({ domain: 'domain_1', offset: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `selector` | `string` | No | — |
+| `status` | `active \| retired \| revoked \| rotated` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `include_dns_record` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  algorithm: string,
+  created_at?: string | null,
+  dkim_dns_records?: (
+    {
+      name: string,
+      type: string,
+      value: string
+    } | null
+  )[],
+  domain: string,
+  gracePeriodExpiresAt?: string | null,
+  key_length?: number,
+  public_key: string,
+  retiresAt?: string | null,
+  selector: string,
+  status: active | retired | revoked | rotated,
+  status_modified_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveEngagementMetrics
+
+`email.retrieveEngagementMetrics`
+
+Retrieve Engagement Metrics
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.retrieveEngagementMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `campaign_id` | `string` | No | — |
+| `interval` | `hour \| day \| week \| month` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `object` | Yes | — |
+| `click` | `number` | Yes | — |
+| `click_tracking_delivered` | `number` | Yes | — |
+| `end_time` | `string` | No | — |
+| `open` | `number` | Yes | — |
+| `open_tracking_delivered` | `number` | Yes | — |
+| `start_time` | `string` | No | — |
+| `unique_click` | `number` | No | — |
+| `unique_click_tracking_delivered` | `number` | No | — |
+| `unique_open` | `number` | No | — |
+| `unique_open_tracking_delivered` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  click: {
+    count: number,
+    period_start: string
+  }[],
+  click_tracking_delivered: {
+    count: number,
+    period_start: string
+  }[],
+  open: {
+    count: number,
+    period_start: string
+  }[],
+  open_tracking_delivered: {
+    count: number,
+    period_start: string
+  }[],
+  unique_click?: {
+    count: number,
+    period_start: string
+  }[],
+  unique_click_tracking_delivered?: {
+    count: number,
+    period_start: string
+  }[],
+  unique_open?: {
+    count: number,
+    period_start: string
+  }[],
+  unique_open_tracking_delivered?: {
+    count: number,
+    period_start: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrievePerformanceMetrics
+
+`email.retrievePerformanceMetrics`
+
+Retrieve Performance Metrics
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.retrievePerformanceMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `campaign_id` | `string` | No | — |
+| `interval` | `hour \| day \| week \| month` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bounced` | `number` | Yes | — |
+| `buckets` | `object` | Yes | — |
+| `complained` | `number` | Yes | — |
+| `delivered` | `number` | Yes | — |
+| `end_time` | `string` | No | — |
+| `processed` | `number` | Yes | — |
+| `start_time` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  bounced: {
+    count: number,
+    period_start: string
+  }[],
+  complained: {
+    count: number,
+    period_start: string
+  }[],
+  delivered: {
+    count: number,
+    period_start: string
+  }[],
+  processed: {
+    count: number,
+    period_start: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveRecipientBehaviourMetrics
+
+`email.retrieveRecipientBehaviourMetrics`
+
+Retrieve Recipient Behaviour Metrics
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.retrieveRecipientBehaviourMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `campaign_id` | `string` | No | — |
+| `interval` | `hour \| day \| week \| month` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `object` | Yes | — |
+| `end_time` | `string` | No | — |
+| `start_time` | `string` | No | — |
+| `unsubscribe_delivered` | `number` | Yes | — |
+| `unsubscribed` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  unsubscribe_delivered: {
+    count: number,
+    period_start: string
+  }[],
+  unsubscribed: {
+    count: number,
+    period_start: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveSenderMetrics
+
+`email.retrieveSenderMetrics`
+
+Retrieve Sender Metrics
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.retrieveSenderMetrics({ sender_type: 'campaigns', limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender_type` | `campaigns \| sub-accounts` | Yes | — |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sort_order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `end_time` | `string` | No | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `senders` | `object[]` | Yes | — |
+| `start_time` | `string` | No | — |
+| `total` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="senders full type">
+
+```text
+{
+  bounced: number,
+  delivered: number,
+  dropped: number,
+  name: string,
+  processed: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveSubAccountLimit
+
+`email.retrieveSubAccountLimit`
+
+Retrieve Sub-account Limit
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.retrieveSubAccountLimit({ handle: 'handle_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sends` | `number` | Yes | — |
+
+
+
+---
+
+## retrieveSubAccounts
+
+`email.retrieveSubAccounts`
+
+Retrieve Sub-accounts
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.retrieveSubAccounts({ limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company_name?: string,
+  enabled: boolean,
+  handle: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retrieveSubAccountUsageStats
+
+`email.retrieveSubAccountUsageStats`
+
+Retrieve Sub-account Usage Stats
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.retrieveSubAccountUsageStats({ handle: 'handle_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monthly_limit` | `number` | Yes | — |
+| `period_end_date` | `string` | No | — |
+| `period_start_date` | `string` | No | — |
+| `total_usage` | `number` | Yes | — |
+
+
+
+---
+
+## retrieveSuppressionList
+
+`email.retrieveSuppressionList`
+
+Retrieve Suppression List
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.retrieveSuppressionList({ limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient` | `string` | No | — |
+| `source` | `api \| unsubscribe_link \| list_unsubscribe \| hard_bounce \| spam_complaint` | No | — |
+| `created_before` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppression_list` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="suppression_list full type">
+
+```text
+{
+  created_at?: string,
+  notes?: string | null,
+  recipient: string,
+  sender?: string | null,
+  source?: api | unsubscribe_link | list_unsubscribe | hard_bounce | spam_complaint,
+  suppression_types?: (transactional | non-transactional)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveVolumeMetrics
+
+`email.retrieveVolumeMetrics`
+
+Retrieve Volume Metrics
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.retrieveVolumeMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `campaign_id` | `string` | No | — |
+| `interval` | `hour \| day \| week \| month` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `object` | Yes | — |
+| `delivered` | `number` | Yes | — |
+| `dropped` | `number` | Yes | — |
+| `end_time` | `string` | No | — |
+| `processed` | `number` | Yes | — |
+| `start_time` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  delivered: {
+    count: number,
+    period_start: string
+  }[],
+  dropped: {
+    count: number,
+    period_start: string
+  }[],
+  processed: {
+    count: number,
+    period_start: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveWebhookBatches
+
+`email.retrieveWebhookBatches`
+
+Retrieve Webhook Batches
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.retrieveWebhookBatches({ limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `statuses` | `(1xx \| 2xx \| 3xx \| 4xx \| 5xx \| no_response)[]` | No | — |
+| `webhook` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_batches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook_batches full type">
+
+```text
+{
+  batch_id: number,
+  created_at: string,
+  customer_handle: string,
+  duration?: {
+    unit: milliseconds,
+    value: number
+  },
+  event_count: number,
+  status: 1xx_response | 2xx_response | 3xx_response | 4xx_response | 5xx_response | no_response,
+  status_code?: number | null,
+  webhook: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateDKIMKeyPair
+
+`email.rotateDKIMKeyPair`
+
+Rotate DKIM Key Pair
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.rotateDKIMKeyPair({
+	domain: 'domain_1',
+	selector: 'selector_1',
+	body: {
+		new_key: { selector: 'selector_1' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `selector` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_key: {
+    selector: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new_key` | `object` | Yes | — |
+| `rotated_key` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="new_key full type">
+
+```text
+{
+  algorithm: string,
+  created_at?: string | null,
+  dkim_dns_records?: (
+    {
+      name: string,
+      type: string,
+      value: string
+    } | null
+  )[],
+  domain: string,
+  gracePeriodExpiresAt?: string | null,
+  key_length?: number,
+  public_key: string,
+  retiresAt?: string | null,
+  selector: string,
+  status: active | retired | revoked | rotated,
+  status_modified_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="rotated_key full type">
+
+```text
+{
+  algorithm: string,
+  created_at?: string | null,
+  dkim_dns_records?: (
+    {
+      name: string,
+      type: string,
+      value: string
+    } | null
+  )[],
+  domain: string,
+  gracePeriodExpiresAt?: string | null,
+  key_length?: number,
+  public_key: string,
+  retiresAt?: string | null,
+  selector: string,
+  status: active | retired | revoked | rotated,
+  status_modified_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`email.send`
+
+Send an Email
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.send({
+	body: {
+		content: [{ type: 'type_1', value: 'value_1' }],
+		from: { email: 'member@example.com' },
+		personalizations: [{
+			to: [{ email: 'member@example.com' }],
+		}],
+		subject: 'subject_1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attachments?: {
+    content: string,
+    content_id?: string,
+    filename: string,
+    type?: string
+  }[],
+  campaign_id?: string,
+  content: {
+    template_type?: mustache,
+    type: string,
+    value: string
+  }[],
+  dkim_domain?: string,
+  dkim_selector?: string,
+  envelope_from?: {
+    email: string,
+    name?: string
+  },
+  from: {
+    email: string,
+    name?: string
+  },
+  headers?: Record<string, string>,
+  personalizations: {
+    bcc?: {
+      email: string,
+      name?: string
+    }[],
+    cc?: {
+      email: string,
+      name?: string
+    }[],
+    dkim_domain?: string,
+    dkim_selector?: string,
+    dynamic_template_data?: Record<string, JsonValue>,
+    envelope_from?: {
+      email: string,
+      name?: string
+    },
+    from?: {
+      email: string,
+      name?: string
+    },
+    headers?: Record<string, string>,
+    reply_to?: {
+      email: string,
+      name?: string
+    },
+    subject?: string,
+    to: {
+      email: string,
+      name?: string
+    }[]
+  }[],
+  reply_to?: {
+    email: string,
+    name?: string
+  },
+  subject: string,
+  tracking_settings?: {
+    click_tracking?: {
+      custom_domain_name?: string,
+      enable?: boolean
+    },
+    open_tracking?: {
+      custom_domain_name?: string,
+      enable?: boolean
+    }
+  },
+  transactional?: boolean | null,
+  unsubscribe_settings?: {
+    custom_domain_name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  index: number,
+  message_id?: string,
+  reason?: string,
+  status?: sent | failed
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendAsync
+
+`email.sendAsync`
+
+Send an Email Asynchronously
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.sendAsync({
+	body: {
+		content: [{ type: 'type_1', value: 'value_1' }],
+		from: { email: 'member@example.com' },
+		personalizations: [{
+			to: [{ email: 'member@example.com' }],
+		}],
+		subject: 'subject_1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attachments?: {
+    content: string,
+    content_id?: string,
+    filename: string,
+    type?: string
+  }[],
+  campaign_id?: string,
+  content: {
+    template_type?: mustache,
+    type: string,
+    value: string
+  }[],
+  dkim_domain?: string,
+  dkim_selector?: string,
+  envelope_from?: {
+    email: string,
+    name?: string
+  },
+  from: {
+    email: string,
+    name?: string
+  },
+  headers?: Record<string, string>,
+  personalizations: {
+    bcc?: {
+      email: string,
+      name?: string
+    }[],
+    cc?: {
+      email: string,
+      name?: string
+    }[],
+    dkim_domain?: string,
+    dkim_selector?: string,
+    dynamic_template_data?: Record<string, JsonValue>,
+    envelope_from?: {
+      email: string,
+      name?: string
+    },
+    from?: {
+      email: string,
+      name?: string
+    },
+    headers?: Record<string, string>,
+    reply_to?: {
+      email: string,
+      name?: string
+    },
+    subject?: string,
+    to: {
+      email: string,
+      name?: string
+    }[]
+  }[],
+  reply_to?: {
+    email: string,
+    name?: string
+  },
+  subject: string,
+  tracking_settings?: {
+    click_tracking?: {
+      custom_domain_name?: string,
+      enable?: boolean
+    },
+    open_tracking?: {
+      custom_domain_name?: string,
+      enable?: boolean
+    }
+  },
+  transactional?: boolean | null,
+  unsubscribe_settings?: {
+    custom_domain_name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queued_at` | `string` | Yes | — |
+| `request_id` | `string` | Yes | — |
+
+
+
+---
+
+## setSubAccountLimit
+
+`email.setSubAccountLimit`
+
+Set Sub-account Limit
+
+**Risk:** `write`
+
+```ts
+await corsair.mailchannels.api.email.setSubAccountLimit({
+	handle: 'handle_1',
+	body: { sends: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sends: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="limit full type">
+
+```text
+{
+  sends: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suspendSubAccount
+
+`email.suspendSubAccount`
+
+Suspend Sub-account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.suspendSubAccount({ handle: 'handle_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## updateCustomTrackingDomain
+
+`email.updateCustomTrackingDomain`
+
+Update Custom Tracking Domain
+
+**Risk:** `write`
+
+```ts
+await corsair.mailchannels.api.email.updateCustomTrackingDomain({
+	hostname: 'hostname_1',
+	scope: 'click',
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostname` | `string` | Yes | — |
+| `scope` | `click \| open \| unsubscribe` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  status?: active | disabled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string` | Yes | — |
+| `hostname` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `scope` | `click \| open \| unsubscribe` | Yes | — |
+| `status` | `active \| disabled` | Yes | — |
+
+
+
+---
+
+## updateDKIMKeyStatus
+
+`email.updateDKIMKeyStatus`
+
+Update DKIM Key Status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.updateDKIMKeyStatus({
+	domain: 'domain_1',
+	selector: 'selector_1',
+	body: { status: 'revoked' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `selector` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: revoked | retired | rotated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## updateWebhookSettings
+
+`email.updateWebhookSettings`
+
+Update Webhook Settings
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.updateWebhookSettings({
+	endpoint: 'endpoint_1',
+	body: { failure_threshold: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  failure_threshold: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## usage
+
+`email.usage`
+
+Retrieve Usage Stats
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.email.usage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monthly_limit` | `number` | Yes | — |
+| `period_end_date` | `string` | No | — |
+| `period_start_date` | `string` | No | — |
+| `total_usage` | `number` | Yes | — |
+
+
+
+---
+
+## validateEnrolledWebhook
+
+`email.validateEnrolledWebhook`
+
+Validate Enrolled Webhook
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.email.validateEnrolledWebhook({
+	body: { request_id: 'request_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  request_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `all_passed` | `boolean` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  response: {
+    body?: string,
+    status: number
+  } | null,
+  result: passed | failed,
+  webhook: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

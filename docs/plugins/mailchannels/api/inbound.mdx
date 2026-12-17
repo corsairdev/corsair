@@ -1,0 +1,1062 @@
+---
+title: "MailChannels API: Inbound"
+sidebarTitle: "Inbound"
+description: "MailChannels API reference for Inbound: 21 `mailchannels.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MailChannels API reference](/plugins/mailchannels/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addDomainListEntry
+
+`inbound.addDomainListEntry`
+
+Add domain list entry
+
+**Risk:** `write`
+
+```ts
+await corsair.mailchannels.api.inbound.addDomainListEntry({
+	domain: 'domain_1',
+	listname: 'blocklist',
+	body: { item: 'item_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `listname` | `blocklist \| safelist \| blacklist \| whitelist` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  item: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `string` | No | — |
+| `item_type` | `string` | No | — |
+| `action` | `string` | No | — |
+
+
+
+---
+
+## addItemToCustomerList
+
+`inbound.addItemToCustomerList`
+
+Add item to customer list
+
+**Risk:** `write`
+
+```ts
+await corsair.mailchannels.api.inbound.addItemToCustomerList({
+	listname: 'blocklist',
+	body: { item: 'item_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listname` | `blocklist \| safelist \| blacklist \| whitelist` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  item: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `string` | No | — |
+| `item_type` | `string` | No | — |
+| `action` | `string` | No | — |
+
+
+
+---
+
+## addItemToRecipientList
+
+`inbound.addItemToRecipientList`
+
+Add item to recipient list
+
+**Risk:** `write`
+
+```ts
+await corsair.mailchannels.api.inbound.addItemToRecipientList({
+	email: 'member@example.com',
+	listname: 'blocklist',
+	body: { item: 'item_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `listname` | `blocklist \| safelist \| blacklist \| whitelist` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  item: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `string` | No | — |
+| `item_type` | `string` | No | — |
+| `action` | `string` | No | — |
+
+
+
+---
+
+## bulkProvisionDomains
+
+`inbound.bulkProvisionDomains`
+
+Bulk provision domains
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.inbound.bulkProvisionDomains({
+	subscriptionHandle: 'subscriptionhandle_1',
+	body: {
+		domains: [{ domain: 'domain_1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionHandle` | `string` | Yes | — |
+| `associate-key` | `boolean` | No | — |
+| `overwrite` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domains?: {
+    domain: string,
+    downstreamAddress?: {
+      priority: number,
+      weight: number,
+      port: number,
+      target: string
+    }[],
+    settings?: {
+      abusePolicy?: block | flag | quarantine | null,
+      abusePolicyOverride?: boolean | null,
+      spamHeaderName?: string | null,
+      spamHeaderValue?: string | null
+    },
+    aliases?: string[],
+    admins?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successes` | `object[]` | Yes | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="successes full type">
+
+```text
+{
+  domain: {
+    domain: string,
+    subscriptionHandle: string,
+    settings?: {
+      abusePolicy?: block | flag | quarantine | null,
+      abusePolicyOverride?: boolean | null,
+      spamHeaderName?: string | null,
+      spamHeaderValue?: string | null
+    },
+    admins: string[],
+    downstreamAddresses: {
+      priority: number,
+      weight: number,
+      port: number,
+      target: string
+    }[],
+    aliases: string[]
+  },
+  code: number,
+  comment?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  domain: {
+    domain: string,
+    subscriptionHandle: string,
+    settings?: {
+      abusePolicy?: block | flag | quarantine | null,
+      abusePolicyOverride?: boolean | null,
+      spamHeaderName?: string | null,
+      spamHeaderValue?: string | null
+    },
+    admins: string[],
+    downstreamAddresses: {
+      priority: number,
+      weight: number,
+      port: number,
+      target: string
+    }[],
+    aliases: string[]
+  },
+  code: number,
+  comment?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDomainAlias
+
+`inbound.createDomainAlias`
+
+Create domain alias
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.inbound.createDomainAlias({ domain: 'domain_1', alias: 'alias_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `object` | Yes | — |
+| `alias` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  domain: string,
+  subscriptionHandle: string,
+  settings?: {
+    abusePolicy?: block | flag | quarantine | null,
+    abusePolicyOverride?: boolean | null,
+    spamHeaderName?: string | null,
+    spamHeaderValue?: string | null
+  },
+  admins: string[],
+  downstreamAddresses: {
+    priority: number,
+    weight: number,
+    port: number,
+    target: string
+  }[],
+  aliases: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDomainListEntry
+
+`inbound.deleteDomainListEntry`
+
+Delete domain list entry
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.inbound.deleteDomainListEntry({ domain: 'domain_1', listname: 'blocklist', item: 'item_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `listname` | `blocklist \| safelist \| blacklist \| whitelist` | Yes | — |
+| `item` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteItemFromCustomerList
+
+`inbound.deleteItemFromCustomerList`
+
+Delete item from customer list
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.inbound.deleteItemFromCustomerList({ listname: 'blocklist', item: 'item_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listname` | `blocklist \| safelist \| blacklist \| whitelist` | Yes | — |
+| `item` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteItemFromRecipientList
+
+`inbound.deleteItemFromRecipientList`
+
+Delete item from recipient list
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.inbound.deleteItemFromRecipientList({ email: 'member@example.com', listname: 'blocklist', item: 'item_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `listname` | `blocklist \| safelist \| blacklist \| whitelist` | Yes | — |
+| `item` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## fetchDownstreamAddresses
+
+`inbound.fetchDownstreamAddresses`
+
+Fetch downstream addresses
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.inbound.fetchDownstreamAddresses({ domain: 'domain_1', limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  priority: number,
+  weight: number,
+  port: number,
+  target: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomerListEntries
+
+`inbound.getCustomerListEntries`
+
+Get customer list entries
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.inbound.getCustomerListEntries({ listname: 'blocklist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listname` | `blocklist \| safelist \| blacklist \| whitelist` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item?: string,
+  item_type?: string,
+  action?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDomainListEntries
+
+`inbound.getDomainListEntries`
+
+Get domain list entries
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.inbound.getDomainListEntries({ domain: 'domain_1', listname: 'blocklist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `listname` | `blocklist \| safelist \| blacklist \| whitelist` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item?: string,
+  item_type?: string,
+  action?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRecipientListEntries
+
+`inbound.getRecipientListEntries`
+
+Get recipient list entries
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.inbound.getRecipientListEntries({ email: 'member@example.com', listname: 'blocklist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `listname` | `blocklist \| safelist \| blacklist \| whitelist` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item?: string,
+  item_type?: string,
+  action?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDomains
+
+`inbound.listDomains`
+
+List domains
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.inbound.listDomains({ limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `string[]` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain: string,
+  subscriptionHandle: string,
+  settings?: {
+    abusePolicy?: block | flag | quarantine | null,
+    abusePolicyOverride?: boolean | null,
+    spamHeaderName?: string | null,
+    spamHeaderValue?: string | null
+  },
+  admins: string[],
+  downstreamAddresses: {
+    priority: number,
+    weight: number,
+    port: number,
+    target: string
+  }[],
+  aliases: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriptions
+
+`inbound.listSubscriptions`
+
+Get a list of your subscriptions to MailChannels Inbound
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.inbound.listSubscriptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  handle: string,
+  active: boolean,
+  plan: {
+    handle: string,
+    name: string
+  },
+  limits: {
+    featureHandle: string,
+    value: string
+  }[],
+  activeAccountsCount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## provisionDomain
+
+`inbound.provisionDomain`
+
+Provision domain
+
+**Risk:** `write`
+
+```ts
+await corsair.mailchannels.api.inbound.provisionDomain({
+	body: {
+		domain: 'domain_1',
+		subscriptionHandle: 'subscriptionhandle_1',
+		admins: ['admins_1'],
+		downstreamAddresses: [{
+			priority: 1,
+			weight: 1,
+			port: 1,
+			target: 'target_1',
+		}],
+		aliases: ['aliases_1'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `associate-key` | `boolean` | No | — |
+| `overwrite` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string,
+  subscriptionHandle: string,
+  settings?: {
+    abusePolicy?: block | flag | quarantine | null,
+    abusePolicyOverride?: boolean | null,
+    spamHeaderName?: string | null,
+    spamHeaderValue?: string | null
+  },
+  admins: string[],
+  downstreamAddresses: {
+    priority: number,
+    weight: number,
+    port: number,
+    target: string
+  }[],
+  aliases: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `subscriptionHandle` | `string` | Yes | — |
+| `settings` | `object` | No | — |
+| `admins` | `string[]` | Yes | — |
+| `downstreamAddresses` | `object[]` | Yes | — |
+| `aliases` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  abusePolicy?: block | flag | quarantine | null,
+  abusePolicyOverride?: boolean | null,
+  spamHeaderName?: string | null,
+  spamHeaderValue?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="downstreamAddresses full type">
+
+```text
+{
+  priority: number,
+  weight: number,
+  port: number,
+  target: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeDomain
+
+`inbound.removeDomain`
+
+Remove domain
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.inbound.removeDomain({ domain: 'domain_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## removeDomainAlias
+
+`inbound.removeDomainAlias`
+
+Remove domain alias
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.inbound.removeDomainAlias({ domain: 'domain_1', alias: 'alias_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## setDownstreamAddress
+
+`inbound.setDownstreamAddress`
+
+Set downstream address
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.inbound.setDownstreamAddress({
+	domain: 'domain_1',
+	body: {
+		records: [{
+			priority: 1,
+			weight: 1,
+			port: 1,
+			target: 'target_1',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  records?: {
+    priority: number,
+    weight: number,
+    port: number,
+    target: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  priority: number,
+  weight: number,
+  port: number,
+  target: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## status
+
+`inbound.status`
+
+Retrieve the condition of the service
+
+**Risk:** `read`
+
+```ts
+await corsair.mailchannels.api.inbound.status({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## submitReport
+
+`inbound.submitReport`
+
+Submit a false negative or false positive report
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.inbound.submitReport({
+	report_type: 'false_negative',
+	body: { messageContent: 'messagecontent_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_type` | `false_negative \| false_positive` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messageContent: string,
+  smtpEnvelopeInformation?: {
+    ehlo?: string,
+    mailFrom?: string,
+    rcptTo?: string
+  },
+  sendingHostInformation?: {
+    name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## updateDomainSettings
+
+`inbound.updateDomainSettings`
+
+Update domain settings
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailchannels.api.inbound.updateDomainSettings({
+	domain: 'domain_1',
+	body: { abusePolicy: 'block' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  abusePolicy?: block | flag | quarantine | null,
+  abusePolicyOverride?: boolean | null,
+  spamHeaderName?: string | null,
+  spamHeaderValue?: string | null,
+  admins?: string[],
+  downstreamAddresses?: {
+    priority: number,
+    weight: number,
+    port: number,
+    target: string
+  }[],
+  aliases?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
