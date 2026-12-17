@@ -1,3 +1,6 @@
+import { randomBytes } from 'node:crypto';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+
 const second = 'https://instance.example.org';
 
 import { AuthMissingError, createCorsair } from 'corsair/core';
@@ -200,14 +203,14 @@ it.each(['../item', 'a/../b', 'a//b', '/path'])(
 it.each([
 	{ get_api_key: async () => 'stored' },
 	{ get_base_url: async () => second },
-])('rejects partial stored accounts', async (keys) => {
+])('isolates partial selected accounts', async (keys) => {
 	const build = plugin.keyBuilder!;
 	await expect(
 		build(
 			{
 				keys,
 				tenantId: 'default',
-				hasExplicitAccount: false,
+				hasExplicitAccount: true,
 			} as unknown as Parameters<typeof build>[0],
 			'endpoint',
 		),
@@ -231,4 +234,31 @@ it.each([
 		}),
 	).rejects.toThrow();
 	expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('keeps a stored key and resolves only missing default account fields from options', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'jfrog');
+		const app = createCorsair({
+			plugins: [jfrog({ key: 'unused', base_url: second })],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await app.jfrog.keys.issue_new_dek();
+		await app.jfrog.keys.set_api_key('stored');
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(reply(cases[0]!.response));
+		await app.jfrog.api.repositories.getRepositoriesByTypeAndProject({
+			offset: 1,
+			limit: 1,
+		});
+		expect(fetcher).toHaveBeenCalledWith(
+			'https://instance.example.org/artifactory/api/repositories?offset=1&limit=1',
+			expect.objectContaining({ headers: { Authorization: 'Bearer stored' } }),
+		);
+	} finally {
+		cleanup();
+	}
 });

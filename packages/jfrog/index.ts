@@ -17,6 +17,13 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { JFrogSchema } from './schema';
+import {
+	authenticatedHooks,
+	match,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 
 export const jfrogAuthConfig = {
 	api_key: { account: ['base_url'] as const },
@@ -27,6 +34,7 @@ export type JFrogPluginOptions = {
 	/** API key for the default tenant. */
 	key?: string;
 	base_url?: string;
+	webhookHooks?: JFrogPlugin<JFrogPluginOptions>['webhookHooks'];
 	hooks?: JFrogPlugin<JFrogPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof jfrogEndpoints>;
@@ -44,7 +52,7 @@ export type JFrogPlugin<T extends JFrogPluginOptions> = CorsairPlugin<
 	'jfrog',
 	typeof JFrogSchema,
 	typeof jfrogEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof jfrogAuthConfig
@@ -65,12 +73,15 @@ export function jfrog<const T extends JFrogPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: jfrogEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookContract,
+		webhookHooks: authenticatedHooks(options.webhookHooks),
 		endpointMeta: jfrogEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof jfrogEndpoints
 		>,
 		endpointSchemas: jfrogEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: match,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -84,19 +95,25 @@ export function jfrog<const T extends JFrogPluginOptions>(
 			ctx: KeyBuilderContext<JFrogPluginOptions, typeof jfrogAuthConfig>,
 			source,
 		) => {
+			if (source === 'webhook') {
+				const secret = await storedValue(() =>
+					ctx.keys?.get_webhook_signature?.(),
+				);
+				if (!secret?.trim())
+					throw new AuthMissingError('jfrog', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			const [saved, field] = await Promise.all([
 				storedValue(() => ctx.keys?.get_api_key?.()),
 				storedValue(() => ctx.keys?.get_base_url?.()),
 			]);
 			const fallback =
-				!saved &&
-				!field &&
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
 				ctx.hasExplicitAccount === false;
-			const value = fallback ? options.base_url : field;
-			const key = fallback ? options.key : saved;
+			const value = field ?? (fallback ? options.base_url : undefined);
+			const key = saved ?? (fallback ? options.key : undefined);
 			if (!key || !/^[!-~]+$/.test(key))
 				throw new AuthMissingError('jfrog', 'api_key');
 			if (!value || !/^[!-~]+$/.test(value))

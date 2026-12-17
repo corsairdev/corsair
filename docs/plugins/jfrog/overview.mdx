@@ -4,13 +4,16 @@ sidebarTitle: "Overview"
 description: "Search JFrog Artifactory, manage artifacts, repositories and replication, and track release bundle distribution."
 ---
 
-Use **JFrog** through Corsair: one client, typed API calls.
+Use **JFrog** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Store credentials on each account. The key option applies only when the SDK confirms default scope without an explicit account. Use an access token with a trusted HTTPS platform base_url without /artifactory or a trailing slash. Redirects are refused. Use slash-separated item paths. Responses with no documented body return the HTTP status. Plain-text responses use the text field.
+Store credentials on each account. Each stored credential takes precedence. Options fill missing fields only in the default tenant when the SDK confirms that no account was selected. Use an access token with a trusted HTTPS platform base_url without /artifactory or a trailing slash. Redirects are refused. Use slash-separated item paths. Responses with no documented body return the HTTP status. Plain-text responses use the text field.
+
+Enable secret signing for predefined JFrog webhooks. Store the secret with set_webhook_signature. Verification checks the hexadecimal HMAC-SHA256 in X-JFrog-Event-Auth. Plain shared tokens are rejected. Bind the receiver to its account server-side. Pass the original body and headers unchanged and deduplicate retries. events.receive exposes metadata only.
 
 **What you get:**
 
 - 143 typed API operations
+- 1 incoming webhook event types
 
 ## Setup
 
@@ -102,11 +105,20 @@ await tenant.jfrog.api.artifactManagement.copyItem({ srcRepoKey: 'item', srcFile
 
 See the full list on the [API](/plugins/jfrog/api) page.
 
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/jfrog/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/jfrog/api">
     Every `jfrog.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/jfrog/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.
