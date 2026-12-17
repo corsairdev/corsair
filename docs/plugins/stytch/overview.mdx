@@ -4,13 +4,16 @@ sidebarTitle: "Overview"
 description: "Manage Stytch users, organizations, members, roles and sessions across consumer and B2B projects."
 ---
 
-Use **Stytch** through Corsair: one client, typed API calls.
+Use **Stytch** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Store credentials on each account. The key option applies only when the SDK confirms default scope without an explicit account. Store project_id and the project secret as api_key. Project IDs beginning with project-live- select the production host. Other IDs use the test host. The smoke test calls whoami. Revoke sessions by ID. Deleting accounts, changing access and revoking sessions require destructive permission.
+Store credentials on each account. Each stored credential takes precedence. Options fill missing fields only in the default tenant when the SDK confirms that no account was selected. Store project_id and the project secret as api_key. Project IDs beginning with project-live- select the production host. Other IDs use the test host. The smoke test calls whoami. Revoke sessions by ID. Deleting accounts, changing access and revoking sessions require destructive permission.
+
+Configure a dedicated Svix endpoint in Stytch and store its whsec_ signing secret with set_webhook_signature. Verification accepts one matching v1 signature within five minutes. Deduplicate by event_id. Bind the receiver to its account server-side. Pass the original body and headers unchanged and deduplicate retries. events.receive exposes metadata only.
 
 **What you get:**
 
 - 76 typed API operations
+- 1 incoming webhook event types
 
 ## Setup
 
@@ -104,11 +107,20 @@ await tenant.stytch.api.user.create({
 
 See the full list on the [API](/plugins/stytch/api) page.
 
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/stytch/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/stytch/api">
     Every `stytch.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/stytch/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.

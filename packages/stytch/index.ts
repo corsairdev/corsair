@@ -17,6 +17,13 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { StytchSchema } from './schema';
+import {
+	authenticatedHooks,
+	match,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 
 export const stytchAuthConfig = {
 	api_key: { account: ['project_id'] as const },
@@ -27,6 +34,7 @@ export type StytchPluginOptions = {
 	/** API key for the default tenant. */
 	key?: string;
 	project_id?: string;
+	webhookHooks?: StytchPlugin<StytchPluginOptions>['webhookHooks'];
 	hooks?: StytchPlugin<StytchPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof stytchEndpoints>;
@@ -44,7 +52,7 @@ export type StytchPlugin<T extends StytchPluginOptions> = CorsairPlugin<
 	'stytch',
 	typeof StytchSchema,
 	typeof stytchEndpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof stytchAuthConfig
@@ -65,12 +73,15 @@ export function stytch<const T extends StytchPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: stytchEndpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookContract,
+		webhookHooks: authenticatedHooks(options.webhookHooks),
 		endpointMeta: stytchEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof stytchEndpoints
 		>,
 		endpointSchemas: stytchEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: match,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -84,19 +95,25 @@ export function stytch<const T extends StytchPluginOptions>(
 			ctx: KeyBuilderContext<StytchPluginOptions, typeof stytchAuthConfig>,
 			source,
 		) => {
+			if (source === 'webhook') {
+				const secret = await storedValue(() =>
+					ctx.keys?.get_webhook_signature?.(),
+				);
+				if (!secret?.trim())
+					throw new AuthMissingError('stytch', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			const [saved, field] = await Promise.all([
 				storedValue(() => ctx.keys?.get_api_key?.()),
 				storedValue(() => ctx.keys?.get_project_id?.()),
 			]);
 			const fallback =
-				!saved &&
-				!field &&
 				ctx.tenantId === 'default' &&
 				'hasExplicitAccount' in ctx &&
 				ctx.hasExplicitAccount === false;
-			const value = fallback ? options.project_id : field;
-			const key = fallback ? options.key : saved;
+			const value = field ?? (fallback ? options.project_id : undefined);
+			const key = saved ?? (fallback ? options.key : undefined);
 			if (!key || !/^[!-~]+$/.test(key))
 				throw new AuthMissingError('stytch', 'api_key');
 			if (!value || !/^[!-~]+$/.test(value))
