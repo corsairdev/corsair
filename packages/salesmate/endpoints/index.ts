@@ -75,10 +75,10 @@ const operations = {
 				name: z.string().min(1),
 				sku: z.string().min(1).optional(),
 				currency: z.string().min(1).optional(),
-				unitPrice: z.int().optional(),
-				description: z.string().min(1).optional(),
+				unitPrice: z.number().optional(),
+				description: z.string().optional(),
 				isActive: z.boolean().optional(),
-				tags: z.string().min(1).optional(),
+				tags: z.string().optional(),
 			}),
 		}),
 		z.looseObject({
@@ -100,10 +100,10 @@ const operations = {
 				name: z.string().min(1),
 				sku: z.string().min(1).optional(),
 				currency: z.string().min(1).optional(),
-				unitPrice: z.int().optional(),
-				description: z.string().min(1).optional(),
+				unitPrice: z.number().optional(),
+				description: z.string().optional(),
 				isActive: z.boolean().optional(),
-				tags: z.string().min(1).optional(),
+				tags: z.string().optional(),
 			}),
 		}),
 		z.looseObject({
@@ -125,10 +125,10 @@ const operations = {
 				name: z.string().min(1),
 				sku: z.string().min(1).optional(),
 				currency: z.string().min(1).optional(),
-				unitPrice: z.int().optional(),
-				description: z.string().min(1).optional(),
+				unitPrice: z.number().optional(),
+				description: z.string().optional(),
 				isActive: z.boolean().optional(),
-				tags: z.string().min(1).optional(),
+				tags: z.string().optional(),
 			}),
 		}),
 		z.looseObject({
@@ -147,6 +147,19 @@ const operations = {
 		'Search a product',
 		'read',
 		z.strictObject({
+			body: z
+				.looseObject({
+					fields: z.array(z.string()).optional(),
+					query: z
+						.looseObject({
+							group: z.looseObject({
+								operator: z.string(),
+								rules: z.array(z.record(z.string(), z.json())),
+							}),
+						})
+						.optional(),
+				})
+				.optional(),
 			query: z
 				.strictObject({
 					rows: z.int().min(1).max(250).optional(),
@@ -163,6 +176,7 @@ const operations = {
 		(a) => ({
 			method: 'POST',
 			path: `/apis/v3/products/search`,
+			body: a.body,
 			query: a.query,
 		}),
 	),

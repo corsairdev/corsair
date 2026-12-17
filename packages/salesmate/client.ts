@@ -133,7 +133,7 @@ export async function send(resolved: string, request: Request) {
 	);
 	if (query) url.search = fields(query, request.repeat).toString();
 	const headers: Record<string, string> = { ...request.headers };
-	if (path.includes('/products')) {
+	if (/^\/apis\/v\d+\/products(?:\/|$)/.test(path)) {
 		if (!credentials.sessionToken)
 			throw new Error('Salesmate products require a session token');
 		headers.sessionToken = credentials.sessionToken;

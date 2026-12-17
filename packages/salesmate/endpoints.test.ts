@@ -180,7 +180,9 @@ it.each([302, 503, 0])(
 				}),
 			);
 		else fetcher.mockRejectedValueOnce(new Error('private'));
-		await expect(invoke(cases.at(-1)!)).rejects.toThrow(/before resubmitting/);
+		await expect(
+			invoke(cases.find((c) => c.id === 'products.updateAProduct')!),
+		).rejects.toThrow(/before resubmitting/);
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	},
 );
