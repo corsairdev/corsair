@@ -243,3 +243,47 @@ it('uses saved credentials and fills missing default fields from options on the 
 		'https://acme.salesmate.io/apis/core/v4/users?status=active',
 	);
 });
+
+it.each([
+	[42, '42'],
+	['file name', 'file%20name'],
+] as const)(
+	'encodes note attachment ID %s as one path segment',
+	async (attachmentId, segment) => {
+		const response = {
+			Status: 'success',
+			Data: { url: 'https://example.com/file' },
+		};
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(response));
+		await expect(
+			api.notes.getNoteAttachment({
+				moduleId: 1,
+				objectId: 1498,
+				noteId: 245,
+				attachmentId,
+			}),
+		).resolves.toEqual(response);
+		expect(spy.mock.calls[0]?.[0]).toBe(
+			'https://acme.salesmate.io/apis/module/v4/modules/1/objects/1498/notes/245/attachments/' +
+				segment,
+		);
+	},
+);
+
+it.each(['', '.', '..', 'a/b', 'a\\b', 'a?b', 'a#b', '%2F'])(
+	'rejects unsafe note attachment ID %j before sending',
+	async (attachmentId) => {
+		const spy = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			api.notes.getNoteAttachment({
+				moduleId: 1,
+				objectId: 1498,
+				noteId: 245,
+				attachmentId,
+			}),
+		).rejects.toThrow();
+		expect(spy).not.toHaveBeenCalled();
+	},
+);

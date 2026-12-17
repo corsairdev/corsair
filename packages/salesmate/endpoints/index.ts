@@ -1352,7 +1352,13 @@ const operations = {
 			moduleId: z.int(),
 			objectId: z.int(),
 			noteId: z.int(),
-			attachmentId: z.int(),
+			attachmentId: z.union([
+				z.int(),
+				z
+					.string()
+					.min(1)
+					.regex(/^(?!\.{1,2}$)[^/\\?#%]+$/),
+			]),
 		}),
 		z.looseObject({
 			Status: z.literal('success'),
