@@ -1,0 +1,186 @@
+---
+title: "Lark API: User Migrations"
+sidebarTitle: "User Migrations"
+description: "Lark API reference for User Migrations: 4 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`userMigrations.cancel`
+
+Cancel user migration. This operation can only be done for users whose migration has not been started . Scopes (any one): `contact:user.employee_id:readonly`, `security_and_compliance:user_migration`, `security_and_compliance:user_migration:multi-geo`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.userMigrations.cancel({
+	user_id_type: 'open_id',
+	user_ids: ['abd754f7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | Yes | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_ids` | `string[]` | Yes | List of User IDs. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`userMigrations.create`
+
+Migrate users / Migrate users. Migrate users' data to the specified geographic location. It moves the people's data to another storage region. Scopes (any one): `contact:user.employee_id:readonly`, `security_and_compliance:user_migration`, `security_and_compliance:user_migration:multi-geo`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.userMigrations.create({
+	user_id_type: 'open_id',
+	user_ids: ['abd754f7'],
+	dest_geo: 'sg',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | Yes | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_ids` | `string[]` | Yes | List of user IDs of the users to be migrated. |
+| `dest_geo` | `string` | Yes | Destination geographic location. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_migrations` | `object[] \| null` | No | User migration info. |
+
+<AccordionGroup>
+<Accordion title="user_migrations full type">
+
+```text
+{
+  user_id?: string | null,
+  dest_geo?: string | null,
+  task_id?: string | null,
+  status?: string | null,
+  progress?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`userMigrations.get`
+
+Get user migration status. Get the current migration status of a single user. Scopes (any one): `security_and_compliance:user_migration`, `security_and_compliance:user_migration:multi-geo`, `security_and_compliance:user_migration:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.userMigrations.get({ user_id: 'abcdefghi', user_id_type: 'open_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID. |
+| `user_id_type` | `open_id \| union_id \| user_id` | Yes | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_migration` | `object \| null` | No | User migration info. |
+
+<AccordionGroup>
+<Accordion title="user_migration full type">
+
+```text
+{
+  user_id?: string | null,
+  dest_geo?: string | null,
+  task_id?: string | null,
+  status?: string | null,
+  progress?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`userMigrations.search`
+
+Get user migration status in batches / Get user migration status in batches. Pass in a list of user IDs to get user migration status in batches. Scopes (any one): `contact:user.employee_id:readonly`, `security_and_compliance:user_migration`, `security_and_compliance:user_migration:multi-geo`, `security_and_compliance:user_migration:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.userMigrations.search({
+	user_id_type: 'open_id',
+	user_ids: ['abd754f7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | Yes | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_ids` | `string[]` | Yes | List of user IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of user migration records. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  user_id?: string | null,
+  dest_geo?: string | null,
+  task_id?: string | null,
+  status?: string | null,
+  progress?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

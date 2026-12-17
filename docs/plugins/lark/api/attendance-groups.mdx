@@ -1,0 +1,423 @@
+---
+title: "Lark API: Attendance Groups"
+sidebarTitle: "Attendance Groups"
+description: "Lark API reference for Attendance Groups: 4 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attendanceGroups.create`
+
+Create or modify an Attendance Group / Create or Modify Attendance Groups. Attendance groups are used to set attendance policy for a department or employee in a specific place and within a specific time period (including clock-in/out, late in, early out, sick leave, marital leave, funeral leave, public holidays, business hours, and overtime). You can use attendance groups to set attendance rules such as attendance methods, attendance time, and attendance locations for departments or specific employees. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.attendanceGroups.create({
+	employee_type: 'employee_id',
+	dept_type: 'open_id',
+	group: {
+		group_name: '开心考勤',
+		time_zone: 'Asia/Shanghai',
+		group_leader_ids: ['abd754f7'],
+		group_type: 0,
+		punch_day_shift_ids: ['6921319402260496386'],
+		calendar_id: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `employee_id \| employee_no` | Yes | User ID type Values: `employee_id`: Employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details; `employee_no`: Employee number, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+| `dept_type` | `open_id` | Yes | Department ID type Values: `open_id`: Only Open ID of the department is supported |
+| `group` | `object` | Yes | 6921319402260496386 |
+| `operator_id` | `string` | No | operator user id. If you didn't finish the "API Integration" at Attendance Admin. This parameter is required. |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  group_id?: string,
+  group_name: string,
+  time_zone: string,
+  bind_dept_ids?: string[],
+  except_dept_ids?: string[],
+  bind_user_ids?: string[],
+  except_user_ids?: string[],
+  group_leader_ids: string[],
+  sub_group_leader_ids?: string[],
+  allow_out_punch?: boolean,
+  out_punch_need_approval?: boolean,
+  out_punch_need_remark?: boolean,
+  out_punch_need_photo?: boolean,
+  out_punch_allowed_hide_addr?: boolean,
+  allow_pc_punch?: boolean,
+  allow_remedy?: boolean,
+  remedy_limit?: boolean,
+  remedy_limit_count?: number,
+  remedy_date_limit?: boolean,
+  remedy_date_num?: number,
+  allow_remedy_type_lack?: boolean,
+  allow_remedy_type_late?: boolean,
+  allow_remedy_type_early?: boolean,
+  allow_remedy_type_normal?: boolean,
+  show_cumulative_time?: boolean,
+  show_over_time?: boolean,
+  hide_staff_punch_time?: boolean,
+  face_punch?: boolean,
+  face_punch_cfg?: number,
+  face_downgrade?: boolean,
+  replace_basic_pic?: boolean,
+  machines?: {
+    machine_sn: string,
+    machine_name: string
+  }[],
+  gps_range?: number,
+  locations?: {
+    location_name: string,
+    location_type?: number,
+    latitude?: number,
+    longitude?: number,
+    ssid?: string,
+    bssid?: string,
+    map_type?: number,
+    address?: string,
+    ip?: string,
+    feature?: string,
+    gps_range?: number,
+    location_id?: string
+  }[],
+  group_type: number,
+  punch_day_shift_ids: string[],
+  free_punch_cfg?: {
+    free_start_time: string,
+    free_end_time: string,
+    punch_day: number,
+    work_day_no_punch_as_lack?: boolean
+  },
+  calendar_id: number,
+  need_punch_special_days?: {
+    punch_day?: number,
+    shift_id: string
+  }[],
+  no_need_punch_special_days?: {
+    punch_day: number,
+    shift_id: string
+  }[],
+  work_day_no_punch_as_lack?: boolean,
+  effect_now?: boolean,
+  remedy_period_type?: number,
+  remedy_period_custom_date?: number,
+  punch_type?: number,
+  rest_clockIn_need_approval?: boolean,
+  clockIn_need_photo?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | 6921319402260496386 |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  group_id?: string | null,
+  group_name?: string | null,
+  time_zone?: string | null,
+  bind_dept_ids?: string[] | null,
+  except_dept_ids?: string[] | null,
+  bind_user_ids?: string[] | null,
+  except_user_ids?: string[] | null,
+  group_leader_ids?: string[] | null,
+  sub_group_leader_ids?: string[] | null,
+  allow_out_punch?: boolean | null,
+  out_punch_need_approval?: boolean | null,
+  out_punch_need_remark?: boolean | null,
+  out_punch_need_photo?: boolean | null,
+  out_punch_allowed_hide_addr?: boolean | null,
+  allow_pc_punch?: boolean | null,
+  allow_remedy?: boolean | null,
+  remedy_limit?: boolean | null,
+  remedy_limit_count?: number | null,
+  remedy_date_limit?: boolean | null,
+  remedy_date_num?: number | null,
+  allow_remedy_type_lack?: boolean | null,
+  allow_remedy_type_late?: boolean | null,
+  allow_remedy_type_early?: boolean | null,
+  allow_remedy_type_normal?: boolean | null,
+  show_cumulative_time?: boolean | null,
+  show_over_time?: boolean | null,
+  hide_staff_punch_time?: boolean | null,
+  face_punch?: boolean | null,
+  face_punch_cfg?: number | null,
+  face_downgrade?: boolean | null,
+  replace_basic_pic?: boolean | null,
+  machines?: {
+    machine_sn?: string | null,
+    machine_name?: string | null
+  }[] | null,
+  gps_range?: number | null,
+  locations?: {
+    location_id?: string | null,
+    location_name?: string | null,
+    location_type?: number | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    ssid?: string | null,
+    bssid?: string | null,
+    map_type?: number | null,
+    address?: string | null,
+    ip?: string | null,
+    feature?: string | null,
+    gps_range?: number | null
+  }[] | null,
+  group_type?: number | null,
+  punch_day_shift_ids?: string[] | null,
+  free_punch_cfg?: {
+    free_start_time?: string | null,
+    free_end_time?: string | null,
+    punch_day?: number | null,
+    work_day_no_punch_as_lack?: boolean | null
+  } | null,
+  calendar_id?: number | null,
+  need_punch_special_days?: {
+    punch_day?: number | null,
+    shift_id?: string | null
+  }[] | null,
+  no_need_punch_special_days?: {
+    punch_day?: number | null,
+    shift_id?: string | null
+  }[] | null,
+  work_day_no_punch_as_lack?: boolean | null,
+  effect_now?: boolean | null,
+  remedy_period_type?: number | null,
+  remedy_period_custom_date?: number | null,
+  punch_type?: number | null,
+  effect_time?: string | null,
+  rest_clockIn_need_approval?: boolean | null,
+  clockIn_need_photo?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`attendanceGroups.delete`
+
+Delete Attendance Group / Delete Attendance Groups. Deletes a shift via shift ID. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.attendanceGroups.delete({ group_id: '6919358128597097404' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Attendance group ID is obtained as follows: 1) Create or modify attendance groups 2) Query attendance group by name 3) Obtain attendance results |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`attendanceGroups.get`
+
+Get Attendance Group Details / Get Attendance Group Details. Obtains attendance group details via an attendance group ID. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`, `attendance:rule:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceGroups.get({ group_id: '6919358128597097404', employee_type: 'employee_id', dept_type: 'od-fcb45c28a45311afd441b8869541ece8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Attendance group ID is obtained as follows: 1) Create or modify attendance groups 2) Query attendance group by name 3) Obtain attendance results |
+| `employee_type` | `string` | Yes | User ID type - `employee_id`: Employee ID - `employee_no`: Employee ID |
+| `dept_type` | `string` | Yes | Department ID type - `open_id`: Only Open ID of the department is supported |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string \| null` | No | Attendance group ID (only available when modified). You need to obtain the groupId from the API of "Obtain Attendance Results" |
+| `group_name` | `string \| null` | No | Attendance group name |
+| `time_zone` | `string \| null` | No | Time zone |
+| `bind_dept_ids` | `string[] \| null` | No | IDs of connected departments |
+| `except_dept_ids` | `string[] \| null` | No | IDs of excepted departments |
+| `bind_user_ids` | `string[] \| null` | No | IDs of connected users |
+| `except_user_ids` | `string[] \| null` | No | IDs of excepted users |
+| `group_leader_ids` | `string[] \| null` | No | Attendance owner ID list (required) |
+| `allow_out_punch` | `boolean \| null` | No | Whether to allow offsite attendance |
+| `allow_pc_punch` | `boolean \| null` | No | Whether to allow attendance on PC |
+| `allow_remedy` | `boolean \| null` | No | Whether to limit correction |
+| `remedy_limit` | `boolean \| null` | No | Whether to limit the correction count |
+| `remedy_limit_count` | `number \| null` | No | Correction count |
+| `remedy_date_limit` | `boolean \| null` | No | Whether to limit the days allowed to make corrections |
+| `remedy_date_num` | `number \| null` | No | Days allowed to make corrections |
+| `show_cumulative_time` | `boolean \| null` | No | Whether to display cumulative duration |
+| `show_over_time` | `boolean \| null` | No | Whether to display overtime duration |
+| `hide_staff_punch_time` | `boolean \| null` | No | Whether to hide employee attendance details |
+| `face_punch` | `boolean \| null` | No | Whether to enable face recognition attendance |
+| `face_punch_cfg` | `number \| null` | No | Face recognition attendance policy, 1: Face recognition required for each clock-in/out, 2: Face recognition only required when cheating is suspected |
+| `face_downgrade` | `boolean \| null` | No | Whether to allow normal photo attendance when face recognition fails |
+| `replace_basic_pic` | `boolean \| null` | No | Whether to allow baseline image replacement when face recognition fails |
+| `machines` | `object[] \| null` | No | Attendance machine list |
+| `gps_range` | `number \| null` | No | Valid range for GPS attendance (not recommended) |
+| `locations` | `object[] \| null` | No | Address list |
+| `group_type` | `number \| null` | No | Attendance type, 0: fixed shift, 2: scheduled shift, 3: flexible shift |
+| `punch_day_shift_ids` | `string[] \| null` | No | Required for fixed shift |
+| `free_punch_cfg` | `object \| null` | No | Flexible shift configuration |
+| `calendar_id` | `number \| null` | No | National calendar ID, 0: schedule not based on the national calendar, 1: Chinese mainland (default), 2: US, 3: Japan, 4: India, 5: Singapore |
+| `need_punch_special_days` | `object[] \| null` | No | Special dates requiring attendance |
+| `no_need_punch_special_days` | `object[] \| null` | No | Special dates not requiring attendance |
+| `work_day_no_punch_as_lack` | `boolean \| null` | No | Whether to mark as no record if they fail to clock in/out on a working day under the flexible shift |
+| `effect_now` | `boolean \| null` | No | Whether the change takes effect immediately, default value: false |
+| `remedy_period_type` | `number \| null` | No | Correction cycle type |
+| `remedy_period_custom_date` | `number \| null` | No | Start date of custom correction cycle |
+| `punch_type` | `number \| null` | No | Attendance type, bit operation. 1: GPS attendance, 2: Wi-Fi attendance, 4: attendance on the attendance machine, 8: IP-based attendance |
+
+<AccordionGroup>
+<Accordion title="machines full type">
+
+```text
+{
+  machine_sn?: string | null,
+  machine_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  location_id?: string | null,
+  location_name?: string | null,
+  location_type?: number | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  ssid?: string | null,
+  bssid?: string | null,
+  map_type?: number | null,
+  address?: string | null,
+  ip?: string | null,
+  feature?: string | null,
+  gps_range?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="free_punch_cfg full type">
+
+```text
+{
+  free_start_time?: string | null,
+  free_end_time?: string | null,
+  punch_day?: number | null,
+  work_day_no_punch_as_lack?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="need_punch_special_days full type">
+
+```text
+{
+  punch_day?: number | null,
+  shift_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="no_need_punch_special_days full type">
+
+```text
+{
+  punch_day?: number | null,
+  shift_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`attendanceGroups.search`
+
+Query Attendance Group by Name. Queries attendance group abstract by attendance group name. Available query methods include exact match and fuzzy match. The query results are sorted by attendance group modification time in descending order, and the maximum number of records is 10. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`, `attendance:rule:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceGroups.search({ group_name: 'Attendance group 1', exactly_matched: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | Attendance group name |
+| `exactly_matched` | `boolean` | No | Whether it is an exact match; false: fuzzy match (default); true: exact match |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_list` | `object[] \| null` | No | Attendance group list |
+
+<AccordionGroup>
+<Accordion title="group_list full type">
+
+```text
+{
+  group_id?: string | null,
+  group_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,446 @@
+---
+title: "Lark API: System Statuses"
+sidebarTitle: "System Statuses"
+description: "Lark API reference for System Statuses: 6 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## closeMany
+
+`systemStatuses.closeMany`
+
+Batch close system status. Batch close user system status available. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `personal_settings:status:system_status_operate`, `contact:user.employee_id:readonly`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.systemStatuses.closeMany({
+	system_status_id: '7101214603622940671',
+	user_list: ['ou_53edd3282dbc2fdbe5c593cfa5ce82ab'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `system_status_id` | `string` | Yes | System stauts ID Get system status ID |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_list` | `string[]` | Yes | UserID list, the ID type is determined by user_id_type. Open ID is recommended here. For details, refer to How to get Open ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result_list` | `object[] \| null` | No | Close result |
+
+<AccordionGroup>
+<Accordion title="result_list full type">
+
+```text
+{
+  user_id?: string | null,
+  result?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`systemStatuses.create`
+
+Create system status. Create a system status with a tenant-wide dimension. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `personal_settings:status:system_status_update`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.systemStatuses.create({
+	title: '出差',
+	i18n_title: { zh_cn: '出差', en_us: 'On business trip', ja_jp: '出張中' },
+	icon_key: 'GeneralBusinessTrip',
+	color: 'BLUE',
+	priority: 1,
+	sync_setting: {
+		is_open_by_default: true,
+		title: '出差期间自动开启',
+		i18n_title: { zh_cn: '出差期间自动开启', en_us: 'Auto display Business Trip', ja_jp: '出張中に自動的にオンにする' },
+		explain: '出差审批通过后，将自动开启并优先展示该状态。',
+		i18n_explain: { zh_cn: '出差审批通过后，该状态将自动开启并优先展示', en_us: 'Auto-display after travel request is approved.', ja_jp: '申請が承認されると、このステータスが優先的に表示されます' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | System status title, the number of characters in the title should be in the range of 1 to 20. Titles of different system statuses cannot be repeated. Notice: - one Chinese character=two English character=two other language character |
+| `i18n_title` | `object` | No | System status i18n title, the number of characters in the title should be in the range of 1 to 20. Any title in i18n_title cannot be repeated between different system statuses. Notice - one Chinese character=two English character=two other language character. |
+| `icon_key` | `GeneralDoNotDisturb \| GeneralInMeetingBusy \| Coffee \| GeneralBusinessTrip \| GeneralWorkFromHome \| StatusEnjoyLife \| GeneralTravellingCar \| StatusBus \| StatusInFlight \| Typing \| EatingFood \| SICK \| GeneralSun \| GeneralMoonRest \| StatusReading \| Status_PrivateMessage \| StatusFlashOfInspiration \| GeneralVacation` | Yes | Icon Icon optional value Values: `GeneralDoNotDisturb`: GeneralDoNotDisturb; `GeneralInMeetingBusy`: GeneralInMeetingBusy; `Coffee`: Coffee; `GeneralBusinessTrip`: GeneralBusinessTrip; `GeneralWorkFromHome`: GeneralWorkFromHome; `StatusEnjoyLife`: StatusEnjoyLife; `GeneralTravellingCar`: GeneralTravellingCar; `StatusBus`: StatusBus; `StatusInFlight`: StatusInFlight; `Typing`: Typing; `EatingFood`: EatingFood; `SICK`: SICK; `GeneralSun`: GeneralSun; `GeneralMoonRest`: GeneralMoonRest; `StatusReading`: StatusReading; `Status_PrivateMessage`: Status_PrivateMessage; `StatusFlashOfInspiration`: StatusFlashOfInspiration; `GeneralVacation`: GeneralVacation |
+| `color` | `BLUE \| GRAY \| INDIGO \| WATHET \| GREEN \| TURQUOISE \| YELLOW \| LIME \| RED \| ORANGE \| PURPLE \| VIOLET \| CARMINE` | No | Color Values: `BLUE`: BLUE; `GRAY`: GRAY; `INDIGO`: INDIGO; `WATHET`: WATHET; `GREEN`: GREEN; `TURQUOISE`: TURQUOISE; `YELLOW`: YELLOW; `LIME`: LIME; `RED`: RED; `ORANGE`: ORANGE; `PURPLE`: PURPLE; `VIOLET`: VIOLET; `CARMINE`: CARMINE |
+| `priority` | `number` | No | The smaller the value, the higher the priority of the display. Different system status cannot have the same priority. |
+| `sync_setting` | `object` | No | Sync setting |
+
+<AccordionGroup>
+<Accordion title="i18n_title full type">
+
+```text
+{
+  zh_cn?: string,
+  en_us?: string,
+  ja_jp?: string
+}
+```
+</Accordion>
+
+<Accordion title="sync_setting full type">
+
+```text
+{
+  is_open_by_default?: boolean,
+  title?: string,
+  i18n_title?: {
+    zh_cn?: string,
+    en_us?: string,
+    ja_jp?: string
+  },
+  explain?: string,
+  i18n_explain?: {
+    zh_cn?: string,
+    en_us?: string,
+    ja_jp?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `system_status` | `object \| null` | No | System status |
+
+<AccordionGroup>
+<Accordion title="system_status full type">
+
+```text
+{
+  system_status_id?: string | null,
+  title?: string | null,
+  i18n_title?: {
+    zh_cn?: string | null,
+    en_us?: string | null,
+    ja_jp?: string | null
+  } | null,
+  icon_key?: string | null,
+  color?: string | null,
+  priority?: number | null,
+  sync_setting?: {
+    is_open_by_default?: boolean | null,
+    title?: string | null,
+    i18n_title?: {
+      zh_cn?: string | null,
+      en_us?: string | null,
+      ja_jp?: string | null
+    } | null,
+    explain?: string | null,
+    i18n_explain?: {
+      zh_cn?: string | null,
+      en_us?: string | null,
+      ja_jp?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`systemStatuses.delete`
+
+Delete system status. Delete a system status of the full-tenant dimension. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `personal_settings:status:system_status_update`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.systemStatuses.delete({ system_status_id: '7101214603622940633' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `system_status_id` | `string` | Yes | System stauts ID Get system status ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`systemStatuses.list`
+
+List system statuses with a tenant-wide dimension. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `personal_settings:status:system_status_update`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.systemStatuses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Tenant system status list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  system_status_id?: string | null,
+  title?: string | null,
+  i18n_title?: {
+    zh_cn?: string | null,
+    en_us?: string | null,
+    ja_jp?: string | null
+  } | null,
+  icon_key?: string | null,
+  color?: string | null,
+  priority?: number | null,
+  sync_setting?: {
+    is_open_by_default?: boolean | null,
+    title?: string | null,
+    i18n_title?: {
+      zh_cn?: string | null,
+      en_us?: string | null,
+      ja_jp?: string | null
+    } | null,
+    explain?: string | null,
+    i18n_explain?: {
+      zh_cn?: string | null,
+      en_us?: string | null,
+      ja_jp?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## openMany
+
+`systemStatuses.openMany`
+
+Batch open system status. Batch open user system status is available. The status is shown to everyone who sees the people's profiles. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `personal_settings:status:system_status_operate`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.systemStatuses.openMany({
+	system_status_id: '7101214603622940672',
+	user_list: [{ user_id: 'ou_53edd3282dbc2fdbe5c593cfa5ce82ab', end_time: '1665990378' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `system_status_id` | `string` | Yes | System stauts ID Get system status ID |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_list` | `object[]` | Yes | User list |
+
+<AccordionGroup>
+<Accordion title="user_list full type">
+
+```text
+{
+  user_id: string,
+  end_time: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result_list` | `object[] \| null` | No | Open result |
+
+<AccordionGroup>
+<Accordion title="result_list full type">
+
+```text
+{
+  user_id?: string | null,
+  end_time?: string | null,
+  result?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`systemStatuses.update`
+
+Patch system status. Patch a system state with a tenant-wide dimension. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `personal_settings:status:system_status_update`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.systemStatuses.update({
+	system_status_id: '7101214603622940633',
+	system_status: {
+		title: '出差',
+		i18n_title: { zh_cn: '出差', en_us: 'On business trip', ja_jp: '出張中' },
+		icon_key: 'GeneralBusinessTrip',
+		color: 'BLUE',
+		priority: 1,
+		sync_setting: {
+			is_open_by_default: true,
+			title: '出差期间自动开启',
+			i18n_title: { zh_cn: '出差期间自动开启', en_us: 'Auto display Business Trip', ja_jp: '出張中に自動的にオンにする' },
+			explain: '出差审批通过后，将自动开启并优先展示该状态。',
+			i18n_explain: { zh_cn: '出差审批通过后，该状态将自动开启并优先展示', en_us: 'Auto-display after travel request is approved.', ja_jp: '申請が承認されると、このステータスが優先的に表示されます' },
+		},
+	},
+	update_fields: ['Icon'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `system_status_id` | `string` | Yes | System stauts ID Get system status ID |
+| `system_status` | `object` | Yes | System status |
+| `update_fields` | `string[]` | Yes | Fields that need to be updated Values: `TITLE`: System status's name; `I18N_TITLE`: System status's i18n name; `ICON`: Icon; `COLOR`: Color; `PRIORITY`: Priority; `SYNC_SETTING`: Sync setting |
+
+<AccordionGroup>
+<Accordion title="system_status full type">
+
+```text
+{
+  title: string,
+  i18n_title?: {
+    zh_cn?: string,
+    en_us?: string,
+    ja_jp?: string
+  },
+  icon_key: GeneralDoNotDisturb | GeneralInMeetingBusy | Coffee | GeneralBusinessTrip | GeneralWorkFromHome | StatusEnjoyLife | GeneralTravellingCar | StatusBus | StatusInFlight | Typing | EatingFood | SICK | GeneralSun | GeneralMoonRest | StatusReading | Status_PrivateMessage | StatusFlashOfInspiration | GeneralVacation,
+  color?: BLUE | GRAY | INDIGO | WATHET | GREEN | TURQUOISE | YELLOW | LIME | RED | ORANGE | PURPLE | VIOLET | CARMINE,
+  priority?: number,
+  sync_setting?: {
+    is_open_by_default?: boolean,
+    title?: string,
+    i18n_title?: {
+      zh_cn?: string,
+      en_us?: string,
+      ja_jp?: string
+    },
+    explain?: string,
+    i18n_explain?: {
+      zh_cn?: string,
+      en_us?: string,
+      ja_jp?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `system_status` | `object \| null` | No | System status |
+
+<AccordionGroup>
+<Accordion title="system_status full type">
+
+```text
+{
+  system_status_id?: string | null,
+  title?: string | null,
+  i18n_title?: {
+    zh_cn?: string | null,
+    en_us?: string | null,
+    ja_jp?: string | null
+  } | null,
+  icon_key?: string | null,
+  color?: string | null,
+  priority?: number | null,
+  sync_setting?: {
+    is_open_by_default?: boolean | null,
+    title?: string | null,
+    i18n_title?: {
+      zh_cn?: string | null,
+      en_us?: string | null,
+      ja_jp?: string | null
+    } | null,
+    explain?: string | null,
+    i18n_explain?: {
+      zh_cn?: string | null,
+      en_us?: string | null,
+      ja_jp?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

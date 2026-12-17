@@ -1,0 +1,113 @@
+---
+title: "Lark API: Attendance Results"
+sidebarTitle: "Attendance Results"
+description: "Lark API reference for Attendance Results: 1 `lark.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`attendanceResults.list`
+
+Get Attendance Result / Get Users’ Attendance Results. Obtains the actual attendance results of employees in the Company, including the clock-in/out result. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceResults.list({
+	employee_type: 'employee_id',
+	user_ids: ['abd754f7'],
+	check_date_from: 20190817,
+	check_date_to: 20190820,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `string` | Yes | Employee ID type - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+| `ignore_invalid_users` | `boolean` | No | Whether to ignore invalid and unauthorized users. If true, the information of valid users is returned, with notification of information about invalid and unauthorized users. If false, and there are invalid or unauthorized users in user_ids, an error is returned |
+| `include_terminated_user` | `boolean` | No | Since new employees can reuse the employee_no/employee_id of resigned employees, if true, the data of all employees in service and resigned employees corresponding to employee_no/employee_id is returned. If false, only the data of the employees who are in service or the last resigned employee corresponding to employee_no/employee_id is returned |
+| `user_ids` | `string[]` | Yes | employee_no or employee_id list |
+| `check_date_from` | `number` | Yes | The start workday of the query |
+| `check_date_to` | `number` | Yes | The end workday of the query |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_task_results` | `object[] \| null` | No | Attendance tasks list |
+| `invalid_user_ids` | `string[] \| null` | No | Invalid user ID list |
+| `unauthorized_user_ids` | `string[] \| null` | No | List of unauthorized user ID |
+
+<AccordionGroup>
+<Accordion title="user_task_results full type">
+
+```text
+{
+  result_id?: string | null,
+  user_id?: string | null,
+  employee_name?: string | null,
+  day?: number | null,
+  group_id?: string | null,
+  shift_id?: string | null,
+  records?: {
+    check_in_record_id?: string | null,
+    check_in_record?: {
+      user_id?: string | null,
+      creator_id?: string | null,
+      location_name?: string | null,
+      check_time?: string | null,
+      comment?: string | null,
+      record_id?: string | null,
+      longitude?: number | null,
+      latitude?: number | null,
+      ssid?: string | null,
+      bssid?: string | null,
+      is_field?: boolean | null,
+      is_wifi?: boolean | null,
+      type?: number | null,
+      photo_urls?: string[] | null,
+      device_id?: string | null
+    } | null,
+    check_out_record_id?: string | null,
+    check_out_record?: {
+      user_id?: string | null,
+      creator_id?: string | null,
+      location_name?: string | null,
+      check_time?: string | null,
+      comment?: string | null,
+      record_id?: string | null,
+      longitude?: number | null,
+      latitude?: number | null,
+      ssid?: string | null,
+      bssid?: string | null,
+      is_field?: boolean | null,
+      is_wifi?: boolean | null,
+      type?: number | null,
+      photo_urls?: string[] | null,
+      device_id?: string | null
+    } | null,
+    check_in_result?: string | null,
+    check_out_result?: string | null,
+    check_in_result_supplement?: string | null,
+    check_out_result_supplement?: string | null,
+    check_in_shift_time?: string | null,
+    check_out_shift_time?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

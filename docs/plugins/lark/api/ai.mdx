@@ -1,0 +1,473 @@
+---
+title: "Lark API: Ai"
+sidebarTitle: "Ai"
+description: "Lark API reference for Ai: 8 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## detectLanguage
+
+`ai.detectLanguage`
+
+Language Recognition. Machine translation (MT), supporting recognition of over 100 languages. The return value is ISO 639-1 compliant. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `translation:text`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.ai.detectLanguage({ text: 'Hello' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | Text whose language is to be recognized |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string \| null` | No | Recognized text language. The return value is ISO 639-1 compliant. |
+
+
+
+---
+
+## recognizeBusinessCard
+
+`ai.recognizeBusinessCard`
+
+Recognize business cards in pictures. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `document_ai:business_card:recognize`. Rate limit: 10 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.ai.recognizeBusinessCard({
+	file: { base64: 'JVBERi0xLjQKJcfsj6IK', filename: 'quarterly-report.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | Identify the source file of the business card (supports JPG/PNG/PDF) |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_cards` | `object[] \| null` | No | Business card information |
+
+<AccordionGroup>
+<Accordion title="business_cards full type">
+
+```text
+{
+  entities?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recognizeInvoice
+
+`ai.recognizeInvoice`
+
+recognize invoice. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `document_ai:invoice:recognize`. Rate limit: 10 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.ai.recognizeInvoice({
+	file: { base64: 'JVBERi0xLjQKJcfsj6IK', filename: 'quarterly-report.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | Identified invoice file (supports JPG/JPEG/PNG/BMP) |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | Invoice information |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  entities?: {
+    type?: string | null,
+    value?: string | null,
+    items?: {
+      amount?: {
+        content?: string | null,
+        format?: string | null,
+        currency_code?: string | null,
+        currency_symbol?: string | null,
+        amount?: string | null
+      } | null,
+      date?: {
+        content?: string | null
+      } | null,
+      description?: {
+        content?: string | null
+      } | null,
+      product_code?: {
+        content?: string | null
+      } | null,
+      quantity?: {
+        content?: string | null
+      } | null,
+      tax?: {
+        content?: string | null,
+        format?: string | null,
+        currency_code?: string | null,
+        currency_symbol?: string | null,
+        amount?: string | null
+      } | null,
+      tax_rate?: {
+        content?: string | null
+      } | null,
+      unit?: {
+        content?: string | null
+      } | null,
+      unit_price?: {
+        content?: string | null,
+        format?: string | null,
+        currency_code?: string | null,
+        currency_symbol?: string | null,
+        amount?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recognizeJpDrivingLicense
+
+`ai.recognizeJpDrivingLicense`
+
+Identify Japanese driving license in documents. Scopes (any one): `document_ai:jp_driving_license`. Rate limit: 10 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.ai.recognizeJpDrivingLicense({
+	file: { base64: 'JVBERi0xLjQKJcfsj6IK', filename: 'quarterly-report.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | Identification of Japanese driver's license source documents |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jp_driving_license` | `object \| null` | No | Japanese driving license information |
+
+<AccordionGroup>
+<Accordion title="jp_driving_license full type">
+
+```text
+{
+  entities?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recognizeText
+
+`ai.recognizeText`
+
+Basic Recognition. Basic picture recognition interface, recognize the text in the picture, and return the text list by area. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `optical_char_recognition:image`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.ai.recognizeText({ image: 'Image binary data after base64' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string` | No | Picture data after base64 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text_list` | `string[] \| null` | No | Recognize by area, return to text list |
+
+
+
+---
+
+## transcribeFile
+
+`ai.transcribeFile`
+
+File Recognition. An audio speech recognition API is provided to recognize the entire audio file (less than 60s) at one time. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `speech_to_text:speech`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.ai.transcribeFile({
+	speech: { speech: 'PdmrfE267Cd/Z9KpmNFh71A2PSJZxSp7+8upCg==' },
+	config: { file_id: 'qwe12dd34567890w', format: 'pcm', engine_type: '16k_auto' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speech` | `object` | Yes | Audio resources |
+| `config` | `object` | Yes | Configures properties |
+
+<AccordionGroup>
+<Accordion title="speech full type">
+
+```text
+{
+  speech?: string
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  file_id: string,
+  format: string,
+  engine_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recognition_text` | `string \| null` | No | Text after speech recognition |
+
+
+
+---
+
+## transcribeStream
+
+`ai.transcribeStream`
+
+Stream Recognition. A streaming speech recognition API is provided to input an audio clip by clip and receive recognition results in real time. Each audio clip is recommended to be within 100 to 200 ms. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `speech_to_text:speech`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.ai.transcribeStream({
+	speech: { speech: 'PdmrfE267Cd/Z9KpmNFh71A2PSJZxSp7+8upCg==' },
+	config: {
+		stream_id: 'asd1234567890ddd',
+		sequence_id: 1,
+		action: 1,
+		format: 'pcm',
+		engine_type: '16k_auto',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speech` | `object` | Yes | Audio resources |
+| `config` | `object` | Yes | Configures properties |
+
+<AccordionGroup>
+<Accordion title="speech full type">
+
+```text
+{
+  speech?: string
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  stream_id: string,
+  sequence_id: number,
+  action: number,
+  format: string,
+  engine_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `string \| null` | No | A 16-bit random string that identifies the same data stream |
+| `sequence_id` | `number \| null` | No | Sequence number of a data stream clip, starting from 0 and incremented by 1 for each request |
+| `recognition_text` | `string \| null` | No | Text information after streaming speech recognition |
+
+
+
+---
+
+## translate
+
+`ai.translate`
+
+Text Translation. The following languages are supported for translation: "Zh": Chinese ; "Zh-Hant": Traditional Chinese ; "En": English; " Ja ": Japanese ; " Ru ": Russian ; " de ": German ; " Fr ": French ; "It": Italian ; " pl ": Polish ; " Th ": Thai ; "Hi": Hindi ; "Id": Indonesian ; " es ": Spanish ; " Pt ": Portuguese ; " Ko ": Korean ; " vi ": Vietnamese. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `translation:text`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.ai.translate({
+	source_language: 'zh',
+	text: '尝试使用一下Lark吧',
+	target_language: 'en',
+	glossary: [{ from: 'Lark', to: 'Lark' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_language` | `string` | Yes | Source language |
+| `text` | `string` | Yes | Source text |
+| `target_language` | `string` | Yes | Target language |
+| `glossary` | `object[]` | No | Request level glossary with at most 128 terms, valid only in this translation |
+
+<AccordionGroup>
+<Accordion title="glossary full type">
+
+```text
+{
+  from: string,
+  to: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | Translated text |
+
+
+
+---
+

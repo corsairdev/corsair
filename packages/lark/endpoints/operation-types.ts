@@ -15,9 +15,25 @@ export type LarkJsonValue =
 	| { [key: string]: LarkJsonValue | undefined };
 
 export const LARK_OPERATION_IDS = [
+	'adminStats.listDepartments',
+	'adminStats.listUsers',
+	'ai.detectLanguage',
+	'ai.recognizeBusinessCard',
+	'ai.recognizeInvoice',
+	'ai.recognizeJpDrivingLicense',
+	'ai.recognizeText',
+	'ai.transcribeFile',
+	'ai.transcribeStream',
+	'ai.translate',
 	'appFeedCards.create',
 	'appFeedCards.deleteMany',
 	'appFeedCards.updateMany',
+	'appScopes.apply',
+	'appScopes.list',
+	'appVersions.get',
+	'appVersions.getContactsRangeSuggestion',
+	'appVersions.list',
+	'appVersions.update',
 	'approvalComments.create',
 	'approvalComments.delete',
 	'approvalComments.list',
@@ -53,6 +69,54 @@ export const LARK_OPERATION_IDS = [
 	'approvals.get',
 	'approvals.subscribe',
 	'approvals.unsubscribe',
+	'apps.checkVisibility',
+	'apps.get',
+	'apps.getContactsRange',
+	'apps.listUnderReview',
+	'apps.setEnabled',
+	'apps.update',
+	'apps.updateContactsRange',
+	'apps.updateVisibility',
+	'attendanceApprovals.create',
+	'attendanceApprovals.list',
+	'attendanceApprovals.process',
+	'attendanceCorrections.create',
+	'attendanceCorrections.list',
+	'attendanceCorrections.listAllowed',
+	'attendanceFiles.download',
+	'attendanceFiles.upload',
+	'attendanceGroups.create',
+	'attendanceGroups.delete',
+	'attendanceGroups.get',
+	'attendanceGroups.search',
+	'attendanceRecords.createMany',
+	'attendanceRecords.get',
+	'attendanceRecords.list',
+	'attendanceResults.list',
+	'attendanceSchedules.createMany',
+	'attendanceSchedules.list',
+	'attendanceShifts.create',
+	'attendanceShifts.delete',
+	'attendanceShifts.find',
+	'attendanceShifts.get',
+	'attendanceStats.getView',
+	'attendanceStats.listFields',
+	'attendanceStats.query',
+	'attendanceStats.updateView',
+	'attendanceUserSettings.update',
+	'auditLogs.list',
+	'auditLogs.listApiCalls',
+	'auditLogs.listDlp',
+	'badgeGrants.create',
+	'badgeGrants.delete',
+	'badgeGrants.get',
+	'badgeGrants.list',
+	'badgeGrants.update',
+	'badges.create',
+	'badges.get',
+	'badges.list',
+	'badges.update',
+	'badges.uploadImage',
 	'baseDashboards.copy',
 	'baseDashboards.list',
 	'baseFields.create',
@@ -122,6 +186,15 @@ export const LARK_OPERATION_IDS = [
 	'calendars.unwatch',
 	'calendars.update',
 	'calendars.watch',
+	'cardElements.create',
+	'cardElements.delete',
+	'cardElements.replace',
+	'cardElements.update',
+	'cardElements.updateContent',
+	'cards.create',
+	'cards.update',
+	'cards.updateMany',
+	'cards.updateSettings',
 	'cellStyles.set',
 	'cellStyles.setMany',
 	'cells.merge',
@@ -186,10 +259,32 @@ export const LARK_OPERATION_IDS = [
 	'departments.unbindChat',
 	'departments.update',
 	'departments.updateId',
+	'devices.create',
+	'devices.delete',
+	'devices.get',
+	'devices.getMine',
+	'devices.list',
+	'devices.reviewApplication',
+	'devices.update',
 	'dimensions.add',
 	'dimensions.delete',
 	'dimensions.insert',
 	'dimensions.update',
+	'directoryDepartments.create',
+	'directoryDepartments.delete',
+	'directoryDepartments.filter',
+	'directoryDepartments.getMany',
+	'directoryDepartments.search',
+	'directoryDepartments.update',
+	'directoryEmployees.create',
+	'directoryEmployees.delete',
+	'directoryEmployees.filter',
+	'directoryEmployees.getMany',
+	'directoryEmployees.markRegular',
+	'directoryEmployees.markToBeResigned',
+	'directoryEmployees.restore',
+	'directoryEmployees.search',
+	'directoryEmployees.update',
 	'documentBlocks.createChildren',
 	'documentBlocks.createDescendants',
 	'documentBlocks.deleteChildren',
@@ -369,6 +464,39 @@ export const LARK_OPERATION_IDS = [
 	'media.uploadFinish',
 	'media.uploadPart',
 	'media.uploadPrepare',
+	'meetingBots.getActiveMeeting',
+	'meetingBots.join',
+	'meetingBots.leave',
+	'meetingBots.listEvents',
+	'meetingBots.sendMessage',
+	'meetingBots.setCountdown',
+	'meetingExports.download',
+	'meetingExports.exportMeetings',
+	'meetingExports.exportParticipantQuality',
+	'meetingExports.exportParticipants',
+	'meetingExports.exportRoomReservations',
+	'meetingExports.get',
+	'meetingRecordings.get',
+	'meetingRecordings.setPermission',
+	'meetingRecordings.start',
+	'meetingRecordings.stop',
+	'meetingReports.getDaily',
+	'meetingReports.getTopUsers',
+	'meetingReports.listMeetings',
+	'meetingReports.listParticipantQuality',
+	'meetingReports.listParticipants',
+	'meetingReports.listRoomReservations',
+	'meetingReservations.create',
+	'meetingReservations.delete',
+	'meetingReservations.get',
+	'meetingReservations.getActiveMeeting',
+	'meetingReservations.update',
+	'meetings.end',
+	'meetings.get',
+	'meetings.invite',
+	'meetings.listByNumber',
+	'meetings.removeParticipants',
+	'meetings.setHost',
 	'messageFiles.download',
 	'messageFiles.upload',
 	'messageReactions.create',
@@ -386,6 +514,20 @@ export const LARK_OPERATION_IDS = [
 	'messages.recall',
 	'messages.reply',
 	'messages.updateCard',
+	'minutes.get',
+	'minutes.getMedia',
+	'minutes.getStatistics',
+	'minutes.getTranscript',
+	'momentsPosts.get',
+	'okrPeriods.list',
+	'okrProgress.create',
+	'okrProgress.delete',
+	'okrProgress.get',
+	'okrProgress.update',
+	'okrProgress.uploadImage',
+	'okrs.getMany',
+	'okrs.listForUser',
+	'outboundIps.list',
 	'permissions.addMember',
 	'permissions.removeMember',
 	'permissions.updateMember',
@@ -414,6 +556,35 @@ export const LARK_OPERATION_IDS = [
 	'publicMailboxes.moveToRecycleBin',
 	'publicMailboxes.replace',
 	'publicMailboxes.update',
+	'reservationSettings.getAdmins',
+	'reservationSettings.getForm',
+	'reservationSettings.getScope',
+	'reservationSettings.updateAdmins',
+	'reservationSettings.updateForm',
+	'reservationSettings.updateScope',
+	'roomAlerts.list',
+	'roomConfigs.query',
+	'roomConfigs.set',
+	'roomConfigs.setCheckboardAccessCode',
+	'roomConfigs.setRoomAccessCode',
+	'roomLevels.create',
+	'roomLevels.delete',
+	'roomLevels.get',
+	'roomLevels.getMany',
+	'roomLevels.list',
+	'roomLevels.search',
+	'roomLevels.update',
+	'roomScopeConfigs.get',
+	'roomScopeConfigs.set',
+	'rooms.create',
+	'rooms.delete',
+	'rooms.get',
+	'rooms.getMany',
+	'rooms.list',
+	'rooms.search',
+	'rooms.update',
+	'search.docs',
+	'search.messages',
 	'sheetFilters.create',
 	'sheetFilters.delete',
 	'sheetFilters.get',
@@ -429,6 +600,12 @@ export const LARK_OPERATION_IDS = [
 	'spreadsheets.getMetaInfo',
 	'spreadsheets.import',
 	'spreadsheets.updateProperties',
+	'systemStatuses.closeMany',
+	'systemStatuses.create',
+	'systemStatuses.delete',
+	'systemStatuses.list',
+	'systemStatuses.openMany',
+	'systemStatuses.update',
 	'taskAttachments.delete',
 	'taskAttachments.get',
 	'taskAttachments.list',
@@ -486,6 +663,9 @@ export const LARK_OPERATION_IDS = [
 	'tasks.setParent',
 	'tasks.subscribeEvents',
 	'tasks.update',
+	'tenants.get',
+	'tenants.getDataResidency',
+	'tenants.getProductAssignments',
 	'threads.forward',
 	'timeoffEvents.create',
 	'timeoffEvents.delete',
@@ -499,6 +679,10 @@ export const LARK_OPERATION_IDS = [
 	'userGroups.removeMember',
 	'userGroups.removeMembers',
 	'userGroups.update',
+	'userMigrations.cancel',
+	'userMigrations.create',
+	'userMigrations.get',
+	'userMigrations.search',
 	'users.create',
 	'users.delete',
 	'users.findIds',
@@ -538,11 +722,125 @@ export const LARK_OPERATION_IDS = [
 	'wikiSpaces.list',
 	'wikiSpaces.removeMember',
 	'wikiSpaces.updateSettings',
+	'workplaceAccess.search',
+	'workplaceAccess.searchBlocks',
+	'workplaceAccess.searchCustom',
 ] as const;
 
 export type LarkOperationId = (typeof LARK_OPERATION_IDS)[number];
 
 export type LarkOperationInputs = {
+	'adminStats.listDepartments': {
+		/** Department ID type Values: `department_id`: Department ID; `open_department_id`: Department Open ID */
+		department_id_type: "department_id" | "open_department_id";
+		/** Start date (inclusive) in the format of YYYY-mm-dd */
+		start_date: string;
+		/** End date (inclusive) in YYYY-mm-dd. The difference between start_date and end_date shall not exceed 91 days (inclusive) */
+		end_date: string;
+		/** Department ID, depending on department_id_type and supporting only the root department and its top four sub-departments (please gain the id at the manage web site in departments details) */
+		department_id: string;
+		/** Whether sub-departments are included. If the value is false, only the active users and function usage data directly under the department are searched. If the value is true, the active users and function usage data of the department and its sub-departments (the level of sub-department does not… */
+		contains_child_dept: boolean;
+		/** default value is 10, which is the num of datas return */
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** Geo data that needs to be accessed across domains. Each Geo only contains this Geo data. Local data will be checked by default if not passed. You need to activate MG (cn, us, sg, jp) before calling. Only one Geo data can be checked at a time. */
+		target_geo?: string;
+		/** Whether to return sub product version data, default is false */
+		with_product_version?: boolean;
+	};
+	'adminStats.listUsers': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Department ID type Values: `department_id`: Department ID; `open_department_id`: Department Open ID */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Start date (inclusive) in the format of YYYY-mm-dd */
+		start_date: string;
+		/** End date (inclusive) in YYYY-mm-dd. The difference between start date and end date shall not exceed 31 days (inclusive) */
+		end_date: string;
+		/** Department ID, depending on department_id_type */
+		department_id?: string;
+		/** User's open_id, user_id, or union_id, depending on user_id_type */
+		user_id?: string;
+		/** Page size */
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** Geo data that needs to be accessed across domains. Each Geo only contains this Geo data. Local data will be checked by default if not passed. You need to activate MG (cn, us, sg, jp) before calling. Only one Geo data can be checked at a time. */
+		target_geo?: string;
+	};
+	'ai.detectLanguage': {
+		/** Text whose language is to be recognized */
+		text: string;
+	};
+	'ai.recognizeBusinessCard': {
+		/** Identify the source file of the business card (supports JPG/PNG/PDF) */
+		file: FileInput;
+	};
+	'ai.recognizeInvoice': {
+		/** Identified invoice file (supports JPG/JPEG/PNG/BMP) */
+		file: FileInput;
+	};
+	'ai.recognizeJpDrivingLicense': {
+		/** Identification of Japanese driver's license source documents */
+		file: FileInput;
+	};
+	'ai.recognizeText': {
+		/** Picture data after base64 */
+		image?: string;
+	};
+	'ai.transcribeFile': {
+		/** Audio resources */
+		speech: {
+			/** Content of the base64-encoded audio file */
+			speech?: string;
+		};
+		/** Configures properties */
+		config: {
+			/** A 16-bit string generated by a user to identify a file. The string can only contain letters, numbers, and underscores. */
+			file_id: string;
+			/** Audio format. Only pcm supported. */
+			format: string;
+			/** Engine type. Only 16k_auto that allows a mix of Chinese and English is supported. */
+			engine_type: string;
+		};
+	};
+	'ai.transcribeStream': {
+		/** Audio resources */
+		speech: {
+			/** Content of the base64-encoded audio file */
+			speech?: string;
+		};
+		/** Configures properties */
+		config: {
+			/** A 16-bit string generated by a user to identify the same data stream. The string can only contain letters, numbers, and underscores. */
+			stream_id: string;
+			/** Sequence number of a data stream clip, starting from 0 and incremented by 1 for each request */
+			sequence_id: number;
+			/** Indicates the data packet sent to the API in a request. 1: The first packet. 2: The last packet. A result will be returned. 3: The cancelled data packets. No final result is returned. */
+			action: number;
+			/** Audio format. Only pcm supported. */
+			format: string;
+			/** Engine type. Only 16k_auto that allows a mix of Chinese and English is supported. */
+			engine_type: string;
+		};
+	};
+	'ai.translate': {
+		/** Source language */
+		source_language: string;
+		/** Source text */
+		text: string;
+		/** Target language */
+		target_language: string;
+		/** Request level glossary with at most 128 terms, valid only in this translation */
+		glossary?: Array<{
+			/** Associated text */
+			from: string;
+			/** Translation */
+			to: string;
+		}>;
+	};
 	'appFeedCards.create': {
 		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
 		user_id_type?: "open_id" | "union_id" | "user_id";
@@ -686,6 +984,56 @@ export type LarkOperationInputs = {
 			/** update fields */
 			update_fields: Array<"1" | "2" | "3" | "10" | "11" | "12" | "13" | "101" | "102" | "103">;
 		}>;
+	};
+	'appScopes.apply': Record<string, never>;
+	'appScopes.list': Record<string, never>;
+	'appVersions.get': {
+		/** App's app_id. To query the version information of other apps, you must request the Obtain app version information scope. To only query the version information of this app, enter "me" or the app_id. */
+		app_id: string;
+		/** ID that uniquely identifies the app version */
+		version_id: string;
+		/** Language of app information Values: `zh_cn`: Chinese; `en_us`: English; `ja_jp`: Japanese */
+		lang: "zh_cn" | "en_us" | "ja_jp";
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'appVersions.getContactsRangeSuggestion': {
+		/** Type of the returned department ID Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** App's app_id, get it fromDeveloper Console > Credentials & Basic Info. To query the version information of other apps, you must request theapplication:application.app_version:readonly scope. To only query the version information of this app, enter "me" or the app_id. */
+		app_id: string;
+		/** ID that uniquely identifies the app version, get it fromObtain app version list */
+		version_id: string;
+	};
+	'appVersions.list': {
+		/** App's app_id. To query the version information of other apps, you must request the Obtain app version information scope. To only query the version information of this app, enter "me" or the app_id. */
+		app_id: string;
+		/** Language of app information Values: `zh_cn`: Chinese; `en_us`: English; `ja_jp`: Japanese */
+		lang: "zh_cn" | "en_us" | "ja_jp";
+		/** Page size */
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** 0：Sort by creation time from large to small. 1：Sort by creation time from small to large */
+		order?: number;
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'appVersions.update': {
+		/** App ID */
+		app_id: string;
+		/** ID that uniquely identifies the app version */
+		version_id: string;
+		/** User ID categories - `open_id`: user's open id - `union_id`: user's union id - `user_id`: user's user id When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly */
+		user_id_type: string;
+		/** Operator's open_id */
+		operator_id: string;
+		/** This field is required when you want to change the version status to "Rejected". */
+		reject_reason?: string;
+		/** Version status - `0`: Unknown status - `1`: Approved - `2`: Rejected - `3`: In review - `4`: Not submitted for review */
+		status?: number;
 	};
 	'approvalComments.create': {
 		/** Approval instance code (or tenant custom approval instance ID) */
@@ -1317,6 +1665,948 @@ export type LarkOperationInputs = {
 	'approvals.unsubscribe': {
 		/** Review Definition Unique Identifier */
 		approval_code: string;
+	};
+	'apps.checkVisibility': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Department id categories Values: `department_id`: Identifies a department with a custom department_id; `open_department_id`: Identifies a department with open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** The AppID of the application can be viewed on the Developer Console > Credentials & Basic Info. When you need to query other application information, you must apply for admin:app.info:readonly Permissions, when only querying the information of this application, you can fill the AppID of the… */
+		app_id: string;
+		/** The id list of the user you want to query, entered according to user_id_type, up to 100. You can call the Obtain the list of users directly under a department interface to obtain. */
+		user_ids?: Array<string>;
+		/** The id list of the department you want to query, up to 100. You can call the Obtain the list of sub-departments interface to obtain. */
+		department_ids?: Array<string>;
+		/** the id list of the user group you want to query, up to 100. You can call the Query the list of user groups interface to obtain it. */
+		group_ids?: Array<string>;
+	};
+	'apps.get': {
+		/** App's app_id. To query the information of other apps, you must request the Obtain apps information scope. To only query the information of this app, enter "me" or the app_id. */
+		app_id: string;
+		/** Specifies the language in which the app information is obtained - `zh_cn`: Chinese - `en_us`: English - `ja_jp`: Japanese */
+		lang: string;
+		/** User ID categories - `open_id`: user's open id - `union_id`: user's union id - `user_id`: user's user id When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly */
+		user_id_type?: string;
+	};
+	'apps.getContactsRange': {
+		/** Page size */
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** Type of the returned department ID Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** App's app_id, get it from Developer Console > Credentials & Basic Info */
+		app_id: string;
+	};
+	'apps.listUnderReview': {
+		/** Specifies the language of returned results - `zh_cn`: Chinese - `en_us`: English - `ja_jp`: Japanese */
+		lang: string;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** Page size */
+		page_size?: number;
+		/** User ID categories - `open_id`: user's open id - `union_id`: user's union id - `user_id`: user's user id When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly */
+		user_id_type?: string;
+	};
+	'apps.setEnabled': {
+		/** App ID */
+		app_id: string;
+		/** Enable/Deactivate Apps */
+		enable?: boolean;
+	};
+	'apps.update': {
+		/** App ID */
+		app_id: string;
+		/** Specifies the language of returned results - `zh_cn`: Chinese - `en_us`: English - `ja_jp`: Japanese */
+		lang: string;
+		/** Internationalized description of categories */
+		common_categories?: Array<string>;
+	};
+	'apps.updateContactsRange': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Department ID categories Values: `open_department_id`: Identify the department with open_department_id; `department_id`: Identify the department with the custom department_id */
+		department_id_type?: "open_department_id" | "department_id";
+		/** App's app_id, get it from Developer Console > Credentials & Basic Info */
+		app_id: string;
+		/** indicates the way how to update Values: `equal_to_availability`: the permission range of contacts will keep consistent with the range of App availability; `some`: the permission range of contacts will be partial, parameter "add_visible_list/del_visible_list" will take effect and do incremental… */
+		contacts_range_type: "equal_to_availability" | "some" | "all";
+		/** indicate some list which will add to visible list，The infomation of members within visible list can be accessed by app This parameter take effect only if "contacts_range_type" is set to be "some" */
+		add_visible_list?: {
+			/** ID list of members, the category of ID is indicated by query parameter "user_id_type" */
+			user_ids?: Array<string>;
+			/** ID list of departments, the category of ID is indicated by query parameter "department_id_type" */
+			department_ids?: Array<string>;
+			/** ID list of groups */
+			group_ids?: Array<string>;
+		};
+		/** indicate some list which will be deleted from visible list This parameter take effect only if "contacts_range_type" is set to be "some" */
+		del_visible_list?: {
+			/** ID list of members, the category of ID is indicated by query parameter "user_id_type" */
+			user_ids?: Array<string>;
+			/** ID list of departments, the category of ID is indicated by query parameter "department_id_type" */
+			department_ids?: Array<string>;
+			/** ID list of groups */
+			group_ids?: Array<string>;
+		};
+	};
+	'apps.updateVisibility': {
+		/** Department ID categories Values: `open_department_id`: Identify the department with open_department_id; `department_id`: Identify the department with the custom department_id */
+		department_id_type?: "open_department_id" | "department_id";
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** App's app_id, get it from Developer Console > Credentials & Basic Info */
+		app_id: string;
+		/** indicate some list which will add to the white list, members within white list can see and use the App this parameter will not take effect If the parameter "is_visible_to_all" is not specified and the current range of App avaliablity is all members OR If the parameter "is_visible_to_all" is set… */
+		add_visible_list?: {
+			/** ID list of members, the category of ID is indicated by query parameter "user_id_type" */
+			user_ids?: Array<string>;
+			/** ID list of departments, the category of ID is indicated by query parameter "department_id_type" */
+			department_ids?: Array<string>;
+			/** ID list of groups */
+			group_ids?: Array<string>;
+		};
+		/** indicate some list which will be deleted from the white list this parameter will not take effect If the parameter "is_visible_to_all" is not specified and the current range of App avaliablity is all members OR If the parameter "is_visible_to_all" is set to be "true" */
+		del_visible_list?: {
+			/** ID list of members, the category of ID is indicated by query parameter "user_id_type" */
+			user_ids?: Array<string>;
+			/** ID list of departments, the category of ID is indicated by query parameter "department_id_type" */
+			department_ids?: Array<string>;
+			/** ID list of groups */
+			group_ids?: Array<string>;
+		};
+		/** indicate some list which will add to the block list, members within block list can not see or use the App */
+		add_invisible_list?: {
+			/** ID list of members, the category of ID is indicated by query parameter "user_id_type" Same members (user_id) can not be added to the block list again within 30 seconds, otherwise it will cause Api call failed */
+			user_ids?: Array<string>;
+			/** ID list of departments, the category of ID is indicated by query parameter "department_id_type" */
+			department_ids?: Array<string>;
+			/** ID list of groups */
+			group_ids?: Array<string>;
+		};
+		/** indicate some list which will be deleted from the block list */
+		del_invisible_list?: {
+			/** ID list of members, the category of ID is indicated by query parameter "user_id_type" */
+			user_ids?: Array<string>;
+			/** ID list of departments, the category of ID is indicated by query parameter "department_id_type" */
+			department_ids?: Array<string>;
+			/** ID list of groups */
+			group_ids?: Array<string>;
+		};
+		/** whether the App is available to all members in enterprise true: Yes; false: No; not specified: Maintain current status parameter "add_visible_list/del_visible_list" will not take effect If this parameter is not specified and the current range of App avaliablity is all members OR If this… */
+		is_visible_to_all?: boolean;
+	};
+	'attendanceApprovals.create': {
+		/** The type of the user_id in the request body, required field, values: [employee_id (the employee's employee ID), employee_no (the employee's employee number)]. Example value: "employee_id" */
+		employee_type: string;
+		/** Approval information */
+		user_approval: {
+			/** Approval user */
+			user_id: string;
+			/** Approval action time */
+			date: string;
+			/** Offsite information */
+			outs?: Array<{
+				/** Unique offsite type ID, indicates the offsite type, up to 14 characters */
+				uniq_id: string;
+				/** Offsite working time unit, values: [1 (days), 2 (hours), 3 (half-days), 4 (half-hours)] */
+				unit: number;
+				/** Leave duration (in sec) */
+				interval: number;
+				/** Start time, format: yyyy-MM-dd HH:mm:ss */
+				start_time: string;
+				/** End time, format: yyyy-MM-dd HH:mm:ss */
+				end_time: string;
+				/** Offsite multilingual display, format: map, key: ["ch", "en", "ja"]; ch: Chinese, en: English, ja: Japanese */
+				i18n_names: {
+					/** Chinese description */
+					ch: string;
+					/** English description */
+					en: string;
+					/** Japanese description */
+					ja: string;
+				};
+				/** Default language type. The Lark supports Chinese, English, and Japanese. If the user switches languages and the offsite name is not available in the corresponding language, this is the language displayed by default. */
+				default_locale: string;
+				/** Offsite reason */
+				reason: string;
+			}>;
+			/** Leave information */
+			leaves?: Array<{
+				/** Unique leave type ID, indicates the leave type, up to 14 characters */
+				uniq_id: string;
+				/** Leave duration unit, values: [1 (days), 2 (hours), 3 (half-days), 4 (half-hours)] */
+				unit: number;
+				/** Leave duration (in sec) */
+				interval: number;
+				/** Start time, format: yyyy-MM-dd HH:mm:ss */
+				start_time: string;
+				/** End time, format: yyyy-MM-dd HH:mm:ss */
+				end_time: string;
+				/** Leave multilingual display, format: map, key: ["ch", "en", "ja"]; ch: Chinese, en: English, ja: Japanese */
+				i18n_names: {
+					/** Chinese description */
+					ch: string;
+					/** English description */
+					en: string;
+					/** Japanese description */
+					ja: string;
+				};
+				/** Default language type, values: [ch (Chinese), en (English), ja (Japanese)]. The Lark supports Chinese, English, and Japanese. If the user switches languages and the leave name is not available in the corresponding language, this is the language displayed by default. */
+				default_locale: string;
+				/** Leave reason, required field */
+				reason: string;
+			}>;
+			/** Overtime information */
+			overtime_works?: Array<{
+				/** Overtime duration */
+				duration: number;
+				/** Overtime duration unit, values: [1 (days), 2 (hours)] */
+				unit: number;
+				/** Overtime date type, values [1 (working day), 2 (day off), 3 (holiday)] */
+				category: number;
+				/** Overtime rule type, values: [0 (no associated rules), 1 (compensatory leave), 2 (overtime pay)] */
+				type: number;
+				/** Start time, format: yyyy-MM-dd HH:mm:ss */
+				start_time: string;
+				/** End time, format: yyyy-MM-dd HH:mm:ss */
+				end_time: string;
+			}>;
+			/** Business trip information */
+			trips?: Array<{
+				/** Start time, format: yyyy-MM-dd HH:mm:ss */
+				start_time: string;
+				/** End time, format: yyyy-MM-dd HH:mm:ss */
+				end_time: string;
+				/** Business trip reason */
+				reason: string;
+				/** Approved time, format: yyyy-MM-dd HH:mm:ss */
+				approve_pass_time: string;
+				/** Approval request time, format: yyyy-MM-dd HH:mm:ss */
+				approve_apply_time: string;
+			}>;
+		};
+	};
+	'attendanceApprovals.list': {
+		/** The type of the user_ids in the request body, required field, values: [employee_id (the employee's employee ID), employee_no (the employee's employee number)]. Example value: "employee_id" */
+		employee_type: string;
+		/** employee_no or employee_id list */
+		user_ids: Array<string>;
+		/** Start day of check */
+		check_date_from: number;
+		/** End day of check, which should be no more than 30 days later than the check_date_from */
+		check_date_to: number;
+	};
+	'attendanceApprovals.process': {
+		/** Approval instance ID */
+		approval_id: string;
+		/** Approval type, leave: leave, out: offsite, overtime: overtime, trip: business trip, remedy: correction */
+		approval_type: string;
+		/** Approval status, 1: rejected, 2: approved, 4: revoked */
+		status: number;
+	};
+	'attendanceCorrections.create': {
+		/** Type of employee ID for user_id in request body and in response body - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin > Organization > Member and… */
+		employee_type: string;
+		/** User ID */
+		user_id: string;
+		/** Correction date */
+		remedy_date: number;
+		/** The punch in/off No., 0: the first punch in/off, 1: the second punch in/off, 2: the third punch in/off, and fill in 0 for free shift */
+		punch_no: number;
+		/** On duty/off duty, 1: on duty, 2: off duty, and fill in 0 for free shift */
+		work_type: number;
+		/** Approval ID */
+		approval_id?: string;
+		/** Correction time in the format of yyyy-MM-dd HH:mm */
+		remedy_time: string;
+		/** Correction status - `0`: Under review - `2`: Approved - `3`: Canceled - `4`: Revoked after approval */
+		status?: number;
+		/** Correction reason */
+		reason: string;
+		/** Correction time, with the timestamp accurate to seconds */
+		time?: string;
+		/** Time zone of the attendance group at the time of correction */
+		time_zone?: string;
+		/** Correction initiation time, with the timestamp accurate to seconds */
+		create_time?: string;
+		/** Time of correction status updates, with the timestamp accurate to seconds */
+		update_time?: string;
+	};
+	'attendanceCorrections.list': {
+		/** Type of employee ID for user_ids in request body and user_id in response body - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin > Organization >… */
+		employee_type: string;
+		/** employee_no or employee_id list */
+		user_ids: Array<string>;
+		/** The start time of the check, with the timestamp accurate to seconds */
+		check_time_from: string;
+		/** The end time of the check, with the timestamp accurate to seconds */
+		check_time_to: string;
+	};
+	'attendanceCorrections.listAllowed': {
+		/** Type of employee ID for user_id in request body and in response body - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin > Organization > Member and… */
+		employee_type: string;
+		/** User ID */
+		user_id: string;
+		/** Correction date */
+		remedy_date: number;
+	};
+	'attendanceFiles.download': {
+		/** File ID. Example value: "xxxxxb306842b1c189bc5212eefxxxxx" */
+		file_id: string;
+	};
+	'attendanceFiles.upload': {
+		/** File name */
+		file_name: string;
+		/** File */
+		file: FileInput;
+	};
+	'attendanceGroups.create': {
+		/** User ID type Values: `employee_id`: Employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details; `employee_no`: Employee number, that is the employee ID in Lark Admin > Organization > Member and Department > Member Details */
+		employee_type: "employee_id" | "employee_no";
+		/** Department ID type Values: `open_id`: Only Open ID of the department is supported */
+		dept_type: "open_id";
+		/** 6921319402260496386 */
+		group: {
+			/** Attendance group ID (only available when modified). You need to obtain the groupId from the API of "Obtain Attendance Results" */
+			group_id?: string;
+			/** Attendance group name */
+			group_name: string;
+			/** Time zone */
+			time_zone: string;
+			/** IDs of connected departments */
+			bind_dept_ids?: Array<string>;
+			/** IDs of excepted departments */
+			except_dept_ids?: Array<string>;
+			/** IDs of connected users */
+			bind_user_ids?: Array<string>;
+			/** IDs of excepted users */
+			except_user_ids?: Array<string>;
+			/** Attendance owner ID list (required) */
+			group_leader_ids: Array<string>;
+			/** Attendance sub owner ID list */
+			sub_group_leader_ids?: Array<string>;
+			/** Whether to allow offsite attendance */
+			allow_out_punch?: boolean;
+			/** Whether offsite attendance need approval */
+			out_punch_need_approval?: boolean;
+			/** Whether offsite attendance need remark */
+			out_punch_need_remark?: boolean;
+			/** Whether offsite attendance need upload photo */
+			out_punch_need_photo?: boolean;
+			/** Whether offsite attendance should hide address */
+			out_punch_allowed_hide_addr?: boolean;
+			/** Whether to allow attendance on PC */
+			allow_pc_punch?: boolean;
+			/** Whether to limit correction */
+			allow_remedy?: boolean;
+			/** Whether to limit the correction count */
+			remedy_limit?: boolean;
+			/** Correction count */
+			remedy_limit_count?: number;
+			/** Whether to limit the days allowed to make corrections */
+			remedy_date_limit?: boolean;
+			/** Days allowed to make corrections */
+			remedy_date_num?: number;
+			/** Whether to make corrections allowed lack */
+			allow_remedy_type_lack?: boolean;
+			/** Whether to make corrections allowed late */
+			allow_remedy_type_late?: boolean;
+			/** Whether to make corrections allowed early */
+			allow_remedy_type_early?: boolean;
+			/** Whether to make corrections allowed normal */
+			allow_remedy_type_normal?: boolean;
+			/** Whether to display cumulative duration */
+			show_cumulative_time?: boolean;
+			/** Whether to display overtime duration */
+			show_over_time?: boolean;
+			/** Whether to hide employee attendance details */
+			hide_staff_punch_time?: boolean;
+			/** Whether to enable face recognition attendance */
+			face_punch?: boolean;
+			/** Face recognition attendance policy Optional values are: * 1: Face recognition required for each clock-in/out * 2: Face recognition only required when cheating is suspected */
+			face_punch_cfg?: number;
+			/** Whether to allow normal photo attendance when face recognition fails */
+			face_downgrade?: boolean;
+			/** Whether to allow baseline image replacement when face recognition fails */
+			replace_basic_pic?: boolean;
+			/** Attendance machine list */
+			machines?: Array<{
+				/** Attendance machine serial number */
+				machine_sn: string;
+				/** Attendance machine name */
+				machine_name: string;
+			}>;
+			/** Valid range for GPS attendance (not recommended) */
+			gps_range?: number;
+			/** Address list */
+			locations?: Array<{
+				/** Address name */
+				location_name: string;
+				/** Address type Optional values are: * 1: GPS * 2: Wi-Fi * 8: IP */
+				location_type?: number;
+				/** Address latitude */
+				latitude?: number;
+				/** Address longitude */
+				longitude?: number;
+				/** Wi-Fi name */
+				ssid?: string;
+				/** Wi-Fi MAC address */
+				bssid?: string;
+				/** Map type, 1: AMap, 2: Google */
+				map_type?: number;
+				/** Address name */
+				address?: string;
+				/** IP address */
+				ip?: string;
+				/** Additional information, such as operator information */
+				feature?: string;
+				/** Valid range for GPS attendance */
+				gps_range?: number;
+				/** Address ID */
+				location_id?: string;
+			}>;
+			/** Attendance type, 0: fixed shift, 2: scheduled shift, 3: flexible shift */
+			group_type: number;
+			/** Required for fixed shift */
+			punch_day_shift_ids: Array<string>;
+			/** Flexible shift configuration */
+			free_punch_cfg?: {
+				/** Attendance start time under the flexible shift */
+				free_start_time: string;
+				/** Attendance end time under the Flexible shift */
+				free_end_time: string;
+				/** Attendance time, 7 digits representing each day of the week from Monday to Sunday. 0 indicates no shift for the day and 1 indicates a shift for the day. */
+				punch_day: number;
+				/** Whether to mark as no record if they fail to clock in/out on a working day */
+				work_day_no_punch_as_lack?: boolean;
+			};
+			/** National calendar ID, 0: schedule not based on the national calendar, 1: Chinese mainland (default), 2: US, 3: Japan, 4: India, 5: Singapore */
+			calendar_id: number;
+			/** Special dates requiring attendance */
+			need_punch_special_days?: Array<{
+				/** Attendance date */
+				punch_day?: number;
+				/** Shift ID */
+				shift_id: string;
+			}>;
+			/** Special dates not requiring attendance */
+			no_need_punch_special_days?: Array<{
+				/** Attendance date */
+				punch_day: number;
+				/** Shift ID */
+				shift_id: string;
+			}>;
+			/** Whether to mark as no record if they fail to clock in/out on a working day under the flexible shift */
+			work_day_no_punch_as_lack?: boolean;
+			/** Whether the change takes effect immediately, default value: false */
+			effect_now?: boolean;
+			/** Correction cycle type */
+			remedy_period_type?: number;
+			/** Start date of custom correction cycle */
+			remedy_period_custom_date?: number;
+			/** Attendance type, bit operation. 1: GPS attendance, 2: Wi-Fi attendance, 4: attendance on the attendance machine, 8: IP-based attendance */
+			punch_type?: number;
+			/** Whether to clocckin at rest need approval. When `rest_clockIn_need_approval=true` is set, the rest day start time is reset to 4:00. */
+			rest_clockIn_need_approval?: boolean;
+			/** Whether to clocckin at rest need upload photo */
+			clockIn_need_photo?: boolean;
+		};
+		/** operator user id. If you didn't finish the "API Integration" at Attendance Admin. This parameter is required. */
+		operator_id?: string;
+	};
+	'attendanceGroups.delete': {
+		/** Attendance group ID is obtained as follows: 1) Create or modify attendance groups 2) Query attendance group by name 3) Obtain attendance results */
+		group_id: string;
+	};
+	'attendanceGroups.get': {
+		/** Attendance group ID is obtained as follows: 1) Create or modify attendance groups 2) Query attendance group by name 3) Obtain attendance results */
+		group_id: string;
+		/** User ID type - `employee_id`: Employee ID - `employee_no`: Employee ID */
+		employee_type: string;
+		/** Department ID type - `open_id`: Only Open ID of the department is supported */
+		dept_type: string;
+	};
+	'attendanceGroups.search': {
+		/** Attendance group name */
+		group_name: string;
+		/** Whether it is an exact match; false: fuzzy match (default); true: exact match */
+		exactly_matched?: boolean;
+	};
+	'attendanceRecords.createMany': {
+		/** Type of employee ID for user_id and creator_id in request body and response body - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin > Organization >… */
+		employee_type: string;
+		/** Attendance flow record list */
+		flow_records: Array<{
+			/** User ID */
+			user_id: string;
+			/** Record creator ID */
+			creator_id: string;
+			/** Attendance location name information */
+			location_name: string;
+			/** Attendance time, with the timestamp accurate to seconds */
+			check_time: string;
+			/** Attendance note */
+			comment: string;
+			/** Attendance record ID */
+			record_id?: string;
+			/** Attendance longitude */
+			longitude?: number;
+			/** Attendance latitude */
+			latitude?: number;
+			/** SSID of attendance Wi-Fi */
+			ssid?: string;
+			/** MAC address of attendance Wi-Fi */
+			bssid?: string;
+			/** Whether it is offsite attendance */
+			is_field?: boolean;
+			/** Whether Wi-Fi is used for attendance */
+			is_wifi?: boolean;
+			/** Record generation method - `0`: User attendance - `1`: Administrator modification - `2`: User correction - `3`: Automatically generated by the system - `4`: Clock-out is not required - `5`: Attendance machine - `6`: Express attendance - `7`: Imports to attendance open platform */
+			type?: number;
+			/** Attendance image list */
+			photo_urls?: Array<string>;
+			/** Attendance device ID */
+			device_id?: string;
+		}>;
+	};
+	'attendanceRecords.get': {
+		/** Attendance flow record ID, which is obtained as follows: 1) Batch query of attendance flow record 2) Obtain attendance results 3) Import attendance flow record */
+		user_flow_id: string;
+		/** Type of employee ID for user_id and creator_id in response body - `open_id`: Open ID - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin >… */
+		employee_type: string;
+	};
+	'attendanceRecords.list': {
+		/** Type of employee ID for user_ids in request body and user_id in response body - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin > Organization >… */
+		employee_type: string;
+		/** Since new employees can reuse the employee_no/employee_id of resigned employees, if true, the data of all employee users in service and resigned employees corresponding to employee_no/employee_id is returned. If false, only the data of the employees who are in service or have recently resigned… */
+		include_terminated_user?: boolean;
+		/** employee_no or employee_id list, with length of no more than 50 */
+		user_ids: Array<string>;
+		/** The start time of the query, timestamp */
+		check_time_from: string;
+		/** The end time of the query, timestamp */
+		check_time_to: string;
+	};
+	'attendanceResults.list': {
+		/** Employee ID type - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin > Organization > Member and Department > Member Details */
+		employee_type: string;
+		/** Whether to ignore invalid and unauthorized users. If true, the information of valid users is returned, with notification of information about invalid and unauthorized users. If false, and there are invalid or unauthorized users in user_ids, an error is returned */
+		ignore_invalid_users?: boolean;
+		/** Since new employees can reuse the employee_no/employee_id of resigned employees, if true, the data of all employees in service and resigned employees corresponding to employee_no/employee_id is returned. If false, only the data of the employees who are in service or the last resigned employee… */
+		include_terminated_user?: boolean;
+		/** employee_no or employee_id list */
+		user_ids: Array<string>;
+		/** The start workday of the query */
+		check_date_from: number;
+		/** The end workday of the query */
+		check_date_to: number;
+	};
+	'attendanceSchedules.createMany': {
+		/** Type of employee ID for user_id in request body and in response body Values: `employee_id`: Employee's employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details; `employee_no`: Employee ID, that is the employee ID in Lark Admin > Organization > Member… */
+		employee_type: "employee_id" | "employee_no";
+		/** Schedule information list（limit 50） */
+		user_daily_shifts: Array<{
+			/** Attendance group ID */
+			group_id: string;
+			/** Shift ID */
+			shift_id: string;
+			/** Month */
+			month: number;
+			/** User ID. The ID type needs to be consistent with the value of employee_type */
+			user_id: string;
+			/** Date, the number of each month */
+			day_no: number;
+		}>;
+		/** operator user id. If you didn't finish the "API Integration" at Attendance Admin. This parameter is required. */
+		operator_id?: string;
+	};
+	'attendanceSchedules.list': {
+		/** Type of employee ID for user_ids in request body and user_id in response body - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin > Organization >… */
+		employee_type: string;
+		/** employee_no or employee_id list */
+		user_ids: Array<string>;
+		/** The start workday of the query */
+		check_date_from: number;
+		/** The end workday of the query */
+		check_date_to: number;
+	};
+	'attendanceShifts.create': {
+		/** Shift name */
+		shift_name: string;
+		/** Attendances */
+		punch_times: number;
+		/** Whether the attendance rule is flexible */
+		is_flexible?: boolean;
+		/** Flexible attendance time */
+		flexible_minutes?: number;
+		/** Punch off is not required */
+		no_need_off?: boolean;
+		/** Attendance policy */
+		punch_time_rule: Array<{
+			/** On time */
+			on_time: string;
+			/** Off time */
+			off_time: string;
+			/** How long is the time later than on time being recorded as late */
+			late_minutes_as_late: number;
+			/** How long is the time later than on time being recorded as lack */
+			late_minutes_as_lack: number;
+			/** What is the earliest time for punch in */
+			on_advance_minutes: number;
+			/** How long is the time earlier than off time being recorded as early leave */
+			early_minutes_as_early: number;
+			/** How long is the time earlier than off time being recorded as lack */
+			early_minutes_as_lack: number;
+			/** What is the latest time for punch off */
+			off_delay_minutes: number;
+		}>;
+		/** Late off and late on rules */
+		late_off_late_on_rule?: Array<{
+			/** How long is the off delay */
+			late_off_minutes: number;
+			/** How long is the time later than on time */
+			late_on_minutes: number;
+		}>;
+		/** Break rule */
+		rest_time_rule?: Array<{
+			/** Break starts */
+			rest_begin_time: string;
+			/** End of break */
+			rest_end_time: string;
+		}>;
+	};
+	'attendanceShifts.delete': {
+		/** Shift ID, which can be obtained as follows: 1) Search shift by name 2) Create a shift */
+		shift_id: string;
+	};
+	'attendanceShifts.find': {
+		/** Shift name */
+		shift_name: string;
+	};
+	'attendanceShifts.get': {
+		/** Shift ID, which can be obtained as follows: 1) Search shift by name 2) Create a shift */
+		shift_id: string;
+	};
+	'attendanceStats.getView': {
+		/** Type of employee ID for user_id in response body - `employee_id`: Employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details - `employee_no`: Employee number, that is the employee ID in Lark Admin > Organization > Member and Department > Member Details */
+		employee_type: string;
+		/** Language - `en`: English - `ja`: Japanese - `zh`: Chinese */
+		locale: string;
+		/** Statistics type - `daily`: Daily statistics - `month`: Monthly statistics */
+		stats_type: string;
+	};
+	'attendanceStats.listFields': {
+		/** Type of employee ID for user_id in response body - `employee_id`: Employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details - `employee_no`: Employee number, that is the employee ID in Lark Admin > Organization > Member and Department > Member Details */
+		employee_type: string;
+		/** Language - `en`: English - `ja`: Japanese - `zh`: Chinese */
+		locale: string;
+		/** Statistics type - `daily`: Daily statistics - `month`: Monthly statistics */
+		stats_type: string;
+		/** Start time */
+		start_date: number;
+		/** End time (The time interval can't exceed 40 days.) */
+		end_date: number;
+	};
+	'attendanceStats.query': {
+		/** Type of employee ID for user_ids in request body and user_id in response body Values: `employee_id`: Employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details; `employee_no`: Employee number, that is the employee ID in Lark Admin > Organization >… */
+		employee_type: "employee_id" | "employee_no";
+		/** Language Values: `en`: English; `ja`: Japanese; `zh`: Chinese */
+		locale: "en" | "ja" | "zh";
+		/** Statistics type Values: `daily`: Daily statistics; `month`: Monthly statistics */
+		stats_type: "daily" | "month";
+		/** Start time */
+		start_date: number;
+		/** End time (The time interval can't exceed 31 days.) */
+		end_date: number;
+		/** User ID list to query (Can't exceed 20 users) * Mandatory field ( system has upgrade, the new system requires a required field) */
+		user_ids?: Array<string>;
+		/** Whether historical data is required */
+		need_history?: boolean;
+		/** Display only the current attendance group */
+		current_group_only?: boolean;
+		/** The user_id of the operator. * Each report of different operators (administrators) may have different field settings. The system will query the statistical data of the specified report based on user_id. * Required field (all have been upgraded to the new system, and the new system requires this… */
+		user_id?: string;
+	};
+	'attendanceStats.updateView': {
+		/** User view ID is obtained as follows: 1) Query statistics settings */
+		user_stats_view_id: string;
+		/** Employee ID type - `employee_id`: Employee ID, that is the user ID in Lark Admin > Organization > Member and Department > Member Details - `employee_no`: Employee number, that is the employee ID in Lark Admin > Organization > Member and Department > Member Details */
+		employee_type: string;
+		/** Statistics settings */
+		view: {
+			/** View ID */
+			view_id: string;
+			/** View type - `daily`: Daily statistics - `month`: Monthly statistics */
+			stats_type: string;
+			/** User ID */
+			user_id: string;
+			/** User settings field */
+			items?: Array<{
+				/** Title number */
+				code: string;
+				/** Subtitle */
+				child_items?: Array<{
+					/** Subtitle number */
+					code: string;
+					/** Switch field, 0: off, 1: on (non-switch field scenario: code attendance.v1.type.item.prop.title.desc=$$$Title name */
+					value: string;
+				}>;
+				/** Heading name */
+				title?: string;
+			}>;
+		};
+	};
+	'attendanceUserSettings.update': {
+		/** User type - `employee_id`: Employee ID - `employee_no`: Employee number */
+		employee_type: string;
+		/** User information */
+		user_setting?: {
+			/** User ID */
+			user_id: string;
+			/** Face photo key (use the file ID obtained upon upload) */
+			face_key: string;
+		};
+	};
+	'auditLogs.list': {
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Log time range: end time. Format: Second-level timestamp. Default: at this moment. The difference between the start and end dates cannot exceed 30 days */
+		latest?: number;
+		/** Log time range: starting time. Format: Second-level timestamp. Default value: 30 days ago at this moment. The difference between the start and end dates cannot exceed 30 days */
+		oldest?: number;
+		/** Behavioral audit event name, such ascreate_doc. For names of optional events, see List of enumerated values */
+		event_name?: string;
+		/** Filter Operator: Operator type. Used in conjunction with operator_value, this item is required when filling in operator_value Values: `user`: user; `bot`: [Currently not open] Use bot_id to identify users */
+		operator_type?: "user" | "bot";
+		/** Operator value */
+		operator_value?: string;
+		/** Behavioral audit event module. For the event modules of behavioral audit, see List of enumerated values */
+		event_module?: number;
+		/** Paging token. If this parameter has no value during the initial request, it indicates to traverse from the beginning. When returned has_more is true, new page_token will be returned. Recalling this API and passing in this page_token will obtain the data of next page */
+		page_token?: string;
+		/** Paging size */
+		page_size?: number;
+		/** User type Values: `0`: anyone on the internet; `1`: users within the organization; `2`: users outside the organization */
+		user_type?: 0 | 1 | 2;
+		/** Action object type, see List of enumerated values. When you fill in object_value, this field is required. */
+		object_type?: number;
+		/** Object value. When you fill in object_type, this field is required. */
+		object_value?: string;
+	};
+	'auditLogs.listApiCalls': {
+		/** Lark OpenAPI definition, reference: API list */
+		api_keys?: Array<string>;
+		/** Starting timestamp in seconds */
+		start_time?: number;
+		/** Termination timestamp in seconds */
+		end_time?: number;
+		/** The unique identifier of the application calling OpenAPI, can be obtained by going to Developer Console > Application details page > Certificate and Basic Information */
+		app_id?: string;
+		/** Paging size */
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+	};
+	'auditLogs.listDlp': {
+		/** paging size */
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** Hit strategy list */
+		hit_policy_names?: Array<string>;
+		/** Start time */
+		start_time?: string;
+		/** End time */
+		end_time?: string;
+		/** User ID */
+		user_id?: string;
+		/** Application module */
+		app_apply_module?: number;
+		/** Application range module */
+		apply_module?: number;
+		/** Execute action list */
+		actions?: Array<number>;
+		/** locale Values: `en-US`: English; `zh-CN`: Chinese; `ja-JP`: Japanese */
+		locale?: "en-US" | "zh-CN" | "ja-JP";
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'badgeGrants.create': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** The type of department ID used in this call. Values: `department_id`: Identify departments with custom department_id; `open_department_id`: Identify departments by open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Badge ID */
+		badge_id: string;
+		/** Grant list names, up to 100 characters. */
+		name: string;
+		/** Grant List Type Values: `0`: Manually select valid period; `1`: Matching system date of employment */
+		grant_type: 0 | 1;
+		/** The time zone corresponding to the effective time of the grant list, used to check whether the value of RuleDetail's timestamp is standardized, and the value range is TZ database name. */
+		time_zone: string;
+		/** Rules Details */
+		rule_detail: {
+			/** The timestamp that takes effect. 1. Manually set the valid period type badge, the configuration validity period needs to configure this field; 2. timestamp must be the zero point timestamp of the day in the time zone, such as 1649606400 when the time zone is Asia/Shanghai time zone. */
+			effective_time?: string;
+			/** The timestamp that ends in effect. 1. Manually set the valid period type badge, the configuration validity period needs to configure this field; 2. Maximum value: no more than effective_time + 100 years; 3. Non-permanent valid: timestamp must be 23:59:59 timestamp on the day of the time zone,… */
+			expiration_time?: string;
+			/** Onboarding anniversary. Depending on the date of employment, this field needs to be configured. */
+			anniversary?: number;
+			/** Validity period. Depending on the date of employment, this field needs to be configured. Values: `1`: Valid period is one year; `2`: Permanently valid */
+			effective_period?: 1 | 2;
+		};
+		/** Whether to grant to all employees. 1. When false, 1 to 500 client bases need to be associated. 2. When true, users, user groups, and departments cannot be associated. */
+		is_grant_all: boolean;
+		/** Granted user ID list, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. */
+		user_ids?: Array<string>;
+		/** List of granted department IDs, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. */
+		department_ids?: Array<string>;
+		/** Granted user group ID list, this field is not returned in the return result of the grant list list interface, but only returned in the details API. */
+		group_ids?: Array<string>;
+	};
+	'badgeGrants.delete': {
+		/** Unique ID for the enterprise badge. */
+		badge_id: string;
+		/** A unique identifier of a grant list within a tenant, randomly generated by the system. */
+		grant_id: string;
+	};
+	'badgeGrants.get': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** The type of department ID used in this call. Values: `department_id`: Identify departments with custom department_id.; `open_department_id`: Identify departments by open_department_id. */
+		department_id_type?: "department_id" | "open_department_id";
+		/** A unique identifier of a medal within a tenant, randomly generated by the system. */
+		badge_id: string;
+		/** A unique identifier of a grant list within a tenant, randomly generated by the system. */
+		grant_id: string;
+	};
+	'badgeGrants.list': {
+		/** Page size */
+		page_size: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** The type of department ID used in this call. Values: `department_id`: Identify departments with custom department_id.; `open_department_id`: Identify departments by open_department_id. */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Grant list name, exact match. */
+		name?: string;
+		/** Unique ID for the enterprise badge. */
+		badge_id: string;
+	};
+	'badgeGrants.update': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** The type of department ID used in this call. Values: `department_id`: Identify departments with custom department_id.; `open_department_id`: Identify departments by open_department_id. */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Badge ID */
+		badge_id: string;
+		/** Grant List ID */
+		grant_id: string;
+		/** Grant list names, up to 100 characters. */
+		name: string;
+		/** Grant List Type Values: `0`: Manually select valid period; `1`: Matching system date of employment */
+		grant_type: 0 | 1;
+		/** The time zone corresponding to the effective time of the grant list, used to check whether the value of RuleDetail's timestamp is standardized, and the value range is TZ database name. */
+		time_zone: string;
+		/** Rules Details */
+		rule_detail: {
+			/** The timestamp that takes effect. 1. Manually set the valid period type badge, the configuration validity period needs to configure this field; 2. timestamp must be the zero point timestamp of the day in the time zone, such as 1649606400 when the time zone is Asia/Shanghai time zone. */
+			effective_time?: string;
+			/** The timestamp that ends in effect. 1. Manually set the valid period type badge, the configuration validity period needs to configure this field; 2. Maximum value: no more than effective_time + 100 years; 3. Non-permanent valid: timestamp must be 23:59:59 timestamp on the day of the time zone,… */
+			expiration_time?: string;
+			/** Onboarding anniversary. Depending on the date of employment, this field needs to be configured. */
+			anniversary?: number;
+			/** Validity period. Depending on the date of employment, this field needs to be configured. Values: `1`: Valid period is one year; `2`: Permanently valid */
+			effective_period?: 1 | 2;
+		};
+		/** Whether to grant to all employees. 1. When false, 1 to 500 client bases need to be associated. 2. When true, users, user groups, and departments cannot be associated. */
+		is_grant_all: boolean;
+		/** Granted user ID list, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. */
+		user_ids?: Array<string>;
+		/** List of granted department IDs, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. */
+		department_ids?: Array<string>;
+		/** Granted user group ID list, this field is not returned in the return result of the grant list list interface, but only returned in the details API. */
+		group_ids?: Array<string>;
+	};
+	'badges.create': {
+		/** Unique badge name within the tenant, up to 30 characters. */
+		name: string;
+		/** Description copy of the badge, up to 100 characters. */
+		explanation?: string;
+		/** The details of the enterprise badge Key. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. */
+		detail_image: string;
+		/** Key of the profile decoration image of the enterprise badge. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. */
+		show_image: string;
+		/** The multi-language name of the badge, the same as the name field limit, with a maximum of 30 characters. */
+		i18n_name?: {
+			/** Chinese. */
+			zh_cn?: string;
+			/** English. */
+			en_us?: string;
+			/** Japanese. */
+			ja_jp?: string;
+		};
+		/** The multi-language description copy of the badge, the same as the explanation field limit, has a maximum of 100 characters. */
+		i18n_explanation?: {
+			/** Chinese. */
+			zh_cn?: string;
+			/** English. */
+			en_us?: string;
+			/** Japanese. */
+			ja_jp?: string;
+		};
+	};
+	'badges.get': {
+		/** Badge id */
+		badge_id: string;
+	};
+	'badges.list': {
+		/** Page size */
+		page_size: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** Unique badge name within the tenant, exact match. */
+		name?: string;
+	};
+	'badges.update': {
+		/** Badge ID */
+		badge_id: string;
+		/** Unique badge name within the tenant, up to 30 characters. */
+		name: string;
+		/** Description copy of the badge, up to 100 characters. */
+		explanation?: string;
+		/** The details of the enterprise badge Key. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. */
+		detail_image: string;
+		/** Key of the profile decoration image of the enterprise badge. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. */
+		show_image: string;
+		/** The multi-language name of the badge, the same as the name field limit, with a maximum of 30 characters. */
+		i18n_name?: {
+			/** Chinese. */
+			zh_cn?: string;
+			/** English. */
+			en_us?: string;
+			/** Japanese. */
+			ja_jp?: string;
+		};
+		/** The multi-language description copy of the badge, the same as the explanation field limit, has a maximum of 100 characters. */
+		i18n_explanation?: {
+			/** Chinese. */
+			zh_cn?: string;
+			/** English. */
+			en_us?: string;
+			/** Japanese. */
+			ja_jp?: string;
+		};
+	};
+	'badges.uploadImage': {
+		/** The file of the badge image, only supports PNG format, 320 x 320 pixels, and the size does not exceed 1024 KB. */
+		image_file: FileInput;
+		/** Type of image Values: `1`: Badge detail image; `2`: Badge decoration image */
+		image_type: 1 | 2;
 	};
 	'baseDashboards.copy': {
 		/** Base App Token */
@@ -2427,6 +3717,107 @@ export type LarkOperationInputs = {
 		summary_alias?: string;
 	};
 	'calendars.watch': Record<string, never>;
+	'cardElements.create': {
+		/** Card entity ID. Get it by Create Card Entity */
+		card_id: string;
+		/** How to add components Values: `insert_before`: Insert in front of the target component; `insert_after`: Insert after target component; `append`: Add at the end of a card or container component */
+		type: "insert_before" | "insert_after" | "append";
+		/** The ID of the target component. When type is insert_before, insert_after, it is the target component used for positioning. When type is append, this field only supports container class components. It is the target component added at the end of the specified end. If it is not filled in, it is… */
+		target_element_id?: string;
+		/** Idempotent IDs, which can be passed a unique uuid to ensure that the same batch of operations is performed only once. */
+		uuid?: string;
+		/** The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card… */
+		sequence: number;
+		/** Component List */
+		elements: string;
+	};
+	'cardElements.delete': {
+		/** Card entity ID. Get it by Create Card Entity */
+		card_id: string;
+		/** Component ID */
+		element_id: string;
+		/** Idempotent IDs, which can be passed a unique uuid to ensure that the same batch of operations is performed only once. */
+		uuid?: string;
+		/** The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card… */
+		sequence: number;
+	};
+	'cardElements.replace': {
+		/** Card entity ID. Get it by Create Card Entity */
+		card_id: string;
+		/** Component ID */
+		element_id: string;
+		/** Idempotent IDs, which can be passed a unique uuid to ensure that the same batch of operations is performed only once. */
+		uuid?: string;
+		/** new component */
+		element: string;
+		/** The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card… */
+		sequence: number;
+	};
+	'cardElements.update': {
+		/** Card entity ID. Get it by Create Card Entity */
+		card_id: string;
+		/** Component ID */
+		element_id: string;
+		/** The configuration content of the component part to be changed will be updated after passing the id parameter to the original component. Modifying the tag parameter is not supported. */
+		partial_element: string;
+		/** Idempotent IDs, which can be passed a unique uuid to ensure that the same batch of operations is performed only once. */
+		uuid?: string;
+		/** The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card… */
+		sequence: number;
+	};
+	'cardElements.updateContent': {
+		/** Card entity ID. Get it by Create Card Entity */
+		card_id: string;
+		/** Component ID */
+		element_id: string;
+		/** Idempotent IDs, which can be passed a unique uuid to ensure that the same batch of operations is performed only once. */
+		uuid?: string;
+		/** Updated text content. Note: If the content contains code blocks, you need to remove the spaces before and after the code blocks, as they may cause the code rendering to fail. */
+		content: string;
+		/** The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card… */
+		sequence: number;
+	};
+	'cards.create': {
+		/** Type of card data. Take the fixed value `card_json`. */
+		type: string;
+		/** The contents of the card JSON data. Only Card JSON 2.0 structure is supported, i.e. you must declare the schema as 2.0. The following example values are not escaped, please be careful to convert them to JSON serialized strings when using them. */
+		data: string;
+	};
+	'cards.update': {
+		/** Card entity ID. Get it by Create Card Entity */
+		card_id: string;
+		/** Updated card content */
+		card: {
+			/** Type of card data. Take the fixed value card_json. Values: `card_json`: Card JSON */
+			type: "card_json";
+			/** The content of the card JSON data. Only card structures in schema 2.0 are supported. The following example values are not escaped. Please be careful to convert them to JSON serialized strings when using them. */
+			data: string;
+		};
+		/** Idempotent ID, which can be passed in a unique UUID to ensure that the same batch of operations is performed only once. */
+		uuid?: string;
+		/** The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card… */
+		sequence: number;
+	};
+	'cards.updateMany': {
+		/** Card entity ID. Get it by Create Card Entity */
+		card_id: string;
+		/** Idempotent ID, which can be passed in a unique UUID to ensure that the same batch of operations is performed only once. */
+		uuid?: string;
+		/** The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card… */
+		sequence: number;
+		/** List of operations, optional values are: - 'partial_update_setting': Update card configuration, support updating card config and card_link fields. For parameter structure, please refer to Update Card Configuration; - 'add_elements': Add components, support type, target_element_id, elements… */
+		actions: string;
+	};
+	'cards.updateSettings': {
+		/** Card entity ID. Get it by Create Card Entity */
+		card_id: string;
+		/** Card configuration related fields, including'config 'and 'card_link' fields. The following example values are not escaped, please be careful to convert them to JSON serialized strings when using them. For detailed field descriptions, refer to Card JSON 2.0 Structure. */
+		settings: string;
+		/** Idempotent ID, which can be passed in a unique UUID to ensure that the same batch of operations is performed only once. */
+		uuid?: string;
+		/** The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card… */
+		sequence: number;
+	};
 	'cellStyles.set': {
 		/** Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide. */
 		spreadsheetToken: string;
@@ -3532,6 +4923,94 @@ export type LarkOperationInputs = {
 		/** New department custom ID(department_id) */
 		new_department_id: string;
 	};
+	'devices.create': {
+		/** Operate system Values: `1`: Windows; `2`: macOS; `3`: Linux; `4`: Android; `5`: iOS; `6`: OpenHarmony */
+		device_system?: 1 | 2 | 3 | 4 | 5 | 6;
+		/** Device ownership Values: `0`: Unknown; `1`: Personal; `2`: Company */
+		device_ownership?: 0 | 1 | 2;
+		/** Trusted status Values: `0`: Unknown; `1`: Trusted; `2`: Untrusted */
+		device_status?: 0 | 1 | 2;
+		/** Is public device or not */
+		is_public?: boolean;
+		/** Serial number */
+		serial_number?: string;
+		/** Disk serial number */
+		disk_serial_number?: string;
+		/** Mother board UUID */
+		uuid?: string;
+		/** MAC Address */
+		mac_address?: string;
+		/** Android identifier */
+		android_id?: string;
+		/** iOS vendor identifier */
+		idfv?: string;
+		/** Harmony vendor identifier */
+		aaid?: string;
+	};
+	'devices.delete': {
+		device_record_id: string;
+	};
+	'devices.get': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		device_record_id: string;
+	};
+	'devices.getMine': Record<string, never>;
+	'devices.list': {
+		page_size: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		device_record_id?: string;
+		current_user_id?: string;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		device_name?: string;
+		serial_number?: string;
+		disk_serial_number?: string;
+		mac_address?: string;
+		android_id?: string;
+		uuid?: string;
+		idfv?: string;
+		aaid?: string;
+		/** Values: `0`: Unknown; `1`: Personal; `2`: Company */
+		device_ownership?: 0 | 1 | 2;
+		/** Values: `0`: Unknown; `1`: Trusted; `2`: Untrusted */
+		device_status?: 0 | 1 | 2;
+		/** Values: `0`: Unknown; `1`: Mobile; `2`: PC */
+		device_terminal_type?: 0 | 1 | 2;
+		/** Values: `0`: Unknown; `1`: Windows; `2`: macOS; `3`: Linux; `4`: Android; `5`: iOS; `6`: OpenHarmony */
+		os?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+		latest_user_id?: string;
+		did?: string;
+		is_managed?: boolean;
+		mdm_device_id?: string;
+		mdm_provider_name?: string;
+		/** Values: `1`: Bound; `2`: Unbound */
+		lsa_client_status?: 1 | 2;
+		/** Values: `0`: Unknown; `1`: Safe; `2`: Unsafe */
+		device_env_detect_status?: 0 | 1 | 2;
+		is_public?: boolean;
+		/** Values: `0`: Unknown; `1`: PreRegistration; `2`: DCR */
+		source?: 0 | 1 | 2;
+		cert_serial_number?: string;
+		cert_issuer?: string;
+	};
+	'devices.reviewApplication': {
+		/** Device apply ID */
+		device_apply_record_id: string;
+		/** Is approved */
+		is_approved: boolean;
+	};
+	'devices.update': {
+		version: string;
+		device_record_id: string;
+		/** Device ownership Values: `0`: Unknown; `1`: Personal; `2`: Company */
+		device_ownership?: 0 | 1 | 2;
+		/** Trusted status Values: `0`: Unknown; `1`: Trusted; `2`: Untrusted */
+		device_status?: 0 | 1 | 2;
+		/** Is public device or not */
+		is_public?: boolean;
+	};
 	'dimensions.add': {
 		/** Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide. */
 		spreadsheetToken: string;
@@ -3597,6 +5076,605 @@ export type LarkOperationInputs = {
 			visible?: boolean;
 			/** Row/Column size */
 			fixedSize?: number;
+		};
+	};
+	'directoryDepartments.create': {
+		/** User ID categories Values: `open_id`: Identifies the identity of a user in an application. The same user has different Open IDs in different applications. Learn more: How to get an Open ID; `union_id`: Identifies the identity of a user under an application developer. The Union ID of the same… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** The type of department ID used in this call Values: `department_id`: Used to identify a unique department within a tenant; `open_department_id`: Used to identify a department in a specific application, where the open_department_id is different for the same department in different applications. */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Create Department */
+		department: {
+			/** Identifies a unique department within the tenant, supports customization and is automatically generated by the system when not customized. id supports modification.Notes: 1. in addition to the need to meet the regular rules, at the same time can not start with od-. 2. Regular checksum:… */
+			custom_department_id?: string;
+			/** Department name, up to 100 characters */
+			name?: {
+				/** Default value */
+				default_value: string;
+				/** Internationalization value, key is zh_cn, ja_jp, en_us, and value is the corresponding value. */
+				i18n_value?: Record<string, string>;
+			};
+			/** Parent department ID, consistent with the department_id_type type. if the parent department is the root department, the value of this parameter is "0" */
+			parent_department_id?: string;
+			/** Department leader */
+			leaders?: Array<{
+				/** Department leader type Values: `1`: main; `2`: Vice */
+				leader_type: 1 | 2;
+				/** Department leader id, consistent with the employee_id_type type */
+				leader_id: string;
+			}>;
+			/** The sorting weight under the superior department, with the returned results sorted in descending order by order_weight */
+			order_weight?: string;
+			/** Enabled status */
+			enabled_status?: boolean;
+			/** Departmental custom field values */
+			custom_field_values?: Array<{
+				/** Custom field types Values: `1`: Text; `2`: URL; `3`: Options; `4`: Members; `9`; `10`: Multiple selection options; `11`: Members list */
+				field_type?: "1" | "2" | "3" | "4" | "9" | "10" | "11";
+				/** Text Field Values */
+				text_value?: {
+					/** Default value */
+					default_value: string;
+					/** Internationalization value, key is zh_cn, ja_jp, en_us, and value is the corresponding value. */
+					i18n_value?: Record<string, string>;
+				};
+				/** Web Link Field Values */
+				url_value?: {
+					/** Link title */
+					link_text: {
+						/** Default value */
+						default_value: string;
+						/** Internationalization value, key is zh_cn, ja_jp, en_us, and value is the corresponding value. */
+						i18n_value?: Record<string, string>;
+					};
+					/** Mobile web link */
+					url: string;
+					/** Desktop web link */
+					pcurl: string;
+				};
+				/** Enum field values */
+				enum_value?: {
+					/** Enum option id */
+					enum_ids: Array<string>;
+					/** Enum type Values: `1`: Text; `2`: picture */
+					enum_type: "1" | "2";
+				};
+				/** User Field Values */
+				user_values?: Array<{
+					/** Employee IDs, consistent with the employee_id_type type */
+					ids: Array<string>;
+				}>;
+				phone_value?: {
+					phone_number: string;
+					extension_number?: string;
+				};
+				/** Custom field key */
+				field_key?: string;
+			}>;
+		};
+	};
+	'directoryDepartments.delete': {
+		/** The type of department ID used in this call Values: `department_id`: Used to identify a unique department within a tenant; `open_department_id`: It is used to identify a department in a specific application, and the same department has different open_department_id in different applications. */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Department ID, consistent with the department_id_type type */
+		department_id: string;
+	};
+	'directoryDepartments.filter': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** The type of department ID used in this call Values: `open_department_id`: Used to identify a department in a specific application, the same department, the same open_department_id in different applications.; `department_id`: Used to identify a unique department within a tenant */
+		department_id_type?: "open_department_id" | "department_id";
+		/** Query Conditions Learn more: Query Conditions Usage */
+		filter: {
+			/** List of comparison expressions. Relationships between multiple expressions default to "and" */
+			conditions: Array<{
+				/** The lvalue of the filter criterion, which is the parameter name of the field. Optional filters are: - parent_department_id */
+				field: string;
+				/** Comparison operator Optional values are: - eq: equal to, supports any type of lvalue - in: belongs to any one, does not support parent_department_id, rvalue is an array of multiple target filter values (no more than 100) */
+				operator: string;
+				/** The right value of the filter condition, whose content is the corresponding value type under the combination of the left value field type and the operator. Its value type must be consistent with the value of the query parameter department_id_type, with a maximum length of 64 characters, and… */
+				value: string;
+			}>;
+		};
+		/** List of fields to query. Permissioned row and column data will be returned according to the passed field list. If not passed, no fields will be returned Learn more: Field enumeration instructions */
+		required_fields: Array<string>;
+		/** paging information */
+		page_request: {
+			/** Maximum number of entries returned per page, maximum value is 100 Default value：20 Minimum Value: 0 */
+			page_size?: number;
+			/** Sequential paging query, can not skip page query, support deep paging, in the need to traverse all the data scene can only use this method. The first pass empty string or not, later pass the last return value in the page_token */
+			page_token?: string;
+		};
+	};
+	'directoryDepartments.getMany': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** The type of department ID used in this call Values: `department_id`: Used to identify a unique department within a tenant; `open_department_id`: Used to identify a department in a specific application, the same department, the same open_department_id in different applications. */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Department ID, consistent with the department_id_type. The way to get the ID: you can query it through the management background. */
+		department_ids: Array<string>;
+		/** List of fields to query. Permissioned row and column data will be returned according to the passed field list. If not passed, no fields will be returned Learn more: Field enumeration instructions */
+		required_fields: Array<string>;
+	};
+	'directoryDepartments.search': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** The type of department ID used in this call Values: `open_department_id`: It is used to identify a department in a specific application, and the same department has different open_department_id in different applications.; `department_id`: Used to identify a unique department within a tenant */
+		department_id_type?: "open_department_id" | "department_id";
+		/** Search for keywords. Supports searching by department name, with a maximum input of 100 characters. */
+		query: string;
+		/** paging information */
+		page_request: {
+			/** Maximum number of entries returned per page, maximum value is 100 Default value：20 Minimum Value: 0 */
+			page_size?: number;
+			/** Sequential paging query, can not skip page query, support deep paging, in the need to traverse all the data scene can only use this method. The first pass empty string or not, later pass the last return value in the page_token */
+			page_token?: string;
+		};
+		/** List of fields to be queried. Permissioned row and column data will be returned according to the passed field list. If not passed, no fields will be returned Learn more: Field enumeration instructions */
+		required_fields: Array<string>;
+	};
+	'directoryDepartments.update': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** The type of department ID used in this call Values: `open_department_id`: It is used to identify a department in a specific application, and the same department has different open_department_id in different applications.; `department_id`: Used to identify a unique department within a tenant */
+		department_id_type?: "open_department_id" | "department_id";
+		/** Department ID, consistent with the department_id_type type */
+		department_id: string;
+		/** Update department information */
+		department: {
+			/** Customize the department ID. Note: 1. Except for the need to meet the regular rules, it cannot start with od- at the same time 2. Regular check: ^ [a-zA-Z0-9] [a-zA-Z0-9 _-@.]{ 0,63} $ Data Validation Rules: Length range: 1-64 characters */
+			custom_department_id?: string;
+			/** Department name */
+			name?: {
+				/** default value */
+				default_value: string;
+				/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+				i18n_value?: Record<string, string>;
+			};
+			/** Parent Department ID, consistent with the department_id_type type */
+			parent_department_id?: string;
+			/** department head */
+			leaders?: Array<{
+				/** Type of department head Values: `1`: main; `2`: vice */
+				leader_type: 1 | 2;
+				/** Department head ID, consistent with the employee_id_type type */
+				leader_id: string;
+			}>;
+			/** The sorting weight under the superior department, and the returned results will be sorted in ascending order according to the value of order_weight. */
+			order_weight?: string;
+			/** Whether to enable */
+			enabled_status?: boolean;
+			/** Department custom field values */
+			custom_field_values?: Array<{
+				/** Custom field key */
+				field_key?: string;
+				/** custom field type Values: `1`: Text; `2`: URL; `3`: Options; `4`: Members; `10`: Multiple selection options; `11`: Members list */
+				field_type?: "1" | "2" | "3" | "4" | "10" | "11";
+				/** Text field value */
+				text_value?: {
+					/** default value */
+					default_value: string;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+					i18n_value?: Record<string, string>;
+				};
+				/** Web link field value */
+				url_value?: {
+					/** page title */
+					link_text: {
+						/** default value */
+						default_value: string;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string>;
+					};
+					/** Mobile end web link */
+					url: string;
+					/** Desktop web link */
+					pcurl: string;
+				};
+				/** Enumerate field values */
+				enum_value?: {
+					/** Option result ID */
+					enum_ids: Array<string>;
+					/** option type Values: `1`: Text; `2`: picture */
+					enum_type: "1" | "2";
+				};
+				/** Person field value */
+				user_values?: Array<{
+					/** Person ID,consistent with the employee_id_type type */
+					ids: Array<string>;
+					/** Personnel Type Values: `1`: employees */
+					user_type: "1";
+				}>;
+			}>;
+		};
+	};
+	'directoryEmployees.create': {
+		/** User ID categories Values: `open_id`: Identifies the identity of a user in an application. The same user has different Open IDs in different applications. Learn more: How to get an Open ID; `union_id`: Identifies the identity of a user under an application developer. The Union ID of the same… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** The type of department ID used in this call Values: `department_id`: Used to identify a unique department within a tenant; `open_department_id`: It is used to identify a department in a specific application, and the same department has the same open_department_id in different applications. */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Create employee object */
+		employee: {
+			/** name */
+			name?: {
+				/** The name of the employee, up to 64 characters can be entered */
+				name: {
+					/** default value Minimum length: 1 character */
+					default_value: string;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value. */
+					i18n_value?: Record<string, string>;
+				};
+				/** Alias, up to 64 characters */
+				another_name?: string;
+			};
+			/** Employee's mobile phone number, enter up to 255 characters. Note: 1. It cannot be repeated among current employees within the enterprise. 2. Uncertified enterprises only support adding Chinese mainland mobile phone numbers, and enterprises certified by Lark are allowed to add overseas mobile… */
+			mobile?: string;
+			/** Unique identification of active employees in the enterprise. Customization is supported, and the system automatically generates it when not customized. ID supports modification. Note: 1. The ID of current employees cannot be repeated 2. ID cannot contain spaces */
+			custom_employee_id?: string;
+			/** Employee's avatar key. To get the key of the picture, please use Upload Image - Server Level API - Development Documentation - Lark open platform. when uploading, you need to select for setting avatar as the picture type */
+			avatar_key?: string;
+			/** The employee's email address at work. Note: 1. It cannot be repeated among current employees within the enterprise. 2. Non-Chinese mainland mobile phone number members must add email at the same time. */
+			email?: string;
+			/** Employee's enterprise mailbox. Please make sure that the Lark mailbox service has been enabled in the management background first. The domain name of the enterprise mailbox needs to be applied and opened by the enterprise in the management background. If the enterprise does not open the… */
+			enterprise_email?: string;
+			/** gender Values: `0`: unknown; `1`: male; `2`: female; `3`: other */
+			gender?: 0 | 1 | 2 | 3;
+			/** The ranking information of employees within their department. */
+			employee_order_in_departments?: Array<{
+				/** Specify the department where the employee is located, identify a unique department within the enterprise, and keep it consistent with the department_id_type type. */
+				department_id?: string;
+				/** The ranking weight of employees within the department. */
+				order_weight_in_deparment?: string;
+				/** The ranking weight of this department among the multiple departments to which the user belongs. */
+				order_weight_among_deparments?: string;
+				/** Whether it is the user's main department (a user can only have one main department, and the sorting weight should be the largest. If not filled in, the first department in the sorting will be used as the main department by default), optional values: true/false. */
+				is_main_department?: boolean;
+			}>;
+			/** The ID of the employee's line manager, consistent with the employee_id_type. Note: 1. There should be no circular reporting, i.e. A reports to B and B reports to A. 2. The line manager must be an active employee. */
+			leader_id?: string;
+			/** The dotted-line manager ID of the employee, which is consistent with the employee_id_type. Note: 1. There should be no circular reporting, i.e. A reports to B and B reports to A. 2. The line manager must be an active employee. */
+			dotted_line_leader_ids?: Array<string>;
+			/** Workplace country code. To obtain the country code, please use Paging Bulk Query Country. */
+			work_country_or_region?: string;
+			/** Workplace ID */
+			work_place_id?: string;
+			/** Workstation */
+			work_station?: {
+				/** default value */
+				default_value: string;
+				/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+				i18n_value?: Record<string, string>;
+			};
+			/** Job number. The job number of employees in the enterprise cannot be repeated. */
+			job_number?: string;
+			/** Extension number, up to 99 characters can be entered . The extension numbers of all employees in the enterprise cannot be repeated. */
+			extension_number?: string;
+			/** Onboard date */
+			join_date?: string;
+			/** Employee type */
+			employment_type?: number;
+			/** Job ID */
+			job_title_id?: string;
+			/** custom field */
+			custom_field_values?: Array<{
+				/** Custom field type Values: `1`: Text; `2`: URL; `3`: Options; `4`: Members; `9`; `10`: Multiple selection options; `11`: Members list */
+				field_type?: "1" | "2" | "3" | "4" | "9" | "10" | "11";
+				/** Text field value */
+				text_value?: {
+					/** default Minimum length: 1 character */
+					default_value: string;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+					i18n_value?: Record<string, string>;
+				};
+				url_value?: {
+					link_text: {
+						/** default value Length range: 1-40 characters */
+						default_value: string;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string>;
+					};
+					url: string;
+					pcurl: string;
+				};
+				/** Url field value */
+				enum_value?: {
+					/** link title */
+					enum_ids: Array<string>;
+					/** mobile web link Values: `1`: text; `2`: image */
+					enum_type: "1" | "2";
+				};
+				/** enum field value */
+				user_values?: Array<{
+					/** employee id，consistent with the employee_id_type type. */
+					ids: Array<string>;
+				}>;
+				/** field representing employee */
+				phone_value?: {
+					phone_number: string;
+					extension_number?: string;
+				};
+				/** Custom field key */
+				field_key?: string;
+			}>;
+		};
+		/** api extend options */
+		options?: {
+			/** Employee's Data Residency. Optional only for organizations with Multi-Geo enabled, and can only be populated for Geo's in the list of organization data residences. The following permissions need to be requested to write: Write to Employee Data Location</ md-perm> */
+			geo_name?: string;
+			/** A list of seat IDs assigned to employees. The available seat IDs for this tenant can be obtained through the interface below, see Get Seat Information. This field is required when in hybrid license mode. Permissions are required in order to write: directory:employee.base.subscription_ids:write */
+			subscription_ids?: Array<string>;
+		};
+	};
+	'directoryEmployees.delete': {
+		/** User ID categories Values: `open_id`: Identifies the identity of a user in an application. The same user has different Open IDs in different applications. Learn more: How to get an Open ID; `union_id`: Identifies the identity of a user under an application developer. The Union ID of the same… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** The ID of the employee to leave. Needs to be consistent with the employee_id_type type in the query parameter */
+		employee_id: string;
+		/** interface extension options */
+		options?: {
+			/** Resource transfer methods for departing employees. */
+			resigned_employee_resource_receiver?: {
+				/** Department group receiver. The ID value corresponds to the employee_id_type in the query parameter. When the deleted user is the group owner of the department group, the group owner is transferred to the designated recipient, and if the recipient is not specified, it is transferred to the first… */
+				department_chat_acceptor_employee_id?: string;
+				/** External group receiver. The ID value corresponds to the employee_id_type in the query parameter. When the deleted user is an external group owner, the group owner is transferred to the designated recipient. If the recipient is not specified, it will be transferred to the first person in the… */
+				external_chat_acceptor_employee_id?: string;
+				/** Document recipient. The ID value corresponds to the employee_id_type in the query parameter. When a user is deleted, the documents owned by the user are transferred to the recipient. If no recipient is specified, the document resources will be retained under the user name. */
+				docs_acceptor_employee_id?: string;
+				/** Schedule recipient. The ID value corresponds to the employee_id_type in the query parameter. When a user is deleted, the schedules owned by the user are transferred to the recipient. If no recipient is specified, the schedule resources will be retained under the user name. */
+				calendar_acceptor_employee_id?: string;
+				/** Apply the recipient. The ID value corresponds to the employee_id_type in the query parameter. When a user is deleted, the applications created by the user are transferred to the recipient. If the recipient is not specified, the application will be retained under the user name, but the user… */
+				application_acceptor_employee_id?: string;
+				/** Help desk resource receiver. The ID value corresponds to the employee_id_type in the query parameter. When a user is deleted, the help desk resources they own are transferred to the recipient, and when the recipient is not specified, the help desk resources are retained under the user's name. */
+				helpdesk_acceptor_employee_id?: string;
+				/** Approval of resource recipients. ID values correspond to employee_id_type in query parameters. When a user is deleted, the approval resources it owns are transferred to the recipient, and the approval resources are retained under the user's name when the recipient is not specified. */
+				approval_acceptor_employee_id?: string;
+				/** User mail resource recipient. The ID value corresponds to the employee_id_type in the query parameter. When a user is deleted, the email resources owned by the user are transferred to the recipient. If the recipient is not specified, the email resources are retained under the user name. */
+				email_acceptor_employee_id?: string;
+				/** Wonder receiver. The ID value corresponds to the employee_id_type in the query parameter. When a user is deleted, the minutes resources owned by him are transferred to the receiver. If the receiver is not specified, the minutes will be retained under the user name. */
+				minutes_acceptor_employee_id?: string;
+				/** Lark Survey recipient. The ID value corresponds to the employee_id_type in the query parameters. When a user is deleted, the Lark survey resources owned by him are transferred to the recipient. If no recipient is specified, the Lark survey resources will be deleted directly. */
+				survey_acceptor_employee_id?: string;
+				/** Anycross recipient */
+				anycross_acceptor_employee_id?: string;
+			};
+		};
+	};
+	'directoryEmployees.filter': {
+		/** User ID categories Values: `open_id`: Identifies the identity of a user in an application. The same user has different Open IDs in different applications. Learn more: How to get an Open ID; `union_id`: Identifies the identity of a user under an application developer. The Union ID of the same… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** The type of department ID used in this call Values: `department_id`: Used to identify a unique department within a tenant; `open_department_id`: It is used to identify a department in a specific application, and the same department has the same open_department_id in different applications. */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Query conditions Learn more: query condition usage */
+		filter: {
+			/** A list of comparison expressions, such as the comparison conditions base_info.mobile eq "+ 8613000000001", and the relationship between multiple expressions is and. */
+			conditions: Array<{
+				/** The lvalue of the filter condition, the value is the parameter name of the field. Optional filter conditions are: - base_info.mobile - base_info.email - base_info departments department_id - work_info staff_status */
+				field: string;
+				/** Comparison operator. Optional values are: - eq: equal to, supports any type of lvalue - in: belongs to either */
+				operator: string;
+				/** The rvalue of the filter condition is an escaped JSON string. - For `eq` matching strings, use `"\"str\""` - For `in` matching string lists, use `"[\"str\"]"` - For `eq` matching numbers, use `"123"` - For `in` matching number lists, use `"[123]"` */
+				value: string;
+			}>;
+		};
+		/** List of fields to be queried. Permissioned row and column data will be returned according to the passed field list. No fields will be returned if not passed. Learn more: Field enumeration instructions */
+		required_fields: Array<string>;
+		/** paging parameter */
+		page_request: {
+			/** The number of requests this time, the minimum is 0 and the maximum is 100 */
+			page_size?: number;
+			/** Sequential paging query, can not skip page query, support deep paging, in the need to traverse all the data scene can only use this method. The first pass empty string or not, after the return value of the page_token */
+			page_token?: string;
+		};
+	};
+	'directoryEmployees.getMany': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** The type of department ID used in this call Values: `department_id`: Used to identify a unique department within a tenant; `open_department_id`: open_department_id: used to identify a department in a specific application, the same department, in different applications open_department_id is not… */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Employee ID, consistent with the employee_id_type type */
+		employee_ids: Array<string>;
+		/** Field enumeration Learn more: Field enumeration instructions */
+		required_fields: Array<string>;
+	};
+	'directoryEmployees.markRegular': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** Department ID type Values: `department_id`: Used to identify a unique department within the tenant; `open_department_id`: Used to identify a department in a specific application. The same department has the same open_department_id in different applications. */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Employee ID, consistent with the employee_id_type type */
+		employee_id: string;
+	};
+	'directoryEmployees.markToBeResigned': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** Department ID type Values: `department_id`: Used to identify a unique department within the tenant; `open_department_id`: Used to identify a department in a specific application. The same department has the same open_department_id in different applications. */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Employee ID,consistent with the employee_id_type type */
+		employee_id: string;
+		/** Current employees transfer to pending departure */
+		employee: {
+			/** date of separation */
+			resign_date: string;
+			/** reason for leaving Values: `1`: Salary does not meet expectations; `2`: Working too long; `3`: Dissatisfied with the job content; `4`: Do not recognize superiors or management; `5`: Career development opportunities are limited; `6`: Lack of recognition of company culture; `7`: Organizational… */
+			resign_reason: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16" | "17" | "18" | "19" | "20" | "21" | "22" | "23" | "24" | "25";
+			/** type of turnover Values: `1`: active; `2`: passive; `3`: other */
+			resign_type: "1" | "2" | "3";
+			/** Resignation remarks */
+			resign_remark?: string;
+		};
+	};
+	'directoryEmployees.restore': {
+		/** User ID categories Values: `open_id`: Identifies a user's identity in an app. The same user has different Open IDs in different apps. Learn more: How to get an Open ID; `union_id`: Identifies a user's identity under an app developer. The Union ID is the same for the same user in apps under the… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** Department ID type Values: `department_id`: department_id; `open_department_id`: open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Employee ID, consistent with the employee_id_type type */
+		employee_id: string;
+		/** Department information */
+		employee_order_in_departments?: Array<{
+			/** Department ID, consistent with the department_id_type type */
+			department_id?: string;
+			/** The ranking weight of users within the department Data verification rules: Length range: 1 to 3 */
+			order_weight_in_deparment?: string;
+			/** User ranking weights across multiple departments Data verification rules: Length range: 1 to 3 */
+			order_weight_among_deparments?: string;
+			/** Whether it is the user's main department (the user can only have one main department, and the ranking weight should be the largest. If you don't fill it in, the department with the first ranking will be used as the main department by default) */
+			is_main_department?: boolean;
+		}>;
+		/** option */
+		options?: {
+			/** List of seat IDs assigned to employees. Available seat IDs for this tenant can be obtained through the interface below, see Get seat information. This field is required when in mixed license mode. */
+			subscription_ids?: Array<string>;
+		};
+	};
+	'directoryEmployees.search': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** The type of department ID used in this call Values: `open_department_id`: It is used to identify a department in a specific application, and the same department has different open_department_id in different applications.; `department_id`: Used to identify a unique department within a tenant */
+		department_id_type?: "open_department_id" | "department_id";
+		/** Search keywords. Support the search of employee ID, employee name, employee mobile phone number, and employee mailbox. Among them, employee ID and employee mobile phone number support precise search, employee name and employee mailbox support fuzzy search, and employee name supports… */
+		query: string;
+		/** paging information */
+		page_request: {
+			/** The number of requests at this time, the minimum is 0 and the maximum is 100 Default value：20 */
+			page_size?: number;
+			/** Sequential paging query, cannot skip page query, supports deep paging, and can only be used in scenarios where all data needs to be traversed. Pass the empty string for the first time or not, and then pass the page_token in the previous return value. */
+			page_token?: string;
+		};
+		/** List of fields to query. Permissioned row and column data will be returned according to the passed field list. If not passed, no fields will be returned Learn more: Field enumeration instructions */
+		required_fields: Array<string>;
+	};
+	'directoryEmployees.update': {
+		/** User ID categories Values: `open_id`: Identifies the identity of a user in an application. The same user has different Open IDs in different applications. Learn more: How to get an Open ID; `union_id`: Identifies the identity of a user under an application developer. The Union ID of the same… */
+		employee_id_type?: "open_id" | "union_id" | "employee_id";
+		/** Department ID type Values: `department_id`: department_id; `open_department_id`: open_department_id */
+		department_id_type?: "department_id" | "open_department_id";
+		/** Employee ID, consistent with the employee_id_type type. */
+		employee_id: string;
+		/** Update employee object */
+		employee: {
+			/** Name */
+			name?: {
+				/** Employee's name */
+				name: {
+					/** default value Length range: 1 - 64 characters */
+					default_value: string;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+					i18n_value?: Record<string, string>;
+				};
+				/** Alias, up to 64 characters */
+				another_name?: string;
+			};
+			/** The mobile phone number of the employee, up to 255 characters can be entered. . Note: 1. It cannot be repeated among current employees in the enterprise 2. Uncertified enterprises only support adding Chinese mainland mobile phone numbers, and enterprises certified by Lark are allowed to add… */
+			mobile?: string;
+			/** Unique identification of active employees in the enterprise. Customization is supported, and the system automatically generates it when not customized. ID supports modification. Note: 1. The ID of current employees cannot be duplicated. 2. ID cannot contain spaces. */
+			custom_employee_id?: string;
+			/** Employee's avatar key. To get the key of the picture, please use Upload Image - Server Level API - Development Documentation - Lark open platform. when uploading, you need to select for setting avatar as the picture type */
+			avatar_key?: string;
+			/** The employee's email address at work. Note: 1. It cannot be repeated among current employees within the enterprise. 2. Non-Chinese mainland mobile phone number members must add email at the same time. */
+			email?: string;
+			/** Employee's enterprise mail address. Please make sure that the Lark mailbox service has been enabled in the management background first. The domain name of the enterprise mail address needs to be applied and opened by the enterprise in the management background. If the enterprise does not open… */
+			enterprise_email?: string;
+			/** gender Values: `0`: unknown; `1`: male; `2`: female; `3`: other */
+			gender?: 0 | 1 | 2 | 3;
+			/** Sorting information of employees within their department */
+			employee_order_in_departments?: Array<{
+				/** Department ID, consistent with the department_id_type type */
+				department_id?: string;
+				/** Sorting weights of employees within the department Data verification rules: */
+				order_weight_in_deparment?: string;
+				/** The ranking weight of the department among the multiple departments to which the user belongs */
+				order_weight_among_deparments?: string;
+				/** Whether it is the user's main department (the user can only have one main department, and the ranking weight should be the largest. If you don't fill it in, the department with the first ranking will be used as the main department by default) */
+				is_main_department?: boolean;
+			}>;
+			/** The key of the background cover. To get the key of the image, please use Upload Image - Server Level API - Development Documentation - Lark open platform. when uploading, you need to select for sending messages as the picture type */
+			background_image_key?: string;
+			/** Employee's personal signature */
+			description?: string;
+			/** Employee's direct manager ID. Note: 1. It is impossible to form a ring, that is, the superior of A is B, and the superior of B is A. 2. The superior needs to be a current employee. */
+			leader_id?: string;
+			/** The employee's dotted-line manager ID, consistent with the employee_id_type type . Note: 1. It is impossible to form a ring, that is, the superior of A is B, and the superior of B is A. 2. The superior needs to be a current employee. */
+			dotted_line_leader_ids?: Array<string>;
+			/** Workplace country code. To obtain the country code, please use Paging Bulk Query Country. */
+			work_country_or_region?: string;
+			/** Workplace ID */
+			work_place_id?: string;
+			/** Workstation */
+			work_station?: {
+				/** default value */
+				default_value: string;
+				/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+				i18n_value?: Record<string, string>;
+			};
+			/** Job number. The job number of employees in the enterprise cannot be repeated. */
+			job_number?: string;
+			/** Extension number, up to 99 characters can be entered.. The extension numbers of all employees in the enterprise cannot be repeated. */
+			extension_number?: string;
+			/** Onboard Date The fixed format is 'YYYY-MM-DD' and the fixed length is 10 */
+			join_date?: string;
+			/** Employee type */
+			employment_type?: number;
+			/** Job title ID */
+			job_title_id?: string;
+			/** Job level ID */
+			job_level_id?: string;
+			/** Job family ID */
+			job_family_id?: string;
+			/** date of separation The fixed format is 'YYYY-MM-DD' and the fixed length is 10 */
+			resign_date?: string;
+			/** reason for leaving Values: `0`: empty; `1`: Salary does not meet expectations; `2`: Working too long; `3`: Dissatisfied with the job content; `4`: Do not recognize superiors or management; `5`: Career development opportunities are limited; `6`: Lack of recognition of company culture; `7`:… */
+			resign_reason?: "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16" | "17" | "18" | "19" | "20" | "21" | "22" | "23" | "24" | "25";
+			/** Resign remark */
+			resign_remark?: string;
+			/** Resign type Values: `0`: empty; `1`: active; `2`: inactive; `3`: other */
+			resign_type?: "0" | "1" | "2" | "3";
+			/** Whether to freeze employee accounts. True to freeze, false to restore account. */
+			is_frozen?: boolean;
+			/** Custom field */
+			custom_field_values?: Array<{
+				/** Custom field type Values: `1`: Text; `2`: URL; `3`: Options; `4`: Members; `9`: Phone; `10`: Multiple selection options; `11`: Member list */
+				field_type?: "1" | "2" | "3" | "4" | "9" | "10" | "11";
+				/** Text field value */
+				text_value?: {
+					/** default value */
+					default_value: string;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+					i18n_value?: Record<string, string>;
+				};
+				/** Web link field value */
+				url_value?: {
+					/** page title */
+					link_text: {
+						/** default value */
+						default_value: string;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string>;
+					};
+					/** Mobile end web link */
+					url: string;
+					/** Desktop web link */
+					pcurl: string;
+				};
+				/** enumeration */
+				enum_value?: {
+					/** Option result ID */
+					enum_ids: Array<string>;
+					/** option type Values: `1`: Text; `2`: picture */
+					enum_type: "1" | "2";
+				};
+				/** Person field value */
+				user_values?: Array<{
+					/** Person ID, consistent with the employee_id_type type */
+					ids: Array<string>;
+				}>;
+				phone_value?: {
+					phone_number: string;
+					extension_number?: string;
+				};
+				/** Custom field key */
+				field_key?: string;
+			}>;
 		};
 	};
 	'documentBlocks.createChildren': {
@@ -17623,6 +19701,449 @@ export type LarkOperationInputs = {
 		size: number;
 		extra?: string;
 	};
+	'meetingBots.getActiveMeeting': {
+		/** ID of the target user. Its type is specified by user_id_type: open_id (which starts with ou_), union_id, or user_id. The format of user_id must match the selected user_id_type. Required when calling with app identity. */
+		user_id?: string;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'meetingBots.join': {
+		/** How the bot joins the meeting. The valid range is 1 to 100. Only 1 is currently supported, which joins by meeting number; provide meeting_no in join_identify. Values 2 to 100 are not currently supported. */
+		join_type: number;
+		/** Meeting identification information. When join_type is 1, provide the meeting_no field. */
+		join_identify: {
+			/** The meeting number is used to locate the target meeting to be joined. It can be obtained through the meeting creation interface or the meeting list query interface. */
+			meeting_no?: string;
+		};
+		/** Meeting password. Omit this field when the target meeting has no password. If the meeting requires a password, omitting it or supplying an incorrect value prevents the bot from joining. Obtain it from the meeting creation API or a meeting details query API. */
+		password?: string;
+		/** Correlation ID for the invitation-to-join flow. Obtain it from the call_id field in the meeting invitation event callback and return it unchanged only when responding to an invitation. If omitted, the request follows the normal join flow without invitation correlation. */
+		call_id?: string;
+	};
+	'meetingBots.leave': {
+		/** The unique ID of the target meeting the bot will leave. Pass the long numeric `meeting_id` returned after a successful Join a meeting call, not the 9-digit meeting number. */
+		meeting_id: string;
+	};
+	'meetingBots.listEvents': {
+		/** The meeting unique identifier can be obtained by creating a meeting interface or meeting list query interface. */
+		meeting_id: string;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** Start time for historical events, as a 10-digit Unix timestamp string in seconds. If omitted, no lower time bound is applied. When end_time is also provided, start_time must not be later than end_time. */
+		start_time?: string;
+		/** End time for historical events, as a 10-digit Unix timestamp string in seconds. If omitted, no upper time bound is applied. When start_time is also provided, end_time must not be earlier than start_time. */
+		end_time?: string;
+		/** paging size */
+		page_size?: number;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'meetingBots.sendMessage': {
+		/** The unique identifier of the meeting. Pass the long numeric meeting_id rather than the 9-digit meeting number. Obtain it from the List User Active Meetings API or other meeting query APIs. */
+		meeting_id: string;
+		/** Message type. Optional values: text, reaction. Text means the text message, reaction means the feedback expression in the meeting. */
+		msg_type: string;
+		/** Message content. It is text when msg_type is text and a reaction emoji key when msg_type is reaction.Available Emoji Values Reference: Emoji Reference Description */
+		content: string;
+		/** Idempotent deduplicate ID, corresponding to the underlying Cid. Automatically generated by the server level when not passed and returned in the response. */
+		uuid?: string;
+	};
+	'meetingBots.setCountdown': {
+		/** The unique meeting identifier. You must pass the long numeric meeting_id, not the 9-digit meeting number. You can obtain it through the Create Meeting API or the Query Meeting List API. */
+		meeting_id: string;
+		/** The countdown operation type. Available values: set, prolong, end_in_advance, and close_window. set sets a countdown, prolong extends a countdown, end_in_advance ends a countdown early, and close_window closes the in-meeting countdown window. */
+		action: string;
+		/** The countdown duration, in minutes. Required when action is set or prolong. If the duration exceeds 24 hours when using set, an error will be returned. If the duration exceeds 24 hours when using prolong, it will be treated as 24 hours. */
+		duration?: string;
+		/** Whether to play a notification sound when the countdown ends. This only takes effect when action=set. Default value: false. */
+		need_play_audio_at_end?: boolean;
+		/** The reminder time before the countdown ends, in minutes. This only takes effect when action=set. Only one reminder can be set, and it must be greater than 0 and less than duration. */
+		reminder_before_end?: string;
+	};
+	'meetingExports.download': {
+		/** file token */
+		file_token: string;
+	};
+	'meetingExports.exportMeetings': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Query start time (unix time, unit sec) */
+		start_time: string;
+		/** Query end time (unix time, unit sec) */
+		end_time: string;
+		/** Filter by 9-digit meeting number (up to one filter) */
+		meeting_no?: string;
+		/** Filter by participating Lark users (up to one filter) */
+		user_id?: string;
+		/** Filter by Rooms (maximum one filter) */
+		room_id?: string;
+	};
+	'meetingExports.exportParticipantQuality': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Meeting start time (need to be accurate to the minute,unix time,unit second) */
+		meeting_start_time: string;
+		/** Meeting end time (unix time, unit sec) */
+		meeting_end_time: string;
+		/** 9-Digit conference number */
+		meeting_no: string;
+		/** Entry time of participants (unix time, unit sec) */
+		join_time: string;
+		/** Fill in when the participant is a Lark user, and room_id and user_id must be filled in only one */
+		user_id?: string;
+		/** Fill in when the participant is a Room, and room_id and user_id must be filled in only one */
+		room_id?: string;
+	};
+	'meetingExports.exportParticipants': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Meeting start time (need to be accurate to the minute,unix time,unit second) */
+		meeting_start_time: string;
+		/** Meeting end time (unix time, unit sec) */
+		meeting_end_time: string;
+		/** 9-Digit conference number */
+		meeting_no: string;
+		/** Filter by participating Lark users (up to one filter) */
+		user_id?: string;
+		/** Filter by Rooms (maximum one filter) */
+		room_id?: string;
+	};
+	'meetingExports.exportRoomReservations': {
+		/** room level id */
+		room_level_id: string;
+		/** Whether to show the conference theme */
+		need_topic?: boolean;
+		/** Query start time (unix time, unit sec) */
+		start_time: string;
+		/** Query end time (unix time, unit sec) */
+		end_time: string;
+		/** List of meeting room ids to filter */
+		room_ids?: Array<string>;
+		/** If true, it means that the conference room outside the scope of the export room_ids, the default is false */
+		is_exclude?: boolean;
+	};
+	'meetingExports.get': {
+		/** Task id */
+		task_id: string;
+	};
+	'meetingRecordings.get': {
+		/** Meeting ID (Unique identifier of a video conference, generated after the conference is started) */
+		meeting_id: string;
+	};
+	'meetingRecordings.setPermission': {
+		/** Meeting ID (Unique identifier of a video conference, generated after the conference is started) */
+		meeting_id: string;
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Authorized object list */
+		permission_objects: Array<{
+			/** Authorized object ID */
+			id?: string;
+			/** Authorized object type Values: `1`: User authorization (fill in the user ID in the id field); `2`: Group authorization (fill in the group open_chat_id in the id field); `3`: Authorize in tenant (id field left blank); `4`: Authorize in public network (id field left blank) */
+			type: 1 | 2 | 3 | 4;
+			/** Permissions Values: `1`: View */
+			permission: 1;
+		}>;
+		/** Authorize or cancel authorization, default authorization Values: `0`: Authorize; `1`: Cancel authorization */
+		action_type?: 0 | 1;
+	};
+	'meetingRecordings.start': {
+		/** Meeting ID (Unique identifier of video conference, generated after the conference is started) */
+		meeting_id: string;
+		/** Time zone used for displaying the file recording time [-12,12] */
+		timezone?: number;
+	};
+	'meetingRecordings.stop': {
+		/** Meeting ID (Unique identifier of a video conference, generated after the conference is started) */
+		meeting_id: string;
+	};
+	'meetingReports.getDaily': {
+		/** Start time (unix time in sec) */
+		start_time: string;
+		/** End time (unix time in sec) */
+		end_time: string;
+	};
+	'meetingReports.getTopUsers': {
+		/** Start time (unix time in sec) */
+		start_time: string;
+		/** End time (unix time in sec) */
+		end_time: string;
+		/** Number of users to be obtained */
+		limit: number;
+		/** Sorting criteria (descending) Values: `1`: Number of meetings; `2`: Meeting duration */
+		order_by: 1 | 2;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'meetingReports.listMeetings': {
+		/** Start time (unix time, in sec) */
+		start_time: string;
+		/** End time (unix time, in sec) */
+		end_time: string;
+		/** Filter by 9-digit meeting number (at most one filter) */
+		meeting_no?: string;
+		/** Filter by participating Lark users (at most one filter) */
+		user_id?: string;
+		/** Filter by Participating Rooms (at most one filter) */
+		room_id?: string;
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'meetingReports.listParticipantQuality': {
+		/** Meeting start time(need to be accurate to the minute,unix time,unit second) */
+		meeting_start_time: string;
+		/** Meeting end time */
+		meeting_end_time: string;
+		/** Meeting number */
+		meeting_no: string;
+		/** Time of joining the meeting */
+		join_time: string;
+		/** User ID */
+		user_id?: string;
+		/** Room ID */
+		room_id?: string;
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'meetingReports.listParticipants': {
+		/** Meeting start time(need to be accurate to the minute,unix time,unit second) */
+		meeting_start_time: string;
+		/** Meeting end time */
+		meeting_end_time: string;
+		/** Meeting number */
+		meeting_no: string;
+		/** User ID */
+		user_id?: string;
+		/** Room ID */
+		room_id?: string;
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'meetingReports.listRoomReservations': {
+		/** Room level ID. */
+		room_level_id: string;
+		/** Whether the response returns meeting topic. */
+		need_topic?: boolean;
+		/** Start time */
+		start_time: string;
+		/** End time */
+		end_time: string;
+		/** List of meeting room IDs */
+		room_ids: Array<string>;
+		/** Whether exclude the list of meeting room IDs */
+		is_exclude?: boolean;
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+	};
+	'meetingReservations.create': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Expiration time (Unix time in seconds), which is required for multi-person meetings. */
+		end_time?: string;
+		/** Assign meeting owner (Only take effect when using tenant_access_token. Will not take effect when using user_access_token). Must assign user with the same tenant. */
+		owner_id?: string;
+		/** Meeting settings */
+		meeting_settings: {
+			/** Meeting topic */
+			topic?: string;
+			/** List of permission configurations for a meeting. If the same configuration option exists, the relationship between them is "Logical OR" (that is, the permission is obtained if any one of them is true). */
+			action_permissions?: Array<{
+				/** Permission options Values: `1`: Whether a participant can be a host; `2`: Whether a participant can invite other participants; `3`: Whether a participant can join a meeting */
+				permission: 1 | 2 | 3;
+				/** List of permission checkers. The relationship between permission checkers is "Logical OR" (that is, the permission is obtained if any one of them is true). */
+				permission_checkers: Array<{
+					/** Type of the fields to be checked Values: `1`: User ID (check_list fill in the user ID); `2`: User type (check_list optional values are "1": lark user, "2": rooms users, "6": pstn users, "7": sip user); `3`: Tenant ID (check_list fill in the tenant_key) */
+					check_field: 1 | 2 | 3;
+					/** Check method Values: `1`: Being in the check_list indicates that the participant has the permission (allowlist); `2`: Not being in the check_list indicates that the participant has the permission (blocklist) */
+					check_mode: 1 | 2;
+					/** Check the list of fields (fill in the corresponding content according to the type of check_field) */
+					check_list: Array<string>;
+				}>;
+			}>;
+			/** Initial type of meeting Values: `1`: Multi-person meeting; `2`: 1v1 calling(Only support PSTN) */
+			meeting_initial_type?: 1 | 2;
+			/** 1v1 calling related parameters */
+			call_setting?: {
+				/** User being called */
+				callee: {
+					/** User ID */
+					id?: string;
+					/** User type. Only user type 6 (PSTN user) is supported. Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+					user_type: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+					/** PSTN/SIP information */
+					pstn_sip_info?: {
+						/** Temporary nickname set for a PSTN/SIP user */
+						nickname?: string;
+						/** PSTN/SIP host number, in the format of [International Access Code]-[Area Code][Phone Number]. Only domestic mobile numbers and fixed-line telephone numbers are supported. */
+						main_address: string;
+					};
+				};
+			};
+			/** Whether to enable automatic recording when using Lark video conference, the default is false */
+			auto_record?: boolean;
+			/** Assign host list params */
+			assign_host_list?: Array<{
+				/** User type Values: `1`: Lark user */
+				user_type?: 1;
+				/** User ID */
+				id?: string;
+			}>;
+		};
+	};
+	'meetingReservations.delete': {
+		/** Schedule ID (unique identifier for a schedule) */
+		reserve_id: string;
+	};
+	'meetingReservations.get': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Schedule ID (unique identifier of a schedule) */
+		reserve_id: string;
+	};
+	'meetingReservations.getActiveMeeting': {
+		/** Whether the participant list is required. The default value is false. */
+		with_participants?: boolean;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Schedule ID (unique identifier for a schedule) */
+		reserve_id: string;
+	};
+	'meetingReservations.update': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Schedule ID (unique identifier of a schedule) */
+		reserve_id: string;
+		/** Expiration time (Unix time in seconds) */
+		end_time?: string;
+		/** Meeting settings */
+		meeting_settings?: {
+			/** Meeting topic */
+			topic?: string;
+			/** List of permission configurations for a meeting. If the same configuration option exists, the relationship between them is "Logical OR" (that is, the permission is obtained if any one of them is true). */
+			action_permissions?: Array<{
+				/** Permission options Values: `1`: Whether a participant can be a host; `2`: Whether a participant can invite other participants; `3`: Whether a participant can join a meeting */
+				permission: 1 | 2 | 3;
+				/** List of permission checkers. The relationship between permission checkers is "Logical OR" (that is, the permission is obtained if any one of them is true). */
+				permission_checkers: Array<{
+					/** Type of the fields to be checked Values: `1`: User ID (check_list fill in the user ID); `2`: User type (check_list optional values are "1": lark user, "2": rooms users, "6": pstn users, "7": sip user); `3`: Tenant ID (check_list fill in the tenant_key) */
+					check_field: 1 | 2 | 3;
+					/** Check method Values: `1`: Being in the check_list indicates that the participant has the permission (allowlist); `2`: Not being in the check_list indicates that the participant has the permission (blocklist) */
+					check_mode: 1 | 2;
+					/** Check the list of fields (fill in the corresponding content according to the type of check_field) */
+					check_list: Array<string>;
+				}>;
+			}>;
+			/** Initial type of meeting Values: `1`: Multi-person meeting; `2`: 1v1 calling */
+			meeting_initial_type?: 1 | 2;
+			/** 1v1 calling related parameters */
+			call_setting?: {
+				/** User being called */
+				callee: {
+					/** User ID */
+					id?: string;
+					/** User type. Only user type 6 (PSTN user) is supported. Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+					user_type: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+					/** PSTN/SIP information */
+					pstn_sip_info?: {
+						/** Temporary nickname set for a PSTN/SIP user */
+						nickname?: string;
+						/** PSTN/SIP host number, in the format of [International Access Code]-[Area Code][Phone Number]. Only domestic mobile numbers and fixed-line telephone numbers are supported. */
+						main_address: string;
+					};
+				};
+			};
+			/** Whether to enable automatic recording when using Lark video conference, the default is false */
+			auto_record?: boolean;
+			/** Assign host list params */
+			assign_host_list?: Array<{
+				/** User type Values: `1`: Lark user */
+				user_type?: 1;
+				/** User ID */
+				id?: string;
+			}>;
+		};
+	};
+	'meetings.end': {
+		/** Meeting ID (Unique identifier of a video conference, generated after the conference is started) */
+		meeting_id: string;
+	};
+	'meetings.get': {
+		/** Indicates whether the participant list is required */
+		with_participants?: boolean;
+		/** Indicates whether individual statistics is required in the meeting (only for tenant_access_token) */
+		with_meeting_ability?: boolean;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Meeting ID (Unique identifier of a video conference, generated after the conference is started) */
+		meeting_id: string;
+	};
+	'meetings.invite': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Meeting ID (Unique identifier of a video conference, generated after the conference is started) */
+		meeting_id: string;
+		/** List of invited users [Up to 10 people can be invited at one time] */
+		invitees: Array<{
+			/** User ID */
+			id?: string;
+			/** User type Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+			user_type?: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+		}>;
+	};
+	'meetings.listByNumber': {
+		/** 9-digit meeting number */
+		meeting_no: string;
+		/** Query start time (unix time in sec) */
+		start_time: string;
+		/** Query end time (unix time in sec) */
+		end_time: string;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		page_size?: number;
+	};
+	'meetings.removeParticipants': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Meeting ID */
+		meeting_id: string;
+		/** List of users to be removed */
+		kickout_users: Array<{
+			/** User ID */
+			id?: string;
+			/** User type Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+			user_type?: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+		}>;
+	};
+	'meetings.setHost': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Meeting ID (Unique identifier of a video conference, generated after the conference is started) */
+		meeting_id: string;
+		/** The user to be set as the host */
+		host_user: {
+			/** User ID */
+			id?: string;
+			/** User type Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+			user_type?: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+		};
+		/** Current host (CAS concurrency security: If this field is inconsistent with the current host in the meeting, the setting will fail. Try again by using the latest returned data.) */
+		old_host_user?: {
+			/** User ID */
+			id?: string;
+			/** User type Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+			user_type?: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+		};
+	};
 	'messageFiles.download': {
 		/** File key, obtained by uploading a picture through the Upload files API. */
 		file_key: string;
@@ -17771,6 +20292,292 @@ export type LarkOperationInputs = {
 		message_id: string;
 		/** Message content. The value is in JSON format. For more information about the card format, see Sent message content. */
 		content: string;
+	};
+	'minutes.get': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Minute uniquely identifies,it can be obtained from the minute link, usually the last string of characters in the link */
+		minute_token: string;
+	};
+	'minutes.getMedia': {
+		/** Minute unique identifier */
+		minute_token: string;
+	};
+	'minutes.getStatistics': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Minute uniquely identifies,it can be obtained from the minute link, usually the last string of characters in the link */
+		minute_token: string;
+	};
+	'minutes.getTranscript': {
+		/** Does it include the speaker? */
+		need_speaker?: boolean;
+		/** Does it include timestamp? */
+		need_timestamp?: boolean;
+		/** Export file format, optional values include: - txt - srt */
+		file_format?: string;
+		/** Minute unique identifier */
+		minute_token: string;
+	};
+	'momentsPosts.get': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Post ID, which can be got from the data returned by the "Publish moment" interface or the "Moment posted" event. */
+		post_id: string;
+	};
+	'okrPeriods.list': {
+		/** Pagination flag page_token */
+		page_token?: string;
+		/** Page size, default 10 */
+		page_size?: number;
+	};
+	'okrProgress.create': {
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: user's open id; `union_id`: user's union id; `user_id`: user's user id */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Sources of progress */
+		source_title: string;
+		/** Progress Source Link */
+		source_url: string;
+		/** Target id, corresponding to target_type */
+		target_id: string;
+		/** Target type Values: `2`: Objective; `3`: Key Result */
+		target_type: 2 | 3;
+		/** Details of progress, in rich text format */
+		content: {
+			/** The document structure is arranged in rows, each row of content is a Block */
+			blocks?: Array<{
+				/** Document element type Values: `paragraph`: Text paragraph; `gallery`: Picture */
+				type?: "paragraph" | "gallery";
+				/** Text paragraph */
+				paragraph?: {
+					/** Paragraph style */
+					style?: {
+						/** Numbered list/unordered list/task list */
+						list?: {
+							/** List type Values: `number`: Numbered list; `bullet`: Unordered list; `checkBox`: Task list; `checkedBox`: List of completed tasks; `indent`: Tab indentation */
+							type?: "number" | "bullet" | "checkBox" | "checkedBox" | "indent";
+							/** The indentation level of the list, support to specify the indentation of a line, except for the code block list support to set the indentation, support 1-16 indentation, the value range: [1,16] */
+							indentLevel?: number;
+							/** The line number used to specify the list, which is only effective for numbered list and code blocks. If indentation is set for numbered list, the line number may appear as letters or Roman numerals */
+							number?: number;
+						};
+					};
+					/** Paragraph elements form a paragraph */
+					elements?: Array<{
+						/** Element type Values: `textRun`: Text element; `docsLink`: Document link element; `person`: @User type element */
+						type?: "textRun" | "docsLink" | "person";
+						/** Text */
+						textRun?: {
+							/** Specific text content */
+							text?: string;
+							/** Styling of text content, support for BIUS, colors, etc */
+							style?: {
+								/** Bold or not */
+								bold?: boolean;
+								/** Whether to delete */
+								strikeThrough?: boolean;
+								/** Background color */
+								backColor?: {
+									/** Red, value range [0,255] */
+									red?: number;
+									/** Green, value range [0,255] */
+									green?: number;
+									/** Blue, value range [0,255] */
+									blue?: number;
+									/** Transparency, value range [0,1] */
+									alpha?: number;
+								};
+								/** Font color */
+								textColor?: {
+									/** Red, value range [0,255] */
+									red?: number;
+									/** Green, value range [0,255] */
+									green?: number;
+									/** Blue, value range [0,255] */
+									blue?: number;
+									/** Transparency, value range [0,1] */
+									alpha?: number;
+								};
+								/** Link address */
+								link?: {
+									/** Link address */
+									url?: string;
+								};
+							};
+						};
+						/** Lark Cloud Document */
+						docsLink?: {
+							/** Lark cloud document link address */
+							url?: string;
+							/** Lark Cloud Document Title */
+							title?: string;
+						};
+						/** @User */
+						person?: {
+							/** Employee OpenID */
+							openId?: string;
+						};
+					}>;
+				};
+				/** Picture */
+				gallery?: {
+					/** Picture elements */
+					imageList?: Array<{
+						/** Image token, obtained through the upload image interface */
+						fileToken?: string;
+						/** src */
+						src?: string;
+						/** Picture width in px */
+						width?: number;
+						/** Picture height, unit px */
+						height?: number;
+					}>;
+				};
+			}>;
+		};
+	};
+	'okrProgress.delete': {
+		/** progress id */
+		progress_id: string;
+	};
+	'okrProgress.get': {
+		/** OKR progress record ID to be queried */
+		progress_id: string;
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: user's open id; `union_id`: user's union id; `user_id`: user's user id */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'okrProgress.update': {
+		/** progress id */
+		progress_id: string;
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: user's open id; `union_id`: user's union id; `user_id`: user's user id */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Details of progress, in rich text format */
+		content: {
+			/** The document structure is arranged in rows, each row of content is a Block */
+			blocks?: Array<{
+				/** Document element type Values: `paragraph`: Text paragraph; `gallery`: Picture */
+				type?: "paragraph" | "gallery";
+				/** Text paragraph */
+				paragraph?: {
+					/** Paragraph style */
+					style?: {
+						/** Numbered list/unordered list/task list */
+						list?: {
+							/** List type Values: `number`: Numbered list; `bullet`: Unordered list; `checkBox`: Task list; `checkedBox`: List of completed tasks; `indent`: Tab indentation */
+							type?: "number" | "bullet" | "checkBox" | "checkedBox" | "indent";
+							/** The indentation level of the list, support to specify the indentation of a line, except for the code block list support to set the indentation, support 1-16 indentation, the value range: [1,16] */
+							indentLevel?: number;
+							/** The line number used to specify the list, which is only effective for numbered list and code blocks. If indentation is set for numbered list, the line number may appear as letters or Roman numerals */
+							number?: number;
+						};
+					};
+					/** Paragraph elements form a paragraph */
+					elements?: Array<{
+						/** Element type Values: `textRun`: Text element; `docsLink`: Document link element; `person`: @User type element */
+						type?: "textRun" | "docsLink" | "person";
+						/** Text */
+						textRun?: {
+							/** Specific text content */
+							text?: string;
+							/** Styling of text content, support for BIUS, colors, etc */
+							style?: {
+								/** Bold or not */
+								bold?: boolean;
+								/** Whether to delete */
+								strikeThrough?: boolean;
+								/** Background color */
+								backColor?: {
+									/** Red, value range [0,255] */
+									red?: number;
+									/** Green, value range [0,255] */
+									green?: number;
+									/** Blue, value range [0,255] */
+									blue?: number;
+									/** Transparency, value range [0,1] */
+									alpha?: number;
+								};
+								/** Font color */
+								textColor?: {
+									/** Red, value range [0,255] */
+									red?: number;
+									/** Green, value range [0,255] */
+									green?: number;
+									/** Blue, value range [0,255] */
+									blue?: number;
+									/** Transparency, value range [0,1] */
+									alpha?: number;
+								};
+								/** Link address */
+								link?: {
+									/** Link address */
+									url?: string;
+								};
+							};
+						};
+						/** Lark Cloud Document */
+						docsLink?: {
+							/** Lark cloud document link address */
+							url?: string;
+							/** Lark Cloud Document Title */
+							title?: string;
+						};
+						/** @User */
+						person?: {
+							/** Employee OpenID */
+							openId?: string;
+						};
+					}>;
+				};
+				/** Picture */
+				gallery?: {
+					/** Picture elements */
+					imageList?: Array<{
+						/** Image token, obtained through the upload image interface */
+						fileToken?: string;
+						/** src */
+						src?: string;
+						/** Picture width in px */
+						width?: number;
+						/** Picture height, unit px */
+						height?: number;
+					}>;
+				};
+			}>;
+		};
+	};
+	'okrProgress.uploadImage': {
+		/** Picture */
+		data: FileInput;
+		/** Target ID of the picture */
+		target_id: string;
+		/** The target type used by the picture Values: `2`: Objective; `3`: Key result */
+		target_type: 2 | 3;
+	};
+	'okrs.getMany': {
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: user's open id; `union_id`: user's union id; `user_id`: user's user id; `people_admin_id`: Identify users by people_admin_id */
+		user_id_type?: "open_id" | "union_id" | "user_id" | "people_admin_id";
+		/** OKR ID list, up to 10 */
+		okr_ids: Array<string>;
+		/** Request the language version of OKR (such as @'s name), lang = en_us/zh_cn, request Query */
+		lang?: string;
+	};
+	'okrs.listForUser': {
+		/** Target user id */
+		user_id: string;
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: user's open id; `union_id`: user's union id; `user_id`: user's user id; `people_admin_id`: Identify users by people_admin_id */
+		user_id_type?: "open_id" | "union_id" | "user_id" | "people_admin_id";
+		/** Offset of request list, offset > = 0, request Query */
+		offset: string;
+		/** The length of the request list, 0 < limit < = 10, in the request Query */
+		limit: string;
+		/** Request the language version of OKR (such as @'s name), lang = en_us/zh_cn, request Query */
+		lang?: string;
+		/** period_id list, up to 10 */
+		period_ids?: Array<string>;
+	};
+	'outboundIps.list': {
+		page_size?: number;
+		page_token?: string;
 	};
 	'permissions.addMember': {
 		/** Token of the file. For more information about how to obtain the token, see Overview. */
@@ -18043,6 +20850,632 @@ export type LarkOperationInputs = {
 		/** Public mailbox name */
 		name?: string;
 	};
+	'reservationSettings.getAdmins': {
+		/** 1 means room level, 2 means room */
+		scope_type: number;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Room ID or room level ID */
+		reserve_config_id: string;
+	};
+	'reservationSettings.getForm': {
+		/** 1 means room level, 2 means room */
+		scope_type: number;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** room or room level ID */
+		reserve_config_id: string;
+	};
+	'reservationSettings.getScope': {
+		/** room id or room level id */
+		scope_id: string;
+		/** 1 means room level, 2 means room */
+		scope_type: string;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'reservationSettings.updateAdmins': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Room level ID or Room ID */
+		reserve_config_id: string;
+		/** 1 means room level, 2 means room */
+		scope_type: number;
+		/** Reserve admin configuration */
+		reserve_admin_config: {
+			/** Reserve admin departments */
+			depts?: Array<{
+				/** Reserve admin department ID */
+				department_id: string;
+			}>;
+			/** Reserve admin users */
+			users?: Array<{
+				/** Reserve admin user ID */
+				user_id: string;
+			}>;
+		};
+	};
+	'reservationSettings.updateForm': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Room ID or room level ID */
+		reserve_config_id: string;
+		/** 1 means room level, 2 means room */
+		scope_type: number;
+		/** Reserve form configuration */
+		reserve_form_config: {
+			/** Reserve form switch, true means open, false means close */
+			reserve_form: boolean;
+			/** List of notifiers */
+			notified_users?: Array<{
+				/** Reserve admin user ID */
+				user_id: string;
+			}>;
+			/** notified_time that no later than the start of the meeting when receiving the notification (unit: minute/hour/day) */
+			notified_time?: number;
+			/** Time unit, 1 is minute; 2 is hour; 3 is day, default is day */
+			time_unit?: number;
+		};
+	};
+	'reservationSettings.updateScope': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** room id or room level id */
+		reserve_config_id: string;
+		/** 1 means level, 2 means room */
+		scope_type: string;
+		/** reservation approval settings */
+		approval_config?: {
+			/** approval_switch: 0 means closed, 1 means open. Note : 1. If the value is not set, the value of the original switch will not be updated, but the approval_condition is required at this time 2. When the value is set to 1, approval_condition is required 3. When the value is set to 0, other fields of… */
+			approval_switch?: number;
+			/** approval_condition: 0 means that all reservations require approval, 1 means that approval is required for those that meet the conditions Note : meeting_duration is required when approval_condition is 1 */
+			approval_condition?: number;
+			/** bookings exceeding meeting_duration need to be approved (unit: hour, value range [0.1-99]) Note : 1. When the approval_condition is 0, if the value is not set when updating, the default update is 99. 2. If the incoming value exceeds 2 decimal places, it will be automatically rounded to the… */
+			meeting_duration?: number;
+			/** Approvers list, when the approval_switch is 1, at least one approver needs to be set */
+			approvers?: Array<{
+				/** Reserve admin user ID */
+				user_id: string;
+			}>;
+		};
+		/** reservation time settings */
+		time_config?: {
+			/** reservation time switch: 0 for off, 1 for on */
+			time_switch: number;
+			/** the earliest time when the conference room can be reserved in advance (unit: day, value range [1-730]) Note : When not filled in, the default update is 365 */
+			days_in_advance?: number;
+			/** You can start booking from opening_hour on the opening day (unit: second, value range [0,86400]) Note : 1. If not filled in, it will be updated to 28800 by default 2. If the filled value is not a multiple of 60, it will be automatically updated to the nearest integer multiple of 60. */
+			opening_hour?: string;
+			/** The start time of the daily scheduled time range (unit: second, value range [0,86400]) Note : 1. When not filled in, it will be updated to 0 by default, and the end_time filled in at this time must not be less than 30. 2. When both start_time and end_time are filled in, end_time should be at… */
+			start_time?: string;
+			/** End time of daily pre-determinable time range (unit: second, value range [0,86400]) Note : 1. When not filled in, the default update is 86400, and the start_time filled in at this time must not be greater than or equal to 86370. 2. When both start_time and end_time are filled in, end_time must… */
+			end_time?: string;
+			/** The upper limit of the duration of a single conference room reservation (unit: hour, value range [1,99]) Note : The default update is 2 when not filled in */
+			max_duration?: number;
+		};
+		/** reservation range settings */
+		reserve_scope_config?: {
+			/** The range of members that can book conference: 0 for some members, 1 for all members. Note : 1. This value is required. 2. When set to 0, at least 1 reservation department or reservation person is required */
+			allow_all_users?: number;
+			/** List of available members */
+			allow_users?: Array<{
+				/** Reserve admin user ID */
+				user_id: string;
+			}>;
+			/** List of available departments */
+			allow_depts?: Array<{
+				/** Reserve admin department ID */
+				department_id: string;
+			}>;
+		};
+	};
+	'roomAlerts.list': {
+		/** Start time (UNIX time, unit SEC) */
+		start_time: string;
+		/** End time (UNIX time, unit SEC) */
+		end_time: string;
+		/** Query object type Values: `1`: Rooms; `2`: Erc */
+		query_type?: 1 | 2;
+		/** Query object ID */
+		query_value?: string;
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+	};
+	'roomConfigs.query': {
+		/** Query node scope Values: `1`; `2`; `3`; `4`; `5`; `6` */
+		scope: 1 | 2 | 3 | 4 | 5 | 6;
+		/** The parameter is required when the country/region ID scope is 2 or 3 */
+		country_id?: string;
+		/** The parameter is required when the city ID scope is 3 */
+		district_id?: string;
+		/** The parameter is required when the building ID scope is 4 or 5 */
+		building_id?: string;
+		/** The parameter is required when the floor scope is 5 */
+		floor_name?: string;
+		/** The parameter is required when the room ID scope is 6 */
+		room_id?: string;
+		/** Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'roomConfigs.set': {
+		/** Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Set node scope Values: `1`: Tenant; `2`: Country/region; `3`: City; `4`: Building; `5`: Floor; `6`: Room */
+		scope: 1 | 2 | 3 | 4 | 5 | 6;
+		/** The parameter is required when the country/region ID scope is 2 or 3 */
+		country_id?: string;
+		/** The parameter is required when the city ID scope is 3 */
+		district_id?: string;
+		/** The parameter is required when the building ID scope is 4 or 5 */
+		building_id?: string;
+		/** The parameter is required when the floor scope is 5 */
+		floor_name?: string;
+		/** The parameter is required when the room ID scope is 6 */
+		room_id?: string;
+		/** Room settings */
+		room_config: {
+			/** Lark room background */
+			room_background?: string;
+			/** Lark sign board background */
+			display_background?: string;
+			/** Lark room digital labels */
+			digital_signage?: {
+				/** Enable digital label function or not */
+				enable?: boolean;
+				/** Whether to mute the video */
+				mute?: boolean;
+				/** Start playing n min after the meeting ends，should be between 1~720.(Only available for Lark room digital labels) */
+				start_display?: number;
+				/** End playing n min before the meeting starts, should be between 1~720.(Only available for Lark room digital labels) */
+				stop_display?: number;
+				/** Material list */
+				materials?: Array<{
+					/** Material ID. When uploading a new material, the material ID needs to be set to empty. */
+					id?: string;
+					/** Material name */
+					name?: string;
+					/** Material type Values: `1`: Image; `2`: Video; `3`: GIF */
+					material_type?: 1 | 2 | 3;
+					/** Material URL */
+					url?: string;
+					/** Play duration (in sec), should be between 1~43200. */
+					duration?: number;
+					/** Material cover URL */
+					cover?: string;
+					/** Material file md5 */
+					md5?: string;
+					/** Material file vid */
+					vid?: string;
+					/** Material desc */
+					size?: string;
+				}>;
+			};
+			/** Lark room box digital signage */
+			room_box_digital_signage?: {
+				/** Enable digital label function or not */
+				enable?: boolean;
+				/** Whether to mute the video */
+				mute?: boolean;
+				/** Start playing n min after the meeting ends，should be between 1~720.(Only available for Lark room digital labels) */
+				start_display?: number;
+				/** End playing n min before the meeting starts, should be between 1~720.(Only available for Lark room digital labels) */
+				stop_display?: number;
+				/** Material list */
+				materials?: Array<{
+					/** Material ID. When uploading a new material, the material ID needs to be set to empty. */
+					id?: string;
+					/** Material name */
+					name?: string;
+					/** Material type Values: `1`: Image; `2`: Video; `3`: GIF */
+					material_type?: 1 | 2 | 3;
+					/** Material URL */
+					url?: string;
+					/** Play duration (in sec), should be between 1~43200. */
+					duration?: number;
+					/** Material cover URL */
+					cover?: string;
+					/** Material file md5 */
+					md5?: string;
+					/** Material file vid */
+					vid?: string;
+					/** Material desc */
+					size?: string;
+				}>;
+			};
+			/** Room status */
+			room_status?: {
+				/** Available status of room */
+				status: boolean;
+				/** Room disable start time */
+				disable_start_time?: string;
+				/** Room disable end time */
+				disable_end_time?: string;
+				/** Room disable reason */
+				disable_reason?: string;
+				/** Contact user ID */
+				contact_ids?: Array<string>;
+				/** Notice content sent to users when room disabled */
+				disable_notice?: boolean;
+				/** Notice content sent to contact users when room resumed */
+				resume_notice?: boolean;
+			};
+		};
+	};
+	'roomConfigs.setCheckboardAccessCode': {
+		/** set node scope Values: `1`: Tenant; `2`: Country/region; `3`: City; `4`: Building; `5`: Floor; `6`: Room */
+		scope: 1 | 2 | 3 | 4 | 5 | 6;
+		/** This parameter is required when country ID scope is 2, 3 */
+		country_id?: string;
+		/** This parameter is required when the city ID scope is 3 */
+		district_id?: string;
+		/** This parameter is required when the building ID scope is 4 and 5 */
+		building_id?: string;
+		/** This parameter is required when the floor scope is 5 */
+		floor_name?: string;
+		/** This parameter is required when the meeting room ID scope is 6 */
+		room_id?: string;
+		/** valid date Values: `1`: 1 day; `7`: 7 days; `30`: 30 days */
+		valid_day: 1 | 7 | 30;
+	};
+	'roomConfigs.setRoomAccessCode': {
+		/** Set node range Values: `1`: Tenant; `2`: Country/region; `3`: City; `4`: Building; `5`: Floor; `6`: Room */
+		scope: 1 | 2 | 3 | 4 | 5 | 6;
+		/** This parameter is required when the country ID scope is 2, 3 */
+		country_id?: string;
+		/** This parameter is required when the city ID scope is 3 */
+		district_id?: string;
+		/** This parameter is required when the building ID scope is 4, 5 */
+		building_id?: string;
+		/** This parameter is required when the floor scope is 5 */
+		floor_name?: string;
+		/** This parameter is required when the conference room ID scope is 6 */
+		room_id?: string;
+		/** Effective days Values: `1`: 1 day; `7`: 7 days; `30`: 30 days */
+		valid_day: 1 | 7 | 30;
+	};
+	'roomLevels.create': {
+		/** Room level name */
+		name: string;
+		/** Parent room level ID */
+		parent_id: string;
+		/** Custom room level ID */
+		custom_group_id?: string;
+	};
+	'roomLevels.delete': {
+		/** Room level ID */
+		room_level_id: string;
+		/** Whether delete child room levels */
+		delete_child?: boolean;
+	};
+	'roomLevels.get': {
+		/** Queries the ID of specifed meeting room level. */
+		room_level_id: string;
+	};
+	'roomLevels.getMany': {
+		/** Room level IDs */
+		level_ids: Array<string>;
+	};
+	'roomLevels.list': {
+		/** Queries the ID of specifed meeting room level. */
+		room_level_id?: string;
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+	};
+	'roomLevels.search': {
+		/** Custom room level IDs */
+		custom_level_ids: string;
+	};
+	'roomLevels.update': {
+		/** Room level ID */
+		room_level_id: string;
+		/** Room level name */
+		name: string;
+		/** Parent room level ID */
+		parent_id: string;
+		/** Custom room level ID */
+		custom_group_id?: string;
+	};
+	'roomScopeConfigs.get': {
+		/** Scope type Values: `1`: Room level; `2`: Room */
+		scope_type: 1 | 2;
+		/** Scope ID */
+		scope_id: string;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'roomScopeConfigs.set': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Scope type Values: `1`: Room level; `2`: Room */
+		scope_type: 1 | 2;
+		/** Scope ID */
+		scope_id: string;
+		/** Room configuration of a scope */
+		scope_config?: {
+			/** Lark room background */
+			room_background?: string;
+			/** Lark sign board background */
+			display_background?: string;
+			/** Lark room digital labels */
+			digital_signage?: {
+				/** Enable digital label function or not */
+				enable?: boolean;
+				/** Whether to mute the video */
+				mute?: boolean;
+				/** Start playing n min after the meeting ends，should be between 1~720.(Only available for Lark room digital labels) */
+				start_display?: number;
+				/** End playing n min before the meeting starts, should be between 1~720.(Only available for Lark room digital labels) */
+				stop_display?: number;
+				/** Material list */
+				materials?: Array<{
+					/** Material ID. When uploading a new material, the material ID needs to be set to empty. */
+					id?: string;
+					/** Material name */
+					name?: string;
+					/** Material type Values: `1`: Image; `2`: Video; `3`: GIF */
+					material_type?: 1 | 2 | 3;
+					/** Material URL */
+					url?: string;
+					/** Play duration (in sec), should be between 1~43200. */
+					duration?: number;
+					/** Material cover URL */
+					cover?: string;
+					/** Material file md5 */
+					md5?: string;
+					/** Material file vid */
+					vid?: string;
+					/** Material desc */
+					size?: string;
+				}>;
+			};
+			/** Lark room box digital signage */
+			room_box_digital_signage?: {
+				/** Enable digital label function or not */
+				enable?: boolean;
+				/** Whether to mute the video */
+				mute?: boolean;
+				/** Start playing n min after the meeting ends，should be between 1~720.(Only available for Lark room digital labels) */
+				start_display?: number;
+				/** End playing n min before the meeting starts, should be between 1~720.(Only available for Lark room digital labels) */
+				stop_display?: number;
+				/** Material list */
+				materials?: Array<{
+					/** Material ID. When uploading a new material, the material ID needs to be set to empty. */
+					id?: string;
+					/** Material name */
+					name?: string;
+					/** Material type Values: `1`: Image; `2`: Video; `3`: GIF */
+					material_type?: 1 | 2 | 3;
+					/** Material URL */
+					url?: string;
+					/** Play duration (in sec), should be between 1~43200. */
+					duration?: number;
+					/** Material cover URL */
+					cover?: string;
+					/** Material file md5 */
+					md5?: string;
+					/** Material file vid */
+					vid?: string;
+					/** Material desc */
+					size?: string;
+				}>;
+			};
+			/** Room status */
+			room_status?: {
+				/** Available status of room */
+				status: boolean;
+				/** Future available status of room */
+				schedule_status?: boolean;
+				/** Room disable start time */
+				disable_start_time?: string;
+				/** Room disable end time */
+				disable_end_time?: string;
+				/** Room disable reason */
+				disable_reason?: string;
+				/** Contact user ID */
+				contact_ids?: Array<string>;
+				/** Notice content sent to users when room disabled */
+				disable_notice?: boolean;
+				/** Notice content sent to contact users when room resumed */
+				resume_notice?: boolean;
+			};
+		};
+	};
+	'rooms.create': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Room name */
+		name: string;
+		/** Room capacity */
+		capacity: number;
+		/** Room description */
+		description?: string;
+		/** Custom room ID */
+		custom_room_id?: string;
+		/** Parent room level ID */
+		room_level_id: string;
+		/** Room status */
+		room_status?: {
+			/** Available status of room */
+			status: boolean;
+			/** Future available status of room */
+			schedule_status?: boolean;
+			/** Room disable start time */
+			disable_start_time?: string;
+			/** Room disable end time */
+			disable_end_time?: string;
+			/** Room disable reason */
+			disable_reason?: string;
+			/** Contact user ID */
+			contact_ids?: Array<string>;
+			/** Notice content sent to users when room disabled */
+			disable_notice?: boolean;
+			/** Notice content sent to contact users when room resumed */
+			resume_notice?: boolean;
+		};
+		/** device information */
+		device?: Array<{
+			/** device name */
+			name: string;
+		}>;
+	};
+	'rooms.delete': {
+		/** Room ID */
+		room_id: string;
+	};
+	'rooms.get': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Room ID */
+		room_id: string;
+	};
+	'rooms.getMany': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Room IDs */
+		room_ids: Array<string>;
+	};
+	'rooms.list': {
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** Queries the ID of specifed meeting room level. */
+		room_level_id?: string;
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+	};
+	'rooms.search': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Custom room ID */
+		custom_room_ids?: Array<string>;
+		/** Search keyword(Used when custom room ID is empty) */
+		keyword?: string;
+		/** Search room at this room level(Used when custom room ID is empty) */
+		room_level_id?: string;
+		/** Search room that include room level name(Used when custom room ID is empty) */
+		search_level_name?: boolean;
+		/** Page size(Used when custom room ID is empty) */
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+	};
+	'rooms.update': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Room ID */
+		room_id: string;
+		/** Room name */
+		name?: string;
+		/** Room capacity */
+		capacity?: number;
+		/** Room description */
+		description?: string;
+		/** Custom room ID */
+		custom_room_id?: string;
+		/** Parent room level ID */
+		room_level_id?: string;
+		/** Room status */
+		room_status?: {
+			/** Available status of room */
+			status: boolean;
+			/** Future available status of room */
+			schedule_status?: boolean;
+			/** Room disable start time */
+			disable_start_time?: string;
+			/** Room disable end time */
+			disable_end_time?: string;
+			/** Room disable reason */
+			disable_reason?: string;
+			/** Contact user ID */
+			contact_ids?: Array<string>;
+			/** Notice content sent to users when room disabled */
+			disable_notice?: boolean;
+			/** Notice content sent to contact users when room resumed */
+			resume_notice?: boolean;
+		};
+		/** device information */
+		device?: Array<{
+			/** device name */
+			name: string;
+		}>;
+	};
+	'search.docs': {
+		/** search keywords(The query must be accompanied by at least one filter: doc/wiki) */
+		query: string;
+		/** Document filter parameters(At least one doc_filter or wiki_filter parameter must be passed.) */
+		doc_filter?: {
+			/** Document owner OpenID */
+			creator_ids?: Array<string>;
+			/** document type */
+			doc_types?: Array<"DOC" | "SHEET" | "BITABLE" | "MINDNOTE" | "FILE" | "WIKI" | "DOCX" | "FOLDER" | "CATALOG" | "SLIDES" | "SHORTCUT">;
+			/** Search for documents in a folder (list of folder tokens) Note: The wiki filter will be disabled if this field exists. */
+			folder_tokens?: Array<string>;
+			/** Search only document title */
+			only_title?: boolean;
+			/** The time range for browsing the document (second timestamp with start and end fields) */
+			open_time?: {
+				/** The starting timestamp of the time range */
+				start?: number;
+				/** Time range cutoff timestamp */
+				end?: number;
+			};
+			/** sort by Values: `DEFAULT_TYPE`: Default sort; `OPEN_TIME`: User open time sort; `EDIT_TIME`: User edit time descending; `EDIT_TIME_ASC`: User editing time ascending; `ENTITY_CREATE_TIME_ASC`: entity creation time ascending order(deprecated); `ENTITY_CREATE_TIME_DESC`: entity creation time… */
+			sort_type?: "DEFAULT_TYPE" | "OPEN_TIME" | "EDIT_TIME" | "EDIT_TIME_ASC" | "ENTITY_CREATE_TIME_ASC" | "ENTITY_CREATE_TIME_DESC" | "CREATE_TIME" | "CREATE_TIME_ASC";
+		};
+		/** Wiki filter parameters(At least one doc_filter or wiki_filter parameter must be passed.) */
+		wiki_filter?: {
+			/** Wiki owner OpenID */
+			creator_ids?: Array<string>;
+			/** Wiki type */
+			doc_types?: Array<"DOC" | "SHEET" | "BITABLE" | "MINDNOTE" | "FILE" | "WIKI" | "DOCX" | "FOLDER" | "CATALOG" | "SLIDES" | "SHORTCUT">;
+			/** Search for a Wiki under a Space (List of Space IDs) */
+			space_ids?: Array<string>;
+			/** Search only Wiki titles */
+			only_title?: boolean;
+			/** The time range for browsing the document (second timestamp with start and end fields) */
+			open_time?: {
+				/** The starting timestamp of the time range */
+				start?: number;
+				/** Time range cutoff timestamp */
+				end?: number;
+			};
+			/** sort by Values: `DEFAULT_TYPE`: Default sort; `OPEN_TIME`: User open time sort; `EDIT_TIME`: User edit time descending; `EDIT_TIME_ASC`: User editing time ascending; `ENTITY_CREATE_TIME_ASC`: entity creation time ascending order(deprecated); `ENTITY_CREATE_TIME_DESC`: entity creation time… */
+			sort_type?: "DEFAULT_TYPE" | "OPEN_TIME" | "EDIT_TIME" | "EDIT_TIME_ASC" | "ENTITY_CREATE_TIME_ASC" | "ENTITY_CREATE_TIME_DESC" | "CREATE_TIME" | "CREATE_TIME_ASC";
+		};
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** paging size */
+		page_size?: number;
+	};
+	'search.messages': {
+		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** Page size */
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** Search Keyword */
+		query: string;
+		/** Messages From User IDs */
+		from_ids?: Array<string>;
+		/** Messages In Chat IDs */
+		chat_ids?: Array<string>;
+		/** Message type(file/image/media) Values: `file`: file; `image`: image; `media`: media */
+		message_type?: "file" | "image" | "media";
+		/** At User IDs */
+		at_chatter_ids?: Array<string>;
+		/** Messages From Type(bot/user) Values: `bot`: bot; `user`: user */
+		from_type?: "bot" | "user";
+		/** Message In Chat type(group_chat/p2p_chat) Values: `group_chat`: group_chat; `p2p_chat`: p2p_chat */
+		chat_type?: "group_chat" | "p2p_chat";
+		/** Message Start Time */
+		start_time?: string;
+		/** Message End Time */
+		end_time?: string;
+	};
 	'sheetFilters.create': {
 		/** Spreadsheet token */
 		spreadsheet_token: string;
@@ -18262,6 +21695,136 @@ export type LarkOperationInputs = {
 			/** Spreadsheet title, cannot exceed 100 characters */
 			title: string;
 		};
+	};
+	'systemStatuses.closeMany': {
+		/** System stauts ID Get system status ID */
+		system_status_id: string;
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** UserID list, the ID type is determined by user_id_type. Open ID is recommended here. For details, refer to How to get Open ID. */
+		user_list: Array<string>;
+	};
+	'systemStatuses.create': {
+		/** System status title, the number of characters in the title should be in the range of 1 to 20. Titles of different system statuses cannot be repeated. Notice: - one Chinese character=two English character=two other language character */
+		title: string;
+		/** System status i18n title, the number of characters in the title should be in the range of 1 to 20. Any title in i18n_title cannot be repeated between different system statuses. Notice - one Chinese character=two English character=two other language character. */
+		i18n_title?: {
+			/** Chinese name */
+			zh_cn?: string;
+			/** English name */
+			en_us?: string;
+			/** Japanese name */
+			ja_jp?: string;
+		};
+		/** Icon Icon optional value Values: `GeneralDoNotDisturb`: GeneralDoNotDisturb; `GeneralInMeetingBusy`: GeneralInMeetingBusy; `Coffee`: Coffee; `GeneralBusinessTrip`: GeneralBusinessTrip; `GeneralWorkFromHome`: GeneralWorkFromHome; `StatusEnjoyLife`: StatusEnjoyLife; `GeneralTravellingCar`:… */
+		icon_key: "GeneralDoNotDisturb" | "GeneralInMeetingBusy" | "Coffee" | "GeneralBusinessTrip" | "GeneralWorkFromHome" | "StatusEnjoyLife" | "GeneralTravellingCar" | "StatusBus" | "StatusInFlight" | "Typing" | "EatingFood" | "SICK" | "GeneralSun" | "GeneralMoonRest" | "StatusReading" | "Status_PrivateMessage" | "StatusFlashOfInspiration" | "GeneralVacation";
+		/** Color Values: `BLUE`: BLUE; `GRAY`: GRAY; `INDIGO`: INDIGO; `WATHET`: WATHET; `GREEN`: GREEN; `TURQUOISE`: TURQUOISE; `YELLOW`: YELLOW; `LIME`: LIME; `RED`: RED; `ORANGE`: ORANGE; `PURPLE`: PURPLE; `VIOLET`: VIOLET; `CARMINE`: CARMINE */
+		color?: "BLUE" | "GRAY" | "INDIGO" | "WATHET" | "GREEN" | "TURQUOISE" | "YELLOW" | "LIME" | "RED" | "ORANGE" | "PURPLE" | "VIOLET" | "CARMINE";
+		/** The smaller the value, the higher the priority of the display. Different system status cannot have the same priority. */
+		priority?: number;
+		/** Sync setting */
+		sync_setting?: {
+			/** Is open by default */
+			is_open_by_default?: boolean;
+			/** System status sync title, the number of characters in the title should be in the range of 1 to 30. Notice: - one Chinese character=two English character=two other language character. */
+			title?: string;
+			/** System status sync i18n title, the number of characters in the title should be in the range of 1 to 30. Notice: - one Chinese character=two English character=two other language character. */
+			i18n_title?: {
+				/** Chinese name */
+				zh_cn?: string;
+				/** English name */
+				en_us?: string;
+				/** Japanese name */
+				ja_jp?: string;
+			};
+			/** System status sync explain, the number of characters in the explain should be in the range of 1 to 60. Notice: - one Chinese character=two English character=two other language character. */
+			explain?: string;
+			/** System status sync i18n explain, the number of characters in the explain should be in the range of 1 to 60. Notice: - one Chinese character=two English character=two other language character. */
+			i18n_explain?: {
+				/** Chinese name */
+				zh_cn?: string;
+				/** English name */
+				en_us?: string;
+				/** Japanese name */
+				ja_jp?: string;
+			};
+		};
+	};
+	'systemStatuses.delete': {
+		/** System stauts ID Get system status ID */
+		system_status_id: string;
+	};
+	'systemStatuses.list': {
+		/** Page size */
+		page_size?: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+	};
+	'systemStatuses.openMany': {
+		/** System stauts ID Get system status ID */
+		system_status_id: string;
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that… */
+		user_id_type?: "open_id" | "union_id" | "user_id";
+		/** User list */
+		user_list: Array<{
+			/** UserID, the ID type is determined by user_id_type. Open ID is recommended here. For details, refer to How to get Open ID. */
+			user_id: string;
+			/** End time */
+			end_time: string;
+		}>;
+	};
+	'systemStatuses.update': {
+		/** System stauts ID Get system status ID */
+		system_status_id: string;
+		/** System status */
+		system_status: {
+			/** System status title, the number of characters in the title should be in the range of 1 to 20. Titles of different system statuses cannot be repeated. Notice: - one Chinese character=two English character=two other language character */
+			title: string;
+			/** System status i18n title, the number of characters in the title should be in the range of 1 to 20. Any title in i18n_title cannot be repeated between different system statuses. Notice - one Chinese character=two English character=two other language character. */
+			i18n_title?: {
+				/** Chinese name */
+				zh_cn?: string;
+				/** English name */
+				en_us?: string;
+				/** Japanese name */
+				ja_jp?: string;
+			};
+			/** Icon Icon optional value Values: `GeneralDoNotDisturb`: GeneralDoNotDisturb; `GeneralInMeetingBusy`: GeneralInMeetingBusy; `Coffee`: Coffee; `GeneralBusinessTrip`: GeneralBusinessTrip; `GeneralWorkFromHome`: GeneralWorkFromHome; `StatusEnjoyLife`: StatusEnjoyLife; `GeneralTravellingCar`:… */
+			icon_key: "GeneralDoNotDisturb" | "GeneralInMeetingBusy" | "Coffee" | "GeneralBusinessTrip" | "GeneralWorkFromHome" | "StatusEnjoyLife" | "GeneralTravellingCar" | "StatusBus" | "StatusInFlight" | "Typing" | "EatingFood" | "SICK" | "GeneralSun" | "GeneralMoonRest" | "StatusReading" | "Status_PrivateMessage" | "StatusFlashOfInspiration" | "GeneralVacation";
+			/** Color Values: `BLUE`: BLUE; `GRAY`: GRAY; `INDIGO`: INDIGO; `WATHET`: WATHET; `GREEN`: GREEN; `TURQUOISE`: TURQUOISE; `YELLOW`: YELLOW; `LIME`: LIME; `RED`: RED; `ORANGE`: ORANGE; `PURPLE`: PURPLE; `VIOLET`: VIOLET; `CARMINE`: CARMINE */
+			color?: "BLUE" | "GRAY" | "INDIGO" | "WATHET" | "GREEN" | "TURQUOISE" | "YELLOW" | "LIME" | "RED" | "ORANGE" | "PURPLE" | "VIOLET" | "CARMINE";
+			/** The smaller the value, the higher the priority of the display. Different system status cannot have the same priority. */
+			priority?: number;
+			/** Sync setting */
+			sync_setting?: {
+				/** Is open by default */
+				is_open_by_default?: boolean;
+				/** System status sync title, the number of characters in the title should be in the range of 1 to 30. Notice: - one Chinese character=two English character=two other language character. */
+				title?: string;
+				/** System status sync i18n title, the number of characters in the title should be in the range of 1 to 30. Notice: - one Chinese character=two English character=two other language character. */
+				i18n_title?: {
+					/** Chinese name */
+					zh_cn?: string;
+					/** English name */
+					en_us?: string;
+					/** Japanese name */
+					ja_jp?: string;
+				};
+				/** System status sync explain, the number of characters in the explain should be in the range of 1 to 60. Notice: - one Chinese character=two English character=two other language character. */
+				explain?: string;
+				/** System status sync i18n explain, the number of characters in the explain should be in the range of 1 to 60. Notice: - one Chinese character=two English character=two other language character. */
+				i18n_explain?: {
+					/** Chinese name */
+					zh_cn?: string;
+					/** English name */
+					en_us?: string;
+					/** Japanese name */
+					ja_jp?: string;
+				};
+			};
+		};
+		/** Fields that need to be updated Values: `TITLE`: System status's name; `I18N_TITLE`: System status's i18n name; `ICON`: Icon; `COLOR`: Color; `PRIORITY`: Priority; `SYNC_SETTING`: Sync setting */
+		update_fields: Array<string>;
 	};
 	'taskAttachments.delete': {
 		/** GUID of attachment to delete, which can be created by Upload AttachmentAPI, or fetched byList AttachmentAPI. */
@@ -19528,6 +23091,9 @@ export type LarkOperationInputs = {
 		/** Set the fields that need to be modified - summary: Task summary - description: Task description - start: Task start time - due: Task due time Task completion time - extra: Task attached custom data - custom_complete: Task custom completion config - repeat_rule: Task repeat rule */
 		update_fields: Array<string>;
 	};
+	'tenants.get': Record<string, never>;
+	'tenants.getDataResidency': Record<string, never>;
+	'tenants.getProductAssignments': Record<string, never>;
 	'threads.forward': {
 		/** Message receiver id type open_id/user_id/union_id/email/chat_id Values: `open_id`: Identifies the identity of a user in an application. The same user has different Open IDs in different applications.; `user_id`: Identifies the identity of a user in a tenant. The user ID of the same user in… */
 		receive_id_type: "open_id" | "user_id" | "union_id" | "email" | "chat_id" | "thread_id";
@@ -19649,6 +23215,32 @@ export type LarkOperationInputs = {
 		name?: string;
 		/** User group description Maximum length: 500 characters */
 		description?: string;
+	};
+	'userMigrations.cancel': {
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that… */
+		user_id_type: "open_id" | "union_id" | "user_id";
+		/** List of User IDs. */
+		user_ids: Array<string>;
+	};
+	'userMigrations.create': {
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that… */
+		user_id_type: "open_id" | "union_id" | "user_id";
+		/** List of user IDs of the users to be migrated. */
+		user_ids: Array<string>;
+		/** Destination geographic location. */
+		dest_geo: string;
+	};
+	'userMigrations.get': {
+		/** User ID. */
+		user_id: string;
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that… */
+		user_id_type: "open_id" | "union_id" | "user_id";
+	};
+	'userMigrations.search': {
+		/** User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that… */
+		user_id_type: "open_id" | "union_id" | "user_id";
+		/** List of user IDs. */
+		user_ids: Array<string>;
 	};
 	'users.create': {
 		/** User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has… */
@@ -21124,9 +24716,336 @@ export type LarkOperationInputs = {
 		/** Readable user can comment: "allow" -allow "not_allow" -not allowed */
 		comment_setting?: string;
 	};
+	'workplaceAccess.search': {
+		from_date: string;
+		to_date: string;
+		page_size: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+	};
+	'workplaceAccess.searchBlocks': {
+		from_date: string;
+		to_date: string;
+		page_size: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** BlockID. You can go to Lark Admin>Workplace>Custom Workplace, select the specified workplace and enter the Workplace Builder. Click on a block to view the "BlockID" below the block name in the right panel of the page */
+		block_id?: string;
+	};
+	'workplaceAccess.searchCustom': {
+		from_date: string;
+		to_date: string;
+		page_size: number;
+		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
+		page_token?: string;
+		/** Custom workplace ID,which is not mandatory. When empty, all custom workplace data is responsed. How to obtain a custom workplace ID: You can go to Lark Admin>Workplace>Custom Workplace, click on the settings of the specified workplace to enter the settings page; Click the "Settings" button at… */
+		custom_workplace_id?: string;
+	};
 };
 
 export type LarkOperationOutputs = {
+	'adminStats.listDepartments': {
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Reports */
+		items?: Array<{
+			/** Date */
+			date?: string | null;
+			/** Department department_id or open_department_id */
+			department_id?: string | null;
+			/** Department name */
+			department_name?: string | null;
+			/** Department path */
+			department_path?: string | null;
+			/** Total number of department members */
+			total_user_num?: number | null;
+			/** Number of activated users */
+			active_user_num?: number | null;
+			/** Activation rate */
+			active_user_rate?: string | null;
+			/** Number of active users */
+			suite_dau?: number | null;
+			/** Active rate */
+			suite_active_rate?: string | null;
+			/** Number of new users */
+			new_user_num?: number | null;
+			/** Number of new activated users */
+			new_active_num?: number | null;
+			/** Number of terminated staff */
+			resign_user_num?: number | null;
+			/** Number of active message users */
+			im_dau?: number | null;
+			/** Number of users sending messages */
+			send_messenger_user_num?: number | null;
+			/** Number of messages sent */
+			send_messenger_num?: number | null;
+			/** Number of messages sent per person */
+			avg_send_messenger_num?: string | null;
+			/** Number of active Docs users */
+			docs_dau?: number | null;
+			/** Number of users creating files */
+			create_docs_user_num?: number | null;
+			/** Number of created files */
+			create_docs_num?: number | null;
+			/** Number of created files per person */
+			avg_create_docs_num?: string | null;
+			/** Number of active Calendar users */
+			cal_dau?: number | null;
+			/** Number of users creating events */
+			create_cal_user_num?: number | null;
+			/** Number of created events */
+			create_cal_num?: number | null;
+			/** Number of created events per person */
+			avg_create_cal_num?: string | null;
+			/** Number of active audio/video conferencing users */
+			vc_dau?: number | null;
+			/** Meeting duration of all users in the company (minutes,meeting room's duration not included) */
+			vc_duration?: number | null;
+			/** Average meeting duration per person (minutes,meeting room's duration not included) */
+			avg_vc_duration?: string | null;
+			/** Lark average usage time (min) */
+			avg_duration?: string | null;
+			/** Number of users using Tasks */
+			task_dau?: number | null;
+			/** Number of users who created new tasks */
+			create_task_user_num?: number | null;
+			/** Number of tasks created */
+			create_task_num?: number | null;
+			/** Average tasks created per user */
+			avg_create_task_num?: string | null;
+			/** Total Mail Shipments */
+			email_send_count?: string | null;
+			/** Total mail receipts */
+			email_receive_count?: string | null;
+			/** Number of outgoing shipments */
+			email_send_ext_count?: string | null;
+			/** Number of receipts from outside */
+			email_receive_ext_count?: string | null;
+			/** Number of internal senders */
+			email_send_in_count?: string | null;
+			/** Number of receipts from within */
+			email_receive_in_count?: string | null;
+			/** Dasou search active number */
+			search_active_dau?: string | null;
+			/** Total number of searches (the number of sessions that initiated a search request in the Lark main search box) */
+			total_search_count?: string | null;
+			/** Top search count (number of sessions where a search request was initiated by a comprehensive search in the Lark master search box) */
+			quick_search_count?: string | null;
+			/** Number of vertical searches (the number of sessions where a search request was initiated in the vertical search tab (e.g. Messages tab, Cloud Documents tab) of the Lark main search box) */
+			tab_search_count?: string | null;
+			/** product version name */
+			product_version?: string | null;
+		}> | null;
+	};
+	'adminStats.listUsers': {
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Report */
+		items?: Array<{
+			/** Date */
+			date?: string | null;
+			/** User ID */
+			user_id?: string | null;
+			/** User name */
+			user_name?: string | null;
+			/** Department name */
+			department_name?: string | null;
+			/** Department path */
+			department_path?: string | null;
+			/** Account creation time */
+			create_time?: string | null;
+			/** User activation status Values: `0`: Unactivated; `1`: Activated */
+			user_active_flag?: number | null;
+			/** Activation time */
+			register_time?: string | null;
+			/** Active status of user .Users that sign in to instant messaging, doc, calendar, meeting, open API platform, etc are considered active in Lark Suite Values: `0`: Inactive; `1`: Active */
+			suite_active_flag?: number | null;
+			/** Last active time */
+			last_active_time?: string | null;
+			/** Active status of user message. Users that sent or view a message are considered active in Lark Messager. Values: `0`: Inactive; `1`: Active */
+			im_active_flag?: number | null;
+			/** Number of messages sent */
+			send_messenger_num?: number | null;
+			/** Active status of user Docs. Users that open a doc or space are considered active in Lark Docs Values: `0`: Inactive; `1`: Active */
+			docs_active_flag?: number | null;
+			/** Number of created files */
+			create_docs_num?: number | null;
+			/** Active status of user calendar. Uses that open,create or receive a calendar are considered active in Lark Calendar Values: `0`: Inactive; `1`: Active */
+			cal_active_flag?: number | null;
+			/** Number of created events */
+			create_cal_num?: number | null;
+			/** Active status of user audio/video conferencing. Users that join an audio/video meeting are considered active in Lark Meetings Values: `0`: Inactive; `1`: Active */
+			vc_active_flag?: number | null;
+			/** Meeting duration （mins， meeting room's duration not included） */
+			vc_duration?: number | null;
+			/** Active device */
+			active_os?: string | null;
+			/** Number of tasks created */
+			create_task_num?: number | null;
+			/** Number of video meetings joined */
+			vc_num?: number | null;
+			/** Lark's application type name */
+			app_package_type?: string | null;
+			/** Operating system name */
+			os_name?: string | null;
+			/** email send total count */
+			email_send_count?: string | null;
+			/** email receive total count */
+			email_receive_count?: string | null;
+			/** email send ext count */
+			email_send_ext_count?: string | null;
+			/** email receive ext count */
+			email_receive_ext_count?: string | null;
+			/** email send in count */
+			email_send_in_count?: string | null;
+			/** email receive in count */
+			email_receive_in_count?: string | null;
+			/** Whether to use the big search (0: not used, 1: used) */
+			search_active_flag?: number | null;
+			/** Total number of searches (the number of sessions that initiated a search request in the Lark main search box) */
+			total_search_count?: string | null;
+			/** Top search count (number of sessions where a search request was initiated by a comprehensive search in the Lark master search box) */
+			quick_search_count?: string | null;
+			/** Number of vertical searches (the number of sessions where a search request was initiated in the vertical search tab (e.g. Messages tab, Cloud Documents tab) of the Lark main search box) */
+			tab_search_count?: string | null;
+		}> | null;
+	};
+	'ai.detectLanguage': {
+		/** Recognized text language. The return value is ISO 639-1 compliant. */
+		language?: string | null;
+	};
+	'ai.recognizeBusinessCard': {
+		/** Business card information */
+		business_cards?: Array<{
+			/** List of recognized entities */
+			entities?: Array<{
+				/** Identified field types Values: `contact_names`: Contact name; `company_names`: Company name; `departments`: department; `job_titles`: position; `emails`: Email; `websites`: website; `addresses`: address; `mobile_phones`: Mobile phone; `work_phones`: Work phone; `other_phones`: Other phone calls;… */
+				type?: string | null;
+				/** Recognize the text information of the field */
+				value?: string | null;
+			}> | null;
+		}> | null;
+	};
+	'ai.recognizeInvoice': {
+		/** Invoice information */
+		invoice?: {
+			/** Recognized entities */
+			entities?: Array<{
+				/** Identified field types Values: `customer_name`: Customer name; `invoice_id`: Invoice ID; `invoice_date`: Invoice date; `due_date`: Due date; `vendor_name`: Vendor name; `vendor_address`: Vendor address; `vendor_address_recipient`: Vendor address recipient; `billing_address`: Billing address;… */
+				type?: string | null;
+				/** Identify the text information of the field */
+				value?: string | null;
+				/** Identified cost breakdown */
+				items?: Array<{
+					/** Amount */
+					amount?: {
+						/** Source Text */
+						content?: string | null;
+						/** Formatted result */
+						format?: string | null;
+						/** Currency Code */
+						currency_code?: string | null;
+						/** Currency Symbol */
+						currency_symbol?: string | null;
+						/** Purely numerical result */
+						amount?: string | null;
+					} | null;
+					/** Date */
+					date?: {
+						/** Content */
+						content?: string | null;
+					} | null;
+					/** Description */
+					description?: {
+						/** Source Text */
+						content?: string | null;
+					} | null;
+					/** Product Code */
+					product_code?: {
+						/** Source Text */
+						content?: string | null;
+					} | null;
+					/** Purely numerical result */
+					quantity?: {
+						/** Source Text */
+						content?: string | null;
+					} | null;
+					/** Tax */
+					tax?: {
+						/** Source Text */
+						content?: string | null;
+						/** Formatted Result */
+						format?: string | null;
+						/** Currency Code */
+						currency_code?: string | null;
+						/** Currency Symbol */
+						currency_symbol?: string | null;
+						/** Purely numerical result */
+						amount?: string | null;
+					} | null;
+					/** Tax Rate */
+					tax_rate?: {
+						/** Source Text */
+						content?: string | null;
+					} | null;
+					/** Unit */
+					unit?: {
+						/** Source Text */
+						content?: string | null;
+					} | null;
+					/** Unit Price */
+					unit_price?: {
+						/** Source Text */
+						content?: string | null;
+						/** Formatted Result */
+						format?: string | null;
+						/** Currency Code */
+						currency_code?: string | null;
+						/** Currency Symbol */
+						currency_symbol?: string | null;
+						/** Purely numerical result */
+						amount?: string | null;
+					} | null;
+				}> | null;
+			}> | null;
+		} | null;
+	};
+	'ai.recognizeJpDrivingLicense': {
+		/** Japanese driving license information */
+		jp_driving_license?: {
+			/** The type of entity identified */
+			entities?: Array<{
+				/** The type of field identified Values: `card_number`: Driving license number; `full_name`: Name; `birthday`: Birthday; `birthday_2nd`: Birthday (not a common expression in the country); `address`: Address; `effective_date`: Period of validity; `issue_date`: Date of issue */
+				type?: string | null;
+				/** Identify the text information of the field */
+				value?: string | null;
+			}> | null;
+		} | null;
+	};
+	'ai.recognizeText': {
+		/** Recognize by area, return to text list */
+		text_list?: Array<string> | null;
+	};
+	'ai.transcribeFile': {
+		/** Text after speech recognition */
+		recognition_text?: string | null;
+	};
+	'ai.transcribeStream': {
+		/** A 16-bit random string that identifies the same data stream */
+		stream_id?: string | null;
+		/** Sequence number of a data stream clip, starting from 0 and incremented by 1 for each request */
+		sequence_id?: number | null;
+		/** Text information after streaming speech recognition */
+		recognition_text?: string | null;
+	};
+	'ai.translate': {
+		/** Translated text */
+		text?: string | null;
+	};
 	'appFeedCards.create': {
 		/** failed cards */
 		failed_cards?: Array<{
@@ -21162,6 +25081,425 @@ export type LarkOperationOutputs = {
 			reason?: string | null;
 		}> | null;
 	};
+	'appScopes.apply': Record<string, LarkJsonValue>;
+	'appScopes.list': {
+		/** Status of the tenant granting permissions required by the current app. */
+		scopes?: Array<{
+			/** Scope name. Example value: `user.phone:readonly`. */
+			scope_name?: string | null;
+			/** The scope granted status. Values: `1`: Authorized; `2`: Unauthorized */
+			grant_status?: number | null;
+		}> | null;
+	};
+	'appVersions.get': {
+		/** App version information */
+		app_version?: {
+			/** App ID */
+			app_id?: string | null;
+			/** App version number entered in the Developer Console */
+			version?: string | null;
+			/** ID that uniquely identifies the app version */
+			version_id?: string | null;
+			/** Default app name */
+			app_name?: string | null;
+			/** App profile photo URL */
+			avatar_url?: string | null;
+			/** Default app description */
+			description?: string | null;
+			/** App scope list */
+			scopes?: Array<{
+				/** App scopes */
+				scope?: string | null;
+				/** Internationalized description of app scopes */
+				description?: string | null;
+				/** Scope level description Values: `1`: General scope; `2`: Advanced scope; `3`: Highly sensitive scope; `0`: Unknown level */
+				level?: number | null;
+			}> | null;
+			/** Admin homepage address */
+			back_home_url?: string | null;
+			/** Internationalized information list of the app */
+			i18n?: Array<{
+				/** Internationalization language key Values: `zh_cn`: Chinese; `en_us`: English; `ja_jp`: Japanese */
+				i18n_key?: string | null;
+				/** Internationalized app name */
+				name?: string | null;
+				/** Internationalized app description (subtitle) */
+				description?: string | null;
+				/** Link to the internationalized Help documentation */
+				help_use?: string | null;
+			}> | null;
+			/** Internationalized description of categories */
+			common_categories?: Array<string> | null;
+			/** List of open platform events the app has subscribed to */
+			events?: Array<string> | null;
+			/** Version status Values: `0`: Unknown status; `1`: Approved; `2`: Rejected; `3`: In review; `4`: Not submitted for review */
+			status?: number | null;
+			/** Version creation time, in seconds */
+			create_time?: string | null;
+			/** Version release time, in seconds */
+			publish_time?: string | null;
+			/** App capabilities enabled in current version */
+			ability?: {
+				/** Gadget */
+				gadget?: {
+					/** Gadget mode supported by PC Values: `1`: Sidebar mode; `2`: PC mode; `4`: Global navigation mode */
+					enable_pc_mode?: number | null;
+					/** Schema URL list */
+					schema_urls?: Array<string> | null;
+					/** Whether a mobile package is used on PC */
+					pc_use_mobile_pkg?: boolean | null;
+					/** PC gadget version */
+					pc_version?: string | null;
+					/** Mobile gadget version */
+					mobile_version?: string | null;
+					/** Minimum compatible Lark version on mobile */
+					mobile_min_lark_version?: string | null;
+					/** Minimum compatible Lark version on PC */
+					pc_min_lark_version?: string | null;
+				} | null;
+				/** Web */
+				web_app?: {
+					/** URL on PC */
+					pc_url?: string | null;
+					/** URL on mobile */
+					mobile_url?: string | null;
+				} | null;
+				/** Bot */
+				bot?: {
+					/** Message card callback address */
+					card_request_url?: string | null;
+				} | null;
+				/** Block */
+				workplace_widgets?: Array<{
+					/** Minimum compatible Lark version */
+					min_lark_version?: string | null;
+				}> | null;
+				/** Global navigation gadget */
+				navigate?: {
+					/** Global navigation information on PC */
+					pc?: {
+						/** Version number of the global navigation gadget */
+						version?: string | null;
+						/** URL of the default image */
+						image_url?: string | null;
+						/** URL of the selected status image */
+						hover_image_url?: string | null;
+					} | null;
+					/** Global navigation information on mobile */
+					mobile?: {
+						/** Version number of the global navigation gadget */
+						version?: string | null;
+						/** URL of the default image */
+						image_url?: string | null;
+						/** URL of the selected status image */
+						hover_image_url?: string | null;
+					} | null;
+				} | null;
+				/** Docs app */
+				cloud_doc?: {
+					/** My Space redirect URL */
+					space_url?: string | null;
+					/** Internationalized information */
+					i18n?: Array<{
+						/** Internationalization language key Values: `zh_cn`: Chinese; `en_us`: English; `ja_jp`: Japanese */
+						i18n_key?: string | null;
+						/** Internationalized Docs name */
+						name?: string | null;
+						/** Internationalized description of read scope for Docs */
+						read_description?: string | null;
+						/** Internationalized description of write scope for Docs */
+						write_description?: string | null;
+					}> | null;
+					/** Icon link */
+					icon_url?: string | null;
+					/** Mode supported by Docs Values: `0`: Unknown; `1`: Mobile */
+					mode?: number | null;
+				} | null;
+				/** Docs block */
+				docs_blocks?: Array<{
+					/** BlockTypeID */
+					block_type_id?: string | null;
+					/** Internationalized block information */
+					i18n?: Array<{
+						/** Internationalization language key Values: `zh_cn`: Chinese; `en_us`: English; `ja_jp`: Japanese */
+						i18n_key?: string | null;
+						/** Name */
+						name?: string | null;
+					}> | null;
+					/** Mobile icon link */
+					mobile_icon_url?: string | null;
+					/** PC port icon link */
+					pc_icon_url?: string | null;
+				}> | null;
+				/** Message shortcut */
+				message_action?: {
+					/** Link on PC */
+					pc_app_link?: string | null;
+					/** Link on mobile */
+					mobile_app_link?: string | null;
+					/** Internationalized information */
+					i18n?: Array<{
+						/** Internationalization language key Values: `zh_cn`: Chinese; `en_us`: English; `ja_jp`: Japanese */
+						i18n_key?: string | null;
+						/** Internationalized name */
+						name?: string | null;
+					}> | null;
+				} | null;
+				/** "+" menu */
+				plus_menu?: {
+					/** Link on PC */
+					pc_app_link?: string | null;
+					/** Link on mobile */
+					mobile_app_link?: string | null;
+				} | null;
+			} | null;
+			/** Other configuration information of the app version */
+			remark?: {
+				/** Notes */
+				remark?: string | null;
+				/** Update description */
+				update_remark?: string | null;
+				/** Visibility suggestion edited by developers of the current app version. This field is empty if no suggestion was given. */
+				visibility?: {
+					/** Whether the app is visible to all */
+					is_all?: boolean | null;
+					/** Visibility list */
+					visible_list?: {
+						/** List of open_ids of members to whom the app is visible */
+						open_ids?: Array<string> | null;
+						/** List of IDs of departments to which the app is visible */
+						department_ids?: Array<string> | null;
+						/** List of IDs of groups to which the app is visible */
+						group_ids?: Array<string> | null;
+					} | null;
+					/** Invisibility list */
+					invisible_list?: {
+						/** Invisibility list of open_ids of members to whom the app is visible */
+						open_ids?: Array<string> | null;
+						/** Invisibility list of IDs of departments to which the app is visible */
+						department_ids?: Array<string> | null;
+						/** Invisibility list of IDs of groups to which the app is visible */
+						group_ids?: Array<string> | null;
+					} | null;
+				} | null;
+			} | null;
+		} | null;
+	};
+	'appVersions.getContactsRangeSuggestion': {
+		/** App version contacts range suggest information. If the developer modifies the permission scope of the contact when submitting this version, the application permission scope of the contact will be returned. It does not represent the scope of contact permissions that will take effect in the final… */
+		contacts_range?: {
+			/** App version contacts range scope type Values: `equal_to_availability`: Equal to availability, specific personnel can be queried by Obtain app availability in a company; `some`: Some, see visible_list for details; `all`: All */
+			contacts_scope_type?: string | null;
+			/** Visible list of contact scopes */
+			visible_list?: {
+				/** List of open_ids of members to whom the app is visible */
+				open_ids?: Array<string> | null;
+				/** List of IDs of departments to which the app is visible */
+				department_ids?: Array<string> | null;
+				/** List of IDs of groups to which the app is visible */
+				group_ids?: Array<string> | null;
+			} | null;
+		} | null;
+	};
+	'appVersions.list': {
+		/** App version list */
+		items?: Array<{
+			/** App ID */
+			app_id?: string | null;
+			/** App version number entered in the Developer Console */
+			version?: string | null;
+			/** ID that uniquely identifies the app version */
+			version_id?: string | null;
+			/** Default app name */
+			app_name?: string | null;
+			/** App profile photo URL */
+			avatar_url?: string | null;
+			/** Default app description */
+			description?: string | null;
+			/** App scope list */
+			scopes?: Array<{
+				/** App scopes */
+				scope?: string | null;
+				/** Internationalized description of app scopes */
+				description?: string | null;
+				/** Scope level description Values: `1`: General scope; `2`: Advanced scope; `3`: Highly sensitive scope; `0`: Unknown level */
+				level?: number | null;
+			}> | null;
+			/** Admin homepage address */
+			back_home_url?: string | null;
+			/** Internationalized information list of the app */
+			i18n?: Array<{
+				/** Internationalization language key Values: `zh_cn`: Chinese; `en_us`: English; `ja_jp`: Japanese */
+				i18n_key?: string | null;
+				/** Internationalized app name */
+				name?: string | null;
+				/** Internationalized app description (subtitle) */
+				description?: string | null;
+				/** Link to the internationalized Help documentation */
+				help_use?: string | null;
+			}> | null;
+			/** Internationalized description of categories */
+			common_categories?: Array<string> | null;
+			/** List of open platform events the app has subscribed to */
+			events?: Array<string> | null;
+			/** Version status Values: `0`: Unknown status; `1`: Approved; `2`: Rejected; `3`: In review; `4`: Not submitted for review */
+			status?: number | null;
+			/** Version creation time, in seconds */
+			create_time?: string | null;
+			/** Version release time, in seconds */
+			publish_time?: string | null;
+			/** App capabilities enabled in current version */
+			ability?: {
+				/** Gadget */
+				gadget?: {
+					/** Gadget mode supported by PC Values: `1`: Sidebar mode; `2`: PC mode; `4`: Global navigation mode */
+					enable_pc_mode?: number | null;
+					/** Schema URL list */
+					schema_urls?: Array<string> | null;
+					/** Whether a mobile package is used on PC */
+					pc_use_mobile_pkg?: boolean | null;
+					/** PC gadget version */
+					pc_version?: string | null;
+					/** Mobile gadget version */
+					mobile_version?: string | null;
+					/** Minimum compatible Lark version on mobile */
+					mobile_min_lark_version?: string | null;
+					/** Minimum compatible Lark version on PC */
+					pc_min_lark_version?: string | null;
+				} | null;
+				/** Web */
+				web_app?: {
+					/** URL on PC */
+					pc_url?: string | null;
+					/** URL on mobile */
+					mobile_url?: string | null;
+				} | null;
+				/** Bot */
+				bot?: {
+					/** Message card callback address */
+					card_request_url?: string | null;
+				} | null;
+				/** Block */
+				workplace_widgets?: Array<{
+					/** Minimum compatible Lark version */
+					min_lark_version?: string | null;
+				}> | null;
+				/** Global navigation gadget */
+				navigate?: {
+					/** Global navigation information on PC */
+					pc?: {
+						/** Version number of the global navigation gadget */
+						version?: string | null;
+						/** URL of the default image */
+						image_url?: string | null;
+						/** URL of the selected status image */
+						hover_image_url?: string | null;
+					} | null;
+					/** Global navigation information on mobile */
+					mobile?: {
+						/** Version number of the global navigation gadget */
+						version?: string | null;
+						/** URL of the default image */
+						image_url?: string | null;
+						/** URL of the selected status image */
+						hover_image_url?: string | null;
+					} | null;
+				} | null;
+				/** Docs app */
+				cloud_doc?: {
+					/** My Space redirect URL */
+					space_url?: string | null;
+					/** Internationalized information */
+					i18n?: Array<{
+						/** Internationalization language key Values: `zh_cn`: Chinese; `en_us`: English; `ja_jp`: Japanese */
+						i18n_key?: string | null;
+						/** Internationalized Docs name */
+						name?: string | null;
+						/** Internationalized description of read scope for Docs */
+						read_description?: string | null;
+						/** Internationalized description of write scope for Docs */
+						write_description?: string | null;
+					}> | null;
+					/** Icon link */
+					icon_url?: string | null;
+					/** Mode supported by Docs Values: `0`: Unknown; `1`: Mobile */
+					mode?: number | null;
+				} | null;
+				/** Docs block */
+				docs_blocks?: Array<{
+					/** BlockTypeID */
+					block_type_id?: string | null;
+					/** Internationalized block information */
+					i18n?: Array<{
+						/** Internationalization language key Values: `zh_cn`: Chinese; `en_us`: English; `ja_jp`: Japanese */
+						i18n_key?: string | null;
+						/** Name */
+						name?: string | null;
+					}> | null;
+					/** Mobile icon link */
+					mobile_icon_url?: string | null;
+					/** PC port icon link */
+					pc_icon_url?: string | null;
+				}> | null;
+				/** Message shortcut */
+				message_action?: {
+					/** Link on PC */
+					pc_app_link?: string | null;
+					/** Link on mobile */
+					mobile_app_link?: string | null;
+					/** Internationalized information */
+					i18n?: Array<{
+						/** Internationalization language key Values: `zh_cn`: Chinese; `en_us`: English; `ja_jp`: Japanese */
+						i18n_key?: string | null;
+						/** Internationalized name */
+						name?: string | null;
+					}> | null;
+				} | null;
+				/** "+" menu */
+				plus_menu?: {
+					/** Link on PC */
+					pc_app_link?: string | null;
+					/** Link on mobile */
+					mobile_app_link?: string | null;
+				} | null;
+			} | null;
+			/** Other configuration information of the app version */
+			remark?: {
+				/** Notes */
+				remark?: string | null;
+				/** Update description */
+				update_remark?: string | null;
+				/** Visibility suggestion edited by developers of the current app version. This field is empty if no suggestion was given. */
+				visibility?: {
+					/** Whether the app is visible to all */
+					is_all?: boolean | null;
+					/** Visibility list */
+					visible_list?: {
+						/** List of open_ids of members to whom the app is visible */
+						open_ids?: Array<string> | null;
+						/** List of IDs of departments to which the app is visible */
+						department_ids?: Array<string> | null;
+						/** List of IDs of groups to which the app is visible */
+						group_ids?: Array<string> | null;
+					} | null;
+					/** Invisibility list */
+					invisible_list?: {
+						/** Invisibility list of open_ids of members to whom the app is visible */
+						open_ids?: Array<string> | null;
+						/** Invisibility list of IDs of departments to which the app is visible */
+						department_ids?: Array<string> | null;
+						/** Invisibility list of IDs of groups to which the app is visible */
+						group_ids?: Array<string> | null;
+					} | null;
+				} | null;
+			} | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'appVersions.update': Record<string, LarkJsonValue>;
 	'approvalComments.create': {
 		/** Comment ID adding */
 		comment_id?: string | null;
@@ -21949,6 +26287,1684 @@ export type LarkOperationOutputs = {
 	};
 	'approvals.subscribe': Record<string, LarkJsonValue>;
 	'approvals.unsubscribe': Record<string, LarkJsonValue>;
+	'apps.checkVisibility': {
+		/** List of user visibility results for the query, the app is visible if the user is on the whitelist or paid list and not on the blacklist */
+		user_visibility_list?: Array<{
+			/** The user ID to be queried, the ID type is consistent with the user_id_type parameter type */
+			user_id?: string | null;
+			/** Whether it is in the whitelist. Optional values: - true: in the whitelist - false: not in the whitelist */
+			in_white_list?: boolean | null;
+			/** Whether it is in the blacklist. Optional values: - true: in the blacklist - false: not in the blacklist */
+			in_black_list?: boolean | null;
+			/** Whether it is in the paid list. Optional values: - true: in the paid list - false: not in the paid list */
+			in_paid_list?: boolean | null;
+		}> | null;
+		/** List of department visibility results for the query, the app is visible if the department is on the whitelist and not on the blacklist */
+		department_visibility_list?: Array<{
+			/** The department ID to be queried */
+			department_id?: string | null;
+			/** Whether it is in the whitelist. Optional values: - true: in the whitelist - false: not in the whitelist */
+			in_white_list?: boolean | null;
+			/** Whether it is in the blacklist. Optional values: - true: in the blacklist - false: not in the blacklist */
+			in_black_list?: boolean | null;
+		}> | null;
+		/** List of user group visibility results for the query, the app is visible if the user group is on the whitelist and not on the blacklist */
+		group_visibility_list?: Array<{
+			/** The user group ID to be queried */
+			group_id?: string | null;
+			/** Whether it is in the whitelist. Optional values: - true: in the whitelist - false: not in the whitelist */
+			in_white_list?: boolean | null;
+			/** Whether it is in the blacklist. Optional values: - true: in the blacklist - false: not in the blacklist */
+			in_black_list?: boolean | null;
+		}> | null;
+	};
+	'apps.get': {
+		/** App data */
+		app?: {
+			/** App's app_id */
+			app_id?: string | null;
+			/** App creator (owner) */
+			creator_id?: string | null;
+			/** App status - `0`: Disabled status - `1`: Enabled status - `2`: Not-enabled status - `3`: Unknown status */
+			status?: number | null;
+			/** App type - `0`: Custom app - `1`: Store app - `2`: Personal store app - `3`: Unknown app type */
+			scene_type?: number | null;
+			/** Redirect URLs in Security Settings */
+			redirect_urls?: Array<string> | null;
+			/** ID of the app version released online. This field can be left empty if there is no such ID. */
+			online_version_id?: string | null;
+			/** Version ID in review. This field can be left empty if there is no such version ID. */
+			unaudit_version_id?: string | null;
+			/** App name */
+			app_name?: string | null;
+			/** App icon URL */
+			avatar_url?: string | null;
+			/** Default app description */
+			description?: string | null;
+			/** App scope list */
+			scopes?: Array<{
+				/** App scopes */
+				scope?: string | null;
+				/** Internationalized description of app scopes */
+				description?: string | null;
+				/** Scope level description - `1`: General scope - `2`: Advanced scope - `3`: Highly sensitive scope - `0`: Unknown level */
+				level?: string | null;
+			}> | null;
+			/** Admin homepage address */
+			back_home_url?: string | null;
+			/** Internationalized information list of the app */
+			i18n?: Array<{
+				/** Internationalization language key - `zh_cn`: Chinese - `en_us`: English - `ja_jp`: Japanese */
+				i18n_key?: string | null;
+				/** Internationalized app name */
+				name?: string | null;
+				/** Internationalized app description (subtitle) */
+				description?: string | null;
+				/** Link to the internationalized Help documentation */
+				help_use?: string | null;
+			}> | null;
+			/** Primary app language - `zh_cn`: Chinese - `en_us`: English - `ja_jp`: Japanese */
+			primary_language?: string | null;
+			/** Internationalized description of categories */
+			common_categories?: Array<string> | null;
+		} | null;
+	};
+	'apps.getContactsRange': {
+		/** Obtain the configuration of the contact permission range that has taken effect online */
+		contacts_range?: {
+			/** App version contacts range scope type Values: `equal_to_availability`: Equal to availability, specific personnel can be queried by Obtain app availability in a company; `some`: Some, see visible_list for details; `all`: All */
+			contacts_scope_type?: string | null;
+			/** Visible list */
+			visible_list?: {
+				/** List of open_ids of members to whom the app is visible */
+				open_ids?: Array<string> | null;
+				/** List of IDs of departments to which the app is visible */
+				department_ids?: Array<string> | null;
+				/** List of IDs of groups to which the app is visible */
+				group_ids?: Array<string> | null;
+			} | null;
+		} | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+	};
+	'apps.listUnderReview': {
+		/** List of apps pending review */
+		items?: Array<{
+			/** App's app_id */
+			app_id?: string | null;
+			/** App creator (owner) */
+			creator_id?: string | null;
+			/** App status - `0`: Disabled status - `1`: Enabled status - `2`: Not-enabled status - `3`: Unknown status */
+			status?: number | null;
+			/** App type - `0`: Custom app - `1`: Store app - `2`: Personal store app - `3`: Unknown app type */
+			scene_type?: number | null;
+			/** Redirect URLs in Security Settings */
+			redirect_urls?: Array<string> | null;
+			/** ID of the app version released online. This field can be left empty if there is no such ID. */
+			online_version_id?: string | null;
+			/** Version ID in review. This field can be left empty if there is no such version ID. */
+			unaudit_version_id?: string | null;
+			/** App name */
+			app_name?: string | null;
+			/** App icon URL */
+			avatar_url?: string | null;
+			/** Default app description */
+			description?: string | null;
+			/** App scope list */
+			scopes?: Array<{
+				/** App scopes */
+				scope?: string | null;
+				/** Internationalized description of app scopes */
+				description?: string | null;
+				/** Scope level description - `1`: General scope - `2`: Advanced scope - `3`: Highly sensitive scope - `0`: Unknown level */
+				level?: string | null;
+			}> | null;
+			/** Admin homepage address */
+			back_home_url?: string | null;
+			/** Internationalized information list of the app */
+			i18n?: Array<{
+				/** Internationalization language key - `zh_cn`: Chinese - `en_us`: English - `ja_jp`: Japanese */
+				i18n_key?: string | null;
+				/** Internationalized app name */
+				name?: string | null;
+				/** Internationalized app description (subtitle) */
+				description?: string | null;
+				/** Link to the internationalized Help documentation */
+				help_use?: string | null;
+			}> | null;
+			/** Primary app language - `zh_cn`: Chinese - `en_us`: English - `ja_jp`: Japanese */
+			primary_language?: string | null;
+			/** Internationalized description of categories */
+			common_categories?: Array<string> | null;
+		}> | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+	};
+	'apps.setEnabled': Record<string, LarkJsonValue>;
+	'apps.update': Record<string, LarkJsonValue>;
+	'apps.updateContactsRange': Record<string, LarkJsonValue>;
+	'apps.updateVisibility': Record<string, LarkJsonValue>;
+	'attendanceApprovals.create': {
+		/** Approval result list */
+		user_approvals?: Array<{
+			/** Approval user ID */
+			user_id?: string | null;
+			/** Approval action time */
+			date?: string | null;
+			/** Offsite information */
+			outs?: Array<{
+				/** Approval instance ID */
+				approval_id?: string | null;
+				/** Unique offsite type ID, indicates the offsite type, up to 14 characters */
+				uniq_id?: string | null;
+				/** Offsite working time unit, values: [1 (days), 2 (hours), 3 (half-days), 4 (half-hours)] */
+				unit?: number | null;
+				/** Leave duration (in sec) */
+				interval?: number | null;
+				/** Start time, format: yyyy-MM-dd HH:mm:ss */
+				start_time?: string | null;
+				/** End time, format: yyyy-MM-dd HH:mm:ss */
+				end_time?: string | null;
+				/** Offsite multilingual display, format: map, key: ["ch", "en", "ja"]; ch: Chinese, en: English, ja: Japanese */
+				i18n_names?: {
+					/** Chinese description */
+					ch?: string | null;
+					/** English description */
+					en?: string | null;
+					/** Japanese description */
+					ja?: string | null;
+				} | null;
+				/** Default language type. The Lark supports Chinese, English, and Japanese. If the user switches languages and the offsite name is not available in the corresponding language, this is the language displayed by default. */
+				default_locale?: string | null;
+				/** Offsite reason */
+				reason?: string | null;
+				/** Approved time */
+				approve_pass_time?: string | null;
+				/** Approval request time */
+				approve_apply_time?: string | null;
+			}> | null;
+			/** Leave information */
+			leaves?: Array<{
+				/** Approval instance ID */
+				approval_id?: string | null;
+				/** Unique leave type ID, indicates the leave type, up to 14 characters */
+				uniq_id?: string | null;
+				/** Leave duration unit, values: [1 (days), 2 (hours), 3 (half-days), 4 (half-hours)] */
+				unit?: number | null;
+				/** Leave duration (in sec) */
+				interval?: number | null;
+				/** Start time, format: yyyy-MM-dd HH:mm:ss */
+				start_time?: string | null;
+				/** End time, format: yyyy-MM-dd HH:mm:ss */
+				end_time?: string | null;
+				/** Leave multilingual display, format: map, key: ["ch", "en", "ja"]; ch: Chinese, en: English, ja: Japanese */
+				i18n_names?: {
+					/** Chinese description */
+					ch?: string | null;
+					/** English description */
+					en?: string | null;
+					/** Japanese description */
+					ja?: string | null;
+				} | null;
+				/** Default language type, values: [ch (Chinese), en (English), ja (Japanese)]. The Lark supports Chinese, English, and Japanese. If the user switches languages and the leave name is not available in the corresponding language, this is the language displayed by default. */
+				default_locale?: string | null;
+				/** Leave reason */
+				reason?: string | null;
+				/** Approved time, format: yyyy-MM-dd HH:mm:ss */
+				approve_pass_time?: string | null;
+				/** Approval request time, format: yyyy-MM-dd HH:mm:ss */
+				approve_apply_time?: string | null;
+			}> | null;
+			/** Overtime information */
+			overtime_works?: Array<{
+				/** Approval instance ID */
+				approval_id?: string | null;
+				/** Overtime duration */
+				duration?: number | null;
+				/** Overtime duration unit, values: [1 (days), 2 (hours)] */
+				unit?: number | null;
+				/** Overtime date type, values [1 (working day), 2 (day off), 3 (holiday)] */
+				category?: number | null;
+				/** Overtime rule type, values: [0 (no associated rules), 1 (compensatory leave), 2 (overtime pay), 3 (other associated overtime rule)] */
+				type?: number | null;
+				/** Start time, format: yyyy-MM-dd HH:mm:ss */
+				start_time?: string | null;
+				/** End time, format: yyyy-MM-dd HH:mm:ss */
+				end_time?: string | null;
+			}> | null;
+			/** Business trip information */
+			trips?: Array<{
+				/** Approval instance ID */
+				approval_id?: string | null;
+				/** Start time, format: yyyy-MM-dd HH:mm:ss */
+				start_time?: string | null;
+				/** End time, format: yyyy-MM-dd HH:mm:ss */
+				end_time?: string | null;
+				/** Business trip reason */
+				reason?: string | null;
+				/** Approved time, format: yyyy-MM-dd HH:mm:ss */
+				approve_pass_time?: string | null;
+				/** Approval request time, format: yyyy-MM-dd HH:mm:ss */
+				approve_apply_time?: string | null;
+			}> | null;
+		}> | null;
+	};
+	'attendanceApprovals.list': {
+		/** Approval result list */
+		user_approvals?: Array<{
+			/** Approval user ID */
+			user_id?: string | null;
+			/** Approval action time */
+			date?: string | null;
+			/** Offsite information */
+			outs?: Array<{
+				/** Unique offsite type ID, indicates the offsite type, up to 14 characters */
+				uniq_id?: string | null;
+				/** Offsite working time unit, values: [1 (days), 2 (hours), 3 (half-days), 4 (half-hours)] */
+				unit?: number | null;
+				/** Offsite working time (in sec) */
+				interval?: number | null;
+				/** Start time, format: yyyy-MM-dd HH:mm:ss */
+				start_time?: string | null;
+				/** End time, format: yyyy-MM-dd HH:mm:ss */
+				end_time?: string | null;
+				/** Offsite multilingual display, format: map, key: ["ch", "en", "ja"]; ch: Chinese, en: English, ja: Japanese */
+				i18n_names?: {
+					/** Chinese description */
+					ch?: string | null;
+					/** English description */
+					en?: string | null;
+					/** Japanese description */
+					ja?: string | null;
+				} | null;
+				/** Default language type. The Lark supports Chinese, English, and Japanese. If the user switches languages and the offsite name is not available in the corresponding language, this is the language displayed by default. */
+				default_locale?: string | null;
+				/** Offsite reason */
+				reason?: string | null;
+				/** Approved time */
+				approve_pass_time?: string | null;
+				/** Approval request time */
+				approve_apply_time?: string | null;
+			}> | null;
+			/** Leave information */
+			leaves?: Array<{
+				/** Unique leave type ID, indicates the leave type, up to 14 characters */
+				uniq_id?: string | null;
+				/** unit of holiday time, available value: [1 (days), 0 (hours), 4 (minutes)] */
+				unit?: number | null;
+				/** Start time, format: yyyy-MM-dd HH:mm:ss */
+				start_time?: string | null;
+				/** End time, format: yyyy-MM-dd HH:mm:ss */
+				end_time?: string | null;
+				/** Leave multilingual display, format: map, key: ["ch", "en", "ja"]; ch: Chinese, en: English, ja: Japanese */
+				i18n_names?: {
+					/** Chinese description */
+					ch?: string | null;
+					/** English description */
+					en?: string | null;
+					/** Japanese description */
+					ja?: string | null;
+				} | null;
+				/** Default language type, values: [ch (Chinese), en (English), ja (Japanese)]. The Lark supports Chinese, English, and Japanese. If the user switches languages and the leave name is not available in the corresponding language, this is the language displayed by default. */
+				default_locale?: string | null;
+				/** Leave reason */
+				reason?: string | null;
+				/** Approved time, format: yyyy-MM-dd HH:mm:ss */
+				approve_pass_time?: string | null;
+				/** Approval request time, format: yyyy-MM-dd HH:mm:ss */
+				approve_apply_time?: string | null;
+			}> | null;
+			/** Overtime information */
+			overtime_works?: Array<{
+				/** Overtime duration */
+				duration?: number | null;
+				/** Overtime duration unit, values: [1 (days), 2 (hours)] */
+				unit?: number | null;
+				/** Overtime date type, values [1 (working day), 2 (day off), 3 (holiday)] */
+				category?: number | null;
+				/** types of overtime rules, available value: [0 (not associated with overtime rules), 1 (compensatory leave), 2 (overtime pay)] */
+				type?: number | null;
+				/** Start time, format: yyyy-MM-dd HH:mm:ss */
+				start_time?: string | null;
+				/** End time, format: yyyy-MM-dd HH:mm:ss */
+				end_time?: string | null;
+			}> | null;
+			/** Business trip information */
+			trips?: Array<{
+				/** Start time, format: yyyy-MM-dd HH:mm:ss */
+				start_time?: string | null;
+				/** End time, format: yyyy-MM-dd HH:mm:ss */
+				end_time?: string | null;
+				/** Business trip reason */
+				reason?: string | null;
+				/** Approved time, format: yyyy-MM-dd HH:mm:ss */
+				approve_pass_time?: string | null;
+				/** Approval request time, format: yyyy-MM-dd HH:mm:ss */
+				approve_apply_time?: string | null;
+			}> | null;
+		}> | null;
+	};
+	'attendanceApprovals.process': {
+		approval_info?: {
+			/** Approval example ID */
+			approval_id?: string | null;
+			/** Approval type, leave: leave, out: offsite, overtime: overtime, trip: business trip, remedy: correction */
+			approval_type?: string | null;
+			/** approval status, 1: rejected, 2: approved, 4: revoked */
+			status?: number | null;
+		} | null;
+	};
+	'attendanceCorrections.create': {
+		/** Correction approval information */
+		user_remedy?: {
+			/** User ID */
+			user_id?: string | null;
+			/** Correction date */
+			remedy_date?: number | null;
+			/** The punch in/off No., 0: the first punch in/off, 1: the second punch in/off, 2: the third punch in/off, and fill in 0 for free shift */
+			punch_no?: number | null;
+			/** On duty/off duty, 1: on duty, 2: off duty, and fill in 0 for free shift */
+			work_type?: number | null;
+			/** Approval ID */
+			approval_id?: string | null;
+			/** Correction time in the format of yyyy-MM-dd HH:mm */
+			remedy_time?: string | null;
+			/** Correction status - `0`: Under review - `2`: Approved - `3`: Canceled - `4`: Revoked after approval */
+			status?: number | null;
+			/** Correction reason */
+			reason?: string | null;
+			/** Correction time, with the timestamp accurate to seconds */
+			time?: string | null;
+			/** Time zone of the attendance group at the time of correction */
+			time_zone?: string | null;
+			/** Correction initiation time, with the timestamp accurate to seconds */
+			create_time?: string | null;
+			/** Time of correction status updates, with the timestamp accurate to seconds */
+			update_time?: string | null;
+		} | null;
+	};
+	'attendanceCorrections.list': {
+		/** Correction record list */
+		user_remedys?: Array<{
+			/** User ID */
+			user_id?: string | null;
+			/** Correction date */
+			remedy_date?: number | null;
+			/** The punch in/off No., 0: the first punch in/off, 1: the second punch in/off, 2: the third punch in/off, and fill in 0 for free shift */
+			punch_no?: number | null;
+			/** On duty/off duty, 1: on duty, 2: off duty, and fill in 0 for free shift */
+			work_type?: number | null;
+			/** Approval ID */
+			approval_id?: string | null;
+			/** Correction time in the format of yyyy-MM-dd HH:mm */
+			remedy_time?: string | null;
+			/** Correction status - `0`: Under review - `2`: Approved - `3`: Canceled - `4`: Revoked after approval */
+			status?: number | null;
+			/** Correction reason */
+			reason?: string | null;
+			/** Correction time, with the timestamp accurate to seconds */
+			time?: string | null;
+			/** Time zone of the attendance group at the time of correction */
+			time_zone?: string | null;
+			/** Correction initiation time, with the timestamp accurate to seconds */
+			create_time?: string | null;
+			/** Time of correction status updates, with the timestamp accurate to seconds */
+			update_time?: string | null;
+		}> | null;
+	};
+	'attendanceCorrections.listAllowed': {
+		/** Time allowing for user's correction */
+		user_allowed_remedys?: Array<{
+			/** User ID */
+			user_id?: string | null;
+			/** Correction date */
+			remedy_date?: number | null;
+			/** Whether it is a free shift or not, if it is a free shift, you can directly choose the correction time, without considering the number of punch in/off */
+			is_free_punch?: boolean | null;
+			/** The punch in/off No., 0: the first punch in/off, 1: the second punch in/off, 2: the third punch in/off */
+			punch_no?: number | null;
+			/** On duty/off duty, 1: on duty, 2: off duty */
+			work_type?: number | null;
+			/** Attendance status: Early: early out, Late: late in, Lack: no record */
+			punch_status?: string | null;
+			/** Normal attendance time in the format of yyyy-MM-dd HH:mm */
+			normal_punch_time?: string | null;
+			/** The minimum value of the optional correction time in the format of yyyy-MM-dd HH:mm */
+			remedy_start_time?: string | null;
+			/** The maximum value of the optional correction time in the format of yyyy-MM-dd HH:mm */
+			remedy_end_time?: string | null;
+		}> | null;
+	};
+	'attendanceFiles.download': FileOutput;
+	'attendanceFiles.upload': {
+		/** File */
+		file?: {
+			/** File ID */
+			file_id?: string | null;
+		} | null;
+	};
+	'attendanceGroups.create': {
+		/** 6921319402260496386 */
+		group?: {
+			/** Attendance group ID (only available when modified). You need to obtain the groupId from the API of "Obtain Attendance Results" */
+			group_id?: string | null;
+			/** Attendance group name */
+			group_name?: string | null;
+			/** Time zone */
+			time_zone?: string | null;
+			/** IDs of connected departments */
+			bind_dept_ids?: Array<string> | null;
+			/** IDs of excepted departments */
+			except_dept_ids?: Array<string> | null;
+			/** IDs of connected users */
+			bind_user_ids?: Array<string> | null;
+			/** IDs of excepted users */
+			except_user_ids?: Array<string> | null;
+			/** Attendance owner ID list (required) */
+			group_leader_ids?: Array<string> | null;
+			/** Attendance sub owner ID list */
+			sub_group_leader_ids?: Array<string> | null;
+			/** Whether to allow offsite attendance */
+			allow_out_punch?: boolean | null;
+			/** Whether offsite attendance need approval */
+			out_punch_need_approval?: boolean | null;
+			/** Whether offsite attendance need remark */
+			out_punch_need_remark?: boolean | null;
+			/** Whether offsite attendance need upload photo */
+			out_punch_need_photo?: boolean | null;
+			/** Whether offsite attendance should hide address */
+			out_punch_allowed_hide_addr?: boolean | null;
+			/** Whether to allow attendance on PC */
+			allow_pc_punch?: boolean | null;
+			/** Whether to limit correction */
+			allow_remedy?: boolean | null;
+			/** Whether to limit the correction count */
+			remedy_limit?: boolean | null;
+			/** Correction count */
+			remedy_limit_count?: number | null;
+			/** Whether to limit the days allowed to make corrections */
+			remedy_date_limit?: boolean | null;
+			/** Days allowed to make corrections */
+			remedy_date_num?: number | null;
+			/** Whether to make corrections allowed lack */
+			allow_remedy_type_lack?: boolean | null;
+			/** Whether to make corrections allowed late */
+			allow_remedy_type_late?: boolean | null;
+			/** Whether to make corrections allowed early */
+			allow_remedy_type_early?: boolean | null;
+			/** Whether to make corrections allowed normal */
+			allow_remedy_type_normal?: boolean | null;
+			/** Whether to display cumulative duration */
+			show_cumulative_time?: boolean | null;
+			/** Whether to display overtime duration */
+			show_over_time?: boolean | null;
+			/** Whether to hide employee attendance details */
+			hide_staff_punch_time?: boolean | null;
+			/** Whether to enable face recognition attendance */
+			face_punch?: boolean | null;
+			/** Face recognition attendance policy Optional values are: * 1: Face recognition required for each clock-in/out * 2: Face recognition only required when cheating is suspected */
+			face_punch_cfg?: number | null;
+			/** Whether to allow normal photo attendance when face recognition fails */
+			face_downgrade?: boolean | null;
+			/** Whether to allow baseline image replacement when face recognition fails */
+			replace_basic_pic?: boolean | null;
+			/** Attendance machine list */
+			machines?: Array<{
+				/** Attendance machine serial number */
+				machine_sn?: string | null;
+				/** Attendance machine name */
+				machine_name?: string | null;
+			}> | null;
+			/** Valid range for GPS attendance (not recommended) */
+			gps_range?: number | null;
+			/** Address list */
+			locations?: Array<{
+				/** Address ID */
+				location_id?: string | null;
+				/** Address name */
+				location_name?: string | null;
+				/** Address type Optional values are: * 1: GPS * 2: Wi-Fi * 8: IP */
+				location_type?: number | null;
+				/** Address latitude */
+				latitude?: number | null;
+				/** Address longitude */
+				longitude?: number | null;
+				/** Wi-Fi name */
+				ssid?: string | null;
+				/** Wi-Fi MAC address */
+				bssid?: string | null;
+				/** Map type, 1: AMap, 2: Google */
+				map_type?: number | null;
+				/** Address name */
+				address?: string | null;
+				/** IP address */
+				ip?: string | null;
+				/** Additional information, such as operator information */
+				feature?: string | null;
+				/** Valid range for GPS attendance */
+				gps_range?: number | null;
+			}> | null;
+			/** Attendance type, 0: fixed shift, 2: scheduled shift, 3: flexible shift */
+			group_type?: number | null;
+			/** Required for fixed shift */
+			punch_day_shift_ids?: Array<string> | null;
+			/** Flexible shift configuration */
+			free_punch_cfg?: {
+				/** Attendance start time under the flexible shift */
+				free_start_time?: string | null;
+				/** Attendance end time under the Flexible shift */
+				free_end_time?: string | null;
+				/** Attendance time, 7 digits representing each day of the week from Monday to Sunday. 0 indicates no shift for the day and 1 indicates a shift for the day. */
+				punch_day?: number | null;
+				/** Whether to mark as no record if they fail to clock in/out on a working day */
+				work_day_no_punch_as_lack?: boolean | null;
+			} | null;
+			/** National calendar ID, 0: schedule not based on the national calendar, 1: Chinese mainland (default), 2: US, 3: Japan, 4: India, 5: Singapore */
+			calendar_id?: number | null;
+			/** Special dates requiring attendance */
+			need_punch_special_days?: Array<{
+				/** Attendance date */
+				punch_day?: number | null;
+				/** Shift ID */
+				shift_id?: string | null;
+			}> | null;
+			/** Special dates not requiring attendance */
+			no_need_punch_special_days?: Array<{
+				/** Attendance date */
+				punch_day?: number | null;
+				/** Shift ID */
+				shift_id?: string | null;
+			}> | null;
+			/** Whether to mark as no record if they fail to clock in/out on a working day under the flexible shift */
+			work_day_no_punch_as_lack?: boolean | null;
+			/** Whether the change takes effect immediately, default value: false */
+			effect_now?: boolean | null;
+			/** Correction cycle type */
+			remedy_period_type?: number | null;
+			/** Start date of custom correction cycle */
+			remedy_period_custom_date?: number | null;
+			/** Attendance type, bit operation. 1: GPS attendance, 2: Wi-Fi attendance, 4: attendance on the attendance machine, 8: IP-based attendance */
+			punch_type?: number | null;
+			/** Effective time, timestamp accurate to seconds */
+			effect_time?: string | null;
+			/** Whether to clocckin at rest need approval. When `rest_clockIn_need_approval=true` is set, the rest day start time is reset to 4:00. */
+			rest_clockIn_need_approval?: boolean | null;
+			/** Whether to clocckin at rest need upload photo */
+			clockIn_need_photo?: boolean | null;
+		} | null;
+	};
+	'attendanceGroups.delete': Record<string, LarkJsonValue>;
+	'attendanceGroups.get': {
+		/** Attendance group ID (only available when modified). You need to obtain the groupId from the API of "Obtain Attendance Results" */
+		group_id?: string | null;
+		/** Attendance group name */
+		group_name?: string | null;
+		/** Time zone */
+		time_zone?: string | null;
+		/** IDs of connected departments */
+		bind_dept_ids?: Array<string> | null;
+		/** IDs of excepted departments */
+		except_dept_ids?: Array<string> | null;
+		/** IDs of connected users */
+		bind_user_ids?: Array<string> | null;
+		/** IDs of excepted users */
+		except_user_ids?: Array<string> | null;
+		/** Attendance owner ID list (required) */
+		group_leader_ids?: Array<string> | null;
+		/** Whether to allow offsite attendance */
+		allow_out_punch?: boolean | null;
+		/** Whether to allow attendance on PC */
+		allow_pc_punch?: boolean | null;
+		/** Whether to limit correction */
+		allow_remedy?: boolean | null;
+		/** Whether to limit the correction count */
+		remedy_limit?: boolean | null;
+		/** Correction count */
+		remedy_limit_count?: number | null;
+		/** Whether to limit the days allowed to make corrections */
+		remedy_date_limit?: boolean | null;
+		/** Days allowed to make corrections */
+		remedy_date_num?: number | null;
+		/** Whether to display cumulative duration */
+		show_cumulative_time?: boolean | null;
+		/** Whether to display overtime duration */
+		show_over_time?: boolean | null;
+		/** Whether to hide employee attendance details */
+		hide_staff_punch_time?: boolean | null;
+		/** Whether to enable face recognition attendance */
+		face_punch?: boolean | null;
+		/** Face recognition attendance policy, 1: Face recognition required for each clock-in/out, 2: Face recognition only required when cheating is suspected */
+		face_punch_cfg?: number | null;
+		/** Whether to allow normal photo attendance when face recognition fails */
+		face_downgrade?: boolean | null;
+		/** Whether to allow baseline image replacement when face recognition fails */
+		replace_basic_pic?: boolean | null;
+		/** Attendance machine list */
+		machines?: Array<{
+			/** Attendance machine serial number */
+			machine_sn?: string | null;
+			/** Attendance machine name */
+			machine_name?: string | null;
+		}> | null;
+		/** Valid range for GPS attendance (not recommended) */
+		gps_range?: number | null;
+		/** Address list */
+		locations?: Array<{
+			/** Address ID */
+			location_id?: string | null;
+			/** Address name */
+			location_name?: string | null;
+			/** Address type, 1: GPS, 2: Wi-Fi, 8: IP */
+			location_type?: number | null;
+			/** Address latitude */
+			latitude?: number | null;
+			/** Address longitude */
+			longitude?: number | null;
+			/** Wi-Fi name */
+			ssid?: string | null;
+			/** Wi-Fi MAC address */
+			bssid?: string | null;
+			/** Map type, 1: AMap, 2: Google */
+			map_type?: number | null;
+			/** Address name */
+			address?: string | null;
+			/** IP address */
+			ip?: string | null;
+			/** Additional information, such as operator information */
+			feature?: string | null;
+			/** Valid range for GPS attendance */
+			gps_range?: number | null;
+		}> | null;
+		/** Attendance type, 0: fixed shift, 2: scheduled shift, 3: flexible shift */
+		group_type?: number | null;
+		/** Required for fixed shift */
+		punch_day_shift_ids?: Array<string> | null;
+		/** Flexible shift configuration */
+		free_punch_cfg?: {
+			/** Attendance start time under the flexible shift */
+			free_start_time?: string | null;
+			/** Attendance end time under the Flexible shift */
+			free_end_time?: string | null;
+			/** Attendance time, 7 digits representing each day of the week from Monday to Sunday. 0 indicates no shift for the day and 1 indicates a shift for the day. */
+			punch_day?: number | null;
+			/** Whether to mark as no record if they fail to clock in/out on a working day */
+			work_day_no_punch_as_lack?: boolean | null;
+		} | null;
+		/** National calendar ID, 0: schedule not based on the national calendar, 1: Chinese mainland (default), 2: US, 3: Japan, 4: India, 5: Singapore */
+		calendar_id?: number | null;
+		/** Special dates requiring attendance */
+		need_punch_special_days?: Array<{
+			/** Attendance date */
+			punch_day?: number | null;
+			/** Shift ID */
+			shift_id?: string | null;
+		}> | null;
+		/** Special dates not requiring attendance */
+		no_need_punch_special_days?: Array<{
+			/** Attendance date */
+			punch_day?: number | null;
+			/** Shift ID */
+			shift_id?: string | null;
+		}> | null;
+		/** Whether to mark as no record if they fail to clock in/out on a working day under the flexible shift */
+		work_day_no_punch_as_lack?: boolean | null;
+		/** Whether the change takes effect immediately, default value: false */
+		effect_now?: boolean | null;
+		/** Correction cycle type */
+		remedy_period_type?: number | null;
+		/** Start date of custom correction cycle */
+		remedy_period_custom_date?: number | null;
+		/** Attendance type, bit operation. 1: GPS attendance, 2: Wi-Fi attendance, 4: attendance on the attendance machine, 8: IP-based attendance */
+		punch_type?: number | null;
+	};
+	'attendanceGroups.search': {
+		/** Attendance group list */
+		group_list?: Array<{
+			/** Attendance group ID */
+			group_id?: string | null;
+			/** Attendance group name */
+			group_name?: string | null;
+		}> | null;
+	};
+	'attendanceRecords.createMany': {
+		/** Attendance flow record list */
+		flow_records?: Array<{
+			/** User ID */
+			user_id?: string | null;
+			/** Record creator ID */
+			creator_id?: string | null;
+			/** Attendance location name information */
+			location_name?: string | null;
+			/** Attendance time, with the timestamp accurate to seconds */
+			check_time?: string | null;
+			/** Attendance note */
+			comment?: string | null;
+			/** Attendance record ID */
+			record_id?: string | null;
+			/** Attendance longitude */
+			longitude?: number | null;
+			/** Attendance latitude */
+			latitude?: number | null;
+			/** SSID of attendance Wi-Fi */
+			ssid?: string | null;
+			/** MAC address of attendance Wi-Fi */
+			bssid?: string | null;
+			/** Whether it is offsite attendance */
+			is_field?: boolean | null;
+			/** Whether Wi-Fi is used for attendance */
+			is_wifi?: boolean | null;
+			/** Record generation method - `0`: User attendance - `1`: Administrator modification - `2`: User correction - `3`: Automatically generated by the system - `4`: Clock-out is not required - `5`: Attendance machine - `6`: Express attendance - `7`: Imports to attendance open platform */
+			type?: number | null;
+			/** Attendance image list */
+			photo_urls?: Array<string> | null;
+			/** Attendance device ID */
+			device_id?: string | null;
+		}> | null;
+	};
+	'attendanceRecords.get': {
+		/** User ID */
+		user_id?: string | null;
+		/** Record creator ID */
+		creator_id?: string | null;
+		/** Attendance location name information */
+		location_name?: string | null;
+		/** Attendance time, with the timestamp accurate to seconds */
+		check_time?: string | null;
+		/** Attendance note */
+		comment?: string | null;
+		/** Attendance record ID */
+		record_id?: string | null;
+		/** Attendance longitude */
+		longitude?: number | null;
+		/** Attendance latitude */
+		latitude?: number | null;
+		/** SSID of attendance Wi-Fi */
+		ssid?: string | null;
+		/** MAC address of attendance Wi-Fi */
+		bssid?: string | null;
+		/** Whether it is offsite attendance */
+		is_field?: boolean | null;
+		/** Whether Wi-Fi is used for attendance */
+		is_wifi?: boolean | null;
+		/** Record generation method - `0`: User attendance - `1`: Administrator modification - `2`: User correction - `3`: Automatically generated by the system - `4`: Clock-out is not required - `5`: Attendance machine - `6`: Express attendance - `7`: Imports to attendance open platform */
+		type?: number | null;
+		/** Attendance image list */
+		photo_urls?: Array<string> | null;
+		/** Attendance device ID */
+		device_id?: string | null;
+	};
+	'attendanceRecords.list': {
+		/** Attendance record list */
+		user_flow_results?: Array<{
+			/** User ID */
+			user_id?: string | null;
+			/** Record creator ID */
+			creator_id?: string | null;
+			/** Attendance location name information */
+			location_name?: string | null;
+			/** Attendance time, with the timestamp accurate to seconds */
+			check_time?: string | null;
+			/** Attendance note */
+			comment?: string | null;
+			/** Attendance record ID */
+			record_id?: string | null;
+			/** Attendance longitude */
+			longitude?: number | null;
+			/** Attendance latitude */
+			latitude?: number | null;
+			/** SSID of attendance Wi-Fi */
+			ssid?: string | null;
+			/** MAC address of attendance Wi-Fi */
+			bssid?: string | null;
+			/** Whether it is offsite attendance */
+			is_field?: boolean | null;
+			/** Whether Wi-Fi is used for attendance */
+			is_wifi?: boolean | null;
+			/** Record generation method - `0`: User attendance - `1`: Administrator modification - `2`: User correction - `3`: Automatically generated by the system - `4`: Clock-out is not required - `5`: Attendance machine - `6`: Express attendance - `7`: Imports to attendance open platform */
+			type?: number | null;
+			/** Attendance image list */
+			photo_urls?: Array<string> | null;
+			/** Attendance device ID */
+			device_id?: string | null;
+		}> | null;
+	};
+	'attendanceResults.list': {
+		/** Attendance tasks list */
+		user_task_results?: Array<{
+			/** Attendance record ID */
+			result_id?: string | null;
+			/** User ID */
+			user_id?: string | null;
+			/** User name */
+			employee_name?: string | null;
+			/** Date */
+			day?: number | null;
+			/** Attendance group ID */
+			group_id?: string | null;
+			/** Shift ID */
+			shift_id?: string | null;
+			/** User attendance records */
+			records?: Array<{
+				/** Clock-in record ID */
+				check_in_record_id?: string | null;
+				/** Clock-in record */
+				check_in_record?: {
+					/** User ID */
+					user_id?: string | null;
+					/** Record creator ID */
+					creator_id?: string | null;
+					/** Attendance location name information */
+					location_name?: string | null;
+					/** Attendance time, with the timestamp accurate to seconds */
+					check_time?: string | null;
+					/** Attendance note */
+					comment?: string | null;
+					/** Attendance record ID */
+					record_id?: string | null;
+					/** Attendance longitude */
+					longitude?: number | null;
+					/** Attendance latitude */
+					latitude?: number | null;
+					/** SSID of attendance Wi-Fi */
+					ssid?: string | null;
+					/** MAC address of attendance Wi-Fi */
+					bssid?: string | null;
+					/** Whether it is offsite attendance */
+					is_field?: boolean | null;
+					/** Whether Wi-Fi is used for attendance */
+					is_wifi?: boolean | null;
+					/** Record generation method - `0`: User attendance - `1`: Administrator modification - `2`: User correction - `3`: Automatically generated by the system - `4`: Clock-out is not required - `5`: Attendance machine - `6`: Express attendance - `7`: Imports to attendance open platform */
+					type?: number | null;
+					/** Attendance image list */
+					photo_urls?: Array<string> | null;
+					/** Attendance device ID */
+					device_id?: string | null;
+				} | null;
+				/** Clock-out record ID */
+				check_out_record_id?: string | null;
+				/** Clock-out record */
+				check_out_record?: {
+					/** User ID */
+					user_id?: string | null;
+					/** Record creator ID */
+					creator_id?: string | null;
+					/** Attendance location name information */
+					location_name?: string | null;
+					/** Attendance time, with the timestamp accurate to seconds */
+					check_time?: string | null;
+					/** Attendance note */
+					comment?: string | null;
+					/** Attendance record ID */
+					record_id?: string | null;
+					/** Attendance longitude */
+					longitude?: number | null;
+					/** Attendance latitude */
+					latitude?: number | null;
+					/** SSID of attendance Wi-Fi */
+					ssid?: string | null;
+					/** MAC address of attendance Wi-Fi */
+					bssid?: string | null;
+					/** Whether it is offsite attendance */
+					is_field?: boolean | null;
+					/** Whether Wi-Fi is used for attendance */
+					is_wifi?: boolean | null;
+					/** Record generation method - `0`: User attendance - `1`: Administrator modification - `2`: User correction - `3`: Automatically generated by the system - `4`: Clock-out is not required - `5`: Attendance machine - `6`: Express attendance - `7`: Imports to attendance open platform */
+					type?: number | null;
+					/** Attendance image list */
+					photo_urls?: Array<string> | null;
+					/** Attendance device ID */
+					device_id?: string | null;
+				} | null;
+				/** Clock-in results - `NoNeedCheck`: No attendance is required - `SystemCheck`: System attendance - `Normal`: Available - `Early`: Early out - `Late`: Late in - `Lack`: No record */
+				check_in_result?: string | null;
+				/** Clock-out results - `NoNeedCheck`: No attendance is required - `SystemCheck`: System attendance - `Normal`: Available - `Early`: Early out - `Late`: Late in - `Lack`: No record */
+				check_out_result?: string | null;
+				/** Supplement of clock-in results - `None`: None - `ManagerModification`: Administrator modification - `CardReplacement`: Correction approved - `ShiftChange`: Shift swap - `Travel`: Business trip - `Leave`: Leave - `GoOut`: Offsite - `CardReplacementApplication`: Applying correction - `FieldPunch`:… */
+				check_in_result_supplement?: string | null;
+				/** Supplement of clock-out results - `None`: None - `ManagerModification`: Administrator modification - `CardReplacement`: Correction approved - `ShiftChange`: Shift swap - `Travel`: Business trip - `Leave`: Leave - `GoOut`: Offsite - `CardReplacementApplication`: Applying correction -… */
+				check_out_result_supplement?: string | null;
+				/** Clock-in time */
+				check_in_shift_time?: string | null;
+				/** Clock-out time */
+				check_out_shift_time?: string | null;
+			}> | null;
+		}> | null;
+		/** Invalid user ID list */
+		invalid_user_ids?: Array<string> | null;
+		/** List of unauthorized user ID */
+		unauthorized_user_ids?: Array<string> | null;
+	};
+	'attendanceSchedules.createMany': {
+		/** Schedule information list */
+		user_daily_shifts?: Array<{
+			/** Attendance group ID is obtained as follows: 1) Create or modify attendance groups 2) Query attendance group by name 3) Obtain attendance results */
+			group_id?: string | null;
+			/** Shift ID, which can be obtained as follows: 1) Search shift by name 2) Create a shift */
+			shift_id?: string | null;
+			/** Month */
+			month?: number | null;
+			/** User ID */
+			user_id?: string | null;
+			/** Date */
+			day_no?: number | null;
+		}> | null;
+	};
+	'attendanceSchedules.list': {
+		/** Schedule information list */
+		user_daily_shifts?: Array<{
+			/** Attendance group ID is obtained as follows: 1) Create or modify attendance groups 2) Query attendance group by name 3) Obtain attendance results */
+			group_id?: string | null;
+			/** Shift ID, which can be obtained as follows: 1) Search shift by name 2) Create a shift */
+			shift_id?: string | null;
+			/** Month */
+			month?: number | null;
+			/** User ID */
+			user_id?: string | null;
+			/** Date */
+			day_no?: number | null;
+			/** User */
+			employee_no?: string | null;
+		}> | null;
+	};
+	'attendanceShifts.create': {
+		/** Shift */
+		shift?: {
+			/** Shift ID */
+			shift_id?: string | null;
+			/** Shift name */
+			shift_name?: string | null;
+			/** Attendances */
+			punch_times?: number | null;
+			/** Whether the attendance rule is flexible */
+			is_flexible?: boolean | null;
+			/** Flexible attendance time */
+			flexible_minutes?: number | null;
+			/** Punch off is not required */
+			no_need_off?: boolean | null;
+			/** Attendance policy */
+			punch_time_rule?: Array<{
+				/** On time */
+				on_time?: string | null;
+				/** Off time */
+				off_time?: string | null;
+				/** How long is the time later than on time being recorded as late */
+				late_minutes_as_late?: number | null;
+				/** How long is the time later than on time being recorded as lack */
+				late_minutes_as_lack?: number | null;
+				/** What is the earliest time for punch in */
+				on_advance_minutes?: number | null;
+				/** How long is the time earlier than off time being recorded as early leave */
+				early_minutes_as_early?: number | null;
+				/** How long is the time earlier than off time being recorded as lack */
+				early_minutes_as_lack?: number | null;
+				/** What is the latest time for punch off */
+				off_delay_minutes?: number | null;
+			}> | null;
+			/** Late off and late on rules */
+			late_off_late_on_rule?: Array<{
+				/** How long is the off delay */
+				late_off_minutes?: number | null;
+				/** How long is the time later than on time */
+				late_on_minutes?: number | null;
+			}> | null;
+			/** Break rule */
+			rest_time_rule?: Array<{
+				/** Break starts */
+				rest_begin_time?: string | null;
+				/** End of break */
+				rest_end_time?: string | null;
+			}> | null;
+		} | null;
+	};
+	'attendanceShifts.delete': Record<string, LarkJsonValue>;
+	'attendanceShifts.find': {
+		/** Shift ID */
+		shift_id?: string | null;
+		/** Shift name */
+		shift_name?: string | null;
+		/** Attendances */
+		punch_times?: number | null;
+		/** Whether the attendance rule is flexible */
+		is_flexible?: boolean | null;
+		/** Flexible attendance time */
+		flexible_minutes?: number | null;
+		/** Punch off is not required */
+		no_need_off?: boolean | null;
+		/** Attendance policy */
+		punch_time_rule?: Array<{
+			/** On time */
+			on_time?: string | null;
+			/** Off time */
+			off_time?: string | null;
+			/** How long is the time later than on time being recorded as late */
+			late_minutes_as_late?: number | null;
+			/** How long is the time later than on time being recorded as lack */
+			late_minutes_as_lack?: number | null;
+			/** What is the earliest time for punch in */
+			on_advance_minutes?: number | null;
+			/** How long is the time earlier than off time being recorded as early leave */
+			early_minutes_as_early?: number | null;
+			/** How long is the time earlier than off time being recorded as lack */
+			early_minutes_as_lack?: number | null;
+			/** What is the latest time for punch off */
+			off_delay_minutes?: number | null;
+		}> | null;
+		/** Late off and late on rules */
+		late_off_late_on_rule?: Array<{
+			/** How long is the off delay */
+			late_off_minutes?: number | null;
+			/** How long is the time later than on time */
+			late_on_minutes?: number | null;
+		}> | null;
+		/** Break rule */
+		rest_time_rule?: Array<{
+			/** Break starts */
+			rest_begin_time?: string | null;
+			/** End of break */
+			rest_end_time?: string | null;
+		}> | null;
+	};
+	'attendanceShifts.get': {
+		/** Shift ID */
+		shift_id?: string | null;
+		/** Shift name */
+		shift_name?: string | null;
+		/** Attendances */
+		punch_times?: number | null;
+		/** Whether the attendance rule is flexible */
+		is_flexible?: boolean | null;
+		/** Flexible attendance time */
+		flexible_minutes?: number | null;
+		/** Punch off is not required */
+		no_need_off?: boolean | null;
+		/** Attendance policy */
+		punch_time_rule?: Array<{
+			/** On time */
+			on_time?: string | null;
+			/** Off time */
+			off_time?: string | null;
+			/** How long is the time later than on time being recorded as late */
+			late_minutes_as_late?: number | null;
+			/** How long is the time later than on time being recorded as lack */
+			late_minutes_as_lack?: number | null;
+			/** What is the earliest time for punch in */
+			on_advance_minutes?: number | null;
+			/** How long is the time earlier than off time being recorded as early leave */
+			early_minutes_as_early?: number | null;
+			/** How long is the time earlier than off time being recorded as lack */
+			early_minutes_as_lack?: number | null;
+			/** What is the latest time for punch off */
+			off_delay_minutes?: number | null;
+		}> | null;
+		/** Late off and late on rules */
+		late_off_late_on_rule?: Array<{
+			/** How long is the off delay */
+			late_off_minutes?: number | null;
+			/** How long is the time later than on time */
+			late_on_minutes?: number | null;
+		}> | null;
+		/** Break rule */
+		rest_time_rule?: Array<{
+			/** Break starts */
+			rest_begin_time?: string | null;
+			/** End of break */
+			rest_end_time?: string | null;
+		}> | null;
+	};
+	'attendanceStats.getView': {
+		/** Statistics view */
+		view?: {
+			/** View ID */
+			view_id?: string | null;
+			/** View type - `daily`: Daily statistics - `month`: Monthly statistics */
+			stats_type?: string | null;
+			/** User ID */
+			user_id?: string | null;
+			/** User settings field */
+			items?: Array<{
+				/** Title number */
+				code?: string | null;
+				/** Title name */
+				title?: string | null;
+				/** Subtitle */
+				child_items?: Array<{
+					/** Subtitle number */
+					code?: string | null;
+					/** Switch field, 0: off, 1: on (non-switch field scenario: code attendance.v1.type.item.prop.title.desc=$$$Title name */
+					value?: string | null;
+					/** Subtitle name */
+					title?: string | null;
+					/** Column type */
+					column_type?: number | null;
+					/** Read-only */
+					read_only?: boolean | null;
+					/** Min. */
+					min_value?: string | null;
+					/** Max. */
+					max_value?: string | null;
+				}> | null;
+			}> | null;
+		} | null;
+	};
+	'attendanceStats.listFields': {
+		/** Statistics data header */
+		user_stats_field?: {
+			/** Statistics type - `daily`: Daily statistics - `month`: Monthly statistics */
+			stats_type?: string | null;
+			/** User ID */
+			user_id?: string | null;
+			/** Field list */
+			fields?: Array<{
+				/** Field number */
+				code?: string | null;
+				/** Field name */
+				title?: string | null;
+				/** Sub-field list */
+				child_fields?: Array<{
+					/** Sub-field No. */
+					code?: string | null;
+					/** Sub-field name */
+					title?: string | null;
+					/** Time unit */
+					time_unit?: string | null;
+				}> | null;
+			}> | null;
+		} | null;
+	};
+	'attendanceStats.query': {
+		/** User statistics data（limit 1000） */
+		user_datas?: Array<{
+			/** User name */
+			name?: string | null;
+			/** User ID */
+			user_id?: string | null;
+			/** User's statistics data */
+			datas?: Array<{
+				/** Field number */
+				code?: string | null;
+				/** Data value */
+				value?: string | null;
+				/** Data attribute */
+				features?: Array<{
+					/** The names of additional attributes of statistics data columns */
+					key?: string | null;
+					/** The values of additional attributes of statistics data columns * First display the clock-in results of commute to and from get off work, if there is an application for leave of absence, then display the time of application for leave of absence */
+					value?: string | null;
+				}> | null;
+				/** Data title */
+				title?: string | null;
+			}> | null;
+		}> | null;
+		/** List of users without permission */
+		invalid_user_list?: Array<string> | null;
+	};
+	'attendanceStats.updateView': {
+		/** View */
+		view?: {
+			/** View ID */
+			view_id?: string | null;
+			/** View type - `daily`: Daily statistics - `month`: Monthly statistics */
+			stats_type?: string | null;
+			/** User ID */
+			user_id?: string | null;
+			/** User settings field */
+			items?: Array<{
+				/** Title number */
+				code?: string | null;
+				/** Title name */
+				title?: string | null;
+				/** Subtitle */
+				child_items?: Array<{
+					/** Subtitle number */
+					code?: string | null;
+					/** Switch field, 0: off, 1: on (non-switch field scenario: code attendance.v1.type.item.prop.title.desc=$$$Title name */
+					value?: string | null;
+					/** Subtitle name */
+					title?: string | null;
+					/** Column type */
+					column_type?: number | null;
+					/** Read-only */
+					read_only?: boolean | null;
+					/** Min. */
+					min_value?: string | null;
+					/** Max. */
+					max_value?: string | null;
+				}> | null;
+			}> | null;
+		} | null;
+	};
+	'attendanceUserSettings.update': {
+		/** User settings */
+		user_setting?: {
+			/** User ID */
+			user_id?: string | null;
+			/** Face photo key */
+			face_key?: string | null;
+		} | null;
+	};
+	'auditLogs.list': {
+		/** Whether more data exists */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Behavioral audit log array */
+		items?: Array<{
+			/** Event ID, which is not unique and can be used for aggregation */
+			event_id?: string | null;
+			/** Unique ID of event, which can be used for deduplication. This field is used to identify user behaviors */
+			unique_id?: string | null;
+			/** Event name. For field details, see List of enumerated values */
+			event_name?: string | null;
+			/** List of department IDs */
+			department_ids?: Array<string> | null;
+			/** Event module. For field details, see List of enumerated values */
+			event_module?: number | null;
+			/** Operator type Values: `1`: inner user; `12`: bot; `1001`: external user */
+			operator_type?: number | null;
+			/** Operator value. It is a desensitization value when operator_type is 1001 */
+			operator_value?: string | null;
+			/** List of action objects */
+			objects?: Array<{
+				/** Action object type. For field details, see List of enumerated values */
+				object_type?: string | null;
+				/** Action object value */
+				object_value?: string | null;
+				/** Action object name, which is currently open for Docs, chats, and apps. eg: chat name, doc title. */
+				object_name?: string | null;
+				/** Action object owner, which is currently open for Docs */
+				object_owner?: string | null;
+				/** Action object extension field. For field details, see List of enumerated values */
+				object_detail?: Record<string, LarkJsonValue> | null;
+			}> | null;
+			/** list of receiver objects */
+			recipients?: Array<{
+				/** Receiver object type, 1 represents user, 2 represents department, 4 represents chat */
+				recipient_type?: string | null;
+				/** Receiver object value */
+				recipient_value?: string | null;
+				/** recipient detail */
+				recipient_detail?: Record<string, LarkJsonValue> | null;
+			}> | null;
+			/** event time */
+			event_time?: number | null;
+			/** ip */
+			ip?: string | null;
+			/** Thrid-party isvID */
+			operator_app?: string | null;
+			/** environmental information */
+			audit_context?: {
+				/** terminal type Values: `0`: ios; `1`: android; `2`: pc; `3`: web */
+				terminal_type?: number | null;
+				/** Return iOS context information. For field details, see List of enumerated values */
+				ios_context?: Record<string, LarkJsonValue> | null;
+				/** Returns PC context information. For field details, see List of enumerated values */
+				pc_context?: Record<string, LarkJsonValue> | null;
+				/** Returns web context information. For field details, see List of enumerated values */
+				web_context?: Record<string, LarkJsonValue> | null;
+				/** Returns Android context information. For field details, see List of enumerated values */
+				android_context?: Record<string, LarkJsonValue> | null;
+			} | null;
+			/** Event extension, refer to the information in common_drawers */
+			extend?: Record<string, LarkJsonValue> | null;
+			/** app name called from open platform */
+			operator_app_name?: string | null;
+			/** Event extension, see List of enumerated values */
+			common_drawers?: Record<string, LarkJsonValue> | null;
+			/** Device detail city: ip , city; device_model: Device version; mc: Mac address; os: operating system; */
+			audit_detail?: Record<string, LarkJsonValue> | null;
+			/** Operator's organization id */
+			operator_tenant?: string | null;
+		}> | null;
+	};
+	'auditLogs.listApiCalls': {
+		/** OpenAPI log list */
+		items?: Array<{
+			/** OpenAPI log unique identity */
+			id?: string | null;
+			/** Lark OpenAPI definition */
+			api_key?: string | null;
+			/** The time the log was generated, timestamp in seconds */
+			event_time?: number | null;
+			/** The unique identifier of the application calling OpenAPI */
+			app_id?: string | null;
+			/** The ip address that initiates the call to the api */
+			ip?: string | null;
+			/** OpenAPI log details */
+			log_detail?: {
+				/** HTTP request path */
+				path?: string | null;
+				/** HTTP request method */
+				method?: string | null;
+				/** HTTP query parameters */
+				query_param?: string | null;
+				/** HTTP request body */
+				payload?: string | null;
+				/** HTTP status code */
+				status_code?: number | null;
+				/** HTTP response body, only return code, msg, error information, etc */
+				response?: string | null;
+			} | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'auditLogs.listDlp': {
+		/** Details of returned log data */
+		items?: Array<{
+			/** Event name */
+			event_name?: string | null;
+			/** User's open_id */
+			user_id?: string | null;
+			/** execute time */
+			execute_time?: string | null;
+			/** action name */
+			action_name?: string | null;
+			/** Hit strategy list */
+			hit_policies?: Array<string> | null;
+			/** entity id */
+			entity_id?: string | null;
+			/** evidence */
+			evidences?: {
+				/** keyword */
+				keyword_hits?: Array<string> | null;
+				/** regular list */
+				regular_hits?: Array<string> | null;
+				/** sensitive hits */
+				sensitive_hits?: Array<string> | null;
+			} | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'badgeGrants.create': {
+		/** Information on the grant list */
+		grant?: {
+			/** A unique identifier of a grant list within a tenant, randomly generated by the system. */
+			id?: string | null;
+			/** Unique ID for the enterprise badge */
+			badge_id?: string | null;
+			/** Grant list names, up to 100 characters. */
+			name?: string | null;
+			/** Grant List Type Values: `0`: Manually select valid period; `1`: Matching system date of employment */
+			grant_type?: number | null;
+			/** The time zone corresponding to the effective time of the grant list, used to check whether the value of RuleDetail's timestamp is standardized, and the value range is TZ database name. */
+			time_zone?: string | null;
+			/** Rules Details */
+			rule_detail?: {
+				/** The timestamp that takes effect. 1. Manually set the valid period type badge, the configuration validity period needs to configure this field; 2. timestamp must be the zero point timestamp of the day in the time zone, such as 1649606400 when the time zone is Asia/Shanghai time zone. */
+				effective_time?: string | null;
+				/** The timestamp that ends in effect. 1. Manually set the valid period type badge, the configuration validity period needs to configure this field; 2. Maximum value: no more than effective_time + 100 years; 3. Non-permanent valid: timestamp must be 23:59:59 timestamp on the day of the time zone,… */
+				expiration_time?: string | null;
+				/** Onboarding anniversary. Depending on the date of employment, this field needs to be configured. */
+				anniversary?: number | null;
+				/** Validity period. Depending on the date of employment, this field needs to be configured. Values: `1`: Valid period is one year; `2`: Permanently valid */
+				effective_period?: number | null;
+			} | null;
+			/** Whether to grant to all employees. 1. When false, 1 to 500 client bases need to be associated. 2. When true, users, user groups, and departments cannot be associated. */
+			is_grant_all?: boolean | null;
+			/** Granted user ID list, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. */
+			user_ids?: Array<string> | null;
+			/** List of granted department IDs, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. */
+			department_ids?: Array<string> | null;
+			/** Granted user group ID list, this field is not returned in the return result of the grant list list interface, but only returned in the details API. */
+			group_ids?: Array<string> | null;
+		} | null;
+	};
+	'badgeGrants.delete': Record<string, LarkJsonValue>;
+	'badgeGrants.get': {
+		/** Grant information. */
+		grant?: {
+			/** A unique identifier of a grant list within a tenant, randomly generated by the system. */
+			id?: string | null;
+			/** Unique ID for the enterprise badge */
+			badge_id?: string | null;
+			/** Grant list names, up to 100 characters. */
+			name?: string | null;
+			/** Grant List Type Values: `0`: Manually select valid period; `1`: Matching system date of employment */
+			grant_type?: number | null;
+			/** The time zone corresponding to the effective time of the grant list, used to check whether the value of RuleDetail's timestamp is standardized, and the value range is TZ database name. */
+			time_zone?: string | null;
+			/** Rules Details */
+			rule_detail?: {
+				/** The timestamp that takes effect. 1. Manually set the valid period type badge, the configuration validity period needs to configure this field; 2. timestamp must be the zero point timestamp of the day in the time zone, such as 1649606400 when the time zone is Asia/Shanghai time zone. */
+				effective_time?: string | null;
+				/** The timestamp that ends in effect. 1. Manually set the valid period type badge, the configuration validity period needs to configure this field; 2. Maximum value: no more than effective_time + 100 years; 3. Non-permanent valid: timestamp must be 23:59:59 timestamp on the day of the time zone,… */
+				expiration_time?: string | null;
+				/** Onboarding anniversary. Depending on the date of employment, this field needs to be configured. */
+				anniversary?: number | null;
+				/** Validity period. Depending on the date of employment, this field needs to be configured. Values: `1`: Valid period is one year; `2`: Permanently valid */
+				effective_period?: number | null;
+			} | null;
+			/** Whether to grant to all employees. 1. When false, 1 to 500 client bases need to be associated. 2. When true, users, user groups, and departments cannot be associated. */
+			is_grant_all?: boolean | null;
+			/** Granted user ID list, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. */
+			user_ids?: Array<string> | null;
+			/** List of granted department IDs, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. */
+			department_ids?: Array<string> | null;
+			/** Granted user group ID list, this field is not returned in the return result of the grant list list interface, but only returned in the details API. */
+			group_ids?: Array<string> | null;
+		} | null;
+	};
+	'badgeGrants.list': {
+		/** List of grant lists. */
+		grants?: Array<{
+			/** A unique identifier of a grant list within a tenant, randomly generated by the system. */
+			id?: string | null;
+			/** Unique ID for the enterprise badge */
+			badge_id?: string | null;
+			/** Grant list names, up to 100 characters. */
+			name?: string | null;
+			/** Grant List Type Values: `0`: Manually select valid period; `1`: Matching system date of employment */
+			grant_type?: number | null;
+			/** The time zone corresponding to the effective time of the grant list, used to check whether the value of RuleDetail's timestamp is standardized, and the value range is TZ database name. */
+			time_zone?: string | null;
+			/** Rules Details */
+			rule_detail?: {
+				/** The timestamp that takes effect. 1. Manually set the valid period type badge, the configuration validity period needs to configure this field; 2. timestamp must be the zero point timestamp of the day in the time zone, such as 1649606400 when the time zone is Asia/Shanghai time zone. */
+				effective_time?: string | null;
+				/** The timestamp that ends in effect. 1. Manually set the valid period type badge, the configuration validity period needs to configure this field; 2. Maximum value: no more than effective_time + 100 years; 3. Non-permanent valid: timestamp must be 23:59:59 timestamp on the day of the time zone,… */
+				expiration_time?: string | null;
+				/** Onboarding anniversary. Depending on the date of employment, this field needs to be configured. */
+				anniversary?: number | null;
+				/** Validity period. Depending on the date of employment, this field needs to be configured. Values: `1`: Valid period is one year; `2`: Permanently valid */
+				effective_period?: number | null;
+			} | null;
+			/** Whether to grant to all employees. 1. When false, 1 to 500 client bases need to be associated. 2. When true, users, user groups, and departments cannot be associated. */
+			is_grant_all?: boolean | null;
+			/** Granted user ID list, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. */
+			user_ids?: Array<string> | null;
+			/** List of granted department IDs, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. */
+			department_ids?: Array<string> | null;
+			/** Granted user group ID list, this field is not returned in the return result of the grant list list interface, but only returned in the details API. */
+			group_ids?: Array<string> | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'badgeGrants.update': {
+		/** Grant List */
+		grant?: {
+			/** A unique identifier of a grant list within a tenant, randomly generated by the system. */
+			id?: string | null;
+			/** Unique ID for the enterprise badge */
+			badge_id?: string | null;
+			/** Grant list names, up to 100 characters. */
+			name?: string | null;
+			/** Grant List Type Values: `0`: Manually select valid period; `1`: Matching system date of employment */
+			grant_type?: number | null;
+			/** The time zone corresponding to the effective time of the grant list, used to check whether the value of RuleDetail's timestamp is standardized, and the value range is TZ database name. */
+			time_zone?: string | null;
+			/** Rules Details */
+			rule_detail?: {
+				/** The timestamp that takes effect. 1. Manually set the valid period type badge, the configuration validity period needs to configure this field; 2. timestamp must be the zero point timestamp of the day in the time zone, such as 1649606400 when the time zone is Asia/Shanghai time zone. */
+				effective_time?: string | null;
+				/** The timestamp that ends in effect. 1. Manually set the valid period type badge, the configuration validity period needs to configure this field; 2. Maximum value: no more than effective_time + 100 years; 3. Non-permanent valid: timestamp must be 23:59:59 timestamp on the day of the time zone,… */
+				expiration_time?: string | null;
+				/** Onboarding anniversary. Depending on the date of employment, this field needs to be configured. */
+				anniversary?: number | null;
+				/** Validity period. Depending on the date of employment, this field needs to be configured. Values: `1`: Valid period is one year; `2`: Permanently valid */
+				effective_period?: number | null;
+			} | null;
+			/** Whether to grant to all employees. 1. When false, 1 to 500 client bases need to be associated. 2. When true, users, user groups, and departments cannot be associated. */
+			is_grant_all?: boolean | null;
+			/** Granted user ID list, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. */
+			user_ids?: Array<string> | null;
+			/** List of granted department IDs, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. */
+			department_ids?: Array<string> | null;
+			/** Granted user group ID list, this field is not returned in the return result of the grant list list interface, but only returned in the details API. */
+			group_ids?: Array<string> | null;
+		} | null;
+	};
+	'badges.create': {
+		/** Badge information */
+		badge?: {
+			/** A unique identifier of a badge within a tenant, randomly generated by the system. */
+			id?: string | null;
+			/** Unique badge name within the tenant, up to 30 characters. */
+			name?: string | null;
+			/** Description copy of the badge, up to 100 characters. */
+			explanation?: string | null;
+			/** The details of the enterprise badge Key. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. */
+			detail_image?: string | null;
+			/** Key of the profile decoration image of the enterprise badge. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. */
+			show_image?: string | null;
+			/** The multi-language name of the badge, the same as the name field limit, with a maximum of 30 characters. */
+			i18n_name?: {
+				/** Chinese. */
+				zh_cn?: string | null;
+				/** English. */
+				en_us?: string | null;
+				/** Japanese. */
+				ja_jp?: string | null;
+			} | null;
+			/** The multi-language description copy of the badge, the same as the explanation field limit, has a maximum of 100 characters. */
+			i18n_explanation?: {
+				/** Chinese. */
+				zh_cn?: string | null;
+				/** English. */
+				en_us?: string | null;
+				/** Japanese. */
+				ja_jp?: string | null;
+			} | null;
+		} | null;
+	};
+	'badges.get': {
+		/** Badge Information */
+		badge?: {
+			/** A unique identifier of a badge within a tenant, randomly generated by the system. */
+			id?: string | null;
+			/** Unique badge name within the tenant, up to 30 characters. */
+			name?: string | null;
+			/** Description copy of the badge, up to 100 characters. */
+			explanation?: string | null;
+			/** The details of the enterprise badge Key. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. */
+			detail_image?: string | null;
+			/** Key of the profile decoration image of the enterprise badge. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. */
+			show_image?: string | null;
+			/** The multi-language name of the badge, the same as the name field limit, with a maximum of 30 characters. */
+			i18n_name?: {
+				/** Chinese. */
+				zh_cn?: string | null;
+				/** English. */
+				en_us?: string | null;
+				/** Japanese. */
+				ja_jp?: string | null;
+			} | null;
+			/** The multi-language description copy of the badge, the same as the explanation field limit, has a maximum of 100 characters. */
+			i18n_explanation?: {
+				/** Chinese. */
+				zh_cn?: string | null;
+				/** English. */
+				en_us?: string | null;
+				/** Japanese. */
+				ja_jp?: string | null;
+			} | null;
+		} | null;
+	};
+	'badges.list': {
+		/** List of badges */
+		badges?: Array<{
+			/** A unique identifier of a badge within a tenant, randomly generated by the system. */
+			id?: string | null;
+			/** Unique badge name within the tenant, up to 30 characters. */
+			name?: string | null;
+			/** Description copy of the badge, up to 100 characters. */
+			explanation?: string | null;
+			/** The details of the enterprise badge Key. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. */
+			detail_image?: string | null;
+			/** Key of the profile decoration image of the enterprise badge. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. */
+			show_image?: string | null;
+			/** The multi-language name of the badge, the same as the name field limit, with a maximum of 30 characters. */
+			i18n_name?: {
+				/** Chinese. */
+				zh_cn?: string | null;
+				/** English. */
+				en_us?: string | null;
+				/** Japanese. */
+				ja_jp?: string | null;
+			} | null;
+			/** The multi-language description copy of the badge, the same as the explanation field limit, has a maximum of 100 characters. */
+			i18n_explanation?: {
+				/** Chinese. */
+				zh_cn?: string | null;
+				/** English. */
+				en_us?: string | null;
+				/** Japanese. */
+				ja_jp?: string | null;
+			} | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'badges.update': {
+		/** Badge Information */
+		badge?: {
+			/** A unique identifier of a badge within a tenant, randomly generated by the system. */
+			id?: string | null;
+			/** Unique badge name within the tenant, up to 30 characters. */
+			name?: string | null;
+			/** Description copy of the badge, up to 100 characters. */
+			explanation?: string | null;
+			/** The details of the enterprise badge Key. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. */
+			detail_image?: string | null;
+			/** Key of the profile decoration image of the enterprise badge. 1. Permission verification: The picture key uploaded by the non-tenant cannot be used directly; 2. Time limit verification: When creating a badge or modifying the image key of the badge, you need to use the image key uploaded within 1h. */
+			show_image?: string | null;
+			/** The multi-language name of the badge, the same as the name field limit, with a maximum of 30 characters. */
+			i18n_name?: {
+				/** Chinese. */
+				zh_cn?: string | null;
+				/** English. */
+				en_us?: string | null;
+				/** Japanese. */
+				ja_jp?: string | null;
+			} | null;
+			/** The multi-language description copy of the badge, the same as the explanation field limit, has a maximum of 100 characters. */
+			i18n_explanation?: {
+				/** Chinese. */
+				zh_cn?: string | null;
+				/** English. */
+				en_us?: string | null;
+				/** Japanese. */
+				ja_jp?: string | null;
+			} | null;
+		} | null;
+	};
+	'badges.uploadImage': {
+		/** Image key */
+		image_key?: string | null;
+	};
 	'baseDashboards.copy': {
 		/** Base block_id */
 		block_id?: string | null;
@@ -23446,6 +29462,18 @@ export type LarkOperationOutputs = {
 		} | null;
 	};
 	'calendars.watch': Record<string, LarkJsonValue>;
+	'cardElements.create': Record<string, LarkJsonValue>;
+	'cardElements.delete': Record<string, LarkJsonValue>;
+	'cardElements.replace': Record<string, LarkJsonValue>;
+	'cardElements.update': Record<string, LarkJsonValue>;
+	'cardElements.updateContent': Record<string, LarkJsonValue>;
+	'cards.create': {
+		/** Card entity ID */
+		card_id?: string | null;
+	};
+	'cards.update': Record<string, LarkJsonValue>;
+	'cards.updateMany': Record<string, LarkJsonValue>;
+	'cards.updateSettings': Record<string, LarkJsonValue>;
 	'cellStyles.set': {
 		/** spreadsheet token */
 		spreadsheetToken?: string | null;
@@ -25117,6 +31145,159 @@ export type LarkOperationOutputs = {
 		} | null;
 	};
 	'departments.updateId': Record<string, LarkJsonValue>;
+	'devices.create': {
+		/** Device verification code */
+		device_record_id?: string | null;
+	};
+	'devices.delete': Record<string, LarkJsonValue>;
+	'devices.get': {
+		/** Device record */
+		device_record?: {
+			/** Device verification code */
+			device_record_id?: string | null;
+			/** Version */
+			version?: string | null;
+			/** Current logged-in user ID */
+			current_user_id?: string | null;
+			/** Device name */
+			device_name?: string | null;
+			/** Device model */
+			model?: string | null;
+			/** Operate system Values: `1`: Windows; `2`: macOS; `3`: Linux; `4`: Android; `5`: iOS; `6`: OpenHarmony */
+			device_system?: number | null;
+			/** Serial number */
+			serial_number?: string | null;
+			/** Disk serial number */
+			disk_serial_number?: string | null;
+			/** Mother board UUID */
+			uuid?: string | null;
+			/** MAC Address */
+			mac_address?: string | null;
+			/** Android identifier */
+			android_id?: string | null;
+			/** iOS vendor identifier */
+			idfv?: string | null;
+			/** Harmony vendor identifier */
+			aaid?: string | null;
+			/** Device ownership Values: `0`: Unknown; `1`: Personal; `2`: Company */
+			device_ownership?: number | null;
+			/** Trusted status Values: `0`: Unknown; `1`: Trusted; `2`: Untrusted */
+			device_status?: number | null;
+			/** Certification level Values: `0`: Unknown; `1`: Lark; `2`: MDM */
+			certification_level?: number | null;
+			/** Terminal type Values: `0`: Unknown; `1`: Mobile; `2`: PC */
+			device_terminal_type?: number | null;
+			/** Latest logged-in user ID */
+			latest_user_id?: string | null;
+			/** DID list */
+			dids?: Array<string> | null;
+			/** Is managed device or not */
+			is_managed?: boolean | null;
+			/** MDM device ID */
+			mdm_device_id?: string | null;
+			/** MDM provider name */
+			mdm_provider_name?: string | null;
+			/** Endpoint management client (including lsaclientid, online status, binding time, last online time, and version number) */
+			lsa_info?: string | null;
+			/** Device Environment Check (status, application name, application status, reporting time) */
+			device_env_info?: string | null;
+			/** Registration time */
+			created_at?: number | null;
+			/** Update time */
+			updated_at?: number | null;
+			/** Is public device or not */
+			is_public?: boolean | null;
+			/** Registration method Values: `0`: Unknown; `1`: PreRegistration; `2`: DCR */
+			source?: number | null;
+			/** Certificate Verification Time */
+			cert_verified_at_unix?: string | null;
+			/** Certificate Serial Number */
+			cert_serial_number?: string | null;
+			/** Certificate Issuer */
+			cert_issuer?: string | null;
+		} | null;
+	};
+	'devices.getMine': {
+		/** Device verification code */
+		device_record_id?: string | null;
+		/** Device ownership Values: `0`: Unknown; `1`: Personal; `2`: Company */
+		device_ownership?: number | null;
+		/** Trusted status Values: `0`: Unknown; `1`: Trusted; `2`: Untrusted */
+		device_status?: number | null;
+	};
+	'devices.list': {
+		/** Device records */
+		items?: Array<{
+			/** Device verification code */
+			device_record_id?: string | null;
+			/** Version */
+			version?: string | null;
+			/** Current logged-in user ID */
+			current_user_id?: string | null;
+			/** Device name */
+			device_name?: string | null;
+			/** Device model */
+			model?: string | null;
+			/** Operate system Values: `1`: Windows; `2`: macOS; `3`: Linux; `4`: Android; `5`: iOS; `6`: OpenHarmony */
+			device_system?: number | null;
+			/** Serial number */
+			serial_number?: string | null;
+			/** Disk serial number */
+			disk_serial_number?: string | null;
+			/** Mother board UUID */
+			uuid?: string | null;
+			/** MAC Address */
+			mac_address?: string | null;
+			/** Android identifier */
+			android_id?: string | null;
+			/** iOS vendor identifier */
+			idfv?: string | null;
+			/** Harmony vendor identifier */
+			aaid?: string | null;
+			/** Device ownership Values: `0`: Unknown; `1`: Personal; `2`: Company */
+			device_ownership?: number | null;
+			/** Trusted status Values: `0`: Unknown; `1`: Trusted; `2`: Untrusted */
+			device_status?: number | null;
+			/** Certification level Values: `0`: Unknown; `1`: Lark; `2`: MDM */
+			certification_level?: number | null;
+			/** Terminal type Values: `0`: Unknown; `1`: Mobile; `2`: PC */
+			device_terminal_type?: number | null;
+			/** Latest logged-in user ID */
+			latest_user_id?: string | null;
+			/** DID list */
+			dids?: Array<string> | null;
+			/** Is managed device or not */
+			is_managed?: boolean | null;
+			/** MDM device ID */
+			mdm_device_id?: string | null;
+			/** MDM provider name */
+			mdm_provider_name?: string | null;
+			/** Endpoint management client (including lsaclientid, online status, binding time, last online time, and version number) */
+			lsa_info?: string | null;
+			/** Device Environment Check (status, application name, application status, reporting time) */
+			device_env_info?: string | null;
+			/** Registration time */
+			created_at?: number | null;
+			/** Update time */
+			updated_at?: number | null;
+			/** Is public device or not */
+			is_public?: boolean | null;
+			/** Registration method Values: `0`: Unknown; `1`: PreRegistration; `2`: DCR */
+			source?: number | null;
+			/** Certificate Verification Time */
+			cert_verified_at_unix?: string | null;
+			/** Certificate Serial Number */
+			cert_serial_number?: string | null;
+			/** Certificate Issuer */
+			cert_issuer?: string | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'devices.reviewApplication': Record<string, LarkJsonValue>;
+	'devices.update': Record<string, LarkJsonValue>;
 	'dimensions.add': {
 		/** Number of rows and columns to add */
 		addCount?: number | null;
@@ -25131,6 +31312,1383 @@ export type LarkOperationOutputs = {
 	};
 	'dimensions.insert': Record<string, LarkJsonValue>;
 	'dimensions.update': Record<string, LarkJsonValue>;
+	'directoryDepartments.create': {
+		/** Department ID */
+		department_id?: string | null;
+	};
+	'directoryDepartments.delete': Record<string, LarkJsonValue>;
+	'directoryDepartments.filter': {
+		/** Department information */
+		departments?: Array<{
+			/** Department ID, consistent with the department_id_type type */
+			department_id?: string | null;
+			/** Department member count and sub-department count. Calculation results may be delayed */
+			department_count?: {
+				/** number of recursive members */
+				recursive_members_count?: string | null;
+				/** Number of direct members */
+				direct_members_count?: string | null;
+				/** Number of recursive members (excluding leader) */
+				recursive_members_count_exclude_leaders?: string | null;
+				/** Number of recursive sub-departments */
+				recursive_departments_count?: string | null;
+				/** Number of direct sub-departments */
+				direct_departments_count?: string | null;
+			} | null;
+			/** Whether there sub-departments */
+			has_child?: boolean | null;
+			/** Department head */
+			leaders?: Array<{
+				/** Department head type Values: `1`: main; `2`: vice */
+				leader_type?: (number | string) | null;
+				/** Department head ID, consistent with the employee_id_type type */
+				leader_id?: string | null;
+			}> | null;
+			/** Parent department ID, consistent with the department_id_type type */
+			parent_department_id?: string | null;
+			/** Department name */
+			name?: {
+				/** default value */
+				default_value?: string | null;
+				/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+				i18n_value?: Record<string, string> | null;
+			} | null;
+			/** Whether to enable */
+			enabled_status?: boolean | null;
+			/** department ranking weight */
+			order_weight?: string | null;
+			/** Department custom field values */
+			custom_field_values?: Array<{
+				/** custom field type Values: `1`: multiline text; `2`: web link; `3`: Enumeration options; `4`: personnel; `9`; `10`; `11` */
+				field_type?: string | null;
+				/** Text field value */
+				text_value?: {
+					/** default value */
+					default_value?: string | null;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+					i18n_value?: Record<string, string> | null;
+				} | null;
+				/** Web link field value */
+				url_value?: {
+					/** Web page title */
+					link_text?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** Mobile web link */
+					url?: string | null;
+					/** Desktop web link */
+					pcurl?: string | null;
+				} | null;
+				/** enum field value */
+				enum_value?: {
+					/** Option Result ID */
+					enum_ids?: Array<string> | null;
+					/** option type Values: `1`: text; `2`: picture */
+					enum_type?: string | null;
+				} | null;
+				/** user field value */
+				user_values?: Array<{
+					/** user ID, consistent with the employee_id_type type */
+					ids?: Array<string> | null;
+				}> | null;
+				phone_value?: {
+					phone_number?: string | null;
+					extension_number?: string | null;
+				} | null;
+				/** Custom field key */
+				field_key?: string | null;
+			}> | null;
+			/** Department path information. The sorting order is from root level to last level, excluding the root department. */
+			department_path_infos?: Array<{
+				/** Department ID, consistent with the department_id_type type */
+				department_id?: string | null;
+				/** i18n text */
+				department_name?: {
+					/** default value */
+					default_value?: string | null;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+					i18n_value?: Record<string, string> | null;
+				} | null;
+			}> | null;
+			/** Data source Values: `1`: LarkAdmin; `2`: CoreHR; `3`: SCIM */
+			data_source?: (number | string) | null;
+		}> | null;
+		/** Paginated results */
+		page_response?: {
+			/** whether there any follow-up results */
+			has_more?: boolean | null;
+			/** Paging token, when has_more is true, a new page_token will be returned at the same time, otherwise page_token will not be returned. */
+			page_token?: string | null;
+		} | null;
+		/** Abnormal info */
+		abnormals?: Array<{
+			/** abnormal id */
+			id?: string | null;
+			/** row-level abnormal Values: `0`: success; `1000`: no permission */
+			row_error?: (number | string) | null;
+			/** Column-level exceptions, key is the field name, and value is the following enumeration Optional values are: - 1000: no permissions - 2000: service exception - 2003: field does not exist */
+			field_errors?: Record<string, (number | string)> | null;
+		}> | null;
+	};
+	'directoryDepartments.getMany': {
+		/** Department information */
+		departments?: Array<{
+			/** Department ID, consistent with the department_id_type type */
+			department_id?: string | null;
+			/** Department member count and subdepartment count. There may be a delay in the calculation result. */
+			department_count?: {
+				/** number of recursive members Unit: piece */
+				recursive_members_count?: string | null;
+				/** Number of direct members Unit: piece */
+				direct_members_count?: string | null;
+				/** Number of recursive members (excluding leaders) Unit: piece */
+				recursive_members_count_exclude_leaders?: string | null;
+				/** Number of recursive subdepartments Unit: piece */
+				recursive_departments_count?: string | null;
+				/** Number of direct sub-departments Unit: piece */
+				direct_departments_count?: string | null;
+			} | null;
+			/** Is there a sub-department? */
+			has_child?: boolean | null;
+			/** department head */
+			leaders?: Array<{
+				/** Type of department head Values: `1`: main; `2`: vice */
+				leader_type?: (number | string) | null;
+				/** Department head ID, consistent with the employee_id_type type */
+				leader_id?: string | null;
+			}> | null;
+			/** Parent Department ID, consistent with the department_id_type type */
+			parent_department_id?: string | null;
+			/** Department name */
+			name?: {
+				/** default value */
+				default_value?: string | null;
+				/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+				i18n_value?: Record<string, string> | null;
+			} | null;
+			/** Whether to enable */
+			enabled_status?: boolean | null;
+			/** department ranking weight */
+			order_weight?: string | null;
+			/** Department custom field values */
+			custom_field_values?: Array<{
+				/** Custom field key */
+				field_key?: string | null;
+				/** custom field type Values: `1`: mutli-line text; `2`: web link; `3`: enum option; `4`: generic user */
+				field_type?: string | null;
+				/** text field value */
+				text_value?: {
+					/** default value */
+					default_value?: string | null;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+					i18n_value?: Record<string, string> | null;
+				} | null;
+				/** web link field value */
+				url_value?: {
+					/** web page title */
+					link_text?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** mobile web link */
+					url?: string | null;
+					/** desktop web link */
+					pcurl?: string | null;
+				} | null;
+				/** enum field value */
+				enum_value?: {
+					/** Option Result ID */
+					enum_ids?: Array<string> | null;
+					/** option type Values: `1`: text; `2`: picture */
+					enum_type?: string | null;
+				} | null;
+				/** user field value */
+				user_values?: Array<{
+					/** user id, consistent with the employee_id_type type */
+					ids?: Array<string> | null;
+				}> | null;
+			}> | null;
+			/** Department path information. The sorting order is from root level to last level, excluding the root department. */
+			department_path_infos?: Array<{
+				/** Department ID, consistent with the department_id_type type */
+				department_id?: string | null;
+				/** Department name */
+				department_name?: {
+					/** default value */
+					default_value?: string | null;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+					i18n_value?: Record<string, string> | null;
+				} | null;
+			}> | null;
+			/** Data Sources Values: `1`: LarkAdmin; `2`: CoreHR; `3`: SCIM */
+			data_source?: (number | string) | null;
+		}> | null;
+		/** Field abnormal info */
+		abnormals?: Array<{
+			/** Abnormal ID */
+			id?: string | null;
+			/** Row level abnormal Values: `0`: success; `1000`: No permission */
+			row_error?: (number | string) | null;
+			/** Column level abnormal, key is field name, value is following enum. Optional values are： - 1000: No permission - 2000: Service exception - 2003: Field not exist */
+			field_errors?: Record<string, (number | string)> | null;
+		}> | null;
+	};
+	'directoryDepartments.search': {
+		/** Department information */
+		departments?: Array<{
+			/** Department ID, consistent with the department_id_type type */
+			department_id?: string | null;
+			/** Department member count and subdepartment count. There may be a delay in the calculation result. */
+			department_count?: {
+				/** number of recursive members */
+				recursive_members_count?: string | null;
+				/** Number of direct members */
+				direct_members_count?: string | null;
+				/** Number of recursive members (excluding leaders) */
+				recursive_members_count_exclude_leaders?: string | null;
+				/** Number of recursive subdepartments */
+				recursive_departments_count?: string | null;
+				/** Number of direct sub-departments */
+				direct_departments_count?: string | null;
+			} | null;
+			/** Whether has sub-department */
+			has_child?: boolean | null;
+			/** department head */
+			leaders?: Array<{
+				/** Type of department head Values: `1`: main; `2`: vice */
+				leader_type?: (number | string) | null;
+				/** Department head ID, consistent with the employee_id_type type */
+				leader_id?: string | null;
+			}> | null;
+			/** Parent Department ID */
+			parent_department_id?: string | null;
+			/** Department name */
+			name?: {
+				/** default value */
+				default_value?: string | null;
+				/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+				i18n_value?: Record<string, string> | null;
+			} | null;
+			/** Whether enabled */
+			enabled_status?: boolean | null;
+			/** Department ranking weight */
+			order_weight?: string | null;
+			/** Deparment custom field */
+			custom_field_values?: Array<{
+				/** Custom field key Values: `1`: Multi-line text; `2`: Web page link; `3`: Enum options; `4`: User; `9`: phone; `10`: Multiple-choice enumeration type (currently only supports text type); `11`: Personnel List */
+				field_type?: string | null;
+				/** Custom field type */
+				text_value?: {
+					/** default value */
+					default_value?: string | null;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+					i18n_value?: Record<string, string> | null;
+				} | null;
+				/** Text field value */
+				url_value?: {
+					link_text?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					url?: string | null;
+					pcurl?: string | null;
+				} | null;
+				/** Web link field value */
+				enum_value?: {
+					/** Web page title */
+					enum_ids?: Array<string> | null;
+					/** Mobile web link Values: `1`: Text; `2`: Image */
+					enum_type?: string | null;
+				} | null;
+				/** Enum Field value */
+				user_values?: Array<{
+					/** Person ID，consistent with the employee_id_type type */
+					ids?: Array<string> | null;
+				}> | null;
+				/** Person field value */
+				phone_value?: {
+					phone_number?: string | null;
+					extension_number?: string | null;
+				} | null;
+				field_key?: string | null;
+			}> | null;
+			/** Department path information. The sorting order is from root level to last level, excluding the root department. */
+			department_path_infos?: Array<{
+				/** Department ID, consistent with the department_id_type type */
+				department_id?: string | null;
+				/** Department name */
+				department_name?: {
+					/** default value */
+					default_value?: string | null;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+					i18n_value?: Record<string, string> | null;
+				} | null;
+			}> | null;
+			/** Data Source Values: `1`: LarkAdmin; `2`: CoreHR; `3`: SCIM */
+			data_source?: (number | string) | null;
+		}> | null;
+		/** Paginated results */
+		page_response?: {
+			/** Whether there any follow-up results */
+			has_more?: boolean | null;
+			/** Paging mark, when has_more is true, a new page_token will be returned at the same time, otherwise page_token will not be returned. */
+			page_token?: string | null;
+		} | null;
+		/** Field exception information */
+		abnormals?: Array<{
+			/** Exception ID */
+			id?: string | null;
+			/** Row level exception Values: `0`: Success; `1000`: No permission */
+			row_error?: (number | string) | null;
+			/** Column level exception, key is the field name, value is the following enumeration Optional values ​​are: - 1000: No permission - 2000: Service exception - 2003: Field does not exist */
+			field_errors?: Record<string, (number | string)> | null;
+		}> | null;
+	};
+	'directoryDepartments.update': Record<string, LarkJsonValue>;
+	'directoryEmployees.create': {
+		/** Employee ID When the employee_id_type value is employee_id, the field permission requirements: directory:employee.base.external_id:read */
+		employee_id?: string | null;
+	};
+	'directoryEmployees.delete': Record<string, LarkJsonValue>;
+	'directoryEmployees.filter': {
+		/** employee information */
+		employees?: Array<{
+			/** Staff basic information */
+			base_info?: {
+				/** Unique identification of active employees within the enterprise. Field permission requirements: directory:employee.base.external_id:read */
+				employee_id?: string | null;
+				/** name */
+				name?: {
+					/** Employee's name */
+					name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** alias */
+					another_name?: string | null;
+				} | null;
+				/** Employee's mobile phone number */
+				mobile?: string | null;
+				/** Employee's email address at work */
+				email?: string | null;
+				/** Employee's business email address */
+				enterprise_email?: string | null;
+				/** Gender Values: `0`: Unknown; `1`: Male; `2`: Female; `3`: Other */
+				gender?: (number | string) | null;
+				/** Information about the department to which the employee belongs. An employee can belong to multiple departments, with the first in line being the main department */
+				departments?: Array<{
+					/** Department ID */
+					department_id?: string | null;
+					/** Department members and sub-department counts */
+					department_count?: {
+						/** Number of recursive members */
+						recursive_members_count?: string | null;
+						/** Number of direct members */
+						direct_members_count?: string | null;
+						/** Number of recursive members (excluding leaders) */
+						recursive_members_count_exclude_leaders?: string | null;
+						/** The number of recursive subdepartments */
+						recursive_departments_count?: string | null;
+						/** Number of direct sub-departments */
+						direct_departments_count?: string | null;
+					} | null;
+					/** Whether there are sub department */
+					has_child?: boolean | null;
+					/** Head of Department */
+					leaders?: Array<{
+						/** Type of department head Values: `1`: Main; `2`: Deputy */
+						leader_type?: (number | string) | null;
+						/** Leader ID of the Department */
+						leader_id?: string | null;
+					}> | null;
+					/** Parent department ID */
+					parent_department_id?: string | null;
+					/** Department name */
+					name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** Whether to enable */
+					enabled_status?: boolean | null;
+					/** Department sort weights */
+					order_weight?: string | null;
+					/** Custom fields */
+					custom_field_values?: Array<{
+						/** Custom field types Values: `1`: Multi-line text; `2`: Web Links; `3`: Enumeration options; `4`: Employee; `9`: Phone; `10`: Multiple-choice enumeration type (currently only supports text type); `11`: Personnel List */
+						field_type?: string | null;
+						/** Text field value */
+						text_value?: {
+							/** default value */
+							default_value?: string | null;
+							/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+							i18n_value?: Record<string, string> | null;
+						} | null;
+						/** Webpage link field value */
+						url_value?: {
+							/** The title of the page */
+							link_text?: {
+								/** default value */
+								default_value?: string | null;
+								/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+								i18n_value?: Record<string, string> | null;
+							} | null;
+							/** Links to mobile web pages */
+							url?: string | null;
+							/** Desktop web links */
+							pcurl?: string | null;
+						} | null;
+						/** Enumeration values */
+						enum_value?: {
+							/** Option result ID */
+							enum_ids?: Array<string> | null;
+							/** Option type Values: `1`: Text type; `2`: Image Type */
+							enum_type?: string | null;
+						} | null;
+						/** Employee Type */
+						user_values?: Array<{
+							/** Employee ids */
+							ids?: Array<string> | null;
+						}> | null;
+						phone_value?: {
+							phone_number?: string | null;
+							extension_number?: string | null;
+						} | null;
+						/** Custom field key */
+						field_key?: string | null;
+					}> | null;
+					/** Department path information. The order is from the root department to the last department */
+					department_path_infos?: Array<{
+						/** Department ID */
+						department_id?: string | null;
+						/** Department name */
+						department_name?: {
+							/** default value */
+							default_value?: string | null;
+							/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+							i18n_value?: Record<string, string> | null;
+						} | null;
+					}> | null;
+					/** data source Values: `1`: LarkAdmin; `2`: CoreHR; `3`: SCIM */
+					data_source?: (number | string) | null;
+				}> | null;
+				/** The ranking information of users within the department, the first department is the main department */
+				employee_order_in_departments?: Array<{
+					/** Department ID */
+					department_id?: string | null;
+					/** The ranking weight of users within the department */
+					order_weight_in_deparment?: string | null;
+					/** User ranking weights across multiple departments */
+					order_weight_among_deparments?: string | null;
+				}> | null;
+				/** personal signature */
+				description?: string | null;
+				/** user active status Values: `1`: not activated; `2`: activate; `3`: freeze; `4`: active exit; `5`: not joined */
+				active_status?: (number | string) | null;
+				/** whether to quit */
+				is_resigned?: boolean | null;
+				/** Direct manager ID */
+				leader_id?: string | null;
+				/** The ID of the dotted line leader */
+				dotted_line_leader_ids?: Array<string> | null;
+				/** Whether is a super administrator */
+				is_primary_admin?: boolean | null;
+				/** The employee's enterprise email alias. When members want to use different email addresses for different people to send emails, they can add aliases to their enterprise email addresses. Once added, members can send messages using aliases and accept messages sent to aliases */
+				enterprise_email_aliases?: Array<string> | null;
+				/** Custom field values */
+				custom_field_values?: Array<{
+					/** Custom field types Values: `1`: Multi-line text; `2`: Web Links; `3`: Enumeration options; `4`: Employee; `9`: phone; `10`: Multiple-choice enumeration type (currently only supports text type); `11`: Personnel List */
+					field_type?: string | null;
+					/** Text field value */
+					text_value?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** Webpage link field value */
+					url_value?: {
+						/** The title of the page */
+						link_text?: {
+							/** default value */
+							default_value?: string | null;
+							/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+							i18n_value?: Record<string, string> | null;
+						} | null;
+						/** Links to mobile web pages */
+						url?: string | null;
+						/** Desktop web links */
+						pcurl?: string | null;
+					} | null;
+					/** Enumeration values */
+					enum_value?: {
+						/** Option result ID */
+						enum_ids?: Array<string> | null;
+						/** Option type Values: `1`: text; `2`: Image */
+						enum_type?: string | null;
+					} | null;
+					/** Employee field value */
+					user_values?: Array<{
+						/** Employee ID */
+						ids?: Array<string> | null;
+					}> | null;
+					phone_value?: {
+						phone_number?: string | null;
+						extension_number?: string | null;
+					} | null;
+					/** Custom field key */
+					field_key?: string | null;
+				}> | null;
+				/** Department path information. The order is from the root department to the last department */
+				department_path_infos?: Array<Array<{
+					/** Department ID */
+					department_id?: string | null;
+					/** Department name */
+					department_name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				}>> | null;
+				/** Departure Time. The time of the departure operation, automatically generated by the system and cannot be written. Date format: YYYY-MM-DD */
+				resign_time?: string | null;
+				/** employee avatar */
+				avatar?: {
+					/** 72*72 pixel avatar link */
+					avatar_72?: string | null;
+					/** 240*240 pixel avatar link */
+					avatar_240?: string | null;
+					/** 640*640 pixel avatar link */
+					avatar_640?: string | null;
+					/** Original avatar link */
+					avatar_origin?: string | null;
+				} | null;
+				/** Custom background image URL */
+				background_image?: string | null;
+				/** Whether is a normal administrator */
+				is_admin?: boolean | null;
+				/** data source Values: `1`: admin background; `2`: Personnel Enterprise Edition; `3`: SCIM */
+				data_source?: (number | string) | null;
+				/** Where employee data resides */
+				geo_name?: string | null;
+				/** A list of seat IDs assigned to the employee. */
+				subscription_ids?: Array<string> | null;
+			} | null;
+			/** Employee work information */
+			work_info?: {
+				/** Country/region of work How to query the meaning of the code of the country */
+				work_country_or_region?: string | null;
+				/** Work place */
+				work_place?: {
+					/** ID, which returns "0" by default if it does not exist. */
+					place_id?: string | null;
+					/** Name of the work location */
+					place_name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** Whether it is enabled */
+					is_enabled?: boolean | null;
+					/** description */
+					description?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				} | null;
+				/** Work station */
+				work_station?: {
+					/** default value */
+					default_value?: string | null;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+					i18n_value?: Record<string, string> | null;
+				} | null;
+				/** Job number */
+				job_number?: string | null;
+				/** Extension number */
+				extension_number?: string | null;
+				/** Employee joining date */
+				join_date?: string | null;
+				/** Employment type */
+				employment_type?: (number | string) | null;
+				/** Employee staff status Values: `1`: Unresigned; `2`: Resigned; `3`: Pre onboarding; `4`: Cancel onboarding; `5`: Prepared to quit */
+				staff_status?: (number | string) | null;
+				/** Job title */
+				job_title?: {
+					/** ID, which returns "0" by default if it does not exist. */
+					job_title_id?: string | null;
+					/** Job title name */
+					job_title_name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** Whether it is enabled */
+					is_enabled?: boolean | null;
+					/** description */
+					description?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				} | null;
+				job_level?: {
+					job_level_id?: string | null;
+					job_level_name?: {
+						default_value?: string | null;
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					is_enabled?: boolean | null;
+					is_deleted?: boolean | null;
+					order?: string | null;
+					description?: {
+						default_value?: string | null;
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				} | null;
+				job_family?: {
+					job_family_id?: string | null;
+					job_family_name?: {
+						default_value?: string | null;
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					is_enabled?: boolean | null;
+					parent_job_family_id?: string | null;
+					description?: {
+						default_value?: string | null;
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				} | null;
+				/** Date of separation 2007-03-20 */
+				resign_date?: string | null;
+				/** Reason for leaving Example value: "1" Optional values are: - 1: Salary does not meet expectations - 2: Working hours are too long - 3: Dissatisfied with the job content - 4: Does not approve of superiors or management - 5: Limited career opportunities - 6: Lack of identification with company… */
+				resign_reason?: string | null;
+				/** Resignation remarks */
+				resign_remark?: string | null;
+				/** Resign Type Example Value: "1" Optional values are: - 1: Active - 2: Passive - 3: Other */
+				resign_type?: string | null;
+			} | null;
+		}> | null;
+		/** paging results */
+		page_response?: {
+			/** Whether there are follow-up results */
+			has_more?: boolean | null;
+			/** Paging token, when has_more true, will return the new page_token at the same time, otherwise not return page_token */
+			page_token?: string | null;
+		} | null;
+		/** exception information */
+		abnormals?: Array<{
+			/** exception ID */
+			id?: string | null;
+			/** row-level exception Values: `0`: success; `1000`: No permission */
+			row_error?: (number | string) | null;
+			/** Column-level exceptions, key is the field name, and value is the following enumeration Optional values are: - 1000: no permissions - 2000: service exception - 2002: user does not exist - 2003: field does not exist */
+			field_errors?: Record<string, (number | string)> | null;
+		}> | null;
+	};
+	'directoryEmployees.getMany': {
+		/** Employee information */
+		employees?: Array<{
+			/** employee basic information */
+			base_info?: {
+				/** The unique identifier of the enterprise's in-service employees, consistent with the employee_id_type type. When the employee_id_type value is employee_id, the field permission requirements: directory:employee.base.external_id:read */
+				employee_id?: string | null;
+				/** name */
+				name?: {
+					/** Employee's name */
+					name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** alias */
+					another_name?: string | null;
+				} | null;
+				/** Employee's mobile phone number. Note: 1. It cannot be repeated among current employees in the enterprise 2. Uncertified enterprises only support adding Chinese mainland mobile phone numbers, and enterprises certified by Lark are allowed to add overseas mobile phone numbers 3. The international… */
+				mobile?: string | null;
+				/** The employee's email address at work. Note: 1. It cannot be repeated among current employees in the enterprise 2. Non-Chinese mainland mobile phone number members must add email at the same time */
+				email?: string | null;
+				/** Enterprise mailbox */
+				enterprise_email?: string | null;
+				/** gender Values: `0`: unknown; `1`: male; `2`: female; `3`: 1 */
+				gender?: (number | string) | null;
+				/** Employee's departments */
+				departments?: Array<{
+					/** Department ID, consistent with the department_id_type type */
+					department_id?: string | null;
+					/** 1 */
+					department_count?: {
+						/** Member count information within department */
+						recursive_members_count?: string | null;
+						/** direct members count */
+						direct_members_count?: string | null;
+						/** Number of recursive members (excluding leaders) */
+						recursive_members_count_exclude_leaders?: string | null;
+						/** Number of recursive subdepartments */
+						recursive_departments_count?: string | null;
+						/** Number of direct sub-departments */
+						direct_departments_count?: string | null;
+					} | null;
+					/** Whether there a sub-department */
+					has_child?: boolean | null;
+					/** department head */
+					leaders?: Array<{
+						/** Type of department head Values: `1`: main; `2`: vice */
+						leader_type?: (number | string) | null;
+						/** Department head ID, consistent with the employee_id_type type */
+						leader_id?: string | null;
+					}> | null;
+					/** Parent Department ID, consistent with the department_id_type type */
+					parent_department_id?: string | null;
+					/** Department name */
+					name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** enabled status */
+					enabled_status?: boolean | null;
+					/** Department Sorting Weight Example value: "100" */
+					order_weight?: string | null;
+					/** custom field */
+					custom_field_values?: Array<{
+						/** Custom field type Values: `1`: text custom field type; `2`: url custom field type; `3`: enum custom field type; `4`: user custom field type, which representing an employee; `9`; `10`: Multiple selection enumeration type (currently only text type is supported); `11`: Personnel list */
+						field_type?: string | null;
+						/** Text field value */
+						text_value?: {
+							/** default value */
+							default_value?: string | null;
+							/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+							i18n_value?: Record<string, string> | null;
+						} | null;
+						/** Web link field value */
+						url_value?: {
+							/** page title */
+							link_text?: {
+								/** default value */
+								default_value?: string | null;
+								/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+								i18n_value?: Record<string, string> | null;
+							} | null;
+							/** Mobile end web link */
+							url?: string | null;
+							/** Desktop web link */
+							pcurl?: string | null;
+						} | null;
+						/** enumeration */
+						enum_value?: {
+							/** Option result ID */
+							enum_ids?: Array<string> | null;
+							/** option type Values: `1`: Text field value; `2`: Image field value */
+							enum_type?: string | null;
+						} | null;
+						/** Person field value */
+						user_values?: Array<{
+							/** Person ID,consistent with the employee_id_type type */
+							ids?: Array<string> | null;
+						}> | null;
+						phone_value?: {
+							phone_number?: string | null;
+							extension_number?: string | null;
+						} | null;
+						/** Custom field key */
+						field_key?: string | null;
+					}> | null;
+					/** The department path information of the employee's department, in the order from the root department to the last department */
+					department_path_infos?: Array<{
+						/** Department ID,consistent with the department_id_type type */
+						department_id?: string | null;
+						/** Department name */
+						department_name?: {
+							/** default value */
+							default_value?: string | null;
+							/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+							i18n_value?: Record<string, string> | null;
+						} | null;
+					}> | null;
+					/** data source Values: `1`: Admin; `2`: CoreHR; `3`: SCIM */
+					data_source?: (number | string) | null;
+				}> | null;
+				/** The ranking information of users within the department, the first department is the main department */
+				employee_order_in_departments?: Array<{
+					/** Department ID, consistent with the department_id_type type */
+					department_id?: string | null;
+					/** The sorting weight of the user within the department Example value: "80" */
+					order_weight_in_deparment?: string | null;
+					/** User ranking weights across multiple departments Example value: "20" */
+					order_weight_among_deparments?: string | null;
+				}> | null;
+				/** personal signature */
+				description?: string | null;
+				/** Employee's account active status Values: `1`: not activated; `2`: activate; `3`: freeze; `4`: active exit; `5`: not joined */
+				active_status?: (number | string) | null;
+				/** whether to quit */
+				is_resigned?: boolean | null;
+				/** Employee's direct manager ID, consistent with the employee_id_type type */
+				leader_id?: string | null;
+				/** Employee's dotted-line manager ID, consistent with the employee_id_type type */
+				dotted_line_leader_ids?: Array<string> | null;
+				/** Is the tenant super administrator? */
+				is_primary_admin?: boolean | null;
+				/** Employee's corporate email alias. Members can add an alias to their corporate email address when they want to exchange emails with different email addresses for different people. Once added, members can use the alias to send emails or accept emails sent to the alias. */
+				enterprise_email_aliases?: Array<string> | null;
+				/** Custom field value */
+				custom_field_values?: Array<{
+					/** Custom field type Values: `1`: text custom field type; `2`: url custom field type; `3`: enum custom field type; `4`: user custom field type, which represents an employee; `9`; `10`: Multiple selection enumeration type (only text type is supported currently); `11`: Personnel list */
+					field_type?: string | null;
+					/** Text field value */
+					text_value?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** Web link field value */
+					url_value?: {
+						/** page title */
+						link_text?: {
+							/** default value */
+							default_value?: string | null;
+							/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+							i18n_value?: Record<string, string> | null;
+						} | null;
+						/** Mobile end web link */
+						url?: string | null;
+						/** Desktop web link */
+						pcurl?: string | null;
+					} | null;
+					/** enumeration */
+					enum_value?: {
+						/** Option result ID */
+						enum_ids?: Array<string> | null;
+						/** option type Values: `1`: text type enum; `2`: image type enum */
+						enum_type?: string | null;
+					} | null;
+					/** Person field value */
+					user_values?: Array<{
+						/** Person ID */
+						ids?: Array<string> | null;
+					}> | null;
+					phone_value?: {
+						phone_number?: string | null;
+						extension_number?: string | null;
+					} | null;
+					/** Custom field key */
+					field_key?: string | null;
+				}> | null;
+				/** The full path corresponding to all directly subordinate departments. The order is from the root department to the last department corresponding structure ```json [ /* Direct department A's corresponding full path*\/ [ {/*Root department*\/}, {/*A's parent department*\/}, { "department_id":… */
+				department_path_infos?: Array<Array<{
+					/** Department ID */
+					department_id?: string | null;
+					/** Department name */
+					department_name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				}>> | null;
+				/** Time of departure. The time of departure operation is automatically generated by the system and cannot be written.The format is YYYY-MM-DD. */
+				resign_time?: string | null;
+				/** Employee avatar url */
+				avatar?: {
+					/** 72 * 72 pixel avatar link */
+					avatar_72?: string | null;
+					/** 240 * 240 pixel avatar link */
+					avatar_240?: string | null;
+					/** 640 * 640 pixel avatar link */
+					avatar_640?: string | null;
+					/** Original avatar link */
+					avatar_origin?: string | null;
+				} | null;
+				/** Employee's custom background cover url */
+				background_image?: string | null;
+				/** Whether it is a tenant ordinary administrator */
+				is_admin?: boolean | null;
+				/** data source Values: `1`: LarkAdmin; `2`: CoreHR; `3`: SCIM */
+				data_source?: (number | string) | null;
+				/** Employee Geo */
+				geo_name?: string | null;
+				/** Employee license */
+				subscription_ids?: Array<string> | null;
+			} | null;
+			/** Employee job information */
+			work_info?: {
+				/** Work country/region */
+				work_country_or_region?: string | null;
+				/** Location */
+				work_place?: {
+					/** ID, returns "0" by default if it does not exist */
+					place_id?: string | null;
+					/** The name of the workplace */
+					place_name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** Whether to enable */
+					is_enabled?: boolean | null;
+					/** describe */
+					description?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				} | null;
+				/** Work station */
+				work_station?: {
+					/** default value */
+					default_value?: string | null;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+					i18n_value?: Record<string, string> | null;
+				} | null;
+				/** job number */
+				job_number?: string | null;
+				/** extension number */
+				extension_number?: string | null;
+				/** Onboard date. Such as "2007-03-20" */
+				join_date?: string | null;
+				/** Employee type */
+				employment_type?: (number | string) | null;
+				/** employee staff status Values: `1`: unresigned; `2`: resigned; `3`: pre-entry; `4`: cancelled-entry; `5`: pre-resigned */
+				staff_status?: (number | string) | null;
+				/** employee job title */
+				job_title?: {
+					/** ID, returns "0" by default if it does not exist */
+					job_title_id?: string | null;
+					/** Job title */
+					job_title_name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** Whether to enable */
+					is_enabled?: boolean | null;
+					/** describe */
+					description?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				} | null;
+				job_level?: {
+					job_level_id?: string | null;
+					job_level_name?: {
+						default_value?: string | null;
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					is_enabled?: boolean | null;
+					is_deleted?: boolean | null;
+					order?: string | null;
+					description?: {
+						default_value?: string | null;
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				} | null;
+				job_family?: {
+					job_family_id?: string | null;
+					job_family_name?: {
+						default_value?: string | null;
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					is_enabled?: boolean | null;
+					parent_job_family_id?: string | null;
+					description?: {
+						default_value?: string | null;
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				} | null;
+				/** Date of separation 2007-03-20 */
+				resign_date?: string | null;
+				/** Reason for leaving Example value: "1" Optional values are: - 1: Salary does not meet expectations - 2: Working hours are too long - 3: Dissatisfied with the job content - 4: Does not approve of superiors or management - 5: Limited career opportunities - 6: Lack of identification with company… */
+				resign_reason?: string | null;
+				/** Resignation remarks */
+				resign_remark?: string | null;
+				/** Resign Type Example Value: "1" Optional values are: - 1: Active - 2: Passive - 3: Other */
+				resign_type?: string | null;
+			} | null;
+		}> | null;
+		/** Field exception information */
+		abnormals?: Array<{
+			/** abnormal entity id */
+			id?: string | null;
+			/** row-level exception Values: `0`: means success; `1000`: Permission issues, access prohibited */
+			row_error?: (number | string) | null;
+			/** Column-level exception, key is the field name, value is the following enumeration Optional values are: - 1000: No permission - 2000: Service exception - 2002: User does not exist field does not exist */
+			field_errors?: Record<string, (number | string)> | null;
+		}> | null;
+	};
+	'directoryEmployees.markRegular': Record<string, LarkJsonValue>;
+	'directoryEmployees.markToBeResigned': Record<string, LarkJsonValue>;
+	'directoryEmployees.restore': Record<string, LarkJsonValue>;
+	'directoryEmployees.search': {
+		/** Employee information */
+		employees?: Array<{
+			/** basic employee information */
+			base_info?: {
+				/** Unique identification of active employees within the enterprise, consistent with the employee_id_type type . Field permission requirements: directory:employment.base. external_id:read */
+				employee_id?: string | null;
+				/** name */
+				name?: {
+					/** Employee's name */
+					name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** alias */
+					another_name?: string | null;
+				} | null;
+				/** Employee's mobile phone number */
+				mobile?: string | null;
+				/** Employee's email address at work */
+				email?: string | null;
+				/** Employee's business email */
+				enterprise_email?: string | null;
+				/** Gender Values: `0`: unknown; `1`: male; `2`: female; `3`: other */
+				gender?: (number | string) | null;
+				/** Department information to which the employee belongs. An employee can belong to multiple departments, with the first major department */
+				departments?: Array<{
+					/** Department ID, consistent with the department_id_type type */
+					department_id?: string | null;
+					/** Department members and subdepartment counts */
+					department_count?: {
+						/** Number of recursive members */
+						recursive_members_count?: string | null;
+						/** Number of direct members */
+						direct_members_count?: string | null;
+						/** Number of recursive members (excluding leaders) */
+						recursive_members_count_exclude_leaders?: string | null;
+						/** Number of recursive subdepartments */
+						recursive_departments_count?: string | null;
+						/** Number of direct sub-departments */
+						direct_departments_count?: string | null;
+					} | null;
+					/** Is there a sub-department? */
+					has_child?: boolean | null;
+					/** department head */
+					leaders?: Array<{
+						/** Type of department head Values: `1`: main; `2`: deputy */
+						leader_type?: (number | string) | null;
+						/** Department lead ID, consistent with the employee_id_type type */
+						leader_id?: string | null;
+					}> | null;
+					/** Parent Department ID, consistent with the department_id_type type */
+					parent_department_id?: string | null;
+					/** Department name */
+					name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** Whether to enable */
+					enabled_status?: boolean | null;
+					/** department ranking weight */
+					order_weight?: string | null;
+					/** custom field */
+					custom_field_values?: Array<{
+						/** custom field type Values: `1`: multiline text; `2`: web link; `3`: Enumeration options; `4`: personnel; `9`: phone; `10`: Multiple-choice enumeration type (currently only supports text type); `11`: Personnel List */
+						field_type?: string | null;
+						/** Text field value */
+						text_value?: {
+							/** default value */
+							default_value?: string | null;
+							/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+							i18n_value?: Record<string, string> | null;
+						} | null;
+						/** Web link field value */
+						url_value?: {
+							/** page title */
+							link_text?: {
+								/** default value */
+								default_value?: string | null;
+								/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+								i18n_value?: Record<string, string> | null;
+							} | null;
+							/** Mobile end web link */
+							url?: string | null;
+							/** Desktop web link */
+							pcurl?: string | null;
+						} | null;
+						/** enumeration */
+						enum_value?: {
+							/** Option result ID */
+							enum_ids?: Array<string> | null;
+							/** option type Values: `1`: Text; `2`: picture */
+							enum_type?: string | null;
+						} | null;
+						/** Person field value */
+						user_values?: Array<{
+							/** Person ID */
+							ids?: Array<string> | null;
+						}> | null;
+						phone_value?: {
+							phone_number?: string | null;
+							extension_number?: string | null;
+						} | null;
+						/** Custom field key */
+						field_key?: string | null;
+					}> | null;
+					/** Department path information. Order from root department to last department */
+					department_path_infos?: Array<{
+						/** Department ID */
+						department_id?: string | null;
+						/** Department name */
+						department_name?: {
+							/** default value */
+							default_value?: string | null;
+							/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+							i18n_value?: Record<string, string> | null;
+						} | null;
+					}> | null;
+					/** data source Values: `1`: admin background; `2`: Personnel Enterprise Edition; `3`: SCIM */
+					data_source?: (number | string) | null;
+				}> | null;
+				/** The ranking information of users within the department, the first department is the main department */
+				employee_order_in_departments?: Array<{
+					/** Department ID */
+					department_id?: string | null;
+					/** The ranking weight of users within the department */
+					order_weight_in_deparment?: string | null;
+					/** User ranking weights across multiple departments */
+					order_weight_among_deparments?: string | null;
+				}> | null;
+				/** personal signature */
+				description?: string | null;
+				/** user active status Values: `1`: not activated; `2`: activate; `3`: freeze; `4`: active exit; `5`: not joined */
+				active_status?: (number | string) | null;
+				/** Whether to quit */
+				is_resigned?: boolean | null;
+				/** Direct manager ID */
+				leader_id?: string | null;
+				/** Dotted-line manager ID */
+				dotted_line_leader_ids?: Array<string> | null;
+				/** whether Is the tenant super administrator */
+				is_primary_admin?: boolean | null;
+				/** Enterprise email alias */
+				enterprise_email_aliases?: Array<string> | null;
+				/** custom field value */
+				custom_field_values?: Array<{
+					/** custom field type Values: `1`: multiline text; `2`: web link; `3`: Enumeration options; `4`: personnel; `9`: phone; `10`: Multiple-choice enumeration type (currently only supports text type); `11`: Personnel List */
+					field_type?: string | null;
+					/** Text field value */
+					text_value?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** Web link field value */
+					url_value?: {
+						/** page title */
+						link_text?: {
+							/** default value */
+							default_value?: string | null;
+							/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+							i18n_value?: Record<string, string> | null;
+						} | null;
+						/** Mobile end web link */
+						url?: string | null;
+						/** Desktop web link */
+						pcurl?: string | null;
+					} | null;
+					/** enumeration */
+					enum_value?: {
+						/** Option result ID */
+						enum_ids?: Array<string> | null;
+						/** option type Values: `1`: Text; `2`: picture */
+						enum_type?: string | null;
+					} | null;
+					/** Person field value */
+					user_values?: Array<{
+						/** Person ID, consistent with the employee_id_type type */
+						ids?: Array<string> | null;
+					}> | null;
+					phone_value?: {
+						phone_number?: string | null;
+						extension_number?: string | null;
+					} | null;
+					/** Custom field key */
+					field_key?: string | null;
+				}> | null;
+				/** All paths for all direct departments. The order is from the root department to the last department Corresponding structure ```json [ /*所属部门A相关部门路径*\/ [ {/*根部门*\/}, {/*A的父部门*\/}, { "department_id": "abcdefg", "i18n_text": { "default_value": "A", "i18n_value": { "zh_cn": "A cn name", "en_us": "A… */
+				department_path_infos?: Array<Array<{
+					/** Department ID */
+					department_id?: string | null;
+					/** Department name */
+					department_name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				}>> | null;
+				/** Departure time. The time of the departure operation is automatically generated by the system and cannot be written. The format is YYYY-MM-DD */
+				resign_time?: string | null;
+				/** Avatar link */
+				avatar?: {
+					/** 72px avatar link */
+					avatar_72?: string | null;
+					/** 240px avatar link */
+					avatar_240?: string | null;
+					/** 640px avatar link */
+					avatar_640?: string | null;
+					/** Original avatar link */
+					avatar_origin?: string | null;
+				} | null;
+				/** Custom background image URL */
+				background_image?: string | null;
+				/** Whether is a normal administrator */
+				is_admin?: boolean | null;
+				/** data source Values: `1`: Admin; `2`: CoreHR; `3`: SCIM */
+				data_source?: (number | string) | null;
+				/** Employee data store geo */
+				geo_name?: string | null;
+				/** A list of seat IDs assigned to the employee */
+				subscription_ids?: Array<string> | null;
+			} | null;
+			/** Employee job information */
+			work_info?: {
+				/** Country of work How to look up the meaning of the code for the country */
+				work_country_or_region?: string | null;
+				/** Work place */
+				work_place?: {
+					/** ID, which returns "0" by default if it does not exist. */
+					place_id?: string | null;
+					/** Name of the work location */
+					place_name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** Whether to enable */
+					is_enabled?: boolean | null;
+					/** describe */
+					description?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				} | null;
+				/** Workstation */
+				work_station?: {
+					/** default value */
+					default_value?: string | null;
+					/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+					i18n_value?: Record<string, string> | null;
+				} | null;
+				/** job number */
+				job_number?: string | null;
+				/** extension number */
+				extension_number?: string | null;
+				/** Onboard date. Such as "2007-03-20" */
+				join_date?: string | null;
+				/** Employee type */
+				employment_type?: (number | string) | null;
+				/** Employee staff status Values: `1`: unresigned; `2`: resigned; `3`: pre entry; `4`: cancelled entry; `5`: pre resigned */
+				staff_status?: (number | string) | null;
+				/** Job title */
+				job_title?: {
+					/** ID, which returns "0" by default if it does not exist. */
+					job_title_id?: string | null;
+					/** Job title */
+					job_title_name?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					/** Whether to enable */
+					is_enabled?: boolean | null;
+					/** describe */
+					description?: {
+						/** default value */
+						default_value?: string | null;
+						/** Internationalized value, key is zh_cn, ja_jp, en_us, value is the corresponding value */
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				} | null;
+				job_level?: {
+					job_level_id?: string | null;
+					job_level_name?: {
+						default_value?: string | null;
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					is_enabled?: boolean | null;
+					is_deleted?: boolean | null;
+					order?: string | null;
+					description?: {
+						default_value?: string | null;
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				} | null;
+				job_family?: {
+					job_family_id?: string | null;
+					job_family_name?: {
+						default_value?: string | null;
+						i18n_value?: Record<string, string> | null;
+					} | null;
+					is_enabled?: boolean | null;
+					parent_job_family_id?: string | null;
+					description?: {
+						default_value?: string | null;
+						i18n_value?: Record<string, string> | null;
+					} | null;
+				} | null;
+				/** Date of separation 2007-03-20 */
+				resign_date?: string | null;
+				/** Reason for leaving Example value: "1" Optional values are: - 1: Salary does not meet expectations - 2: Working hours are too long - 3: Dissatisfied with the job content - 4: Does not approve of superiors or management - 5: Limited career opportunities - 6: Lack of identification with company… */
+				resign_reason?: string | null;
+				/** Resignation remarks */
+				resign_remark?: string | null;
+				/** Resign Type Example Value: "1" Optional values are: - 1: Active - 2: Passive - 3: Other */
+				resign_type?: string | null;
+			} | null;
+		}> | null;
+		/** Paginated results */
+		page_response?: {
+			/** Whether there are follow-up results */
+			has_more?: boolean | null;
+			/** Page tag, when has_more is true, it returns the new page_token at the same time, otherwise it does not return page_token */
+			page_token?: string | null;
+		} | null;
+		/** Field exception information */
+		abnormals?: Array<{
+			/** Exception ID */
+			id?: string | null;
+			/** Row-level exceptions Values: `0`: success; `1000`: no permission */
+			row_error?: (number | string) | null;
+			/** Column-level exceptions, key is the field name, and value is the following enumeration: Optional values are - 1000: No permission - 2000: Service fail - 2002: User not exist - 2003: Field not exist */
+			field_errors?: Record<string, (number | string)> | null;
+		}> | null;
+	};
+	'directoryEmployees.update': Record<string, LarkJsonValue>;
 	'documentBlocks.createChildren': {
 		/** Block information for children added */
 		children?: Array<{
@@ -82114,6 +89672,847 @@ export type LarkOperationOutputs = {
 		block_size?: number | null;
 		block_num?: number | null;
 	};
+	'meetingBots.getActiveMeeting': {
+		/** A collection of active meetings that the user is currently participating in, each element containing the meeting number, meeting ID, and meeting title information. */
+		meetings?: Array<{
+			/** Conference number */
+			meeting_no?: string | null;
+			/** Conference ID */
+			meeting_id?: string | null;
+			/** Conference title */
+			meeting_title?: string | null;
+		}> | null;
+	};
+	'meetingBots.join': {
+		/** Information about the meeting the bot joined, including the meeting ID, meeting number, start time, and topic. */
+		meeting?: {
+			/** The meeting unique identification ID is automatically generated by the system and is globally unique. It can be obtained through the meeting creation interface or the meeting list query interface. */
+			id?: string | null;
+			/** Meeting number, used for users to quickly join the meeting, supports number or letter format. Can be specified when the meeting is created or automatically generated by the system */
+			meeting_no?: string | null;
+			/** The meeting start time is YYYY-MM-DD HH: mm: ss and the time zone is UTC + 8. */
+			start_time?: string | null;
+			/** Conference theme, used to identify the content of the meeting, supports Chinese, English and special characters, with a length of no more than 128 characters */
+			topic?: string | null;
+		} | null;
+		/** Information about the bot user that joined the meeting, including its user ID and user type. */
+		join_user?: {
+			/** user ID */
+			id?: string | null;
+			/** user type Values: `1`: User type. Possible values are listed below.; `2`: Lark user.; `3`: Rooms user.; `4`: Document user.; `5`: Neo single-product user.; `6`: Neo single-product guest user.; `7`: PSTN user. */
+			user_type?: number | null;
+		} | null;
+	};
+	'meetingBots.leave': {
+		/** Leave user information */
+		leave_user?: {
+			/** user ID */
+			id?: string | null;
+			/** user type Values: `1`: lark user; `2`: Rooms User; `3`: document user; `4`: neo single product user; `5`: neo single product tourist user; `6`: pstn user; `7`: SIP user */
+			user_type?: number | null;
+		} | null;
+	};
+	'meetingBots.listEvents': {
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** A list of meeting events, including all key operation records during the meeting lifecycle. */
+		events?: Array<{
+			/** Unique event identifier, used for idempotency checks and event tracking. It can be obtained from the event creation API. */
+			event_id?: string | null;
+			/** Event type, used to distinguish events in different business scenarios, such as meeting creation, participant changes, and meeting end. */
+			event_type?: string | null;
+			/** Time when the event occurred, as an RFC 3339 date-time string, for example 2024-05-20T14:30:00+08:00. */
+			event_time?: string | null;
+			/** Event payload, containing business data corresponding to the event type, serialized as a JSON string. */
+			payload?: {
+				/** Meeting data */
+				meeting?: {
+					/** meetingID */
+					id?: string | null;
+					/** Meeting title */
+					topic?: string | null;
+					/** 9-digit meeting number */
+					meeting_no?: string | null;
+					/** Meeting start time (Unix time, in seconds) */
+					start_time?: string | null;
+					/** Meeting end time (Unix time, in seconds) */
+					end_time?: string | null;
+					/** Meeting host */
+					host_user?: {
+						/** User ID */
+						id?: string | null;
+						/** User type */
+						user_type?: number | null;
+						/** User role */
+						user_role?: number | null;
+						/** Username */
+						user_name?: string | null;
+					} | null;
+				} | null;
+				/** In-meeting activity subtype. Valid values: participant_joined / participant_left / transcript_received / chat_received / magic_share_started / magic_share_ended. */
+				activity_event_type?: string | null;
+				/** Participant join content. Populated when activity_event_type = participant_joined. */
+				participant_joined_items?: Array<{
+					/** Participant who joined the meeting. */
+					participant?: {
+						/** User ID */
+						id?: string | null;
+						/** User type */
+						user_type?: number | null;
+						/** User role */
+						user_role?: number | null;
+						/** Username */
+						user_name?: string | null;
+					} | null;
+					/** Join time (Unix time, in seconds) */
+					join_time?: (string | number) | null;
+				}> | null;
+				/** Participant leave content. Populated when activity_event_type = participant_left. */
+				participant_left_items?: Array<{
+					/** Participant who left the meeting. */
+					participant?: {
+						/** User ID */
+						id?: string | null;
+						/** User type */
+						user_type?: number | null;
+						/** User role */
+						user_role?: number | null;
+						/** User name */
+						user_name?: string | null;
+					} | null;
+					/** Reason for leaving the meeting. */
+					leave_reason?: number | null;
+					/** Leave time (millisecond timestamp). */
+					leave_time?: string | null;
+				}> | null;
+				/** Transcript content. Populated when activity_event_type = transcript_received. */
+				transcript_received_items?: Array<{
+					/** Speaker */
+					speaker?: {
+						/** User ID */
+						id?: string | null;
+						/** User type */
+						user_type?: number | null;
+						/** User role */
+						user_role?: number | null;
+						/** Username */
+						user_name?: string | null;
+					} | null;
+					/** Transcript text */
+					text?: string | null;
+					/** Language */
+					language?: string | null;
+					/** Sentence start time (millisecond timestamp). */
+					start_time_ms?: string | null;
+					/** Sentence end time (millisecond timestamp). */
+					end_time_ms?: string | null;
+					/** Sentence ID, used for deduplication and sorting. */
+					sentence_id?: string | null;
+				}> | null;
+				/** Chat message content. Populated when activity_event_type = chat_received. */
+				chat_received_items?: Array<{
+					/** sender */
+					operator?: {
+						/** User ID */
+						id?: string | null;
+						/** User type */
+						user_type?: number | null;
+						/** User role */
+						user_role?: number | null;
+						/** Username */
+						user_name?: string | null;
+					} | null;
+					/** Message ID */
+					message_id?: string | null;
+					/** Message type */
+					message_type?: number | null;
+					/** Message */
+					content?: string | null;
+					/** Send time (millisecond timestamp). */
+					send_time?: string | null;
+				}> | null;
+				/** Magic Share start content. Populated when activity_event_type = magic_share_started. */
+				magic_share_started_items?: Array<{
+					/** Operator who started Magic Share. */
+					operator?: {
+						/** User ID */
+						id?: string | null;
+						/** User type */
+						user_type?: number | null;
+						/** User role */
+						user_role?: number | null;
+						/** Username */
+						user_name?: string | null;
+					} | null;
+					/** Sharing session ID. */
+					share_id?: string | null;
+					/** Shared document information */
+					share_doc?: {
+						/** Doc URL */
+						url?: string | null;
+						/** Doc title */
+						title?: string | null;
+					} | null;
+					/** Magic Share start time (millisecond timestamp). */
+					time?: string | null;
+				}> | null;
+				/** Magic Share end content. Populated when activity_event_type = magic_share_ended. */
+				magic_share_ended_items?: Array<{
+					/** Operator who ended Magic Share. */
+					operator?: {
+						/** User ID */
+						id?: string | null;
+						/** User type */
+						user_type?: number | null;
+						/** User role */
+						user_role?: number | null;
+						/** User name */
+						user_name?: string | null;
+					} | null;
+					/** Sharing session ID. */
+					share_id?: string | null;
+					/** Magic Share end time (millisecond timestamp). */
+					time?: string | null;
+				}> | null;
+			} | null;
+		}> | null;
+	};
+	'meetingBots.sendMessage': {
+		/** The idempotent deduplicate ID actually used this time. If the request does not pass a uuid, the uuid generated by the server level is returned. */
+		uuid?: string | null;
+	};
+	'meetingBots.setCountdown': Record<string, LarkJsonValue>;
+	'meetingExports.download': FileOutput;
+	'meetingExports.exportMeetings': {
+		/** Task id */
+		task_id?: string | null;
+	};
+	'meetingExports.exportParticipantQuality': {
+		/** Task id */
+		task_id?: string | null;
+	};
+	'meetingExports.exportParticipants': {
+		/** Task id */
+		task_id?: string | null;
+	};
+	'meetingExports.exportRoomReservations': {
+		/** Task id */
+		task_id?: string | null;
+	};
+	'meetingExports.get': {
+		/** Task status Values: `1`: Processing; `2`: Fail; `3`: Done */
+		status?: number | null;
+		/** File download address */
+		url?: string | null;
+		/** file token */
+		file_token?: string | null;
+		/** fail message */
+		fail_msg?: string | null;
+	};
+	'meetingRecordings.get': {
+		/** Recording file data */
+		recording?: {
+			/** Recording file URL */
+			url?: string | null;
+			/** Total recording time (in ms) */
+			duration?: string | null;
+		} | null;
+	};
+	'meetingRecordings.setPermission': Record<string, LarkJsonValue>;
+	'meetingRecordings.start': Record<string, LarkJsonValue>;
+	'meetingRecordings.stop': Record<string, LarkJsonValue>;
+	'meetingReports.getDaily': {
+		/** Meeting reports */
+		meeting_report?: {
+			/** Total number of meetings */
+			total_meeting_count?: string | null;
+			/** Total meeting duration (in sec) */
+			total_meeting_duration?: string | null;
+			/** Total number of participants */
+			total_participant_count?: string | null;
+			/** List of daily meeting reports */
+			daily_report?: Array<{
+				/** Date (unix time in sec) */
+				date?: string | null;
+				/** Number of meetings */
+				meeting_count?: string | null;
+				/** Meeting duration (in sec) */
+				meeting_duration?: string | null;
+				/** Number of participants */
+				participant_count?: string | null;
+			}> | null;
+		} | null;
+	};
+	'meetingReports.getTopUsers': {
+		/** Top user list */
+		top_user_report?: Array<{
+			/** User ID */
+			id?: string | null;
+			/** User name */
+			name?: string | null;
+			/** User type Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+			user_type?: number | null;
+			/** Number of meetings */
+			meeting_count?: string | null;
+			/** Meeting duration (in min) */
+			meeting_duration?: string | null;
+		}> | null;
+	};
+	'meetingReports.listMeetings': {
+		/** Meeting list */
+		meeting_list?: Array<{
+			/** 9 digits meeting Number */
+			meeting_id?: string | null;
+			/** Conference theme */
+			meeting_topic?: string | null;
+			/** Organizer */
+			organizer?: string | null;
+			/** Department */
+			department?: string | null;
+			/** User ID */
+			user_id?: string | null;
+			/** Employee number */
+			employee_id?: string | null;
+			/** E-mail */
+			email?: string | null;
+			/** Phone Number */
+			mobile?: string | null;
+			/** Meeting start time */
+			meeting_start_time?: string | null;
+			/** Meeting end time */
+			meeting_end_time?: string | null;
+			/** Duration of the meeting */
+			meeting_duration?: string | null;
+			/** Number of participants */
+			number_of_participants?: string | null;
+			/** Audio */
+			audio?: boolean | null;
+			/** Video */
+			video?: boolean | null;
+			/** Share */
+			sharing?: boolean | null;
+			/** Recording */
+			recording?: boolean | null;
+			/** Telephone */
+			telephone?: boolean | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'meetingReports.listParticipantQuality': {
+		/** Participant quality list */
+		participant_quality_list?: Array<{
+			/** Network */
+			network?: {
+				/** Time */
+				time?: string | null;
+				/** Network delay */
+				network_delay?: string | null;
+				/** Bit rate (reception) */
+				bitrate_received?: string | null;
+				/** Packet Loss - Average (Received) */
+				packet_loss_avg_received?: string | null;
+				/** Packet loss - max (received) */
+				packet_loss_max_received?: string | null;
+				/** Bit rate (send) */
+				bitrate_sent?: string | null;
+				/** Packet loss - average (sent) */
+				packet_loss_avg_sent?: string | null;
+				/** Packet loss - max (send) */
+				packet_loss_max_sent?: string | null;
+			} | null;
+			/** Audio */
+			audio?: {
+				/** Time */
+				time?: string | null;
+				/** Microphone capture volume */
+				mic_input_volume?: string | null;
+				/** Speaker playback volume */
+				speaker_volume?: string | null;
+				/** Bit rate (reception) */
+				bitrate_received?: string | null;
+				/** Delay (reception) */
+				latency_received?: string | null;
+				/** Dithering (receiving) */
+				jitter_received?: string | null;
+				/** Bit rate (send) */
+				bitrate_sent?: string | null;
+				/** Delayed (send) */
+				latency_sent?: string | null;
+				/** Dithering (send) */
+				jitter_sent?: string | null;
+			} | null;
+			/** Video */
+			video?: {
+				/** Time */
+				time?: string | null;
+				/** Bit rate (reception) */
+				bitrate_received?: string | null;
+				/** Delay (reception) */
+				latency_received?: string | null;
+				/** Dithering (receiving) */
+				jitter_received?: string | null;
+				/** Maximum resolution (reception) */
+				maximum_resolution_received?: string | null;
+				/** Frame rate (receive) */
+				framerate_received?: string | null;
+				/** Bit rate (send) */
+				bitrate_sent?: string | null;
+				/** Delayed (send) */
+				latency_sent?: string | null;
+				/** Dithering (send) */
+				jitter_sent?: string | null;
+				/** Maximum resolution (send) */
+				maximum_resolution_sent?: string | null;
+				/** Frame rate (send) */
+				framerate_sent?: string | null;
+			} | null;
+			/** Share screen */
+			screen_sharing?: {
+				/** Time */
+				time?: string | null;
+				/** Bit rate (reception) */
+				bitrate_received?: string | null;
+				/** Delay (reception) */
+				latency_received?: string | null;
+				/** Dithering (receiving) */
+				jitter_received?: string | null;
+				/** Maximum resolution (reception) */
+				maximum_resolution_received?: string | null;
+				/** Frame rate (receive) */
+				framerate_received?: string | null;
+				/** Bit rate (send) */
+				bitrate_sent?: string | null;
+				/** Delayed (send) */
+				latency_sent?: string | null;
+				/** Dithering (send) */
+				jitter_sent?: string | null;
+				/** Maximum resolution (send) */
+				maximum_resolution_sent?: string | null;
+				/** Frame rate (send) */
+				framerate_sent?: string | null;
+			} | null;
+			/** CPU usage */
+			cpu_usage?: {
+				/** Time */
+				time?: string | null;
+				/** Average CPU usage on the client side */
+				client_avg_cpu_usage?: string | null;
+				/** Maximum CPU usage on client side */
+				client_max_cpu_usage?: string | null;
+				/** Average CPU usage of the system */
+				system_avg_cpu_usage?: string | null;
+				/** System maximum CPU usage */
+				system_max_cpu_usage?: string | null;
+			} | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'meetingReports.listParticipants': {
+		/** List of participants */
+		participants?: Array<{
+			/** Attendee */
+			participant_name?: string | null;
+			/** Department */
+			department?: string | null;
+			/** User ID */
+			user_id?: string | null;
+			/** Employee number */
+			employee_id?: string | null;
+			/** Telephone */
+			phone?: string | null;
+			/** E-mail */
+			email?: string | null;
+			/** Equipment */
+			device?: string | null;
+			/** Client side version */
+			app_version?: string | null;
+			/** Public IP */
+			public_ip?: string | null;
+			/** Intranet IP */
+			internal_ip?: string | null;
+			/** Proxy service */
+			use_rtc_proxy?: boolean | null;
+			/** Location */
+			location?: string | null;
+			/** Network type */
+			network_type?: string | null;
+			/** Connection type */
+			protocol?: string | null;
+			/** Microphone */
+			microphone?: string | null;
+			/** Loudspeaker */
+			speaker?: string | null;
+			/** Camera */
+			camera?: string | null;
+			/** Audio */
+			audio?: boolean | null;
+			/** Video */
+			video?: boolean | null;
+			/** Share */
+			sharing?: boolean | null;
+			/** Time of joining the meeting */
+			join_time?: string | null;
+			/** Time of departure */
+			leave_time?: string | null;
+			/** Duration of participation */
+			time_in_meeting?: string | null;
+			/** Reason for leaving */
+			leave_reason?: string | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'meetingReports.listRoomReservations': {
+		/** Meeting room reservation list */
+		room_reservation_list?: Array<{
+			/** Conference room id */
+			room_id?: string | null;
+			/** Conference room name */
+			room_name?: string | null;
+			/** Conference theme */
+			event_title?: string | null;
+			/** Reserve person */
+			reserver?: string | null;
+			/** The department to which the reserver belongs */
+			department_of_reserver?: string | null;
+			/** Number of people invited */
+			guests_number?: string | null;
+			/** Number of recipients */
+			accepted_number?: string | null;
+			/** Meeting start time */
+			event_start_time?: string | null;
+			/** Meeting end time */
+			event_end_time?: string | null;
+			/** Duration of the meeting */
+			event_duration?: string | null;
+			/** Meeting room reservation status */
+			reservation_status?: string | null;
+			/** Check in device */
+			check_in_device?: string | null;
+			/** Meeting room check-in status */
+			room_check_in_status?: string | null;
+			/** Meeting room check-in time */
+			check_in_time?: string | null;
+			/** Whether to release early */
+			is_release_early?: string | null;
+			/** Release person */
+			releasing_person?: string | null;
+			/** Release time */
+			releasing_time?: string | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'meetingReservations.create': {
+		/** Schedule data */
+		reserve?: {
+			/** Reservation ID (unique identifier of the reservation, not meeting ID, meeting ID is only generated after the meeting starts) */
+			id?: string | null;
+			/** 9-digit meeting number (Lark users can join the meeting by entering this number) */
+			meeting_no?: string | null;
+			/** Meeting link (Lark users can join the meeting by clicking the meeting link) */
+			url?: string | null;
+			/** APPLink is used to open Lark App for joining. "{?}" is the placeholder, which is used to configure the parameters for joining the meeting and should be replaced with a specific value: 0 indicates Disabled and 1 indicates Enabled. Users can set the status of their microphone, speaker, and camera… */
+			app_link?: string | null;
+			/** Meeting to livestream link */
+			live_link?: string | null;
+			/** Expiration time (Unix time in seconds) */
+			end_time?: string | null;
+		} | null;
+		/** Reserve params correction check infomation */
+		reserve_correction_check_info?: {
+			/** Invalid host id list */
+			invalid_host_id_list?: Array<string> | null;
+		} | null;
+	};
+	'meetingReservations.delete': Record<string, LarkJsonValue>;
+	'meetingReservations.get': {
+		/** Schedule data */
+		reserve?: {
+			/** Reservation ID (unique identifier of the reservation, not meeting ID, meeting ID is only generated after the meeting starts) */
+			id?: string | null;
+			/** 9-digit meeting number (Lark users can join the meeting by entering this number) */
+			meeting_no?: string | null;
+			/** Meeting link (Lark users can join the meeting by clicking the meeting link) */
+			url?: string | null;
+			/** APPLink is used to open Lark App for joining. "{?}" is the placeholder, which is used to configure the parameters for joining the meeting and should be replaced with a specific value: 0 indicates Disabled and 1 indicates Enabled. Users can set the status of their microphone, speaker, and camera… */
+			app_link?: string | null;
+			/** Meeting to livestream link */
+			live_link?: string | null;
+			/** Expiration time (Unix time in seconds) */
+			end_time?: string | null;
+			/** Expiration status Values: `1`: Not expired; `2`: Expired */
+			expire_status?: number | null;
+			/** ID of the user who scheduled */
+			reserve_user_id?: string | null;
+			/** Meeting settings */
+			meeting_settings?: {
+				/** Meeting topic */
+				topic?: string | null;
+				/** List of permission configurations for a meeting. If the same configuration option exists, the relationship between them is "Logical OR" (that is, the permission is obtained if any one of them is true). */
+				action_permissions?: Array<{
+					/** Permission options Values: `1`: Whether a participant can be a host; `2`: Whether a participant can invite other participants; `3`: Whether a participant can join a meeting */
+					permission?: number | null;
+					/** List of permission checkers. The relationship between permission checkers is "Logical OR" (that is, the permission is obtained if any one of them is true). */
+					permission_checkers?: Array<{
+						/** Type of the fields to be checked Values: `1`: User ID (check_list fill in the user ID); `2`: User type (check_list optional values are "1": lark user, "2": rooms users, "6": pstn users, "7": sip user); `3`: Tenant ID (check_list fill in the tenant_key) */
+						check_field?: number | null;
+						/** Check method Values: `1`: Being in the check_list indicates that the participant has the permission (allowlist); `2`: Not being in the check_list indicates that the participant has the permission (blocklist) */
+						check_mode?: number | null;
+						/** Check the list of fields (fill in the corresponding content according to the type of check_field) */
+						check_list?: Array<string> | null;
+					}> | null;
+				}> | null;
+				/** Initial type of meeting Values: `1`: Multi-person meeting; `2`: 1v1 calling */
+				meeting_initial_type?: number | null;
+				/** 1v1 calling related parameters */
+				call_setting?: {
+					/** User being called */
+					callee?: {
+						/** User ID */
+						id?: string | null;
+						/** User type. Only user type 6 (PSTN user) is supported. Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+						user_type?: number | null;
+						/** PSTN/SIP information */
+						pstn_sip_info?: {
+							/** Temporary nickname set for a PSTN/SIP user */
+							nickname?: string | null;
+							/** PSTN/SIP host number, in the format of [International Access Code]-[Area Code][Phone Number]. Only domestic mobile numbers and fixed-line telephone numbers are supported. */
+							main_address?: string | null;
+						} | null;
+					} | null;
+				} | null;
+				/** Whether to enable automatic recording when using Lark video conference, the default is false */
+				auto_record?: boolean | null;
+				/** Assign host list params */
+				assign_host_list?: Array<{
+					/** User type Values: `1`: Lark user */
+					user_type?: number | null;
+					/** User ID */
+					id?: string | null;
+				}> | null;
+			} | null;
+		} | null;
+	};
+	'meetingReservations.getActiveMeeting': {
+		/** Meeting data */
+		meeting?: {
+			/** Meeting ID (Unique identifier of video conference, generated after the conference is started) */
+			id?: string | null;
+			/** Meeting topic */
+			topic?: string | null;
+			/** Meeting link (Lark users can join the meeting by clicking the meeting link) */
+			url?: string | null;
+			/** Meeting number */
+			meeting_no?: string | null;
+			/** Meeting creation time (Unix time in seconds) */
+			create_time?: string | null;
+			/** Meeting start time (Unix time in seconds) */
+			start_time?: string | null;
+			/** Meeting end time (Unix time in seconds) */
+			end_time?: string | null;
+			/** Host */
+			host_user?: {
+				/** User ID */
+				id?: string | null;
+				/** User type Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+				user_type?: number | null;
+			} | null;
+			/** Meeting status Values: `1`: Calling; `2`: In progress; `3`: Ended */
+			status?: number | null;
+			/** Maximum number of participants */
+			participant_count?: string | null;
+			/** Total number of participants */
+			participant_count_accumulated?: string | null;
+			/** Participant list */
+			participants?: Array<{
+				/** User ID */
+				id?: string | null;
+				/** First joining time, which is a UNIX timestamp in seconds. */
+				first_join_time?: string | null;
+				/** Final leaving time, which is a UNIX timestamp in seconds. */
+				final_leave_time?: string | null;
+				/** Cumulative time in the meeting (in seconds) */
+				in_meeting_duration?: string | null;
+				/** User type Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+				user_type?: number | null;
+				/** Whether the participant is a host */
+				is_host?: boolean | null;
+				/** Whether the participant is a co-host */
+				is_cohost?: boolean | null;
+				/** Whether the participant is external */
+				is_external?: boolean | null;
+				/** Participant status Values: `1`: Calling; `2`: In the meeting; `3`: Ringing; `4`: Not in the meeting or has left the meeting */
+				status?: number | null;
+			}> | null;
+			/** Capability used in the meeting */
+			ability?: {
+				/** Indicates whether to use video */
+				use_video?: boolean | null;
+				/** Indicates whether to use audio */
+				use_audio?: boolean | null;
+				/** Indicates whether to use screen sharing */
+				use_share_screen?: boolean | null;
+				/** Indicates whether to use Magic Share */
+				use_follow_screen?: boolean | null;
+				/** Indicates whether to use recording */
+				use_recording?: boolean | null;
+				/** Indicates whether to use PSTN */
+				use_pstn?: boolean | null;
+			} | null;
+		} | null;
+	};
+	'meetingReservations.update': {
+		/** Schedule data */
+		reserve?: {
+			/** Reservation ID (unique identifier of the reservation, not meeting ID, meeting ID is only generated after the meeting starts) */
+			id?: string | null;
+			/** 9-digit meeting number (Lark users can join the meeting by entering this number) */
+			meeting_no?: string | null;
+			/** Meeting link (Lark users can join the meeting by clicking the meeting link) */
+			url?: string | null;
+			/** Meeting to livestream link */
+			live_link?: string | null;
+			/** Expiration time (Unix time in seconds) */
+			end_time?: string | null;
+			/** Expiration status Values: `1`: Not expired; `2`: Expired */
+			expire_status?: number | null;
+		} | null;
+		/** Reserve params correction check infomation */
+		reserve_correction_check_info?: {
+			/** Invalid host id list */
+			invalid_host_id_list?: Array<string> | null;
+		} | null;
+	};
+	'meetings.end': Record<string, LarkJsonValue>;
+	'meetings.get': {
+		/** Meeting data */
+		meeting?: {
+			/** Meeting ID (Unique identifier of video conference, generated after the conference is started) */
+			id?: string | null;
+			/** Meeting topic */
+			topic?: string | null;
+			/** Meeting link (Lark users can join the meeting by clicking the meeting link) */
+			url?: string | null;
+			/** Meeting number */
+			meeting_no?: string | null;
+			/** Meeting creation time (Unix time in seconds) */
+			create_time?: string | null;
+			/** Meeting start time (Unix time in seconds) */
+			start_time?: string | null;
+			/** Meeting end time (Unix time in seconds) */
+			end_time?: string | null;
+			/** Host */
+			host_user?: {
+				/** User ID */
+				id?: string | null;
+				/** User type Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+				user_type?: number | null;
+			} | null;
+			/** Meeting status Values: `1`: Calling; `2`: In progress; `3`: Ended */
+			status?: number | null;
+			/** Maximum number of participants */
+			participant_count?: string | null;
+			/** Total number of participants */
+			participant_count_accumulated?: string | null;
+			/** Participant list */
+			participants?: Array<{
+				/** User ID */
+				id?: string | null;
+				/** First joining time, which is a UNIX timestamp in seconds. */
+				first_join_time?: string | null;
+				/** Final leaving time, which is a UNIX timestamp in seconds. */
+				final_leave_time?: string | null;
+				/** Cumulative time in the meeting (in seconds) */
+				in_meeting_duration?: string | null;
+				/** User type Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+				user_type?: number | null;
+				/** Whether the participant is a host */
+				is_host?: boolean | null;
+				/** Whether the participant is a co-host */
+				is_cohost?: boolean | null;
+				/** Whether the participant is external */
+				is_external?: boolean | null;
+				/** Participant status Values: `1`: Calling; `2`: In the meeting; `3`: Ringing; `4`: Not in the meeting or has left the meeting */
+				status?: number | null;
+			}> | null;
+			/** Capability used in the meeting */
+			ability?: {
+				/** Indicates whether to use video */
+				use_video?: boolean | null;
+				/** Indicates whether to use audio */
+				use_audio?: boolean | null;
+				/** Indicates whether to use screen sharing */
+				use_share_screen?: boolean | null;
+				/** Indicates whether to use Magic Share */
+				use_follow_screen?: boolean | null;
+				/** Indicates whether to use recording */
+				use_recording?: boolean | null;
+				/** Indicates whether to use PSTN */
+				use_pstn?: boolean | null;
+			} | null;
+		} | null;
+	};
+	'meetings.invite': {
+		/** Invitation result */
+		invite_results?: Array<{
+			/** User ID */
+			id?: string | null;
+			/** User type Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+			user_type?: number | null;
+			/** Invitation result Values: `1`: Invitation succeeded; `2`: Invitation failed */
+			status?: number | null;
+		}> | null;
+	};
+	'meetings.listByNumber': {
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Meeting brief list */
+		meeting_briefs?: Array<{
+			/** Meeting ID (Unique identifier of video conference, generated after the conference is started) */
+			id?: string | null;
+			/** Meeting topic */
+			topic?: string | null;
+			/** Meeting link (Lark users can join the meeting by clicking the meeting link) */
+			url?: string | null;
+			/** Meeting number */
+			meeting_no?: string | null;
+		}> | null;
+	};
+	'meetings.removeParticipants': {
+		/** Removal result */
+		kickout_results?: Array<{
+			/** User ID */
+			id?: string | null;
+			/** User type Values: `1`: lark user; `2`: rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: pstn user; `7`: sip user */
+			user_type?: number | null;
+			/** Removal result Values: `1`: Remove succeeded; `2`: Remove failed */
+			result?: number | null;
+		}> | null;
+	};
+	'meetings.setHost': {
+		/** The current host in the meeting */
+		host_user?: {
+			/** User ID */
+			id?: string | null;
+			/** User type Values: `1`: Lark user; `2`: Rooms user; `3`: Docs user; `4`: neo Lark Meetings user; `5`: neo Lark Meetings guest; `6`: PSTN user; `7`: SIP user */
+			user_type?: number | null;
+		} | null;
+	};
 	'messageFiles.download': FileOutput;
 	'messageFiles.upload': {
 		/** File key */
@@ -82590,6 +90989,682 @@ export type LarkOperationOutputs = {
 		upper_message_id?: string | null;
 	};
 	'messages.updateCard': Record<string, LarkJsonValue>;
+	'minutes.get': {
+		/** Minute basic information */
+		minute?: {
+			/** Minute token */
+			token?: string | null;
+			/** Owner ID */
+			owner_id?: string | null;
+			/** Minute creation timestamp (ms level) */
+			create_time?: string | null;
+			/** Minute title */
+			title?: string | null;
+			/** Minute cover Link */
+			cover?: string | null;
+			/** Minute video duration (ms level) */
+			duration?: string | null;
+			/** Minute link */
+			url?: string | null;
+		} | null;
+	};
+	'minutes.getMedia': {
+		/** Download link for audio or video file */
+		download_url?: string | null;
+	};
+	'minutes.getStatistics': {
+		/** Minute browsing information statistics */
+		statistics?: {
+			/** Number of user views */
+			user_view_count?: string | null;
+			/** Number of page views */
+			page_view_count?: string | null;
+			/** User browse list */
+			user_view_list?: Array<{
+				/** User ID */
+				user_id?: string | null;
+				/** User's most recently viewed timestamp (ms level) */
+				view_time?: string | null;
+			}> | null;
+		} | null;
+	};
+	'minutes.getTranscript': FileOutput;
+	'momentsPosts.get': {
+		/** Post entity */
+		post?: {
+			/** Posting user ID (the type is the type passed in the request, only the value under the real name) */
+			user_id?: string | null;
+			/** Post content */
+			content?: string | null;
+			/** Image key list (Download is not supported currently) */
+			image_key_list?: Array<string> | null;
+			/** Token for media files (Not supported currently) */
+			media_file_token?: string | null;
+			/** Number of comments */
+			comment_count?: number | null;
+			/** Post reactions and their number */
+			reaction_set?: {
+				/** Reaction list */
+				reactions?: Array<{
+					/** Type of reaction */
+					type?: string | null;
+					/** Number of reactions of this type */
+					count?: number | null;
+				}> | null;
+				/** Number of all reactions */
+				total_count?: number | null;
+			} | null;
+			/** Post ID */
+			id?: string | null;
+			/** Post creation time, format rfc3339, E.g. "2006-01-02T15:04:05Z07:00" */
+			create_time?: string | null;
+			/** Video cover image (Not supported currently) */
+			media_cover_image_key?: string | null;
+			/** The categories the post belongs to */
+			category_ids?: Array<string> | null;
+			/** Post link */
+			link?: string | null;
+			/** Post User type Values: `1`: Real name; `2`: Nickname; `3`: Anonymous; `4`: Official Account */
+			user_type?: number | null;
+			/** Dislike count */
+			dislike_count?: number | null;
+		} | null;
+	};
+	'okrPeriods.list': {
+		/** Pagination flag */
+		page_token?: string | null;
+		/** Is there more */
+		has_more?: boolean | null;
+		/** Data item */
+		items?: Array<{
+			/** ID */
+			id?: string | null;
+			/** Chinese name */
+			zh_name?: string | null;
+			/** English name */
+			en_name?: string | null;
+			/** Enabled status Values: `0`: Default; `1`: Normal; `2`: Invalid; `3`: Hidden */
+			status?: number | null;
+		}> | null;
+	};
+	'okrProgress.create': {
+		/** OKR progress ID */
+		progress_id?: string | null;
+		/** Progress update time, milliseconds */
+		modify_time?: string | null;
+		/** Progress, Corresponding Content Details */
+		content?: {
+			/** The document structure is arranged in rows, each row of content is a Block */
+			blocks?: Array<{
+				/** Document element type Values: `paragraph`: Text paragraph; `gallery`: Picture */
+				type?: string | null;
+				/** Text paragraph */
+				paragraph?: {
+					/** Paragraph style */
+					style?: {
+						/** Numbered list/unordered list/task list */
+						list?: {
+							/** List type Values: `number`: Numbered list; `bullet`: Unordered list; `checkBox`: Task list; `checkedBox`: List of completed tasks; `indent`: Tab indentation */
+							type?: string | null;
+							/** The indentation level of the list, support to specify the indentation of a line, except for the code block list support to set the indentation, support 1-16 indentation, the value range: [1,16] */
+							indentLevel?: number | null;
+							/** The line number used to specify the list, which is only effective for numbered list and code blocks. If indentation is set for numbered list, the line number may appear as letters or Roman numerals */
+							number?: number | null;
+						} | null;
+					} | null;
+					/** Paragraph elements form a paragraph */
+					elements?: Array<{
+						/** Element type Values: `textRun`: Text element; `docsLink`: Document link element; `person`: @User type element */
+						type?: string | null;
+						/** Text */
+						textRun?: {
+							/** Specific text content */
+							text?: string | null;
+							/** Styling of text content, support for BIUS, colors, etc */
+							style?: {
+								/** Bold or not */
+								bold?: boolean | null;
+								/** Whether to delete */
+								strikeThrough?: boolean | null;
+								/** Background color */
+								backColor?: {
+									/** Red, value range [0,255] */
+									red?: number | null;
+									/** Green, value range [0,255] */
+									green?: number | null;
+									/** Blue, value range [0,255] */
+									blue?: number | null;
+									/** Transparency, value range [0,1] */
+									alpha?: number | null;
+								} | null;
+								/** Font color */
+								textColor?: {
+									/** Red, value range [0,255] */
+									red?: number | null;
+									/** Green, value range [0,255] */
+									green?: number | null;
+									/** Blue, value range [0,255] */
+									blue?: number | null;
+									/** Transparency, value range [0,1] */
+									alpha?: number | null;
+								} | null;
+								/** Link address */
+								link?: {
+									/** Link address */
+									url?: string | null;
+								} | null;
+							} | null;
+						} | null;
+						/** Lark Cloud Document */
+						docsLink?: {
+							/** Lark cloud document link address */
+							url?: string | null;
+							/** Lark Cloud Document Title */
+							title?: string | null;
+						} | null;
+						/** @User */
+						person?: {
+							/** Employee OpenID */
+							openId?: string | null;
+						} | null;
+					}> | null;
+				} | null;
+				/** Picture */
+				gallery?: {
+					/** Picture elements */
+					imageList?: Array<{
+						/** Image token, obtained through the upload image interface */
+						fileToken?: string | null;
+						/** src */
+						src?: string | null;
+						/** Picture width in px */
+						width?: number | null;
+						/** Picture height, unit px */
+						height?: number | null;
+					}> | null;
+				} | null;
+			}> | null;
+		} | null;
+	};
+	'okrProgress.delete': Record<string, LarkJsonValue>;
+	'okrProgress.get': {
+		/** OKR progress ID */
+		progress_id?: string | null;
+		/** Progress update time, milliseconds */
+		modify_time?: string | null;
+		/** Progress, Corresponding Content Details */
+		content?: {
+			/** The document structure is arranged in rows, each row of content is a Block */
+			blocks?: Array<{
+				/** Document element type Values: `paragraph`: Text paragraph; `gallery`: Picture */
+				type?: string | null;
+				/** Text paragraph */
+				paragraph?: {
+					/** Paragraph style */
+					style?: {
+						/** Numbered list/unordered list/task list */
+						list?: {
+							/** List type Values: `number`: Numbered list; `bullet`: Unordered list; `checkBox`: Task list; `checkedBox`: List of completed tasks; `indent`: Tab indentation */
+							type?: string | null;
+							/** The indentation level of the list, support to specify the indentation of a line, except for the code block list support to set the indentation, support 1-16 indentation, the value range: [1,16] */
+							indentLevel?: number | null;
+							/** The line number used to specify the list, which is only effective for numbered list and code blocks. If indentation is set for numbered list, the line number may appear as letters or Roman numerals */
+							number?: number | null;
+						} | null;
+					} | null;
+					/** Paragraph elements form a paragraph */
+					elements?: Array<{
+						/** Element type Values: `textRun`: Text element; `docsLink`: Document link element; `person`: @User type element */
+						type?: string | null;
+						/** Text */
+						textRun?: {
+							/** Specific text content */
+							text?: string | null;
+							/** Styling of text content, support for BIUS, colors, etc */
+							style?: {
+								/** Bold or not */
+								bold?: boolean | null;
+								/** Whether to delete */
+								strikeThrough?: boolean | null;
+								/** Background color */
+								backColor?: {
+									/** Red, value range [0,255] */
+									red?: number | null;
+									/** Green, value range [0,255] */
+									green?: number | null;
+									/** Blue, value range [0,255] */
+									blue?: number | null;
+									/** Transparency, value range [0,1] */
+									alpha?: number | null;
+								} | null;
+								/** Font color */
+								textColor?: {
+									/** Red, value range [0,255] */
+									red?: number | null;
+									/** Green, value range [0,255] */
+									green?: number | null;
+									/** Blue, value range [0,255] */
+									blue?: number | null;
+									/** Transparency, value range [0,1] */
+									alpha?: number | null;
+								} | null;
+								/** Link address */
+								link?: {
+									/** Link address */
+									url?: string | null;
+								} | null;
+							} | null;
+						} | null;
+						/** Lark Cloud Document */
+						docsLink?: {
+							/** Lark cloud document link address */
+							url?: string | null;
+							/** Lark Cloud Document Title */
+							title?: string | null;
+						} | null;
+						/** @User */
+						person?: {
+							/** Employee OpenID */
+							openId?: string | null;
+						} | null;
+					}> | null;
+				} | null;
+				/** Picture */
+				gallery?: {
+					/** Picture elements */
+					imageList?: Array<{
+						/** Image token, obtained through the upload image interface */
+						fileToken?: string | null;
+						/** src */
+						src?: string | null;
+						/** Picture width in px */
+						width?: number | null;
+						/** Picture height, unit px */
+						height?: number | null;
+					}> | null;
+				} | null;
+			}> | null;
+		} | null;
+	};
+	'okrProgress.update': {
+		/** OKR progress ID */
+		progress_id?: string | null;
+		/** Progress update time, milliseconds */
+		modify_time?: string | null;
+		/** Progress, Corresponding Content Details */
+		content?: {
+			/** The document structure is arranged in rows, each row of content is a Block */
+			blocks?: Array<{
+				/** Document element type Values: `paragraph`: Text paragraph; `gallery`: Picture */
+				type?: string | null;
+				/** Text paragraph */
+				paragraph?: {
+					/** Paragraph style */
+					style?: {
+						/** Numbered list/unordered list/task list */
+						list?: {
+							/** List type Values: `number`: Numbered list; `bullet`: Unordered list; `checkBox`: Task list; `checkedBox`: List of completed tasks; `indent`: Tab indentation */
+							type?: string | null;
+							/** The indentation level of the list, support to specify the indentation of a line, except for the code block list support to set the indentation, support 1-16 indentation, the value range: [1,16] */
+							indentLevel?: number | null;
+							/** The line number used to specify the list, which is only effective for numbered list and code blocks. If indentation is set for numbered list, the line number may appear as letters or Roman numerals */
+							number?: number | null;
+						} | null;
+					} | null;
+					/** Paragraph elements form a paragraph */
+					elements?: Array<{
+						/** Element type Values: `textRun`: Text element; `docsLink`: Document link element; `person`: @User type element */
+						type?: string | null;
+						/** Text */
+						textRun?: {
+							/** Specific text content */
+							text?: string | null;
+							/** Styling of text content, support for BIUS, colors, etc */
+							style?: {
+								/** Bold or not */
+								bold?: boolean | null;
+								/** Whether to delete */
+								strikeThrough?: boolean | null;
+								/** Background color */
+								backColor?: {
+									/** Red, value range [0,255] */
+									red?: number | null;
+									/** Green, value range [0,255] */
+									green?: number | null;
+									/** Blue, value range [0,255] */
+									blue?: number | null;
+									/** Transparency, value range [0,1] */
+									alpha?: number | null;
+								} | null;
+								/** Font color */
+								textColor?: {
+									/** Red, value range [0,255] */
+									red?: number | null;
+									/** Green, value range [0,255] */
+									green?: number | null;
+									/** Blue, value range [0,255] */
+									blue?: number | null;
+									/** Transparency, value range [0,1] */
+									alpha?: number | null;
+								} | null;
+								/** Link address */
+								link?: {
+									/** Link address */
+									url?: string | null;
+								} | null;
+							} | null;
+						} | null;
+						/** Lark Cloud Document */
+						docsLink?: {
+							/** Lark cloud document link address */
+							url?: string | null;
+							/** Lark Cloud Document Title */
+							title?: string | null;
+						} | null;
+						/** @User */
+						person?: {
+							/** Employee OpenID */
+							openId?: string | null;
+						} | null;
+					}> | null;
+				} | null;
+				/** Picture */
+				gallery?: {
+					/** Picture elements */
+					imageList?: Array<{
+						/** Image token, obtained through the upload image interface */
+						fileToken?: string | null;
+						/** src */
+						src?: string | null;
+						/** Picture width in px */
+						width?: number | null;
+						/** Picture height, unit px */
+						height?: number | null;
+					}> | null;
+				} | null;
+			}> | null;
+		} | null;
+	};
+	'okrProgress.uploadImage': {
+		/** Image token */
+		file_token?: string | null;
+		/** Image Download Link */
+		url?: string | null;
+	};
+	'okrs.getMany': {
+		/** OKR List */
+		okr_list?: Array<{
+			/** Id */
+			id?: string | null;
+			/** Access to OKR Values: `0`: No permission; `1`: Has permission */
+			permission?: number | null;
+			/** period_id */
+			period_id?: string | null;
+			/** Name */
+			name?: string | null;
+			/** Objective list */
+			objective_list?: Array<{
+				/** Objective ID */
+				id?: string | null;
+				/** Permissions Values: `0`: No permission; `1`: Has permission */
+				permission?: number | null;
+				/** Objective content */
+				content?: string | null;
+				/** Objective progress record content */
+				progress_report?: string | null;
+				/** Objective score (0 - 100) */
+				score?: number | null;
+				/** Objective weight (0 - 100) */
+				weight?: number | null;
+				/** Objective progress */
+				progress_rate?: {
+					/** Objective progress percent > = 0 */
+					percent?: number | null;
+					/** Objective progress status - "-1" not yet - "0" normal - "1" risk - "2" postpone */
+					status?: string | null;
+				} | null;
+				/** Objective KeyResult List */
+				kr_list?: Array<{
+					/** Key Result ID */
+					id?: string | null;
+					/** KeyResult */
+					content?: string | null;
+					/** KeyResult (0 - 100) */
+					score?: number | null;
+					/** KeyResult weight (0 - 100) (abandoned) */
+					weight?: number | null;
+					/** KeyResult weight (0 - 100) */
+					kr_weight?: number | null;
+					/** KR Progress */
+					progress_rate?: {
+						/** Objective progress percent > = 0 */
+						percent?: number | null;
+						/** Objective progress status - "-1" not yet - "0" normal - "1" risk - "2" postpone */
+						status?: string | null;
+					} | null;
+					/** Progress list for this KeyResult */
+					progress_record_list?: Array<{
+						/** OKR progress record ID */
+						id?: string | null;
+					}> | null;
+					/** Last progress percentage update time, milliseconds */
+					progress_rate_percent_last_updated_time?: string | null;
+					/** Last status update in milliseconds */
+					progress_rate_status_last_updated_time?: string | null;
+					/** The last time you added or edited progress in the sidebar, in milliseconds */
+					progress_record_last_updated_time?: string | null;
+					/** Time of last edit of progress/notes, milliseconds */
+					progress_report_last_updated_time?: string | null;
+					/** Last score update time, milliseconds */
+					score_last_updated_time?: string | null;
+					/** Deadline, milliseconds */
+					deadline?: string | null;
+					/** List of persons referred to in the Objective */
+					mentioned_user_list?: Array<{
+						/** User open_id */
+						open_id?: string | null;
+						/** User user_id */
+						user_id?: string | null;
+					}> | null;
+				}> | null;
+				/** List of Objectives aligned to the Objective */
+				aligned_objective_list?: Array<{
+					/** Objective ID */
+					id?: string | null;
+					/** OKR ID */
+					okr_id?: string | null;
+					/** Owner of the Objective */
+					owner?: {
+						/** User open_id */
+						open_id?: string | null;
+						/** User user_id */
+						user_id?: string | null;
+					} | null;
+				}> | null;
+				/** List of Objectives to which the Objective is aligned */
+				aligning_objective_list?: Array<{
+					/** Objective ID */
+					id?: string | null;
+					/** OKR ID */
+					okr_id?: string | null;
+					/** Owner of the Objective */
+					owner?: {
+						/** User open_id */
+						open_id?: string | null;
+						/** User user_id */
+						user_id?: string | null;
+					} | null;
+				}> | null;
+				/** Progress list for this Objective */
+				progress_record_list?: Array<{
+					/** OKR progress record ID */
+					id?: string | null;
+				}> | null;
+				/** Last progress percentage update time, milliseconds */
+				progress_rate_percent_last_updated_time?: string | null;
+				/** Last status update in milliseconds */
+				progress_rate_status_last_updated_time?: string | null;
+				/** The last time you added or edited progress in the sidebar, in milliseconds */
+				progress_record_last_updated_time?: string | null;
+				/** Time of last edit of progress/notes, milliseconds */
+				progress_report_last_updated_time?: string | null;
+				/** Last score update time, milliseconds */
+				score_last_updated_time?: string | null;
+				/** Deadline, milliseconds */
+				deadline?: string | null;
+				/** List of persons referred to in the Objective */
+				mentioned_user_list?: Array<{
+					/** User open_id */
+					open_id?: string | null;
+					/** User user_id */
+					user_id?: string | null;
+				}> | null;
+			}> | null;
+			/** OKR Confirmation Status Values: `0`: Initial state; `1`: Pending/uncommitted; `2`: Pending / pending confirmation; `3`: Rejected/suggested; `4`: Passed/confirmed */
+			confirm_status?: number | null;
+		}> | null;
+	};
+	'okrs.listForUser': {
+		/** Total number of OKR cycles */
+		total?: number | null;
+		/** OKR List */
+		okr_list?: Array<{
+			/** Id */
+			id?: string | null;
+			/** Access to OKR Values: `0`: No permission; `1`: Has permission */
+			permission?: number | null;
+			/** period_id */
+			period_id?: string | null;
+			/** Name */
+			name?: string | null;
+			/** Objective list */
+			objective_list?: Array<{
+				/** Objective ID */
+				id?: string | null;
+				/** Permissions Values: `0`: No permission; `1`: Has permission */
+				permission?: number | null;
+				/** Objective content */
+				content?: string | null;
+				/** Objective progress record content */
+				progress_report?: string | null;
+				/** Objective score (0 - 100) */
+				score?: number | null;
+				/** Objective weight (0 - 100) */
+				weight?: number | null;
+				/** Objective progress */
+				progress_rate?: {
+					/** Objective progress percent > = 0 */
+					percent?: number | null;
+					/** Objective progress status */
+					status?: string | null;
+				} | null;
+				/** Objective KeyResult List */
+				kr_list?: Array<{
+					/** Key Result ID */
+					id?: string | null;
+					/** KeyResult */
+					content?: string | null;
+					/** KeyResult (0 - 100) */
+					score?: number | null;
+					/** KeyResult weight (0 - 100) (abandoned) */
+					weight?: number | null;
+					/** KeyResult weight (0 - 100) */
+					kr_weight?: number | null;
+					/** KR Progress */
+					progress_rate?: {
+						/** Objective progress percent > = 0 */
+						percent?: number | null;
+						/** Objective progress status */
+						status?: string | null;
+					} | null;
+					/** Progress list for this KeyResult */
+					progress_record_list?: Array<{
+						/** OKR progress record ID */
+						id?: string | null;
+					}> | null;
+					/** Last progress percentage update time, milliseconds */
+					progress_rate_percent_last_updated_time?: string | null;
+					/** Last status update in milliseconds */
+					progress_rate_status_last_updated_time?: string | null;
+					/** The last time you added or edited progress in the sidebar, in milliseconds */
+					progress_record_last_updated_time?: string | null;
+					/** Time of last edit of progress/notes, milliseconds */
+					progress_report_last_updated_time?: string | null;
+					/** Last score update time, milliseconds */
+					score_last_updated_time?: string | null;
+					/** Deadline, milliseconds */
+					deadline?: string | null;
+					/** List of persons referred to in the Objective */
+					mentioned_user_list?: Array<{
+						/** User open_id */
+						open_id?: string | null;
+						/** User user_id */
+						user_id?: string | null;
+					}> | null;
+				}> | null;
+				/** List of Objectives aligned to the Objective */
+				aligned_objective_list?: Array<{
+					/** Objective ID */
+					id?: string | null;
+					/** OKR ID */
+					okr_id?: string | null;
+					/** Owner of the Objective */
+					owner?: {
+						/** User open_id */
+						open_id?: string | null;
+						/** User user_id */
+						user_id?: string | null;
+					} | null;
+				}> | null;
+				/** List of Objectives to which the Objective is aligned */
+				aligning_objective_list?: Array<{
+					/** Objective ID */
+					id?: string | null;
+					/** OKR ID */
+					okr_id?: string | null;
+					/** Owner of the Objective */
+					owner?: {
+						/** User open_id */
+						open_id?: string | null;
+						/** User user_id */
+						user_id?: string | null;
+					} | null;
+				}> | null;
+				/** Progress list for this Objective */
+				progress_record_list?: Array<{
+					/** OKR progress record ID */
+					id?: string | null;
+				}> | null;
+				/** Last progress percentage update time, milliseconds */
+				progress_rate_percent_last_updated_time?: string | null;
+				/** Last status update in milliseconds */
+				progress_rate_status_last_updated_time?: string | null;
+				/** The last time you added or edited progress in the sidebar, in milliseconds */
+				progress_record_last_updated_time?: string | null;
+				/** Time of last edit of progress/notes, milliseconds */
+				progress_report_last_updated_time?: string | null;
+				/** Last score update time, milliseconds */
+				score_last_updated_time?: string | null;
+				/** Deadline, milliseconds */
+				deadline?: string | null;
+				/** List of persons referred to in the Objective */
+				mentioned_user_list?: Array<{
+					/** User open_id */
+					open_id?: string | null;
+					/** User user_id */
+					user_id?: string | null;
+				}> | null;
+			}> | null;
+			/** OKR Confirmation Status Values: `0`: Initial state; `1`: Pending/uncommitted; `2`: Pending / pending confirmation; `3`: Rejected/suggested; `4`: Passed/confirmed */
+			confirm_status?: number | null;
+		}> | null;
+	};
+	'outboundIps.list': {
+		/** outbound ip */
+		ip_list?: Array<string> | null;
+		page_token?: string | null;
+		has_more?: boolean | null;
+	};
 	'permissions.addMember': {
 		/** Information about the user for whom you need to add the permissions. */
 		member?: {
@@ -82880,6 +91955,782 @@ export type LarkOperationOutputs = {
 		/** Public mailbox name */
 		name?: string | null;
 	};
+	'reservationSettings.getAdmins': {
+		/** Reserve admin configuration */
+		reserve_admin_config?: {
+			/** Reserve admin departments */
+			depts?: Array<{
+				/** Reserve admin department ID */
+				department_id?: string | null;
+			}> | null;
+			/** Reserve admin users */
+			users?: Array<{
+				/** Reserve admin user ID */
+				user_id?: string | null;
+			}> | null;
+		} | null;
+	};
+	'reservationSettings.getForm': {
+		/** Reserve form config */
+		reserve_form_config?: {
+			/** Reserve form switch, true means open, false means close */
+			reserve_form?: boolean | null;
+			/** List of notifiers */
+			notified_users?: Array<{
+				/** Reserve admin user ID */
+				user_id?: string | null;
+			}> | null;
+			/** notified_time that no later than the start of the meeting when receiving the notification (unit: minute/hour/day) */
+			notified_time?: number | null;
+			/** Time unit, 1 is minute; 2 is hour; 3 is day, default is day */
+			time_unit?: number | null;
+		} | null;
+	};
+	'reservationSettings.getScope': {
+		/** reservation approval settings */
+		approve_config?: {
+			/** approval_switch: 0 means closed, 1 means open. Note : 1. If the value is not set, the value of the original switch will not be updated, but the approval_condition is required at this time 2. When the value is set to 1, approval_condition is required 3. When the value is set to 0, other fields of… */
+			approval_switch?: number | null;
+			/** approval_condition: 0 means that all reservations require approval, 1 means that approval is required for those that meet the conditions Note : meeting_duration is required when approval_condition is 1 */
+			approval_condition?: number | null;
+			/** bookings exceeding meeting_duration need to be approved (unit: hour, value range [0.1-99]) Note : 1. When the approval_condition is 0, if the value is not set when updating, the default update is 99. 2. If the incoming value exceeds 2 decimal places, it will be automatically rounded to the… */
+			meeting_duration?: number | null;
+			/** Approvers list, when the approval_switch is 1, at least one approver needs to be set */
+			approvers?: Array<{
+				/** Reserve admin user ID */
+				user_id?: string | null;
+			}> | null;
+		} | null;
+		/** reservation time settings */
+		time_config?: {
+			/** reservation time switch: 0 for off, 1 for on */
+			time_switch?: number | null;
+			/** the earliest time when the conference room can be reserved in advance (unit: day, value range [1-730]) Note : When not filled in, the default update is 365 */
+			days_in_advance?: number | null;
+			/** You can start booking from opening_hour on the opening day (unit: second, value range [0,86400]) Note : 1. If not filled in, it will be updated to 28800 by default 2. If the filled value is not a multiple of 60, it will be automatically updated to the nearest integer multiple of 60. */
+			opening_hour?: string | null;
+			/** The start time of the daily scheduled time range (unit: second, value range [0,86400]) Note : 1. When not filled in, it will be updated to 0 by default, and the end_time filled in at this time must not be less than 30. 2. When both start_time and end_time are filled in, end_time should be at… */
+			start_time?: string | null;
+			/** End time of daily pre-determinable time range (unit: second, value range [0,86400]) Note : 1. When not filled in, the default update is 86400, and the start_time filled in at this time must not be greater than or equal to 86370. 2. When both start_time and end_time are filled in, end_time must… */
+			end_time?: string | null;
+			/** The upper limit of the duration of a single conference room reservation (unit: hour, value range [1,99]) Note : The default update is 2 when not filled in */
+			max_duration?: number | null;
+		} | null;
+		/** reservation range settings */
+		reserve_scope_config?: {
+			/** The range of members that can book conference: 0 for some members, 1 for all members. Note : 1. This value is required. 2. When set to 0, at least 1 reservation department or reservation person is required */
+			allow_all_users?: number | null;
+			/** List of available members */
+			allow_users?: Array<{
+				/** Reserve admin user ID */
+				user_id?: string | null;
+			}> | null;
+			/** List of available departments */
+			allow_depts?: Array<{
+				/** Reserve admin department ID */
+				department_id?: string | null;
+			}> | null;
+		} | null;
+	};
+	'reservationSettings.updateAdmins': Record<string, LarkJsonValue>;
+	'reservationSettings.updateForm': Record<string, LarkJsonValue>;
+	'reservationSettings.updateScope': Record<string, LarkJsonValue>;
+	'roomAlerts.list': {
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Alarm record */
+		items?: Array<{
+			/** Alarm ID */
+			alert_id?: string | null;
+			/** The specific name of the conference room/server that trigger the alarm rules */
+			resource_scope?: string | null;
+			/** Monitoring object to trigger alarm rules Values: `1`: Rooms; `2`: Checkboard; `3`: Roombox; `4`: Room tv share; `5`: Sip; `6`: Erc; `7`: Room sensor */
+			monitor_target?: number | null;
+			/** Description of the rules of the alarm rules */
+			alert_strategy?: string | null;
+			/** Alarm notification time (UNIX time, unit SEC) */
+			alert_time?: string | null;
+			/** Alarm level: serious/warning/reminder Values: `0`: Reminder; `1`: Warning; `2`: Serious */
+			alert_level?: number | null;
+			/** Alarm contact */
+			contacts?: Array<{
+				/** Alarm contact type Values: `1`: User; `2`: User group; `3`: Department */
+				contact_type?: number | null;
+				/** Contact name */
+				contact_name?: string | null;
+			}> | null;
+			/** notify methods */
+			notifyMethods?: (Array<number> | Array<Array<number>>) | null;
+			/** Alert rule */
+			alertRule?: string | null;
+			/** Alarm process time (UNIX time, unit SEC) */
+			process_time?: string | null;
+			/** Alarm recover time (UNIX time, unit SEC) */
+			recover_time?: string | null;
+			/** Alarm process status Values: `0`: Wait process; `1`: Wait process; `2`: Processing; `3`: Recover; `4`: Recover */
+			process_status?: number | null;
+		}> | null;
+	};
+	'roomConfigs.query': {
+		/** Lark room background */
+		room_background?: string | null;
+		/** Lark sign board background */
+		display_background?: string | null;
+		/** Lark room digital labels */
+		digital_signage?: {
+			/** Enable digital label function or not */
+			enable?: boolean | null;
+			/** Whether to mute the video */
+			mute?: boolean | null;
+			/** Start playing n min after the meeting ends，should be between 1~720.(Only available for Lark room digital labels) */
+			start_display?: number | null;
+			/** End playing n min before the meeting starts, should be between 1~720.(Only available for Lark room digital labels) */
+			stop_display?: number | null;
+			/** Material list */
+			materials?: Array<{
+				/** Material ID. When uploading a new material, the material ID needs to be set to empty. */
+				id?: string | null;
+				/** Material name */
+				name?: string | null;
+				/** Material type Values: `1`: Image; `2`: Video; `3`: GIF */
+				material_type?: number | null;
+				/** Material URL */
+				url?: string | null;
+				/** Play duration (in sec), should be between 1~43200. */
+				duration?: number | null;
+				/** Material cover URL */
+				cover?: string | null;
+				/** Material file md5 */
+				md5?: string | null;
+				/** Material file vid */
+				vid?: string | null;
+				/** Material desc */
+				size?: string | null;
+			}> | null;
+		} | null;
+		/** Lark room box digital signage */
+		room_box_digital_signage?: {
+			/** Enable digital label function or not */
+			enable?: boolean | null;
+			/** Whether to mute the video */
+			mute?: boolean | null;
+			/** Start playing n min after the meeting ends，should be between 1~720.(Only available for Lark room digital labels) */
+			start_display?: number | null;
+			/** End playing n min before the meeting starts, should be between 1~720.(Only available for Lark room digital labels) */
+			stop_display?: number | null;
+			/** Material list */
+			materials?: Array<{
+				/** Material ID. When uploading a new material, the material ID needs to be set to empty. */
+				id?: string | null;
+				/** Material name */
+				name?: string | null;
+				/** Material type Values: `1`: Image; `2`: Video; `3`: GIF */
+				material_type?: number | null;
+				/** Material URL */
+				url?: string | null;
+				/** Play duration (in sec), should be between 1~43200. */
+				duration?: number | null;
+				/** Material cover URL */
+				cover?: string | null;
+				/** Material file md5 */
+				md5?: string | null;
+				/** Material file vid */
+				vid?: string | null;
+				/** Material desc */
+				size?: string | null;
+			}> | null;
+		} | null;
+		/** Room status */
+		room_status?: {
+			/** Available status of room */
+			status?: boolean | null;
+			/** Future available status of room */
+			schedule_status?: boolean | null;
+			/** Room disable start time */
+			disable_start_time?: string | null;
+			/** Room disable end time */
+			disable_end_time?: string | null;
+			/** Room disable reason */
+			disable_reason?: string | null;
+			/** Contact user ID */
+			contact_ids?: Array<string> | null;
+			/** Notice content sent to users when room disabled */
+			disable_notice?: boolean | null;
+			/** Notice content sent to contact users when room resumed */
+			resume_notice?: boolean | null;
+		} | null;
+	};
+	'roomConfigs.set': Record<string, LarkJsonValue>;
+	'roomConfigs.setCheckboardAccessCode': {
+		/** Access Code */
+		access_code?: string | null;
+	};
+	'roomConfigs.setRoomAccessCode': {
+		/** access code */
+		access_code?: string | null;
+	};
+	'roomLevels.create': {
+		/** Room level details */
+		room_level?: {
+			/** Room level ID */
+			room_level_id?: string | null;
+			/** Room level name */
+			name?: string | null;
+			/** Parent room level ID */
+			parent_id?: string | null;
+			/** Room level path */
+			path?: Array<string> | null;
+			/** Whether the room level has child levels */
+			has_child?: boolean | null;
+			/** Custom room level ID */
+			custom_group_id?: string | null;
+		} | null;
+	};
+	'roomLevels.delete': Record<string, LarkJsonValue>;
+	'roomLevels.get': {
+		/** Room level details */
+		room_level?: {
+			/** Room level ID */
+			room_level_id?: string | null;
+			/** Room level name */
+			name?: string | null;
+			/** Parent room level ID */
+			parent_id?: string | null;
+			/** Room level path */
+			path?: Array<string> | null;
+			/** Whether the room level has child levels */
+			has_child?: boolean | null;
+			/** Custom room level ID */
+			custom_group_id?: string | null;
+		} | null;
+	};
+	'roomLevels.getMany': {
+		/** Room level list */
+		items?: Array<{
+			/** Room level ID */
+			room_level_id?: string | null;
+			/** Room level name */
+			name?: string | null;
+			/** Parent room level ID */
+			parent_id?: string | null;
+			/** Room level path */
+			path?: Array<string> | null;
+			/** Whether the room level has child levels */
+			has_child?: boolean | null;
+			/** Custom room level ID */
+			custom_group_id?: string | null;
+		}> | null;
+	};
+	'roomLevels.list': {
+		/** Returned meeting room level list */
+		items?: Array<{
+			/** Room level ID */
+			room_level_id?: string | null;
+			/** Room level name */
+			name?: string | null;
+			/** Parent room level ID */
+			parent_id?: string | null;
+			/** Room level path */
+			path?: Array<string> | null;
+			/** Whether the room level has child levels */
+			has_child?: boolean | null;
+			/** Custom room level ID */
+			custom_group_id?: string | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'roomLevels.search': {
+		/** Room level ID list */
+		level_ids?: Array<string> | null;
+	};
+	'roomLevels.update': Record<string, LarkJsonValue>;
+	'roomScopeConfigs.get': {
+		/** Configuration of current node */
+		current_config?: {
+			/** Scope type Values: `1`: Room level; `2`: Room */
+			scope_type?: number | null;
+			/** Scope ID */
+			scope_id?: string | null;
+			/** Room configuration of a scope */
+			scope_config?: {
+				/** Lark room background */
+				room_background?: string | null;
+				/** Lark sign board background */
+				display_background?: string | null;
+				/** Lark room digital labels */
+				digital_signage?: {
+					/** Enable digital label function or not */
+					enable?: boolean | null;
+					/** Whether to mute the video */
+					mute?: boolean | null;
+					/** Start playing n min after the meeting ends，should be between 1~720.(Only available for Lark room digital labels) */
+					start_display?: number | null;
+					/** End playing n min before the meeting starts, should be between 1~720.(Only available for Lark room digital labels) */
+					stop_display?: number | null;
+					/** Material list */
+					materials?: Array<{
+						/** Material ID. When uploading a new material, the material ID needs to be set to empty. */
+						id?: string | null;
+						/** Material name */
+						name?: string | null;
+						/** Material type Values: `1`: Image; `2`: Video; `3`: GIF */
+						material_type?: number | null;
+						/** Material URL */
+						url?: string | null;
+						/** Play duration (in sec), should be between 1~43200. */
+						duration?: number | null;
+						/** Material cover URL */
+						cover?: string | null;
+						/** Material file md5 */
+						md5?: string | null;
+						/** Material file vid */
+						vid?: string | null;
+						/** Material desc */
+						size?: string | null;
+					}> | null;
+				} | null;
+				/** Lark room box digital signage */
+				room_box_digital_signage?: {
+					/** Enable digital label function or not */
+					enable?: boolean | null;
+					/** Whether to mute the video */
+					mute?: boolean | null;
+					/** Start playing n min after the meeting ends，should be between 1~720.(Only available for Lark room digital labels) */
+					start_display?: number | null;
+					/** End playing n min before the meeting starts, should be between 1~720.(Only available for Lark room digital labels) */
+					stop_display?: number | null;
+					/** Material list */
+					materials?: Array<{
+						/** Material ID. When uploading a new material, the material ID needs to be set to empty. */
+						id?: string | null;
+						/** Material name */
+						name?: string | null;
+						/** Material type Values: `1`: Image; `2`: Video; `3`: GIF */
+						material_type?: number | null;
+						/** Material URL */
+						url?: string | null;
+						/** Play duration (in sec), should be between 1~43200. */
+						duration?: number | null;
+						/** Material cover URL */
+						cover?: string | null;
+						/** Material file md5 */
+						md5?: string | null;
+						/** Material file vid */
+						vid?: string | null;
+						/** Material desc */
+						size?: string | null;
+					}> | null;
+				} | null;
+				/** Room status */
+				room_status?: {
+					/** Available status of room */
+					status?: boolean | null;
+					/** Future available status of room */
+					schedule_status?: boolean | null;
+					/** Room disable start time */
+					disable_start_time?: string | null;
+					/** Room disable end time */
+					disable_end_time?: string | null;
+					/** Room disable reason */
+					disable_reason?: string | null;
+					/** Contact user ID */
+					contact_ids?: Array<string> | null;
+					/** Notice content sent to users when room disabled */
+					disable_notice?: boolean | null;
+					/** Notice content sent to contact users when room resumed */
+					resume_notice?: boolean | null;
+				} | null;
+			} | null;
+		} | null;
+		/** Configurations of all parent nodes of current node */
+		origin_configs?: Array<{
+			/** Scope type Values: `1`: Room level; `2`: Room */
+			scope_type?: number | null;
+			/** Scope ID */
+			scope_id?: string | null;
+			/** Room configuration of a scope */
+			scope_config?: {
+				/** Lark room background */
+				room_background?: string | null;
+				/** Lark sign board background */
+				display_background?: string | null;
+				/** Lark room digital labels */
+				digital_signage?: {
+					/** Enable digital label function or not */
+					enable?: boolean | null;
+					/** Whether to mute the video */
+					mute?: boolean | null;
+					/** Start playing n min after the meeting ends，should be between 1~720.(Only available for Lark room digital labels) */
+					start_display?: number | null;
+					/** End playing n min before the meeting starts, should be between 1~720.(Only available for Lark room digital labels) */
+					stop_display?: number | null;
+					/** Material list */
+					materials?: Array<{
+						/** Material ID. When uploading a new material, the material ID needs to be set to empty. */
+						id?: string | null;
+						/** Material name */
+						name?: string | null;
+						/** Material type Values: `1`: Image; `2`: Video; `3`: GIF */
+						material_type?: number | null;
+						/** Material URL */
+						url?: string | null;
+						/** Play duration (in sec), should be between 1~43200. */
+						duration?: number | null;
+						/** Material cover URL */
+						cover?: string | null;
+						/** Material file md5 */
+						md5?: string | null;
+						/** Material file vid */
+						vid?: string | null;
+						/** Material desc */
+						size?: string | null;
+					}> | null;
+				} | null;
+				/** Lark room box digital signage */
+				room_box_digital_signage?: {
+					/** Enable digital label function or not */
+					enable?: boolean | null;
+					/** Whether to mute the video */
+					mute?: boolean | null;
+					/** Start playing n min after the meeting ends，should be between 1~720.(Only available for Lark room digital labels) */
+					start_display?: number | null;
+					/** End playing n min before the meeting starts, should be between 1~720.(Only available for Lark room digital labels) */
+					stop_display?: number | null;
+					/** Material list */
+					materials?: Array<{
+						/** Material ID. When uploading a new material, the material ID needs to be set to empty. */
+						id?: string | null;
+						/** Material name */
+						name?: string | null;
+						/** Material type Values: `1`: Image; `2`: Video; `3`: GIF */
+						material_type?: number | null;
+						/** Material URL */
+						url?: string | null;
+						/** Play duration (in sec), should be between 1~43200. */
+						duration?: number | null;
+						/** Material cover URL */
+						cover?: string | null;
+						/** Material file md5 */
+						md5?: string | null;
+						/** Material file vid */
+						vid?: string | null;
+						/** Material desc */
+						size?: string | null;
+					}> | null;
+				} | null;
+				/** Room status */
+				room_status?: {
+					/** Available status of room */
+					status?: boolean | null;
+					/** Future available status of room */
+					schedule_status?: boolean | null;
+					/** Room disable start time */
+					disable_start_time?: string | null;
+					/** Room disable end time */
+					disable_end_time?: string | null;
+					/** Room disable reason */
+					disable_reason?: string | null;
+					/** Contact user ID */
+					contact_ids?: Array<string> | null;
+					/** Notice content sent to users when room disabled */
+					disable_notice?: boolean | null;
+					/** Notice content sent to contact users when room resumed */
+					resume_notice?: boolean | null;
+				} | null;
+			} | null;
+		}> | null;
+	};
+	'roomScopeConfigs.set': Record<string, LarkJsonValue>;
+	'rooms.create': {
+		/** Meeting room details */
+		room?: {
+			/** Room ID */
+			room_id?: string | null;
+			/** Room name */
+			name?: string | null;
+			/** Room capacity */
+			capacity?: number | null;
+			/** Room description */
+			description?: string | null;
+			/** Room display ID */
+			display_id?: string | null;
+			/** Custom room ID */
+			custom_room_id?: string | null;
+			/** Parent room level ID */
+			room_level_id?: string | null;
+			/** Room level path */
+			path?: Array<string> | null;
+			/** Room status */
+			room_status?: {
+				/** Available status of room */
+				status?: boolean | null;
+				/** Future available status of room */
+				schedule_status?: boolean | null;
+				/** Room disable start time */
+				disable_start_time?: string | null;
+				/** Room disable end time */
+				disable_end_time?: string | null;
+				/** Room disable reason */
+				disable_reason?: string | null;
+				/** Contact user ID */
+				contact_ids?: Array<string> | null;
+				/** Notice content sent to users when room disabled */
+				disable_notice?: boolean | null;
+				/** Notice content sent to contact users when room resumed */
+				resume_notice?: boolean | null;
+			} | null;
+			/** device information */
+			device?: Array<{
+				/** device name */
+				name?: string | null;
+			}> | null;
+		} | null;
+	};
+	'rooms.delete': Record<string, LarkJsonValue>;
+	'rooms.get': {
+		/** Meeting room details */
+		room?: {
+			/** Room ID */
+			room_id?: string | null;
+			/** Room name */
+			name?: string | null;
+			/** Room capacity */
+			capacity?: number | null;
+			/** Room description */
+			description?: string | null;
+			/** Room display ID */
+			display_id?: string | null;
+			/** Custom room ID */
+			custom_room_id?: string | null;
+			/** Parent room level ID */
+			room_level_id?: string | null;
+			/** Room level path */
+			path?: Array<string> | null;
+			/** Room status */
+			room_status?: {
+				/** Available status of room */
+				status?: boolean | null;
+				/** Future available status of room */
+				schedule_status?: boolean | null;
+				/** Room disable start time */
+				disable_start_time?: string | null;
+				/** Room disable end time */
+				disable_end_time?: string | null;
+				/** Room disable reason */
+				disable_reason?: string | null;
+				/** Contact user ID */
+				contact_ids?: Array<string> | null;
+				/** Notice content sent to users when room disabled */
+				disable_notice?: boolean | null;
+				/** Notice content sent to contact users when room resumed */
+				resume_notice?: boolean | null;
+			} | null;
+			/** device information */
+			device?: Array<{
+				/** device name */
+				name?: string | null;
+			}> | null;
+		} | null;
+	};
+	'rooms.getMany': {
+		/** Room details */
+		items?: Array<{
+			/** Room ID */
+			room_id?: string | null;
+			/** Room name */
+			name?: string | null;
+			/** Room capacity */
+			capacity?: number | null;
+			/** Room description */
+			description?: string | null;
+			/** Room display ID */
+			display_id?: string | null;
+			/** Custom room ID */
+			custom_room_id?: string | null;
+			/** Parent room level ID */
+			room_level_id?: string | null;
+			/** Room level path */
+			path?: Array<string> | null;
+			/** Room status */
+			room_status?: {
+				/** Available status of room */
+				status?: boolean | null;
+				/** Future available status of room */
+				schedule_status?: boolean | null;
+				/** Room disable start time */
+				disable_start_time?: string | null;
+				/** Room disable end time */
+				disable_end_time?: string | null;
+				/** Room disable reason */
+				disable_reason?: string | null;
+				/** Contact user ID */
+				contact_ids?: Array<string> | null;
+				/** Notice content sent to users when room disabled */
+				disable_notice?: boolean | null;
+				/** Notice content sent to contact users when room resumed */
+				resume_notice?: boolean | null;
+			} | null;
+			/** device information */
+			device?: Array<{
+				/** device name */
+				name?: string | null;
+			}> | null;
+		}> | null;
+	};
+	'rooms.list': {
+		/** Returned meeting room list */
+		rooms?: Array<{
+			/** Room ID */
+			room_id?: string | null;
+			/** Room name */
+			name?: string | null;
+			/** Room capacity */
+			capacity?: number | null;
+			/** Room description */
+			description?: string | null;
+			/** Room display ID */
+			display_id?: string | null;
+			/** Custom room ID */
+			custom_room_id?: string | null;
+			/** Parent room level ID */
+			room_level_id?: string | null;
+			/** Room level path */
+			path?: Array<string> | null;
+			/** Room status */
+			room_status?: {
+				/** Available status of room */
+				status?: boolean | null;
+				/** Future available status of room */
+				schedule_status?: boolean | null;
+				/** Room disable start time */
+				disable_start_time?: string | null;
+				/** Room disable end time */
+				disable_end_time?: string | null;
+				/** Room disable reason */
+				disable_reason?: string | null;
+				/** Contact user ID */
+				contact_ids?: Array<string> | null;
+				/** Notice content sent to users when room disabled */
+				disable_notice?: boolean | null;
+				/** Notice content sent to contact users when room resumed */
+				resume_notice?: boolean | null;
+			} | null;
+			/** device information */
+			device?: Array<{
+				/** device name */
+				name?: string | null;
+			}> | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'rooms.search': {
+		/** Returned meeting room list */
+		rooms?: Array<{
+			/** Room ID */
+			room_id?: string | null;
+			/** Room name */
+			name?: string | null;
+			/** Room capacity */
+			capacity?: number | null;
+			/** Room description */
+			description?: string | null;
+			/** Room display ID */
+			display_id?: string | null;
+			/** Custom room ID */
+			custom_room_id?: string | null;
+			/** Parent room level ID */
+			room_level_id?: string | null;
+			/** Room level path */
+			path?: Array<string> | null;
+			/** Room status */
+			room_status?: {
+				/** Available status of room */
+				status?: boolean | null;
+				/** Future available status of room */
+				schedule_status?: boolean | null;
+				/** Room disable start time */
+				disable_start_time?: string | null;
+				/** Room disable end time */
+				disable_end_time?: string | null;
+				/** Room disable reason */
+				disable_reason?: string | null;
+				/** Contact user ID */
+				contact_ids?: Array<string> | null;
+				/** Notice content sent to users when room disabled */
+				disable_notice?: boolean | null;
+				/** Notice content sent to contact users when room resumed */
+				resume_notice?: boolean | null;
+			} | null;
+			/** device information */
+			device?: Array<{
+				/** device name */
+				name?: string | null;
+			}> | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'rooms.update': Record<string, LarkJsonValue>;
+	'search.docs': {
+		/** Total number of matching results (secondary paging reference) */
+		total?: number | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Search result list */
+		res_units?: Array<{
+			/** title highlighting */
+			title_highlighted?: string | null;
+			/** summary highlighting */
+			summary_highlighted?: string | null;
+			/** result type Values: `DOC`: Doc entity; `WIKI`: Wiki type */
+			entity_type?: string | null;
+			/** Document search meta-information */
+			result_meta?: {
+				/** document type Values: `DOC`: Document; `SHEET`: form; `BITABLE`: Bitable; `MINDNOTE`: mind map; `FILE`: file; `WIKI`: Wiki; `DOCX`: New version of the document; `FOLDER`: Space Folder; `CATALOG`: Wiki2.0 folder; `SLIDES`: New version slides; `SHORTCUT`: shortcut */
+				doc_types?: string | null;
+				/** Update timestamp (seconds) */
+				update_time?: number | null;
+				/** Document link */
+				url?: string | null;
+				/** owner name */
+				owner_name?: string | null;
+				/** Owner OpenID */
+				owner_id?: string | null;
+				/** Whether cross-tenant */
+				is_cross_tenant?: boolean | null;
+				/** Document creation timestamp (seconds) */
+				create_time?: number | null;
+				/** Last time timestamp was opened (seconds) */
+				last_open_time?: number | null;
+				/** Last edited user OpenID */
+				edit_user_id?: string | null;
+				/** Last Edit User Name */
+				edit_user_name?: string | null;
+				/** Document token */
+				token?: string | null;
+			} | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+	};
+	'search.messages': {
+		/** Message IDs */
+		items?: Array<string> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
 	'sheetFilters.create': Record<string, LarkJsonValue>;
 	'sheetFilters.delete': Record<string, LarkJsonValue>;
 	'sheetFilters.get': {
@@ -83131,6 +92982,184 @@ export type LarkOperationOutputs = {
 		spreadsheetToken?: string | null;
 		/** spreadsheet title */
 		title?: string | null;
+	};
+	'systemStatuses.closeMany': {
+		/** Close result */
+		result_list?: Array<{
+			/** User id */
+			user_id?: string | null;
+			/** Close result Values: `success`: Success; `fail`: Failed; `invisible_user_id`: User is not visible; `invalid_user_id`: User id is not valid; `resign_user_id`: User leaves */
+			result?: string | null;
+		}> | null;
+	};
+	'systemStatuses.create': {
+		/** System status */
+		system_status?: {
+			/** System status id */
+			system_status_id?: string | null;
+			/** System status title, the number of characters in the title should be in the range of 1 to 20. Titles of different system statuses cannot be repeated. Notice: - one Chinese character=two English character=two other language character */
+			title?: string | null;
+			/** System status i18n title, the number of characters in the title should be in the range of 1 to 20. Any title in i18n_title cannot be repeated between different system statuses. Notice - one Chinese character=two English character=two other language character. */
+			i18n_title?: {
+				/** Chinese name */
+				zh_cn?: string | null;
+				/** English name */
+				en_us?: string | null;
+				/** Japanese name */
+				ja_jp?: string | null;
+			} | null;
+			/** Icon Icon optional value Values: `GeneralDoNotDisturb`: GeneralDoNotDisturb; `GeneralInMeetingBusy`: GeneralInMeetingBusy; `Coffee`: Coffee; `GeneralBusinessTrip`: GeneralBusinessTrip; `GeneralWorkFromHome`: GeneralWorkFromHome; `StatusEnjoyLife`: StatusEnjoyLife; `GeneralTravellingCar`:… */
+			icon_key?: string | null;
+			/** Color Values: `BLUE`: BLUE; `GRAY`: GRAY; `INDIGO`: INDIGO; `WATHET`: WATHET; `GREEN`: GREEN; `TURQUOISE`: TURQUOISE; `YELLOW`: YELLOW; `LIME`: LIME; `RED`: RED; `ORANGE`: ORANGE; `PURPLE`: PURPLE; `VIOLET`: VIOLET; `CARMINE`: CARMINE */
+			color?: string | null;
+			/** The smaller the value, the higher the priority of the display. Different system status cannot have the same priority. */
+			priority?: number | null;
+			/** Sync setting */
+			sync_setting?: {
+				/** Is open by default */
+				is_open_by_default?: boolean | null;
+				/** System status sync title, the number of characters in the title should be in the range of 1 to 30. Notice: - one Chinese character=two English character=two other language character. */
+				title?: string | null;
+				/** System status sync i18n title, the number of characters in the title should be in the range of 1 to 30. Notice: - one Chinese character=two English character=two other language character. */
+				i18n_title?: {
+					/** Chinese name */
+					zh_cn?: string | null;
+					/** English name */
+					en_us?: string | null;
+					/** Japanese name */
+					ja_jp?: string | null;
+				} | null;
+				/** System status sync explain, the number of characters in the explain should be in the range of 1 to 60. Notice: - one Chinese character=two English character=two other language character. */
+				explain?: string | null;
+				/** System status sync i18n explain, the number of characters in the explain should be in the range of 1 to 60. Notice: - one Chinese character=two English character=two other language character. */
+				i18n_explain?: {
+					/** Chinese name */
+					zh_cn?: string | null;
+					/** English name */
+					en_us?: string | null;
+					/** Japanese name */
+					ja_jp?: string | null;
+				} | null;
+			} | null;
+		} | null;
+	};
+	'systemStatuses.delete': Record<string, LarkJsonValue>;
+	'systemStatuses.list': {
+		/** Tenant system status list */
+		items?: Array<{
+			/** System status id */
+			system_status_id?: string | null;
+			/** System status title, the number of characters in the title should be in the range of 1 to 20. Titles of different system statuses cannot be repeated. Notice: - one Chinese character=two English character=two other language character */
+			title?: string | null;
+			/** System status i18n title, the number of characters in the title should be in the range of 1 to 20. Any title in i18n_title cannot be repeated between different system statuses. Notice - one Chinese character=two English character=two other language character. */
+			i18n_title?: {
+				/** Chinese name */
+				zh_cn?: string | null;
+				/** English name */
+				en_us?: string | null;
+				/** Japanese name */
+				ja_jp?: string | null;
+			} | null;
+			/** Icon Icon optional value Values: `GeneralDoNotDisturb`: GeneralDoNotDisturb; `GeneralInMeetingBusy`: GeneralInMeetingBusy; `Coffee`: Coffee; `GeneralBusinessTrip`: GeneralBusinessTrip; `GeneralWorkFromHome`: GeneralWorkFromHome; `StatusEnjoyLife`: StatusEnjoyLife; `GeneralTravellingCar`:… */
+			icon_key?: string | null;
+			/** Color Values: `BLUE`: BLUE; `GRAY`: GRAY; `INDIGO`: INDIGO; `WATHET`: WATHET; `GREEN`: GREEN; `TURQUOISE`: TURQUOISE; `YELLOW`: YELLOW; `LIME`: LIME; `RED`: RED; `ORANGE`: ORANGE; `PURPLE`: PURPLE; `VIOLET`: VIOLET; `CARMINE`: CARMINE */
+			color?: string | null;
+			/** The smaller the value, the higher the priority of the display. Different system status cannot have the same priority. */
+			priority?: number | null;
+			/** Sync setting */
+			sync_setting?: {
+				/** Is open by default */
+				is_open_by_default?: boolean | null;
+				/** System status sync title, the number of characters in the title should be in the range of 1 to 30. Notice: - one Chinese character=two English character=two other language character. */
+				title?: string | null;
+				/** System status sync i18n title, the number of characters in the title should be in the range of 1 to 30. Notice: - one Chinese character=two English character=two other language character. */
+				i18n_title?: {
+					/** Chinese name */
+					zh_cn?: string | null;
+					/** English name */
+					en_us?: string | null;
+					/** Japanese name */
+					ja_jp?: string | null;
+				} | null;
+				/** System status sync explain, the number of characters in the explain should be in the range of 1 to 60. Notice: - one Chinese character=two English character=two other language character. */
+				explain?: string | null;
+				/** System status sync i18n explain, the number of characters in the explain should be in the range of 1 to 60. Notice: - one Chinese character=two English character=two other language character. */
+				i18n_explain?: {
+					/** Chinese name */
+					zh_cn?: string | null;
+					/** English name */
+					en_us?: string | null;
+					/** Japanese name */
+					ja_jp?: string | null;
+				} | null;
+			} | null;
+		}> | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+	};
+	'systemStatuses.openMany': {
+		/** Open result */
+		result_list?: Array<{
+			/** User id */
+			user_id?: string | null;
+			/** End time, the incoming timestamp should be in seconds, and the current time span cannot exceed 365 days. */
+			end_time?: string | null;
+			/** Open result Values: `success_show`: Successful and displayed on the client; `success_user_close_syn`: Succeeded but the user has set it to be disabled by default; `success_user_in_higher_priority_system_status`: Success but the user has a higher priority system state; `fail`: Failed;… */
+			result?: string | null;
+		}> | null;
+	};
+	'systemStatuses.update': {
+		/** System status */
+		system_status?: {
+			/** System status id */
+			system_status_id?: string | null;
+			/** System status title, the number of characters in the title should be in the range of 1 to 20. Titles of different system statuses cannot be repeated. Notice: - one Chinese character=two English character=two other language character */
+			title?: string | null;
+			/** System status i18n title, the number of characters in the title should be in the range of 1 to 20. Any title in i18n_title cannot be repeated between different system statuses. Notice - one Chinese character=two English character=two other language character. */
+			i18n_title?: {
+				/** Chinese name */
+				zh_cn?: string | null;
+				/** English name */
+				en_us?: string | null;
+				/** Japanese name */
+				ja_jp?: string | null;
+			} | null;
+			/** Icon Icon optional value Values: `GeneralDoNotDisturb`: GeneralDoNotDisturb; `GeneralInMeetingBusy`: GeneralInMeetingBusy; `Coffee`: Coffee; `GeneralBusinessTrip`: GeneralBusinessTrip; `GeneralWorkFromHome`: GeneralWorkFromHome; `StatusEnjoyLife`: StatusEnjoyLife; `GeneralTravellingCar`:… */
+			icon_key?: string | null;
+			/** Color Values: `BLUE`: BLUE; `GRAY`: GRAY; `INDIGO`: INDIGO; `WATHET`: WATHET; `GREEN`: GREEN; `TURQUOISE`: TURQUOISE; `YELLOW`: YELLOW; `LIME`: LIME; `RED`: RED; `ORANGE`: ORANGE; `PURPLE`: PURPLE; `VIOLET`: VIOLET; `CARMINE`: CARMINE */
+			color?: string | null;
+			/** The smaller the value, the higher the priority of the display. Different system status cannot have the same priority. */
+			priority?: number | null;
+			/** Sync setting */
+			sync_setting?: {
+				/** Is open by default */
+				is_open_by_default?: boolean | null;
+				/** System status sync title, the number of characters in the title should be in the range of 1 to 30. Notice: - one Chinese character=two English character=two other language character. */
+				title?: string | null;
+				/** System status sync i18n title, the number of characters in the title should be in the range of 1 to 30. Notice: - one Chinese character=two English character=two other language character. */
+				i18n_title?: {
+					/** Chinese name */
+					zh_cn?: string | null;
+					/** English name */
+					en_us?: string | null;
+					/** Japanese name */
+					ja_jp?: string | null;
+				} | null;
+				/** System status sync explain, the number of characters in the explain should be in the range of 1 to 60. Notice: - one Chinese character=two English character=two other language character. */
+				explain?: string | null;
+				/** System status sync i18n explain, the number of characters in the explain should be in the range of 1 to 60. Notice: - one Chinese character=two English character=two other language character. */
+				i18n_explain?: {
+					/** Chinese name */
+					zh_cn?: string | null;
+					/** English name */
+					en_us?: string | null;
+					/** Japanese name */
+					ja_jp?: string | null;
+				} | null;
+			} | null;
+		} | null;
 	};
 	'taskAttachments.delete': Record<string, LarkJsonValue>;
 	'taskAttachments.get': {
@@ -87803,6 +97832,67 @@ export type LarkOperationOutputs = {
 			}> | null;
 		} | null;
 	};
+	'tenants.get': {
+		/** Company information */
+		tenant?: {
+			/** Name of the company */
+			name?: string | null;
+			/** Company ID. It uniquely identifies the company on the platform. */
+			display_id?: string | null;
+			/** A tag that identifies Personal Edition or Team Edition Values: `0`: Team Edition; `2`: Personal Edition */
+			tenant_tag?: number | null;
+			/** Company identifier */
+			tenant_key?: string | null;
+			/** Profile photo of the company */
+			avatar?: {
+				/** Profile photo of the company */
+				avatar_origin?: string | null;
+				/** Profile photo of the company in 72x72 pixels */
+				avatar_72?: string | null;
+				/** Profile photo of the company in 240x240 pixels */
+				avatar_240?: string | null;
+				/** Profile photo of the company in 640x640 pixels */
+				avatar_640?: string | null;
+			} | null;
+			/** The complete domain name of the enterprise. Enterprise domain names can be used by enterprise members to access web pages containing URL addresses such as the management backend and cloud documents. Required field scopes: tenant:tenant.domain:read */
+			domain?: string | null;
+		} | null;
+	};
+	'tenants.getDataResidency': {
+		/** Tenant */
+		tenant?: {
+			/** A list of available geographic locations */
+			available_geo_locations?: Array<string> | null;
+		} | null;
+	};
+	'tenants.getProductAssignments': {
+		/** List of seats to be allocated by tenants */
+		assign_info_list?: Array<{
+			/** subscription id */
+			subscription_id?: string | null;
+			/** license key */
+			license_plan_key?: string | null;
+			/** product name */
+			product_name?: string | null;
+			/** i18n name */
+			i18n_name?: {
+				/** zh_cn name */
+				zh_cn?: string | null;
+				/** ja_jp name */
+				ja_jp?: string | null;
+				/** en_us name */
+				en_us?: string | null;
+			} | null;
+			/** total num of seats */
+			total_seats?: string | null;
+			/** assigned num of seats */
+			assigned_seats?: string | null;
+			/** start time */
+			start_time?: string | null;
+			/** end time */
+			end_time?: string | null;
+		}> | null;
+	};
 	'threads.forward': {
 		/** Message ID; for the description, refer to Message ID description */
 		message_id?: string | null;
@@ -87940,6 +98030,52 @@ export type LarkOperationOutputs = {
 	'userGroups.removeMember': Record<string, LarkJsonValue>;
 	'userGroups.removeMembers': Record<string, LarkJsonValue>;
 	'userGroups.update': Record<string, LarkJsonValue>;
+	'userMigrations.cancel': Record<string, LarkJsonValue>;
+	'userMigrations.create': {
+		/** User migration info. */
+		user_migrations?: Array<{
+			/** User ID */
+			user_id?: string | null;
+			/** Destination geographic location. */
+			dest_geo?: string | null;
+			/** Migration task ID. */
+			task_id?: string | null;
+			/** Migration status. Values: `0`: Migration is in progress.; `1`: Migration has been completed.; `2`: Migration has been canceled. */
+			status?: string | null;
+			/** Migration progress. */
+			progress?: number | null;
+		}> | null;
+	};
+	'userMigrations.get': {
+		/** User migration info. */
+		user_migration?: {
+			/** User ID */
+			user_id?: string | null;
+			/** Destination geographic location. */
+			dest_geo?: string | null;
+			/** Migration task ID. */
+			task_id?: string | null;
+			/** Migration status. Values: `0`: Migration is in progress.; `1`: Migration has been completed.; `2`: Migration has been canceled. */
+			status?: string | null;
+			/** Migration progress. */
+			progress?: number | null;
+		} | null;
+	};
+	'userMigrations.search': {
+		/** List of user migration records. */
+		items?: Array<{
+			/** User ID */
+			user_id?: string | null;
+			/** Destination geographic location. */
+			dest_geo?: string | null;
+			/** Migration task ID. */
+			task_id?: string | null;
+			/** Migration status. Values: `0`: Migration is in progress.; `1`: Migration has been completed.; `2`: Migration has been canceled. */
+			status?: string | null;
+			/** Migration progress. */
+			progress?: number | null;
+		}> | null;
+	};
 	'users.create': {
 		/** User information */
 		user?: {
@@ -90292,5 +100428,77 @@ export type LarkOperationOutputs = {
 			/** Readable user can comment: "allow" -allow "not_allow" -not allowed */
 			comment_setting?: string | null;
 		} | null;
+	};
+	'workplaceAccess.search': {
+		/** workplace access data */
+		items?: Array<{
+			/** Time, accurate to days, format yyyy MM dd */
+			date?: string | null;
+			/** Access data for all workplaces.Includes default workplace and custom workplace. Due to historical reasons, in some cases, the sum of these two data does not equal the access data of all workplaces. Please contact our technical support if you have any questions. */
+			all_workplace?: {
+				/** pv */
+				pv?: number | null;
+				/** uv */
+				uv?: number | null;
+			} | null;
+			/** Access data for default workplace */
+			default_workplace?: {
+				/** pv */
+				pv?: number | null;
+				/** uv */
+				uv?: number | null;
+			} | null;
+		}> | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+	};
+	'workplaceAccess.searchBlocks': {
+		/** Access data of block. */
+		items?: Array<{
+			/** Time, accurate to days, format yyyy MM dd */
+			date?: string | null;
+			/** BlockID. You can go to Management Background>Workplace>Custom Workplace, select the specified workplace and enter the Workplace Editor. Click on a block to view the "BlockID" below the widget name in the right panel of the page */
+			block_id?: string | null;
+			/** Access data of block */
+			access_data?: {
+				/** pv */
+				pv?: number | null;
+				/** uv */
+				uv?: number | null;
+			} | null;
+		}> | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
+	};
+	'workplaceAccess.searchCustom': {
+		/** Custom Workplace Access Data */
+		items?: Array<{
+			/** Custom Workplace ID */
+			custom_workplace_id?: string | null;
+			/** Access Data */
+			access_data?: {
+				/** PV */
+				pv?: number | null;
+				/** UV */
+				uv?: number | null;
+			} | null;
+			/** Time, accurate to days, format yyyy MM dd */
+			date?: string | null;
+			/** Custom Workplace Name */
+			custom_workplace_name?: Array<{
+				/** Language code of ISO 639-1. For example, zh represents Chinese. */
+				language?: string | null;
+				/** Name */
+				name?: string | null;
+			}> | null;
+		}> | null;
+		/** Whether the response body has more parameters */
+		has_more?: boolean | null;
+		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
+		page_token?: string | null;
 	};
 };

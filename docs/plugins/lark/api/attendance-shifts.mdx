@@ -1,0 +1,310 @@
+---
+title: "Lark API: Attendance Shifts"
+sidebarTitle: "Attendance Shifts"
+description: "Lark API reference for Attendance Shifts: 4 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attendanceShifts.create`
+
+Create Attendance Shift / Create a Shift. Shift is a general term used to describe the time rules for an attendance task, such as how many attendances are required for a shift, on and off time of each attendance, how long is the attendance delay being considered as late, and how long is the attendance delay being considered as lack. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.attendanceShifts.create({
+	shift_name: 'Morning shift',
+	punch_times: 1,
+	punch_time_rule: [{
+		on_time: '9:00',
+		off_time: '18:00, 2:00 a.m. the next day, 26:00',
+		late_minutes_as_late: 30,
+		late_minutes_as_lack: 60,
+		on_advance_minutes: 60,
+		early_minutes_as_early: 30,
+		early_minutes_as_lack: 60,
+		off_delay_minutes: 60,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift_name` | `string` | Yes | Shift name |
+| `punch_times` | `number` | Yes | Attendances |
+| `is_flexible` | `boolean` | No | Whether the attendance rule is flexible |
+| `flexible_minutes` | `number` | No | Flexible attendance time |
+| `no_need_off` | `boolean` | No | Punch off is not required |
+| `punch_time_rule` | `object[]` | Yes | Attendance policy |
+| `late_off_late_on_rule` | `object[]` | No | Late off and late on rules |
+| `rest_time_rule` | `object[]` | No | Break rule |
+
+<AccordionGroup>
+<Accordion title="punch_time_rule full type">
+
+```text
+{
+  on_time: string,
+  off_time: string,
+  late_minutes_as_late: number,
+  late_minutes_as_lack: number,
+  on_advance_minutes: number,
+  early_minutes_as_early: number,
+  early_minutes_as_lack: number,
+  off_delay_minutes: number
+}[]
+```
+</Accordion>
+
+<Accordion title="late_off_late_on_rule full type">
+
+```text
+{
+  late_off_minutes: number,
+  late_on_minutes: number
+}[]
+```
+</Accordion>
+
+<Accordion title="rest_time_rule full type">
+
+```text
+{
+  rest_begin_time: string,
+  rest_end_time: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift` | `object \| null` | No | Shift |
+
+<AccordionGroup>
+<Accordion title="shift full type">
+
+```text
+{
+  shift_id?: string | null,
+  shift_name?: string | null,
+  punch_times?: number | null,
+  is_flexible?: boolean | null,
+  flexible_minutes?: number | null,
+  no_need_off?: boolean | null,
+  punch_time_rule?: {
+    on_time?: string | null,
+    off_time?: string | null,
+    late_minutes_as_late?: number | null,
+    late_minutes_as_lack?: number | null,
+    on_advance_minutes?: number | null,
+    early_minutes_as_early?: number | null,
+    early_minutes_as_lack?: number | null,
+    off_delay_minutes?: number | null
+  }[] | null,
+  late_off_late_on_rule?: {
+    late_off_minutes?: number | null,
+    late_on_minutes?: number | null
+  }[] | null,
+  rest_time_rule?: {
+    rest_begin_time?: string | null,
+    rest_end_time?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`attendanceShifts.delete`
+
+Delete Attendance Shift / Delete a Shift. Deletes a shift via shift ID. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.attendanceShifts.delete({ shift_id: '6919358778597097404' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift_id` | `string` | Yes | Shift ID, which can be obtained as follows: 1) Search shift by name 2) Create a shift |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## find
+
+`attendanceShifts.find`
+
+Query Attendance Shift by Name / Get the Shift Information by the Shift Name. Searches the shift information by the name of the shift. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceShifts.find({ shift_name: 'Morning shift' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift_name` | `string` | Yes | Shift name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift_id` | `string \| null` | No | Shift ID |
+| `shift_name` | `string \| null` | No | Shift name |
+| `punch_times` | `number \| null` | No | Attendances |
+| `is_flexible` | `boolean \| null` | No | Whether the attendance rule is flexible |
+| `flexible_minutes` | `number \| null` | No | Flexible attendance time |
+| `no_need_off` | `boolean \| null` | No | Punch off is not required |
+| `punch_time_rule` | `object[] \| null` | No | Attendance policy |
+| `late_off_late_on_rule` | `object[] \| null` | No | Late off and late on rules |
+| `rest_time_rule` | `object[] \| null` | No | Break rule |
+
+<AccordionGroup>
+<Accordion title="punch_time_rule full type">
+
+```text
+{
+  on_time?: string | null,
+  off_time?: string | null,
+  late_minutes_as_late?: number | null,
+  late_minutes_as_lack?: number | null,
+  on_advance_minutes?: number | null,
+  early_minutes_as_early?: number | null,
+  early_minutes_as_lack?: number | null,
+  off_delay_minutes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="late_off_late_on_rule full type">
+
+```text
+{
+  late_off_minutes?: number | null,
+  late_on_minutes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rest_time_rule full type">
+
+```text
+{
+  rest_begin_time?: string | null,
+  rest_end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`attendanceShifts.get`
+
+Get Attendance Shift Details / Get Shift Details. Obtains shift details via shift ID. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`, `attendance:rule:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceShifts.get({ shift_id: '6919358778597097404' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift_id` | `string` | Yes | Shift ID, which can be obtained as follows: 1) Search shift by name 2) Create a shift |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift_id` | `string \| null` | No | Shift ID |
+| `shift_name` | `string \| null` | No | Shift name |
+| `punch_times` | `number \| null` | No | Attendances |
+| `is_flexible` | `boolean \| null` | No | Whether the attendance rule is flexible |
+| `flexible_minutes` | `number \| null` | No | Flexible attendance time |
+| `no_need_off` | `boolean \| null` | No | Punch off is not required |
+| `punch_time_rule` | `object[] \| null` | No | Attendance policy |
+| `late_off_late_on_rule` | `object[] \| null` | No | Late off and late on rules |
+| `rest_time_rule` | `object[] \| null` | No | Break rule |
+
+<AccordionGroup>
+<Accordion title="punch_time_rule full type">
+
+```text
+{
+  on_time?: string | null,
+  off_time?: string | null,
+  late_minutes_as_late?: number | null,
+  late_minutes_as_lack?: number | null,
+  on_advance_minutes?: number | null,
+  early_minutes_as_early?: number | null,
+  early_minutes_as_lack?: number | null,
+  off_delay_minutes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="late_off_late_on_rule full type">
+
+```text
+{
+  late_off_minutes?: number | null,
+  late_on_minutes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rest_time_rule full type">
+
+```text
+{
+  rest_begin_time?: string | null,
+  rest_end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
