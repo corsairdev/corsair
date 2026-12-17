@@ -702,6 +702,7 @@ export const BaseProviders = [
 	'humaans',
 	'humanitix',
 	'hunterio',
+	'huntress',
 	'hydradb',
 	'hypeauditor',
 	'hyperbrowser',
@@ -2257,6 +2258,7 @@ export const ProviderDisplayNames = {
 	humaans: 'Humaans',
 	humanitix: 'Humanitix',
 	hunterio: 'Hunter.io',
+	huntress: 'Huntress',
 	hydradb: 'HydraDB',
 	hypeauditor: 'HypeAuditor',
 	hyperbrowser: 'Hyperbrowser',
@@ -3819,6 +3821,7 @@ export type AllProviders =
 	| 'humaans'
 	| 'humanitix'
 	| 'hunterio'
+	| 'huntress'
 	| 'hydradb'
 	| 'hypeauditor'
 	| 'hyperbrowser'
