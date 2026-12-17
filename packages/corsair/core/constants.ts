@@ -985,6 +985,7 @@ export const BaseProviders = [
 	'octen',
 	'odoo',
 	'ohdear',
+	'okendo',
 	'oksign',
 	'okta',
 	'ollama',
@@ -2540,6 +2541,7 @@ export const ProviderDisplayNames = {
 	octen: 'Octen',
 	odoo: 'Odoo',
 	ohdear: 'Oh Dear',
+	okendo: 'Okendo',
 	oksign: 'OKSign',
 	okta: 'Okta',
 	ollama: 'Ollama',
@@ -4102,6 +4104,7 @@ export type AllProviders =
 	| 'octen'
 	| 'odoo'
 	| 'ohdear'
+	| 'okendo'
 	| 'oksign'
 	| 'okta'
 	| 'ollama'
