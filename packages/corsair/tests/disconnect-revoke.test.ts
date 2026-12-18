@@ -111,7 +111,12 @@ const google = (id: string) => ({
 function internalFor(db: Db): CorsairInternalConfig {
 	// Disconnect reads only plugins, database and kek.
 	return {
-		plugins: [google('gmail'), google('googledrive'), { id: 'slack' }],
+		plugins: [
+			google('gmail'),
+			google('googledrive'),
+			google('fitbit'),
+			{ id: 'slack' },
+		],
 		database: { db },
 		kek: KEK,
 	} as unknown as CorsairInternalConfig;
@@ -187,6 +192,100 @@ describe('disconnect with revoke', () => {
 		expect(fetchSpy).not.toHaveBeenCalled();
 		// Drive keeps working: its row and the grant behind it are untouched.
 		expect(await remaining(env.db)).toEqual(['d1']);
+	});
+
+	// Hub names one Google login per API: an email for Gmail, a permission id for Drive.
+	test('skips the revoke while another Google plugin has the same person under another id', async () => {
+		await seedAccount(env.db, 'gmail', 'acc-gmail', {
+			account_ref: 'ada@example.com',
+			account_label: 'ada@example.com',
+			refresh_token: 'rt-gmail',
+		});
+		await seedAccount(env.db, 'googledrive', 'acc-drive', {
+			account_ref: '01234567890123456789',
+			account_label: 'Ada <ada@example.com>',
+			refresh_token: 'rt-drive',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke).toEqual({
+			revoked: 0,
+			shared: 1,
+			failed: 0,
+			noToken: 0,
+		});
+		expect(fetchSpy).not.toHaveBeenCalled();
+		expect(await remaining(env.db)).toEqual(['acc-drive']);
+	});
+
+	test('skips the revoke when nothing says whether two Google plugins are one person', async () => {
+		// Google Health names no email, so it could be the Gmail account's person.
+		await seedAccount(env.db, 'fitbit', 'acc-health', {
+			account_ref: '285000000000000001',
+			account_label: 'Fitbit · 28500000',
+			refresh_token: 'rt-health',
+		});
+		await seedAccount(env.db, 'gmail', 'acc-gmail', {
+			account_ref: 'ada@example.com',
+			account_label: 'ada@example.com',
+			refresh_token: 'rt-gmail',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'fitbit',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.shared).toBe(1);
+		expect(fetchSpy).not.toHaveBeenCalled();
+		// The last Google account of that tenant still ends the sign-in.
+		const last = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(last.revoke?.revoked).toBe(1);
+		expect(sent()).toEqual([{ url: REVOKE, body: 'token=rt-gmail' }]);
+	});
+
+	test('revokes when the other Google plugin names someone else, whatever the ids', async () => {
+		await seedAccount(env.db, 'gmail', 'acc-ada', {
+			account_ref: 'ada@example.com',
+			refresh_token: 'rt-ada',
+		});
+		await seedAccount(env.db, 'googledrive', 'acc-ben', {
+			account_ref: '09876543210987654321',
+			account_label: 'ben@example.com',
+			refresh_token: 'rt-ben',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.revoked).toBe(1);
+		expect(sent()).toEqual([{ url: REVOKE, body: 'token=rt-ada' }]);
+	});
+
+	test('tells two accounts of one plugin apart by id when neither names an email', async () => {
+		for (const id of ['285000000000000001', '285000000000000002']) {
+			await seedAccount(env.db, 'fitbit', `acc-${id}`, {
+				account_ref: id,
+				refresh_token: `rt-${id}`,
+			});
+		}
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'fitbit',
+			tenantId: 't1',
+			account: '285000000000000001',
+			revoke: true,
+		});
+		expect(result.revoke?.revoked).toBe(1);
+		expect(sent()).toEqual([
+			{ url: REVOKE, body: 'token=rt-285000000000000001' },
+		]);
 	});
 
 	test('revokes when the other Google plugin is a different login', async () => {
@@ -445,6 +544,7 @@ describe('disconnect with revoke', () => {
 			kek: KEK,
 			plugins: internalFor(env.db).plugins,
 			revokeUrl: REVOKE,
+			plugin: 'gmail',
 			deleted,
 			lockConnects: true,
 		});
