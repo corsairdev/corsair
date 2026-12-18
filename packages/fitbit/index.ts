@@ -17,6 +17,7 @@ import {
 	getOAuthAccessToken,
 	toExternalId,
 } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	fitbitEndpointSchemas,
@@ -70,7 +71,7 @@ export const FITBIT_DEFAULT_SCOPES = [
 ].map((scope) => `https://www.googleapis.com/auth/googlehealth.${scope}`);
 
 export type FitbitPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/**
 	 * A Google access token for the default tenant, used as is (it expires
 	 * after an hour). Left out, the plugin uses the tenant's OAuth tokens and
@@ -104,15 +105,19 @@ export type FitbitPluginOptions = {
 };
 
 /**
- * OAuth 2 with your own Google Cloud OAuth client (`oauth_2`). The webhook
- * secret belongs to the app's subscriber, so it sits on the integration next
- * to the client id and secret (X44). Each account stores its Google Health
- * user id (`health_user_id`, read from identity.get at sign-in): webhook
- * notifications route by it.
+ * OAuth 2 with your own Google Cloud OAuth client (`oauth_2`), or Corsair's
+ * Google app through Hub (`managed`). The webhook secret belongs to the app's
+ * subscriber, so for `oauth_2` it sits on the integration next to the client
+ * id and secret (X44); `managed` has no subscriber of its own. Each account
+ * stores its Google Health user id (`health_user_id`, read from identity.get
+ * at sign-in): webhook notifications route by it.
  */
 export const fitbitAuthConfig = {
 	oauth_2: {
 		integration: ['webhook_secret'] as const,
+		account: ['health_user_id'] as const,
+	},
+	managed: {
 		account: ['health_user_id'] as const,
 	},
 } as const satisfies PluginAuthConfig;
@@ -265,7 +270,11 @@ export function fitbit<const T extends FitbitPluginOptions>(
 					return options.webhookSecret;
 				}
 				const keys = ctx.keys;
-				if (keys && 'get_integration_credentials' in keys) {
+				if (
+					ctx.authType === 'oauth_2' &&
+					keys &&
+					'get_integration_credentials' in keys
+				) {
 					return (
 						(await tryGetStoredKey(
 							async () =>
@@ -278,6 +287,9 @@ export function fitbit<const T extends FitbitPluginOptions>(
 			}
 			if (source !== 'endpoint') return '';
 			if (isDefaultTenant && options.key) return options.key;
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'fitbit');
+			}
 			if (!ctx.keys) throw new AuthMissingError('fitbit', 'oauth_2');
 			// Google access tokens last an hour; core refreshes them with the
 			// stored refresh token and the client id and secret.
