@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	AWEBER_DEFAULT_SCOPES,
 	AWEBER_OAUTH_AUTHORIZE_URL,
@@ -38,11 +39,9 @@ import {
 } from './webhooks';
 
 export type AWeberPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'managed' | 'oauth_2'>;
 	/**
-	 * An AWeber access token for the default tenant, used as is (it expires
-	 * after about 2 hours). Left out, the plugin uses the tenant's OAuth tokens
-	 * and refreshes them.
+	 * A ready access token for the default tenant without account storage or an explicit auth type.
 	 */
 	key?: string;
 	/**
@@ -76,6 +75,7 @@ export const aweberAuthConfig = {
 		integration: ['webhook_secret'] as const,
 		account: ['account_uuid'] as const,
 	},
+	managed: { account: ['account_uuid'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type AWeberContext = CorsairPluginContext<
@@ -178,6 +178,16 @@ export function aweber<const T extends AWeberPluginOptions>(
 		keyBuilder: async (ctx: AWeberKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
+				// Managed connections never borrow another app's verification key or
+				// client id. Hub verifies forwarded deliveries. Direct deliveries
+				// need the account's own webhook signature key.
+				if ((ctx.authType ?? options.authType) === 'managed') {
+					const accountUuid = await ctx.keys?.get_account_uuid?.();
+					return bindAWeberWebhookKey({
+						secret: (await ctx.keys?.get_webhook_signature?.()) ?? '',
+						...(accountUuid ? { accountUuid } : { unlinked: true }),
+					});
+				}
 				// The Verification Key and client id belong to the AWeber app: the
 				// option (default tenant) or the integration's `webhook_secret`,
 				// and the integration's `client_id` for AWeber's client id check.
@@ -218,8 +228,24 @@ export function aweber<const T extends AWeberPluginOptions>(
 				});
 			}
 			if (source !== 'endpoint') return '';
-			if (isDefaultTenant && options.key) return options.key;
-			if (!ctx.keys) throw new AuthMissingError('aweber', 'oauth_2');
+			// Preserve the key-only shorthand for an unconfigured default tenant.
+			// An explicit auth type or a stored connection always uses its own token.
+			if (
+				isDefaultTenant &&
+				!ctx.keys &&
+				ctx.authType === undefined &&
+				incomingOptions.authType === undefined &&
+				options.key
+			)
+				return options.key;
+			if (!ctx.keys)
+				throw new AuthMissingError('aweber', ctx.authType ?? options.authType);
+			if (
+				ctx.authType === 'managed' ||
+				(ctx.authType === undefined && options.authType === 'managed')
+			) {
+				return resolveManagedAccessToken(ctx, 'aweber');
+			}
 			// Access tokens last about 2 hours; core refreshes against AWeber's
 			// token URL (`grant_type=refresh_token` with HTTP Basic client auth,
 			// the parameters AWeber documents) and stores the new pair. A refresh

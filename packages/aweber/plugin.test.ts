@@ -95,6 +95,7 @@ describe('aweber plugin', () => {
 		expect(plugin.options?.authType).toBe('oauth_2');
 		expect(plugin.authConfig).toEqual({
 			oauth_2: { integration: ['webhook_secret'], account: ['account_uuid'] },
+			managed: { account: ['account_uuid'] },
 		});
 	});
 
@@ -129,7 +130,7 @@ describe('aweber plugin', () => {
 			refreshToken: 'acme-refresh',
 		});
 		await expect(
-			keyBuilderOf(plugin)({ tenantId: 'default', keys }, 'endpoint'),
+			keyBuilderOf(plugin)({ tenantId: 'default' }, 'endpoint'),
 		).resolves.toBe('option-token');
 		await expect(
 			keyBuilderOf(plugin)(
