@@ -116,9 +116,8 @@ describe('messages.send with fields', () => {
 			jest.mocked(logEventFromContext).mock.calls[0]?.[2],
 		);
 		expect(JSON.parse(logged)).toEqual({
-			to: 'ada@example.com',
-			subject: 'Offer',
 			threadId: 't1',
+			recipients: 1,
 			attachments: 1,
 		});
 		expect(logged).not.toContain(pdf.base64);

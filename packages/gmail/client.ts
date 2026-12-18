@@ -22,6 +22,7 @@ export type GmailRequestOptions = {
 	// which is how Gmail reads its list-valued query parameters.
 	query?: Record<string, string | number | boolean | string[] | undefined>;
 	/** An email sent as bytes to the upload address, with the JSON the call would have carried beside it. */
+	// unknown: the call's own JSON body, as `body` above
 	upload?: { metadata: Record<string, unknown>; message: Uint8Array };
 };
 

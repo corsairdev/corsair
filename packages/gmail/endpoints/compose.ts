@@ -223,6 +223,7 @@ const FIELDS = [
  */
 export async function messageRequest(
 	message: (MessageFields & { threadId?: string }) | undefined,
+	// unknown: each call nests the message in its own JSON body, which the client sends as it is
 	wrap: (message: {
 		raw?: string;
 		threadId?: string;
@@ -257,14 +258,16 @@ export async function messageRequest(
 	};
 }
 
-/** A message for the event log: who it went to, about what and how many files, never the body, a raw email or a file. */
-export function loggedMessage(
-	message: MessageFields & { threadId?: string },
-): Record<string, unknown> {
-	const { to, cc, bcc, from, subject, inReplyTo, threadId, attachments } =
-		message;
+/** A message for the event log: how many people and files, never who, what it says or a file. */
+export function loggedMessage(message: MessageFields & { threadId?: string }): {
+	threadId?: string;
+	recipients?: number;
+	attachments?: number;
+} {
+	const recipients = [message.to, message.cc, message.bcc].flatMap(list).length;
 	return {
-		...{ to, cc, bcc, from, subject, inReplyTo, threadId },
-		...(attachments && { attachments: attachments.length }),
+		...(message.threadId && { threadId: message.threadId }),
+		...(recipients && { recipients }),
+		...(message.attachments && { attachments: message.attachments.length }),
 	};
 }
