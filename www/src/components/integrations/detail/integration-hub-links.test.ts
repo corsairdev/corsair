@@ -45,6 +45,7 @@ describe('integration page Hub links', () => {
 					authTypes: ['oauth_2'],
 					operations: [],
 				},
+				connectMethod: 'one_click',
 			}),
 		);
 		assert.deepEqual(hubLinks(html), [hubMcpConnectUrl('linear')]);
@@ -66,6 +67,7 @@ describe('integration page Hub links', () => {
 						authTypes: ['oauth_2'],
 						operations: [],
 					},
+					connectMethod: null,
 				}),
 			);
 		for (const href of hubLinks(html)) {

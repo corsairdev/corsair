@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+	connectBadge,
+	connectMethodFor,
+	connectStep,
+	needsNothingFromVendor,
+	permissionsAnswer,
+	readConnectMethods,
+} from './connect-method';
+
+const index = readConnectMethods({
+	oneClick: ['dribbble', 'garmin'],
+	corsairAccount: ['scrapecreators'],
+});
+
+describe('readConnectMethods', () => {
+	it('takes only lists of ids, and reads anything else as unknown', () => {
+		assert.ok(index?.oneClick.has('garmin'));
+		assert.equal(readConnectMethods(null), null);
+		assert.equal(readConnectMethods({ oneClick: 'garmin' }), null);
+		assert.equal(
+			readConnectMethods({ oneClick: [1], corsairAccount: [] }),
+			null,
+		);
+	});
+});
+
+describe('connectMethodFor', () => {
+	it("trusts Hub's lists over the catalog's auth types", () => {
+		// Garmin's plugin also takes a key; Corsair's sign-in app is on, so it is one click.
+		assert.equal(
+			connectMethodFor('garmin', ['api_key', 'oauth_2'], index),
+			'one_click',
+		);
+		// ScrapeCreators takes a key, but runs on Corsair's account with no key at all.
+		assert.equal(
+			connectMethodFor('scrapecreators', ['api_key'], index),
+			'corsair_account',
+		);
+	});
+
+	it('falls back to what the person must bring', () => {
+		assert.equal(connectMethodFor('kling', ['api_key'], index), 'api_key');
+		// Fitbit's Google sign-in isn't stored in production: the person's own OAuth app.
+		assert.equal(
+			connectMethodFor('fitbit', ['oauth_2'], index),
+			'own_oauth_app',
+		);
+		assert.equal(
+			connectMethodFor('discordbot', ['bot_token'], index),
+			'bot_token',
+		);
+		assert.equal(connectMethodFor('weather', [], index), 'nothing');
+	});
+
+	it('claims nothing when Hub could not be asked', () => {
+		assert.equal(connectMethodFor('garmin', ['oauth_2'], null), null);
+		assert.equal(connectBadge(null, 'Garmin'), null);
+		assert.equal(permissionsAnswer(null, 'Garmin'), null);
+		assert.doesNotMatch(connectStep(null, 'Garmin'), /one click|one-click/i);
+	});
+});
+
+describe('copy', () => {
+	it('promises one click only for one_click', () => {
+		for (const m of [
+			'api_key',
+			'bot_token',
+			'own_oauth_app',
+			'corsair_account',
+		] as const) {
+			assert.doesNotMatch(connectBadge(m, 'X') ?? '', /one-click sign-in/i, m);
+			assert.doesNotMatch(
+				permissionsAnswer(m, 'X') ?? '',
+				/connecting is one click/i,
+				m,
+			);
+		}
+		assert.match(
+			connectBadge('one_click', 'Dribbble') ?? '',
+			/One-click sign-in/,
+		);
+	});
+
+	it('tells Corsair-account apps that no vendor account is needed', () => {
+		assert.match(
+			connectBadge('corsair_account', 'ScrapeCreators') ?? '',
+			/No ScrapeCreators account needed/,
+		);
+		assert.match(
+			permissionsAnswer('corsair_account', 'ScrapeCreators') ?? '',
+			/^No\./,
+		);
+	});
+
+	it("says an own OAuth app isn't one-click and takes time", () => {
+		assert.match(
+			connectBadge('own_oauth_app', 'Fitbit') ?? '',
+			/Not one-click yet.+20 minutes/,
+		);
+	});
+
+	it('handles sign-in only when nothing comes from the vendor', () => {
+		assert.equal(needsNothingFromVendor('one_click'), true);
+		assert.equal(needsNothingFromVendor('corsair_account'), true);
+		assert.equal(needsNothingFromVendor('api_key'), false);
+		assert.equal(needsNothingFromVendor(null), false);
+	});
+});

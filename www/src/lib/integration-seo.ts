@@ -33,13 +33,25 @@ export function integrationMetaTitle(displayName: string) {
 	);
 }
 
+/**
+ * `signIn` comes from the connect method (lib/connect-method.ts): a search
+ * result that promises handled sign-in for an app that asks for a key sends
+ * people to a page they then leave.
+ */
 export function integrationMetaDescription(
 	displayName: string,
 	toolCount: number,
+	signIn: 'handled' | 'no_account' | 'yours' = 'yours',
 ) {
+	const how =
+		signIn === 'handled'
+			? 'sign-in handled'
+			: signIn === 'no_account'
+				? `no ${displayName} account needed`
+				: 'keys encrypted';
 	const tools = `${toolCount} ${displayName} ${toolCount === 1 ? 'operation' : 'operations'}`;
 	const candidates = [
-		`Connect ${displayName} to Claude, ChatGPT, Cursor and other AI agents with Corsair's MCP server: ${tools}, sign-in handled, and approval before risky actions.`,
+		`Connect ${displayName} to Claude, ChatGPT, Cursor and other AI agents with Corsair's MCP server: ${tools}, ${how}, and approval before risky actions.`,
 		`Connect ${displayName} to Claude, ChatGPT and Cursor with Corsair's MCP server: ${tools} and approval before risky actions.`,
 	];
 	return (

@@ -6,6 +6,10 @@ import {
 	CrumbSeparator,
 	ReadingCrumbs,
 } from '@/components/site/reading/reading-frame';
+import { TrackedLink } from '@/components/site/tracked-link';
+import type { ConnectMethod } from '@/lib/connect-method';
+import { connectBadge } from '@/lib/connect-method';
+import { integrationNote } from '@/lib/integration-notes';
 import type { IntegrationDetailData } from '@/lib/integration-page.types';
 import { withMcp } from '@/lib/integration-seo';
 import { categoryLabel, categoryOf } from '@/lib/plugin-categories';
@@ -18,13 +22,18 @@ import { vendorDocsLink, vendorLink } from '@/lib/vendor-links';
  */
 export function IntegrationDetailHero({
 	integration,
+	connectMethod,
 }: {
 	integration: Pick<
 		IntegrationDetailData,
 		'id' | 'displayName' | 'blurb' | 'counts'
 	>;
+	/** How a new person connects it today; null when Hub couldn't say. */
+	connectMethod: ConnectMethod | null;
 }) {
 	const { id, displayName, counts } = integration;
+	const badge = connectBadge(connectMethod, displayName);
+	const note = integrationNote(id);
 	const link = vendorLink(id);
 	const docs = vendorDocsLink(id);
 	const category = categoryOf(id);
@@ -92,7 +101,20 @@ export function IntegrationDetailHero({
 				) : null}
 			</p>
 
-			<IntegrationHeroActions id={id} displayName={displayName} />
+			{/* What connecting takes, before the button: the page used to promise one click in its FAQ while the
+			    connect page asked for a key or a developer app, and that is where most new people left. */}
+			{badge ? (
+				<p className="reading-note mt-4" data-connect-method={connectMethod}>
+					<strong>{badge}</strong>
+				</p>
+			) : null}
+			{note ? <p className="reading-note mt-2">{note}</p> : null}
+
+			<IntegrationHeroActions
+				id={id}
+				displayName={displayName}
+				connectMethod={connectMethod}
+			/>
 		</>
 	);
 }
@@ -101,14 +123,21 @@ export function IntegrationDetailHero({
 export function IntegrationHeroActions({
 	id,
 	displayName,
+	connectMethod = null,
 }: {
 	id: string;
 	displayName: string;
+	connectMethod?: ConnectMethod | null;
 }) {
 	return (
 		<>
 			<div className="reading-actions">
-				<a
+				<TrackedLink
+					cta={{
+						surface: 'integration_hero',
+						plugin: id,
+						connect_method: connectMethod ?? 'unknown',
+					}}
 					href={hubMcpConnectUrl(id)}
 					target="_blank"
 					rel="noopener noreferrer"
@@ -119,7 +148,7 @@ export function IntegrationHeroActions({
 						<span>Connect</span> <span translate="no">{displayName}</span>
 					</span>
 					<ArrowRight size={16} weight="bold" aria-hidden />
-				</a>
+				</TrackedLink>
 				<a href="#connect" className="reading-button" data-variant="outline">
 					Setup steps
 				</a>
