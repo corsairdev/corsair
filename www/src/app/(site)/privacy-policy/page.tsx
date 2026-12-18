@@ -695,6 +695,19 @@ export default function PrivacyPolicyPage() {
 						not sell it.
 					</p>
 					<p>
+						The use of information received from the Google Health API will
+						adhere to the{' '}
+						<a
+							href="https://developers.google.com/health/policies/health-api-developer-user-data-policy"
+							target="_blank"
+							rel="noopener noreferrer"
+							className={legalLinkClassName}
+						>
+							Google Health API Developer and User Data Policy
+						</a>
+						, including the Limited Use requirements.
+					</p>
+					<p>
 						<strong className="font-medium text-foreground">
 							What we store.
 						</strong>{' '}
