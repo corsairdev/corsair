@@ -443,16 +443,17 @@ export function timely<const T extends TimelyPluginOptions>(
 				// later calls would then rotate the pair on a schedule, so the
 				// renewed token keeps having no expiry.
 				if (ctx.hub && !(await ctx.keys.get_expires_at())) {
-					const token = await ctx.keys.get_access_token();
-					if (token) {
-						await attachManagedRefreshAuth(ctx, {
-							keys: { ...ctx.keys, set_expires_at: async () => {} },
-							hub: ctx.hub,
-							tenantId: ctx.tenantId,
-							plugin: 'timely',
-						});
-						return token;
-					}
+					const keys = { ...ctx.keys, set_expires_at: async () => {} };
+					await attachManagedRefreshAuth(ctx, {
+						keys,
+						hub: ctx.hub,
+						tenantId: ctx.tenantId,
+						plugin: 'timely',
+					});
+					return (
+						(await ctx.keys.get_access_token()) ||
+						resolveManagedAccessToken({ ...ctx, keys }, 'timely')
+					);
 				}
 				return resolveManagedAccessToken(ctx, 'timely');
 			}

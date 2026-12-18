@@ -131,6 +131,35 @@ it('keeps a non-expiring token until a 401 requests a refresh', async () => {
 	expect(ctx.keys.set_expires_at).not.toHaveBeenCalled();
 });
 
+it('keeps a token fetched for an account with only a refresh token', async () => {
+	const plugin = timely({ authType: 'managed' });
+	const base = context('managed');
+	const ctx = {
+		...base,
+		_refreshAuth: undefined as (() => Promise<string>) | undefined,
+		keys: {
+			...base.keys,
+			get_access_token: async () => null,
+			get_expires_at: async () => null,
+		},
+	};
+	const post = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json({
+			access_token: 'renewed',
+			refresh_token: 'rotated',
+			token_type: 'Bearer',
+		}),
+	);
+	await expect(plugin.keyBuilder?.(ctx as never, 'endpoint')).resolves.toBe(
+		'renewed',
+	);
+	expect(post).toHaveBeenCalledTimes(1);
+	expect(ctx.keys.set_access_token).toHaveBeenCalledWith('renewed');
+	expect(ctx.keys.set_refresh_token).toHaveBeenCalledWith('rotated');
+	expect(ctx.keys.set_expires_at).not.toHaveBeenCalled();
+	expect(ctx._refreshAuth).toBeDefined();
+});
+
 describe('a write refused with 401', () => {
 	const bearer = (call: Parameters<typeof fetch>) =>
 		new Headers(call[1]?.headers).get('authorization');
