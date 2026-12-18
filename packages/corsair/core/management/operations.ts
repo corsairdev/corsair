@@ -626,6 +626,7 @@ export async function disconnectConnection(
 			kek: internal.kek,
 			plugins: internal.plugins,
 			revokeUrl,
+			plugin,
 			deleted,
 			lockConnects: internal.database.isPg === true,
 		});
