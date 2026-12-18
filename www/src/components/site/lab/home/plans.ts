@@ -9,35 +9,43 @@ export type Plan = {
 	members?: number;
 };
 
+// Free calls and both price points came from the meeting. Dev suggested
+// either 100 or 200 Free credits and mentioned 2,000 for Starter.
+// The 5x and 10x multiples both use Free as their base. The Pro board size
+// was discussed, but its credit figure borrows today's Pro allowance.
+// Growth above Pro and its example balance are placeholders for the chart.
+const freeCalls = 10_000;
+const proCalls = freeCalls * 10;
 export const plans: Plan[] = [
 	{
 		name: 'Free',
 		price: 0,
-		calls: 10_000,
+		calls: freeCalls,
 		credits: 200,
 		line: 'Try an agent with your apps.',
 	},
 	{
 		name: 'Starter',
 		price: 15,
-		calls: 50_000,
+		calls: freeCalls * 5,
 		credits: 2_000,
 		line: 'For daily work across apps.',
 	},
 	{
 		name: 'Pro',
 		price: 80,
-		calls: 500_000,
-		credits: 20_000,
+		calls: proCalls,
+		credits: 10_000,
 		line: 'For teams working with agents.',
 		members: 3,
 	},
 	{
 		name: 'Growth',
 		price: null,
-		calls: 1_000_000,
+		calls: proCalls,
 		credits: null,
-		line: 'For high-volume workloads.',
+		line:
+			'For more than ' + proCalls.toLocaleString('en-US') + ' calls a month.',
 	},
 ];
 export const free = plans.find((p) => p.price === 0) ?? plans[0];
