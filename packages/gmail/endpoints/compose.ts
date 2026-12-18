@@ -59,10 +59,13 @@ const headerText = (text: string) =>
 /** `Ada <ada@example.com>` or a bare address; only the name may hold other characters than ASCII. */
 function address(name: string, value: string): string {
 	const line = oneLine(name, value);
-	const named = /^(.*?)\s*<([^<>]+)>$/.exec(line);
-	if (!named || isAscii(line)) return line;
-	const display = named[1]?.replace(/^"(.*)"$/, '$1') ?? '';
-	return `${headerText(display)} <${named[2]}>`;
+	const open = line.lastIndexOf('<');
+	if (isAscii(line) || open < 0 || !line.endsWith('>')) return line;
+	let display = line.slice(0, open).trim();
+	if (display.length > 1 && display.startsWith('"') && display.endsWith('"')) {
+		display = display.slice(1, -1);
+	}
+	return `${headerText(display)} ${line.slice(open)}`;
 }
 
 const list = (value: string | string[] | undefined) =>

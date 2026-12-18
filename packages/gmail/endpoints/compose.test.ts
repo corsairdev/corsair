@@ -206,6 +206,18 @@ describe('composeEmail', () => {
 		}
 	});
 
+	it('reads a quoted name, and an address of any length in no time', async () => {
+		const { headers } = split(
+			await composeEmail({ to: ['"Zoë, Ops" <zoe@example.com>'] }),
+		);
+		expect(headers[0]).toBe(
+			`To: =?UTF-8?B?${Buffer.from('Zoë, Ops').toString('base64')}?= <zoe@example.com>`,
+		);
+		const started = Date.now();
+		await composeEmail({ to: `é${' '.repeat(200_000)}x` });
+		expect(Date.now() - started).toBeLessThan(1_000);
+	});
+
 	it('lets no field add a header of its own', async () => {
 		for (const fields of [
 			{ to: 'a@example.com\r\nBcc: spy@example.com' },
