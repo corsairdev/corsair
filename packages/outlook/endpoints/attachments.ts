@@ -38,14 +38,6 @@ export async function resolveAttachments(
 	return files;
 }
 
-/** Whether the files and the message's own text fit in one request. With no files there is nothing to send apart. */
-export function fitsInMessage(files: ResolvedFile[], body: string): boolean {
-	if (files.length === 0) return true;
-	const bytes = files.reduce((n, f) => n + f.bytes.byteLength, 0);
-	const text = Buffer.byteLength(JSON.stringify(body));
-	return bytes <= INLINE_MAX_BYTES && (bytes * 4) / 3 + text <= 3_900_000;
-}
-
 /** How an image shown inside the message is named in its HTML. */
 export type InlineOptions = {
 	isInline?: boolean;
@@ -74,6 +66,15 @@ export const fileAttachment = (
 	...inlineFields(options),
 });
 
+/** Retry-After as milliseconds: it is a number of seconds or a date. */
+function retryAfterMs(value: string | null): number | undefined {
+	if (!value?.trim()) return undefined;
+	const ms = /^\d+$/.test(value.trim())
+		? Number(value) * 1000
+		: Date.parse(value) - Date.now();
+	return Number.isNaN(ms) ? undefined : Math.max(0, ms);
+}
+
 const PIECE_TRIES = 4;
 const LONGEST_WAIT_MS = 20_000;
 
@@ -95,8 +96,9 @@ async function putPiece(
 			signal: AbortSignal.timeout(PIECE_TIMEOUT_MS),
 		});
 		if (done.ok) return done;
-		const asked = Number(done.headers.get('retry-after') ?? Number.NaN) * 1000;
-		const wait = Number.isFinite(asked) ? asked : 1000 * 2 ** (attempt - 1);
+		const wait =
+			retryAfterMs(done.headers.get('retry-after')) ??
+			1000 * 2 ** (attempt - 1);
 		const busy = done.status === 429 || done.status === 503;
 		if (busy && attempt < PIECE_TRIES && wait <= LONGEST_WAIT_MS) {
 			await new Promise((resolve) => setTimeout(resolve, wait));
@@ -117,6 +119,17 @@ async function putPiece(
 			busy ? { retryAfter: wait } : undefined,
 		);
 	}
+}
+
+/** Whether the whole message, files included, fits in one request. With no files there is nothing to send apart. */
+export function fitsInMessage(files: ResolvedFile[], message: object): boolean {
+	if (files.length === 0) return true;
+	if (files.reduce((n, f) => n + f.bytes.byteLength, 0) > INLINE_MAX_BYTES) {
+		return false;
+	}
+	const attachments = files.map((file) => fileAttachment(file));
+	const request = JSON.stringify({ message: { ...message, attachments } });
+	return Buffer.byteLength(request) <= 3_900_000;
 }
 
 /** Adds one file to a saved message: in one request, or in pieces through an upload session when it is large. */
@@ -201,8 +214,11 @@ export async function attachAll(
 			() => false,
 			() => true,
 		);
-		if (left && error instanceof Error) {
-			error.message += `. Its unfinished draft is still in Drafts, id ${draftPath.split('/').at(-1)}`;
+		// Not the upload's own error: one that says 429 is retried from the start, and the id would be lost with it.
+		if (left) {
+			throw new OutlookAPIError(
+				`An attachment could not be uploaded, and the unfinished draft could not be deleted. It is still in Drafts, id ${draftPath.split('/').at(-1)}`,
+			);
 		}
 		throw error;
 	}

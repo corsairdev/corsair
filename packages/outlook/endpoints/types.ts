@@ -270,7 +270,7 @@ const MessagesSendInputSchema = z.object({
 		.boolean()
 		.optional()
 		.describe(
-			'Defaults to true. With over 2.5 MB of attachments Outlook always saves a copy.',
+			'Defaults to true. false is refused for a large message (about 2.5 MB of attachments, or less with a long body): Outlook always saves those.',
 		),
 	attachments: AttachmentsInputSchema,
 });

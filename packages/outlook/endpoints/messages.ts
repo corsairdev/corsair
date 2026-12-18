@@ -44,9 +44,8 @@ const toMessageRecord = (msg: OutlookEndpointOutputs['messagesGet']) => ({
 
 export const send: OutlookEndpoints['messagesSend'] = async (ctx, input) => {
 	const files = await resolveAttachments(input.attachments);
-	const inline = fitsInMessage(files, input.body);
 	const base = userPath(input.user_id);
-	const message = {
+	const content = {
 		subject: input.subject,
 		body: {
 			contentType: input.is_html ? 'HTML' : 'Text',
@@ -68,6 +67,16 @@ export const send: OutlookEndpoints['messagesSend'] = async (ctx, input) => {
 		...(input.from_address && {
 			from: { emailAddress: { address: input.from_address } },
 		}),
+	};
+	const inline = fitsInMessage(files, content);
+	if (!inline && input.save_to_sent_items === false) {
+		throw new OutlookAPIError(
+			'Outlook always keeps a copy in Sent Items of a message this large. Leave save_to_sent_items out, or send smaller attachments.',
+			'400',
+		);
+	}
+	const message = {
+		...content,
 		...(inline &&
 			files.length && {
 				attachments: files.map((file) => fileAttachment(file)),
@@ -108,32 +117,35 @@ export const createDraft: OutlookEndpoints['messagesCreateDraft'] = async (
 	input,
 ) => {
 	const files = await resolveAttachments(input.attachments);
-	const inline = fitsInMessage(files, input.body);
+	const content = {
+		subject: input.subject,
+		body: {
+			contentType: input.is_html ? 'HTML' : 'Text',
+			content: input.body,
+		},
+		...(input.to_recipients?.length && {
+			toRecipients: input.to_recipients.map((address) => ({
+				emailAddress: { address },
+			})),
+		}),
+		...(input.cc_recipients?.length && {
+			ccRecipients: input.cc_recipients.map((address) => ({
+				emailAddress: { address },
+			})),
+		}),
+		...(input.bcc_recipients?.length && {
+			bccRecipients: input.bcc_recipients.map((address) => ({
+				emailAddress: { address },
+			})),
+		}),
+	};
+	const inline = fitsInMessage(files, content);
 	let result = await makeOutlookRequest<
 		OutlookEndpointOutputs['messagesCreateDraft']
 	>(`${userPath()}/messages`, ctx.key, {
 		method: 'POST',
 		body: {
-			subject: input.subject,
-			body: {
-				contentType: input.is_html ? 'HTML' : 'Text',
-				content: input.body,
-			},
-			...(input.to_recipients?.length && {
-				toRecipients: input.to_recipients.map((address) => ({
-					emailAddress: { address },
-				})),
-			}),
-			...(input.cc_recipients?.length && {
-				ccRecipients: input.cc_recipients.map((address) => ({
-					emailAddress: { address },
-				})),
-			}),
-			...(input.bcc_recipients?.length && {
-				bccRecipients: input.bcc_recipients.map((address) => ({
-					emailAddress: { address },
-				})),
-			}),
+			...content,
 			...(inline &&
 				files.length && {
 					attachments: files.map((file) => fileAttachment(file)),

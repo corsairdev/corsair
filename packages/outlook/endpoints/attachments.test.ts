@@ -26,6 +26,7 @@ const sent: Sent[] = [];
 let failPiece: number | undefined;
 let refuseSession = false;
 let busy = 0;
+let retryAfter = '0';
 let keepDraft = false;
 const originalFetch = global.fetch;
 
@@ -34,6 +35,7 @@ beforeEach(() => {
 	failPiece = undefined;
 	refuseSession = false;
 	busy = 0;
+	retryAfter = '0';
 	keepDraft = false;
 	global.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
 		const request = new Request(input, init);
@@ -51,7 +53,7 @@ beforeEach(() => {
 				busy--;
 				return new Response('slow down', {
 					status: 429,
-					headers: { 'retry-after': '0' },
+					headers: { 'retry-after': retryAfter },
 				});
 			}
 			const pieces = sent.filter((s) => s.range).length;
@@ -193,8 +195,46 @@ describe('when Outlook is busy or an upload fails', () => {
 		sent.length = 0;
 		keepDraft = true;
 		await expect(createDraft(ctx, draft)).rejects.toThrow(
-			/HTTP 500\. Its unfinished draft is still in Drafts, id d1$/,
+			/^An attachment could not be uploaded, .* still in Drafts, id d1$/,
 		);
+	});
+
+	it('waits until the date Outlook gives, and leaves a long wait to the caller', async () => {
+		busy = 1;
+		retryAfter = new Date(Date.now() + 60_000).toUTCString();
+		const error = await send(ctx, mail).catch((e) => e);
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBeGreaterThan(50_000);
+		expect(sent.filter((s) => s.range)).toHaveLength(1);
+	});
+
+	it('says no, before anything is made, to a large send that should leave no copy', async () => {
+		await expect(
+			send(ctx, { ...mail, save_to_sent_items: false }),
+		).rejects.toThrow(/always keeps a copy in Sent Items/);
+		expect(sent).toEqual([]);
+		await send(ctx, {
+			...mail,
+			save_to_sent_items: false,
+			attachments: [file(SMALL, 'a.pdf')],
+		});
+		expect(json(0).saveToSentItems).toBe(false);
+	});
+
+	it('counts file names and people too', async () => {
+		const name = `${'履'.repeat(250)}.docx`;
+		await send(ctx, {
+			...mail,
+			body: 'x'.repeat(690_000),
+			cc_emails: Array.from(
+				{ length: 499 },
+				(_, i) => `person${i}@example.com`,
+			),
+			attachments: Array.from({ length: 249 }, () =>
+				file(Buffer.alloc(9_638), name),
+			),
+		});
+		expect(calls()[0]).toBe('POST /v1.0/me/messages');
 	});
 
 	it('counts the text of a long email when it decides what fits in one request', async () => {
