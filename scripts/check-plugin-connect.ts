@@ -22,7 +22,11 @@ import { availableParallelism } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parse as parseYaml } from 'yaml';
-import { createCorsair } from '../packages/corsair/core/index.ts';
+import type { AuthTypes } from '../packages/corsair/core/index.ts';
+import {
+	BASE_AUTH_FIELDS,
+	createCorsair,
+} from '../packages/corsair/core/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
 import {
 	createIntegrationAndAccount,
@@ -268,7 +272,11 @@ export async function runPlugin(id: string): Promise<Run | null> {
 	run.blockProblems = connectProblems(connect, {
 		auth: [...new Set([...offered.flat(), authType])].map((type) => ({
 			authType: type,
-			accountFields: [type, ...(plugin.authConfig?.[type]?.account ?? [])],
+			// As the catalog lists them: what every account of the type stores, then the plugin's own.
+			accountFields: [
+				...(BASE_AUTH_FIELDS[type as AuthTypes]?.account ?? [type]),
+				...(plugin.authConfig?.[type]?.account ?? []),
+			],
 		})),
 		api: Object.entries(plugin.endpointMeta ?? {}).map(([op, meta]) => ({
 			shortPath: op,

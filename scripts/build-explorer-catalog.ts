@@ -196,14 +196,16 @@ function titleFromPackageDescription(desc: string | undefined): string | null {
 	return raw;
 }
 
-/** Throws on YAML that does not parse: read as empty, it would drop what the file says about connecting the app. */
+/** Throws on YAML that is not a mapping, or does not parse: read as empty, it would drop what the file says about connecting the app. */
 function readPluginDocsConfig(packageDir: string): PluginDocsFile {
 	const p = join(packageDir, PLUGIN_DOCS_FILE);
 	if (!existsSync(p)) return {};
 	const doc = parseYaml(readFileSync(p, 'utf8')) as unknown;
-	return doc && typeof doc === 'object' && !Array.isArray(doc)
-		? (doc as PluginDocsFile)
-		: {};
+	// An empty file, or one with only comments.
+	if (doc === null) return {};
+	if (typeof doc !== 'object' || Array.isArray(doc))
+		throw new Error('it must be a mapping');
+	return doc as PluginDocsFile;
 }
 
 function inferAuthTypesFromSource(source: string): PluginAuthType[] {
@@ -329,7 +331,7 @@ async function buildPluginEntry(
 		docsConfig = readPluginDocsConfig(packageDir);
 	} catch (e) {
 		return {
-			error: `${PLUGIN_DOCS_FILE} does not parse: ${(e as Error).message.split('\n')[0]}`,
+			error: `${PLUGIN_DOCS_FILE} can't be read: ${(e as Error).message.split('\n')[0]}`,
 		};
 	}
 
