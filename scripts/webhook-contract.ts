@@ -48,6 +48,22 @@ function declared(name: ts.Identifier): ts.Node | undefined {
 					);
 		if (ts.isFunctionLike(scope))
 			found.push(...scope.parameters.filter((param) => named(param.name)));
+		if (
+			ts.isCatchClause(scope) &&
+			scope.variableDeclaration &&
+			named(scope.variableDeclaration.name)
+		)
+			found.push(scope.variableDeclaration);
+		if (
+			(ts.isForStatement(scope) ||
+				ts.isForOfStatement(scope) ||
+				ts.isForInStatement(scope)) &&
+			scope.initializer &&
+			ts.isVariableDeclarationList(scope.initializer)
+		)
+			found.push(
+				...scope.initializer.declarations.filter(({ name }) => named(name)),
+			);
 		if (ts.isSourceFile(scope) || ts.isBlock(scope))
 			for (const statement of scope.statements) {
 				if (ts.isVariableStatement(statement))
@@ -67,12 +83,34 @@ function declared(name: ts.Identifier): ts.Node | undefined {
 	return undefined;
 }
 
-/** The value or function a name was given. Nothing for a parameter, or for one taken out of an object. */
+const isConst = (node: ts.VariableDeclaration) =>
+	(node.parent.flags & ts.NodeFlags.Const) !== 0;
+
+/**
+ * What a name stands for where it is used: its function, or the last value it was given above that line. Nothing for a
+ * parameter, a caught error, a loop's variable, or one taken out of an object.
+ */
 function valueOf(name: ts.Identifier): ts.Node | undefined {
 	const node = declared(name);
-	if (node && ts.isVariableDeclaration(node))
-		return ts.isIdentifier(node.name) ? node.initializer : undefined;
-	return node && ts.isFunctionDeclaration(node) ? node : undefined;
+	if (!node || ts.isFunctionDeclaration(node)) return node;
+	if (!ts.isVariableDeclaration(node) || !ts.isIdentifier(node.name))
+		return undefined;
+	let value: ts.Node | undefined = node.initializer;
+	if (isConst(node)) return value;
+	const visit = (at: ts.Node): void => {
+		if (at.pos >= name.pos) return;
+		if (
+			ts.isBinaryExpression(at) &&
+			at.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+			ts.isIdentifier(at.left) &&
+			at.left.text === name.text &&
+			declared(at.left) === node
+		)
+			value = at.right;
+		ts.forEachChild(at, visit);
+	};
+	visit(name.getSourceFile());
+	return value;
 }
 
 /** Anything but `null`, `undefined` and `''`, also through a constant: Hub drops a delivery with such a name. */
@@ -180,7 +218,7 @@ function asserts(
 		.some(({ actual, expected }) => wanted(expected) && answers(actual, []));
 }
 
-/** What a function returns, the functions inside it left out. */
+/** What a function returns, the functions inside it and what comes after a return left out. */
 function returnsOf(fn: ts.SignatureDeclaration): ts.Expression[] {
 	const body = 'body' in fn ? (fn.body as ts.ConciseBody | undefined) : null;
 	if (!body) return [];
@@ -190,7 +228,12 @@ function returnsOf(fn: ts.SignatureDeclaration): ts.Expression[] {
 		if (ts.isFunctionLike(node)) return;
 		if (ts.isReturnStatement(node) && node.expression)
 			found.push(node.expression);
-		ts.forEachChild(node, visit);
+		if (!ts.isBlock(node)) return ts.forEachChild(node, visit);
+		for (const statement of node.statements) {
+			visit(statement);
+			if (ts.isReturnStatement(statement) || ts.isThrowStatement(statement))
+				return;
+		}
 	};
 	visit(body);
 	return found;

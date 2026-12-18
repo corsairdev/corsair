@@ -91,6 +91,7 @@ it('wants a test that expects a delivery to be accepted', () => {
 		'const ok = await verify(signed, secret);\nexpect(ok).toBe(true);',
 		'const check = (d) => verify(d, secret);\nexpect(check(signed)).toBe(true);',
 		'function check(d) { return verify(d, secret); }\nexpect(check(signed)).toBeTruthy();',
+		'let ok;\nok = await verify(signed, secret);\nexpect(ok).toBe(true);',
 	])
 		assert.equal(expectsAcceptance(test(accepts)), true, accepts);
 	for (const not of [
@@ -102,7 +103,12 @@ it('wants a test that expects a delivery to be accepted', () => {
 		'expect(verify(forged, secret)).toBe(false);\nexpect(list()).toBe(true);',
 		'const refuses = (d) => !verify(d, secret);\nexpect(refuses(forged)).toBe(true);',
 		'// expect(verify(signed, secret)).toBe(true);',
-		// The same name in two tests, and one that hides the outer one.
+		'let ok = true;\nexpect(ok).toBe(true);\nok = verify(forged, secret);',
+		'function check(d) { let ok = true; return ok; ok = verify(d, secret); }\nexpect(check(signed)).toBe(true);',
+		// The same name in two tests, and ones that hide the outer one.
+		'const ok = verify(forged, secret);\ntry { throw true; } catch (ok) { expect(ok).toBe(true); }',
+		'const ok = verify(forged, secret);\nfor (const ok of [true]) expect(ok).toBe(true);',
+		'function check(d) { return true; return verify(d, secret); }\nexpect(check(signed)).toBe(true);',
 		"it('a', () => { const ok = verify(forged, secret); expect(ok).toBe(false); });\nit('b', () => { const ok = true; expect(ok).toBe(true); });",
 		"const ok = verify(forged, secret);\nit.each([true])('b', (ok) => { expect(ok).toBe(true); });",
 	])
@@ -119,6 +125,7 @@ it('wants a test that expects an event to have a name', () => {
 		"assert.equal('items.added', contract.eventName(signed));",
 		"expect(contract.eventName(signed)).toBe('items.' + action);",
 		"const name = 'items.added';\nexpect(contract.eventName(signed)).toBe(name);",
+		"let name = null;\nname = 'items.added';\nexpect(contract.eventName(signed)).toBe(name);",
 		"it.each(['items.added'])('%s', (name) => { expect(contract.eventName(signed)).toBe(name); });",
 	])
 		assert.equal(expectsEventName(test(names)), true, names);
@@ -128,6 +135,8 @@ it('wants a test that expects an event to have a name', () => {
 		'expect(contract.eventName(unknown)).toBe(null as never);',
 		'expect(contract.eventName(unknown)).toBe(undefined);',
 		'const none = null;\nexpect(contract.eventName(unknown)).toBe(none);',
+		'let none = null;\nnone = undefined;\nexpect(contract.eventName(unknown)).toBe(none);',
+		"let none = null;\nexpect(contract.eventName(unknown)).toBe(none);\nnone = 'items.added';",
 		"expect(contract.eventName(unknown)).not.toBe('items.added');",
 		"expect(contract.eventName(unknown)).toBe(null);\nexpect(name()).toBe('x');",
 		'expect(contract.eventName).toBeDefined();',
