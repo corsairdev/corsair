@@ -271,7 +271,7 @@ export function summarizeOperations(
 	for (const card of cards) {
 		if (examples.length === 3) break;
 		const request = asRequest(card.description, appName);
-		const verb = card.description?.split(/\s/)[0]?.toLowerCase() ?? '';
+		const verb = card.description?.trim().split(/\s+/)[0]?.toLowerCase() ?? '';
 		const area = `area:${card.resource}`;
 		if (!request || used.has(area) || used.has(verb)) continue;
 		used.add(area).add(verb);
