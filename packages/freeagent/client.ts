@@ -22,16 +22,26 @@ async function waitForRetry(delayMs: number): Promise<void> {
 /** Endpoint context: the resolved token plus the plugin's sandbox switch. */
 export type FreeAgentAuth = {
 	key: string;
-	options?: { sandbox?: boolean };
+	authType?: string;
+	options?: { sandbox?: boolean; authType?: string };
 };
 
-function resolveAuth(auth: string | FreeAgentAuth): {
+function resolveAuth(
+	auth: string | FreeAgentAuth,
+	sandboxOverride?: boolean,
+): {
 	accessToken: string;
 	sandbox: boolean | undefined;
 } {
 	return typeof auth === 'string'
-		? { accessToken: auth, sandbox: undefined }
-		: { accessToken: auth.key, sandbox: auth.options?.sandbox };
+		? { accessToken: auth, sandbox: sandboxOverride }
+		: {
+				accessToken: auth.key,
+				sandbox:
+					(auth.authType ?? auth.options?.authType) === 'managed'
+						? false
+						: (sandboxOverride ?? auth.options?.sandbox),
+			};
 }
 
 export function freeAgentApiBase(sandbox: boolean | undefined): string {
@@ -79,12 +89,11 @@ export async function makeFreeAgentRequest<T>(
 		apiVersion?: string;
 	} = {},
 ): Promise<T> {
-	const { accessToken, sandbox: authSandbox } = resolveAuth(auth);
+	const { accessToken, sandbox } = resolveAuth(auth, options.sandbox);
 	if (accessToken.length === 0) {
 		throw new AuthMissingError('freeagent', 'oauth_2');
 	}
 	const { method = 'GET', body, query } = options;
-	const sandbox = options.sandbox ?? authSandbox ?? false;
 	const config: OpenAPIConfig = {
 		BASE: freeAgentApiBase(sandbox),
 		VERSION: '2',

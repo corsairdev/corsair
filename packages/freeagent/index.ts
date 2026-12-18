@@ -13,6 +13,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import type { z } from 'zod';
 import { freeAgentApiBase } from './client';
 import {
@@ -81,7 +82,7 @@ import { errorHandlers } from './error-handlers';
 import { FreeAgentSchema } from './schema';
 
 export type FreeAgentPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'managed' | 'oauth_2'>;
 	/** Use FreeAgent's sandbox (api.sandbox.freeagent.com) for the API and OAuth. */
 	sandbox?: boolean;
 	hooks?: InternalFreeAgentPlugin['hooks'];
@@ -538,6 +539,7 @@ const freeAgentEndpointMeta = {
 
 export const freeAgentAuthConfig = {
 	oauth_2: { account: ['tenant_external_id'] as const },
+	managed: { account: ['tenant_external_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 function freeAgentOAuthUrls(sandbox: boolean | undefined) {
@@ -569,6 +571,8 @@ export function freeagent<const T extends FreeAgentPluginOptions>(
 	const options = {
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
+		sandbox:
+			incomingOptions.authType === 'managed' ? false : incomingOptions.sandbox,
 	};
 	return {
 		id: 'freeagent',
@@ -578,6 +582,7 @@ export function freeagent<const T extends FreeAgentPluginOptions>(
 			authUrl: freeAgentOAuthUrls(options.sandbox).authUrl,
 			tokenUrl: freeAgentOAuthUrls(options.sandbox).tokenUrl,
 			tokenAuthMethod: 'basic',
+			requiresRegisteredRedirect: true,
 			// FreeAgent has no OAuth scopes; access follows the approving user.
 			scopes: [],
 		},
@@ -591,7 +596,17 @@ export function freeagent<const T extends FreeAgentPluginOptions>(
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
 		keyBuilder: async (ctx: FreeAgentKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (!ctx.keys) throw new AuthMissingError('freeagent', 'oauth_2');
+			if (!ctx.keys)
+				throw new AuthMissingError(
+					'freeagent',
+					ctx.authType ?? options.authType,
+				);
+			if (
+				ctx.authType === 'managed' ||
+				(ctx.authType === undefined && options.authType === 'managed')
+			) {
+				return resolveManagedAccessToken(ctx, 'freeagent');
+			}
 			// Access tokens last one hour; getOAuthAccessToken refreshes them and
 			// lets core retry a read once after a 401.
 			return getOAuthAccessToken(ctx, {
