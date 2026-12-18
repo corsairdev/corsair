@@ -40,14 +40,28 @@ export function withoutAccountFields(
 }
 
 /**
+ * Provider credits a call used, from its `credits_charged` (1 when it doesn't say). Hub bills by this, as
+ * `usage.units`, so a lookup the provider charges more for (a contact scan) costs more.
+ */
+export function providerUnits(data: unknown): number {
+	const charged =
+		typeof data === 'object' && data !== null && !Array.isArray(data)
+			? (data as Record<string, unknown>).credits_charged
+			: undefined;
+	return typeof charged === 'number' && Number.isFinite(charged) && charged >= 0
+		? charged
+		: 1;
+}
+
+/**
  * GETs a route. Every route here is a read, so a 429 or a 5xx is retried (up to three times, within a minute,
- * honouring Retry-After) before it is raised.
+ * honouring Retry-After) before it is raised. Returns the body without the account fields, and the units used.
  */
 export async function getCorsairSocial(
 	key: string,
 	route: string,
 	params: Record<string, string | number | boolean | undefined>,
-): Promise<Record<string, unknown>> {
+): Promise<{ body: Record<string, unknown>; units: number }> {
 	if (!key) throw new AuthMissingError('corsairsocial', 'managed_pricing');
 	const url = new URL(route, BASE_URL);
 	for (const [name, value] of Object.entries(params)) {
@@ -91,9 +105,12 @@ export async function getCorsairSocial(
 			if (typeof data !== 'object' || data === null)
 				throw new Error('Corsair Social returned an invalid response.');
 			// A list route can answer with a bare array; keep it under `items`.
-			return Array.isArray(data)
-				? { items: data }
-				: withoutAccountFields(data as Record<string, unknown>);
+			return {
+				body: Array.isArray(data)
+					? { items: data }
+					: withoutAccountFields(data as Record<string, unknown>),
+				units: providerUnits(data),
+			};
 		}
 		const failure =
 			typeof data === 'object' && data !== null

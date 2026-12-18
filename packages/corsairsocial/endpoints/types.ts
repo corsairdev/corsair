@@ -7,6 +7,9 @@ import { z } from 'zod';
  */
 const PlatformRecord = z.looseObject({});
 
+/** Provider credits the call used; Hub bills by `usage.units`. */
+const Usage = z.object({ units: z.number().min(0) });
+
 export const PROFILE_PLATFORMS = [
 	'tiktok',
 	'instagram',
@@ -64,6 +67,7 @@ export const creatorsProfileInput = z.object({
 export const creatorsProfileOutput = z.object({
 	platform: z.enum(PROFILE_PLATFORMS),
 	profile: PlatformRecord,
+	usage: Usage,
 });
 
 export const creatorsPostsInput = z.object({
@@ -78,6 +82,7 @@ export const creatorsPostsOutput = z.object({
 		.string()
 		.nullable()
 		.describe('Pass as `cursor` for the next page; null when there is none.'),
+	usage: Usage,
 });
 
 export const creatorsSearchInput = z.object({
@@ -107,6 +112,7 @@ export const creatorsFindEmailsOutput = z.object({
 	result: PlatformRecord.describe(
 		'`emails`: the publicly listed addresses found, each with the public pages it was found on. An account with none listed has an empty `emails`.',
 	),
+	usage: Usage,
 });
 
 export const creatorsFindSocialProfilesInput = creatorsFindEmailsInput;
@@ -115,6 +121,7 @@ export const creatorsFindSocialProfilesOutput = z.object({
 	result: PlatformRecord.describe(
 		"The creator's other accounts, found through links they publish themselves.",
 	),
+	usage: Usage,
 });
 
 export const POST_PLATFORMS = [
@@ -137,6 +144,7 @@ export const postsGetInput = z.object({
 export const postsGetOutput = z.object({
 	platform: z.enum(POST_PLATFORMS),
 	post: PlatformRecord,
+	usage: Usage,
 });
 
 export type CorsairSocialEndpointInputs = {

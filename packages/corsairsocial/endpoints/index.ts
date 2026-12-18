@@ -126,9 +126,13 @@ export const creators_profile: Endpoint<'creators.profile'> = async (
 	input,
 ) => {
 	const args = creatorsProfileInput.parse(input);
-	const profile = await read(ctx, PROFILE_ROUTES[args.platform], args.handle);
+	const { body: profile, units } = await read(
+		ctx,
+		PROFILE_ROUTES[args.platform],
+		args.handle,
+	);
 	await log(ctx, 'creators.profile');
-	return { platform: args.platform, profile };
+	return { platform: args.platform, profile, usage: { units } };
 };
 
 export const creators_posts: Endpoint<'creators.posts'> = async (
@@ -137,9 +141,19 @@ export const creators_posts: Endpoint<'creators.posts'> = async (
 ) => {
 	const args = creatorsPostsInput.parse(input);
 	const route = POSTS_ROUTES[args.platform];
-	const result = await read(ctx, route, args.handle, args.cursor);
+	const { body: result, units } = await read(
+		ctx,
+		route,
+		args.handle,
+		args.cursor,
+	);
 	await log(ctx, 'creators.posts');
-	return { platform: args.platform, result, cursor: nextCursor(route, result) };
+	return {
+		platform: args.platform,
+		result,
+		cursor: nextCursor(route, result),
+		usage: { units },
+	};
 };
 
 export const creators_search: Endpoint<'creators.search'> = async (
@@ -148,9 +162,19 @@ export const creators_search: Endpoint<'creators.search'> = async (
 ) => {
 	const args = creatorsSearchInput.parse(input);
 	const route = SEARCH_ROUTES[args.platform];
-	const result = await read(ctx, route, args.query, args.cursor);
+	const { body: result, units } = await read(
+		ctx,
+		route,
+		args.query,
+		args.cursor,
+	);
 	await log(ctx, 'creators.search');
-	return { platform: args.platform, result, cursor: nextCursor(route, result) };
+	return {
+		platform: args.platform,
+		result,
+		cursor: nextCursor(route, result),
+		usage: { units },
+	};
 };
 
 async function contactLookup(
@@ -167,28 +191,28 @@ export const creators_findEmails: Endpoint<'creators.findEmails'> = async (
 	input,
 ) => {
 	const args = creatorsFindEmailsInput.parse(input);
-	const result = await contactLookup(
+	const { body: result, units } = await contactLookup(
 		ctx,
 		'/v1/find-creator-emails',
 		args.platform,
 		args.handle,
 	);
 	await log(ctx, 'creators.findEmails');
-	return { platform: args.platform, result };
+	return { platform: args.platform, result, usage: { units } };
 };
 
 export const creators_findSocialProfiles: Endpoint<
 	'creators.findSocialProfiles'
 > = async (ctx, input) => {
 	const args = creatorsFindSocialProfilesInput.parse(input);
-	const result = await contactLookup(
+	const { body: result, units } = await contactLookup(
 		ctx,
 		'/v1/find-social-profiles',
 		args.platform,
 		args.handle,
 	);
 	await log(ctx, 'creators.findSocialProfiles');
-	return { platform: args.platform, result };
+	return { platform: args.platform, result, usage: { units } };
 };
 
 const POST_ROUTES: Record<
@@ -225,9 +249,13 @@ export const posts_get: Endpoint<'posts.get'> = async (ctx, input) => {
 			'corsairsocial: posts.get takes a TikTok, Instagram, YouTube, X or Threads link.',
 		);
 	}
-	const post = await getCorsairSocial(ctx.key, POST_ROUTES[platform].path, {
-		url: args.url,
-	});
+	const { body: post, units } = await getCorsairSocial(
+		ctx.key,
+		POST_ROUTES[platform].path,
+		{
+			url: args.url,
+		},
+	);
 	await log(ctx, 'posts.get');
-	return { platform, post };
+	return { platform, post, usage: { units } };
 };

@@ -11,10 +11,14 @@ const HUB_URL = 'https://hub.test';
 const PROVIDER = 'https://api.scrapecreators.com/';
 
 // `unknown` because request bodies are parsed JSON, read with matchers.
-type Sent = { url: string; headers: Headers };
+type Sent = { url: string; headers: Headers; body: Record<string, unknown> };
 
 // `unknown` because each test answers the provider call with its own JSON shape.
-function mockNetwork(providerReply: unknown, providerStatus = 200) {
+function mockNetwork(
+	providerReply: unknown,
+	providerStatus = 200,
+	hubExtra: Record<string, unknown> = {},
+) {
 	const sent: Sent[] = [];
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
 		const url = String(
@@ -24,12 +28,17 @@ function mockNetwork(providerReply: unknown, providerStatus = 200) {
 					? input
 					: input,
 		);
-		sent.push({ url, headers: new Headers(init?.headers) });
+		const raw = init?.body;
+		sent.push({
+			url,
+			headers: new Headers(init?.headers),
+			body: typeof raw === 'string' && raw ? JSON.parse(raw) : {},
+		});
 		// `unknown` because each route answers its own JSON shape.
 		let body: unknown = {};
 		let status = 200;
 		if (url.endsWith('/managed-pricing/credentials')) {
-			body = { api_key: 'hub-minted-key', expires_in: 300 };
+			body = { api_key: 'hub-minted-key', expires_in: 300, ...hubExtra };
 		} else if (url.endsWith('/managed-pricing/job-kinds')) {
 			body = { kinds: [] };
 		} else if (url.startsWith(PROVIDER)) {
@@ -42,6 +51,8 @@ function mockNetwork(providerReply: unknown, providerStatus = 200) {
 		});
 	});
 	return {
+		outcomes: () =>
+			sent.filter((s) => s.url.endsWith('/managed-pricing/usage/outcome')),
 		toHub: () =>
 			sent.filter((s) => s.url.endsWith('/managed-pricing/credentials')),
 		toProvider: () =>
@@ -263,6 +274,44 @@ describe('corsairsocial', () => {
 			expect(
 				JSON.stringify({ message: error.message, url: error.url }),
 			).not.toMatch(/scrape/i);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+});
+
+describe('corsairsocial usage', () => {
+	it('reports the provider credits a call used, so a costly lookup is billed for what it used', async () => {
+		const net = mockNetwork(
+			{ emails: [], credits_charged: 3, credits_remaining: 100 },
+			200,
+			{ usage_path: 'usage.units' },
+		);
+		const { corsair, testDb } = await createClient();
+		try {
+			const result = await corsair.corsairsocial.api.creators.findEmails({
+				platform: 'tiktok',
+				handle: 'a',
+			});
+			expect(result.usage).toEqual({ units: 3 });
+			expect(result.result).not.toHaveProperty('credits_charged');
+			expect(net.outcomes()[0]?.body).toEqual(
+				expect.objectContaining({ usage: { units: 3 } }),
+			);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
+	it('counts one unit when the provider does not say', async () => {
+		mockNetwork({ success: true });
+		const { corsair, testDb } = await createClient();
+		try {
+			const result = await corsair.corsairsocial.api.creators.profile({
+				platform: 'twitch',
+				handle: 'a',
+			});
+			expect(result.usage).toEqual({ units: 1 });
 		} finally {
 			testDb.cleanup();
 		}
