@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { connectProblems, readConnect } from './plugin-connect.ts';
+import {
+	connectProblems,
+	offeredAuthTypes,
+	readConnect,
+} from './plugin-connect.ts';
 
 const plugin = {
 	auth: [
@@ -76,4 +80,14 @@ it('refuses a check that would change something, or that can not run', () => {
 		})[0]!,
 		/6 characters/,
 	);
+});
+
+it('reads the auth types from the code, not from an example in a comment', () => {
+	const source = `
+/**
+ *   Example: PickAuth<'api_key' | 'oauth_2'> for plugins that support both.
+ */
+// PickAuth<'oauth_2'>
+export type Options = { authType?: PickAuth<'bot_token'>; };`;
+	assert.deepEqual(offeredAuthTypes(source), [['bot_token']]);
 });

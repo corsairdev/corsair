@@ -24,6 +24,7 @@ import {
 	createTestDatabase,
 } from '../packages/corsair/tests/index.ts';
 import type { ConnectField, PluginConnect } from './plugin-connect.ts';
+import { offeredAuthTypes } from './plugin-connect.ts';
 import { listPluginDirs } from './plugin-docs-requirements.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -160,11 +161,7 @@ export async function runPlugin(id: string): Promise<Run | null> {
 		KEY_TYPES.find((type) => type === plugin.options?.authType);
 	if (!authType) return null;
 	// Box's code can hold a key, and its options never offer one: the catalog lists what `PickAuth` names.
-	const offered = [
-		...readFileSync(join(dir, 'index.ts'), 'utf8').matchAll(
-			/PickAuth<([^>]+)>/g,
-		),
-	].map((match) => match[1]!);
+	const offered = offeredAuthTypes(readFileSync(join(dir, 'index.ts'), 'utf8'));
 	if (offered.length > 0 && !offered.some((types) => types.includes(authType)))
 		return null;
 

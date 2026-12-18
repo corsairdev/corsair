@@ -49,7 +49,8 @@ type Auth = { authType: string; accountFields: string[] };
 type Operation = {
 	shortPath: string;
 	riskLevel?: string;
-	input?: { fields?: { key: string; optional?: boolean }[] };
+	/** The catalog's input shape: an object's `fields`, or a kind with none. */
+	input?: object | null;
 };
 
 const KEY_TYPES = ['api_key', 'bot_token'];
@@ -135,6 +136,11 @@ export function connectProblems(
 	return problems.concat(checkProblems(connect.check, plugin.api));
 }
 
+function fieldsOf(input: object | null | undefined) {
+	const fields = isMap(input) ? input.fields : undefined;
+	return Array.isArray(fields) ? fields.filter(isMap) : [];
+}
+
 function checkProblems(check: unknown, api: Operation[]): string[] {
 	if (check === undefined) return [];
 	if (!isMap(check)) return ['connect.check must be a mapping'];
@@ -150,8 +156,8 @@ function checkProblems(check: unknown, api: Operation[]): string[] {
 	if (check.args !== undefined && !isMap(check.args))
 		problems.push('connect.check.args must be a mapping');
 	const given = isMap(check.args) ? Object.keys(check.args) : [];
-	const missing = (op.input?.fields ?? [])
-		.filter((f) => !f.optional && !given.includes(f.key))
+	const missing = fieldsOf(op.input)
+		.filter((f) => f.optional !== true && !given.includes(String(f.key)))
 		.map((f) => f.key);
 	if (missing.length > 0)
 		problems.push(

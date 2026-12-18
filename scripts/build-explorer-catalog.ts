@@ -50,7 +50,7 @@ import type {
 import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
 import type { PluginConnect } from './plugin-connect.ts';
-import { connectProblems } from './plugin-connect.ts';
+import { connectProblems, offeredAuthTypes } from './plugin-connect.ts';
 import { resolvePluginDocsUrl } from './plugin-docs-urls.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -205,17 +205,11 @@ function readPluginDocsConfig(packageDir: string): PluginDocsFile {
 }
 
 function inferAuthTypesFromSource(source: string): PluginAuthType[] {
-	const re = /PickAuth<\s*([^>]+)\s*>/g;
 	let best: PluginAuthType[] = [];
-	let m: RegExpExecArray | null;
-	while ((m = re.exec(source)) !== null) {
-		const inner = m[1]!.replace(/\s+/g, ' ').trim();
-		const types = inner
-			.split('|')
-			.map((s) => s.trim().replace(/['"]/g, ''))
-			.filter((s): s is PluginAuthType =>
-				(KNOWN_AUTH_TYPES as readonly string[]).includes(s),
-			);
+	for (const offered of offeredAuthTypes(source)) {
+		const types = offered.filter((s): s is PluginAuthType =>
+			(KNOWN_AUTH_TYPES as readonly string[]).includes(s),
+		);
 		if (types.length > best.length) {
 			best = types;
 		}
