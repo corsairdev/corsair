@@ -380,7 +380,7 @@ export type ThreadsOperationInputs = {
 	'containers.get': {
 		/** Media container ID. */
 		threads_container_id: string;
-		/** Comma-separated fields to return. Values: id, status, error_message. */
+		/** Comma-separated fields to return. Default: id, status, error_message. Values: id, status, error_message. */
 		fields?: string;
 	};
 	'containers.publish': {
@@ -410,7 +410,7 @@ export type ThreadsOperationInputs = {
 	'locations.get': {
 		/** Threads location ID. */
 		location_id: string;
-		/** Comma-separated fields to return. Values: id, name, address, city, country, latitude, longitude, postal_code. */
+		/** Comma-separated fields to return. Default: id, name, address, city, country, latitude, longitude, postal_code. Values: id, name, address, city, country, latitude, longitude, postal_code. */
 		fields?: string;
 	};
 	'locations.search': {
@@ -420,7 +420,7 @@ export type ThreadsOperationInputs = {
 		latitude?: number;
 		/** Longitude (with latitude; both or neither). */
 		longitude?: number;
-		/** Comma-separated fields to return. Values: id, name, address, city, country, latitude, longitude, postal_code. */
+		/** Comma-separated fields to return. Default: id, name, address, city, country, latitude, longitude, postal_code. Values: id, name, address, city, country, latitude, longitude, postal_code. */
 		fields?: string;
 	};
 	'oembed.get': {
@@ -438,7 +438,7 @@ export type ThreadsOperationInputs = {
 	'posts.get': {
 		/** Threads media ID. */
 		threads_media_id: string;
-		/** Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status,… */
+		/** Comma-separated fields to return. Default: id, username, text, timestamp, media_type, media_url, permalink, is_quote_post, has_replies. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text,… */
 		fields?: string;
 	};
 	'posts.repost': {
@@ -454,7 +454,7 @@ export type ThreadsOperationInputs = {
 		search_mode?: 'KEYWORD' | 'TAG';
 		/** Only this media type. */
 		media_type?: 'TEXT' | 'IMAGE' | 'VIDEO';
-		/** Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status,… */
+		/** Comma-separated fields to return. Default: id, username, text, timestamp, media_type, media_url, permalink, is_quote_post, has_replies. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text,… */
 		fields?: string;
 		/** Start of the range: Unix timestamp or date (YYYY-MM-DD). */
 		since?: string;
@@ -468,7 +468,7 @@ export type ThreadsOperationInputs = {
 	'profiles.listPosts': {
 		/** Exact Threads username. */
 		username: string;
-		/** Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status,… */
+		/** Comma-separated fields to return. Default: id, username, text, timestamp, media_type, media_url, permalink, is_quote_post, has_replies. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text,… */
 		fields?: string;
 		/** Start of the range: Unix timestamp or date (YYYY-MM-DD). */
 		since?: string;
@@ -488,7 +488,7 @@ export type ThreadsOperationInputs = {
 	'replies.list': {
 		/** Threads media ID. */
 		threads_media_id: string;
-		/** Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post,… */
+		/** Comma-separated fields to return. Default: id, username, text, timestamp, media_type, media_url, permalink, has_replies, replied_to, hide_status. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post,… */
 		fields?: string;
 		/** Reverse chronological order (default true). */
 		reverse?: boolean;
@@ -500,7 +500,7 @@ export type ThreadsOperationInputs = {
 	'replies.listConversation': {
 		/** Threads media ID. */
 		threads_media_id: string;
-		/** Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post,… */
+		/** Comma-separated fields to return. Default: id, username, text, timestamp, media_type, media_url, permalink, has_replies, replied_to, hide_status. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post,… */
 		fields?: string;
 		/** Reverse chronological order (default true). */
 		reverse?: boolean;
@@ -512,8 +512,10 @@ export type ThreadsOperationInputs = {
 	'replies.listPending': {
 		/** Threads media ID. */
 		threads_media_id: string;
-		/** Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post,… */
+		/** Comma-separated fields to return. Default: id, username, text, timestamp, media_type, media_url, permalink, has_replies, replied_to, hide_status, reply_approval_status. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children,… */
 		fields?: string;
+		/** Only pending or only ignored replies (default: both). */
+		approval_status?: 'pending' | 'ignored';
 		/** Reverse chronological order (default true). */
 		reverse?: boolean;
 		/** Cursor for the previous page (not with `after`). */
@@ -540,19 +542,19 @@ export type ThreadsOperationInputs = {
 	'users.get': {
 		/** Threads user ID, or `me` for the connected user. */
 		threads_user_id: string;
-		/** Comma-separated fields to return. Values: id, username, name, threads_profile_picture_url, threads_biography, is_verified, recently_searched_keywords. */
+		/** Comma-separated fields to return. Default: id, username, name, threads_profile_picture_url, threads_biography, is_verified. Values: id, username, name, threads_profile_picture_url, threads_biography, is_verified, recently_searched_keywords. */
 		fields?: string;
 	};
 	'users.getPublishingLimit': {
 		/** Threads user ID, or `me` for the connected user. */
 		threads_user_id: string;
-		/** Comma-separated fields to return. Values: quota_usage, config, reply_quota_usage, reply_config, delete_quota_usage, delete_config, location_search_quota_usage, location_search_config. */
+		/** Comma-separated fields to return. Default: quota_usage, config. Values: quota_usage, config, reply_quota_usage, reply_config, delete_quota_usage, delete_config, location_search_quota_usage, location_search_config. */
 		fields?: string;
 	};
 	'users.listGhostPosts': {
 		/** Threads user ID, or `me` for the connected user. */
 		threads_user_id: string;
-		/** Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status,… */
+		/** Comma-separated fields to return. Default: id, username, text, timestamp, media_type, media_url, permalink, is_quote_post, has_replies, ghost_post_status, ghost_post_expiration_timestamp. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode,… */
 		fields?: string;
 		/** Start of the range: Unix timestamp or date (YYYY-MM-DD). */
 		since?: string;
@@ -568,7 +570,7 @@ export type ThreadsOperationInputs = {
 	'users.listMentions': {
 		/** Threads user ID, or `me` for the connected user. */
 		threads_user_id: string;
-		/** Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status,… */
+		/** Comma-separated fields to return. Default: id, username, text, timestamp, media_type, media_url, permalink, is_quote_post, has_replies. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text,… */
 		fields?: string;
 		/** Start of the range: Unix timestamp or date (YYYY-MM-DD). */
 		since?: string;
@@ -584,7 +586,7 @@ export type ThreadsOperationInputs = {
 	'users.listReplies': {
 		/** Threads user ID, or `me` for the connected user. */
 		threads_user_id: string;
-		/** Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post,… */
+		/** Comma-separated fields to return. Default: id, username, text, timestamp, media_type, media_url, permalink, has_replies, replied_to, hide_status. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post,… */
 		fields?: string;
 		/** Start of the range: Unix timestamp or date (YYYY-MM-DD). */
 		since?: string;
@@ -600,7 +602,7 @@ export type ThreadsOperationInputs = {
 	'users.listThreads': {
 		/** Threads user ID, or `me` for the connected user. */
 		threads_user_id: string;
-		/** Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status,… */
+		/** Comma-separated fields to return. Default: id, username, text, timestamp, media_type, media_url, permalink, is_quote_post, has_replies. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text,… */
 		fields?: string;
 		/** Start of the range: Unix timestamp or date (YYYY-MM-DD). */
 		since?: string;
