@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import { REDIRECTED_INTEGRATIONS } from './src/lib/redirected-integrations';
+import { RETIRED_POSTS } from './src/lib/retired-posts';
 
 const nextConfig: NextConfig = {
 	// app/global-not-found.tsx: the 404 for URLs outside both root layouts.
@@ -120,6 +121,15 @@ const nextConfig: NextConfig = {
 				destination: 'https://hub.corsair.dev/auth.md',
 				permanent: false,
 			},
+			// Posts merged into a hub post (src/lib/retired-posts.ts): the page
+			// and its markdown copy.
+			...Object.entries(RETIRED_POSTS).flatMap(([from, to]) =>
+				['', '.md'].map((ext) => ({
+					source: `/blog/${from}${ext}`,
+					destination: `/blog/${to}${ext}`,
+					permanent: true,
+				})),
+			),
 			// Old slug of this post, still linked from other pages.
 			{
 				source:
