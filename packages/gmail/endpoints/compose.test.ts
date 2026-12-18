@@ -271,11 +271,17 @@ describe('composeEmail', () => {
 		const long = `Lovelace, ${'Ada '.repeat(150)}`.trim();
 		const header = await to(`"${long}" <ada@example.com>`);
 		expect(header).toMatch(/^To: (=\?UTF-8\?B\?[^?]+\?= )+<ada@example\.com>$/);
+		const nick = await to(`"Zoë \\"Z\\" Ops" <zoe@example.com>`);
+		expect(nick).toBe(
+			`To: =?UTF-8?B?${Buffer.from('Zoë "Z" Ops').toString('base64')}?= <zoe@example.com>`,
+		);
 	});
 
 	it('lets no field add a header of its own', async () => {
 		for (const fields of [
 			{ to: 'a@example.com\r\nBcc: spy@example.com' },
+			{ to: 'a@example.com\n' },
+			{ to: ['a@example.com'], cc: ['b@example.com\r\n'] },
 			{ to: 'a@example.com', subject: 'Hi\nBcc: spy@example.com' },
 			{ to: 'a@example.com', inReplyTo: '<x>\r\nBcc: spy@example.com' },
 		]) {

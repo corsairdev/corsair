@@ -68,7 +68,8 @@ function address(name: string, value: string): string {
 	if (open < 0 || (isAscii(line) && line.length <= 600)) return line;
 	let display = line.slice(0, open).trim();
 	if (display.length > 1 && display.startsWith('"') && display.endsWith('"')) {
-		display = display.slice(1, -1);
+		// Inside quotes a backslash only marks the next character as itself.
+		display = display.slice(1, -1).replace(/\\(.)/g, '$1');
 	}
 	// Without its quotes a name may hold only plain words: a comma in it would start another address.
 	const plain = /^[\w !#$%&'*+/=?^`{|}~-]*$/.test(display);
@@ -77,6 +78,8 @@ function address(name: string, value: string): string {
 
 /** The addresses in one string: split at commas, except inside quotes or angle brackets ("Lovelace, Ada" <ada@…>). */
 function splitAddresses(value: string): string[] {
+	// Before any trimming: a line break is refused, even at the end.
+	oneLine('An address', value);
 	const out: string[] = [];
 	let from = 0;
 	let quoted = false;
