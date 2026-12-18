@@ -18,6 +18,23 @@ export function owesContract(before: Before): boolean {
 	return before === null || before.hadContract || !before.hadWebhooks;
 }
 
+/** An assertion that something is true, as jest, node:assert and chai write it. */
+const EXPECTS_TRUE =
+	/\b(?:toBe|toEqual|toStrictEqual|equal|strictEqual)\((?:[^;]*?,)?\s*true\s*[,)]|\btoBeTruthy\(|\bassert(?:\.ok)?\(/;
+
+/**
+ * Whether a test file shows a contract accepting a delivery: it names one (the factory's `webhookContract`, or its own
+ * export like `polarWebhookContract`), calls `verify`, and expects something to be true. Read, not run: CI's test jobs
+ * run it.
+ */
+export function expectsAcceptance(test: string): boolean {
+	return (
+		/webhookContract/i.test(test) &&
+		/\bverify\b/.test(test) &&
+		EXPECTS_TRUE.test(test)
+	);
+}
+
 const SECRET = `whsec_${Buffer.from('k'.repeat(32)).toString('base64')}`;
 const BODY = JSON.stringify({
 	id: '1',

@@ -2,27 +2,43 @@
  * Fails a plugin whose webhooks Hub can't check:
  *   - it gets webhooks with this change, or had a `webhookContract`, and exports none;
  *   - the contract accepts a delivery no vendor sent, or throws on one;
- *   - no test of the plugin names the contract, so nothing shows that it accepts a real delivery.
+ *   - no test of the plugin expects the contract's verify to accept a delivery: one that refuses them all looks safe here.
  *
- * No request leaves the process.
+ * Nothing here needs the network, so fetch and sockets are off while the plugins load.
  *
  * Usage: tsx --conditions=dev-source scripts/check-webhook-contract.ts [--changed <git ref>] [plugin...]
  * With neither, every plugin that has a contract is checked, and the ones without are counted.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import {
+	existsSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+} from 'node:fs';
+import net from 'node:net';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { PluginWebhookContract } from '../packages/corsair/core/index.ts';
 import { listPluginDirs } from './plugin-docs-requirements.ts';
 import type { Before } from './webhook-contract.ts';
-import { contractProblems, owesContract } from './webhook-contract.ts';
+import {
+	contractProblems,
+	expectsAcceptance,
+	owesContract,
+} from './webhook-contract.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PACKAGES = join(ROOT, 'packages');
 
+const offline = () => new TypeError('check-webhook-contract: not sent');
 globalThis.fetch = async () => {
-	throw new TypeError('check-webhook-contract: not sent');
+	throw offline();
+};
+net.Socket.prototype.connect = function connect(this: net.Socket) {
+	process.nextTick(() => this.destroy(offline()));
+	return this;
 };
 
 type Loaded = {
@@ -30,16 +46,20 @@ type Loaded = {
 	webhookContract?: PluginWebhookContract;
 };
 
-async function load(id: string): Promise<Loaded | null> {
-	const module = await import(
-		pathToFileURL(join(PACKAGES, id, 'index.ts')).href
-	);
+async function load(
+	id: string,
+	dir = join(PACKAGES, id),
+): Promise<Loaded | null> {
+	const module = await import(pathToFileURL(join(dir, 'index.ts')).href);
 	const plain = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 	const make = Object.entries(module).find(
 		([name, value]) => typeof value === 'function' && plain(name) === plain(id),
 	)?.[1] as ((options: object) => Loaded) | undefined;
 	return make ? make({}) : null;
 }
+
+const hasWebhooks = (plugin: Loaded) =>
+	Object.keys(plugin.webhooks ?? {}).length > 0;
 
 function git(args: string[]): string | null {
 	try {
@@ -55,28 +75,34 @@ function git(args: string[]): string | null {
 }
 
 /**
- * The plugin at `ref`. The catalog knows which plugins have webhooks: some keep them outside a webhooks/ folder, and the
- * scaffold leaves a folder with none in it. A plugin the catalog hasn't caught up with yet goes by the folder.
+ * The plugin at `ref`, from running it. Its files alone don't say: the scaffold leaves a webhooks/ folder with no event
+ * in it, some plugins keep their events elsewhere, and the catalog lags and misses a few (Workday).
  */
-function beforeOf(id: string, ref: string): Before {
+async function beforeOf(id: string, ref: string): Promise<Before> {
 	if (git(['cat-file', '-e', `${ref}:packages/${id}/index.ts`]) === null)
 		return null;
-	const entry = git(['show', `${ref}:explorer/data/plugins/${id}.json`]);
-	return {
-		hadWebhooks: entry
-			? ((JSON.parse(entry) as { webhooks?: unknown[] }).webhooks ?? [])
-					.length > 0
-			: Boolean(git(['ls-tree', ref, `packages/${id}/webhooks/`])),
-		hadContract:
-			git([
-				'grep',
-				'-qF',
-				'webhookContract',
-				ref,
-				'--',
-				`packages/${id}/*.ts`,
-			]) !== null,
-	};
+	// Inside the plugin's node_modules: its imports resolve from there, and git ignores it.
+	const dir = mkdtempSync(join(PACKAGES, id, 'node_modules', '.before-'));
+	try {
+		const files = execFileSync('git', ['archive', ref, `packages/${id}`], {
+			cwd: ROOT,
+			maxBuffer: 256 * 1024 * 1024,
+		});
+		execFileSync('tar', ['x', '-C', dir, '--strip-components=2'], {
+			input: files,
+		});
+		const plugin = await load(id, dir);
+		if (plugin)
+			return {
+				hadWebhooks: hasWebhooks(plugin),
+				hadContract: plugin.webhookContract !== undefined,
+			};
+	} catch {
+		// It no longer runs, so nobody can say: an old plugin isn't held to a rule on a guess.
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+	return { hadWebhooks: true, hadContract: false };
 }
 
 function changedFiles(ref: string): string {
@@ -97,11 +123,10 @@ function testsOf(dir: string): string[] {
 
 async function problemsWith(id: string, ref: string | null) {
 	const plugin = await load(id);
-	if (!plugin || Object.keys(plugin.webhooks ?? {}).length === 0)
-		return { problems: [], lacks: false };
+	if (!plugin || !hasWebhooks(plugin)) return { problems: [], lacks: false };
 	const { webhookContract } = plugin;
 	if (!webhookContract) {
-		const owes = ref !== null && owesContract(beforeOf(id, ref));
+		const owes = ref !== null && owesContract(await beforeOf(id, ref));
 		return {
 			lacks: true,
 			problems: owes
@@ -112,14 +137,13 @@ async function problemsWith(id: string, ref: string | null) {
 		};
 	}
 	const problems = await contractProblems(webhookContract);
-	// The factory's `webhookContract`, or a contract exported under its own name (polarWebhookContract).
 	if (
 		!testsOf(join(PACKAGES, id)).some((file) =>
-			/webhookContract/i.test(readFileSync(file, 'utf8')),
+			expectsAcceptance(readFileSync(file, 'utf8')),
 		)
 	)
 		problems.push(
-			'no test names its webhookContract: add one that signs a delivery the way the vendor does and expects verify to accept it, and to refuse it with the body changed',
+			'no test expects webhookContract.verify to accept a delivery: add one that signs it the way the vendor does, and that expects a refusal with the body changed',
 		);
 	return { problems, lacks: false };
 }

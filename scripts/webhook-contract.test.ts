@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { it } from 'node:test';
 import type { PluginWebhookContract } from '../packages/corsair/core/index.ts';
-import { contractProblems, owesContract } from './webhook-contract.ts';
+import {
+	contractProblems,
+	expectsAcceptance,
+	owesContract,
+} from './webhook-contract.ts';
 
 const contract: PluginWebhookContract = {
 	verify({ headers, rawBody }, secret) {
@@ -72,4 +76,21 @@ it('asks for a contract with new webhooks, and leaves older plugins alone', () =
 	assert.equal(owesContract({ hadWebhooks: false, hadContract: false }), true);
 	assert.equal(owesContract({ hadWebhooks: true, hadContract: true }), true);
 	assert.equal(owesContract({ hadWebhooks: true, hadContract: false }), false);
+});
+
+it('wants a test that expects a delivery to be accepted', () => {
+	const test = (expectation: string) =>
+		`const { verify } = acme().webhookContract;\n${expectation}`;
+	for (const accepts of [
+		'expect(verify(signed, secret)).toBe(true);',
+		'await expect(verify(signed, secret)).resolves.toBe(true);',
+		'assert.equal(verify(signed, secret), true);',
+	])
+		assert.equal(expectsAcceptance(test(accepts)), true, accepts);
+	for (const not of [
+		'expect(verify(forged, secret)).toBe(false);',
+		'expect(verify).toBeDefined();',
+	])
+		assert.equal(expectsAcceptance(test(not)), false, not);
+	assert.equal(expectsAcceptance('expect(list()).toBe(true);'), false);
 });
