@@ -35,7 +35,18 @@ async function call<T>(
 	ctx: SubscribeContext,
 	method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
 	path: string,
-	extra: { id?: string; query?: Record<string, unknown>; body?: unknown } = {},
+	extra: {
+		id?: string;
+		query?: { page?: number; limit: number };
+		body?: {
+			url: string;
+			format: 'raw';
+			events: string[];
+			enabled?: boolean;
+			organization_id?: string;
+		};
+		scope?: string;
+	} = {},
 ): Promise<T> {
 	try {
 		return (await makePolarRawRequest(ctx, {
@@ -48,12 +59,16 @@ async function call<T>(
 	} catch (error) {
 		// 403 is a token without the permission; a 401 (a bad or expired key) is not fixed by adding one.
 		if (error instanceof ApiError && error.status === 403) {
-			throw new WebhookSubscribeError('missing_scope', 'webhooks:write');
+			throw new WebhookSubscribeError(
+				'missing_scope',
+				extra.scope ?? 'webhooks:write',
+			);
 		}
 		throw error;
 	}
 }
 
+// unknown: a catch can hold anything; only an ApiError is read.
 const notFound = (error: unknown) =>
 	error instanceof ApiError && error.status === 404;
 
@@ -71,15 +86,33 @@ async function findByUrl(
 	}
 }
 
+/** An OAuth sign-in is for one organization. Connecting doesn't save which, so Polar is asked when the account doesn't say. */
+async function signInOrganization(ctx: SubscribeContext): Promise<string> {
+	const stored = await tryGetStoredKey(async () =>
+		ctx.keys?.get_organization_id?.(),
+	);
+	if (stored) return stored;
+	const { items = [] } = await call<{ items?: { id?: string }[] }>(
+		ctx,
+		'GET',
+		'/organizations/',
+		{ query: { limit: 2 }, scope: 'organizations:read' },
+	);
+	const id = items.length === 1 ? items[0]?.id : undefined;
+	if (!id)
+		throw new Error(
+			`Polar listed ${items.length} organizations for this sign-in, and a webhook needs exactly one`,
+		);
+	return id;
+}
+
 async function create(
 	ctx: SubscribeContext,
 	target: string,
 ): Promise<WebhookSubscription> {
 	// An organization access token needs no organization_id; an OAuth sign-in does.
 	const organizationId =
-		ctx.authType === 'oauth_2'
-			? await tryGetStoredKey(async () => ctx.keys?.get_organization_id?.())
-			: undefined;
+		ctx.authType === 'oauth_2' ? await signInOrganization(ctx) : undefined;
 	const made = await call<Endpoint>(ctx, 'POST', '/webhooks/endpoints', {
 		body: {
 			url: target,
