@@ -70,8 +70,6 @@ export async function resolveTimelyAccountId(
 	if (!ctx.key) throw new TimelyAccountIdMissingError(0);
 	const cached = discoveredAccountIds.get(tokenFingerprint(ctx.key));
 	const resolved = cached ?? (await discoverWorkspace(ctx));
-	if (ctx.options?.authType === 'managed')
-		await ctx.keys?.set_account_id?.(resolved);
 	// The lookup may have renewed the token, so the key is read again here.
 	discoveredAccountIds.set(tokenFingerprint(ctx.key), resolved);
 	return resolved;

@@ -387,6 +387,17 @@ export type InternalTimelyPlugin = BaseTimelyPlugin<TimelyPluginOptions>;
 export type ExternalTimelyPlugin<T extends TimelyPluginOptions> =
 	BaseTimelyPlugin<T>;
 
+/**
+ * Core saves a one-hour expiry after a refresh that returned none, and later
+ * calls would then rotate the pair on a schedule. Timely tokens work until
+ * Timely refuses them, so an account without an expiry keeps having none.
+ */
+function withoutMadeUpExpiry<
+	K extends { set_expires_at: (value: string) => Promise<void> },
+>(keys: K): K {
+	return { ...keys, set_expires_at: async () => {} };
+}
+
 export function timely<const T extends TimelyPluginOptions>(
 	incomingOptions: TimelyPluginOptions & T = {} as TimelyPluginOptions & T,
 ): ExternalTimelyPlugin<T> {
@@ -439,11 +450,8 @@ export function timely<const T extends TimelyPluginOptions>(
 			) {
 				// Timely can issue a refresh token even when expires_in is null.
 				// Keep that pair until a 401 instead of rotating it on every call.
-				// Core would save a one-hour expiry after the first refresh, and
-				// later calls would then rotate the pair on a schedule, so the
-				// renewed token keeps having no expiry.
 				if (ctx.hub && !(await ctx.keys.get_expires_at())) {
-					const keys = { ...ctx.keys, set_expires_at: async () => {} };
+					const keys = withoutMadeUpExpiry(ctx.keys);
 					await attachManagedRefreshAuth(ctx, {
 						keys,
 						hub: ctx.hub,
@@ -467,10 +475,19 @@ export function timely<const T extends TimelyPluginOptions>(
 			}
 			// Returns the stored token; refreshes (rotating refresh token) only
 			// when the token is missing or a call came back 401.
-			return getOAuthAccessToken(ctx, {
+			const refresh = {
 				plugin: 'timely',
 				tokenUrl: TIMELY_OAUTH_TOKEN_URL,
-			});
+			};
+			if (await ctx.keys.get_expires_at())
+				return getOAuthAccessToken(ctx, refresh);
+			const noExpiry: typeof ctx & { _refreshAuth?: () => Promise<string> } = {
+				...ctx,
+				keys: withoutMadeUpExpiry(ctx.keys),
+			};
+			const token = await getOAuthAccessToken(noExpiry, refresh);
+			Object.assign(ctx, { _refreshAuth: noExpiry._refreshAuth });
+			return token;
 		},
 	} satisfies InternalTimelyPlugin;
 }

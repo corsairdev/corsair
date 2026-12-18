@@ -160,6 +160,42 @@ it('keeps a token fetched for an account with only a refresh token', async () =>
 	expect(ctx._refreshAuth).toBeDefined();
 });
 
+it.each(['stored secret', 'secret in Hub'])(
+	'own app, %s: a refreshed token without an expiry keeps having none',
+	async (where) => {
+		const plugin = timely();
+		const base = context('oauth_2');
+		const local = where === 'stored secret';
+		const ctx = {
+			...base,
+			hub: local ? undefined : base.hub,
+			_refreshAuth: undefined as (() => Promise<string>) | undefined,
+			keys: {
+				...base.keys,
+				get_expires_at: async () => null,
+				get_integration_credentials: async () => ({
+					client_id: 'test',
+					client_secret: local ? 'test' : null,
+				}),
+			},
+		};
+		const post = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			Response.json({
+				access_token: 'renewed',
+				refresh_token: 'rotated',
+				token_type: 'Bearer',
+			}),
+		);
+		await expect(plugin.keyBuilder?.(ctx as never, 'endpoint')).resolves.toBe(
+			'stored',
+		);
+		expect(post).not.toHaveBeenCalled();
+		await expect(ctx._refreshAuth?.()).resolves.toBe('renewed');
+		expect(ctx.keys.set_refresh_token).toHaveBeenCalledWith('rotated');
+		expect(ctx.keys.set_expires_at).not.toHaveBeenCalled();
+	},
+);
+
 describe('a write refused with 401', () => {
 	const bearer = (call: Parameters<typeof fetch>) =>
 		new Headers(call[1]?.headers).get('authorization');
@@ -208,7 +244,7 @@ describe('a write refused with 401', () => {
 			.mockResolvedValueOnce(Response.json({}));
 		await timeEntries.remove(ctx as never, { id: 7 });
 		expect(refresh).toHaveBeenCalledTimes(1);
-		expect(save).toHaveBeenCalledWith('12');
+		expect(save).not.toHaveBeenCalled();
 		expect(spy.mock.calls.map(bearer)).toEqual([
 			'Bearer old-for-write',
 			'Bearer renewed-for-write',
@@ -235,7 +271,7 @@ describe('a write refused with 401', () => {
 	});
 });
 
-it('saves the only workspace on a managed account and never guesses between workspaces', async () => {
+it('finds the only workspace without storing it and never guesses between workspaces', async () => {
 	const save = jest.fn();
 	const ctx = {
 		options: { authType: 'managed' },
@@ -249,11 +285,11 @@ it('saves the only workspace on a managed account and never guesses between work
 	await expect(resolveTimelyAccountId(ctx as never)).rejects.toThrow(
 		'2 workspaces',
 	);
-	expect(save).not.toHaveBeenCalled();
 	await expect(
 		resolveTimelyAccountId({ ...ctx, key: 'only' } as never),
 	).resolves.toBe('12');
-	expect(save).toHaveBeenCalledWith('12');
+	// Stored, it would outlive a reconnect with another Timely login.
+	expect(save).not.toHaveBeenCalled();
 });
 
 it('uses the managed account’s webhook signature even with a default secret configured', async () => {
