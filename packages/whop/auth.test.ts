@@ -205,8 +205,8 @@ it('never uses the inline key for an own-app sign-in', async () => {
 		).rejects.toBeInstanceOf(AuthMissingError);
 });
 
-it('does not ask for openid, which Whop refuses without a nonce', () => {
-	const { scopes } = whop({ authType: 'oauth_2' }).oauthConfig!;
-	expect(scopes).toContain('profile');
-	expect(scopes).not.toContain('openid');
+it('asks for a nonce, which Whop needs with the openid scope', () => {
+	const { scopes, nonce } = whop({ authType: 'oauth_2' }).oauthConfig!;
+	expect(scopes).toContain('openid');
+	expect(nonce).toBe(true);
 });
