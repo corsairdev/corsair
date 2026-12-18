@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	autodeskEndpointSchemas,
 	autodeskEndpointsNested,
@@ -31,7 +32,7 @@ import {
 } from './webhooks';
 
 export type AutodeskPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** An Autodesk Platform Services bearer token. */
 	key?: string;
 	hooks?: InternalAutodeskPlugin['hooks'];
@@ -41,9 +42,10 @@ export type AutodeskPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof autodeskEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `Authorization` header. */
+/** Webhook verification is independent of the account's bearer token. */
 export const autodeskAuthConfig = {
 	api_key: { account: ['webhook_account', 'webhook_secret'] },
+	managed: { account: ['webhook_account', 'webhook_secret'] },
 	oauth_2: { account: ['webhook_account', 'webhook_secret'] },
 } as const satisfies PluginAuthConfig;
 
@@ -79,6 +81,7 @@ const autodeskEndpointMeta =
 		typeof autodeskEndpointsNested
 	>;
 
+const TOKEN_URL = 'https://developer.api.autodesk.com/authentication/v2/token';
 const defaultAuthType = 'api_key' as const;
 
 export type BaseAutodeskPlugin<T extends AutodeskPluginOptions> = CorsairPlugin<
@@ -124,9 +127,17 @@ export function autodesk<const T extends AutodeskPluginOptions>(
 		oauthConfig: {
 			providerName: 'Autodesk Platform Services',
 			authUrl: 'https://developer.api.autodesk.com/authentication/v2/authorize',
-			tokenUrl: 'https://developer.api.autodesk.com/authentication/v2/token',
-			scopes: ['data:read', 'data:write', 'data:create', 'data:search'],
+			tokenUrl: TOKEN_URL,
 			tokenAuthMethod: 'basic',
+			requiresRegisteredRedirect: true,
+			scopes: [
+				'data:read',
+				'data:write',
+				'data:create',
+				'data:search',
+				'openid',
+				'profapi:core-std-profile:read',
+			],
 		},
 		endpointMeta: autodeskEndpointMeta,
 		endpointSchemas: autodeskEndpointSchemas,
@@ -159,16 +170,32 @@ export function autodesk<const T extends AutodeskPluginOptions>(
 					throw error;
 				}
 			}
-			if (ctx.authType === 'oauth_2') {
-				return getOAuthAccessToken(
-					ctx as Parameters<typeof getOAuthAccessToken>[0],
-					{
-						plugin: 'autodesk',
-						tokenUrl:
-							'https://developer.api.autodesk.com/authentication/v2/token',
-						tokenAuthMethod: 'basic',
-					},
-				);
+			// Core may omit the auth type without storage. Managed always needs Hub.
+			if (
+				ctx.authType === 'managed' ||
+				(ctx.authType === undefined && options.authType === 'managed')
+			) {
+				if (!ctx.keys) throw new AuthMissingError('autodesk', 'managed');
+				return resolveManagedAccessToken(ctx, 'autodesk');
+			}
+			if (
+				ctx.authType === 'oauth_2' ||
+				(ctx.authType === undefined && options.authType === 'oauth_2')
+			) {
+				// An explicit Autodesk OAuth account has always used its own grant.
+				// A storage-free default connection can still supply a bearer token.
+				if (
+					options.key &&
+					(ctx.tenantId ?? 'default') === 'default' &&
+					ctx.authType === undefined
+				)
+					return options.key;
+				if (!ctx.keys) throw new AuthMissingError('autodesk', 'oauth_2');
+				return getOAuthAccessToken(ctx, {
+					plugin: 'autodesk',
+					tokenUrl: TOKEN_URL,
+					tokenAuthMethod: 'basic',
+				});
 			}
 			let stored: string | null | undefined;
 			try {

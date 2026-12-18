@@ -6,6 +6,14 @@ description: "Browse APS hubs, projects, folders, items and file versions. Creat
 
 Use **Autodesk Platform Services** through Corsair: one client, typed API calls, and incoming webhooks.
 
+Use `managed` for one-click sign-in when enabled in Hub, `oauth_2` for your own app, or `api_key` (the default) for an existing token. Register `https://auth.corsair.dev/oauth/callback` for Hub sign-in with your own app.
+
+Choose a confidential web app for `oauth_2`. The `openid` and `profapi:core-std-profile:read` scopes let Hub identify the signed-in Autodesk user. Reauthorize existing grants to add those scopes.
+
+Enable these scopes in your app.
+
+`data:read data:write data:create data:search openid profapi:core-std-profile:read`
+
 Register an APS web application and authorize a user with access to your project. Autodesk Forma and BIM 360 require provisioning the app for the relevant hub. An existing access token can also be provided for direct API access.
 The webhook receiver supports signed Data Management folder additions and version modifications. Set an APS webhook signing token and register both events on a folder. Set hookAttribute.corsairAccount to a unique account reference, store it as webhook_account on the Corsair account, and save the signing token as webhook_secret. Pass the original body bytes to the self-hosted webhook receiver. Hub delivery needs Autodesk support in Hub.
 
@@ -83,6 +91,21 @@ autodesk({
 ```
 
 More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Autodesk Platform Services** — your tenants connect through Hub when they sign in.
+
+Register an APS web application for OAuth. With api_key auth, the selected account’s stored bearer token takes priority. The default tenant can pass key to the factory when no token is stored.
+
+```ts
+autodesk({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
 
 </Tab>
 <Tab title="API Key">
