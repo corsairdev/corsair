@@ -77,15 +77,68 @@ export const deleteFile: DropboxEndpoints['filesDelete'] = async (
 	return result;
 };
 
+// Dropbox's temporary links work for four hours.
+const TEMPORARY_LINK_MS = 4 * 60 * 60_000;
+// How long the bytes behind a temporary link may take to arrive.
+const LINK_DOWNLOAD_TIMEOUT_MS = 120_000;
+
+/**
+ * The file from its temporary link (files/get_temporary_link): an address
+ * anyone can download it from for four hours, which the result passes on as
+ * `sourceUrl`. Null when Dropbox gives no link (an unsupported file, a path
+ * that isn't there) or the bytes can't be read from it; the caller then
+ * downloads through files/download, which reports any error itself.
+ */
+async function viaTemporaryLink(
+	ctx: Parameters<typeof makeAuthenticatedDropboxRequest>[1],
+	path: string,
+): Promise<{
+	bytes: Uint8Array;
+	contentType: string | null;
+	sourceUrl: string;
+	sourceUrlExpiresAt: string;
+	name?: string;
+} | null> {
+	try {
+		const asked = Date.now();
+		const { link, metadata } = await makeAuthenticatedDropboxRequest<{
+			link?: string;
+			metadata?: { name?: string };
+		}>('files/get_temporary_link', ctx, { method: 'POST', body: { path } });
+		if (!link?.startsWith('https://')) return null;
+		// No Authorization header: the link is its own credential.
+		const response = await fetch(link, {
+			signal: AbortSignal.timeout(LINK_DOWNLOAD_TIMEOUT_MS),
+		});
+		if (!response.ok) {
+			// Freed before the fallback starts its own request.
+			await response.body?.cancel().catch(() => undefined);
+			return null;
+		}
+		return {
+			bytes: new Uint8Array(await response.arrayBuffer()),
+			contentType: response.headers.get('content-type'),
+			sourceUrl: link,
+			// Counted from when the link was asked for, so it is never later than Dropbox's own.
+			sourceUrlExpiresAt: new Date(asked + TEMPORARY_LINK_MS).toISOString(),
+			...(metadata?.name ? { name: metadata.name } : {}),
+		};
+	} catch {
+		return null;
+	}
+}
+
 export const download: DropboxEndpoints['filesDownload'] = async (
 	ctx,
 	input,
 ) => {
+	const linked = await viaTemporaryLink(ctx, input.path);
 	// Dropbox's content endpoints take the arguments in the Dropbox-API-Arg
 	// header, and the reply is the file itself: read as bytes so a PDF or image
 	// survives.
 	const { bytes, contentType } =
-		await makeAuthenticatedDropboxRequest<BinaryResponse>(
+		linked ??
+		(await makeAuthenticatedDropboxRequest<BinaryResponse>(
 			'files/download',
 			ctx,
 			{
@@ -96,7 +149,7 @@ export const download: DropboxEndpoints['filesDownload'] = async (
 				},
 				responseType: 'binary',
 			},
-		);
+		));
 
 	await logEventFromContext(
 		ctx,
@@ -104,11 +157,19 @@ export const download: DropboxEndpoints['filesDownload'] = async (
 		{ path: input.path },
 		'completed',
 	);
-	// A path names the file; an `id:` or `rev:` reference doesn't.
-	const filename = input.path.startsWith('/')
-		? input.path.split('/').pop()
-		: undefined;
-	return toFileOutput(bytes, contentType, filename ? { filename } : {});
+	// The link's metadata names the file; otherwise a path does, and an `id:` or `rev:` reference doesn't.
+	const filename =
+		linked?.name ??
+		(input.path.startsWith('/') ? input.path.split('/').pop() : undefined);
+	return toFileOutput(bytes, contentType, {
+		...(filename ? { filename } : {}),
+		...(linked
+			? {
+					sourceUrl: linked.sourceUrl,
+					sourceUrlExpiresAt: linked.sourceUrlExpiresAt,
+				}
+			: {}),
+	});
 };
 
 export const move: DropboxEndpoints['filesMove'] = async (ctx, input) => {
