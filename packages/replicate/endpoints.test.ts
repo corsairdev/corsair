@@ -101,6 +101,18 @@ beforeEach(() => {
 });
 
 describe('Replicate endpoint contracts', () => {
+	it('account.get takes an account with no name, avatar or GitHub link', async () => {
+		const account = {
+			type: 'user',
+			username: 'acme',
+			name: null,
+			avatar_url: null,
+			github_url: null,
+		};
+		mockRequest.mockResolvedValueOnce(account);
+		await expect(accountGet(ctx as never, {})).resolves.toMatchObject(account);
+	});
+
 	it('account.get', async () => {
 		mockRequest.mockResolvedValueOnce({ username: 'alice', type: 'user' });
 		await accountGet(ctx as never, {});
