@@ -329,4 +329,46 @@ describe('summarizeOperations', () => {
 			{ request: 'List drafts saved in Gmail.', id: 'drafts.list' },
 		]);
 	});
+
+	it('turns third-person descriptions into requests', () => {
+		const slack: IntegrationCapabilityGroup[] = [
+			{
+				resource: 'dnd',
+				resourceLabel: 'Do Not Disturb',
+				actions: [
+					op(
+						'dnd.info',
+						'read',
+						"Retrieves a user's current Do Not Disturb status.",
+					),
+					op(
+						'dnd.list',
+						'read',
+						'Retrieve Do Not Disturb status for many users',
+					),
+				],
+			},
+			{
+				resource: 'search',
+				resourceLabel: 'Search',
+				actions: [
+					op(
+						'search.all',
+						'read',
+						'Searches messages and files in a workspace',
+					),
+				],
+			},
+		];
+		assert.deepEqual(summarizeOperations(slack, 'Slack').examples, [
+			{
+				request: "In Slack, retrieve a user's current Do Not Disturb status.",
+				id: 'dnd.info',
+			},
+			{
+				request: 'In Slack, search messages and files in a workspace.',
+				id: 'search.all',
+			},
+		]);
+	});
 });

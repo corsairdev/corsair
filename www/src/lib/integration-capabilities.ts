@@ -229,14 +229,26 @@ export function toolDisplayLabel(label: string, appName: string): string {
 // for the model ("Returns thread id and snippet only...") are left out.
 const NOT_A_REQUEST = /^(returns?|use|this|the|a|an|deprecated)\b/i;
 
+// "Retrieves a user's status" reads as a request once its verb is imperative.
+// ponytail: suffix rules, not a dictionary; "Has"/"Is" are too short to change.
+function imperative(verb: string) {
+	if (verb.length < 4 || /(ss|us|is)$/i.test(verb)) return verb;
+	if (/ies$/i.test(verb)) return `${verb.slice(0, -3)}y`;
+	if (/(ch|sh|x)es$/i.test(verb)) return verb.slice(0, -2);
+	return verb.replace(/s$/i, '');
+}
+
 function asRequest(description: string | undefined, appName: string) {
-	const sentence =
+	const raw =
 		description
 			?.trim()
 			.split(/\.(\s|$)/)[0]
 			?.trim() ?? '';
-	const words = sentence.split(/\s+/).length;
-	if (words < 4 || words > 16 || !/^[A-Z][a-z]+\s/.test(sentence)) return null;
+	const words = raw.split(/\s+/).length;
+	if (words < 4 || words > 16 || !/^[A-Z][a-z]+\s/.test(raw)) return null;
+	if (NOT_A_REQUEST.test(raw)) return null;
+	const [verb, ...rest] = raw.split(' ');
+	const sentence = [imperative(verb), ...rest].join(' ');
 	if (NOT_A_REQUEST.test(sentence)) return null;
 	// "Read the Adrapid API version" already names the app.
 	if (sentence.toLowerCase().includes(appName.toLowerCase()))
@@ -271,7 +283,9 @@ export function summarizeOperations(
 	for (const card of cards) {
 		if (examples.length === 3) break;
 		const request = asRequest(card.description, appName);
-		const verb = card.description?.trim().split(/\s+/)[0]?.toLowerCase() ?? '';
+		const verb = imperative(
+			card.description?.trim().split(/\s+/)[0] ?? '',
+		).toLowerCase();
 		const area = `area:${card.resource}`;
 		if (!request || used.has(area) || used.has(verb)) continue;
 		used.add(area).add(verb);
