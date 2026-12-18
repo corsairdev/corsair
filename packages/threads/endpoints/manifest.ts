@@ -38,6 +38,10 @@ const OperationSchema = z
 		fileTypes: z.array(z.string()).optional(),
 		/** Body fields the vendor sets itself (readOnly): dropped before sending. */
 		serverSetFields: z.array(z.string()).optional(),
+		/** `none`: a public route, sent without the access token. */
+		auth: z.literal('none').optional(),
+		/** The `fields` sent when the caller names none: Threads would answer with little more than ids. */
+		defaultFields: z.string().optional(),
 		/** A route the vendor is slow to answer: its own request timeout. */
 		timeoutMs: z.number().int().positive().optional(),
 		/** A larger upload limit than the plugin's default, where the vendor documents one. */

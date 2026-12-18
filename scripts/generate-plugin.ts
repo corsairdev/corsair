@@ -202,7 +202,7 @@ import type {
 \t${pascalName}WebhookOutputs,
 \tExampleEvent,
 } from './webhooks/types';
-import { ExampleEventSchema } from './webhooks/types';
+import { ${camelName}WebhookContract, ExampleEventSchema } from './webhooks/types';
 import { Example } from './endpoints';
 import { ${pascalName}Schema } from './schema';
 import { ExampleWebhooks } from './webhooks';
@@ -323,6 +323,7 @@ export function ${lowerName}<const T extends ${pascalName}PluginOptions>(
 \t\tendpointMeta: ${camelName}EndpointMeta,
 \t\tendpointSchemas: ${camelName}EndpointSchemas,
 \t\twebhookSchemas: ${camelName}WebhookSchemas,
+\t\twebhookContract: ${camelName}WebhookContract,
 \t\tpluginWebhookMatcher: (request) => {
 \t\t\tconst headers = request.headers;
 \t\t\t// TODO: Update to match your webhook signature headers
@@ -553,7 +554,12 @@ export * from './types';
 	// ── webhooks/types.ts ─────────────────────────────────────────────────────
 	writeFileSync(
 		join(pluginDir, 'webhooks', 'types.ts'),
-		`import type { CorsairWebhookMatcher, RawWebhookRequest, WebhookRequest } from 'corsair/core';
+		`import type {
+\tCorsairWebhookMatcher,
+\tPluginWebhookContract,
+\tRawWebhookRequest,
+\tWebhookRequest,
+} from 'corsair/core';
 import { z } from 'zod';
 
 export const ${pascalName}WebhookPayloadSchema = z.object({
@@ -605,12 +611,20 @@ export function create${pascalName}Match(eventType: string): CorsairWebhookMatch
 }
 
 export function verify${pascalName}WebhookSignature(
-\trequest: WebhookRequest<${pascalName}WebhookPayload>,
+\trequest: Pick<WebhookRequest, 'headers' | 'rawBody'>,
 \tsecret: string,
 ): { valid: boolean; error?: string } {
-\t// TODO: Implement webhook signature verification
-\treturn { valid: true };
+\t// TODO: Check the signature (verifyHmacSignature in corsair/http). Until then every delivery is refused.
+\treturn { valid: false, error: 'Signature check not implemented' };
 }
+
+/** What Hub runs on a delivery. A test has to show it accepting one signed the way the vendor signs. */
+export const ${camelName}WebhookContract: PluginWebhookContract = {
+\tverify: (request, secret) =>
+\t\tverify${pascalName}WebhookSignature(request, secret).valid,
+\teventName: (request) =>
+\t\tparseBody(request.rawBody)?.type === 'example' ? 'example.example' : null,
+};
 `,
 	);
 
