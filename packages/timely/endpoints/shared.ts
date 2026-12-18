@@ -33,30 +33,29 @@ export async function resolveTimelyAccountId(
 	if (ctx.options?.accountId !== undefined) {
 		return validateTimelyId(ctx.options.accountId, 'accountId');
 	}
-	// Necessity: ctx.keys is the generic account key manager; the extra
-	// `account_id` field declared in timelyAuthConfig is not in its static type.
-	const keys = ctx.keys as unknown as
-		| { get_account_id?: () => Promise<string | null | undefined> }
-		| undefined;
-	const stored = await keys?.get_account_id?.();
+	const stored = await ctx.keys?.get_account_id?.();
 	if (stored) return validateTimelyId(stored, 'account_id');
 
 	if (!ctx.key) throw new TimelyAccountIdMissingError(0);
 	const fingerprint = tokenFingerprint(ctx.key);
 	const cached = discoveredAccountIds.get(fingerprint);
-	if (cached) return cached;
+	const resolved = cached ?? (await discoverWorkspace(ctx.key));
+	if (ctx.options?.authType === 'managed')
+		await ctx.keys?.set_account_id?.(resolved);
+	discoveredAccountIds.set(fingerprint, resolved);
+	return resolved;
+}
 
+async function discoverWorkspace(token: string) {
 	const accounts = await makeTimelyRequest<Array<{ id?: TimelyId }>>(
 		'/accounts',
-		ctx.key,
+		token,
 	);
 	const ids = (Array.isArray(accounts) ? accounts : [])
 		.map((account) => account?.id)
 		.filter((id): id is TimelyId => id !== undefined && id !== null);
 	if (ids.length !== 1) throw new TimelyAccountIdMissingError(ids.length);
-	const resolved = validateTimelyId(ids[0] as TimelyId, 'account id');
-	discoveredAccountIds.set(fingerprint, resolved);
-	return resolved;
+	return validateTimelyId(ids[0] as TimelyId, 'account id');
 }
 
 /** Test hook: forget workspace ids discovered from GET /accounts. */

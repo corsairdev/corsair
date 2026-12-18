@@ -1,0 +1,148 @@
+import { AuthMissingError } from 'corsair/core';
+import { resolveTimelyAccountId } from './endpoints/shared';
+import { timely } from './index';
+
+function context(authType?: 'oauth_2' | 'managed') {
+	return {
+		authType,
+		tenantId: 'default',
+		hub: {
+			apiUrl: 'https://hub.test',
+			projectApiKey: 'test',
+			signingSecret: 'mock-secret',
+		},
+		keys: {
+			get_access_token: async () => 'stored',
+			get_refresh_token: async () => 'previous',
+			get_expires_at: async (): Promise<string | null> =>
+				String(Math.floor(Date.now() / 1000) + 3600),
+			get_integration_credentials: async () => ({
+				client_id: 'test',
+				client_secret: 'test',
+			}),
+			set_access_token: jest.fn(),
+			set_refresh_token: jest.fn(),
+			set_expires_at: jest.fn(),
+			set_scope: jest.fn(),
+		},
+	};
+}
+
+afterEach(() => jest.restoreAllMocks());
+
+it('keeps OAuth as the default and gives managed accounts the same fields', () => {
+	const plugin = timely();
+	expect(plugin.options?.authType).toBe('oauth_2');
+	expect(plugin.authConfig?.managed?.account).toEqual(
+		plugin.authConfig?.oauth_2?.account,
+	);
+});
+
+it.each(['managed', 'oauth_2'] as const)(
+	'%s never substitutes an inline key for account storage',
+	async (authType) => {
+		const plugin = timely({ authType, key: 'leftover' });
+		const fetchMock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockRejectedValue(new Error('unexpected request'));
+		for (const actual of [authType, undefined]) {
+			const ctx = context(actual);
+			await expect(plugin.keyBuilder?.(ctx as never, 'endpoint')).resolves.toBe(
+				'stored',
+			);
+			await expect(
+				plugin.keyBuilder?.({ ...ctx, keys: undefined } as never, 'endpoint'),
+			).rejects.toBeInstanceOf(AuthMissingError);
+		}
+		expect(fetchMock).not.toHaveBeenCalled();
+	},
+);
+
+it('requires Hub even when a managed access token is cached', async () => {
+	const plugin = timely({ authType: 'managed' });
+	const ctx = { ...context('managed'), hub: undefined };
+	await expect(plugin.keyBuilder?.(ctx as never, 'endpoint')).rejects.toThrow(
+		'[auth-missing:timely:managed]',
+	);
+});
+
+it.each(['managed', undefined] as const)(
+	'refreshes through Hub with ctx.authType %s and saves the new pair',
+	async (authType) => {
+		const plugin = timely({ authType: 'managed', key: 'leftover' });
+		const ctx = context(authType);
+		ctx.keys.get_expires_at = async () => '1';
+		const post = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			Response.json({
+				access_token: 'renewed',
+				refresh_token: 'rotated',
+				token_type: 'Bearer',
+				expires_in: 3600,
+			}),
+		);
+		await expect(plugin.keyBuilder?.(ctx as never, 'endpoint')).resolves.toBe(
+			'renewed',
+		);
+		expect(post).toHaveBeenCalledTimes(1);
+		const [url, init] = post.mock.calls[0]!;
+		expect(String(url)).toBe('https://hub.test/oauth/refresh');
+		expect(JSON.parse(String(init?.body))).toMatchObject({
+			plugin: 'timely',
+			tenantId: 'default',
+			refresh_token: 'previous',
+		});
+		expect(ctx.keys.set_access_token).toHaveBeenCalledWith('renewed');
+		expect(ctx.keys.set_refresh_token).toHaveBeenCalledWith('rotated');
+	},
+);
+
+it('keeps a non-expiring token until a 401 requests a refresh', async () => {
+	const plugin = timely({ authType: 'managed' });
+	const ctx = {
+		...context('managed'),
+		_refreshAuth: undefined as (() => Promise<string>) | undefined,
+	};
+	ctx.keys.get_expires_at = async () => null;
+	const post = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json({
+			access_token: 'renewed',
+			refresh_token: 'rotated',
+			token_type: 'Bearer',
+		}),
+	);
+	await expect(plugin.keyBuilder?.(ctx as never, 'endpoint')).resolves.toBe(
+		'stored',
+	);
+	expect(post).not.toHaveBeenCalled();
+	await expect(ctx._refreshAuth?.()).resolves.toBe('renewed');
+	expect(ctx.keys.set_refresh_token).toHaveBeenCalledWith('rotated');
+});
+
+it('saves the only workspace on a managed account and never guesses between workspaces', async () => {
+	const save = jest.fn();
+	const ctx = {
+		options: { authType: 'managed' },
+		keys: { set_account_id: save },
+		key: 'multiple',
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json([{ id: 12 }, { id: 34 }]))
+		.mockResolvedValueOnce(Response.json([{ id: 12 }]));
+	await expect(resolveTimelyAccountId(ctx as never)).rejects.toThrow(
+		'2 workspaces',
+	);
+	expect(save).not.toHaveBeenCalled();
+	await expect(
+		resolveTimelyAccountId({ ...ctx, key: 'only' } as never),
+	).resolves.toBe('12');
+	expect(save).toHaveBeenCalledWith('12');
+});
+
+it('uses the managed account’s webhook signature even with a default secret configured', async () => {
+	const plugin = timely({ authType: 'managed', webhookSecret: 'other' });
+	const ctx = { keys: { get_webhook_signature: async () => 'account-secret' } };
+	await expect(plugin.keyBuilder?.(ctx as never, 'webhook')).resolves.toBe(
+		'account-secret',
+	);
+});
