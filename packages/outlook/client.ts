@@ -15,6 +15,17 @@ export class OutlookAPIError extends Error {
 	}
 }
 
+/** A draft was made, its files failed and it could not be deleted. Never retried: that would leave a second one. */
+export class UnfinishedDraftError extends OutlookAPIError {
+	constructor(public readonly draftId: string) {
+		super(
+			`An attachment could not be uploaded, and the unfinished draft could not be deleted. It is still in Drafts, id ${draftId}`,
+			'unfinished_draft',
+		);
+		this.name = 'UnfinishedDraftError';
+	}
+}
+
 const OUTLOOK_API_BASE = 'https://graph.microsoft.com/v1.0';
 
 const OUTLOOK_RATE_LIMIT_CONFIG: RateLimitConfig = {

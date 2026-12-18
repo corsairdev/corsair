@@ -1,6 +1,10 @@
 import type { FileInput, ResolvedFile } from 'corsair/http';
 import { ApiError, resolveFileInput } from 'corsair/http';
-import { makeOutlookRequest, OutlookAPIError } from '../client';
+import {
+	makeOutlookRequest,
+	OutlookAPIError,
+	UnfinishedDraftError,
+} from '../client';
 import type { OutlookEndpointOutputs } from './types';
 
 const MB = 1024 * 1024;
@@ -214,11 +218,8 @@ export async function attachAll(
 			() => false,
 			() => true,
 		);
-		// Not the upload's own error: one that says 429 is retried from the start, and the id would be lost with it.
 		if (left) {
-			throw new OutlookAPIError(
-				`An attachment could not be uploaded, and the unfinished draft could not be deleted. It is still in Drafts, id ${draftPath.split('/').at(-1)}`,
-			);
+			throw new UnfinishedDraftError(draftPath.split('/').at(-1) ?? '');
 		}
 		throw error;
 	}
