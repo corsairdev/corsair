@@ -48,9 +48,18 @@ export async function makeOnedriveRequest<T>(
 		 * one, which is how a text file used to be saved as {"content":"..."} and an upload as {}.
 		 */
 		contentType?: string;
+		/** Request headers, like If-Match: Graph reads conditions from headers, not the query. */
+		headers?: Record<string, string>;
 	} = {},
 ): Promise<T> {
-	const { method = 'GET', body, query, responseType, contentType } = options;
+	const {
+		method = 'GET',
+		body,
+		query,
+		responseType,
+		contentType,
+		headers,
+	} = options;
 
 	const config: OpenAPIConfig = {
 		BASE: ONEDRIVE_API_BASE,
@@ -73,6 +82,7 @@ export async function makeOnedriveRequest<T>(
 		mediaType: contentType ?? 'application/json; charset=utf-8',
 		query,
 		responseType,
+		...(headers ? { headers } : {}),
 	};
 
 	const response = await request<T>(config, requestOptions, {

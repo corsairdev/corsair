@@ -1,5 +1,5 @@
 import { createTextFile, upload } from './endpoints/files';
-import { updateContent } from './endpoints/items';
+import { deleteItem, updateContent } from './endpoints/items';
 import type { OnedriveContext } from './index';
 
 jest.mock('corsair/core', () => ({
@@ -14,6 +14,7 @@ type Sent = {
 	method: string;
 	url: string;
 	type: string | null;
+	ifMatch: string | null;
 	body: Uint8Array;
 };
 
@@ -32,6 +33,7 @@ beforeEach(() => {
 			method: request.method,
 			url: request.url,
 			type: request.headers.get('Content-Type'),
+			ifMatch: request.headers.get('If-Match'),
 			body: new Uint8Array(await request.arrayBuffer()),
 		});
 		return new Response(JSON.stringify({ id: 'item-1', name: 'notes.txt' }), {
@@ -94,6 +96,18 @@ describe('file content goes to OneDrive as it is', () => {
 			description: 'Q3',
 			fileSystemInfo: { lastModifiedDateTime: '2026-12-01T00:00:00Z' },
 		});
+	});
+
+	it('sends If-Match as a header, where Graph reads it, not as a query it ignores', async () => {
+		await updateContent(ctx, {
+			item_id: 'item-1',
+			content: 'v2',
+			if_match_etag: '"etag-1"',
+		});
+		await deleteItem(ctx, { item_id: 'item-1', if_match: '"etag-2"' });
+		expect(sent.map((r) => r.ifMatch)).toEqual(['"etag-1"', '"etag-2"']);
+		for (const r of sent)
+			expect(new URL(r.url).searchParams.has('if-match')).toBe(false);
 	});
 
 	it('updateContent with no new content refuses before it sends anything', async () => {

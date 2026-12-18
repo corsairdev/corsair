@@ -185,7 +185,8 @@ describe('onedrive downloads', () => {
 		});
 		expect(asked).toEqual([
 			`${BASE}/me/drive/items/item-1/content?format=pdf`,
-			`${BASE}/me/drive/items/item-1/content?if-none-match=etag-1`,
+			// The condition goes as an If-None-Match header, where Graph reads it.
+			`${BASE}/me/drive/items/item-1/content`,
 		]);
 	});
 

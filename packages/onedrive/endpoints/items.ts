@@ -102,12 +102,14 @@ export const updateMetadata: OnedriveEndpoints['itemsUpdateMetadata'] = async (
 		Object.assign(body, additional_properties);
 	}
 
-	const query: Record<string, string | undefined> = {};
-	if (ifMatch) query['if-match'] = ifMatch;
-
+	// Graph reads the condition from the If-Match header; as a query it was ignored.
 	const result = await makeOnedriveRequest<
 		OnedriveEndpointOutputs['itemsUpdateMetadata']
-	>(url, ctx.key, { method: 'PATCH', body, query });
+	>(url, ctx.key, {
+		method: 'PATCH',
+		body,
+		...(ifMatch ? { headers: { 'If-Match': ifMatch } } : {}),
+	});
 
 	if (result.id && ctx.db.driveItems) {
 		try {
@@ -134,12 +136,11 @@ export const deleteItem: OnedriveEndpoints['itemsDelete'] = async (
 	input,
 ) => {
 	const { item_id, if_match } = input;
-	const query: Record<string, string | undefined> = {};
-	if (if_match) query['if-match'] = if_match;
 
+	// If-Match as a header: a stale etag makes Graph refuse the delete (412) instead of deleting a newer version.
 	await makeOnedriveRequest<void>(`me/drive/items/${item_id}`, ctx.key, {
 		method: 'DELETE',
-		query,
+		...(if_match ? { headers: { 'If-Match': if_match } } : {}),
 	});
 
 	await logEventFromContext(
@@ -593,7 +594,10 @@ export const download: OnedriveEndpoints['itemsDownload'] = async (
 	const url = buildItemUrl(item_id, drive_id, undefined, user_id);
 	const query: Record<string, string | undefined> = {};
 	if (format) query.format = format;
-	if (if_none_match) query['if-none-match'] = if_none_match;
+	// If-None-Match as a header: Graph answers 304 when the file still has that etag.
+	const headers: Record<string, string> | undefined = if_none_match
+		? { 'If-None-Match': if_none_match }
+		: undefined;
 
 	// A conversion or a conditional read has no pre-signed link: /content does those.
 	const linked =
@@ -604,6 +608,7 @@ export const download: OnedriveEndpoints['itemsDownload'] = async (
 			method: 'GET',
 			query,
 			responseType: 'binary',
+			...(headers ? { headers } : {}),
 		}));
 
 	await logEventFromContext(
@@ -712,8 +717,11 @@ export const updateContent: OnedriveEndpoints['itemsUpdateContent'] = async (
 
 	const url = buildItemUrl(item_id, drive_id, site_id, user_id, group_id);
 	const query: Record<string, string | undefined> = {};
-	if (if_match_etag) query['if-match'] = if_match_etag;
-	if (if_none_match_etag) query['if-none-match'] = if_none_match_etag;
+	// Conditions go as headers: Graph ignored them as a query, so a stale etag never stopped an overwrite.
+	const conditions: Record<string, string> = {
+		...(if_match_etag ? { 'If-Match': if_match_etag } : {}),
+		...(if_none_match_etag ? { 'If-None-Match': if_none_match_etag } : {}),
+	};
 	if (conflict_behavior)
 		query['@microsoft.graph.conflictBehavior'] = conflict_behavior;
 
@@ -740,6 +748,7 @@ export const updateContent: OnedriveEndpoints['itemsUpdateContent'] = async (
 				? 'application/octet-stream'
 				: 'text/plain; charset=utf-8',
 		query,
+		...(Object.keys(conditions).length ? { headers: conditions } : {}),
 	});
 
 	// A description or the file's own times are the item's, not its content's.
