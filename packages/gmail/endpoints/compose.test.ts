@@ -115,7 +115,12 @@ describe('messages.send with fields', () => {
 		const logged = JSON.stringify(
 			jest.mocked(logEventFromContext).mock.calls[0]?.[2],
 		);
-		expect(logged).toContain('1 file(s)');
+		expect(JSON.parse(logged)).toEqual({
+			to: 'ada@example.com',
+			subject: 'Offer',
+			threadId: 't1',
+			attachments: 1,
+		});
 		expect(logged).not.toContain(pdf.base64);
 	});
 
@@ -216,6 +221,32 @@ describe('composeEmail', () => {
 		const started = Date.now();
 		await composeEmail({ to: `é${' '.repeat(200_000)}x` });
 		expect(Date.now() - started).toBeLessThan(1_000);
+	});
+
+	it('keeps every line under the 998 characters mail allows, however long a value is', async () => {
+		const email = await composeEmail({
+			to: `${'Ada '.repeat(400)}<ada@example.com>`,
+			subject: 'x'.repeat(3_000),
+			attachments: [
+				{ ...pdf, filename: `${'履'.repeat(250)}.pdf` },
+				{ ...pdf, filename: `${'a'.repeat(1_200)}.pdf` },
+			],
+		});
+		for (const line of email.split('\r\n')) {
+			expect(line.length).toBeLessThanOrEqual(998);
+		}
+		const { headers } = split(email);
+		const subject = headers.find((h) => h.startsWith('Subject: ')) ?? '';
+		const decoded = [...subject.matchAll(/=\?UTF-8\?B\?([^?]+)\?=/g)]
+			.map((m) => Buffer.from(m[1] ?? '', 'base64').toString())
+			.join('');
+		expect(decoded).toBe('x'.repeat(3_000));
+		const pieces = [
+			...email.matchAll(/filename\*\d+\*=(?:UTF-8\'\')?([^;\r]+)/g),
+		];
+		expect(decodeURIComponent(pieces.map((m) => m[1]).join(''))).toBe(
+			`${'履'.repeat(250)}.pdf${'a'.repeat(1_200)}.pdf`,
+		);
 	});
 
 	it('lets no field add a header of its own', async () => {

@@ -53,14 +53,16 @@ function encodedWords(text: string): string {
 		.join(`${CRLF} `);
 }
 
+/** A line of an email is at most 998 characters, so a long value goes out as encoded words, which fold. */
 const headerText = (text: string) =>
-	isAscii(text) ? text : encodedWords(text);
+	isAscii(text) && text.length <= 900 ? text : encodedWords(text);
 
 /** `Ada <ada@example.com>` or a bare address; only the name may hold other characters than ASCII. */
 function address(name: string, value: string): string {
 	const line = oneLine(name, value);
 	const open = line.lastIndexOf('<');
-	if (isAscii(line) || open < 0 || !line.endsWith('>')) return line;
+	if (open < 0 || !line.endsWith('>')) return line;
+	if (isAscii(line) && line.length <= 900) return line;
 	let display = line.slice(0, open).trim();
 	if (display.length > 1 && display.startsWith('"') && display.endsWith('"')) {
 		display = display.slice(1, -1);
@@ -88,6 +90,19 @@ function textPart(type: 'plain' | 'html', content: string): Part {
 	};
 }
 
+/** RFC 2231: the name percent-encoded, in numbered pieces when it would make too long a line. */
+function encodedName(name: string): string {
+	const encoded = encodeURIComponent(name).replace(
+		/['()*!]/g,
+		(c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+	);
+	const pieces = encoded.match(/(?:%[0-9A-F]{2}|[^%]){1,60}/g) ?? [];
+	if (pieces.length < 2) return `filename*=UTF-8''${encoded}`;
+	return pieces
+		.map((piece, i) => `filename*${i}*=${i === 0 ? "UTF-8''" : ''}${piece}`)
+		.join(`;${CRLF} `);
+}
+
 function filePart(file: ResolvedFile): Part {
 	const given = file.contentType.split(';')[0]?.trim() ?? '';
 	const type = /^[\w.+-]+\/[\w.+-]+$/.test(given)
@@ -95,12 +110,10 @@ function filePart(file: ResolvedFile): Part {
 		: 'application/octet-stream';
 	const name = file.filename.replace(/[\r\n\0]/g, ' ').trim() || 'file';
 	// A name outside ASCII goes out in its encoded form alone: beside a plain one, some mail apps show the plain one.
-	const named = isAscii(name)
-		? `filename="${name.replace(/["\\]/g, '\\$&')}"`
-		: `filename*=UTF-8''${encodeURIComponent(name).replace(
-				/['()*!]/g,
-				(c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
-			)}`;
+	const named =
+		isAscii(name) && name.length <= 200
+			? `filename="${name.replace(/["\\]/g, '\\$&')}"`
+			: encodedName(name);
 	return {
 		headers: [
 			`Content-Type: ${type}`,
@@ -244,10 +257,14 @@ export async function messageRequest(
 	};
 }
 
-/** A call's input for the event log: which files went, never their links or bytes. */
-export function withoutFiles<T extends { attachments?: unknown[] }>(
-	message: T,
-) {
-	if (!message.attachments) return message;
-	return { ...message, attachments: `${message.attachments.length} file(s)` };
+/** A message for the event log: who it went to, about what and how many files, never the body, a raw email or a file. */
+export function loggedMessage(
+	message: MessageFields & { threadId?: string },
+): Record<string, unknown> {
+	const { to, cc, bcc, from, subject, inReplyTo, threadId, attachments } =
+		message;
+	return {
+		...{ to, cc, bcc, from, subject, inReplyTo, threadId },
+		...(attachments && { attachments: attachments.length }),
+	};
 }

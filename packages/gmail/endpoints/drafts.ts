@@ -1,19 +1,19 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeAuthenticatedGmailRequest } from '../client';
 import type { GmailBoundEndpoints, GmailEndpoints } from '../index';
-import { messageRequest, withoutFiles } from './compose';
+import { loggedMessage, messageRequest } from './compose';
 import type { GmailEndpointOutputs } from './types';
 
-type Draft = { message?: Parameters<typeof messageRequest>[0] };
-
-/** A draft's input for the event log, without its files. */
-const logged = <T extends { draft?: Draft }>(input: T) =>
-	input.draft?.message
-		? {
-				...input,
-				draft: { ...input.draft, message: withoutFiles(input.draft.message) },
-			}
-		: { ...input };
+/** A draft call's input for the event log, without what the email says. */
+const logged = (input: {
+	userId?: string;
+	id?: string;
+	draft?: { message?: Parameters<typeof loggedMessage>[0] };
+}) => ({
+	userId: input.userId,
+	...(input.id && { id: input.id }),
+	...(input.draft?.message && loggedMessage(input.draft.message)),
+});
 
 export const list: GmailEndpoints['draftsList'] = async (ctx, input) => {
 	const result = await makeAuthenticatedGmailRequest<
@@ -173,10 +173,7 @@ export const send: GmailEndpoints['draftsSend'] = async (ctx, input) => {
 	await logEventFromContext(
 		ctx,
 		'gmail.drafts.send',
-		{
-			...input,
-			...(input.message && { message: withoutFiles(input.message) }),
-		},
+		logged({ ...input, draft: { message: input.message } }),
 		'completed',
 	);
 	return result;

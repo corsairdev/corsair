@@ -3,7 +3,7 @@ import { ApiError, toFileOutput } from 'corsair/http';
 import { makeAuthenticatedGmailRequest } from '../client';
 import type { GmailBoundEndpoints, GmailEndpoints } from '../index';
 import type { Message, MessagePart } from '../types';
-import { messageRequest, withoutFiles } from './compose';
+import { loggedMessage, messageRequest } from './compose';
 import type { GmailEndpointOutputs } from './types';
 import { buildGmailQuery } from './types';
 
@@ -211,7 +211,7 @@ export const send: GmailEndpoints['messagesSend'] = async (ctx, input) => {
 	await logEventFromContext(
 		ctx,
 		'gmail.messages.send',
-		{ ...withoutFiles(input) },
+		{ userId, ...loggedMessage(message) },
 		'completed',
 	);
 	return result;
