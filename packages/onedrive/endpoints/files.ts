@@ -1,5 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeOnedriveRequest } from '../client';
+import { resolveFileInput } from 'corsair/http';
+import { makeOnedriveRequest, UPLOAD_MAX_BYTES } from '../client';
 import type { OnedriveEndpoints } from '../index';
 import type { ItemsSearchResponse, OnedriveEndpointOutputs } from './types';
 
@@ -76,7 +77,9 @@ export const createTextFile: OnedriveEndpoints['filesCreateTextFile'] = async (
 		OnedriveEndpointOutputs['filesCreateTextFile']
 	>(url, ctx.key, {
 		method: 'PUT',
-		body: { content },
+		// The file's text as it is: sent as JSON it would be saved as {"content":"..."}.
+		body: content,
+		contentType: 'text/plain; charset=utf-8',
 		query,
 	});
 
@@ -257,18 +260,21 @@ export const upload: OnedriveEndpoints['filesUpload'] = async (ctx, input) => {
 	if (conflict_behavior)
 		query['@microsoft.graph.conflictBehavior'] = conflict_behavior;
 
-	// Fetch the file content from the S3 presigned URL using the s3key
-	const s3Response = await fetch(file.s3key);
-	// any/unknown for s3 response body since it's raw binary data from presigned URL
-	const fileContent = await s3Response.arrayBuffer();
+	// The file from the link in s3key (a presigned URL, or a Corsair file's link), read as a public file: a private
+	// address or one over the size cap is refused.
+	const { bytes: fileContent } = await resolveFileInput(
+		{ url: file.s3key, filename: file.name },
+		{ maxBytes: UPLOAD_MAX_BYTES, fallbackName: file.name },
+	);
 
-	// Upload the file content to OneDrive
+	// Upload the bytes as they are. An ArrayBuffer sent as JSON became {}, so the
+	// file went up as two bytes; a Blob with a non-JSON type is sent untouched.
 	const result = await makeOnedriveRequest<
 		OnedriveEndpointOutputs['filesUpload']
 	>(url, ctx.key, {
 		method: 'PUT',
-		// any/unknown for fileContent cast since binary data needs to be treated as body
-		body: fileContent as unknown as Record<string, unknown>,
+		body: new Blob([fileContent]),
+		contentType: 'application/octet-stream',
 		query,
 	});
 
