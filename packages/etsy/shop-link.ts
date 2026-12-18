@@ -1,4 +1,4 @@
-import { tryGetStoredKey } from './client';
+import { etsyAppCredentials, tryGetStoredKey } from './client';
 
 /** The shop lookup's deadline, so a slow answer can't hold the caller's call. */
 export const ETSY_SHOP_LOOKUP_TIMEOUT_MS = 10_000;
@@ -110,14 +110,15 @@ export async function rememberEtsyShop(
 		const attempt = `${tenantId ?? 'default'}|${user ?? 'unprefixed'}|${owner ?? ''}`;
 		const last = lookedUp.get(attempt);
 		if (last !== undefined && Date.now() - last < RECHECK_MS) return;
+		// Before the attempt is noted: an account without the app's key sends no
+		// lookup, and the sign-in that brings the key must not wait out the hour.
+		const app = await etsyAppCredentials(keys);
+		if (!app?.client_id || !app.client_secret) return;
 		lookedUp.set(attempt, Date.now());
-		const { client_id, client_secret } =
-			await keys.get_integration_credentials();
-		if (!client_id || !client_secret) return;
 		const response = await fetch(`${base}/users/me`, {
 			headers: {
 				Accept: 'application/json',
-				'x-api-key': `${client_id}:${client_secret}`,
+				'x-api-key': `${app.client_id}:${app.client_secret}`,
 				Authorization: `Bearer ${accessToken}`,
 			},
 			signal: AbortSignal.timeout(ETSY_SHOP_LOOKUP_TIMEOUT_MS),
