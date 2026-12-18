@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { AppMark } from './app-mark';
 import { apps } from './catalog.json';
 import { home } from './products';
+import { unavailable } from './task';
 
 const normalize = (text: string) => text.toLowerCase().replace(/[\s._-]/g, '');
 export function Lookup({
@@ -18,9 +19,7 @@ export function Lookup({
 	const matches = needle
 		? apps
 				.filter(
-					(a) =>
-						paths[a.id] &&
-						(a.id.includes(needle) || normalize(a.name).includes(needle)),
+					(a) => a.id.includes(needle) || normalize(a.name).includes(needle),
 				)
 				.sort((a, b) => Number(b.id === needle) - Number(a.id === needle))
 		: featured.flatMap((id) => apps.find((a) => a.id === id) ?? []);
@@ -62,6 +61,7 @@ export function Lookup({
 										<AppMark id={id} />
 										{name}
 									</a>
+									{unavailable.has(id) && <small>SDK only</small>}
 								</th>
 								<td>
 									{paths[id].map((path) => (
