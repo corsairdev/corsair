@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import type { PrintfulAuthOptions } from './auth';
 import { printfulAccountFields } from './auth';
 import { tryGetStoredKey } from './client';
@@ -34,8 +35,8 @@ import {
 } from './webhooks';
 
 export type PrintfulPluginOptions = PrintfulAuthOptions & {
-	authType?: PickAuth<'api_key'>;
-	/** Private token from the Printful Developer Portal. */
+	authType?: PickAuth<'api_key' | 'managed'>;
+	/** Private token from the Printful Developer Portal. Used by `api_key` only. */
 	key?: string;
 	hooks?: InternalPrintfulPlugin['hooks'];
 	webhookHooks?: InternalPrintfulPlugin['webhookHooks'];
@@ -44,11 +45,15 @@ export type PrintfulPluginOptions = PrintfulAuthOptions & {
 };
 
 /**
- * One API key per connected account. Store-level tokens select a single store automatically, so the account stores it
+ * `managed` is Corsair's Printful app through Hub: the person picks one store,
+ * and Hub renews its one-hour token. `api_key` is one key per connected account. Store-level tokens select a single store automatically, so the account stores it
  * beside the key (auth.ts reads it).
  */
 export const printfulAuthConfig = {
 	api_key: {
+		account: printfulAccountFields,
+	},
+	managed: {
 		account: printfulAccountFields,
 	},
 } as const satisfies PluginAuthConfig;
@@ -146,6 +151,18 @@ export function printful<const T extends PrintfulPluginOptions>(
 				if (!secret)
 					throw new AuthMissingError('printful', 'webhook_signature');
 				return secret;
+			}
+			// Core leaves ctx.authType unset without account storage: a managed
+			// configuration still never falls back to options.key.
+			if (ctx.authType === undefined && options.authType === 'managed') {
+				// The narrowed ctx is `never` here (no auth type matches undefined), so
+				// it is read as a plain record; `unknown`: only presence matters.
+				if (!(ctx as { keys?: unknown }).keys)
+					throw new AuthMissingError('printful', 'managed');
+				return resolveManagedAccessToken(ctx, 'printful');
+			}
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'printful');
 			}
 			if (isDefaultTenant && options.key) return options.key;
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

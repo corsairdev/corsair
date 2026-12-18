@@ -40,6 +40,7 @@ describe('printful plugin', () => {
 		expect(plugin.options?.authType).toBe('api_key');
 		expect(plugin.authConfig).toEqual({
 			api_key: { account: [...printfulAccountFields] },
+			managed: { account: [...printfulAccountFields] },
 		});
 	});
 
@@ -58,6 +59,26 @@ describe('printful plugin', () => {
 				'endpoint',
 			),
 		).resolves.toBe('stored');
+	});
+
+	it('uses the token of a one-click sign-in, never the key', async () => {
+		const plugin = printful({ key: 'from-options', authType: 'managed' });
+		const ctx = {
+			tenantId: 'default',
+			hub: { apiUrl: 'https://hub.test', projectApiKey: 'ck_test' },
+			keys: {
+				get_access_token: async () => 'smk_signed_in',
+				get_refresh_token: async () => 'refresh',
+				get_expires_at: async () =>
+					String(Math.floor(Date.now() / 1000) + 3600),
+			},
+		};
+		await expect(
+			keyBuilderOf(plugin)({ ...ctx, authType: 'managed' }, 'endpoint'),
+		).resolves.toBe('smk_signed_in');
+		await expect(keyBuilderOf(plugin)(ctx, 'endpoint')).resolves.toBe(
+			'smk_signed_in',
+		);
 	});
 
 	it('asks for a connection when no key is stored', async () => {

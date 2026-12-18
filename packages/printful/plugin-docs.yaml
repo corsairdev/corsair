@@ -4,11 +4,16 @@
 displayName: Printful
 domain: printful.com
 description: "Manage Printful orders, catalogs, synced products, mockups, files, and shipping through 107 v1 and v2 operations."
-recommendedAuth: api_key
+recommendedAuth: managed
 connect:
   check:
     op: orders.list
 overviewNote: |
+  Two ways to connect:
+
+  - **Managed** (one-click through Corsair Hub): the person approves Corsair's Printful app and picks one store. Hub renews the one-hour token. Printful offers no product template access to apps, so use a key for `productTemplates`.
+  - **`api_key`**: your own private token.
+
   Create a private token in the Printful Developer Portal. A store-level token selects the store itself. With an account-level token, pass the target store as `storeId` on store-specific calls.
 
   Groups prefixed with `legacy` call v1 when the same resource is also exposed by the open beta API. `webhooks` uses v2 and verifies incoming notifications with the hex secret returned at subscription creation. Save the `secret_key` and `public_key` from `webhooks.configure` to the receiving account as `webhook_signature` and `webhook_public_key`. For a shared callback, save both values on the receiving tenant with `keys.set_webhook_public_key(publicKey)` and `keys.set_webhook_signature(secretKey)`. Use the original hex secret without re-encoding it. Earlier webhook configuration is available under `legacyWebhooks`. Printful's v1 deliveries lack signatures.
