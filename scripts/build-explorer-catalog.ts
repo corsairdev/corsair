@@ -111,6 +111,8 @@ type PluginDocsFile = {
 	replacedBy?: string;
 	/** Where the catalog lists it; wins over scripts/plugin-categories.json. */
 	category?: string;
+	/** The way in the docs recommend: one of the plugin's auth types, or `managed`. */
+	recommendedAuth?: string;
 	/** What the connect form asks for and how a key is tried (scripts/plugin-connect.ts). */
 	connect?: PluginConnect;
 };
@@ -369,6 +371,13 @@ async function buildPluginEntry(
 
 	// A block that names a field or an operation the plugin doesn't have fails the build, not the person connecting.
 	const problems = connectProblems(docsConfig.connect, { auth, api });
+	const recommendedAuth = [...authTypes, 'managed' as const].find(
+		(type) => type === docsConfig.recommendedAuth?.trim(),
+	);
+	if (docsConfig.recommendedAuth && !recommendedAuth)
+		problems.push(
+			`recommendedAuth "${docsConfig.recommendedAuth}" is not one of its auth types (${authTypes.join(', ')}) or managed`,
+		);
 	if (problems.length > 0)
 		return { error: `plugin-docs.yaml: ${problems.join('; ')}` };
 
@@ -379,6 +388,7 @@ async function buildPluginEntry(
 		npmPackageName,
 		authTypes,
 		...(defaultAuthType ? { defaultAuthType } : {}),
+		...(recommendedAuth ? { recommendedAuth } : {}),
 		counts: { api: api.length, webhooks: webhooks.length, db: db.length },
 		...(docsUrl ? { docsUrl } : {}),
 		...(deprecated ? { deprecated: true as const } : {}),
@@ -402,6 +412,7 @@ function toSummary(entry: PluginEntry) {
 		npmPackageName,
 		authTypes,
 		defaultAuthType,
+		recommendedAuth,
 		counts,
 		docsUrl,
 		deprecated,
@@ -415,6 +426,7 @@ function toSummary(entry: PluginEntry) {
 		npmPackageName,
 		authTypes,
 		defaultAuthType,
+		...(recommendedAuth ? { recommendedAuth } : {}),
 		counts,
 		...(docsUrl ? { docsUrl } : {}),
 		...(deprecated ? { deprecated } : {}),

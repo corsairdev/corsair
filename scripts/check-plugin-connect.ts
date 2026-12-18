@@ -34,6 +34,8 @@ const KEY_TYPES = ['api_key', 'bot_token'] as const;
 const CALL_MS = 5_000;
 /** Enough to find a first read that runs; after that, every read gets a say in what is needed. */
 const FIRST_OPS = 12;
+/** A field that proves who is asking, beside the key itself. */
+const SECRET = /secret|token|password|private_key|client_id|key/i;
 /** Fields only an incoming webhook uses. No call is refused for them. */
 const WEBHOOK_FIELD = /webhook|signing/;
 
@@ -223,7 +225,7 @@ export async function runPlugin(id: string): Promise<Run | null> {
 		blockProblems: [],
 	};
 	run.blockProblems = connectProblems(connect, {
-		auth: [...new Set(offered.flat())].map((type) => ({
+		auth: [...new Set([...offered.flat(), authType])].map((type) => ({
 			authType: type,
 			accountFields: [type, ...(plugin.authConfig?.[type]?.account ?? [])],
 		})),
@@ -274,33 +276,39 @@ export async function runPlugin(id: string): Promise<Run | null> {
 		return values;
 	};
 
-	if (check && !run.checkProblem)
+	// The check has to work for a person who fills in what the form asks for and no more, and to say something about it.
+	if (check && !run.checkProblem) {
+		const asked = [authType, ...fields.filter((f) => declared[f]?.required)];
+		const tryWith = (values: Record<string, string>) =>
+			call(make, id, authType, values, check.op, check.args);
 		for (let i = 0; i < rounds; i++) {
-			const values = filled(i);
-			const tried = await call(
-				make,
-				id,
-				authType,
-				values,
-				check.op,
-				check.args,
-			);
-			if (!tried.reached) continue;
-			const another = { ...values, [authType]: otherKey(key) };
-			const again = await call(
-				make,
-				id,
-				authType,
-				another,
-				check.op,
-				check.args,
-			);
-			if (!tried.url)
+			const all = filled(i);
+			const values = Object.fromEntries(asked.map((f) => [f, all[f]!]));
+			const tried = await tryWith(values);
+			if (!tried.reached) {
+				const full = await tryWith(all);
+				if (!full.reached) continue;
+				run.checkProblem = `${check.op} needs more than the form asks for ("${tried.said.slice(0, 100)}")`;
+				break;
+			}
+			if (!tried.url) {
 				run.checkProblem = `${check.op} sends nothing, so it passes any key`;
-			else if (again.url && again.request === tried.request)
+				break;
+			}
+			// The key, or where a plugin signs in with a client id and secret instead, one of those.
+			let matters = false;
+			for (const field of asked) {
+				const changed = { ...values, [field]: otherKey(values[field]!) };
+				const again = await tryWith(changed);
+				matters = !again.url || again.request !== tried.request;
+				if (matters && (field === authType || SECRET.test(field))) break;
+				matters = false;
+			}
+			if (!matters)
 				run.checkProblem = `${check.op} sends the same request whatever the key is`;
 			break;
 		}
+	}
 	if (fields.length === 0) return run;
 
 	// A field is needed only when no read runs without it: some serve one part of the API (Brave Search's admin key).

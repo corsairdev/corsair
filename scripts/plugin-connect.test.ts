@@ -27,7 +27,6 @@ it('takes a full block, and none at all', () => {
 	const connect = readConnect(`
 displayName: Acme
 connect:
-  start_with: oauth_2
   fields:
     api_key: { label: API token }
     site: { required: true, example: acme }
@@ -45,9 +44,12 @@ connect:
 	);
 });
 
-it('refuses a field or a sign-in the plugin does not have', () => {
+it('refuses a field or a setting there is none of', () => {
 	assert.match(problems({ fields: { sites: {} } })[0]!, /sites is not a field/);
-	assert.match(problems({ start_with: 'bot_token' })[0]!, /start_with/);
+	assert.match(
+		problems({ start_with: 'oauth_2' })[0]!,
+		/start_with is not a known/,
+	);
 	assert.match(
 		problems({ fields: { site: { required: true, optional: true } } })[0]!,
 		/required and optional/,

@@ -109,8 +109,6 @@ export type PluginConnectField = {
 
 /** What a plugin's connect form asks for, and how a pasted key is tried before it is saved. */
 export type PluginConnect = {
-	/** Offered first, when a key alone can't do the job. */
-	start_with?: PluginAuthType;
 	fields?: Record<string, PluginConnectField>;
 	/** A free read that needs the key, or `none`: why a key can't be tried. */
 	check?:
@@ -130,6 +128,11 @@ export type PluginSummary = {
 	npmPackageName: string;
 	authTypes: PluginAuthType[];
 	defaultAuthType?: PluginAuthType;
+	/**
+	 * The way in the plugin's docs recommend (plugin-docs.yaml `recommendedAuth`), where they name one. Unlike
+	 * `defaultAuthType`, which is what the factory falls back to, this is advice for the person connecting.
+	 */
+	recommendedAuth?: PluginAuthType | 'managed';
 	counts: PluginCounts;
 	/** The vendor's developer docs (plugin-docs.yaml `docsUrl`, else scripts/plugin-docs-urls.ts). */
 	docsUrl?: string;

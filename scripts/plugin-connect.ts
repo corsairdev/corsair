@@ -5,7 +5,6 @@ import { parse as parseYaml } from 'yaml';
 // plugin instead of keeping a list of its own that new plugins are missing from.
 //
 //   connect:
-//     start_with: oauth_2            # the sign-in a person is offered first, when a key alone can't do the job
 //     fields:
 //       api_key: { label: Client secret, placeholder: p8e-… }
 //       client_id: { required: true, label: Client ID, example: 1a2b3c }
@@ -43,7 +42,6 @@ export type ConnectCheck = {
 };
 
 export type PluginConnect = {
-	start_with?: 'oauth_2' | 'api_key' | 'bot_token';
 	/** By field name. The names are the plugin's own (`authConfig.<type>.account`), so connectProblems checks them. */
 	fields?: Record<string, ConnectField>;
 	/** `none` says why a key can't be tried. */
@@ -97,17 +95,8 @@ export function connectProblems(
 	if (!isMap(connect)) return ['connect must be a mapping'];
 	const problems: string[] = [];
 	for (const key of Object.keys(connect))
-		if (!['start_with', 'fields', 'check'].includes(key))
+		if (!['fields', 'check'].includes(key))
 			problems.push(`connect.${key} is not a known setting`);
-
-	const types = plugin.auth.map((a) => a.authType);
-	if (
-		connect.start_with !== undefined &&
-		!types.includes(String(connect.start_with))
-	)
-		problems.push(
-			`connect.start_with "${String(connect.start_with)}" is not one of this plugin's auth types (${types.join(', ')})`,
-		);
 
 	const asked = new Set(
 		plugin.auth
