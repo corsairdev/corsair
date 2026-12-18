@@ -3,7 +3,7 @@
 // webhooks:write) and POLAR_ENVIRONMENT (`sandbox`, the default, or `production`); skips with a
 // warning without the token. The endpoint points at an address nothing serves and is removed at the end.
 import { randomUUID } from 'node:crypto';
-import { makePolarRequest } from '../client';
+import { makePolarRawRequest } from '../client';
 import { polarWebhookContract } from './index';
 
 const key = process.env.POLAR_ACCESS_TOKEN;
@@ -24,12 +24,16 @@ const ctx = () =>
 		options: { environment },
 	}) as never;
 
+// Raw, as subscribe reads it: the answer agents get leaves out a webhook's address.
 const endpoint = (id: string) =>
-	makePolarRequest(ctx(), {
+	makePolarRawRequest(ctx(), {
 		method: 'GET',
 		path: '/webhooks/endpoints/{id}',
 		pathParameters: { id },
 	}) as Promise<{ url?: string; format?: string; enabled?: boolean }>;
+
+// The package's setup stops every request a test didn't mock; this one is meant to go out.
+beforeEach(() => jest.restoreAllMocks());
 
 (live ? it : it.skip)(
 	'makes, renews and removes a raw webhook endpoint at the target',
