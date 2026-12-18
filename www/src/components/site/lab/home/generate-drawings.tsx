@@ -7,6 +7,11 @@ import { join } from 'node:path';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Archive, Safe, Terminus } from './details';
+import { Checkpoint } from './drawings/checkpoint';
+import { Departure } from './drawings/departure';
+import { Arch, Junction } from './drawings/retired';
+import type { Subject } from './drawings/subjects';
+import { Print, subjects } from './drawings/subjects';
 import { Barrier, Jack } from './instruments';
 import { Plate } from './plates';
 import { slugs } from './products';
@@ -14,6 +19,10 @@ import { Station } from './station';
 
 const art: Record<string, ReactNode> = {
 	hall: <Station />,
+	departure: <Departure />,
+	checkpoint: <Checkpoint states={['Runs', 'Ask first', 'Blocked']} />,
+	arch: <Arch />,
+	junction: <Junction />,
 	terminus: <Terminus />,
 	safe: <Safe />,
 	archive: <Archive />,
@@ -23,6 +32,10 @@ const art: Record<string, ReactNode> = {
 	blocked: <Barrier state="Blocked" />,
 };
 for (const product of slugs) art[product] = <Plate product={product} />;
+for (const subject of Object.keys(subjects) as Subject[]) {
+	art[subject] = <Print subject={subject} />;
+	art[subject + '-small'] = <Print subject={subject} small />;
+}
 const share = join(process.cwd(), 'src/components/site/lab/home/share-assets');
 const target = process.argv[2];
 if (target) mkdirSync(target, { recursive: true });
@@ -47,7 +60,19 @@ for (const [name, node] of Object.entries(art)) {
 				join(target, name + (dark ? '-dark' : '-light') + '.svg'),
 				svg,
 			);
-		if (!dark && !['terminus', 'blocked', 'open'].includes(name))
+		if (
+			!dark &&
+			!name.endsWith('-small') &&
+			![
+				'arch',
+				'junction',
+				'checkpoint',
+				'departure',
+				'terminus',
+				'blocked',
+				'open',
+			].includes(name)
+		)
 			writeFileSync(join(share, name + '.svg'), svg);
 	}
 }

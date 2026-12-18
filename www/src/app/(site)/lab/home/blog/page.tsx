@@ -1,4 +1,5 @@
 import { Archive } from '@/components/site/lab/home/details';
+import { StoryArt } from '@/components/site/lab/home/drawings/illustration';
 import { Edition, meta } from '@/components/site/lab/home/edition';
 import { Section } from '@/components/site/lab/home/frame';
 import { journal } from '@/components/site/lab/home/journal';
@@ -31,6 +32,7 @@ export default async function Page() {
 						</small>
 						<h2>{post.title}</h2>
 						<p>{post.description}</p>
+						<StoryArt slug={post.slug} />
 					</a>
 				))}
 			</Section>

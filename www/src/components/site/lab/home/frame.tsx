@@ -263,13 +263,19 @@ function Footer() {
 		</footer>
 	);
 }
-export function Frame({ children }: { children: ReactNode }) {
+export function Frame({
+	children,
+	closing = true,
+}: {
+	children: ReactNode;
+	closing?: boolean;
+}) {
 	return (
 		<div className="ah">
 			<Header jobs={cases} />
 			<main>
 				{children}
-				<Close />
+				{closing && <Close />}
 			</main>
 			<Footer />
 		</div>

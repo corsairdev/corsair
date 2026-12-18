@@ -1,12 +1,8 @@
 import { notFound } from 'next/navigation';
 import { cases } from '@/components/site/lab/home/cases';
 import { Copy } from '@/components/site/lab/home/controls';
-import {
-	Chapter,
-	Coupler,
-	Edition,
-	meta,
-} from '@/components/site/lab/home/edition';
+import { StoryArt } from '@/components/site/lab/home/drawings/illustration';
+import { Chapter, Edition, meta } from '@/components/site/lab/home/edition';
 import { Cases, FAQ } from '@/components/site/lab/home/frame';
 import { integration } from '@/components/site/lab/home/integrations/data';
 import { home } from '@/components/site/lab/home/products';
@@ -61,7 +57,7 @@ export default async function Page({ params }: Props) {
 				['Use cases', '/use-cases'],
 				[u.name, '/use-cases/' + u.slug],
 			]}
-			art={<Coupler ids={u.apps} />}
+			art={<StoryArt slug={u.slug} small={false} />}
 			actions={
 				<>
 					<a className="as-start" href={claimHref({ apps: u.apps })}>

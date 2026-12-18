@@ -1,4 +1,5 @@
 import { cases } from '@/components/site/lab/home/cases';
+import { StoryArt } from '@/components/site/lab/home/drawings/illustration';
 import { Coupler, Edition, meta } from '@/components/site/lab/home/edition';
 import { Section } from '@/components/site/lab/home/frame';
 import { home } from '@/components/site/lab/home/products';
@@ -53,6 +54,7 @@ export default function Page() {
 							<p>
 								{cases.find((c) => c.slug === u.slug)?.summary ?? u.summary}
 							</p>
+							<StoryArt slug={u.slug} />
 						</a>
 					)),
 				)}

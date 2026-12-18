@@ -1,5 +1,7 @@
 import { cases } from './cases';
 import { Copy } from './controls';
+import { Illustration } from './drawings/illustration';
+import { heroes } from './drawings/subjects';
 import { Cases, FAQ, Frame, Hero, Section } from './frame';
 import { Plate } from './plates';
 import { pages } from './product-copy';
@@ -30,7 +32,13 @@ export function ProductPage({ product }: { product: Product }) {
 						{title[1]}
 					</>
 				}
-				drawing={<Plate product={product} />}
+				drawing={
+					product === 'board' ? (
+						<Plate product={product} />
+					) : (
+						<Illustration subject={heroes[product]} />
+					)
+				}
 			>
 				{intro}
 			</Hero>

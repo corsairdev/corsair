@@ -339,18 +339,24 @@ const descriptions = {
 	team: 'Three individually cut keys on a shared ring',
 	board: 'Station departures board showing example tasks',
 };
-export function Plate({ product }: { product: Product }) {
+export function PlateFace({ product }: { product: Product }) {
 	const Illustration = plates[product];
 	return (
+		<svg
+			className="as-draft as-plate"
+			role="img"
+			aria-label={descriptions[product]}
+			viewBox="-320 0 640 390"
+		>
+			<Illustration />
+		</svg>
+	);
+}
+
+export function Plate({ product }: { product: Product }) {
+	return (
 		<Drawing>
-			<svg
-				className="as-draft as-plate"
-				role="img"
-				aria-label={descriptions[product]}
-				viewBox="-320 0 640 390"
-			>
-				<Illustration />
-			</svg>
+			<PlateFace product={product} />
 		</Drawing>
 	);
 }

@@ -7,13 +7,17 @@ export function Safe() {
 	return (
 		<svg className="as-draft" viewBox="-190 -110 380 220" aria-hidden="true">
 			<defs>
-				<Hatch />
+				<Hatch id="ah-safe-cut" />
 			</defs>
 			<path
 				d="M-132 -89H132V89H-132ZM-126 -82H126V82H-126ZM-124 -80H124V80H-124Z"
 				strokeWidth="1.6"
 			/>
-			<path d="M-123 -79H123V79H-123Z" fill="url(#ah-cut)" fillOpacity=".28" />
+			<path
+				d="M-123 -79H123V79H-123Z"
+				fill="url(#ah-safe-cut)"
+				fillOpacity=".28"
+			/>
 			<path
 				d="M-175 0H175M0 -108V108M-148 -88V88M-155 -89H156M-155 89H156M-153 -84l10 -10M-153 94l10 -10"
 				strokeDasharray="9 3 2 3"

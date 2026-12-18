@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { BlogProse } from '@/components/blog/blog-prose';
+import { StoryArt } from '@/components/site/lab/home/drawings/illustration';
 import { Edition, meta } from '@/components/site/lab/home/edition';
 import { article, journal } from '@/components/site/lab/home/journal';
 import { home } from '@/components/site/lab/home/products';
@@ -30,6 +31,7 @@ export default async function Page({ params }: Props) {
 			title={post.title}
 			lead={post.description}
 			kind="BlogPosting"
+			art={<StoryArt slug={post.slug} small={false} />}
 			extra={{
 				headline: post.title,
 				datePublished: post.publishedAt,

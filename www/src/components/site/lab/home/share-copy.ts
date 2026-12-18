@@ -5,6 +5,7 @@ import { skillApps, skillBySlug } from '@/lib/gateway-skills';
 import { withMcp } from '@/lib/integration-seo';
 import { getUseCase } from '@/lib/use-cases';
 import { counts } from './counts';
+import { heroes, stories } from './drawings/subjects';
 import { integration } from './integrations/data';
 import { article } from './journal';
 import { callsLabel, format, free } from './plans';
@@ -127,7 +128,7 @@ export async function shareCopy(path: string[]): Promise<Card | undefined> {
 		const page = pages[product];
 		return {
 			title: page.title.join('\n'),
-			drawing: product,
+			drawing: heroes[product],
 			detail: page.stats[0].join(' ').toLowerCase(),
 		};
 	}
@@ -165,8 +166,7 @@ export async function shareCopy(path: string[]): Promise<Card | undefined> {
 			return {
 				title: job.name,
 				detail: 'Agent use case',
-				drawing: 'jack',
-				marks: job.apps.slice(0, 2),
+				drawing: stories[slug] ?? 'catalogue',
 			};
 	}
 	if (section === 'skills') {
@@ -187,7 +187,7 @@ export async function shareCopy(path: string[]): Promise<Card | undefined> {
 			return {
 				title: post.title,
 				detail: post.publishedAt.slice(0, 10),
-				drawing: 'archive',
+				drawing: stories[slug] ?? 'catalogue',
 			};
 	}
 	if (section === 'compare') {
