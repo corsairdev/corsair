@@ -32,6 +32,7 @@ const delivery = (event: string, header = event) => {
 	};
 };
 
+// unknown: the JSON sent and the JSON answered differ with every call.
 let calls: { method: string; url: string; body?: unknown }[];
 function respond(...answers: [number, unknown][]) {
 	calls = [];

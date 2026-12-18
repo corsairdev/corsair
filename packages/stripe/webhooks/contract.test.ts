@@ -73,6 +73,7 @@ it('names every event it asks for, as the webhook tree does', () => {
 	expect(
 		webhookContract.eventName(delivery({ type: 'payment_intent.succeeded' })),
 	).toBe('paymentIntent.succeeded');
+	// unknown: the tree's type names each group; here they are looked up by a name from a string.
 	const tree = stripe().webhooks as unknown as Record<string, object>;
 	for (const type of STRIPE_SUBSCRIBED_EVENTS) {
 		const [group = '', event = ''] = (

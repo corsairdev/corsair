@@ -53,6 +53,7 @@ async function call<T>(
 	}
 }
 
+// unknown: a catch can hold anything; only an ApiError is read.
 const notFound = (error: unknown) =>
 	error instanceof ApiError && error.status === 404;
 

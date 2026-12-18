@@ -26,6 +26,7 @@ const EVENT_PATHS: Readonly<Record<SignwellEventType, string>> = {
 type SubscribeContext = { key: string };
 type Hook = { id: string; url: string };
 
+// unknown: whatever was posted to the address, read before it is verified.
 function parse(rawBody: string): Record<string, unknown> | null {
 	try {
 		return asRecord(JSON.parse(rawBody)) ?? null;

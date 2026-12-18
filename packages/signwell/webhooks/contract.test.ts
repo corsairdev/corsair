@@ -17,6 +17,7 @@ const delivery = (type: string, id = ID, time = 1_797_000_000) => ({
 	url: TARGET,
 });
 
+// unknown: the JSON sent and the JSON answered differ with every call.
 let calls: { method: string; url: string; body?: unknown }[];
 function respond(...answers: [number, unknown][]) {
 	calls = [];

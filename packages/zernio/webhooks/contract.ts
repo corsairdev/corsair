@@ -28,6 +28,7 @@ export const ZERNIO_SUBSCRIBED_EVENTS = Object.keys(EVENT_PATHS).filter(
 
 const SETTINGS = '/v1/webhooks/settings';
 
+// unknown: a catch can hold anything; only an ApiError is read.
 const notFound = (error: unknown) =>
 	error instanceof ApiError && error.status === 404;
 
@@ -59,7 +60,10 @@ async function subscribe(
 		events: ZERNIO_SUBSCRIBED_EVENTS,
 		isActive: true,
 	};
-	const write = (method: 'POST' | 'PUT', body: Record<string, unknown>) =>
+	const write = (
+		method: 'POST' | 'PUT',
+		body: typeof settings & { name?: string; webhookId?: string },
+	) =>
 		sendRequest(
 			ctx,
 			method === 'POST' ? 'webhookEndpoints.create' : 'webhookEndpoints.update',
