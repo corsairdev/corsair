@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'December 17, 2026';
+const LAST_UPDATED = 'December 18, 2026';
 const LOG_RETENTION_PERIOD = '90 days';
 
 export default function PrivacyPolicyPage() {
@@ -350,6 +350,37 @@ export default function PrivacyPolicyPage() {
 					</p>
 				</LegalSubsection>
 
+				<LegalSubsection title="Files returned by integrations">
+					<p>
+						When an integration call in Corsair Cloud returns a file, such as a
+						document downloaded from Google Drive or OneDrive or an email
+						attachment, Corsair reads its text so the agent can use it and holds
+						a copy, encrypted at rest, only while the file is in use:
+					</p>
+					<ul className="list-disc space-y-2 pl-6">
+						<li>
+							A file read from a connected app is held for one hour after it was
+							last used, and never more than 24 hours after Corsair fetched it.
+							Then the copy and its text are deleted. Corsair keeps a record of
+							the file (its name, type, size and the request that returned it,
+							with the request encrypted) for up to 30 days after its last use,
+							so the file can be fetched from the app again if it is needed.
+						</li>
+						<li>
+							Any other file, such as one an integration generates, is held for
+							24 hours.
+						</li>
+						<li>
+							A file is held longer only when you or your agent ask Corsair to
+							keep it, and then until it is deleted.
+						</li>
+					</ul>
+					<p>
+						Removing a connection deletes the files and records that came from
+						it. Corsair does not use these files for any other purpose.
+					</p>
+				</LegalSubsection>
+
 				<LegalSubsection title="Workflows">
 					<p>
 						If you use Corsair Workflows, Hub stores a record of each run so
@@ -581,11 +612,14 @@ export default function PrivacyPolicyPage() {
 						events), until the Customer removes the connection or deletes the
 						project or environment, and keeps approval requests, which can
 						include the details of an action waiting for approval, until the
-						project or environment is deleted. Google notifications delivered
-						through Hub are deleted after 14 days, and workflow run records 30
-						days after the run finishes. Chats with the workflow assistant are
-						kept until the project or environment is deleted. An End User can
-						revoke access at any time on their{' '}
+						project or environment is deleted. Files read from Google services
+						during an integration call are held for at most one hour after their
+						last use and never more than 24 hours, as described in Section 4.
+						Google notifications delivered through Hub are deleted after 14
+						days, and workflow run records 30 days after the run finishes. Chats
+						with the workflow assistant are kept until the project or
+						environment is deleted. An End User can revoke access at any time on
+						their{' '}
 						<a
 							href="https://myaccount.google.com/permissions"
 							target="_blank"
