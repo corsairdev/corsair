@@ -129,7 +129,6 @@ export function autodesk<const T extends AutodeskPluginOptions>(
 			authUrl: 'https://developer.api.autodesk.com/authentication/v2/authorize',
 			tokenUrl: TOKEN_URL,
 			tokenAuthMethod: 'basic',
-			requiresRegisteredRedirect: true,
 			scopes: [
 				'data:read',
 				'data:write',
