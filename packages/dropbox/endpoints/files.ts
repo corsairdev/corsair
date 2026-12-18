@@ -1,12 +1,22 @@
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse } from 'corsair/http';
-import { toFileOutput } from 'corsair/http';
+import { resolveFileInput, toFileOutput } from 'corsair/http';
 import {
 	DROPBOX_CONTENT_BASE,
+	DropboxAPIError,
 	makeAuthenticatedDropboxRequest,
 } from '../client';
 import type { DropboxEndpoints } from '../index';
 import type { DropboxEndpointOutputs } from './types';
+
+const UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
+
+/** The arguments header takes ASCII only, so a name in another script goes as \\u escapes, which Dropbox reads. */
+const apiArg = (args: Record<string, unknown>) =>
+	JSON.stringify(args).replace(
+		/[\x7f-\uffff]/g,
+		(c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
+	);
 
 export const copy: DropboxEndpoints['filesCopy'] = async (ctx, input) => {
 	const result = await makeAuthenticatedDropboxRequest<
@@ -145,7 +155,7 @@ export const download: DropboxEndpoints['filesDownload'] = async (
 				method: 'POST',
 				baseUrl: DROPBOX_CONTENT_BASE,
 				extraHeaders: {
-					'Dropbox-API-Arg': JSON.stringify({ path: input.path }),
+					'Dropbox-API-Arg': apiArg({ path: input.path }),
 				},
 				responseType: 'binary',
 			},
@@ -211,13 +221,24 @@ export const move: DropboxEndpoints['filesMove'] = async (ctx, input) => {
 export const upload: DropboxEndpoints['filesUpload'] = async (ctx, input) => {
 	// Dropbox upload uses content.dropboxapi.com. Metadata goes in Dropbox-API-Arg header;
 	// the request body is the raw file content (string/bytes), not JSON.
+	if ((input.file === undefined) === (input.content === undefined)) {
+		throw new DropboxAPIError(
+			'Pass the file in file, or a text file in content: one of them.',
+			'400',
+		);
+	}
+	const body =
+		input.file === undefined
+			? input.content
+			: (await resolveFileInput(input.file, { maxBytes: UPLOAD_MAX_BYTES }))
+					.file;
 	const result = await makeAuthenticatedDropboxRequest<
 		DropboxEndpointOutputs['filesUpload']
 	>('files/upload', ctx, {
 		method: 'POST',
 		baseUrl: DROPBOX_CONTENT_BASE,
 		extraHeaders: {
-			'Dropbox-API-Arg': JSON.stringify({
+			'Dropbox-API-Arg': apiArg({
 				path: input.path,
 				mode: input.mode ?? 'add',
 				autorename: input.autorename ?? false,
@@ -226,7 +247,7 @@ export const upload: DropboxEndpoints['filesUpload'] = async (ctx, input) => {
 			}),
 			'Content-Type': 'application/octet-stream',
 		},
-		body: input.content,
+		body,
 	});
 
 	if (result.id && ctx.db.files) {

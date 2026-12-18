@@ -1,0 +1,176 @@
+import { ATTACHMENTS_MAX_BYTES } from './attachments';
+import { addMailAttachment, createDraft, send } from './messages';
+
+jest.mock('corsair/core', () => ({
+	...jest.requireActual('corsair/core'),
+	logEventFromContext: jest.fn(),
+}));
+
+const MB = 1024 * 1024;
+const UPLOAD = 'https://outlook.office.com/api/v2.0/upload?token=abc';
+const SMALL = Buffer.from([0x25, 0x50, 0x44, 0x46, 0xff, 0xfe, 0x00]);
+const LARGE = Buffer.alloc(8 * MB, 7);
+const file = (bytes: Buffer, filename: string) => ({
+	base64: bytes.toString('base64'),
+	filename,
+	contentType: 'application/pdf',
+});
+
+type Sent = {
+	call: string;
+	body: Buffer;
+	range: string | null;
+	auth: boolean;
+};
+const sent: Sent[] = [];
+let failPiece: number | undefined;
+const originalFetch = global.fetch;
+
+beforeEach(() => {
+	sent.length = 0;
+	failPiece = undefined;
+	global.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+		const request = new Request(input, init);
+		const url = new URL(request.url);
+		sent.push({
+			call: `${request.method} ${url.pathname}`,
+			body: Buffer.from(await request.arrayBuffer()),
+			range: request.headers.get('content-range'),
+			auth: request.headers.has('authorization'),
+		});
+		if (request.url === UPLOAD) {
+			const pieces = sent.filter((s) => s.range).length;
+			if (pieces === failPiece) return new Response('no', { status: 500 });
+			const last = request.headers
+				.get('content-range')
+				?.endsWith(`-${LARGE.length - 1}/${LARGE.length}`);
+			return new Response(null, {
+				status: last ? 201 : 200,
+				headers: last
+					? {
+							location:
+								"https://outlook.office.com/api/v2.0/Users('u')/Messages('d1')/Attachments('att%3D1')",
+						}
+					: {},
+			});
+		}
+		if (url.pathname.endsWith('/createUploadSession'))
+			return Response.json({ uploadUrl: UPLOAD });
+		if (url.pathname.endsWith('/sendMail') || url.pathname.endsWith('/send'))
+			return new Response(null, { status: 202 });
+		return Response.json({ id: 'd1' }, { status: 201 });
+	}) as typeof fetch;
+});
+afterEach(() => {
+	global.fetch = originalFetch;
+});
+
+// any: a stand-in for the bound plugin context, with only what these calls read
+const ctx = { key: 'token', db: {} } as any;
+const calls = () => sent.map((s) => s.call);
+const json = (i: number) => JSON.parse(sent[i]?.body.toString() ?? '{}');
+
+describe('messages.send', () => {
+	const mail = { to: 'ada@example.com', subject: 'Offer', body: 'Attached.' };
+
+	it('puts small files in the one request, byte for byte', async () => {
+		await send(ctx, { ...mail, attachments: [file(SMALL, 'offer.pdf')] });
+		expect(calls()).toEqual(['POST /v1.0/me/sendMail']);
+		const [attached] = json(0).message.attachments;
+		expect(attached).toMatchObject({
+			'@odata.type': '#microsoft.graph.fileAttachment',
+			name: 'offer.pdf',
+			contentType: 'application/pdf',
+		});
+		expect(Buffer.from(attached.contentBytes, 'base64').equals(SMALL)).toBe(
+			true,
+		);
+	});
+
+	it('sends an email with no files as it did before', async () => {
+		await send(ctx, mail);
+		expect(json(0).message).not.toHaveProperty('attachments');
+		expect(json(0).saveToSentItems).toBe(true);
+	});
+
+	it('sends a large file in pieces to a draft, without the account token, then sends the draft', async () => {
+		await send(ctx, {
+			...mail,
+			attachments: [file(SMALL, 'a.pdf'), file(LARGE, 'deck.pdf')],
+		});
+		expect(calls()).toEqual([
+			'POST /v1.0/me/messages',
+			'POST /v1.0/me/messages/d1/attachments',
+			'POST /v1.0/me/messages/d1/attachments/createUploadSession',
+			'PUT /api/v2.0/upload',
+			'PUT /api/v2.0/upload',
+			'PUT /api/v2.0/upload',
+			'POST /v1.0/me/messages/d1/send',
+		]);
+		const pieces = sent.filter((s) => s.range);
+		expect(pieces.map((p) => p.range)).toEqual([
+			'bytes 0-3932159/8388608',
+			'bytes 3932160-7864319/8388608',
+			'bytes 7864320-8388607/8388608',
+		]);
+		expect(pieces.some((p) => p.auth)).toBe(false);
+		expect(Buffer.concat(pieces.map((p) => p.body)).equals(LARGE)).toBe(true);
+	});
+
+	it('sends nothing and removes the draft when a piece fails', async () => {
+		failPiece = 2;
+		await expect(
+			send(ctx, { ...mail, attachments: [file(LARGE, 'deck.pdf')] }),
+		).rejects.toThrow(/Uploading deck\.pdf failed at byte 3932160: 500/);
+		expect(calls().at(-1)).toBe('DELETE /v1.0/me/messages/d1');
+		expect(calls()).not.toContain('POST /v1.0/me/messages/d1/send');
+	});
+
+	it('refuses over 25 MB together before anything is sent', async () => {
+		const half = file(Buffer.alloc(ATTACHMENTS_MAX_BYTES / 2 + 1), 'half.bin');
+		await expect(
+			send(ctx, { ...mail, attachments: [half, half] }),
+		).rejects.toThrow(/over 25 MB together/);
+		expect(sent).toEqual([]);
+	});
+});
+
+describe('drafts', () => {
+	it('creates a draft with a small file in it, and adds a large one after', async () => {
+		const draft = { subject: 'Offer', body: 'x' };
+		await createDraft(ctx, { ...draft, attachments: [file(SMALL, 'a.pdf')] });
+		expect(calls()).toEqual(['POST /v1.0/me/messages']);
+		expect(json(0).attachments).toHaveLength(1);
+		sent.length = 0;
+		await createDraft(ctx, { ...draft, attachments: [file(LARGE, 'b.pdf')] });
+		expect(json(0)).not.toHaveProperty('attachments');
+		expect(calls()).toHaveLength(5);
+	});
+
+	it('attaches a file to a draft and answers with its id and name', async () => {
+		const added = await addMailAttachment(ctx, {
+			message_id: 'd1',
+			file: file(LARGE, 'x.pdf'),
+			name: 'deck.pdf',
+		});
+		expect(added).toMatchObject({ id: 'att=1', name: 'deck.pdf' });
+		expect(json(0).AttachmentItem).toEqual({
+			attachmentType: 'file',
+			name: 'deck.pdf',
+			size: LARGE.length,
+			contentType: 'application/pdf',
+		});
+	});
+
+	it('still takes contentBytes, and says so when there is nothing to attach', async () => {
+		await addMailAttachment(ctx, {
+			message_id: 'd1',
+			name: 'a.txt',
+			contentBytes: 'aGk=',
+		});
+		expect(json(0)).toMatchObject({ name: 'a.txt', contentBytes: 'aGk=' });
+		await expect(
+			addMailAttachment(ctx, { message_id: 'd1', name: 'a.txt' }),
+		).rejects.toThrow(/pass file, contentBytes or item/);
+	});
+});

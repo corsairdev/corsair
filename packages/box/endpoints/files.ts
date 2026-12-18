@@ -1,9 +1,11 @@
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse } from 'corsair/http';
-import { toFileOutput } from 'corsair/http';
-import { makeBoxRequest, makeBoxUploadRequest } from '../client';
+import { resolveFileInput, toFileOutput } from 'corsair/http';
+import { BoxAPIError, makeBoxRequest, makeBoxUploadRequest } from '../client';
 import type { BoxBoundEndpoints, BoxEndpoints } from '../index';
 import type { BoxEndpointOutputs } from './types';
+
+const UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
 
 export const get: BoxEndpoints['filesGet'] = async (ctx, input) => {
 	const { file_id, ...query } = input;
@@ -213,13 +215,22 @@ export const share: BoxEndpoints['filesShare'] = async (ctx, input) => {
 };
 
 export const upload: BoxEndpoints['filesUpload'] = async (ctx, input) => {
-	const { name, parent_id, content, ...rest } = input;
+	const { name, parent_id, content, file, ...rest } = input;
+	if ((file === undefined) === (content === undefined)) {
+		throw new BoxAPIError(
+			'Pass the file in file, or a text file in content: one of them.',
+		);
+	}
 	const result = await makeBoxUploadRequest<BoxEndpointOutputs['filesUpload']>(
 		'files/content',
 		ctx.key,
 		{
 			attributes: { name, parent: { id: parent_id }, ...rest },
-			content: content ?? '',
+			content:
+				file === undefined
+					? (content ?? '')
+					: (await resolveFileInput(file, { maxBytes: UPLOAD_MAX_BYTES }))
+							.bytes,
 			fileName: name,
 		},
 	);
