@@ -58,6 +58,19 @@ const TEXT = ['label', 'placeholder', 'example', 'needed_for'] as const;
 const isMap = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/**
+ * The auth types a plugin's options offer, from each `PickAuth<…>` in its source. Not from comments: the generator's
+ * example there made Telegram, which takes a bot token, read as a key or an OAuth app.
+ */
+export function offeredAuthTypes(source: string): string[][] {
+	const code = source
+		.replace(/\/\*[\s\S]*?\*\//g, '')
+		.replace(/^\s*\/\/.*$/gm, '');
+	return [...code.matchAll(/PickAuth<\s*([^>]+?)\s*>/g)].map((match) =>
+		match[1]!.split('|').map((type) => type.trim().replace(/['"]/g, '')),
+	);
+}
+
 /** The `connect:` block of a plugin-docs.yaml, unchecked. */
 export function readConnect(yaml: string): unknown {
 	const doc: unknown = parseYaml(yaml);
