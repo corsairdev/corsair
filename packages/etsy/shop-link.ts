@@ -110,9 +110,11 @@ export async function rememberEtsyShop(
 		const attempt = `${tenantId ?? 'default'}|${user ?? 'unprefixed'}|${owner ?? ''}`;
 		const last = lookedUp.get(attempt);
 		if (last !== undefined && Date.now() - last < RECHECK_MS) return;
-		lookedUp.set(attempt, Date.now());
+		// Before the attempt is noted: an account without the app's key sends no
+		// lookup, and the sign-in that brings the key must not wait out the hour.
 		const app = await etsyAppCredentials(keys);
 		if (!app?.client_id || !app.client_secret) return;
+		lookedUp.set(attempt, Date.now());
 		const response = await fetch(`${base}/users/me`, {
 			headers: {
 				Accept: 'application/json',

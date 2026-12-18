@@ -34,8 +34,8 @@ afterEach(() => {
 	testDb.cleanup();
 });
 
-async function signIn(providerData: Record<string, unknown>) {
-	const corsair = createCorsair({
+function hubCorsair() {
+	return createCorsair({
 		plugins: [etsy()],
 		database: testDb.db,
 		kek: '0123456789abcdef0123456789abcdef',
@@ -45,6 +45,12 @@ async function signIn(providerData: Record<string, unknown>) {
 			signingSecret: 'test-signing-secret',
 		},
 	});
+}
+
+async function signIn(
+	providerData: Record<string, unknown>,
+	corsair = hubCorsair(),
+) {
 	await processManagedOAuthDelivery(corsair, {
 		plugin: 'etsy',
 		tenantId: 'default',
@@ -78,4 +84,10 @@ it('asks for a new sign-in when the account was connected before Hub sent the ke
 		corsair.etsy.api.listings.listByShop({ shop_id: 12345678 }),
 	).rejects.toThrow(/auth-missing:etsy/);
 	expect(etsyCalls).toHaveLength(0);
+
+	// Signing in again as the same person brings the key, and the shop is linked
+	// on the very next call.
+	await signIn({ oauth_app_key: appKey }, corsair);
+	await corsair.etsy.api.listings.listByShop({ shop_id: 12345678 });
+	await expect(corsair.etsy.keys.get_shop_id()).resolves.toBe('12345678');
 });
