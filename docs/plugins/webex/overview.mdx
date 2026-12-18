@@ -1,10 +1,18 @@
 ---
 title: "Webex plugin"
 sidebarTitle: "Overview"
-description: "Cisco Webex messaging - manage spaces, post and read messages and threads, look up people and teams, manage room and team memberships, and subscribe webhooks to Webex events."
+description: "Cisco Webex messaging - manage spaces, post and read messages and threads, look up people, and subscribe webhooks to Webex events."
 ---
 
 Use **Webex** through Corsair: one client, typed API calls.
+
+Use `managed` for one-click sign-in when enabled in Hub, `oauth_2` for your own app, or `api_key` (the default) for an existing token. Register `https://auth.corsair.dev/oauth/callback` for Hub sign-in with your own app.
+
+For `oauth_2`, register a Webex Integration. The signed-in user can read people, read and change rooms and messages, and manage webhook subscriptions within their permissions. A subscription delivers events to your callback. The plugin does not receive those events.
+
+Enable these scopes in your app.
+
+`spark:people_read spark:rooms_read spark:rooms_write spark:messages_read spark:messages_write spark:memberships_read spark:memberships_write spark:teams_read spark:teams_write spark:team_memberships_read spark:team_memberships_write spark:webhooks_read spark:webhooks_write`
 
 Create a bot in the Webex developer portal and use its access token, or a personal access token for a quick test. A personal access token expires 12 hours after it is issued; a bot token does not, so use a bot for anything that runs unattended. The bot only sees spaces it has been added to. The token goes in `Authorization: Bearer` and every call is against `https://webexapis.com/v1`.
 
@@ -59,7 +67,9 @@ import { webex } from '@corsair-dev/webex';
 
 export const corsair = createCorsair({
 	plugins: [
-		webex(),
+		webex({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -77,7 +87,20 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
+
+No setup required. Corsair hosts the OAuth app for **Webex** — your tenants connect through Hub when they sign in.
+
+```ts
+webex({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
 
 Store the Webex API key before the first call: `pnpm corsair setup --plugin=webex --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
@@ -86,6 +109,19 @@ webex()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Webex OAuth app.
+
+```ts
+webex({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>

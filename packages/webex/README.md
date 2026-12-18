@@ -43,7 +43,13 @@ pnpm add @corsair-dev/webex
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Use `managed` for one-click sign-in when enabled in Hub, `oauth_2` for your own app, or `api_key` (the default) for an existing token. Register `https://auth.corsair.dev/oauth/callback` for Hub sign-in with your own app.
+
+For `oauth_2`, register a Webex Integration. The signed-in user can read people, read and change rooms and messages, and manage webhook subscriptions within their permissions. A subscription delivers events to your callback. The plugin does not receive those events.
+
+Enable these scopes in your app.
+
+`spark:people_read spark:rooms_read spark:rooms_write spark:messages_read spark:messages_write spark:memberships_read spark:memberships_write spark:teams_read spark:teams_write spark:team_memberships_read spark:team_memberships_write spark:webhooks_read spark:webhooks_write`
 
 ## Webhooks
 
