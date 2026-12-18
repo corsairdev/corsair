@@ -527,6 +527,7 @@ export const getThumbnails: OnedriveEndpoints['itemsGetThumbnails'] = async (
 const LINK_DOWNLOAD_TIMEOUT_MS = 120_000;
 
 type ItemLink = {
+	name?: string;
 	file?: { mimeType?: string };
 	'@microsoft.graph.downloadUrl'?: string;
 };
@@ -546,6 +547,7 @@ async function viaDownloadUrl(
 ): Promise<{
 	bytes: Uint8Array;
 	contentType: string | null;
+	name?: string;
 	sourceUrl: string;
 } | null> {
 	const item = await makeOnedriveRequest<ItemLink>(itemUrl, token, {
@@ -570,7 +572,12 @@ async function viaDownloadUrl(
 			served && !/octet-stream/i.test(served)
 				? served
 				: (item.file?.mimeType ?? served);
-		return { bytes, contentType, sourceUrl: link };
+		return {
+			bytes,
+			contentType,
+			...(item.name ? { name: item.name } : {}),
+			sourceUrl: link,
+		};
 	} catch {
 		return null;
 	}
@@ -606,7 +613,8 @@ export const download: OnedriveEndpoints['itemsDownload'] = async (
 		'completed',
 	);
 	return toFileOutput(bytes, contentType, {
-		filename: file_name,
+		// The item's own name when the call gives none, so the file is kept and handed on under it.
+		filename: file_name ?? linked?.name,
 		...(linked ? { sourceUrl: linked.sourceUrl } : {}),
 	});
 };
@@ -633,7 +641,8 @@ export const downloadByPath: OnedriveEndpoints['itemsDownloadByPath'] = async (
 		'completed',
 	);
 	return toFileOutput(bytes, contentType, {
-		filename: file_name,
+		// The item's own name when the call gives none, so the file is kept and handed on under it.
+		filename: file_name ?? linked?.name,
 		...(linked ? { sourceUrl: linked.sourceUrl } : {}),
 	});
 };

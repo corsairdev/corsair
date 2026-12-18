@@ -125,6 +125,21 @@ describe('onedrive downloads', () => {
 		expect(authorized).toEqual([true, false]);
 	});
 
+	it('names the file after the item when the call gives no name', async () => {
+		graph({
+			body: PDF,
+			contentType: 'application/octet-stream',
+			item: {
+				id: 'item-1',
+				name: 'q3 report.pdf',
+				file: { mimeType: 'application/pdf' },
+				'@microsoft.graph.downloadUrl': LINK,
+			},
+		});
+		const out = await download(ctx, { item_id: 'item-1' });
+		expect(out.filename).toBe('q3 report.pdf');
+	});
+
 	it('falls back to /content when the link refuses, and returns no link then', async () => {
 		graph({
 			body: PDF,

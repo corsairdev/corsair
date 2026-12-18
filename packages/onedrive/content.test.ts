@@ -62,7 +62,9 @@ describe('file content goes to OneDrive as it is', () => {
 
 	it('upload sends the bytes behind its link, not {}', async () => {
 		const link = `data:application/pdf;base64,${Buffer.from(PDF).toString('base64')}`;
-		await upload(ctx, { file: { name: 'q3.pdf', s3key: link } });
+		await upload(ctx, {
+			file: { name: 'q3.pdf', s3key: link, mimetype: 'application/pdf' },
+		});
 		const put = sent.find((r) => r.method === 'PUT');
 		expect(put?.url).toContain('/me/drive/root:/q3.pdf:/content');
 		expect(put?.type).toBe('application/octet-stream');
