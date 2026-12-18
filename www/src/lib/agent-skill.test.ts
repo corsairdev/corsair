@@ -18,7 +18,6 @@ const MCP_TOOLS = new Set([
 	'search',
 	'run_script',
 	'repo',
-	'file_access',
 	'get_job',
 	'upload_file',
 	'memory',
