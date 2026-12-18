@@ -755,6 +755,12 @@ export type OAuthConfig = {
 	 */
 	pkce?: boolean;
 	/**
+	 * The provider refuses the `openid` scope without an OpenID Connect `nonce`,
+	 * as Whop does: every sign-in link carries a fresh one. Nothing checks it
+	 * afterwards, because Corsair never reads the ID token.
+	 */
+	nonce?: boolean;
+	/**
 	 * Overrides for the authorization-code exchange's form fields, for a
 	 * provider that spells one its own way. Only `grant_type` today: Carta
 	 * wants `{ grant_type: 'AUTHORIZATION_CODE' }`. Add a field here when a
