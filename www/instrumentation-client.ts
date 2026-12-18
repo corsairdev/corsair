@@ -1,7 +1,12 @@
 import posthog from 'posthog-js';
 
+import { installCampaignLinks } from '@/lib/claim-campaign';
 import { scrubEvent } from '@/lib/posthog-privacy';
+import { HUB_URL } from '@/lib/site/site';
+import { APP_URL } from '@/lib/site-links';
 import { installTranslatorGuard } from '@/lib/translator-guard';
+
+installCampaignLinks([HUB_URL, APP_URL]);
 
 // Runs before React hydrates. Browser translators rewrite the page's text
 // under React, and without the guard the next re-render can take the whole
