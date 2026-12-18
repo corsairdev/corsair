@@ -642,7 +642,7 @@ export const downloadByPath: OnedriveEndpoints['itemsDownloadByPath'] = async (
 	);
 	return toFileOutput(bytes, contentType, {
 		// The item's own name when the call gives none, so the file is kept and handed on under it.
-		filename: file_name ?? linked?.name,
+		filename: file_name ?? linked?.name ?? item_path.split('/').pop(),
 		...(linked ? { sourceUrl: linked.sourceUrl } : {}),
 	});
 };

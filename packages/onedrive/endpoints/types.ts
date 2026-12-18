@@ -536,7 +536,10 @@ export type ItemsGetThumbnailsInput = z.infer<
 
 const ItemsDownloadInputSchema = z.object({
 	item_id: z.string(),
-	file_name: z.string(),
+	file_name: z
+		.string()
+		.optional()
+		.describe("The downloaded file's name. Default: the item's own name."),
 	drive_id: z.string().optional(),
 	user_id: z.string().optional(),
 	format: z.enum(['pdf', 'html']).optional(),
@@ -547,7 +550,10 @@ export type ItemsDownloadInput = z.infer<typeof ItemsDownloadInputSchema>;
 
 const ItemsDownloadByPathInputSchema = z.object({
 	item_path: z.string(),
-	file_name: z.string(),
+	file_name: z
+		.string()
+		.optional()
+		.describe("The downloaded file's name. Default: the item's own name."),
 });
 
 export type ItemsDownloadByPathInput = z.infer<
