@@ -98,6 +98,8 @@ export type PluginConnectField = {
 	optional?: true;
 	/** What part of the API needs it. The form can be sent without it. */
 	needed_for?: string;
+	/** The value is the first part of these hosts (".acme.com"): a form cuts a pasted address down to it. */
+	host_of?: string[];
 	/** Holds a whole file (a PEM, a JSON key). */
 	multiline?: true;
 	label?: string;

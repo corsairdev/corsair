@@ -9,6 +9,7 @@ import { parse as parseYaml } from 'yaml';
 //     fields:
 //       api_key: { label: Client secret, placeholder: p8e-… }
 //       client_id: { required: true, label: Client ID, example: 1a2b3c }
+//       subdomain: { required: true, host_of: [.acme.com] }  # a pasted https://you.acme.com/ is saved as "you"
 //       webhook_id: { optional: true }  # only matches webhooks: kept out of the way
 //       deletion_key: { needed_for: deletion requests }  # part of the API needs it, the rest runs without
 //     check:
@@ -22,6 +23,8 @@ export type ConnectField = {
 	optional?: true;
 	/** What part of the API needs it ("deletion requests"). The form says so and can be sent without it. */
 	needed_for?: string;
+	/** The value is the first part of these hosts, and the plugin takes that part alone: a form cuts a pasted address down to it. */
+	host_of?: string[];
 	/** Holds a whole file (a PEM, a JSON key), so the form gives it a box and a file picker. */
 	multiline?: true;
 	label?: string;
@@ -33,6 +36,7 @@ export type ConnectField = {
 
 export type ConnectCheck = {
 	op: string;
+	/** `unknown`: each operation has its own input, checked by its own schema (check-plugin-connect.ts). */
 	args?: Record<string, unknown>;
 	/** How the app answers a bad key, when that isn't a plain 401. No `status`: it answers 200 and says so in the body. */
 	refused?: { status?: number; says: string };
@@ -40,6 +44,7 @@ export type ConnectCheck = {
 
 export type PluginConnect = {
 	start_with?: 'oauth_2' | 'api_key' | 'bot_token';
+	/** By field name. The names are the plugin's own (`authConfig.<type>.account`), so connectProblems checks them. */
 	fields?: Record<string, ConnectField>;
 	/** `none` says why a key can't be tried. */
 	check?: ConnectCheck | { none: string };
@@ -54,6 +59,8 @@ type Operation = {
 };
 
 const KEY_TYPES = ['api_key', 'bot_token'];
+/** A whole domain at least: ".com" would take any address there is. */
+const HOST_SUFFIX = /^(?:\.[a-z0-9-]+){2,}$/;
 const TEXT = ['label', 'placeholder', 'example', 'needed_for'] as const;
 
 const isMap = (value: unknown): value is Record<string, unknown> =>
@@ -72,13 +79,16 @@ export function offeredAuthTypes(source: string): string[][] {
 	);
 }
 
-/** The `connect:` block of a plugin-docs.yaml, unchecked. */
+/** The `connect:` block of a plugin-docs.yaml. `unknown`: a person wrote it, and connectProblems says if it is one. */
 export function readConnect(yaml: string): unknown {
 	const doc: unknown = parseYaml(yaml);
 	return isMap(doc) ? doc.connect : undefined;
 }
 
-/** Every problem with a connect block, against what the plugin itself takes and does. */
+/**
+ * Every problem with a connect block, against what the plugin itself takes and does. `connect` is `unknown` because it
+ * comes from a YAML file anyone can edit: this is where its shape is checked.
+ */
 export function connectProblems(
 	connect: unknown,
 	plugin: { auth: Auth[]; api: Operation[] },
@@ -123,6 +133,18 @@ export function connectProblems(
 		if (said.length > 1)
 			problems.push(`connect.fields.${name} can't be ${said.join(' and ')}`);
 		for (const key of Object.keys(field)) {
+			if (key === 'host_of') {
+				const hosts = field.host_of;
+				if (
+					!Array.isArray(hosts) ||
+					hosts.length === 0 ||
+					!hosts.every((host) => HOST_SUFFIX.test(String(host)))
+				)
+					problems.push(
+						`connect.fields.${name}.host_of must list hosts like .acme.com`,
+					);
+				continue;
+			}
 			const known =
 				key === 'required' || key === 'optional' || key === 'multiline'
 					? field[key] === true
@@ -145,7 +167,9 @@ function checkProblems(check: unknown, api: Operation[]): string[] {
 	if (check === undefined) return [];
 	if (!isMap(check)) return ['connect.check must be a mapping'];
 	if ('none' in check)
-		return typeof check.none === 'string' && check.none.trim() !== ''
+		return typeof check.none === 'string' &&
+			check.none.trim() !== '' &&
+			!/\bTODO\b/.test(check.none)
 			? []
 			: ["connect.check.none must say why the key can't be tried"];
 	const op = api.find((o) => o.shortPath === check.op);

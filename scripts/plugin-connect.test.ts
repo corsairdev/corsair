@@ -73,6 +73,10 @@ it('refuses a check that would change something, or that can not run', () => {
 	assert.match(problems({ check: { op: 'items.get' } })[0]!, /also needs id/);
 	assert.match(problems({ check: { op: 'nope' } })[0]!, /doesn't exist/);
 	assert.match(problems({ check: { none: '' } })[0]!, /must say why/);
+	assert.match(
+		problems({ check: { none: 'TODO say why' } })[0]!,
+		/must say why/,
+	);
 	// Words this short match answers that have nothing to do with the key.
 	assert.match(
 		problems({
@@ -90,4 +94,12 @@ it('reads the auth types from the code, not from an example in a comment', () =>
 // PickAuth<'oauth_2'>
 export type Options = { authType?: PickAuth<'bot_token'>; };`;
 	assert.deepEqual(offeredAuthTypes(source), [['bot_token']]);
+});
+
+it('takes the hosts a value is the first part of, whole domains only', () => {
+	const site = (host_of: unknown) =>
+		problems({ fields: { site: { required: true, host_of } } });
+	assert.deepEqual(site(['.acme.com', '.eu.acme.com']), []);
+	for (const wrong of [['.com'], ['acme.com'], [], '.acme.com'])
+		assert.match(site(wrong)[0]!, /host_of/);
 });

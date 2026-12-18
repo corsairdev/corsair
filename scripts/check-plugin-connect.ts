@@ -2,7 +2,9 @@
  * Runs each plugin that takes a key and fails when its `connect:` block (plugin-docs.yaml, see plugin-connect.ts)
  * leaves a person with a connection that can't work:
  *   - the plugin refuses a call with a field empty, and the field isn't `required`;
- *   - nothing says how a pasted key is tried, or why it can't be.
+ *   - the plugin refuses its own address for a field that is the first part of one, and the field has no `host_of`;
+ *   - nothing says how a pasted key is tried, or why it can't be;
+ *   - the check says nothing about the key: it sends no request, or the same one whatever the key is.
  *
  * The plugin runs against an in-memory database with made-up values, and no request leaves: the first one it tries to
  * send ends the call and shows that it got past its own checks.
@@ -24,14 +26,12 @@ import {
 	createTestDatabase,
 } from '../packages/corsair/tests/index.ts';
 import type { ConnectField, PluginConnect } from './plugin-connect.ts';
-import { offeredAuthTypes } from './plugin-connect.ts';
+import { connectProblems, offeredAuthTypes } from './plugin-connect.ts';
 import { listPluginDirs } from './plugin-docs-requirements.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const KEY_TYPES = ['api_key', 'bot_token'] as const;
 const CALL_MS = 5_000;
-/** Some plugins wait and retry the request that is never sent, on every read: past this, the reads tried decide. */
-const PLUGIN_MS = 20_000;
 /** Enough to find a first read that runs; after that, every read gets a say in what is needed. */
 const FIRST_OPS = 12;
 /** Fields only an incoming webhook uses. No call is refused for them. */
@@ -40,10 +40,26 @@ const WEBHOOK_FIELD = /webhook|signing/;
 // ── Nothing leaves this process ─────────────────────────────────────────────
 let sent: string | null = null;
 const stopped = () => new TypeError('check-plugin-connect: not sent');
-globalThis.fetch = async (input) => {
-	sent ??= input instanceof Request ? input.url : String(input);
+/** Everything the first request says, to tell whether it changes with the key. */
+let request = '';
+globalThis.fetch = async (input, init) => {
+	if (sent === null) {
+		const asked = input instanceof Request ? input : new Request(input, init);
+		sent = asked.url;
+		request = [
+			asked.method,
+			asked.url,
+			...[...asked.headers].map((header) => header.join(': ')),
+			await asked.clone().text(),
+		].join('\n');
+	}
 	throw stopped();
 };
+// A plugin that waits before it retries the request would hold up every read, so a short wait is over at once. A long
+// one is a request's own time limit, and stays.
+const realTimeout = globalThis.setTimeout;
+globalThis.setTimeout = ((run: () => void, ms = 0, ...args: []) =>
+	realTimeout(run, ms < 10_000 ? 0 : ms, ...args)) as typeof setTimeout;
 net.Socket.prototype.connect = function connect(this: net.Socket) {
 	sent ??= 'socket';
 	process.nextTick(() => this.destroy(stopped()));
@@ -81,11 +97,26 @@ function guesses(field: string, domain: string): string[] {
 	];
 }
 
+/** Another key of the same shape: its last letter or digit changed. */
+function otherKey(key: string): string {
+	return key.replace(/[A-Za-z0-9](?=[^A-Za-z0-9]*$)/, (last) =>
+		last === 'x' ? 'y' : 'x',
+	);
+}
+
+function hostOf(url: string): string | null {
+	try {
+		return new URL(url).host;
+	} catch {
+		return null;
+	}
+}
+
 const within = <T>(work: Promise<T>) =>
 	Promise.race([
 		work,
 		new Promise<never>((_, reject) =>
-			setTimeout(() => reject(new Error('took too long')), CALL_MS).unref(),
+			realTimeout(() => reject(new Error('took too long')), CALL_MS).unref(),
 		),
 	]);
 
@@ -96,9 +127,15 @@ async function call(
 	values: Record<string, string>,
 	op: string,
 	args: unknown,
-): Promise<{ reached: boolean; said: string }> {
+): Promise<{
+	reached: boolean;
+	said: string;
+	url: string | null;
+	request: string;
+}> {
 	const test = createTestDatabase();
 	sent = null;
+	request = '';
 	try {
 		await createIntegrationAndAccount(test.db, id, 'check');
 		const corsair = createCorsair({
@@ -116,10 +153,12 @@ async function call(
 			.split('.')
 			.reduce((node: any, part: string) => node?.[part], app.api);
 		await within(Promise.resolve(run(args ?? {})));
-		return { reached: true, said: '' };
+		return { reached: true, said: '', url: sent, request };
 	} catch (err) {
 		return {
 			reached: sent !== null,
+			url: sent,
+			request,
 			said: err instanceof Error ? err.message.split('\n')[0]! : String(err),
 		};
 	} finally {
@@ -138,6 +177,10 @@ export type Run = {
 	needed: Record<string, string>;
 	/** The plugin's own words when no read got that far. */
 	said: string;
+	/** Fields whose value starts the host, where the whole address isn't taken: the host it was tried with. */
+	refusesAddress: Record<string, string>;
+	/** What the block itself gets wrong (connectProblems). */
+	blockProblems: string[];
 	/** Why the declared check can't run, if it can't. */
 	checkProblem?: string;
 };
@@ -176,18 +219,26 @@ export async function runPlugin(id: string): Promise<Run | null> {
 		reached: [],
 		needed: {},
 		said: '',
+		refusesAddress: {},
+		blockProblems: [],
 	};
+	run.blockProblems = connectProblems(connect, {
+		auth: [...new Set(offered.flat())].map((type) => ({
+			authType: type,
+			accountFields: [type, ...(plugin.authConfig?.[type]?.account ?? [])],
+		})),
+		api: Object.entries(plugin.endpointMeta ?? {}).map(([op, meta]) => ({
+			shortPath: op,
+			riskLevel: meta.riskLevel,
+		})),
+	});
 	const check = connect?.check && 'op' in connect.check ? connect.check : null;
 	if (check) {
 		const meta = plugin.endpointMeta?.[check.op];
 		const input = plugin.endpointSchemas?.[check.op]?.input;
-		if (!meta) run.checkProblem = `there is no ${check.op}`;
-		else if (meta.riskLevel !== 'read')
-			run.checkProblem = `${check.op} is not a read`;
-		else if (input && !input.safeParse(check.args ?? {}).success)
+		if (meta && input && !input.safeParse(check.args ?? {}).success)
 			run.checkProblem = `${check.op} needs input that connect.check.args doesn't give`;
 	}
-	if (fields.length === 0) return run;
 
 	const examples = docs.apiExamples ?? {};
 	const argsOf = (op: string) =>
@@ -214,7 +265,7 @@ export async function runPlugin(id: string): Promise<Run | null> {
 		return example ? [example] : guesses(field, docs.domain ?? `${id}.com`);
 	});
 	const key = declared[authType]?.example ?? 'corsair-check-abcdefghijklmnop';
-	const rounds = Math.max(...options.map((values) => values.length));
+	const rounds = Math.max(1, ...options.map((values) => values.length));
 	const filled = (round: number) => {
 		const values: Record<string, string> = { [authType]: key };
 		fields.forEach((field, i) => {
@@ -223,13 +274,41 @@ export async function runPlugin(id: string): Promise<Run | null> {
 		return values;
 	};
 
+	if (check && !run.checkProblem)
+		for (let i = 0; i < rounds; i++) {
+			const values = filled(i);
+			const tried = await call(
+				make,
+				id,
+				authType,
+				values,
+				check.op,
+				check.args,
+			);
+			if (!tried.reached) continue;
+			const another = { ...values, [authType]: otherKey(key) };
+			const again = await call(
+				make,
+				id,
+				authType,
+				another,
+				check.op,
+				check.args,
+			);
+			if (!tried.url)
+				run.checkProblem = `${check.op} sends nothing, so it passes any key`;
+			else if (again.url && again.request === tried.request)
+				run.checkProblem = `${check.op} sends the same request whatever the key is`;
+			break;
+		}
+	if (fields.length === 0) return run;
+
 	// A field is needed only when no read runs without it: some serve one part of the API (Brave Search's admin key).
 	const open = new Set(fields.filter((field) => !declared[field]?.required));
-	const until = Date.now() + PLUGIN_MS;
 	let round: number | null = null;
 	for (const [i, op] of ops.entries()) {
 		if (round === null && i >= FIRST_OPS * 2) break;
-		if (round !== null && (open.size === 0 || Date.now() > until)) break;
+		if (round !== null && open.size === 0) break;
 		const tries: number[] =
 			round === null ? Array.from({ length: rounds }, (_, i) => i) : [round];
 		for (const attempt of tries) {
@@ -237,7 +316,22 @@ export async function runPlugin(id: string): Promise<Run | null> {
 			const full = await call(make, id, authType, values, op, argsOf(op));
 			run.said ||= full.said;
 			if (!full.reached) continue;
+			const first = round === null;
 			round = attempt;
+			// People paste the address they see. Tried once, on the first read that runs.
+			const host = first && full.url ? hostOf(full.url) : null;
+			if (host?.startsWith('acme.'))
+				for (const field of fields) {
+					if (values[field] !== 'acme' || declared[field]?.host_of) continue;
+					// Only the field the host follows: another can hold the same made-up value.
+					const moved = { ...values, [field]: 'zeta' };
+					const other = await call(make, id, authType, moved, op, argsOf(op));
+					if (!other.url || !hostOf(other.url)?.startsWith('zeta.')) continue;
+					const pasted = { ...values, [field]: `https://${host}/` };
+					const whole = await call(make, id, authType, pasted, op, argsOf(op));
+					if (!whole.url || hostOf(whole.url) !== host)
+						run.refusesAddress[field] = host;
+				}
 			run.reached.push(op);
 			for (const field of [...open]) {
 				const { [field]: _, ...rest } = values;
@@ -257,7 +351,7 @@ export async function problemsWith(id: string): Promise<string[]> {
 	const run = await runPlugin(id);
 	if (!run) return [];
 	const declared = run.connect?.fields ?? {};
-	const problems: string[] = [];
+	const problems = [...run.blockProblems];
 	if (!run.connect?.check)
 		problems.push(
 			'takes a key, and connect.check is missing: name a free read that needs the key (op), or say why there is none (none)',
@@ -268,6 +362,10 @@ export async function problemsWith(id: string): Promise<string[]> {
 			problems.push(
 				`no read runs with ${field} empty ("${said}"): mark connect.fields.${field} as required, or say what it is needed_for`,
 			);
+	for (const [field, host] of Object.entries(run.refusesAddress))
+		problems.push(
+			`takes "acme" for ${field} and not https://${host}/, which people paste: add host_of: [${host.slice('acme'.length)}] to connect.fields.${field}`,
+		);
 	const unknown = run.fields.filter((field) => !declared[field]);
 	if (run.reached.length === 0 && unknown.length > 0)
 		problems.push(
