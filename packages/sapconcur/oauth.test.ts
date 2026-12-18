@@ -60,21 +60,21 @@ async function cloudAccount(expiresAt: number, tenantId = 'default') {
 	await keys.set_refresh_token('old-refresh');
 	await keys.set_expires_at(String(expiresAt));
 	await keys.set_geolocation(eu2);
-	const ctx: Record<string, unknown> = {
+	const ctx = {
 		keys,
 		hub,
 		tenantId,
 		authType: 'oauth_2',
 		options: {},
+		// The key builder sets this; core calls it when SAP answers 401.
+		_refreshAuth: undefined as (() => Promise<string>) | undefined,
 	};
 	const token = async () =>
 		JSON.parse(
 			// Safe: the fields the key builder reads are set above.
 			await sapconcur().keyBuilder!(ctx as never, 'endpoint'),
 		);
-	// Core calls this when SAP answers 401.
-	const renew = async () =>
-		JSON.parse(await (ctx._refreshAuth as () => Promise<string>)());
+	const renew = async () => JSON.parse(await ctx._refreshAuth!());
 	return { env, keys, token, renew };
 }
 
