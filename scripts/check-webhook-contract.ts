@@ -112,19 +112,32 @@ async function beforeOf(id: string, ref: string): Promise<Before> {
 	};
 }
 
+/** Both ends of a move: the plugin a test left may have lost its only one. */
 function changedFiles(ref: string): string {
-	const files = git(['diff', '--name-only', ref, '--', 'packages']);
+	const files = git([
+		'diff',
+		'--name-only',
+		'--no-renames',
+		ref,
+		'--',
+		'packages',
+	]);
 	if (files === null) throw new Error(`git diff ${ref} failed`);
 	return files;
 }
 
-/** Every .ts test of the plugin, its own node_modules left out. */
+/** The tests that need a vendor's account: pr-checks.yml leaves them out, so nothing shows that they pass. */
+const NOT_RUN_IN_CI = /api\.test\.ts$|^integration\.test\.ts$/;
+
+/** Every .ts test of the plugin that CI runs, its own node_modules left out. */
 function testsOf(dir: string): string[] {
 	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
 		if (entry.name === 'node_modules' || entry.name === 'dist') return [];
 		const path = join(dir, entry.name);
 		if (entry.isDirectory()) return testsOf(path);
-		return entry.name.endsWith('.test.ts') ? [path] : [];
+		return entry.name.endsWith('.test.ts') && !NOT_RUN_IN_CI.test(entry.name)
+			? [path]
+			: [];
 	});
 }
 
