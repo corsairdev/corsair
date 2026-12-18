@@ -489,12 +489,14 @@ export default function PrivacyPolicyPage() {
 						settings; and viewing Search Console search data and URL inspection
 						results, and managing sites and sitemaps. They can include creating
 						and editing Google Forms and viewing their responses; viewing and
-						managing Google Chat spaces and their members, sending messages, and
-						adding or removing reactions; viewing Google Ads reports and
-						managing Google Ads accounts and campaigns; and viewing, creating,
-						editing, and deploying Google Apps Script projects, and viewing
-						their runs and usage. The Google Health and YouTube parts at the end
-						of this section describe access to that data.
+						managing Google Chat spaces and their members, sending messages,
+						adding or removing reactions, and, when a Customer uses its own
+						Google app, reading, editing, and deleting messages; viewing Google
+						Ads reports and managing Google Ads accounts and campaigns; and
+						viewing, creating, editing, and deploying Google Apps Script
+						projects, and viewing their runs and usage. The Google Health and
+						YouTube parts at the end of this section describe access to that
+						data.
 					</p>
 				</LegalSubsection>
 
