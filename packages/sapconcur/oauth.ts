@@ -1,4 +1,8 @@
-import { AuthMissingError, OAuthRefreshError } from 'corsair/core';
+import {
+	AuthMissingError,
+	getOAuthAccessToken,
+	OAuthRefreshError,
+} from 'corsair/core';
 import { z } from 'zod';
 import { SAPCONCUR_API_BASE, tryGetStoredKey } from './client';
 import type { SapConcurKeyBuilderContext } from './index';
@@ -9,8 +13,8 @@ const origins = new Set(
 		'eu2',
 		'us2',
 		'usg',
-		'glz',
 		'us',
+		'eu',
 		'emea',
 		'cn',
 		'us-impl',
@@ -27,6 +31,22 @@ export function concurOrigin(value: string): string {
 	if (!origins.has(origin))
 		throw new Error('Select a documented SAP Concur API geolocation');
 	return origin;
+}
+
+/**
+ * Where a company signs in and trades its code. SAP's docs name a global host
+ * (glz) for the trade, but glz answers 404 on every OAuth path (checked
+ * 2026-12-18), as does www.concursolutions.com. Each data center serves both
+ * steps, and an app's client ID is known only to its own. SAP asks for the
+ * www- host in a browser and the plain one from a server.
+ */
+export function concurOAuthUrls(geolocation = SAPCONCUR_API_BASE) {
+	const { host } = new URL(concurOrigin(geolocation));
+	const serverHost = host.replace(/^www-/, '');
+	return {
+		authUrl: `https://www-${serverHost}/oauth2/v0/authorize`,
+		tokenUrl: `https://${serverHost}/oauth2/v0/token`,
+	};
 }
 
 export type ConcurSession = { accessToken: string; origin: string };
@@ -50,11 +70,11 @@ export async function getConcurSession(
 	const keys = ctx.keys;
 	const getOrigin = async () => {
 		const stored = await tryGetStoredKey(() => keys?.get_geolocation?.());
-		const configured =
-			stored || (defaultTenant ? ctx.options.geolocation : undefined);
-		if (!configured && !defaultTenant)
-			throw new AuthMissingError('sapconcur', 'oauth_2');
-		return concurOrigin(configured || SAPCONCUR_API_BASE);
+		// Every tenant signs in where the option says, so its token works there
+		// until SAP names another place.
+		return concurOrigin(
+			stored || ctx.options.geolocation || SAPCONCUR_API_BASE,
+		);
 	};
 	const session = async () => {
 		const origin = await getOrigin();
@@ -80,6 +100,27 @@ export async function getConcurSession(
 			throw new AuthMissingError('sapconcur', 'oauth_2');
 		}
 		const app = await keys.get_integration_credentials();
+		if (!app.client_secret && ctx.hub) {
+			// Hub holds the app's secret, so Hub renews. The helper gets its own
+			// context because it sets a _refreshAuth that returns a bare token.
+			const hubContext: {
+				keys: typeof keys;
+				hub: typeof ctx.hub;
+				tenantId: string;
+				_refreshAuth?: () => Promise<string>;
+			} = { keys, hub: ctx.hub, tenantId: ctx.tenantId };
+			let renewed = await getOAuthAccessToken(hubContext, {
+				plugin: 'sapconcur',
+				tokenUrl: concurOAuthUrls(origin).tokenUrl,
+			});
+			// SAP refused this token, though it has not expired here.
+			if (forceRefresh && renewed === accessToken && hubContext._refreshAuth)
+				renewed = await hubContext._refreshAuth();
+			return JSON.stringify({
+				accessToken: renewed,
+				origin,
+			} satisfies ConcurSession);
+		}
 		if (!app.client_id || !app.client_secret) {
 			throw new AuthMissingError('sapconcur', 'oauth_2');
 		}
@@ -134,8 +175,9 @@ export async function getConcurSession(
 			origin: nextOrigin,
 		} satisfies ConcurSession);
 	};
-	// Secure credential storage scopes this lock to the DB, account and plugin.
+	// The Hub helper locks on `sapconcur:<tenant>` inside this one, so the names
+	// must never match. Secure credential storage scopes this lock to the DB, account and plugin.
 	return keys?.single_flight
-		? keys.single_flight('sapconcur:oauth', session)
+		? keys.single_flight('sapconcur-session', session)
 		: session();
 }

@@ -20,14 +20,18 @@ import type {
 	SapConcurEndpointOutputs,
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
-import { getConcurSession } from './oauth';
+import { concurOAuthUrls, getConcurSession } from './oauth';
 import { SapConcurSchema } from './schema';
 
 export type SapConcurPluginOptions = {
 	authType?: PickAuth<'oauth_2'>;
 	/** SAP Concur OAuth 2.0 access token for the default account. */
 	key?: string;
-	/** The documented geolocation for the default tenant's OAuth grant. */
+	/**
+	 * Your company's SAP Concur data center, such as
+	 * `https://eu2.api.concursolutions.com`. Sign-in uses it, and so do API
+	 * calls until a geolocation is stored on the account. Defaults to us2.
+	 */
 	geolocation?: string;
 	hooks?: InternalSapConcurPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -109,8 +113,7 @@ export function sapconcur<const T extends SapConcurPluginOptions>(
 		authConfig: sapconcurAuthConfig,
 		oauthConfig: {
 			providerName: 'SAP Concur',
-			authUrl: 'https://www.concursolutions.com/oauth2/v0/authorize',
-			tokenUrl: 'https://glz.api.concursolutions.com/oauth2/v0/token',
+			...concurOAuthUrls(options.geolocation),
 			tokenAuthMethod: 'body',
 			requiresRegisteredRedirect: true,
 			scopes: ['expense.report.read'],
