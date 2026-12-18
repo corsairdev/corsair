@@ -13,6 +13,7 @@
  * Usage: tsx --conditions=dev-source scripts/check-plugin-connect.ts [--changed <git ref>] [plugin...]
  * With neither, every plugin is run.
  */
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { execFileSync, spawn } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -31,7 +32,7 @@ import type { ConnectField, PluginConnect } from './plugin-connect.ts';
 import {
 	connectProblems,
 	offeredAuthTypes,
-	recommendedAuthProblem,
+	readRecommendedAuth,
 } from './plugin-connect.ts';
 import { listPluginDirs } from './plugin-docs-requirements.ts';
 
@@ -49,15 +50,19 @@ const WEBHOOK_FIELD = /webhook|signing/;
 
 // ── Nothing leaves this process ─────────────────────────────────────────────
 const SOCKET = 'socket';
-let sent: string | null = null;
+/**
+ * The first request of one call. Kept per call: a connection an earlier call left behind can still open during the next
+ * one, and must not count as its request. `text` is all the request says, to tell whether it changes with the key.
+ */
+type First = { url: string | null; text: string };
+const current = new AsyncLocalStorage<First>();
 const stopped = () => new TypeError('check-plugin-connect: not sent');
-/** Everything the first request says, to tell whether it changes with the key. */
-let request = '';
 globalThis.fetch = async (input, init) => {
-	if (sent === null) {
+	const first = current.getStore();
+	if (first && first.url === null) {
 		const asked = input instanceof Request ? input : new Request(input, init);
-		sent = asked.url;
-		request = [
+		first.url = asked.url;
+		first.text = [
 			asked.method,
 			asked.url,
 			...[...asked.headers].map((header) => header.join(': ')),
@@ -72,7 +77,8 @@ const realTimeout = globalThis.setTimeout;
 globalThis.setTimeout = ((run: () => void, ms = 0, ...args: []) =>
 	realTimeout(run, ms < 10_000 ? 0 : ms, ...args)) as typeof setTimeout;
 net.Socket.prototype.connect = function connect(this: net.Socket) {
-	sent ??= SOCKET;
+	const first = current.getStore();
+	if (first) first.url ??= SOCKET;
 	process.nextTick(() => this.destroy(stopped()));
 	return this;
 };
@@ -161,8 +167,7 @@ async function call(
 	request: string;
 }> {
 	const test = createTestDatabase();
-	sent = null;
-	request = '';
+	const first: First = { url: null, text: '' };
 	try {
 		await createIntegrationAndAccount(test.db, id, 'check');
 		const corsair = createCorsair({
@@ -179,13 +184,18 @@ async function call(
 		const run = op
 			.split('.')
 			.reduce((node: any, part: string) => node?.[part], app.api);
-		await within(Promise.resolve(run(args ?? {})));
-		return { reached: true, said: '', url: sent, request };
+		await within(current.run(first, async () => run(args ?? {})));
+		return { reached: true, said: '', url: first.url, request: first.text };
 	} catch (err) {
 		const said =
 			err instanceof Error ? err.message.split('\n')[0]! : String(err);
-		if (sent === null && OUT_OF_REACH.test(said)) sent = SOCKET;
-		return { reached: sent !== null, url: sent, request, said };
+		if (first.url === null && OUT_OF_REACH.test(said)) first.url = SOCKET;
+		return {
+			reached: first.url !== null,
+			url: first.url,
+			request: first.text,
+			said,
+		};
 	} finally {
 		test.cleanup();
 	}
@@ -408,16 +418,16 @@ export async function runPlugin(id: string): Promise<Run | null> {
 
 export async function problemsWith(id: string): Promise<string[]> {
 	const dir = join(ROOT, 'packages', id);
-	const recommended = recommendedAuthProblem(
-		(
-			parseYaml(readFileSync(join(dir, 'plugin-docs.yaml'), 'utf8')) as {
-				recommendedAuth?: string;
-			} | null
-		)?.recommendedAuth,
-		offeredAuthTypes(readFileSync(join(dir, 'index.ts'), 'utf8')).flat(),
-	);
-	const problems = recommended ? [recommended] : [];
 	const run = await runPlugin(id);
+	const docs = parseYaml(
+		readFileSync(join(dir, 'plugin-docs.yaml'), 'utf8'),
+	) as { recommendedAuth?: string } | null;
+	const { problem } = readRecommendedAuth(
+		docs?.recommendedAuth,
+		readFileSync(join(dir, 'index.ts'), 'utf8'),
+		run ? [run.authType] : ['oauth_2'],
+	);
+	const problems = problem ? [problem] : [];
 	if (!run) return problems;
 	const declared = run.connect?.fields ?? {};
 	problems.push(...run.blockProblems);

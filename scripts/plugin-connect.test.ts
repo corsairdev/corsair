@@ -5,7 +5,7 @@ import {
 	connectProblems,
 	offeredAuthTypes,
 	readConnect,
-	recommendedAuthProblem,
+	readRecommendedAuth,
 } from './plugin-connect.ts';
 
 const plugin = {
@@ -127,13 +127,21 @@ type Options = { authType?: PickAuth<'api_key' | 'bot_token'> }; // PickAuth<'ma
 	assert.deepEqual(offeredAuthTypes(source), [['api_key', 'bot_token']]);
 });
 
-it('refuses a recommended sign-in the plugin does not offer', () => {
-	assert.equal(recommendedAuthProblem('managed', ['api_key', 'managed']), null);
-	assert.equal(recommendedAuthProblem(undefined, ['api_key']), null);
-	assert.match(
-		recommendedAuthProblem('managed', ['api_key'])!,
-		/not a sign-in/,
+it('refuses a recommended sign-in the plugin does not offer, or the catalog can not carry', () => {
+	const source = (types: string) => `authType?: PickAuth<${types}>;`;
+	const read = (recommended: string | undefined, from: string) =>
+		readRecommendedAuth(recommended, from, ['api_key']);
+	assert.deepEqual(read('managed', source("'api_key' | 'managed'")), {
+		auth: 'managed',
+	});
+	assert.deepEqual(read(undefined, source("'api_key'")), {});
+	assert.match(read('managed', source("'api_key'")).problem!, /api_key/);
+	assert.ok(
+		read('managed_pricing', source("'api_key' | 'managed_pricing'")).problem,
 	);
+	// Clerk's source names no types, so its one sign-in counts.
+	assert.deepEqual(read('api_key', ''), { auth: 'api_key' });
+	assert.ok(read('managed', '').problem);
 });
 
 it('tells a change to the form from a change to the docs', () => {

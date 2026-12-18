@@ -82,15 +82,31 @@ export function offeredAuthTypes(source: string): string[][] {
 	);
 }
 
-/** Why a `recommendedAuth` can't be followed, or null. `offered` is empty when the source names no types. */
-export function recommendedAuthProblem(
+/** The sign-ins the catalog can recommend. `managed_pricing` is Corsair's to offer, so a plugin doesn't recommend it. */
+const RECOMMENDABLE = ['oauth_2', 'api_key', 'bot_token', 'managed'] as const;
+export type RecommendedAuth = (typeof RECOMMENDABLE)[number];
+
+/**
+ * The `recommendedAuth` of a plugin-docs.yaml, or why it can't be followed. `fallback` is the plugin's own auth types,
+ * for one whose source has no `PickAuth` to read them from (Clerk).
+ */
+export function readRecommendedAuth(
 	recommended: string | undefined,
-	offered: readonly string[],
-): string | null {
+	source: string,
+	fallback: readonly string[],
+): { auth?: RecommendedAuth; problem?: string } {
 	const type = recommended?.trim();
-	return !type || offered.length === 0 || offered.includes(type)
-		? null
-		: `recommendedAuth "${type}" is not a sign-in the plugin offers (${offered.join(', ')})`;
+	if (!type) return {};
+	const named = offeredAuthTypes(source).flat();
+	const offered = RECOMMENDABLE.filter((t) =>
+		(named.length > 0 ? named : fallback).includes(t),
+	);
+	const auth = offered.find((t) => t === type);
+	return auth
+		? { auth }
+		: {
+				problem: `recommendedAuth "${type}" is not one it can recommend (${offered.join(', ')})`,
+			};
 }
 
 /**

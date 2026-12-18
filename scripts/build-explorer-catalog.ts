@@ -53,7 +53,7 @@ import type { PluginConnect } from './plugin-connect.ts';
 import {
 	connectProblems,
 	offeredAuthTypes,
-	recommendedAuthProblem,
+	readRecommendedAuth,
 } from './plugin-connect.ts';
 import { resolvePluginDocsUrl } from './plugin-docs-urls.ts';
 
@@ -375,15 +375,13 @@ async function buildPluginEntry(
 
 	// A block that names a field or an operation the plugin doesn't have fails the build, not the person connecting.
 	const problems = connectProblems(docsConfig.connect, { auth, api });
-	const recommendedAuth = [...authTypes, 'managed' as const].find(
-		(type) => type === docsConfig.recommendedAuth?.trim(),
-	);
-	const offered = offeredAuthTypes(entrySource).flat();
-	const recommendedProblem = recommendedAuthProblem(
+	const recommended = readRecommendedAuth(
 		docsConfig.recommendedAuth,
-		offered.length > 0 ? offered : authTypes,
+		entrySource,
+		authTypes,
 	);
-	if (recommendedProblem) problems.push(recommendedProblem);
+	const recommendedAuth = recommended.auth;
+	if (recommended.problem) problems.push(recommended.problem);
 	if (problems.length > 0)
 		return { error: `plugin-docs.yaml: ${problems.join('; ')}` };
 
