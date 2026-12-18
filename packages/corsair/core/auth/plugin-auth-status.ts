@@ -44,9 +44,6 @@ const OPTIONAL_AUTH_FIELDS = new Set([
 	// A data center hint from the provider's token answer (Zoho). Connections
 	// made before it was stored have none and call the default data center.
 	'api_domain',
-	// The sign-in app's key for providers that want it on every request (Etsy).
-	// Only Hub delivers it; a self-hosted app has it on the integration.
-	'oauth_app_key',
 ]);
 
 export function isOptionalAuthField(field: string): boolean {
