@@ -40,6 +40,24 @@ export async function requestWhop(ctx: WhopContext, request: Request) {
 			: 'https://api.whop.com';
 	const url = new URL(request.path, origin);
 	url.search = request.query.toString();
+	// OAuth identifies a user, while Whop requires an account on these reads.
+	// Account keys already carry that context. A product filter also scopes plans.
+	if (
+		method === 'GET' &&
+		ctx.keys &&
+		'get_access_token' in ctx.keys &&
+		(request.path === '/api/v1/members' ||
+			(request.path === '/api/v1/plans' &&
+				!url.searchParams.has('product_ids'))) &&
+		!url.searchParams.get('account_id')
+	) {
+		const accountId = await ctx.keys.get_whop_account_id();
+		if (!accountId)
+			throw new Error(
+				'Provide the Whop company ID (biz_…) as account_id or save it in whop_account_id.',
+			);
+		url.searchParams.set('account_id', accountId);
+	}
 	headers.set('Accept', 'application/json');
 	// Same pin as the generated Whop SDK clients.
 	headers.set('Api-Version-Date', '2026-12-09-3');

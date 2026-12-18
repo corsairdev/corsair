@@ -95,7 +95,17 @@ pnpm add @corsair-dev/whop
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Use `managed` for one-click sign-in when enabled in Hub, `oauth_2` for your own app, or `api_key` (the default) for an existing token. Register `https://auth.corsair.dev/oauth/callback` for Hub sign-in with your own app.
+
+For `oauth_2`, register a Whop dashboard app and enable `oauth:token_exchange`. Use Hub for the authorization code exchange. Whop requires PKCE S256 and a JSON token request. Both OAuth modes use production. To use the sandbox, choose `api_key`.
+
+Sign-in identifies a user. Ask the user which Whop account to use and pass its `biz_…` ID as `account_id` on operations that take one. For webhook delivery also store that ID in `whop_account_id` and the signing secret in `whop_webhook_secret`.
+
+Use `api_key` for `memberships.invite` and `subscriptions.list`, `subscriptions.get`, `subscriptions.create`, `subscriptions.update` and `subscriptions.delete`. Whop’s OAuth discovery omits their permissions, `membership:create` and `developer:manage_webhook`.
+
+Enable these scopes in your app.
+
+`openid profile checkout_configuration:basic:read checkout_configuration:create checkout_configuration:delete payment:basic:read payment:charge payment:manage member:basic:read member:manage affiliate:update membership:resync_access plan:basic:read plan:create plan:delete plan:update access_pass:basic:read access_pass:create access_pass:delete access_pass:update promo_code:basic:read promo_code:create promo_code:delete promo_code:update shipment:basic:read shipment:create`
 
 ## Webhooks
 
