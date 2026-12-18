@@ -2,7 +2,8 @@
  * Fails a plugin whose webhooks Hub can't check:
  *   - it gets webhooks with this change, or had a `webhookContract`, and exports none;
  *   - the contract accepts a delivery no vendor sent, or throws on one;
- *   - no test of the plugin expects the contract's verify to accept a delivery: one that refuses them all looks safe here.
+ *   - no test of the plugin expects the contract's verify to accept a delivery: one that refuses them all looks safe here;
+ *   - no test expects its eventName to name an event: Hub drops a delivery without a name.
  *
  * Nothing here needs the network, so fetch and sockets are off while the plugins load.
  *
@@ -26,6 +27,7 @@ import type { Before } from './webhook-contract.ts';
 import {
 	contractProblems,
 	expectsAcceptance,
+	expectsEventName,
 	owesContract,
 } from './webhook-contract.ts';
 
@@ -137,11 +139,14 @@ async function problemsWith(id: string, ref: string | null) {
 		};
 	}
 	const problems = await contractProblems(webhookContract);
-	if (
-		!testsOf(join(PACKAGES, id)).some((file) =>
-			expectsAcceptance(readFileSync(file, 'utf8')),
-		)
-	)
+	const tests = testsOf(join(PACKAGES, id)).map((file) =>
+		readFileSync(file, 'utf8'),
+	);
+	if (!tests.some(expectsEventName))
+		problems.push(
+			"no test expects webhookContract.eventName to name an event: add one that expects the event's path in the plugin's webhooks, as Hub drops a delivery without a name",
+		);
+	if (!tests.some(expectsAcceptance))
 		problems.push(
 			'no test expects webhookContract.verify to accept a delivery: add one that signs it the way the vendor does, and that expects a refusal with the body changed',
 		);

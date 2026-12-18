@@ -35,6 +35,18 @@ export function expectsAcceptance(test: string): boolean {
 	);
 }
 
+/** An `eventName` call expected to be something other than null: `expect(…).toBe('x')`, or inside `assert.equal(…, 'x')`. */
+const EXPECTS_A_NAME =
+	/\beventName\b[^;]{0,400}?\.(?:toBe|toEqual|toStrictEqual)\((?!\s*null\s*\))|\b(?:equal|strictEqual|deepEqual)\([^;]{0,400}?\beventName\b[^;]{0,400}?,\s*(?!null\b)[^\s)]/;
+
+/**
+ * Whether a test file shows a contract naming an event. The scaffold's answers null until someone fills it in, and Hub
+ * drops a delivery it has no name for without a word to anyone.
+ */
+export function expectsEventName(test: string): boolean {
+	return /webhookContract/i.test(test) && EXPECTS_A_NAME.test(test);
+}
+
 const SECRET = `whsec_${Buffer.from('k'.repeat(32)).toString('base64')}`;
 const BODY = JSON.stringify({
 	id: '1',

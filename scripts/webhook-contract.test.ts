@@ -5,6 +5,7 @@ import type { PluginWebhookContract } from '../packages/corsair/core/index.ts';
 import {
 	contractProblems,
 	expectsAcceptance,
+	expectsEventName,
 	owesContract,
 } from './webhook-contract.ts';
 
@@ -93,4 +94,19 @@ it('wants a test that expects a delivery to be accepted', () => {
 	])
 		assert.equal(expectsAcceptance(test(not)), false, not);
 	assert.equal(expectsAcceptance('expect(list()).toBe(true);'), false);
+});
+
+it('wants a test that expects an event to have a name', () => {
+	const test = (expectation: string) =>
+		`const contract = acme().webhookContract;\n${expectation}`;
+	for (const names of [
+		"expect(contract.eventName(signed)).toBe('items.added');",
+		"assert.equal(contract.eventName(signed), 'items.added');",
+	])
+		assert.equal(expectsEventName(test(names)), true, names);
+	for (const not of [
+		'expect(contract.eventName(unknown)).toBe(null);',
+		'expect(contract.eventName).toBeDefined();',
+	])
+		assert.equal(expectsEventName(test(not)), false, not);
 });
