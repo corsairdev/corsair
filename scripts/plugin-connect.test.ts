@@ -150,4 +150,8 @@ it('tells a change to the form from a change to the docs', () => {
 	assert.equal(changesConnect(yaml, yaml.replace('me.get', 'you.get')), true);
 	assert.equal(changesConnect(yaml, `${yaml}recommendedAuth: oauth_2\n`), true);
 	assert.equal(changesConnect(yaml, ': not yaml: ['), true);
+	assert.equal(
+		changesConnect('displayName: Acme\n', 'displayName: Acme\nconnect:\n'),
+		true,
+	);
 });

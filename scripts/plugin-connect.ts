@@ -120,8 +120,11 @@ export function readRecommendedAuth(
 export function changesConnect(before: string, after: string): boolean {
 	const said = (yaml: string) => {
 		const doc: unknown = parseYaml(yaml);
+		// An object, so an empty `connect:` (null, which the catalog refuses) differs from none at all.
 		return JSON.stringify(
-			isMap(doc) ? [doc.connect, doc.recommendedAuth] : null,
+			isMap(doc)
+				? { connect: doc.connect, recommendedAuth: doc.recommendedAuth }
+				: null,
 		);
 	};
 	try {

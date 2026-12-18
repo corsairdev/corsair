@@ -216,6 +216,8 @@ export type Run = {
 	said: string;
 	/** Fields whose value starts the host, where the whole address isn't taken: the host it was tried with. */
 	refusesAddress: Record<string, string>;
+	/** Fields whose `host_of` doesn't list the host the plugin sends to: that host. */
+	wrongHost: Record<string, string>;
 	/** What the block itself gets wrong (connectProblems). */
 	blockProblems: string[];
 	/** Why the declared check can't run, if it can't. */
@@ -236,12 +238,14 @@ export async function runPlugin(id: string): Promise<Run | null> {
 	)?.[1] as ((options: object) => Runnable) | undefined;
 	if (!make) return null;
 	const plugin = make({});
+	const offered = offeredAuthTypes(readFileSync(join(dir, 'index.ts'), 'utf8'));
 	const authType =
 		KEY_TYPES.find((type) => plugin.authConfig?.[type]) ??
-		KEY_TYPES.find((type) => type === plugin.options?.authType);
+		KEY_TYPES.find((type) => type === plugin.options?.authType) ??
+		// Spotify offers a key beside its sign-in, and stores nothing more with it.
+		KEY_TYPES.find((type) => offered.flat().includes(type));
 	if (!authType) return null;
 	// Box's code can hold a key, and its options never offer one: the catalog lists what `PickAuth` names.
-	const offered = offeredAuthTypes(readFileSync(join(dir, 'index.ts'), 'utf8'));
 	if (offered.length > 0 && !offered.some((types) => types.includes(authType)))
 		return null;
 
@@ -258,6 +262,7 @@ export async function runPlugin(id: string): Promise<Run | null> {
 		insteadOfKey: [],
 		said: '',
 		refusesAddress: {},
+		wrongHost: {},
 		blockProblems: [],
 	};
 	run.blockProblems = connectProblems(connect, {
@@ -378,11 +383,17 @@ export async function runPlugin(id: string): Promise<Run | null> {
 			const host = first && full.url ? hostOf(full.url) : null;
 			if (host?.startsWith('acme.'))
 				for (const field of fields) {
-					if (values[field] !== 'acme' || declared[field]?.host_of) continue;
+					if (values[field] !== 'acme') continue;
 					// Only the field the host follows: another can hold the same made-up value.
 					const moved = { ...values, [field]: 'zeta' };
 					const other = await call(make, id, authType, moved, op, argsOf(op));
 					if (!other.url || !hostOf(other.url)?.startsWith('zeta.')) continue;
+					const suffixes = declared[field]?.host_of;
+					if (suffixes) {
+						if (!suffixes.includes(host.slice('acme'.length)))
+							run.wrongHost[field] = host;
+						continue;
+					}
 					const pasted = { ...values, [field]: `https://${host}/` };
 					const whole = await call(make, id, authType, pasted, op, argsOf(op));
 					if (!whole.url || hostOf(whole.url) !== host)
@@ -421,14 +432,21 @@ export async function problemsWith(id: string): Promise<string[]> {
 	const run = await runPlugin(id);
 	const docs = parseYaml(
 		readFileSync(join(dir, 'plugin-docs.yaml'), 'utf8'),
-	) as { recommendedAuth?: string } | null;
+	) as Pick<Docs, 'connect'> & { recommendedAuth?: string };
 	const { problem } = readRecommendedAuth(
-		docs?.recommendedAuth,
+		docs.recommendedAuth,
 		readFileSync(join(dir, 'index.ts'), 'utf8'),
 		run ? [run.authType] : ['oauth_2'],
 	);
 	const problems = problem ? [problem] : [];
-	if (!run) return problems;
+	if (!run) {
+		// The catalog build checks a block whatever the sign-in, so one that can't apply would stop it after the merge.
+		if (docs.connect !== undefined)
+			problems.push(
+				'has a connect block, which describes a key form, and takes no key: remove it',
+			);
+		return problems;
+	}
 	const declared = run.connect?.fields ?? {};
 	problems.push(...run.blockProblems);
 	if (!run.connect?.check)
@@ -449,6 +467,10 @@ export async function problemsWith(id: string): Promise<string[]> {
 	)
 		problems.push(
 			`signs in with ${run.insteadOfKey.join(', ')} and no ${run.authType}: mark connect.fields.${run.authType} as optional if people have none or required if they do, or name the fields that replace it in connect.instead_of_key`,
+		);
+	for (const [field, host] of Object.entries(run.wrongHost))
+		problems.push(
+			`sends ${field} "acme" to ${host}, which connect.fields.${field}.host_of doesn't list: add ${host.slice('acme'.length)}`,
 		);
 	for (const [field, host] of Object.entries(run.refusesAddress))
 		problems.push(
