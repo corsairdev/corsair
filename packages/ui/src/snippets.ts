@@ -8,12 +8,21 @@ function gmailSendSnippet(rawArgs: unknown): string {
 	if (!args || typeof args !== 'object') return baseSnippet(rawArgs);
 
 	const email = emailFromArgs(args);
-	if (!email.to && !email.subject && !email.body) return baseSnippet(rawArgs);
-
 	const subjectLine = escapeHtml(email.subject ?? '(no subject)');
-	const toLine = email.to
-		? `<div style="font-size:.75rem;color:#64748b;margin-top:3px">To: ${escapeHtml(email.to)}</div>`
-		: '';
+	const details = [
+		['To', email.to],
+		['Cc', email.cc],
+		['Bcc', email.bcc],
+		['Files', email.attachments?.join(', ')],
+	]
+		.filter(([, value]) => value)
+		.map(
+			([label, value]) =>
+				`<div style="font-size:.75rem;color:#64748b;margin-top:3px">${label}: ${escapeHtml(value ?? '')}</div>`,
+		)
+		.join('');
+	if (!details && !email.subject && !email.body) return baseSnippet(rawArgs);
+
 	const bodyPreview = email.body
 		? `<div style="padding:8px 12px;font-size:.8125rem;color:#64748b;white-space:pre-wrap;word-break:break-word;max-height:72px;overflow:hidden;line-height:1.5;border-top:1px solid #e2e8f0">${escapeHtml(email.body)}</div>`
 		: '';
@@ -21,7 +30,7 @@ function gmailSendSnippet(rawArgs: unknown): string {
 	return `<div style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;font-size:.875rem">
   <div style="padding:9px 12px;background:#f8fafc">
     <div style="font-weight:600;color:#1e293b">${subjectLine}</div>
-    ${toLine}
+    ${details}
   </div>
   ${bodyPreview}
 </div>`;

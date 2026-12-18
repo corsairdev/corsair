@@ -15,7 +15,7 @@ export type ParsedEmail = {
 	from?: string;
 	subject?: string;
 	body?: string;
-	/** One line per file: its name, and where it comes from. */
+	/** One entry per file: the name it was given, and where it comes from. */
 	attachments?: string[];
 	/** A saved draft sent by id: the call doesn't hold its content. */
 	draftId?: string;
@@ -62,15 +62,46 @@ function decodeTransferEncoding(body: string, encoding: string): string {
 	return body;
 }
 
-function stripHtml(html: string): string {
-	return html
+const HREF = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
+
+/**
+ * HTML as the text a reader sees, with each link's address after it: the
+ * person approving has to see where a link goes, not only what it says.
+ */
+function readableHtml(html: string): string {
+	let out = '';
+	let link: { href: string; from: number } | undefined;
+	const endLink = () => {
+		if (link && out.slice(link.from).trim() !== link.href) {
+			out += ` (${link.href})`;
+		}
+		link = undefined;
+	};
+	const pieces = html
 		.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-		.replace(/<[^>]+>/g, ' ')
+		.split(/(<[^<>]*>)/);
+	for (const [i, piece] of pieces.entries()) {
+		// Split keeps what it split on: every second piece is a tag.
+		if (i % 2 === 0) {
+			out += piece;
+		} else if (/^<(?:a|area)\s/i.test(piece)) {
+			endLink();
+			const [, double, single, bare] = piece.match(HREF) ?? [];
+			const href = (double ?? single ?? bare)?.trim();
+			if (href) link = { href, from: out.length };
+		} else if (/^<\/a\b/i.test(piece)) {
+			endLink();
+		} else {
+			out += ' ';
+		}
+	}
+	endLink();
+	return out
 		.replace(/&nbsp;/g, ' ')
-		.replace(/&amp;/g, '&')
 		.replace(/&lt;/g, '<')
 		.replace(/&gt;/g, '>')
 		.replace(/&quot;/g, '"')
+		.replace(/&amp;/g, '&')
 		.replace(/\s+/g, ' ')
 		.trim();
 }
@@ -94,7 +125,7 @@ function extractFromMultipart(body: string, boundary: string): string {
 				partBody,
 				encMatch ? (encMatch?.[1] || '').trim() : '',
 			);
-			return preferred === 'text/html' ? stripHtml(text) : text;
+			return preferred === 'text/html' ? readableHtml(text) : text;
 		}
 	}
 	return body;
@@ -130,7 +161,7 @@ export function parseRawEmail(raw: string): ParsedEmail {
 		} else {
 			const enc = headers['content-transfer-encoding'] || '';
 			const text = decodeTransferEncoding(bodyRaw, enc);
-			body = contentType.includes('text/html') ? stripHtml(text) : text;
+			body = contentType.includes('text/html') ? readableHtml(text) : text;
 		}
 
 		return {
@@ -146,26 +177,32 @@ export function parseRawEmail(raw: string): ParsedEmail {
 	}
 }
 
-type Fields = Record<string, unknown>;
+/**
+ * `unknown` because an approval's args are stored JSON: they may come from any
+ * version of the plugin, so each value is checked before it is shown.
+ */
+type StoredValue = unknown;
+type Fields = Record<string, StoredValue>;
 
-const isFields = (value: unknown): value is Fields =>
+const isFields = (value: StoredValue): value is Fields =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const textOf = (value: unknown): string | undefined =>
+const textOf = (value: StoredValue): string | undefined =>
 	typeof value === 'string' && value.trim() ? value.trim() : undefined;
 
-const listOf = (value: unknown): string | undefined =>
+const listOf = (value: StoredValue): string | undefined =>
 	Array.isArray(value)
 		? textOf(value.filter((v) => typeof v === 'string').join(', '))
 		: textOf(value);
 
-function describeFile(input: unknown, index: number): string {
+// Only a name the caller gave is sure to be the one sent: without it, the
+// server the file comes from can name it, so the page shows its address.
+function describeFile(input: StoredValue, index: number): string {
 	const file: Fields = isFields(input) ? input : { url: input };
 	const name = textOf(file.filename);
 	try {
-		const url = new URL(String(file.url));
-		const last = decodeURIComponent(url.pathname.split('/').pop() ?? '');
-		return `${name ?? (last || `File ${index + 1}`)} (from ${url.host})`;
+		const { host, pathname } = new URL(String(file.url));
+		return name ? `${name} (from ${host})` : `File from ${host}${pathname}`;
 	} catch {
 		return name ?? `File ${index + 1}`;
 	}
@@ -173,7 +210,7 @@ function describeFile(input: unknown, index: number): string {
 
 // Mail apps show one of the two, so a person approving sees both when they say different things.
 function bodyOf(text: string | undefined, html: string | undefined) {
-	const shown = html && stripHtml(html);
+	const shown = html && readableHtml(html);
 	if (!text || !shown) return text ?? shown;
 	const same = text.replace(/\s+/g, ' ') === shown.replace(/\s+/g, ' ');
 	return same ? text : `Plain text:\n${text}\n\nHTML:\n${shown}`;
