@@ -5,6 +5,10 @@ displayName: QuickNode
 domain: quicknode.com
 description: "Manage QuickNode: endpoints and their security, rate limits, tags, teams, usage, metrics, logs and billing (Admin API), Streams, Webhooks, the Key-Value Store, SQL Explorer queries and IPFS pinning and gateways."
 recommendedAuth: api_key
+connect:
+  check:
+    op: account.get
+    refused: { status: 403, says: "provided key is incorrect or malformed under x-api-key header, please" }
 overviewNote: |
   Create an API key in the QuickNode dashboard (API Keys) and store it as the API key; give it the applications you use. The Admin API (account, endpoints, teams, usage, metrics, logs, billing) needs a paid plan, and so do SQL Explorer queries (sql.query); Streams, Webhooks, the Key-Value Store, IPFS and the SQL Explorer schema work on the free trial. All of these share one rate limit per account (3 requests per second on the free plan, more on paid plans). Reads whose answers hold a credential (endpoint URLs carry the endpoint's token; stream and webhook answers carry their signing token) are rated destructive. The plugin receives Streams and Webhooks deliveries: each is signed (X-QN-Signature, the hex HMAC-SHA256 of X-QN-Nonce, X-QN-Timestamp and the body, keyed with the destination's security token). Store a random secret of at least 32 characters as the webhook secret: streams.create, streams.update and the webhooks writes send it as the security token themselves, and deliveries are checked against it.
 examples:
