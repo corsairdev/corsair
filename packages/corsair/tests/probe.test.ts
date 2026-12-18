@@ -128,7 +128,7 @@ describe('runReadonlyProbe', () => {
 		const corsair = {
 			slow: {
 				read: () =>
-					new Promise((resolve) => setTimeout(() => resolve('late'), 400)),
+					new Promise((resolve) => setTimeout(() => resolve('late'), 40)),
 			},
 			slack: {
 				send: async () => {
@@ -142,8 +142,7 @@ describe('runReadonlyProbe', () => {
 		const result = await runReadonlyProbe({
 			corsair,
 			code: 'await corsair.slow.read(); return await corsair.slack.send();',
-			// Also the script's limit up to its first await, which a busy machine can take more than a few ms to reach.
-			timeoutMs: 150,
+			timeoutMs: 15,
 		});
 		expect(result.status).toBe('error'); // timed out first
 		// Let the detached continuation resume past the now-resolved slow read.
