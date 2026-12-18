@@ -54,18 +54,19 @@ function git(args: string[]): string | null {
 	}
 }
 
-/** The plugin at `ref`. Not every plugin keeps its webhooks in a webhooks/ folder, so the catalog has a say too. */
+/**
+ * The plugin at `ref`. The catalog knows which plugins have webhooks: some keep them outside a webhooks/ folder, and the
+ * scaffold leaves a folder with none in it. A plugin the catalog hasn't caught up with yet goes by the folder.
+ */
 function beforeOf(id: string, ref: string): Before {
 	if (git(['cat-file', '-e', `${ref}:packages/${id}/index.ts`]) === null)
 		return null;
 	const entry = git(['show', `${ref}:explorer/data/plugins/${id}.json`]);
-	const listed = entry
-		? ((JSON.parse(entry) as { webhooks?: unknown[] }).webhooks ?? [])
-		: [];
 	return {
-		hadWebhooks:
-			listed.length > 0 ||
-			Boolean(git(['ls-tree', ref, `packages/${id}/webhooks/`])),
+		hadWebhooks: entry
+			? ((JSON.parse(entry) as { webhooks?: unknown[] }).webhooks ?? [])
+					.length > 0
+			: Boolean(git(['ls-tree', ref, `packages/${id}/webhooks/`])),
 		hadContract:
 			git([
 				'grep',
@@ -76,6 +77,12 @@ function beforeOf(id: string, ref: string): Before {
 				`packages/${id}/*.ts`,
 			]) !== null,
 	};
+}
+
+function changedFiles(ref: string): string {
+	const files = git(['diff', '--name-only', ref, '--', 'packages']);
+	if (files === null) throw new Error(`git diff ${ref} failed`);
+	return files;
 }
 
 /** Every .ts test of the plugin, its own node_modules left out. */
@@ -123,6 +130,11 @@ const BATCH = 60;
 async function main() {
 	const args = process.argv.slice(2);
 	const ref = args[0] === '--changed' ? (args[1] ?? 'HEAD^1') : null;
+	// Read as "nothing changed" or "a new plugin", a ref that isn't there would pass or fail every plugin.
+	if (ref && git(['rev-parse', '--verify', `${ref}^{commit}`]) === null) {
+		console.error(`[ERROR] no commit "${ref}" to compare with`);
+		process.exit(1);
+	}
 	const named = ref ? args.slice(2) : args;
 	let ids = named;
 	if (ids.length === 0) {
@@ -131,7 +143,7 @@ async function main() {
 		);
 		const changed = ref
 			? new Set(
-					(git(['diff', '--name-only', ref, '--', 'packages']) ?? '')
+					changedFiles(ref)
 						.split('\n')
 						.map((file) => file.split('/')[1]),
 				)

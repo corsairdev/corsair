@@ -45,6 +45,16 @@ it('finds one that lets an empty secret match an empty signature', async () => {
 	);
 });
 
+it('finds one that signs with an empty secret', async () => {
+	const found = await problems({
+		verify: ({ headers, rawBody }, secret) =>
+			headers['x-signature'] ===
+			createHmac('sha256', secret).update(rawBody).digest('hex'),
+	});
+	assert.equal(found.length, 1);
+	assert.match(found[0]!, /accepts a signature made with an empty secret/);
+});
+
 it('finds one that throws, or names an event with something else', async () => {
 	const throws = await problems({
 		eventName: ({ rawBody }) => JSON.parse(rawBody).type,

@@ -461,10 +461,15 @@ function buildEndpointsIndex(
 	return lines.join('\n');
 }
 
-function buildWebhooksTypes(pascal: string, lower: string): string {
+function buildWebhooksTypes(
+	pascal: string,
+	camel: string,
+	lower: string,
+): string {
 	return `import { z } from 'zod';
 import type {
 \tCorsairWebhookMatcher,
+\tPluginWebhookContract,
 \tRawWebhookRequest,
 \tWebhookRequest,
 } from 'corsair/core';
@@ -503,7 +508,7 @@ export function create${pascal}EventMatch(eventType: string): CorsairWebhookMatc
 }
 
 export function verify${pascal}WebhookSignature(
-\trequest: WebhookRequest<${pascal}WebhookPayload>,
+\trequest: Pick<WebhookRequest, 'headers' | 'rawBody'>,
 \tsecret: string,
 ): { valid: boolean; error?: string } {
 \t// TODO: Implement actual webhook signature verification.
@@ -514,6 +519,14 @@ export function verify${pascal}WebhookSignature(
 \tif (!secret) return { valid: false, error: 'No webhook secret configured' };
 \treturn { valid: false, error: 'Signature check not implemented' };
 }
+
+/** What Hub runs on a delivery. A test has to show it accepting one signed the way the vendor signs. */
+export const ${camel}WebhookContract: PluginWebhookContract = {
+\tverify: (request, secret) =>
+\t\tverify${pascal}WebhookSignature(request, secret).valid,
+\t// TODO: The path of the event in this plugin's webhooks (\`orders.created\`), or null for one it doesn't know
+\teventName: () => null,
+};
 `;
 }
 
@@ -597,6 +610,7 @@ import type { AuthTypes } from 'corsair/core';
 import type { ${pascal}EndpointInputs, ${pascal}EndpointOutputs } from './endpoints/types';
 import { ${pascal}EndpointInputSchemas, ${pascal}EndpointOutputSchemas } from './endpoints/types';
 import type { ${pascal}WebhookOutputs } from './webhooks/types';
+import { ${camel}WebhookContract } from './webhooks/types';
 import { ${groupImports} } from './endpoints';
 import { ${pascal}Schema } from './schema';
 import { errorHandlers } from './error-handlers';
@@ -680,6 +694,7 @@ export function ${lower}<const T extends ${pascal}PluginOptions>(
 \t\twebhooks: ${camel}WebhooksNested,
 \t\tendpointMeta: ${camel}EndpointMeta,
 \t\tendpointSchemas: ${camel}EndpointSchemas,
+\t\twebhookContract: ${camel}WebhookContract,
 \t\tpluginWebhookMatcher: (request) => {
 \t\t\t// TODO: Update to match ${pascal} webhook signature headers
 \t\t\treturn 'x-${lower}-signature' in request.headers;
@@ -1200,7 +1215,7 @@ export const errorHandlers = {
 	// ── webhooks/types.ts ──
 	writeFileSync(
 		join(pluginDir, 'webhooks', 'types.ts'),
-		buildWebhooksTypes(pascalName, lowerName),
+		buildWebhooksTypes(pascalName, camelName, lowerName),
 	);
 
 	writeFileSync(

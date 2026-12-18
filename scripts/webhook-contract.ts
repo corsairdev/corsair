@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import type {
 	PluginWebhookContract,
 	WebhookContractRequest,
@@ -54,6 +55,7 @@ function forgeries(): {
 	secret: string;
 }[] {
 	const now = String(Math.floor(Date.now() / 1000));
+	const emptyKey = createHmac('sha256', '').update(BODY).digest();
 	const signed = (value: string) =>
 		Object.fromEntries([
 			...SIGNATURE_HEADERS.map((header) => [header, value]),
@@ -93,6 +95,17 @@ function forgeries(): {
 			}),
 			secret: '',
 		},
+		// Anyone can make this one. Bare, as GitHub writes it, and in base64: a scheme that signs more than the body
+		// needs its own test.
+		...[
+			['hex', emptyKey.toString('hex')],
+			['sha256= hex', `sha256=${emptyKey.toString('hex')}`],
+			['base64', emptyKey.toString('base64')],
+		].map(([form, signature]) => ({
+			name: `a signature made with an empty secret (${form}) while none is saved`,
+			request: delivery({ headers: signed(signature!) }),
+			secret: '',
+		})),
 	];
 }
 
