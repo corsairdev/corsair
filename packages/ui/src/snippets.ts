@@ -1,13 +1,13 @@
-import { parseRawEmail } from './plugins/gmail/messages-send.js';
+import { emailFromArgs } from './plugins/gmail/messages-send.js';
 import { escapeHtml } from './shared.js';
 
 // Light-themed inline snippet for embedding in dashboards / permission lists.
 
 function gmailSendSnippet(rawArgs: unknown): string {
 	const args = rawArgs as Record<string, unknown> | null;
-	if (!args || typeof args.raw !== 'string') return baseSnippet(rawArgs);
+	if (!args || typeof args !== 'object') return baseSnippet(rawArgs);
 
-	const email = parseRawEmail(args.raw);
+	const email = emailFromArgs(args);
 	if (!email.to && !email.subject && !email.body) return baseSnippet(rawArgs);
 
 	const subjectLine = escapeHtml(email.subject ?? '(no subject)');
