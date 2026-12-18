@@ -1,4 +1,5 @@
 import createImageUrlBuilder from '@sanity/image-url';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import type { SanityClient } from 'next-sanity';
 import { createClient } from 'next-sanity';
 
@@ -23,11 +24,13 @@ export function getSanityClient(): SanityClient | null {
 			projectId,
 			dataset: sanityDataset,
 			apiVersion: sanityApiVersion,
-			// Next's data cache already holds these reads under the 'blog' tag, and
-			// the Sanity webhook revalidates that tag on publish. Sanity's API CDN can
-			// still serve the old result a few seconds after a publish, which would
-			// re-cache stale data until the next publish.
-			useCdn: false,
+			// On the running site, not the CDN: Next's data cache holds these reads
+			// under the 'blog' tag, and the Sanity webhook revalidates that tag on
+			// publish. The CDN can still serve the old result a few seconds after a
+			// publish, which would re-cache stale data until the next publish.
+			// A build has no publish to race, and one reads every post: the CDN has
+			// its own, larger allowance, and a used-up API one fails every deploy.
+			useCdn: process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD,
 		});
 	}
 
