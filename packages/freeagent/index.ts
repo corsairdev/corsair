@@ -582,7 +582,6 @@ export function freeagent<const T extends FreeAgentPluginOptions>(
 			authUrl: freeAgentOAuthUrls(options.sandbox).authUrl,
 			tokenUrl: freeAgentOAuthUrls(options.sandbox).tokenUrl,
 			tokenAuthMethod: 'basic',
-			requiresRegisteredRedirect: true,
 			// FreeAgent has no OAuth scopes; access follows the approving user.
 			scopes: [],
 		},
