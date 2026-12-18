@@ -118,6 +118,11 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=8192
         run: pnpm generate:readmes:all --check
 
+      # Sends each changed plugin's webhook contract deliveries no vendor sent. New webhooks can't ship without one:
+      # Hub has no other way to check them, and refuses them all.
+      - name: Check webhook contracts
+        run: pnpm check:webhooks --changed HEAD^1
+
       - name: Validate Docs
         run: pnpm run validate:docs
 
@@ -149,6 +154,7 @@ jobs:
           scripts/pr-review/codeql-scope.test.ts
           scripts/plugin-docs-requirements.test.ts
           scripts/plugin-docs-urls.test.ts
+          scripts/webhook-contract.test.ts
           scripts/plugin-categories.test.ts
           scripts/plugin-deprecation-docs.test.ts
           scripts/release-on-merge.test.mjs

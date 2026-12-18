@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { it } from 'node:test';
+import type { PluginWebhookContract } from '../packages/corsair/core/index.ts';
+import { contractProblems, owesContract } from './webhook-contract.ts';
+
+const contract: PluginWebhookContract = {
+	verify({ headers, rawBody }, secret) {
+		const given = Buffer.from(headers['x-signature'] ?? '');
+		const expected = Buffer.from(
+			createHmac('sha256', secret).update(rawBody).digest('hex'),
+		);
+		return (
+			secret !== '' &&
+			given.length === expected.length &&
+			timingSafeEqual(given, expected)
+		);
+	},
+	eventName: ({ rawBody }) => (rawBody.startsWith('{') ? 'item.added' : null),
+};
+const problems = (over: Partial<PluginWebhookContract>) =>
+	contractProblems({ ...contract, ...over });
+
+it('takes a contract that refuses what no vendor sent', async () => {
+	assert.deepEqual(await contractProblems(contract), []);
+});
+
+it('finds a check nobody finished', async () => {
+	const found = await problems({ verify: () => true });
+	assert.ok(found.some((p) => /accepts no signature$/.test(p)));
+	assert.ok(found.some((p) => /accepts a made-up signature/.test(p)));
+});
+
+it('finds one that lets an empty secret match an empty signature', async () => {
+	const found = await problems({
+		verify: ({ headers }, secret) =>
+			(headers['x-hook-secret'] ?? '') === secret,
+	});
+	assert.deepEqual(
+		found.map((p) => p.replace('webhookContract.verify accepts ', '')),
+		[
+			'no signature while no secret is saved',
+			'an empty signature while no secret is saved',
+		],
+	);
+});
+
+it('finds one that throws, or names an event with something else', async () => {
+	const throws = await problems({
+		eventName: ({ rawBody }) => JSON.parse(rawBody).type,
+	});
+	assert.ok(throws.some((p) => /eventName throws on no body/.test(p)));
+	const odd = await problems({
+		// `undefined` is what a lookup without `?? null` answers, and the type alone doesn't stop it in a cast.
+		eventName: () => undefined as unknown as null,
+	});
+	assert.match(odd[0]!, /answers undefined/);
+});
+
+it('asks for a contract with new webhooks, and leaves older plugins alone', () => {
+	assert.equal(owesContract(null), true);
+	assert.equal(owesContract({ hadWebhooks: false, hadContract: false }), true);
+	assert.equal(owesContract({ hadWebhooks: true, hadContract: true }), true);
+	assert.equal(owesContract({ hadWebhooks: true, hadContract: false }), false);
+});

@@ -87,6 +87,7 @@ Each of these came up as a review finding on five or more plugin PRs. R7 still a
 - **Response schemas.** Build them from the provider's documented response, documented nulls and empty arrays included. Don't replace a malformed response with a default value or a made-up success.
 - **Risk levels.** An operation that sends a message, buys something, starts a paid generation job, or can't be undone is `destructive`. A metered read stays `read`: a lookup, search or scrape whose only cost is a call against the account's quota or prepaid credits (an enrichment lookup, a SERP query, a scrape).
 - **Secrets and personal data.** Keep keys, tokens, email addresses, exact coordinates and customer data out of error messages, log lines and event payloads.
+- **Webhook contract.** A plugin that adds webhooks exports a `webhookContract` on the plugin object: `verify(request, secret)`, `eventName(request)` and, where the vendor has one, `handshake`. Hub runs it on every delivery, and refuses the deliveries of a plugin without one. `pnpm check:webhooks <plugin>` sends it forged deliveries, and a test has to show it accepting a real one. `packages/polar/webhooks/index.ts` is an example.
 - **Live tests.** `api.test.ts` skips when its credentials are missing, and prints the skip warning from that same check.
 
 ## R9 — Decided already (not findings)

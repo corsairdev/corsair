@@ -1,0 +1,131 @@
+import type {
+	PluginWebhookContract,
+	WebhookContractRequest,
+} from '../packages/corsair/core/index.ts';
+
+// What check-webhook-contract.ts holds a plugin's `webhookContract` to. Hub runs that contract on every delivery to a
+// cloud app (apps/cloud-runtime/src/webhook-verify.mjs there); without one, the events of a plugin reach nobody in Cloud.
+
+/** What the plugin was before this change: `null` for a new one. */
+export type Before = { hadWebhooks: boolean; hadContract: boolean } | null;
+
+/**
+ * Whether this change owes a contract: a plugin that gets webhooks with it does, and one that has a contract keeps it.
+ * The plugins from before the contract existed (12-2026) owe none until someone adds it.
+ */
+export function owesContract(before: Before): boolean {
+	return before === null || before.hadContract || !before.hadWebhooks;
+}
+
+const SECRET = `whsec_${Buffer.from('k'.repeat(32)).toString('base64')}`;
+const BODY = JSON.stringify({
+	id: '1',
+	type: 'example',
+	event: 'example',
+	data: {},
+});
+/** Where vendors put a signature or a token, by the headers the plugins read. */
+const SIGNATURE_HEADERS = [
+	'authorization',
+	'svix-signature',
+	'webhook-signature',
+	'x-hook-secret',
+	'x-hub-signature-256',
+	'x-signature',
+	'x-signature-v2',
+	'x-webhook-signature',
+	'x-webhook-token',
+];
+
+const delivery = (
+	over: Partial<WebhookContractRequest> = {},
+): WebhookContractRequest => ({
+	headers: {},
+	rawBody: BODY,
+	query: {},
+	url: 'https://hub.test/wh/plugin/1',
+	...over,
+});
+
+/** Deliveries no vendor sent. `secret` is empty where the account has none saved: nothing may match it. */
+function forgeries(): {
+	name: string;
+	request: WebhookContractRequest;
+	secret: string;
+}[] {
+	const now = String(Math.floor(Date.now() / 1000));
+	const signed = (value: string) =>
+		Object.fromEntries([
+			...SIGNATURE_HEADERS.map((header) => [header, value]),
+			['svix-id', 'msg_1'],
+			['webhook-id', 'msg_1'],
+			['svix-timestamp', now],
+			['webhook-timestamp', now],
+			['x-timestamp', now],
+		]);
+	return [
+		{ name: 'no signature', request: delivery(), secret: SECRET },
+		{
+			name: 'a made-up signature',
+			request: delivery({ headers: signed('v1,AAAA') }),
+			secret: SECRET,
+		},
+		{
+			name: 'no body',
+			request: delivery({ rawBody: '' }),
+			secret: SECRET,
+		},
+		{
+			name: 'a body that is not JSON',
+			request: delivery({ rawBody: '<html>', headers: signed('v1,AAAA') }),
+			secret: SECRET,
+		},
+		{
+			name: 'no signature while no secret is saved',
+			request: delivery(),
+			secret: '',
+		},
+		{
+			name: 'an empty signature while no secret is saved',
+			request: delivery({
+				headers: signed(''),
+				query: { secret: '', token: '' },
+			}),
+			secret: '',
+		},
+	];
+}
+
+/** Every problem with a contract, from deliveries it has to refuse. Each answer Hub can't use is one too. */
+export async function contractProblems(
+	contract: PluginWebhookContract,
+): Promise<string[]> {
+	const problems: string[] = [];
+	for (const part of ['verify', 'eventName'] as const)
+		if (typeof contract[part] !== 'function')
+			problems.push(`webhookContract.${part} is missing`);
+	if (problems.length > 0) return problems;
+
+	for (const { name, request, secret } of forgeries()) {
+		const threw = (part: string, err: unknown) =>
+			problems.push(
+				`webhookContract.${part} throws on ${name} (${err instanceof Error ? err.message.split('\n')[0] : err}): Hub then asks the vendor to send it again`,
+			);
+		try {
+			if ((await contract.verify(request, secret)) !== false)
+				problems.push(`webhookContract.verify accepts ${name}`);
+		} catch (err) {
+			threw('verify', err);
+		}
+		try {
+			const event = contract.eventName(request);
+			if (event !== null && typeof event !== 'string')
+				problems.push(
+					`webhookContract.eventName answers ${typeof event} for ${name}: a name, or null for an event it doesn't know`,
+				);
+		} catch (err) {
+			threw('eventName', err);
+		}
+	}
+	return problems;
+}

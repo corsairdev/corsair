@@ -512,7 +512,7 @@ export function verify${pascal}WebhookSignature(
 \t//   HMAC-SHA256: verifyHmacSignature(rawBody, secret, signature)
 \t//   Svix: verifyHmacSignatureWithPrefix(rawBody, secret, signature, 'sha256=')
 \tif (!secret) return { valid: false, error: 'No webhook secret configured' };
-\treturn { valid: true };
+\treturn { valid: false, error: 'Signature check not implemented' };
 }
 `;
 }
