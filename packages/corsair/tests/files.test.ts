@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { FileSink } from '../async-core/files';
 import {
 	FILE_OUTPUT_MAX_BYTES,
 	FileInputSchema,
@@ -537,6 +538,44 @@ describe('toFileOutput', () => {
 		).toBeDefined();
 	});
 
+	it("carries the app's own link on every result: inline, left out, or not asked for", () => {
+		const link = {
+			sourceUrl: 'https://public.example.com/dl/a.pdf?sig=x',
+			sourceUrlExpiresAt: '2026-12-18T04:00:00.000Z',
+		};
+		const inline = toFileOutput(PDF, 'application/pdf', link);
+		expect(inline).toMatchObject({
+			...link,
+			contentBase64: expect.any(String),
+		});
+		expect(FileOutputSchema.parse(inline)).toEqual(inline);
+		const big = new Uint8Array(FILE_OUTPUT_MAX_BYTES + 1);
+		expect(toFileOutput(big, 'video/mp4', link)).toEqual({
+			contentType: 'video/mp4',
+			byteLength: FILE_OUTPUT_MAX_BYTES + 1,
+			...link,
+			contentOmitted: 'over_limit',
+		});
+		expect(
+			toFileOutput(PDF, 'application/pdf', { ...link, includeContent: false }),
+		).toMatchObject({ ...link, contentOmitted: 'not_requested' });
+		// A text file keeps its link beside its text.
+		expect(
+			toFileOutput(new TextEncoder().encode('a,b'), 'text/csv', link),
+		).toMatchObject({ ...link, text: 'a,b' });
+	});
+
+	it('leaves the link out when the app gives none, and an expiry with no link is dropped', () => {
+		expect(
+			Object.keys(toFileOutput(PDF, 'application/pdf', { filename: 'a.pdf' })),
+		).not.toContain('sourceUrl');
+		const out = toFileOutput(PDF, 'application/pdf', {
+			sourceUrlExpiresAt: '2026-12-18T04:00:00.000Z',
+		});
+		expect(out).not.toHaveProperty('sourceUrl');
+		expect(out).not.toHaveProperty('sourceUrlExpiresAt');
+	});
+
 	it('returns a text file as text, so a CSV reads without decoding base64', () => {
 		const csv = new TextEncoder().encode('name,city\nAnaïs,Zürich\n');
 		const out = toFileOutput(csv, 'text/csv; charset=utf-8', {
@@ -712,6 +751,25 @@ describe('setFileSink', () => {
 			filename: 'clip.mp4',
 		});
 		expect(FileOutputSchema.parse(out)).toEqual(out);
+	});
+
+	it("keeps the app's link beside the host's id, and never hands the link to the sink", () => {
+		const big = new Uint8Array(FILE_OUTPUT_MAX_BYTES + 1);
+		const seen: Array<Parameters<FileSink>[0]> = [];
+		setFileSink(() => (file) => {
+			seen.push(file);
+			return 'held_2';
+		});
+		const out = toFileOutput(big, 'application/pdf', {
+			sourceUrl: 'https://public.example.com/dl/b.pdf',
+		});
+		expect(out).toEqual({
+			contentType: 'application/pdf',
+			byteLength: FILE_OUTPUT_MAX_BYTES + 1,
+			sourceUrl: 'https://public.example.com/dl/b.pdf',
+			fileId: 'held_2',
+		});
+		expect(seen[0]).not.toHaveProperty('sourceUrl');
 	});
 
 	it('leaves the content out as before when no sink is set or the sink declines', () => {

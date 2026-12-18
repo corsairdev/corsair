@@ -56,7 +56,7 @@ const BinaryControlFields = {
 		.boolean()
 		.optional()
 		.describe(
-			'false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context. Read the audio later with history.getAudio. Default true.',
+			'false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context; a host that keeps files is not offered it either. Read the audio later with history.getAudio. Default true.',
 		),
 	maxBytes: z
 		.number()
@@ -65,7 +65,7 @@ const BinaryControlFields = {
 		.max(50 * 1024 * 1024)
 		.optional()
 		.describe(
-			'Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB.',
+			'Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB.',
 		),
 };
 
@@ -125,7 +125,19 @@ const BinaryOutputSchema = z
 			.string()
 			.optional()
 			.describe(
-				'The output, base64-encoded. Missing when contentOmitted is set.',
+				'The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId).',
+			),
+		fileId: z
+			.string()
+			.optional()
+			.describe(
+				'Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host.',
+			),
+		filename: z
+			.string()
+			.optional()
+			.describe(
+				'The name the output is kept under, from what made it: speech-<historyItemId>.mp3, music.mp3, stems.zip.',
 			),
 		contentType: z
 			.string()

@@ -248,7 +248,12 @@ export const getPreview: ElevenLabsEndpoints['voiceDesignGetPreview'] = async (
 			await elevenLabsBinary(path, ctx.key, {
 				timeoutMs: TIMEOUTS_MS.shortGeneration,
 			}),
-			{ ...input, refetchable: true, downloadPath: path },
+			{
+				...input,
+				refetchable: true,
+				downloadPath: path,
+				name: 'voice-preview',
+			},
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.voiceDesign.getPreview', {
