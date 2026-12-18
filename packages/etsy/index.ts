@@ -67,11 +67,25 @@ export type EtsyPluginOptions = {
  */
 export const ETSY_ACCOUNT_FIELDS = ['shop_id', 'shop_link'] as const;
 
+/**
+ * The connected app's `keystring:shared_secret`, which Etsy wants on every
+ * request. Corsair Hub delivers it with the tokens when the sign-in used the
+ * person's own app kept in Hub; a self-hosted app reads its client id and
+ * secret from the integration instead and leaves this empty.
+ */
+export const ETSY_OAUTH_ACCOUNT_FIELDS = [
+	...ETSY_ACCOUNT_FIELDS,
+	'oauth_app_key',
+] as const;
+
 /** OAuth authorization code with PKCE and your own Etsy app (`oauth_2`), or the app key alone for Etsy's public routes (`api_key`). */
 export const etsyAuthConfig = {
 	api_key: { account: ETSY_ACCOUNT_FIELDS },
 	// The Webhook Portal secrets belong to the app, like the client secret.
-	oauth_2: { integration: ['webhook_secret'], account: ETSY_ACCOUNT_FIELDS },
+	oauth_2: {
+		integration: ['webhook_secret'],
+		account: ETSY_OAUTH_ACCOUNT_FIELDS,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type EtsyContext = CorsairPluginContext<

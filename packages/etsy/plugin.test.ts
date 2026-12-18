@@ -43,7 +43,7 @@ describe('etsy plugin', () => {
 			api_key: { account: ['shop_id', 'shop_link'] },
 			oauth_2: {
 				integration: ['webhook_secret'],
-				account: ['shop_id', 'shop_link'],
+				account: ['shop_id', 'shop_link', 'oauth_app_key'],
 			},
 		});
 	});
