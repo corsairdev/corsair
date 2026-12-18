@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import * as querystring from 'node:querystring';
 
 import type { OAuthConfig } from '../core/plugins';
@@ -30,6 +31,7 @@ export function buildOAuthAuthorizeUrl(
 		...(oauthConfig.pkce && codeVerifier
 			? pkceAuthParams(codeVerifier, oauthConfig.authParams)
 			: {}),
+		...(oauthConfig.nonce ? { nonce: randomUUID() } : {}),
 	};
 
 	return `${oauthConfig.authUrl}?${querystring.stringify(params)}`;
