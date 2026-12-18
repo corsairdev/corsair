@@ -114,6 +114,16 @@ function couldBeSame(a: Login, b: Login): boolean {
 	return a.plugin !== b.plugin;
 }
 
+/**
+ * A row nobody signed in to. Calling an app that has no account creates one
+ * holding nothing (tenant-provision.ts), also right after a disconnect. Read
+ * from the stored config: `unseal` answers `{}` for an unsealed row too.
+ */
+const neverSignedIn = (config: AccountConfig): boolean => {
+	const raw = typeof config === 'string' ? JSON.parse(config) : config;
+	return !raw || Object.keys(raw).length === 0;
+};
+
 /** null: the row could not be decrypted, so whether it holds a token is unknown. */
 async function unseal(
 	row: { config: AccountConfig; dek?: string | null },
@@ -136,7 +146,7 @@ async function unseal(
 /**
  * Whether any account left in the tenant, under a plugin with the same
  * revocation endpoint, could be signed in as `login`: one that is, or one whose
- * login is unknown (it could be any). Read right before each revoke, so a
+ * login is unknown (it could be any). An empty row is nobody's. Read right before each revoke, so a
  * connect that landed after the delete is seen. The tenant's accounts only:
  * they are few, each costs a decrypt, and a caller whose tenants (or projects)
  * can share one login checks those before asking, as Corsair Hub does.
@@ -169,6 +179,7 @@ async function anotherCouldBe(
 		.where('corsair_accounts.tenant_id', '=', tenantId)
 		.execute();
 	for (const row of rows) {
+		if (neverSignedIn(row.config)) continue;
 		const sealed = await unseal(row, kek);
 		if (!sealed) return true;
 		const other = {
