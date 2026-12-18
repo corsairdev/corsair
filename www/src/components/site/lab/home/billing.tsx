@@ -2,86 +2,16 @@
 import { memo, useState } from 'react';
 import { CLAIM_HREF, ENTERPRISE_CAL_URL } from '@/lib/site-links';
 import type { Plan } from './plans';
-import {
-	callsLabel,
-	creditLabel,
-	customExample,
-	format,
-	free,
-	plans,
-	priceLabel,
-	usageScale,
-} from './plans';
+import { creditLabel, format, plans, priceLabel, usageScale } from './plans';
 import { home } from './products';
-import { RateTable } from './rate-table';
 import { jobs, snapshot } from './rates';
+import { Tracks } from './tracks';
 
-function amount(total: number, job: (typeof jobs)[number]) {
-	const units = Math.floor((total * 1000) / Math.round(job.credits * 1000));
-	if (job.result === 'minutes of audio')
-		return format(Math.floor(units / 60)) + ' hours of audio';
-	if (job.result === 'characters')
-		return format(units * job.multiplier) + ' characters';
-	return (job.variable ? 'Up to ' : '') + format(units) + ' ' + job.result;
-}
-function Balance({ plan }: { plan: Plan }) {
-	const balance = plan.credits ?? customExample;
-	return (
-		<section className="ae-credits" id="credits">
-			<div className="as-width as-slice ae-balance">
-				<div className="as-heading">
-					<h2>One balance, every API.</h2>
-					<a href={home + '/paid-apis'} className="as-link">
-						How paid APIs work
-					</a>
-				</div>
-				<p>
-					{plan.credits === null
-						? plan.name +
-							' includes a custom balance. Here’s an example with ' +
-							format(balance) +
-							' credits.'
-						: 'With ' +
-							plan.name +
-							', spend your ' +
-							format(balance) +
-							' monthly credits on any mix of paid APIs.'}
-				</p>
-				<table>
-					<caption>
-						Corsair Cloud rates ·{' '}
-						<time dateTime={snapshot.date}>{snapshot.date}</time>
-					</caption>
-					<thead>
-						<tr>
-							<th>What you do</th>
-							<th>Provider</th>
-							<th>Credits</th>
-							<th>With {format(balance)} credits</th>
-						</tr>
-					</thead>
-					<tbody>
-						{jobs.slice(0, 7).map((job) => (
-							<tr key={job.provider + job.action}>
-								<th scope="row">{job.action}</th>
-								<td>{job.provider}</td>
-								<td>
-									{job.variable ? 'From ' : ''}
-									{job.credits}
-								</td>
-								<td>{amount(balance, job)}</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
-				<details>
-					<summary>View all API prices</summary>
-					<RateTable />
-				</details>
-			</div>
-		</section>
-	);
-}
+const buys = (credits: number, job: (typeof jobs)[number]) =>
+	Math.floor(Math.round((credits / job.credits) * 1000) / 1000);
+const [people, pages, searches] = jobs;
+const board = jobs.slice(0, 6);
+
 // Platform elevations grow from a single halt to a vaulted terminus.
 function Platform({ level }: { level: number }) {
 	return (
@@ -103,7 +33,7 @@ function Platform({ level }: { level: number }) {
 			{level === 2 && (
 				<path d="M3 19L27 8l21 11L69 8l24 11H3Zm4 3h82m-78 0v18m74-18v18M46 19v21m4-21v21M8 19l19-7 16 7m10 0 16-7 19 7M11 30l10-8m54 0 10 8m-49-8 10 8m4 0 10-8M18 40v-6h18v6m24 0v-6h18v6" />
 			)}
-			{level >= 3 && (
+			{level === 3 && (
 				<>
 					<path d="M3 40V23h13M80 23h13v17M7 40V27h8m66 0h8v13M16 40V22a35 35 0 0 1 64 0v18M20 40V23a31 31 0 0 1 56 0v17M20 23h56M23 32l9-9m41 9-9-9M32 23v17m32-17v17m-26 0V28h20v12M48 28v12M26 15l9 8m35-8-9 8M36 9l5 14M60 9l-5 14M48 8v3" />
 					<circle cx="48" cy="16" r="4.6" />
@@ -113,6 +43,7 @@ function Platform({ level }: { level: number }) {
 		</svg>
 	);
 }
+
 function Card({
 	plan,
 	level,
@@ -127,18 +58,24 @@ function Card({
 	const custom = plan.price === null;
 	return (
 		<article data-selected={selected}>
-			<Platform level={level} />
 			<h2>
 				<button type="button" aria-pressed={selected} onClick={onSelect}>
 					{plan.name}
 				</button>
-				{selected && <span>Recommended</span>}
+				<Platform level={level} />
 			</h2>
-			<p>{plan.line}</p>
 			<div className="ae-price">
 				{priceLabel(plan)}
 				{!custom && <span>/ month</span>}
 			</div>
+			<p className="ae-yearly">
+				{plan.yearly
+					? `$${plan.yearly[0]} a month if you pay yearly`
+					: custom
+						? 'Priced with you on a call'
+						: 'No card needed'}
+			</p>
+			<p className="ae-reason">{plan.reason}</p>
 			<a
 				className={selected ? 'as-start' : 'as-copy'}
 				href={custom ? ENTERPRISE_CAL_URL : CLAIM_HREF}
@@ -147,77 +84,47 @@ function Card({
 					? 'Book a call'
 					: plan.price === 0
 						? 'Start free'
-						: 'Sign up for ' + plan.name}
+						: 'Get ' + plan.name}
 			</a>
 			<ul>
 				<li>
-					<span>
-						<strong>{callsLabel(plan)}</strong> tool calls / month
-					</span>
+					<strong>{creditLabel(plan)}</strong> credits
+					{!custom && ' a month'}
+					{plan.worth && (
+						<small>Worth up to ${format(plan.worth)} of data</small>
+					)}
 				</li>
-				<li>
-					<span>
-						<strong>{creditLabel(plan)}</strong> credits / month
-					</span>
-				</li>
-				<li>
-					{plan.price === 0
-						? 'Unlimited connected apps'
-						: 'Everything in ' + free.name}
-				</li>
-				<li>
-					{custom
-						? 'Volume pricing'
-						: plan.members
-							? plan.members + ' team members on the board'
-							: plan.price === 0
-								? 'Approval modes per account'
-								: 'One balance for all paid APIs'}
-				</li>
+				{plan.includes.map((item) => (
+					<li key={item}>{item}</li>
+				))}
+				{plan.extra && <li>Extra credits at {plan.extra} per 1,000</li>}
 			</ul>
 		</article>
 	);
 }
 
-// One unit of slider travel per plan. Keep the native thumb position separate
-// from the rounded readout, including when a drag ends between two steps.
-const ranges = plans.map((plan, index) => {
-	const min = plans[index - 1]?.calls ?? usageScale.min;
-	const max = plan.price === null ? usageScale.max : plan.calls;
-	const step =
-		plan === free
-			? usageScale.freeStep
-			: plan.price === null
-				? usageScale.customStep
-				: usageScale.paidStep;
-	// Keep the first half-thousand over Free reachable from either direction.
-	const first = plans[index - 1] === free ? usageScale.freeStep : step;
-	return { min, max, step, first };
-});
-
-function positionFor(calls: number) {
-	const index = ranges.findIndex((range) => calls <= range.max);
+// One unit of slider travel per plan. The handle stays exactly where it is
+// dropped; only the readout rounds, and only the card settles.
+const ranges = plans.map((plan, i) => ({
+	min: plans[i - 1]?.credits ?? usageScale.min,
+	max: plan.credits ?? usageScale.max,
+	step: usageScale.steps[i],
+}));
+function positionFor(credits: number) {
+	const index = ranges.findIndex((range) => credits <= range.max);
 	const { min, max } = ranges[index];
-	return index + (calls - min) / (max - min);
+	return index + (credits - min) / (max - min);
 }
-
-function callsAt(position: number, index: number) {
-	const { min, max, step, first } = ranges[index];
-	const offset = (position - index) * (max - min);
-	if (index === 0 && offset < step / 2) return min;
-	if (offset < (first + step) / 2) return min + first;
-	return min + Math.round(offset / step) * step;
+function creditsAt(position: number, index: number) {
+	const { min, max, step } = ranges[index];
+	const steps = Math.round(((position - index) * (max - min)) / step);
+	// Anything past a plan's limit belongs to the next one.
+	return Math.min(max, min + Math.max(index ? 1 : 0, steps) * step);
 }
-
-function planPosition(index: number) {
-	const { min, max } = ranges[index];
-	return plans[index].price === null
-		? positionFor(Math.min(max, min * 2))
-		: index + 1;
-}
-
-function keyboardPosition(key: string, index: number, calls: number) {
-	const { min, max, step, first } = ranges[index];
+const planPosition = (index: number) =>
+	plans[index]?.credits === null ? index + 0.5 : index + 1;
+function keyboardPosition(key: string, index: number, credits: number) {
+	const { min, max, step } = ranges[index];
 	switch (key) {
 		case 'Home':
 			return 0;
@@ -229,17 +136,20 @@ function keyboardPosition(key: string, index: number, calls: number) {
 			return index > 0 ? planPosition(index - 1) : 0;
 		case 'ArrowUp':
 		case 'ArrowRight':
-			if (calls === max)
-				return positionFor(calls + (ranges[index + 1]?.first ?? 0));
-			return positionFor(min + (Math.floor((calls - min) / step) + 1) * step);
+			return positionFor(
+				Math.min(
+					usageScale.max,
+					credits +
+						(credits === max ? (ranges[index + 1]?.step ?? step) : step),
+				),
+			);
 		case 'ArrowDown':
 		case 'ArrowLeft':
-			if (calls <= min + first) return positionFor(min);
-			return positionFor(calls === min + step ? min + first : calls - step);
+			return positionFor(Math.max(min, credits - step));
 	}
 }
 
-const Recommendations = memo(function Recommendations({
+const Cards = memo(function Cards({
 	index,
 	onSelect,
 }: {
@@ -260,21 +170,77 @@ const Recommendations = memo(function Recommendations({
 		</div>
 	);
 });
-const CreditEstimate = memo(Balance);
+
+const Board = memo(function Board({
+	credits,
+	index,
+	onSelect,
+}: {
+	credits: number;
+	index: number;
+	onSelect: (position: number) => void;
+}) {
+	return (
+		<section className="ae-credits" id="credits">
+			<div className="as-width as-slice">
+				<div className="ae-credits-top">
+					<h2>What {format(credits)} credits buy.</h2>
+					<div role="group" aria-label="Show a plan’s credits">
+						{plans.map(
+							(plan, i) =>
+								plan.credits && (
+									<button
+										key={plan.name}
+										type="button"
+										aria-pressed={credits === plan.credits}
+										onClick={() => onSelect(i + 1)}
+									>
+										{plan.name}
+									</button>
+								),
+						)}
+					</div>
+				</div>
+				<table className="ae-board">
+					<thead>
+						<tr>
+							<th scope="col">Call</th>
+							<th scope="col">Runs on</th>
+							<th scope="col">Credits</th>
+							<th scope="col">You get</th>
+						</tr>
+					</thead>
+					<tbody>
+						{board.map((job) => (
+							<tr key={job.provider + job.action}>
+								<th scope="row">{job.action}</th>
+								<td>{job.provider}</td>
+								<td>{job.credits}</td>
+								<td>
+									<strong>{format(buys(credits, job))}</strong> {job.result}
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+				<p>
+					Spend them on one API or mix them. Prices on{' '}
+					<time dateTime={snapshot.date}>18 December 2026</time>.{' '}
+					<a href={home + '/paid-apis#rates'}>All API prices</a>
+				</p>
+			</div>
+		</section>
+	);
+});
 
 export function Plans() {
 	const [position, setPosition] = useState(() =>
 		positionFor(usageScale.initial),
 	);
-	// The limit itself is covered by the lower plan.
+	// A plan's own limit is covered by that plan.
 	const index = Math.max(0, Math.ceil(position) - 1);
-	const selected = plans[index];
-	const calls = callsAt(position, index);
-	const count = format(calls) + (calls === usageScale.max ? '+' : '');
-	const quote =
-		selected.price === null
-			? 'custom pricing'
-			: priceLabel(selected) + ' a month';
+	const credits = creditsAt(position, index);
+	const count = format(credits) + (credits === usageScale.max ? '+' : '');
 	return (
 		<>
 			<div
@@ -287,18 +253,25 @@ export function Plans() {
 				}
 			>
 				<div className="ae-picker">
-					<strong aria-hidden="true">{count}</strong>
-					<label htmlFor="usage">Tool calls a month</label>
-					<output htmlFor="usage" aria-live="polite">
-						{selected.name} · {quote}
-					</output>
+					<div>
+						<strong aria-hidden="true">{count}</strong>
+						<label htmlFor="usage">credits a month</label>
+					</div>
+					<p>
+						{format(buys(credits, people))} people,{' '}
+						{format(buys(credits, pages))} web pages or{' '}
+						{format(buys(credits, searches))} searches
+					</p>
 				</div>
 				<div className="ae-track">
 					<div aria-hidden="true" className="ae-rail">
 						<div style={{ width: (position / plans.length) * 100 + '%' }} />
-						{plans.slice(0, -1).map((plan) => (
-							<span key={plan.name}>{callsLabel(plan, true)}</span>
-						))}
+						{plans.map(
+							(plan) =>
+								plan.credits && (
+									<span key={plan.name}>{creditLabel(plan)}</span>
+								),
+						)}
 					</div>
 					<input
 						id="usage"
@@ -308,27 +281,55 @@ export function Plans() {
 						step="any"
 						value={position}
 						aria-valuetext={
-							count + ' tool calls a month, ' + selected.name + ' plan'
+							count + ' credits a month, ' + plans[index].name + ' plan'
 						}
 						onChange={(event) => setPosition(event.currentTarget.valueAsNumber)}
 						onKeyDown={(event) => {
-							const next = keyboardPosition(event.key, index, calls);
+							const next = keyboardPosition(event.key, index, credits);
 							if (next === undefined) return;
 							event.preventDefault();
 							setPosition(next);
 						}}
 					/>
 				</div>
-				<div className="ae-ranges" aria-hidden="true">
+				<div className="ae-ranges" role="group" aria-label="Plans">
 					{plans.map((plan, i) => (
-						<span key={plan.name} data-selected={index === i}>
+						<button
+							key={plan.name}
+							type="button"
+							aria-pressed={index === i}
+							onClick={() => setPosition(planPosition(i))}
+						>
 							{plan.name}
-						</span>
+						</button>
 					))}
 				</div>
-				<Recommendations index={index} onSelect={setPosition} />
+				<Cards index={index} onSelect={setPosition} />
 			</div>
-			<CreditEstimate plan={selected} />
+			<Board credits={credits} index={index} onSelect={setPosition} />
+			<section className="ae-runout">
+				<div className="as-width as-slice">
+					<h2>At zero credits, your apps keep running.</h2>
+					<Tracks />
+					<dl>
+						<div>
+							<dt>Buy a pack</dt>
+							<dd>$1.50 per 1,000 credits on any plan. They never expire.</dd>
+						</div>
+						<div>
+							<dt>Set a spend limit</dt>
+							<dd>
+								On Pro and Team, extra credits bill in $5 steps and stop at the
+								limit you choose.
+							</dd>
+						</div>
+						<div>
+							<dt>Wait for the refill</dt>
+							<dd>Your plan’s credits come back each billing month.</dd>
+						</div>
+					</dl>
+				</div>
+			</section>
 		</>
 	);
 }

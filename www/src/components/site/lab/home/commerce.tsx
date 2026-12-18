@@ -2,15 +2,7 @@ import { HUB_ME_BILLING_URL } from '@/lib/site-links';
 import { Plans } from './billing';
 import { Edition, meta } from './edition';
 import { FAQ, Section } from './frame';
-import {
-	billingQuestions,
-	creditLabel,
-	definitions,
-	format,
-	free,
-	freeSummary,
-	plans,
-} from './plans';
+import { freeSummary, plans, pricingQuestions } from './plans';
 import { Prices } from './prices';
 import { home } from './products';
 import { snapshot } from './rates';
@@ -18,7 +10,7 @@ import './commerce.css';
 import { RateTable } from './rate-table';
 
 const count = new Set(snapshot.rates.map((row) => row[0])).size;
-const pricing = 'Choose a plan by monthly tool calls. ' + freeSummary;
+const pricing = 'App calls are unlimited on every plan. ' + freeSummary;
 const apis =
 	'Search the web, enrich a contact or transcribe a call. Corsair Cloud uses its own provider keys and charges your balance in credits.';
 export const pricingMeta = meta(
@@ -35,23 +27,12 @@ export const apiMeta = meta(
 export function Pricing() {
 	return (
 		<Edition
-			title="Pricing by usage."
-			lead={`Start free with ${format(free.calls)} tool calls and ${creditLabel(free)} credits a month.`}
+			title="App calls are unlimited."
+			lead="On every plan. Credits pay for outside data, like people lookup and web search."
 			trail={[['Pricing', '/pricing']]}
 		>
 			<Plans />
-			<Section className="ae-definitions">
-				<h2>Pricing at a glance.</h2>
-				<dl>
-					{definitions.map(([term, text]) => (
-						<div key={term}>
-							<dt>{term}</dt>
-							<dd>{text}</dd>
-						</div>
-					))}
-				</dl>
-			</Section>
-			<FAQ groups={{ Plans: billingQuestions }} />
+			<FAQ groups={{ Plans: pricingQuestions }} />
 		</Edition>
 	);
 }
@@ -108,8 +89,8 @@ export function PaidApis() {
 					<div>
 						<dt>Credit hold</dt>
 						<dd>
-							Corsair reserves credits before the call. A Firecrawl scrape holds
-							one credit and a search holds two.
+							Corsair reserves credits before a call and returns what the call
+							didn’t use.
 						</dd>
 					</div>
 					<div>
@@ -129,11 +110,11 @@ export function PaidApis() {
 						],
 						[
 							'Does one search always cost one credit?',
-							'No. A Parallel search costs two credits and an Apollo people search costs one in the December 17, 2026 rate list. Some providers charge by usage.',
+							'No. An Exa search costs 7 credits and a Parallel search costs 20 in the December 18, 2026 rate list. Some providers charge by usage.',
 						],
 						[
 							'How does a cost-based rate work?',
-							'Exa, AnyAPI and DataForSEO measure the underlying provider cost. At the listed rates, $1 of provider cost uses 100 credits. Exa has a one-credit minimum.',
+							'AnyAPI and DataForSEO measure the underlying provider cost. At the listed rates, $1 of provider cost uses 1,000 credits.',
 						],
 						[
 							'How can I add credits?',

@@ -22,7 +22,11 @@ export function GET() {
 			'Paid APIs',
 			'Check credit rates for calls using Corsair’s provider keys.',
 		],
-		['pricing', 'Pricing', 'Compare monthly tool calls and credits.'],
+		[
+			'pricing',
+			'Pricing',
+			'Unlimited app calls on every plan, with monthly credits for paid APIs.',
+		],
 		[
 			'security',
 			'Security',

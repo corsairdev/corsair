@@ -8,7 +8,7 @@ import { counts } from './counts';
 import { heroes, stories } from './drawings/subjects';
 import { integration } from './integrations/data';
 import { article } from './journal';
-import { callsLabel, format, free } from './plans';
+import { creditLabel, format, free } from './plans';
 import { pages } from './product-copy';
 import { slugs } from './products';
 import { managedProviders } from './rates';
@@ -31,8 +31,8 @@ const fixed = new Map<string, Card>([
 	[
 		'pricing',
 		{
-			title: 'Pricing by usage.',
-			detail: free.name + ' · ' + callsLabel(free) + ' calls / month',
+			title: 'App calls are\nunlimited.',
+			detail: free.name + ' · ' + creditLabel(free) + ' credits / month',
 			drawing: 'slider',
 		},
 	],
@@ -40,7 +40,7 @@ const fixed = new Map<string, Card>([
 		'paid-apis',
 		{
 			title: 'One balance for ' + managedProviders.size + ' paid APIs.',
-			detail: 'Firecrawl · Apollo · Deepgram',
+			detail: 'Firecrawl · Exa · Deepgram',
 			drawing: 'jack',
 			marks: ['firecrawl', 'deepgram'],
 		},

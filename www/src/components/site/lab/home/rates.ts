@@ -1,29 +1,38 @@
-// list_operations, Corsair Cloud, 2026-12-17. Holds are reservations, not rates.
+// Tools in Dev's 2026-12-17 pricing doc use its launch prices. The others are
+// list_operations prices from 2026-12-18. Apollo is left out until its reseller
+// contract is signed.
 const rates: [string, string, number][] = [
-	['Firecrawl', 'Per Firecrawl credit', 1],
-	['Apollo', 'People search', 1],
-	['Deepgram', 'Per second of audio', 0.02],
-	['Reducto', 'Parse a page', 1],
-	['Exa', 'Per $1 of cost, minimum 1 credit', 100],
-	['Serper', 'Per Serper credit', 0.1],
-	['Context.dev', 'Per Context.dev credit', 0.3],
-	['Tavily', 'Per Tavily credit', 0.8],
-	['Parallel', 'Search', 2],
-	['Brave Search', 'Per call', 2],
-	['Jina', 'Per million tokens', 5],
-	['TikHub', 'Per call', 1],
-	['LiteScrape', 'Per call', 1],
-	['AnyAPI', 'Per $1 of cost, catalog search free', 100],
-	['DataForSEO', 'Per $1 of cost', 100],
-	['TinyFish', 'Search', 1],
-	['TypeSafe', 'systemOne.ask', 1],
-	['ScrapeCreators', 'Per ScrapeCreators credit', 1],
-	['Apollo', 'Enrichment, organization search or news', 4],
-	['Deepgram', 'Per character of speech synthesis', 0.005],
-	['Reducto', 'Split a page', 2],
+	['Corsair People', 'Person or company found', 2],
+	['Corsair Phone', 'Number found', 5],
+	['Corsair Phone', 'Number found by deep search', 250],
+	['Corsair Social', 'TikTok, Instagram or YouTube lookup', 2],
+	['Exa', 'Search', 7],
+	['Exa', 'Page contents', 1],
+	['Exa', 'Answer', 5],
+	['Exa', 'Deep search', 12],
+	['Firecrawl', 'Scrape a page', 2],
+	['Firecrawl', 'Scrape a page as JSON', 8],
+	['Firecrawl', 'Search, per 10 results', 4],
+	['Deepgram', 'Per second of audio', 0.2],
+	['Deepgram', 'Per character of speech synthesis', 0.05],
+	['Reducto', 'Parse a page', 10],
+	['Reducto', 'Split a page', 20],
+	['Serper', 'Per Serper credit', 1],
+	['Context.dev', 'Per Context.dev credit', 3],
+	['Tavily', 'Per Tavily credit', 8],
+	['Parallel', 'Search', 20],
+	['Brave Search', 'Per call', 20],
+	['Jina', 'Per million tokens', 50],
+	['TikHub', 'Per call', 10],
+	['LiteScrape', 'Per call', 10],
+	['AnyAPI', 'Per $1 of cost, catalog search free', 1000],
+	['DataForSEO', 'Per $1 of cost', 1000],
+	['TinyFish', 'Search', 10],
+	['TypeSafe', 'systemOne.ask', 10],
+	['ScrapeCreators', 'Per ScrapeCreators credit', 10],
 ];
 
-export const snapshot = { date: '2026-12-17', rates };
+export const snapshot = { date: '2026-12-18', rates };
 
 // Compare the provider id with the name on the same dated price list.
 export const managedProviders = new Set(
@@ -54,8 +63,22 @@ function job(
 	};
 }
 export const jobs = [
-	job('Firecrawl', 'Per Firecrawl credit', 'Scrape a page', 'pages', 1, true),
-	job('Apollo', 'People search', 'Search for people', 'searches'),
+	job(
+		'Corsair People',
+		'Person or company found',
+		'Look up a person',
+		'people',
+	),
+	job('Firecrawl', 'Scrape a page', 'Read a web page', 'pages', 1, true),
+	job('Exa', 'Search', 'Search the web', 'searches'),
+	job(
+		'Corsair Social',
+		'TikTok, Instagram or YouTube lookup',
+		'Look up a creator',
+		'lookups',
+	),
+	job('Exa', 'Answer', 'Get an answer with sources', 'answers'),
+	job('Reducto', 'Parse a page', 'Parse a PDF page', 'pages'),
 	job(
 		'Deepgram',
 		'Per second of audio',
@@ -63,22 +86,14 @@ export const jobs = [
 		'minutes of audio',
 		60,
 	),
-	job('Reducto', 'Parse a page', 'Parse a document page', 'pages'),
-	job('Parallel', 'Search', 'Search the web', 'searches'),
 	job(
-		'Apollo',
-		'Enrichment, organization search or news',
-		'Enrich a contact',
-		'contacts',
+		'Corsair Phone',
+		'Number found',
+		'Find a phone number',
+		'numbers',
+		1,
+		true,
 	),
-	job(
-		'Deepgram',
-		'Per character of speech synthesis',
-		'Read 1,000 characters aloud',
-		'characters',
-		1000,
-	),
-	job('Reducto', 'Split a page', 'Split a document page', 'pages'),
 	job('TinyFish', 'Search', 'Search the web', 'searches'),
 	job('Brave Search', 'Per call', 'Search the web', 'searches'),
 	job('Jina', 'Per million tokens', 'Process 1M tokens', 'tokens'),
