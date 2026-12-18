@@ -400,7 +400,8 @@ export async function runPlugin(id: string): Promise<Run | null> {
 					const suffixes = declared[field]?.host_of;
 					// A made-up "us" can start a host too, and nobody pastes an address for a region. A `host_of` says they do.
 					if (value !== 'acme' && !suffixes) continue;
-					if (!host.startsWith(`${value}.`)) continue;
+					// A URL's host is always lower case.
+					if (!host.startsWith(`${value.toLowerCase()}.`)) continue;
 					// Only the field the host follows: another can hold the same made-up value.
 					const moved = { ...values, [field]: 'zeta' };
 					const other = await call(make, id, authType, moved, op, argsOf(op));

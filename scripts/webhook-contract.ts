@@ -87,17 +87,18 @@ const isConst = (node: ts.VariableDeclaration) =>
 	(node.parent.flags & ts.NodeFlags.Const) !== 0;
 
 /**
- * What a name was given: its function, its first value, and for one that isn't a constant every value set later. Nothing
- * for a parameter, a caught error, a loop's variable, or one taken out of an object.
+ * What a name stands for where it is used: its function, or the last value it was given above that line. Nothing for a
+ * parameter, a caught error, a loop's variable, or one taken out of an object.
  */
-function valuesOf(name: ts.Identifier): ts.Node[] {
+function valueOf(name: ts.Identifier): ts.Node | undefined {
 	const node = declared(name);
-	if (!node) return [];
-	if (ts.isFunctionDeclaration(node)) return [node];
-	if (!ts.isVariableDeclaration(node) || !ts.isIdentifier(node.name)) return [];
-	const values: ts.Node[] = node.initializer ? [node.initializer] : [];
-	if (isConst(node)) return values;
+	if (!node || ts.isFunctionDeclaration(node)) return node;
+	if (!ts.isVariableDeclaration(node) || !ts.isIdentifier(node.name))
+		return undefined;
+	let value: ts.Node | undefined = node.initializer;
+	if (isConst(node)) return value;
 	const visit = (at: ts.Node): void => {
+		if (at.pos >= name.pos) return;
 		if (
 			ts.isBinaryExpression(at) &&
 			at.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
@@ -105,11 +106,11 @@ function valuesOf(name: ts.Identifier): ts.Node[] {
 			at.left.text === name.text &&
 			declared(at.left) === node
 		)
-			values.push(at.right);
+			value = at.right;
 		ts.forEachChild(at, visit);
 	};
 	visit(name.getSourceFile());
-	return values;
+	return value;
 }
 
 /** Anything but `null`, `undefined` and `''`, also through a constant: Hub drops a delivery with such a name. */
@@ -117,11 +118,10 @@ function isName(node: ts.Expression, seen: readonly ts.Node[] = []): boolean {
 	const value = bare(node);
 	if (ts.isIdentifier(value)) {
 		if (value.text === 'undefined') return false;
-		const given = valuesOf(value).filter(ts.isExpression);
-		return (
-			given.length === 0 ||
-			given.some((one) => seen.includes(one) || isName(one, [...seen, one]))
-		);
+		const given = valueOf(value);
+		return !given || seen.includes(given) || !ts.isExpression(given)
+			? true
+			: isName(given, [...seen, given]);
 	}
 	return !(
 		value.kind === ts.SyntaxKind.NullKeyword ||
@@ -203,16 +203,15 @@ function asserts(
 		if (called && ts.isPropertyAccessExpression(name))
 			return name.name.text === part;
 		if (!ts.isIdentifier(name)) return false;
-		const given = valuesOf(name);
-		if (given.length === 0) return called && name.text === part;
-		return given.some((one) => {
-			if (seen.includes(one)) return false;
-			const next = [...seen, one];
-			if (!called) return ts.isExpression(one) && answers(one, next);
-			return ts.isFunctionLike(one)
-				? returnsOf(one).some((returned) => answers(returned, next))
-				: name.text === part;
-		});
+		const given = valueOf(name);
+		if (!given) return called && name.text === part;
+		if (seen.includes(given)) return false;
+		const next = [...seen, given];
+		return called
+			? ts.isFunctionLike(given)
+				? returnsOf(given).some((returned) => answers(returned, next))
+				: name.text === part
+			: ts.isExpression(given) && answers(given, next);
 	};
 	return calls
 		.flatMap(assertionsOf)

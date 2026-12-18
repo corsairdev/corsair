@@ -103,6 +103,8 @@ it('wants a test that expects a delivery to be accepted', () => {
 		'expect(verify(forged, secret)).toBe(false);\nexpect(list()).toBe(true);',
 		'const refuses = (d) => !verify(d, secret);\nexpect(refuses(forged)).toBe(true);',
 		'// expect(verify(signed, secret)).toBe(true);',
+		'let ok = true;\nexpect(ok).toBe(true);\nok = verify(forged, secret);',
+		'function check(d) { let ok = true; return ok; ok = verify(d, secret); }\nexpect(check(signed)).toBe(true);',
 		// The same name in two tests, and ones that hide the outer one.
 		'const ok = verify(forged, secret);\ntry { throw true; } catch (ok) { expect(ok).toBe(true); }',
 		'const ok = verify(forged, secret);\nfor (const ok of [true]) expect(ok).toBe(true);',
@@ -134,6 +136,7 @@ it('wants a test that expects an event to have a name', () => {
 		'expect(contract.eventName(unknown)).toBe(undefined);',
 		'const none = null;\nexpect(contract.eventName(unknown)).toBe(none);',
 		'let none = null;\nnone = undefined;\nexpect(contract.eventName(unknown)).toBe(none);',
+		"let none = null;\nexpect(contract.eventName(unknown)).toBe(none);\nnone = 'items.added';",
 		"expect(contract.eventName(unknown)).not.toBe('items.added');",
 		"expect(contract.eventName(unknown)).toBe(null);\nexpect(name()).toBe('x');",
 		'expect(contract.eventName).toBeDefined();',
