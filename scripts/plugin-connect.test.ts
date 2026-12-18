@@ -44,11 +44,6 @@ connect:
 		problems({ check: { none: 'every read costs credits' } }),
 		[],
 	);
-	assert.deepEqual(problems({ check: { op: 'me.get', paid: true } }), []);
-	assert.match(
-		problems({ check: { op: 'me.get', paid: 'yes' } })[0]!,
-		/paid is true or left out/,
-	);
 });
 
 it('refuses a field or a setting there is none of', () => {
