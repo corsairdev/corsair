@@ -111,8 +111,7 @@ export function Grid({ rows }: { rows: Row[] }) {
 							<i
 								className="ae-icon"
 								style={{
-									backgroundImage:
-										'url(/plugin-icons/' + r.id + '?theme=light&v=4)',
+									backgroundImage: 'url(/lab/home/marks/' + r.id + ')',
 								}}
 							/>
 							<strong>{r.name}</strong>

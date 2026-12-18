@@ -1,23 +1,13 @@
-import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { escapeJsonLd } from '@/lib/integration-seo';
-import { clampMetaDescription } from '@/lib/page-seo';
 import { Frame } from './frame';
+import { Jack } from './instruments';
+import { origin } from './metadata';
 import { home } from './products';
 import './edition.css';
 
-const origin = 'https://corsair.dev';
-export function meta(path: string, title: string, body: string): Metadata {
-	const description = clampMetaDescription(body);
-	return {
-		title,
-		description,
-		robots: { index: false, follow: false },
-		alternates: { canonical: path },
-		openGraph: { title, description, url: origin + path },
-		twitter: { card: 'summary_large_image', title, description },
-	};
-}
+export { meta } from './metadata';
+
 type Trail = [string, string][];
 export function Edition({
 	trail,
@@ -125,7 +115,7 @@ export function Icon({ id }: { id: string }) {
 			aria-hidden="true"
 			className="ae-icon"
 			style={{
-				backgroundImage: 'url(/plugin-icons/' + id + '?theme=light&v=4)',
+				backgroundImage: 'url(/lab/home/marks/' + id + ')',
 			}}
 		/>
 	);
@@ -137,47 +127,7 @@ export function Coupler({ ids }: { ids: string[] }) {
 		<div className="ae-coupler" aria-hidden="true">
 			{ids.map((id, i) => (
 				<div key={id}>
-					<svg viewBox="0 0 216 206" className="as-draft" aria-hidden="true">
-						<path
-							strokeDasharray="10 3 2 3"
-							d="M108 1V205M0 102H216M34 20V184M182 20V184"
-							opacity=".5"
-						/>
-						<path d="M22 28H194M30 32L38 24M178 32L186 24M22 176H194M30 180L38 172M178 180L186 172" />
-						<path
-							d="M0 98H36M0 106H36M180 98H216M180 106H216"
-							strokeWidth="1.7"
-						/>
-						<g fill="var(--background)">
-							<path
-								strokeWidth="1.8"
-								d="M62 36H154L174 56V148L154 168H62L42 148V56Z"
-							/>
-							<path d="M64 41H152L169 58V146L152 163H64L47 146V58ZM35 87H42V117H35ZM174 87H181V117H174Z" />
-							<circle cx="108" cy="102" r="54" />
-							<circle cx="108" cy="102" r="49" strokeWidth="1.6" />
-						</g>
-						{Array.from({ length: 48 }, (_, n) => (
-							<path
-								key={n}
-								transform={'rotate(' + n * 7.5 + ' 108 102)'}
-								d={n % 3 ? 'M108 50V52' : 'M108 48V53'}
-							/>
-						))}
-						{[59, 157].flatMap((x) =>
-							[54, 150].map((y) => (
-								<g
-									transform={'translate(' + x + ' ' + y + ')'}
-									key={x + '-' + y}
-								>
-									<circle r="3.5" />
-									<path d="M-2 -2L2 2" />
-								</g>
-							)),
-						)}
-						{i === 0 && <path d="M0 94V110M4 94V110" />}
-						{i === ids.length - 1 && <path d="M216 94V110M212 94V110" />}
-					</svg>
+					<Jack left={i === 0} right={i === ids.length - 1} />
 					<Icon id={id} />
 				</div>
 			))}

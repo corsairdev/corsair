@@ -1,9 +1,14 @@
+import { Hatch } from './drawing';
+
 function repeat(n: number, fn: (i: number) => string) {
 	return Array.from({ length: n }, (_, i) => fn(i)).join(' ');
 }
 export function Safe() {
 	return (
 		<svg className="as-draft" viewBox="-190 -110 380 220" aria-hidden="true">
+			<defs>
+				<Hatch />
+			</defs>
 			<path
 				d="M-132 -89H132V89H-132ZM-126 -82H126V82H-126ZM-124 -80H124V80H-124Z"
 				strokeWidth="1.6"

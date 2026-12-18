@@ -282,7 +282,7 @@ function Board() {
 				</g>
 			</Trace>
 			<g
-				fontFamily="var(--font-body)"
+				fontFamily="var(--font-code)"
 				className="as-tone"
 				style={{ animationDelay: '1750ms' }}
 				fill="currentColor"
@@ -313,7 +313,7 @@ function Board() {
 					</g>
 					<text
 						className="as-tone"
-						fontFamily="var(--font-body)"
+						fontFamily="var(--font-code)"
 						fill="currentColor"
 						stroke="none"
 						fontSize="18"

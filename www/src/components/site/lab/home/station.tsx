@@ -1,4 +1,4 @@
-import { Trace } from './drawing';
+import { Hatch, Trace } from './drawing';
 
 // Perspective section. The origin is the vanishing point at eye height.
 // All sections, mullions and paving joints share the same depth projection.
@@ -219,9 +219,7 @@ function Side() {
 function Structures() {
 	return (
 		<defs>
-			<pattern id="ah-cut" width="4" height="4" patternUnits="userSpaceOnUse">
-				<path d="M0 4L4 0" strokeWidth="1.5" />
-			</pattern>
+			<Hatch />
 			<g
 				id="ah-figure"
 				stroke="var(--background)"

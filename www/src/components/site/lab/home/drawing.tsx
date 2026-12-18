@@ -31,3 +31,11 @@ export function Trace({
 export function Drawing({ children }: { children: ReactNode }) {
 	return <div className="as-live">{children}</div>;
 }
+
+export function Hatch() {
+	return (
+		<pattern id="ah-cut" width="4" height="4" patternUnits="userSpaceOnUse">
+			<path d="M0 4L4 0" strokeWidth="1.5" />
+		</pattern>
+	);
+}

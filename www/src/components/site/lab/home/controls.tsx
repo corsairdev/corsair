@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Barrier } from './instruments';
 import { OnView } from './on-view';
 
 export function Copy({ text, label }: { text: string; label?: string }) {
@@ -92,56 +93,6 @@ const modes = [
 	},
 ];
 const examples = ['List charges', 'Update issue', 'Issue refund'];
-
-export function Barrier({ state }: { state: string }) {
-	return (
-		<svg className="as-draft" viewBox="-100 -120 200 164" aria-hidden="true">
-			<path
-				d="M-98 16H98M-98 23H98M-94 -5H94M-64 -113V40M64 -113V40M0 -114V40"
-				opacity=".5"
-				strokeDasharray="8 4 1 4"
-			/>
-			<path d="M-78 -100H78M-68 -96l8 -8M60 -96l8 -8M-96 19H96" />
-			{[-64, 64].map((x) => (
-				<g key={x} transform={`translate(${x} 0)`}>
-					<path
-						d="M-11 16V-39L-6 -46H6L11 -39V16ZM-11 -39H11M-11 -32H11M-11 10H11M-15 16H15V19H-15Z"
-						fill="var(--background)"
-						strokeWidth="1.6"
-					/>
-					<path d="M-6 -19H6V2H-6ZM-3 -19V2M0 -19V2M3 -19V2" />
-					<circle cy="-26" r="3" fill="currentColor" />
-				</g>
-			))}
-			<path
-				d="M-64 -86A60 60 0 0 1 -4 -26M64 -86A60 60 0 0 0 4 -26"
-				strokeDasharray="3 3"
-			/>
-			{[-1, 1].map((dir) => (
-				<g key={dir} transform={`translate(${-dir * 64} -26) scale(${dir} 1)`}>
-					<g
-						className="as-arm"
-						style={{
-							transform: `rotate(${state === 'Runs' ? -82 : state === 'Ask first' ? -34 : 0}deg)`,
-						}}
-					>
-						<path
-							d="M0 -4H60V4H0Z"
-							fill="var(--background)"
-							strokeWidth="1.6"
-						/>
-						<path
-							d="M10 3L14 -3M22 3L26 -3M34 3L38 -3M46 3L50 -3"
-							strokeWidth="5"
-						/>
-						<circle r="5" fill="var(--background)" strokeWidth="2" />
-						<circle r="2" fill="currentColor" />
-					</g>
-				</g>
-			))}
-		</svg>
-	);
-}
 
 export function Approvals({ hero = false }: { hero?: boolean }) {
 	const [mode, setMode] = useState(modes[3]);
