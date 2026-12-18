@@ -1041,11 +1041,13 @@ const sharepointEndpointMeta = {
 	},
 	'files.upload': {
 		riskLevel: 'write',
-		description: 'Upload a file to a SharePoint document library folder',
+		description:
+			'Upload a file to a SharePoint document library folder: content_text for text, content_base64 for any file (decoded before it is saved), up to 25 MB.',
 	},
 	'files.download': {
 		riskLevel: 'read',
-		description: 'Download a file by its server-relative URL',
+		description:
+			"Download a file from a SharePoint document library by its server-relative URL, byte for byte. A text file comes back as text, any other file as base64, up to about 700 KB; size, type and name are always returned, and sourceUrl is SharePoint's own short-lived link to it.",
 	},
 	'files.listInFolder': {
 		riskLevel: 'read',
