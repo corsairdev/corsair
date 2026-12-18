@@ -1,7 +1,8 @@
 ---
 title: "Neon API: Organizations"
 sidebarTitle: "Organizations"
-description: "Neon API reference for Organizations: 12 `neon.api.*` operations with input and output types."
+description: "Neon API reference for Organizations: 16 `neon.api.*` operations with input and output types."
+robots: "noindex"
 ---
 
 <Info>
@@ -12,7 +13,7 @@ Part of the [Neon API reference](/plugins/neon/api), which lists every operation
 
 `organizations.createOrganizationInvitations`
 
-Create organization invitations
+Create organization invitations. Creates invitations for a specific organization. If the invited user has an existing account, they automatically join as a member. If they don't yet have an account, they are invited to create one, after which they become a member. Each invited user receives an email notification.
 
 **Risk:** `write`
 
@@ -24,32 +25,47 @@ await corsair.neon.api.organizations.createOrganizationInvitations({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | Yes | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `org_id` | `string` | Yes | The Neon organization ID |
+| `invitations` | `object[]` | Yes | Invitations to create for the organization. |
+
+<AccordionGroup>
+<Accordion title="invitations full type">
+
+```text
+{
+  email: string,
+  role: admin | member | editor | viewer | collaborator
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitations` | `object[] \| null` | No | List of pending invitations for the organization. |
+
+<AccordionGroup>
+<Accordion title="invitations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    email?: string | null,
+    org_id?: string | null,
+    invited_by?: string | null,
+    invited_at?: string | null,
+    role?: admin | member | editor | viewer | collaborator | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -58,7 +74,7 @@ await corsair.neon.api.organizations.createOrganizationInvitations({});
 
 `organizations.createOrgApiKey`
 
-Create organization API key
+Create organization API key. Creates an API key for the specified organization. The `key_name` is a user-specified name for the key. Returns an `id` and `key`; the `key` is a randomly generated, 64-bit token required to access the Neon API. Store the key securely — it is only returned once. API keys can also be managed in the Neon Console. See [Manage API keys](https://neon.com/docs/manage/api-keys/).
 
 **Risk:** `write`
 
@@ -70,32 +86,87 @@ await corsair.neon.api.organizations.createOrgApiKey({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | Yes | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `org_id` | `string` | Yes | The Neon organization ID |
+| `key_name` | `string` | Yes | A user-specified API key name. This value is required when creating an API key. |
+| `project_id` | `string` | No | If set, the API key can access only this project |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The API key's unique numeric ID. Distinct from the API key token (`key`). |
+| `key` | `string \| null` | No | The generated 64-bit token required to access the Neon API |
+| `name` | `string \| null` | No | The user-specified API key name |
+| `created_at` | `string \| null` | No | A timestamp indicating when the API key was created |
+| `created_by` | `string \| null` | No | ID of the user who created this API key |
+| `project_id` | `string \| null` | No | If set, the API key can access only this project |
+
+
+
+---
+
+## deleteOrganizationSpendingLimit
+
+`organizations.deleteOrganizationSpendingLimit`
+
+Remove organization spending notification threshold. Removes the configured monthly spending limit for the specified organization. Idempotent — removing an already-unset limit still succeeds. Available to organization admins on non-free plans, including during rollout rollback. Free plans return `422`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neon.api.organizations.deleteOrganizationSpendingLimit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The Neon organization ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## disableOrganizationSpendingLimit
+
+`organizations.disableOrganizationSpendingLimit`
+
+Disable organization spending limit enforcement. Disables service suspension without changing the spending notification threshold or emails. This operation takes no request body and changes only `spending_limit_enabled` to false. It preserves concurrent changes to the amount and does not recreate an unset or deleted limit. Idempotent: disabling an already-disabled or unset limit succeeds. No current-invoice observation is required, and recovery remains available when the organization's enforcement feature is disabled. Spending notifications must be available. A successful response acknowledges the configuration update; service recovery is asynchronous. Available to organization admins on non-free plans. Other plans return `422`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neon.api.organizations.disableOrganizationSpendingLimit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The Neon organization ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spending_limit_cents` | `number \| null \| null` | No | Monthly spending notification threshold in cents. `null` indicates that no threshold is currently configured. |
+| `spending_limit_enabled` | `boolean \| null` | No | Whether service suspension is enabled for the organization's spending limit. |
+| `current_usage_cents` | `number \| null \| null` | No | Latest observed cost of the current open invoice; null when unavailable. |
+| `usage_observed_at` | `string \| null \| null` | No | When the current invoice cost was last successfully observed. |
+| `invoice_period_id` | `string \| null` | No | The current invoice's consumption-period identifier. |
+| `status` | `off \| pending \| active \| approaching \| reached \| string \| null` | No | off means suspension is disabled; pending awaits usable current-invoice usage. active means usage is below 80% of the limit, or a previous block can safely be released without fresh usage. approaching means usage is at least 80% and below the limit. reached means the observed limit was reached or an unexpired block is retained. Unavailable is a UI condition for failed or incomplete status reads, not a wire value. See the spending-limit runbook for recovery and state transitions. |
+| `enforcement_status` | `off \| pending \| applied \| string \| null` | No | off means suspension is disabled and no recovery acknowledgement is pending; pending means evaluation or target acknowledgement is outstanding, including recovery; applied means every known target acknowledged the current enabled decision. It does not confirm that every workload finished stopping. |
+| `period_ends_at` | `string \| null` | No | Next UTC calendar-month boundary, when Console evaluates and explicitly clears or replaces the restriction. |
+| `monitoring_delay` | `string \| null` | No | Expected usage detection delay, currently 1-2 hours. |
+| `warning` | `string \| null` | No | Explains when observed usage already reaches the proposed enforced limit. |
+
 
 
 ---
@@ -104,7 +175,7 @@ await corsair.neon.api.organizations.createOrgApiKey({});
 
 `organizations.getOrganization`
 
-Retrieve organization details
+Retrieve organization details. Retrieves details for the specified organization, including its name, plan, and configuration.
 
 **Risk:** `read`
 
@@ -116,32 +187,25 @@ await corsair.neon.api.organizations.getOrganization({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | Yes | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `org_id` | `string` | Yes | The Neon organization ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The Neon organization ID. Use as the `org_id` path parameter in other endpoints. |
+| `name` | `string \| null` | No | Human-readable display name of the organization. |
+| `handle` | `string \| null` | No | URL-safe identifier for the organization, used in API paths. Distinct from the display name. |
+| `plan` | `string \| null` | No | Billing plan for the organization, for example `free`, `launch`, or `scale`. |
+| `created_at` | `string \| null` | No | A timestamp indicting when the organization was created |
+| `managed_by` | `string \| null` | No | Organizations created via the Console or the API are managed by `console`. Organizations created by other methods can't be deleted via the Console or the API. |
+| `updated_at` | `string \| null` | No | A timestamp indicating when the organization was updated |
+| `allow_hipaa_projects` | `boolean \| null` | No | If true, allow account to mark projects as HIPAA |
+| `require_mfa` | `boolean \| null` | No | If true, all members must have MFA enabled to access this organization |
+| `sso_enforcement_grace_until` | `string \| null \| null` | No | When this organization's SSO enforcement grace period ends, if enforcement was recently enabled. Present only while the grace window is still open — sessions established before enforcement keep working until then. Lets members see the deadline for signing in through the organization's identity provider before enforcement applies to them. Omitted for browser sessions that already satisfy the organization's SSO requirements. An absent value does not mean that SSO enforcement is disabled. |
+
 
 
 ---
@@ -150,7 +214,7 @@ await corsair.neon.api.organizations.getOrganization({});
 
 `organizations.getOrganizationInvitations`
 
-List organization invitations
+List organization invitations. Retrieves pending and accepted invitations for the specified organization.
 
 **Risk:** `read`
 
@@ -162,32 +226,34 @@ await corsair.neon.api.organizations.getOrganizationInvitations({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | Yes | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `org_id` | `string` | Yes | The Neon organization ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitations` | `object[] \| null` | No | List of pending invitations for the organization. |
+
+<AccordionGroup>
+<Accordion title="invitations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    email?: string | null,
+    org_id?: string | null,
+    invited_by?: string | null,
+    invited_at?: string | null,
+    role?: admin | member | editor | viewer | collaborator | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -196,7 +262,7 @@ await corsair.neon.api.organizations.getOrganizationInvitations({});
 
 `organizations.getOrganizationMember`
 
-Retrieve organization member details
+Retrieve organization member details. Retrieves information about the specified organization member.
 
 **Risk:** `read`
 
@@ -208,32 +274,21 @@ await corsair.neon.api.organizations.getOrganizationMember({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | Yes | — |
-| `member_id` | `string` | Yes | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `org_id` | `string` | Yes | The Neon organization ID |
+| `member_id` | `string` | Yes | The Neon organization member ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The organization member's ID. |
+| `user_id` | `string \| null` | No | The Neon user ID. |
+| `org_id` | `string \| null` | No | The Neon organization ID. Returned as `id` from `GET /users/me/organizations`. |
+| `role` | `admin \| member \| editor \| viewer \| collaborator \| string \| null` | No | Organization member's role. `admin`: full administrative access. `editor` (and its legacy alias `member`): standard access governed by project permissions. `viewer` and `collaborator`: additional scoped project roles. Some values may not be available for all organizations. |
+| `joined_at` | `string \| null` | No | Timestamp when the user joined the organization. |
+
 
 
 ---
@@ -242,7 +297,7 @@ await corsair.neon.api.organizations.getOrganizationMember({});
 
 `organizations.getOrganizationMembers`
 
-List organization members
+List organization members. Retrieves a paginated list of members for the specified organization.
 
 **Risk:** `read`
 
@@ -254,32 +309,95 @@ await corsair.neon.api.organizations.getOrganizationMembers({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | Yes | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `org_id` | `string` | Yes | The Neon organization ID |
+| `sort_by` | `email \| role \| joined_at` | No | Sort the members by the specified field. Defaults to `joined_at`. |
+| `cursor` | `string` | No | A cursor to use in pagination. A cursor defines your place in the data list. Include `response.pagination.next` in subsequent API calls to fetch next page of the list. |
+| `sort_order` | `asc \| desc` | No | Defines the sorting order of entities. |
+| `limit` | `number` | No | The maximum number of members to return in the response |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | Members of the organization, each combining membership details (role, status) with the associated user's identity. |
+| `pagination` | `object \| null` | No | To paginate the response, issue an initial request with `limit` value. Then, add the value returned in the response `.pagination.next` attribute into the request under the `cursor` query parameter to the subsequent request to retrieve next page in pagination. The contents on cursor `next` are opaque, clients are not expected to make any assumptions on the format of the data inside the cursor. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+(
+  {
+    member?: {
+      id?: string | null,
+      user_id?: string | null,
+      org_id?: string | null,
+      role?: admin | member | editor | viewer | collaborator | string | null,
+      joined_at?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      has_mfa?: boolean | null,
+      deactivated_at?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  sort_by?: string | null,
+  sort_order?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrganizationSpendingLimit
+
+`organizations.getOrganizationSpendingLimit`
+
+Retrieve organization spending notification threshold. Returns the organization's monthly spending notification threshold, in cents, and spending limit status. Neon emails organization admins when monthly charges reach 80% and 100% of the threshold. Service suspension follows the saved `spending_limit_enabled` setting. `spending_limit_cents: null` indicates that no limit is currently set. Available to organization members with read access on Launch V3 and Scale V3. Other paid plans require the organization spending-limit rollout. Free plans and paid plans outside their required rollout return `422`.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.organizations.getOrganizationSpendingLimit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The Neon organization ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spending_limit_cents` | `number \| null \| null` | No | Monthly spending notification threshold in cents. `null` indicates that no threshold is currently configured. |
+| `spending_limit_enabled` | `boolean \| null` | No | Whether service suspension is enabled for the organization's spending limit. |
+| `current_usage_cents` | `number \| null \| null` | No | Latest observed cost of the current open invoice; null when unavailable. |
+| `usage_observed_at` | `string \| null \| null` | No | When the current invoice cost was last successfully observed. |
+| `invoice_period_id` | `string \| null` | No | The current invoice's consumption-period identifier. |
+| `status` | `off \| pending \| active \| approaching \| reached \| string \| null` | No | off means suspension is disabled; pending awaits usable current-invoice usage. active means usage is below 80% of the limit, or a previous block can safely be released without fresh usage. approaching means usage is at least 80% and below the limit. reached means the observed limit was reached or an unexpired block is retained. Unavailable is a UI condition for failed or incomplete status reads, not a wire value. See the spending-limit runbook for recovery and state transitions. |
+| `enforcement_status` | `off \| pending \| applied \| string \| null` | No | off means suspension is disabled and no recovery acknowledgement is pending; pending means evaluation or target acknowledgement is outstanding, including recovery; applied means every known target acknowledged the current enabled decision. It does not confirm that every workload finished stopping. |
+| `period_ends_at` | `string \| null` | No | Next UTC calendar-month boundary, when Console evaluates and explicitly clears or replaces the restriction. |
+| `monitoring_delay` | `string \| null` | No | Expected usage detection delay, currently 1-2 hours. |
+| `warning` | `string \| null` | No | Explains when observed usage already reaches the proposed enforced limit. |
+
 
 
 ---
@@ -288,7 +406,7 @@ await corsair.neon.api.organizations.getOrganizationMembers({});
 
 `organizations.listOrgApiKeys`
 
-List organization API keys
+List organization API keys. Retrieves the API keys for the specified organization. The response does not include API key tokens. A token is only provided when creating an API key. API keys can also be managed in the Neon Console. For more information, see [Manage API keys](https://neon.com/docs/manage/api-keys/).
 
 **Risk:** `read`
 
@@ -300,32 +418,34 @@ await corsair.neon.api.organizations.listOrgApiKeys({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | Yes | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `org_id` | `string` | Yes | The Neon organization ID |
 
 
 
-**Output:** `any`
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null,
+      image?: string | null
+    } | null,
+    last_used_at?: string | null | null,
+    last_used_from_addr?: string | null,
+    project_id?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -334,7 +454,7 @@ await corsair.neon.api.organizations.listOrgApiKeys({});
 
 `organizations.removeOrganizationMember`
 
-Remove organization member
+Remove organization member. Removes the specified member from the organization. Only organization admins can perform this action. The last admin in an organization cannot be removed.
 
 **Risk:** `destructive`
 
@@ -346,32 +466,12 @@ await corsair.neon.api.organizations.removeOrganizationMember({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | Yes | — |
-| `member_id` | `string` | Yes | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `org_id` | `string` | Yes | The Neon organization ID |
+| `member_id` | `string` | Yes | The Neon organization member ID |
 
 
 
-**Output:** `any`
+**Output:** _empty object_
 
 
 ---
@@ -380,7 +480,7 @@ await corsair.neon.api.organizations.removeOrganizationMember({});
 
 `organizations.revokeOrgApiKey`
 
-Revoke organization API key
+Revoke organization API key. Revokes the specified organization API key. An API key that is no longer needed can be revoked. This action cannot be reversed. API keys can also be managed in the Neon Console. See [Manage API keys](https://neon.com/docs/manage/api-keys/).
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -392,32 +492,65 @@ await corsair.neon.api.organizations.revokeOrgApiKey({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | Yes | — |
-| `org_id` | `string` | Yes | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `org_id` | `string` | Yes | The Neon organization ID |
+| `key_id` | `number \| string` | Yes | The API key ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The API key's unique numeric ID. Distinct from the API key token (`key`). |
+| `name` | `string \| null` | No | The user-specified API key name |
+| `created_at` | `string \| null` | No | A timestamp indicating when the API key was created |
+| `created_by` | `string \| null` | No | ID of the user who created this API key |
+| `last_used_at` | `string \| null \| null` | No | A timestamp indicating when the API was last used |
+| `last_used_from_addr` | `string \| null` | No | The IP address from which the API key was last used |
+| `revoked` | `boolean \| null` | No | A `true` or `false` value indicating whether the API key is revoked |
+| `project_id` | `string \| null` | No | If set, the API key can access only this project |
+
+
+
+---
+
+## setOrganizationSpendingLimit
+
+`organizations.setOrganizationSpendingLimit`
+
+Set organization spending notification threshold. Sets the monthly spending limit for the specified organization. To remove a previously configured limit, send a DELETE request to this endpoint. When a limit is configured, email notifications are sent at 80% and 100% of the limit. New limits default to suspension when service suspension is available for the organization. Set `spending_limit_enabled` to false to create a notification-only limit. When `spending_limit_enabled` is true, reaching the observed current-invoice limit suspends eligible services. Amount-only updates to existing limits preserve the current enforcement setting. Configuration is saved even before current-invoice usage is available. An enabled limit awaiting evaluation returns null usage and observation time, with status and enforcement_status pending.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.organizations.setOrganizationSpendingLimit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The Neon organization ID |
+| `spending_limit_cents` | `number` | Yes | Monthly spending limit in cents. Must be positive. To remove a previously configured limit, send a DELETE request to the spending_limit endpoint — `0` and `null` are rejected here. Notifications fire at 80% and 100%. New limits default to suspension when service suspension is available for the organization. Amount-only updates to existing limits preserve the current enforcement setting. |
+| `spending_limit_enabled` | `boolean` | No | Suspend eligible services when observed current-invoice usage reaches this amount. Omission defaults to true for new limits when service suspension is available, and preserves the saved setting for existing limits. False disables suspension while retaining spending notifications. Monitoring can lag usage by 1-2 hours and storage charges continue. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spending_limit_cents` | `number \| null \| null` | No | Monthly spending notification threshold in cents. `null` indicates that no threshold is currently configured. |
+| `spending_limit_enabled` | `boolean \| null` | No | Whether service suspension is enabled for the organization's spending limit. |
+| `current_usage_cents` | `number \| null \| null` | No | Latest observed cost of the current open invoice; null when unavailable. |
+| `usage_observed_at` | `string \| null \| null` | No | When the current invoice cost was last successfully observed. |
+| `invoice_period_id` | `string \| null` | No | The current invoice's consumption-period identifier. |
+| `status` | `off \| pending \| active \| approaching \| reached \| string \| null` | No | off means suspension is disabled; pending awaits usable current-invoice usage. active means usage is below 80% of the limit, or a previous block can safely be released without fresh usage. approaching means usage is at least 80% and below the limit. reached means the observed limit was reached or an unexpired block is retained. Unavailable is a UI condition for failed or incomplete status reads, not a wire value. See the spending-limit runbook for recovery and state transitions. |
+| `enforcement_status` | `off \| pending \| applied \| string \| null` | No | off means suspension is disabled and no recovery acknowledgement is pending; pending means evaluation or target acknowledgement is outstanding, including recovery; applied means every known target acknowledged the current enabled decision. It does not confirm that every workload finished stopping. |
+| `period_ends_at` | `string \| null` | No | Next UTC calendar-month boundary, when Console evaluates and explicitly clears or replaces the restriction. |
+| `monitoring_delay` | `string \| null` | No | Expected usage detection delay, currently 1-2 hours. |
+| `warning` | `string \| null` | No | Explains when observed usage already reaches the proposed enforced limit. |
+
 
 
 ---
@@ -426,7 +559,7 @@ await corsair.neon.api.organizations.revokeOrgApiKey({});
 
 `organizations.transferProjectsFromOrgToOrg`
 
-Transfer projects between organizations
+Transfer projects between organizations. Transfers selected projects, identified by their IDs, from your organization to another specified organization.
 
 **Risk:** `write`
 
@@ -438,32 +571,13 @@ await corsair.neon.api.organizations.transferProjectsFromOrgToOrg({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | Yes | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `source_org_id` | `string` | Yes | The Neon organization ID (source org, which currently owns the project) |
+| `destination_org_id` | `string` | Yes | The destination organization identifier |
+| `project_ids` | `string[]` | Yes | The list of projects ids to transfer. Maximum of 400 project ids |
 
 
 
-**Output:** `any`
+**Output:** _empty object_
 
 
 ---
@@ -472,7 +586,7 @@ await corsair.neon.api.organizations.transferProjectsFromOrgToOrg({});
 
 `organizations.transferProjectsFromUserToOrg`
 
-Transfer projects from personal account to organization (deprecated)
+Deprecated by Neon (sunset 2026-07-01). Transfer projects from personal account to organization. Deprecated. Personal accounts have been migrated to organizations, so this operation no longer applies. Removal scheduled for July 1, 2026.
 
 **Risk:** `write`
 
@@ -484,32 +598,12 @@ await corsair.neon.api.organizations.transferProjectsFromUserToOrg({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `destination_org_id` | `string` | Yes | The destination organization identifier |
+| `project_ids` | `string[]` | Yes | The list of projects ids to transfer. Maximum of 400 project ids |
 
 
 
-**Output:** `any`
+**Output:** _empty object_
 
 
 ---
@@ -518,7 +612,7 @@ await corsair.neon.api.organizations.transferProjectsFromUserToOrg({});
 
 `organizations.updateOrganizationMember`
 
-Update role for organization member
+Update role for organization member. Updates the role of an existing member in the specified organization. The requested role must be valid for the organization. Only organization admins can call this endpoint.
 
 **Risk:** `write`
 
@@ -530,32 +624,22 @@ await corsair.neon.api.organizations.updateOrganizationMember({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | Yes | — |
-| `member_id` | `string` | Yes | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `org_id` | `string` | Yes | The Neon organization ID |
+| `member_id` | `string` | Yes | The Neon organization member ID |
+| `role` | `admin \| member \| editor \| viewer \| collaborator` | Yes | Organization member's role. `admin`: full administrative access. `editor` (and its legacy alias `member`): standard access governed by project permissions. `viewer` and `collaborator`: additional scoped project roles. Some values may not be available for all organizations. |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The organization member's ID. |
+| `user_id` | `string \| null` | No | The Neon user ID. |
+| `org_id` | `string \| null` | No | The Neon organization ID. Returned as `id` from `GET /users/me/organizations`. |
+| `role` | `admin \| member \| editor \| viewer \| collaborator \| string \| null` | No | Organization member's role. `admin`: full administrative access. `editor` (and its legacy alias `member`): standard access governed by project permissions. `viewer` and `collaborator`: additional scoped project roles. Some values may not be available for all organizations. |
+| `joined_at` | `string \| null` | No | Timestamp when the user joined the organization. |
+
 
 
 ---

@@ -10,7 +10,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	boatEndpointSchemas,
@@ -30,8 +31,8 @@ import {
 } from './webhooks';
 
 export type BoatPluginOptions = {
-	authType?: PickAuth<'api_key'>;
-	/** A Boat API key (`boat_...`, from `boat api-key create` or the dashboard). An organization key works on the organization's sandboxes, environments and snapshots; account settings (webhooks, API keys, credential profiles, CI, telemetry, AI proxy, secrets) need a personal account key. */
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/** A Boat API key (`boat_...`, from `boat api-key create` or the dashboard). An organization key works on the organization's sandboxes, environments and snapshots; account settings (webhooks, API keys, credential profiles, CI, telemetry, AI proxy, secrets) need a personal account key. Used by `api_key` only: an OAuth or managed connection never falls back to it. */
 	key?: string;
 	/**
 	 * Another API base, such as a proxy in front of Boat. Leave it out for https://boat.dev/api/v1.
@@ -48,10 +49,50 @@ export type BoatPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof boatEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `Authorization` header. */
+/**
+ * One API key or OAuth access token per connected account, sent in the
+ * `Authorization` header. `oauth_2` is your own Boat OAuth app ("Sign in with
+ * boat": `boat app create`, authorization code with PKCE S256), `managed` is
+ * Corsair's app through Hub. Their access tokens (`boat_...`, 1 hour) work like
+ * an API key limited to the scopes, places and environments the person kept.
+ */
 export const boatAuthConfig = {
 	api_key: {},
+	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
+
+/** Boat's token endpoint, for refreshing `oauth_2` tokens. */
+export const BOAT_OAUTH_TOKEN_URL = 'https://boat.dev/api/boat/oauth2/token';
+
+/**
+ * The scopes Corsair asks for: everything an OAuth app may have except
+ * `billing.write`. `account.read` is what `GET /me` needs. Boat adds
+ * `environment.values.read` itself (environment.read with exec reads
+ * secrets), and the person can untick any of them.
+ */
+export const BOAT_OAUTH_SCOPES = [
+	'account.read',
+	'sandbox.read',
+	'sandbox.create',
+	'sandbox.update',
+	'sandbox.stop',
+	'sandbox.resume',
+	'sandbox.fork',
+	'sandbox.delete',
+	'agent.prompt',
+	'exec',
+	'file.read',
+	'file.write',
+	'ssh',
+	'desktop',
+	'host',
+	'network.write',
+	'snapshot.read',
+	'snapshot.write',
+	'environment.read',
+	'environment.write',
+] as const;
 
 export type BoatContext = CorsairPluginContext<
 	typeof BoatSchema,
@@ -117,6 +158,16 @@ export function boat<const T extends BoatPluginOptions>(
 		webhookSchemas: boatWebhookSchemas,
 		webhookHooks: options.webhookHooks,
 		authConfig: boatAuthConfig,
+		oauthConfig: {
+			providerName: 'Boat',
+			authUrl: 'https://boat.dev/api/boat/oauth2/authorize',
+			tokenUrl: BOAT_OAUTH_TOKEN_URL,
+			scopes: [...BOAT_OAUTH_SCOPES],
+			pkce: true,
+			requiresRegisteredRedirect: true,
+			// Takes the token alone (no client credentials) and ends the grant.
+			revokeUrl: 'https://boat.dev/api/boat/oauth2/revoke',
+		},
 		endpointMeta: boatEndpointMeta,
 		endpointSchemas: boatEndpointSchemas,
 		pluginWebhookMatcher: matchBoatWebhook,
@@ -144,6 +195,38 @@ export function boat<const T extends BoatPluginOptions>(
 				}
 				return secret;
 			}
+
+			// Core leaves ctx.authType unset without account storage: an OAuth or
+			// managed configuration still never falls back to options.key.
+			if (
+				ctx.authType === undefined &&
+				(options.authType === 'managed' || options.authType === 'oauth_2')
+			) {
+				// No account storage either: say the connection is missing. The
+				// narrowed ctx is `never` here (no auth type matches undefined), so
+				// it is read as a plain record; `unknown`: only the field's presence
+				// matters.
+				if (!(ctx as { keys?: unknown }).keys)
+					throw new AuthMissingError('boat', options.authType);
+				return options.authType === 'managed'
+					? resolveManagedAccessToken(ctx, 'boat')
+					: getOAuthAccessToken(ctx, {
+							plugin: 'boat',
+							tokenUrl: BOAT_OAUTH_TOKEN_URL,
+						});
+			}
+			if (ctx.authType === 'managed') {
+				// Corsair's Boat app issued the token; Hub renews it (1 hour access
+				// token, refresh token replaced on every refresh).
+				return resolveManagedAccessToken(ctx, 'boat');
+			}
+			if (ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'boat',
+					tokenUrl: BOAT_OAUTH_TOKEN_URL,
+				});
+			}
+
 			if (options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.

@@ -1,0 +1,722 @@
+---
+title: "Kapso API: Broadcasts"
+sidebarTitle: "Broadcasts"
+description: "Kapso API reference for Broadcasts: 10 `kapso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kapso API reference](/plugins/kapso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addBroadcastRecipients
+
+`broadcasts.addBroadcastRecipients`
+
+Add recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.broadcasts.addBroadcastRecipients({
+	broadcast_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: {
+		whatsapp_broadcast: {
+			recipients: [{ phone_number: '12025550120' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  whatsapp_broadcast: {
+    recipients: {
+      phone_number?: string,
+      whatsapp_contact_id?: string,
+      components?: {
+        type: header | body | button,
+        sub_type?: string,
+        index?: number,
+        parameters?: {
+          type?: string,
+          parameter_name?: string,
+          text?: string,
+          image?: Record<string, JsonValue>,
+          video?: Record<string, JsonValue>,
+          document?: Record<string, JsonValue>
+        }[]
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  added: number,
+  duplicates: number,
+  errors: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`broadcasts.cancel`
+
+Cancel scheduled broadcast.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.broadcasts.cancel({ broadcast_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: string,
+  scheduled_at?: string | null,
+  started_at?: string | null,
+  stopped_at?: string | null,
+  stop_reason?: manual | meta_payment_eligibility | meta_spam_restriction | null,
+  completed_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clearBroadcastRecipients
+
+`broadcasts.clearBroadcastRecipients`
+
+Clear recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.broadcasts.clearBroadcastRecipients({ broadcast_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status: draft | scheduled | copying | sending | stopped | completed | failed,
+  scheduled_at?: string | null,
+  started_at?: string | null,
+  stopped_at?: string | null,
+  stop_reason?: manual | meta_payment_eligibility | meta_spam_restriction | null,
+  completed_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  sent_count?: number | null,
+  failed_count?: number | null,
+  delivered_count?: number | null,
+  read_count?: number | null,
+  pending_count?: number | null,
+  suppressed_count?: number | null,
+  responded_count?: number | null,
+  response_rate?: number | null,
+  total_recipients: number,
+  phone_number_id?: string | null,
+  whatsapp_template?: {
+    id: string,
+    meta_template_id?: string | null,
+    name: string,
+    language_code: string,
+    category: string,
+    status: string,
+    quality_score?: GREEN | YELLOW | RED | UNKNOWN | null,
+    components?: Record<string, JsonValue>[] | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`broadcasts.create`
+
+Create broadcast.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.broadcasts.create({
+	body: {
+		whatsapp_broadcast: { name: 'Weekly updates', phone_number_id: 'example', whatsapp_template_id: 'example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  whatsapp_broadcast: {
+    name: string,
+    phone_number_id: string,
+    whatsapp_template_id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status: draft | scheduled | copying | sending | stopped | completed | failed,
+  scheduled_at?: string | null,
+  started_at?: string | null,
+  stopped_at?: string | null,
+  stop_reason?: manual | meta_payment_eligibility | meta_spam_restriction | null,
+  completed_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  sent_count?: number | null,
+  failed_count?: number | null,
+  delivered_count?: number | null,
+  read_count?: number | null,
+  pending_count?: number | null,
+  suppressed_count?: number | null,
+  responded_count?: number | null,
+  response_rate?: number | null,
+  total_recipients: number,
+  phone_number_id?: string | null,
+  whatsapp_template?: {
+    id: string,
+    meta_template_id?: string | null,
+    name: string,
+    language_code: string,
+    category: string,
+    status: string,
+    quality_score?: GREEN | YELLOW | RED | UNKNOWN | null,
+    components?: Record<string, JsonValue>[] | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`broadcasts.get`
+
+Get broadcast.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.broadcasts.get({ broadcast_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status: draft | scheduled | copying | sending | stopped | completed | failed,
+  scheduled_at?: string | null,
+  started_at?: string | null,
+  stopped_at?: string | null,
+  stop_reason?: manual | meta_payment_eligibility | meta_spam_restriction | null,
+  completed_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  sent_count?: number | null,
+  failed_count?: number | null,
+  delivered_count?: number | null,
+  read_count?: number | null,
+  pending_count?: number | null,
+  suppressed_count?: number | null,
+  responded_count?: number | null,
+  response_rate?: number | null,
+  total_recipients: number,
+  phone_number_id?: string | null,
+  whatsapp_template?: {
+    id: string,
+    meta_template_id?: string | null,
+    name: string,
+    language_code: string,
+    category: string,
+    status: string,
+    quality_score?: GREEN | YELLOW | RED | UNKNOWN | null,
+    components?: Record<string, JsonValue>[] | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`broadcasts.list`
+
+List broadcasts.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.broadcasts.list({ per_page: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | No | — |
+| `status` | `draft \| scheduled \| copying \| sending \| stopped \| completed \| failed` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status: draft | scheduled | copying | sending | stopped | completed | failed,
+  scheduled_at?: string | null,
+  started_at?: string | null,
+  stopped_at?: string | null,
+  stop_reason?: manual | meta_payment_eligibility | meta_spam_restriction | null,
+  completed_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  sent_count?: number | null,
+  failed_count?: number | null,
+  delivered_count?: number | null,
+  read_count?: number | null,
+  pending_count?: number | null,
+  suppressed_count?: number | null,
+  responded_count?: number | null,
+  response_rate?: number | null,
+  total_recipients: number,
+  phone_number_id?: string | null,
+  whatsapp_template?: {
+    id: string,
+    meta_template_id?: string | null,
+    name: string,
+    language_code: string,
+    category: string,
+    status: string,
+    quality_score?: GREEN | YELLOW | RED | UNKNOWN | null,
+    components?: Record<string, JsonValue>[] | null
+  } | null | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  per_page: number,
+  total_pages: number,
+  total_count: number,
+  current_page?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBroadcastRecipients
+
+`broadcasts.listBroadcastRecipients`
+
+List recipients.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.broadcasts.listBroadcastRecipients({ broadcast_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa', per_page: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+| `per_page` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  phone_number: string,
+  status: pending | sent | failed | suppressed,
+  sent_at?: string | null,
+  failed_at?: string | null,
+  error_message?: string | null,
+  delivered_at?: string | null,
+  read_at?: string | null,
+  responded_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  template_components?: Record<string, JsonValue>[] | null,
+  error_details?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  per_page: number,
+  total_pages: number,
+  total_count: number,
+  current_page?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`broadcasts.schedule`
+
+Schedule broadcast.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.broadcasts.schedule({
+	broadcast_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: { scheduled_at: '2026-08-02T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scheduled_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: string,
+  scheduled_at?: string | null,
+  started_at?: string | null,
+  stopped_at?: string | null,
+  stop_reason?: manual | meta_payment_eligibility | meta_spam_restriction | null,
+  completed_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`broadcasts.send`
+
+Send broadcast.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.broadcasts.send({ broadcast_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: string,
+  scheduled_at?: string | null,
+  started_at?: string | null,
+  stopped_at?: string | null,
+  stop_reason?: manual | meta_payment_eligibility | meta_spam_restriction | null,
+  completed_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBroadcastStatus
+
+`broadcasts.updateBroadcastStatus`
+
+Update broadcast status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.broadcasts.updateBroadcastStatus({
+	broadcast_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: {
+		whatsapp_broadcast: { status: 'draft' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  whatsapp_broadcast: {
+    status: draft | stopped
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status: draft | scheduled | copying | sending | stopped | completed | failed,
+  scheduled_at?: string | null,
+  started_at?: string | null,
+  stopped_at?: string | null,
+  stop_reason?: manual | meta_payment_eligibility | meta_spam_restriction | null,
+  completed_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  sent_count?: number | null,
+  failed_count?: number | null,
+  delivered_count?: number | null,
+  read_count?: number | null,
+  pending_count?: number | null,
+  suppressed_count?: number | null,
+  responded_count?: number | null,
+  response_rate?: number | null,
+  total_recipients: number,
+  phone_number_id?: string | null,
+  whatsapp_template?: {
+    id: string,
+    meta_template_id?: string | null,
+    name: string,
+    language_code: string,
+    category: string,
+    status: string,
+    quality_score?: GREEN | YELLOW | RED | UNKNOWN | null,
+    components?: Record<string, JsonValue>[] | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

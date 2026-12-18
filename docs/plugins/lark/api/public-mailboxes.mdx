@@ -1,0 +1,245 @@
+---
+title: "Lark API: Public Mailboxes"
+sidebarTitle: "Public Mailboxes"
+description: "Lark API reference for Public Mailboxes: 7 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`publicMailboxes.create`
+
+Create A Public Mailbox. Creates a public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.publicMailboxes.create({ email: 'lee@acme.com', name: 'test public mailbox', geo: 'cn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Public mailbox address |
+| `name` | `string` | No | Public mailbox name |
+| `geo` | `string` | No | geo location of public mailbox |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_mailbox_id` | `string \| null` | No | Unique identifier of a public mailbox |
+| `email` | `string \| null` | No | Public mailbox address |
+| `name` | `string \| null` | No | Public mailbox name |
+| `geo` | `string \| null` | No | geo location of public mailbox |
+
+
+
+---
+
+## delete
+
+`publicMailboxes.delete`
+
+Permanently Delete Public Mailbox Address. Releases a public mailbox address from the email recycle bin. This deletes a public mailbox address forever, which means the mailbox address cannot be recovered once deleted. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 20 per minute.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.publicMailboxes.delete({ public_mailbox_id: 'support@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_mailbox_id` | `string` | Yes | Public mailbox address to be released |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`publicMailboxes.get`
+
+Query The Specified Public Mailbox. Obtains public mailbox information. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.publicMailboxes.get({ public_mailbox_id: 'support@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_mailbox_id` | `string` | Yes | Unique identifier of a public mailbox or the public mailbox address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_mailbox_id` | `string \| null` | No | Unique identifier of a public mailbox |
+| `email` | `string \| null` | No | Public mailbox address |
+| `name` | `string \| null` | No | Public mailbox name |
+| `geo` | `string \| null` | No | geo location of public mailbox |
+
+
+
+---
+
+## list
+
+`publicMailboxes.list`
+
+Check All Public Mailboxes. Obtains the list of public mailboxes by pages. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.publicMailboxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `items` | `object[] \| null` | No | Public mailbox list |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  public_mailbox_id?: string | null,
+  email?: string | null,
+  name?: string | null,
+  geo?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveToRecycleBin
+
+`publicMailboxes.moveToRecycleBin`
+
+Move Public Mailbox To The Recycle Bin. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 20 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.publicMailboxes.moveToRecycleBin({ public_mailbox_id: 'support@acme.com', to_mail_address: 'lee@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_mailbox_id` | `string` | Yes | Public email address |
+| `to_mail_address` | `string` | No | Please provide the email address to receive the deleted emails. If left blank, the emails of the public mailbox will be deleted without being forwarded |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## replace
+
+`publicMailboxes.replace`
+
+Modify All Information Of Public Mailbox. Updates all information of a public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.publicMailboxes.replace({ public_mailbox_id: 'support@acme.com', name: 'Sales team', email: 'lee@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_mailbox_id` | `string` | Yes | Unique identifier of a public mailbox or the public mailbox address |
+| `email` | `string` | No | Public mailbox address |
+| `name` | `string` | No | Public mailbox name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_mailbox_id` | `string \| null` | No | Unique identifier of a public mailbox |
+| `email` | `string \| null` | No | Public mailbox address |
+| `name` | `string \| null` | No | Public mailbox name |
+
+
+
+---
+
+## update
+
+`publicMailboxes.update`
+
+Modify Some Information Of Public Mailbox. Updates some fields of a public mailbox. The fields not specified are not updated. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.publicMailboxes.update({ public_mailbox_id: 'support@acme.com', name: 'Sales team', email: 'lee@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_mailbox_id` | `string` | Yes | Unique identifier of a public mailbox or the public mailbox address |
+| `email` | `string` | No | Public mailbox address |
+| `name` | `string` | No | Public mailbox name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_mailbox_id` | `string \| null` | No | Unique identifier of a public mailbox |
+| `email` | `string \| null` | No | Public mailbox address |
+| `name` | `string \| null` | No | Public mailbox name |
+
+
+
+---
+

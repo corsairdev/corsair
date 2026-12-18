@@ -1,0 +1,306 @@
+---
+title: "Recharge API: Batches"
+sidebarTitle: "Batches"
+description: "Recharge API reference for Batches: 6 `recharge.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Recharge API reference](/plugins/recharge/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`batches.create`
+
+Create a batch
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.batches.create({
+	body: { batch_type: 'address_update' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  batch_type: address_update | bulk_customer_notification_preferences_accepted_update | bulk_customer_notification_preferences_declined_update | bulk_customers_update | bulk_plans_create | bulk_plans_delete | bulk_plans_update | bundle_bulk_swap | bundle_selection_assign | bundle_selection_update | bundle_selections_delete | bundle_selections_sync_price | charge_process | credit_account_create | credit_account_update | discount_create | discount_delete | discount_update | free_gifts_add | free_gifts_remove | onetime_create | onetime_delete | onetime_update | plan_create | product_variant_tax_code_update | subscription_update,
+  tasks?: {
+    body?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async_batch` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="async_batch full type">
+
+```text
+{
+  id: number,
+  batch_type?: string | null,
+  closed_at?: JsonValue | null,
+  created_at?: string | null,
+  deleted_at?: JsonValue | null,
+  expired_at?: string | null,
+  fail_task_count?: number | null,
+  status?: string | null,
+  submitted_at?: JsonValue | null,
+  success_task_count?: number | null,
+  total_task_count?: number | null,
+  updated_at?: string | null,
+  version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`batches.delete`
+
+Delete a batch
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.batches.delete({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`batches.get`
+
+Retrieve a batch
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.batches.get({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async_batch` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="async_batch full type">
+
+```text
+{
+  id: number,
+  batch_type?: string | null,
+  closed_at?: JsonValue | null,
+  created_at?: string | null,
+  deleted_at?: JsonValue | null,
+  expired_at?: string | null,
+  fail_task_count?: number | null,
+  status?: string | null,
+  submitted_at?: JsonValue | null,
+  success_task_count?: number | null,
+  total_task_count?: number | null,
+  updated_at?: string | null,
+  version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batches.list`
+
+List batches
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.batches.list({ limit: 1, page: 1, cursor: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_type` | `address_discount_apply \| address_discount_remove \| address_update \| bulk_customer_notification_preferences_accepted_update \| bulk_customer_notification_preferences_declined_update \| bulk_customers_update \| bulk_plans_create \| bulk_plans_delete \| bulk_plans_update \| bulk_subscriptions_create \| bulk_subscriptions_delete \| bulk_subscriptions_update \| bundle_bulk_swap \| bundle_selection_assign \| bundle_selection_update \| bundle_selections_delete \| bundle_selections_sync_price \| change_next_charge_date \| charge_process \| credit_account_create \| credit_account_update \| discount_create \| discount_delete \| discount_update \| free_gifts_add \| free_gifts_remove \| onetime_create \| onetime_delete \| onetime_update \| plan_create \| product_create \| product_delete \| product_update \| product_variant_tax_code_update \| subscription_cancel \| subscription_update` | No | — |
+| `status` | `not_started \| processing \| running \| completed \| failed \| terminated` | No | — |
+| `sort_by` | `id-asc \| id-desc \| created_at-asc \| created_at-desc` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async_batches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="async_batches full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process
+
+`batches.process`
+
+Process a batch
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.batches.process({ batch_id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async_batch` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="async_batch full type">
+
+```text
+{
+  id: number,
+  batch_type?: string | null,
+  closed_at?: JsonValue | null,
+  created_at?: string | null,
+  deleted_at?: JsonValue | null,
+  expired_at?: string | null,
+  fail_task_count?: number | null,
+  status?: string | null,
+  submitted_at?: string | null,
+  success_task_count?: number | null,
+  total_task_count?: number | null,
+  updated_at?: string | null,
+  version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terminate
+
+`batches.terminate`
+
+Terminate a batch
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.batches.terminate({
+	id: 'sample 42',
+	body: { status: 'terminated' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: terminated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `202` | Yes | — |
+
+
+
+---

@@ -1,0 +1,1259 @@
+---
+title: "Vtiger API reference"
+sidebarTitle: "API"
+description: "API reference for the Vtiger plugin in Corsair: every `vtiger.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### me
+
+`account.me`
+
+Read the signed-in user
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.account.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  user_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### filesRetrieve
+
+`files.filesRetrieve`
+
+Download file contents
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.files.filesRetrieve({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  fileid: string | number,
+  filename: string,
+  filecontents: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Modules
+
+### addPicklist
+
+`modules.addPicklist`
+
+Add picklist values
+
+**Risk:** `write`
+
+```ts
+await corsair.vtiger.api.modules.addPicklist({
+	elementType: 'Contacts',
+	element: {
+		fieldname: 'leadsource',
+		values: ['New'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elementType` | `string` | Yes | — |
+| `element` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="element full type">
+
+```text
+{
+  fieldname: string,
+  values: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  success: true,
+  result: Record<string, number> | [
+    success,
+    true
+  ]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deletePicklist
+
+`modules.deletePicklist`
+
+Delete picklist values
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtiger.api.modules.deletePicklist({
+	elementType: 'Contacts',
+	element: {
+		fieldname: 'leadsource',
+		delete_values: ['New'],
+		replace_with: 'Open',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elementType` | `string` | Yes | — |
+| `element` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="element full type">
+
+```text
+{
+  fieldname: string,
+  delete_values: string[],
+  replace_with: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  success: true,
+  result: Record<string, number> | [
+    success,
+    true
+  ]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### describe
+
+`modules.describe`
+
+Describe module fields and permissions
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.modules.describe({ elementType: 'Contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elementType` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  name: string,
+  fields: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### editPicklist
+
+`modules.editPicklist`
+
+Edit picklist values
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtiger.api.modules.editPicklist({
+	elementType: 'Contacts',
+	element: { fieldname: 'leadsource', current_value: 'New', new_value: 'Open' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elementType` | `string` | Yes | — |
+| `element` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="element full type">
+
+```text
+{
+  fieldname: string,
+  current_value: string,
+  new_value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  success: true,
+  result: Record<string, number> | [
+    success,
+    true
+  ]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listtypes
+
+`modules.listtypes`
+
+List accessible modules
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.modules.listtypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldTypeList` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  types: string[],
+  information: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### picklistDependency
+
+`modules.picklistDependency`
+
+Read picklist dependencies
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.modules.picklistDependency({ module: 'Potentials', sourcefield: 'pipeline', targetfield: 'sales_stage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | — |
+| `sourcefield` | `string` | Yes | — |
+| `targetfield` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  valuemapping: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### relatedtypes
+
+`modules.relatedtypes`
+
+List related modules
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.modules.relatedtypes({ elementType: 'Contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elementType` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  types: string[],
+  information: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Records
+
+### convertlead
+
+`records.convertlead`
+
+Convert a lead into related records
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtiger.api.records.convertlead({
+	element: {
+		leadId: ['2x3'],
+		entities: {
+			Contacts: { create: true, name: 'Contacts' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `element` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="element full type">
+
+```text
+{
+  leadId: string[],
+  entities: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `Record<string, string>` | Yes | — |
+
+
+
+---
+
+### create
+
+`records.create`
+
+Create a module record
+
+**Risk:** `write`
+
+```ts
+await corsair.vtiger.api.records.create({
+	elementType: 'Contacts',
+	element: { lastname: 'Sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elementType` | `string` | Yes | — |
+| `element` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  label?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`records.delete`
+
+Delete a record
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtiger.api.records.delete({ id: '4x21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: successful
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAccountHierarchy
+
+`records.getAccountHierarchy`
+
+Read an account hierarchy
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.records.getAccountHierarchy({ id: '4x21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookup
+
+`records.lookup`
+
+Find exact phone or email matches
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.records.lookup({
+	type: 'email',
+	value: 'agent@example.com',
+	searchIn: {
+		Contacts: ['email'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `phone \| email` | Yes | — |
+| `value` | `string` | Yes | — |
+| `searchIn` | `Record<string, string[]>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+### query
+
+`records.query`
+
+Query a module with a SELECT statement
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.records.query({ query: 'SELECT * FROM Contacts LIMIT 0, 10;' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+### reopen
+
+`records.reopen`
+
+Reopen a closed record
+
+**Risk:** `write`
+
+```ts
+await corsair.vtiger.api.records.reopen({ id: '4x21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### retrieve
+
+`records.retrieve`
+
+Get a record by web service ID
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.records.retrieve({ id: '4x21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  label?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### revise
+
+`records.revise`
+
+Revise selected fields
+
+**Risk:** `write`
+
+```ts
+await corsair.vtiger.api.records.revise({
+	element: { id: '4x21', lastname: 'Sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `element` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="element full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  label?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sync
+
+`records.sync`
+
+Fetch updated and deleted record IDs
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.records.sync({ modifiedTime: 1670000000, elementType: 'Contacts', syncType: 'user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modifiedTime` | `number \| string` | Yes | — |
+| `elementType` | `string` | Yes | — |
+| `syncType` | `user \| userandgroup \| application` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  updated: (string | {
+    id: string,
+    label?: string | null
+  })[],
+  deleted: string[],
+  more: boolean,
+  lastModifiedTime: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`records.update`
+
+Replace record fields
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtiger.api.records.update({
+	element: { id: '4x21', lastname: 'Sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `element` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="element full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  label?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Relationships
+
+### addRelated
+
+`relationships.addRelated`
+
+Link two records
+
+**Risk:** `write`
+
+```ts
+await corsair.vtiger.api.relationships.addRelated({ sourceRecordId: '3x1', relatedRecordId: '4x21', relationIdLabel: 'Contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceRecordId` | `string` | Yes | — |
+| `relatedRecordId` | `string` | Yes | — |
+| `relationIdLabel` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteRelated
+
+`relationships.deleteRelated`
+
+Remove a relationship
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtiger.api.relationships.deleteRelated({ sourceRecordId: '3x1', relatedRecordId: '4x21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceRecordId` | `string` | Yes | — |
+| `relatedRecordId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: successful
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### queryRelated
+
+`relationships.queryRelated`
+
+Query related records
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.relationships.queryRelated({ id: '4x21', relatedLabel: 'Contacts', query: 'SELECT * FROM Contacts LIMIT 0, 10;' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `relatedLabel` | `string` | Yes | — |
+| `query` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+### retrieveRelated
+
+`relationships.retrieveRelated`
+
+List records related to a record
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.relationships.retrieveRelated({ id: '4x21', relatedLabel: 'Contacts', relatedType: 'Contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `relatedLabel` | `string` | Yes | — |
+| `relatedType` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## Tags
+
+### tagDelete
+
+`tags.tagDelete`
+
+Remove tags
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vtiger.api.tags.tagDelete({
+	id: '4x21',
+	tags: ['Sales'],
+	delete_all: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `delete_all` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### tagsAdd
+
+`tags.tagsAdd`
+
+Attach tags
+
+**Risk:** `write`
+
+```ts
+await corsair.vtiger.api.tags.tagsAdd({
+	id: '4x21',
+	tags: ['Sales'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### tagsRetrieve
+
+`tags.tagsRetrieve`
+
+List tags
+
+**Risk:** `read`
+
+```ts
+await corsair.vtiger.api.tags.tagsRetrieve({ id: '4x21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

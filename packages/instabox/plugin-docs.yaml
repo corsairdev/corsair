@@ -4,15 +4,44 @@
 displayName: InstaBox
 domain: instabox.sh
 description: "InstaBox gives each agent a Linux machine in the cloud: machines (create, start, stop, suspend, resume, fork, resize, exec, files, ports, SSH tokens, desktop links, metrics, logs), snapshots and exports, workspace secrets, members and invites, usage, GitHub Actions CI jobs, and signed webhooks (93 operations)."
-recommendedAuth: api_key
+recommendedAuth: managed
+connect:
+  check:
+    op: me.get
 overviewNote: |
-  The account stores one credential: an InstaBox API key (`ibk_...`, from
-  the dashboard's API keys page or `instabox keys create`), sent as
-  `Authorization: Bearer`. Its scopes decide which operations work. A key
+  Three ways to connect, all sent as `Authorization: Bearer`:
+
+  - **Managed** (one-click through Corsair Hub): the person approves
+  Corsair's InstaBox app, picks one workspace and the permissions. Hub keeps
+  the access token (`iboa_...`, 1 hour) renewed; its refresh token works
+  once and is replaced each time.
+  - **`oauth_2`**: your own InstaBox OAuth app (dashboard Settings > OAuth
+  apps, confidential, authorization code with PKCE `S256`). Store its client
+  ID (`ibapp_...`) and secret (`ibsec_...`) as the integration credentials.
+  - **`api_key`**: an InstaBox API key (`ibk_...`, from the dashboard's API
+  keys page or `instabox keys create`).
+
+  An OAuth token carries at most six scopes (`machines:read`,
+  `machines:write`, `machines:delete`, `images:read`, `images:write`,
+  `images:delete`) and works wherever an API key does, with the role of the
+  person who approved it, except: listing workspace members, invites, and
+  creating, replacing or deleting workspace secrets answer `403`. Use a
+  workspace API key with `workspace:admin` for those. Listing workspace
+  secrets needs only `machines:read`; webhook endpoints need the scopes and
+  an approver who is the workspace's owner or an admin. A key or token
   belongs to one workspace and sees only that workspace's machines and
-  snapshots. Member, invite and workspace-secret changes need a workspace
-  key with `workspace:admin`; a personal org's key gets `403 missing_scope`
-  there.
+  snapshots; a personal org's API key gets `403 missing_scope` on the admin
+  routes too.
+
+  InstaBox refresh tokens work once: when one is sent twice, InstaBox
+  revokes the whole grant and the person has to approve the app again. Core
+  shares one refresh per account within a Corsair instance (one
+  `createCorsair`), not across instances or processes. With `oauth_2`,
+  refresh each account from one instance. With managed sign-in, two Corsair
+  runtime calls that refresh the same expired token at the same moment can
+  still end the grant, and the person then connects InstaBox again. Removing the
+  account in Corsair does not revoke the grant at InstaBox; the person, or
+  the workspace's owner or an admin, revokes it in the InstaBox dashboard.
 
   - **Lifecycle calls** (create, start, stop, suspend, resume, fork,
   snapshot, delete) take an `Idempotency-Key`; the plugin sends a fresh one
@@ -38,10 +67,11 @@ overviewNote: |
   - Not wrapped: routes that answer `403 permission_denied` to every API
   key and take only a dashboard or CLI sign-in (billing, API key
   management, Vault, sessions, support tickets, Discord, creating,
-  deleting and moving workspaces, GitHub App installations), sign-in and
-  OAuth flows, the WebSocket terminal, VNC and Orca tunnels, the desktop
-  watch stream, the GitHub and Stripe webhook receivers, and deprecated
-  `/v1/images` routes (use `snapshots.*`).
+  deleting and moving workspaces, GitHub App installations, OAuth app
+  registration and grants), sign-in and OAuth flows, the WebSocket
+  terminal, VNC and Orca tunnels, the desktop watch stream, the GitHub
+  and Stripe webhook receivers, and deprecated `/v1/images` routes (use
+  `snapshots.*`).
 examples:
   read:
     path: machines.list

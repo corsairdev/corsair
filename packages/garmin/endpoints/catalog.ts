@@ -6,6 +6,11 @@ import type {
 } from 'corsair/core';
 import { garminSchemaEntry } from './openapi-schema';
 import { createGarminOperation as op } from './operations';
+import {
+	garminSummariesEndpoints,
+	garminSummariesMeta,
+	garminSummariesSchemas,
+} from './summaries';
 
 export const garminEndpointsNested = {
 	activities: {
@@ -60,6 +65,8 @@ export const garminEndpointsNested = {
 	stress: {
 		listDaily: op('stress.listDaily'),
 	},
+	// Garmin sign-in accounts: data Garmin pushed to Corsair Hub (summaries.ts).
+	summaries: garminSummariesEndpoints,
 	userSettings: {
 		get: op('userSettings.get'),
 	},
@@ -101,6 +108,7 @@ export const garminEndpointSchemas = {
 	'spo2.getDaily': garminSchemaEntry('spo2.getDaily'),
 	'steps.listDaily': garminSchemaEntry('steps.listDaily'),
 	'stress.listDaily': garminSchemaEntry('stress.listDaily'),
+	...garminSummariesSchemas,
 	'userSettings.get': garminSchemaEntry('userSettings.get'),
 	'vo2Max.listDaily': garminSchemaEntry('vo2Max.listDaily'),
 	'weight.listEntries': garminSchemaEntry('weight.listEntries'),
@@ -215,6 +223,7 @@ export const garminEndpointMeta = {
 		description:
 			'Get daily stress data for a date range, up to a maximum of 28 days.',
 	},
+	...garminSummariesMeta,
 	'userSettings.get': {
 		riskLevel: 'read',
 		description: 'Retrieve the user profile settings.',

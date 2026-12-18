@@ -68,6 +68,21 @@ function managedPricingCacheFor(pluginId: string): object {
 	return cache;
 }
 
+// Auth errors raiseAuthError has already handled. Each binding has its own
+// authErrorRaised flag, so a nested call into the same plugin (an after hook,
+// or one endpoint calling another) would mint a second connect link and
+// report the connection unverified again. If that second session request
+// failed, the caller would get connectUrl: null instead of the inner link.
+// The set is shared by every binding. Both the error that came in and the
+// one raiseAuthError throws are recorded.
+const handledAuthErrors = new WeakSet<object>();
+
+function markHandledAuthError(error: unknown): void {
+	if (typeof error === 'object' && error !== null) {
+		handledAuthErrors.add(error);
+	}
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Endpoint Utilities
 // ─────────────────────────────────────────────────────────────────────────────
@@ -495,6 +510,31 @@ export function bindEndpointsRecursively({
 				// is reported as an unverified connection, and its connect link is
 				// recorded for the connect dialog. Anything else is rethrown as is.
 				// unknown: err is a caught value, from a keyBuilder or a refresh.
+				// Set once raiseAuthError has handled an auth failure in this call. A
+				// failed _refreshAuth, from core's 401 retry or called by the endpoint
+				// itself, already went through it, and the error it threw then reaches
+				// the endpoint catch below. Handling it again would report the
+				// connection a second time and mint another connect link. A nested
+				// call has its own flag; handledAuthErrors covers that.
+				let authErrorRaised = false;
+				// An AuthMissingError from another plugin's endpoint, called by this
+				// one or its hooks, was already handled by that plugin's binding.
+				const isOwnAuthError = (error: AuthMissingError): boolean =>
+					error.pluginId === pluginId;
+				// An endpoint may catch the enriched refresh error and throw a new
+				// AuthMissingError for this plugin. The flag already stops a second
+				// enrich in this binding. The new object is not in the set, so an
+				// enclosing binding would mint another link. Record it, and still
+				// rethrow it unchanged.
+				const markRethrownAuthError = (error: unknown): void => {
+					if (
+						authErrorRaised &&
+						error instanceof AuthMissingError &&
+						isOwnAuthError(error)
+					) {
+						markHandledAuthError(error);
+					}
+				};
 				const raiseAuthError = async (err: unknown): Promise<never> => {
 					// Hub already minted a scoped connect link and put it on the typed
 					// error — report the connection unverified and rethrow it intact.
@@ -517,9 +557,15 @@ export function bindEndpointsRecursively({
 							encryptDataAtRest,
 							kek: encryptDataAtRest ? kek : undefined,
 						});
+						markHandledAuthError(err);
 						throw err;
 					}
 					if (err instanceof AuthMissingError) {
+						authErrorRaised = true;
+						// The catch below sees whatever this throws, which is a new
+						// object. Record the original too, so either one is skipped
+						// by a nested binding of this plugin.
+						markHandledAuthError(err);
 						if (plugin && hubConfig) {
 							reportPluginConnectionStatusFromBinding({
 								hub: hubConfig,
@@ -534,7 +580,7 @@ export function bindEndpointsRecursively({
 						// A caller that can't show a link gets none: minting one would only
 						// use up the environment's hourly links on Hub.
 						if (connectLinks === false) {
-							throw new AuthMissingError(
+							const replacement = new AuthMissingError(
 								err.pluginId,
 								err.authType,
 								err.message,
@@ -544,6 +590,8 @@ export function bindEndpointsRecursively({
 									reason: err.reason,
 								},
 							);
+							markHandledAuthError(replacement);
+							throw replacement;
 						}
 						// throwAuthMissingEndpointError mints the scoped link and rethrows
 						// the enriched error; capture that link for the connect dialog.
@@ -560,6 +608,7 @@ export function bindEndpointsRecursively({
 								multiTenancy,
 							});
 						} catch (enriched) {
+							markHandledAuthError(enriched);
 							if (enriched instanceof AuthMissingError) {
 								await recordConnectRequestBestEffort(database, {
 									tenantId: enriched.tenantId ?? tenantId,
@@ -572,6 +621,7 @@ export function bindEndpointsRecursively({
 							throw enriched;
 						}
 					}
+					markHandledAuthError(err);
 					throw err;
 				};
 				try {
@@ -688,6 +738,18 @@ export function bindEndpointsRecursively({
 						await onPermissionComplete?.();
 					} catch (error) {
 						await reportIfCharged(error);
+						// The endpoint found the stored credentials missing or revoked after
+						// the call: mint a connect link and mark the connection unverified,
+						// as the keyBuilder path does.
+						markRethrownAuthError(error);
+						if (
+							!authErrorRaised &&
+							error instanceof AuthMissingError &&
+							isOwnAuthError(error) &&
+							!handledAuthErrors.has(error)
+						) {
+							await raiseAuthError(error);
+						}
 						throw error;
 					}
 					await saveResult(args, res);
@@ -751,6 +813,18 @@ export function bindEndpointsRecursively({
 					await onPermissionComplete?.();
 				} catch (error) {
 					await reportIfCharged(error);
+					// The endpoint found the stored credentials missing or revoked after
+					// the call: mint a connect link and mark the connection unverified,
+					// as the keyBuilder path does.
+					markRethrownAuthError(error);
+					if (
+						!authErrorRaised &&
+						error instanceof AuthMissingError &&
+						isOwnAuthError(error) &&
+						!handledAuthErrors.has(error)
+					) {
+						await raiseAuthError(error);
+					}
 					throw error;
 				}
 				await saveResult(sentArgs, res);

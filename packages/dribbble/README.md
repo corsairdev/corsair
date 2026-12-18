@@ -30,7 +30,7 @@ pnpm add @corsair-dev/dribbble
 
 ## Auth
 
-Auth: OAuth 2.0. Corsair prompts your tenant for credentials on first use.
+Auth: OAuth 2.0, Managed OAuth (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 

@@ -9,8 +9,10 @@ import type {
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
+	RevokeAccountContext,
 } from 'corsair/core';
 import { AuthMissingError, getHeader, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import type { HighLevelAuthOptions } from './auth';
 import { highlevelAccountFields } from './auth';
 import { tryGetStoredKey } from './client';
@@ -25,6 +27,7 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { HighLevelSchema } from './schema';
+import { uninstallHighLevelApp } from './uninstall';
 import {
 	highLevelOAuthTenant,
 	highLevelWebhookSchemas,
@@ -146,8 +149,50 @@ const scopes = [
 	'workflows.readonly',
 ];
 
+/**
+ * Scopes only an agency (Company) token can use: HighLevel's API specs list
+ * Agency-Access alone for every route that needs them. A sub-account install
+ * can't be granted them, so the managed app leaves them out.
+ */
+export const HIGHLEVEL_AGENCY_ONLY_SCOPES: readonly string[] = [
+	'companies.readonly',
+	'custom-menu-link.readonly',
+	'custom-menu-link.write',
+	'locations.write',
+];
+
+/**
+ * Every default scope a sub-account (Location) token can use. HighLevel
+ * refuses a scope that isn't enabled on the app, so Corsair's app enables
+ * all of these.
+ */
+export const HIGHLEVEL_SUB_ACCOUNT_SCOPES: readonly string[] = scopes.filter(
+	(scope) => !HIGHLEVEL_AGENCY_ONLY_SCOPES.includes(scope),
+);
+
+/**
+ * Let an agency install open its sub-accounts: GET /oauth/installedLocations
+ * and POST /oauth/locationToken (location-token.ts). An agency user installing
+ * an app whose target is Sub-Account gets an agency (Company) token, which
+ * HighLevel refuses on every sub-account route.
+ */
+export const HIGHLEVEL_AGENCY_EXCHANGE_SCOPES: readonly string[] = [
+	'oauth.readonly',
+	'oauth.write',
+];
+
+/**
+ * The scopes Corsair's managed HighLevel app requests (Hub's catalog keeps
+ * the same list). Not the default for an app of your own: HighLevel refuses a
+ * scope the app hasn't enabled, and the oauth ones are opt-in there.
+ */
+export const HIGHLEVEL_MANAGED_SCOPES: readonly string[] = [
+	...HIGHLEVEL_SUB_ACCOUNT_SCOPES,
+	...HIGHLEVEL_AGENCY_EXCHANGE_SCOPES,
+];
+
 export type HighLevelPluginOptions = HighLevelAuthOptions & {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** Override the defaults to match the scopes enabled on your Marketplace app. */
 	oauthScopes?: string[];
 	/** HighLevel Private Integration Token or a temporary OAuth access token. */
@@ -164,6 +209,7 @@ export type HighLevelPluginOptions = HighLevelAuthOptions & {
 export const highlevelAuthConfig = {
 	api_key: { account: highlevelAccountFields },
 	oauth_2: { account: ['location_id', 'company_id'] as const },
+	managed: { account: ['location_id', 'company_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type HighLevelContext = CorsairPluginContext<
@@ -263,6 +309,12 @@ export function highlevel<const T extends HighLevelPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: HighLevelKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			// Corsair's app through Hub, for a sub-account (Location) install. A
+			// key in the options never stands in for a managed account's token.
+			if (ctx.authType === 'managed') {
+				if (!ctx.keys) throw new AuthMissingError('highlevel', 'managed');
+				return resolveManagedAccessToken(ctx, 'highlevel');
+			}
 			if (ctx.tenantId === 'default' && options.key) return options.key;
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
@@ -275,6 +327,12 @@ export function highlevel<const T extends HighLevelPluginOptions>(
 			if (!storedKey) throw new AuthMissingError('highlevel', 'api_key');
 			return storedKey;
 		},
+		// Disconnect with revoke: true uninstalls the app from the account's
+		// agency or sub-account (Marketplace review requires it). `ctx.key` is
+		// the keyBuilder's, so a managed or OAuth token is fresh. A Private
+		// Integration Token is no app install: nothing to end.
+		revokeAccount: async (ctx: RevokeAccountContext, { signal }) =>
+			uninstallHighLevelApp(ctx.key, signal),
 	} satisfies InternalHighLevelPlugin;
 }
 
@@ -294,3 +352,5 @@ export {
 	HighLevelEndpointInputSchemas,
 	HighLevelEndpointOutputSchemas,
 } from './endpoints/types';
+export type { HighLevelUninstallResult } from './uninstall';
+export { uninstallHighLevelApp } from './uninstall';

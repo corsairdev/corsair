@@ -5,6 +5,10 @@ these as `explorer/icons/<id>.svg` and renders `<id>.png` (and `<id>.dark.png` f
 largely black marks) from them on every run, without the network. A plugin with
 no file here keeps a downloaded PNG.
 
+For a monochrome mark, set `fill="currentColor"` on the root SVG and let the
+paths inherit it. The generator writes a white `<id>.dark.svg` alongside the
+dark PNG. Keep explicit fills on multicolour marks.
+
 ## Adding or replacing an icon
 
 ```sh

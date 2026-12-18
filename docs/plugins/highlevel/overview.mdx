@@ -6,7 +6,7 @@ description: "Manage HighLevel CRM contacts, opportunities, conversations, calen
 
 Use **HighLevel** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Choose OAuth for a HighLevel Marketplace app or API key auth for a scoped Private Integration Token. HighLevel controls which routes are available to each credential and marks routes that require a company or location token in its API reference. For contact search, pass the last contact's searchAfter array to continue beyond the first page. OAuth apps subscribe to webhook events in the HighLevel Marketplace.
+Choose OAuth for a HighLevel Marketplace app or API key auth for a scoped Private Integration Token. HighLevel controls which routes are available to each credential and marks routes that require a company or location token in its API reference. For contact search, pass the last contact's searchAfter array to continue beyond the first page. OAuth apps subscribe to webhook events in the HighLevel Marketplace. `managed` uses Corsair's HighLevel app through Hub and works for both install types. A sub-account (Location) install stores the token's `location_id` and `company_id` on the account. An agency (Company) install keeps the agency token: a call that names a `locationId` swaps it for that sub-account's token through `/oauth/locationToken`, and a call that names none goes out with the agency token first; if HighLevel refuses it with a 401 because of the token class, it retries once with the token of the agency's only installed sub-account, when there is exactly one. Other errors come back without that retry. It doesn't request the agency-only scopes (`companies.readonly`, `custom-menu-link.readonly`, `custom-menu-link.write`, `locations.write`); it adds `oauth.readonly` and `oauth.write` for the token swap.
 
 **What you get:**
 
@@ -74,6 +74,19 @@ highlevel()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **HighLevel** — your tenants connect through Hub when they sign in.
+
+```ts
+highlevel({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
 
 </Tab>
 <Tab title="OAuth 2.0">

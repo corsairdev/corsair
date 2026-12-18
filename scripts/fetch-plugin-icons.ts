@@ -7,6 +7,7 @@
  * `<id>.svg` + `<id>.png` on every run, without the network. Every other icon
  * is downloaded once as a PNG: a hand-picked URL, else the domain's favicon.
  * Marks drawn largely in black also get `<id>.dark.png` for dark surfaces.
+ * Monochrome SVGs with a root currentColor fill get `<id>.dark.svg` too.
  *
  * Run after adding plugins or when icons look stale:
  *   pnpm fetch:plugin-icons
@@ -36,6 +37,7 @@ import {
 import {
 	analyzeInk,
 	darkVariantPng,
+	darkVariantSvg,
 	detectTrace,
 	needsDarkVariant,
 	renderSvgToPng,
@@ -163,6 +165,9 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 		'https://www.orderdesk.com/wp-content/uploads/2022/04/One-Color-light-blue-Logomark-150x150-1.png',
 	recruitcrm: 'https://recruitcrm.io/apple-icon.png?ffd3eacc5a8f058a',
 	weatherapi: 'https://cdn.weatherapi.com/v4/images/weatherapi_logo.png',
+	// planyo.com serves only a 16px favicon; its 201x48 header logo has the
+	// calendar-grid mark on the left of the wordmark.
+	planyo: 'https://www.planyo.com/images/logo.png',
 	// Use the full site marks where small favicons blur or mask icons lose detail.
 	aiark: 'https://framerusercontent.com/images/dJI8UbuMnaAQmSRWnFGM7BW4x4.png',
 	fuseai: 'https://framerusercontent.com/images/EZBl8RXcBxRzXTJ1YEDht2nTM4.png',
@@ -558,6 +563,18 @@ async function fetchDirectIcon(url: string): Promise<FetchResult> {
 					.toBuffer();
 			}
 		}
+		// Planyo's header logo has the calendar-grid mark on the left of the wordmark.
+		if (url === PLUGIN_ICON_URL_OVERRIDES.planyo) {
+			const image = sharp(bytes);
+			const { width, height } = await image.metadata();
+			if (width === 201 && height === 48) {
+				bytes = await image
+					.extract({ left: 0, top: 0, width: 48, height })
+					.resize(128, 128, { fit: 'contain', background: '#00000000' })
+					.png()
+					.toBuffer();
+			}
+		}
 		// Kitt's header logo has the robot on the left and the wordmark on the right.
 		if (url === PLUGIN_ICON_URL_OVERRIDES.kittai) {
 			const image = sharp(bytes);
@@ -773,12 +790,20 @@ async function main(): Promise<void> {
 		}
 		writeFileSync(join(iconsDir, `${pluginId}.svg`), icon.svg);
 		writeFileSync(join(iconsDir, `${pluginId}.png`), icon.png);
+		const darkSvg = darkVariantSvg(icon.svg);
+		const darkPath = join(iconsDir, `${pluginId}.dark.svg`);
+		if (darkSvg) {
+			writeFileSync(darkPath, darkSvg);
+		} else {
+			rmSync(darkPath, { force: true });
+		}
 		sources[pluginId] = 'curated';
 	}
 	// A vector file with no curated source behind it is left over: remove it.
 	for (const pluginId of allPluginIds) {
 		if (!curated.has(pluginId)) {
 			rmSync(join(iconsDir, `${pluginId}.svg`), { force: true });
+			rmSync(join(iconsDir, `${pluginId}.dark.svg`), { force: true });
 		}
 	}
 

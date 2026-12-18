@@ -1,0 +1,336 @@
+---
+title: "Lark API: Devices"
+sidebarTitle: "Devices"
+description: "Lark API reference for Devices: 7 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`devices.create`
+
+Create Device. It changes which devices may sign in to the organization. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:device_record:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.devices.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_system` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | Operate system Values: `1`: Windows; `2`: macOS; `3`: Linux; `4`: Android; `5`: iOS; `6`: OpenHarmony |
+| `device_ownership` | `0 \| 1 \| 2` | No | Device ownership Values: `0`: Unknown; `1`: Personal; `2`: Company |
+| `device_status` | `0 \| 1 \| 2` | No | Trusted status Values: `0`: Unknown; `1`: Trusted; `2`: Untrusted |
+| `is_public` | `boolean` | No | Is public device or not |
+| `serial_number` | `string` | No | Serial number |
+| `disk_serial_number` | `string` | No | Disk serial number |
+| `uuid` | `string` | No | Mother board UUID |
+| `mac_address` | `string` | No | MAC Address |
+| `android_id` | `string` | No | Android identifier |
+| `idfv` | `string` | No | iOS vendor identifier |
+| `aaid` | `string` | No | Harmony vendor identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_record_id` | `string \| null` | No | Device verification code |
+
+
+
+---
+
+## delete
+
+`devices.delete`
+
+Delete Device. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:device_record:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.devices.delete({ device_record_id: '7089353870308032531' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_record_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`devices.get`
+
+Get Device. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:device_record:read`. Rate limit: 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.devices.get({ device_record_id: '7089353870308032531' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `device_record_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_record` | `object \| null` | No | Device record |
+
+<AccordionGroup>
+<Accordion title="device_record full type">
+
+```text
+{
+  device_record_id?: string | null,
+  version?: string | null,
+  current_user_id?: string | null,
+  device_name?: string | null,
+  model?: string | null,
+  device_system?: number | null,
+  serial_number?: string | null,
+  disk_serial_number?: string | null,
+  uuid?: string | null,
+  mac_address?: string | null,
+  android_id?: string | null,
+  idfv?: string | null,
+  aaid?: string | null,
+  device_ownership?: number | null,
+  device_status?: number | null,
+  certification_level?: number | null,
+  device_terminal_type?: number | null,
+  latest_user_id?: string | null,
+  dids?: string[] | null,
+  is_managed?: boolean | null,
+  mdm_device_id?: string | null,
+  mdm_provider_name?: string | null,
+  lsa_info?: string | null,
+  device_env_info?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  is_public?: boolean | null,
+  source?: number | null,
+  cert_verified_at_unix?: string | null,
+  cert_serial_number?: string | null,
+  cert_issuer?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMine
+
+`devices.getMine`
+
+Obtain device information via user authorization. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `security_and_compliance:device_record:read`. Rate limit: 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.devices.getMine({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_record_id` | `string \| null` | No | Device verification code |
+| `device_ownership` | `number \| null` | No | Device ownership Values: `0`: Unknown; `1`: Personal; `2`: Company |
+| `device_status` | `number \| null` | No | Trusted status Values: `0`: Unknown; `1`: Trusted; `2`: Untrusted |
+
+
+
+---
+
+## list
+
+`devices.list`
+
+Query Device. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:device_record:read`. Rate limit: 10 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.devices.list({ page_size: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | Yes | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `device_record_id` | `string` | No | — |
+| `current_user_id` | `string` | No | — |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `device_name` | `string` | No | — |
+| `serial_number` | `string` | No | — |
+| `disk_serial_number` | `string` | No | — |
+| `mac_address` | `string` | No | — |
+| `android_id` | `string` | No | — |
+| `uuid` | `string` | No | — |
+| `idfv` | `string` | No | — |
+| `aaid` | `string` | No | — |
+| `device_ownership` | `0 \| 1 \| 2` | No | Values: `0`: Unknown; `1`: Personal; `2`: Company |
+| `device_status` | `0 \| 1 \| 2` | No | Values: `0`: Unknown; `1`: Trusted; `2`: Untrusted |
+| `device_terminal_type` | `0 \| 1 \| 2` | No | Values: `0`: Unknown; `1`: Mobile; `2`: PC |
+| `os` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | Values: `0`: Unknown; `1`: Windows; `2`: macOS; `3`: Linux; `4`: Android; `5`: iOS; `6`: OpenHarmony |
+| `latest_user_id` | `string` | No | — |
+| `did` | `string` | No | — |
+| `is_managed` | `boolean` | No | — |
+| `mdm_device_id` | `string` | No | — |
+| `mdm_provider_name` | `string` | No | — |
+| `lsa_client_status` | `1 \| 2` | No | Values: `1`: Bound; `2`: Unbound |
+| `device_env_detect_status` | `0 \| 1 \| 2` | No | Values: `0`: Unknown; `1`: Safe; `2`: Unsafe |
+| `is_public` | `boolean` | No | — |
+| `source` | `0 \| 1 \| 2` | No | Values: `0`: Unknown; `1`: PreRegistration; `2`: DCR |
+| `cert_serial_number` | `string` | No | — |
+| `cert_issuer` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Device records |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  device_record_id?: string | null,
+  version?: string | null,
+  current_user_id?: string | null,
+  device_name?: string | null,
+  model?: string | null,
+  device_system?: number | null,
+  serial_number?: string | null,
+  disk_serial_number?: string | null,
+  uuid?: string | null,
+  mac_address?: string | null,
+  android_id?: string | null,
+  idfv?: string | null,
+  aaid?: string | null,
+  device_ownership?: number | null,
+  device_status?: number | null,
+  certification_level?: number | null,
+  device_terminal_type?: number | null,
+  latest_user_id?: string | null,
+  dids?: string[] | null,
+  is_managed?: boolean | null,
+  mdm_device_id?: string | null,
+  mdm_provider_name?: string | null,
+  lsa_info?: string | null,
+  device_env_info?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  is_public?: boolean | null,
+  source?: number | null,
+  cert_verified_at_unix?: string | null,
+  cert_serial_number?: string | null,
+  cert_issuer?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewApplication
+
+`devices.reviewApplication`
+
+Review Device Apply. It allows or refuses a device that asked to sign in. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:device_apply_record:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.devices.reviewApplication({ device_apply_record_id: '7088763625288187923', is_approved: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_apply_record_id` | `string` | Yes | Device apply ID |
+| `is_approved` | `boolean` | Yes | Is approved |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`devices.update`
+
+Update Device. It changes which devices may sign in to the organization. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:device_record:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.devices.update({
+	version: '0',
+	device_record_id: '7089353870308032531',
+	device_ownership: 0,
+	device_status: 0,
+	is_public: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | Yes | — |
+| `device_record_id` | `string` | Yes | — |
+| `device_ownership` | `0 \| 1 \| 2` | No | Device ownership Values: `0`: Unknown; `1`: Personal; `2`: Company |
+| `device_status` | `0 \| 1 \| 2` | No | Trusted status Values: `0`: Unknown; `1`: Trusted; `2`: Untrusted |
+| `is_public` | `boolean` | No | Is public device or not |
+
+
+
+**Output:** _empty object_
+
+
+---
+

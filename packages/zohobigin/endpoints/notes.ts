@@ -10,7 +10,7 @@ export const createNotes: ZohoBiginEndpoints['createNotes'] = async (
 	const { data } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['createNotes']
-	>('Notes', ctx.key, {
+	>('Notes', ctx, {
 		method: 'POST',
 		body: { data },
 	});
@@ -24,7 +24,7 @@ export const createRecordNotes: ZohoBiginEndpoints['createRecordNotes'] =
 		const { module, recordId, data } = input;
 		const response = await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['createRecordNotes']
-		>(`${module}/${recordId}/Notes`, ctx.key, {
+		>(`${module}/${recordId}/Notes`, ctx, {
 			method: 'POST',
 			body: { data: [data] },
 		});
@@ -45,7 +45,7 @@ export const deleteNote: ZohoBiginEndpoints['deleteNote'] = async (
 	const { module, recordId, noteId } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['deleteNote']
-	>(`${module}/${recordId}/Notes/${noteId}`, ctx.key, { method: 'DELETE' });
+	>(`${module}/${recordId}/Notes/${noteId}`, ctx, { method: 'DELETE' });
 
 	await logEventFromContext(
 		ctx,
@@ -63,7 +63,7 @@ export const deleteNotes: ZohoBiginEndpoints['deleteNotes'] = async (
 	const { ids } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['deleteNotes']
-	>('Notes', ctx.key, {
+	>('Notes', ctx, {
 		method: 'DELETE',
 		query: { ids: ids.join(',') },
 	});
@@ -84,7 +84,7 @@ export const getAllNotes: ZohoBiginEndpoints['getAllNotes'] = async (
 	const { page, per_page, fields } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['getAllNotes']
-	>('Notes', ctx.key, {
+	>('Notes', ctx, {
 		method: 'GET',
 		query: { page, per_page, fields },
 	});
@@ -100,7 +100,7 @@ export const getRecordNotes: ZohoBiginEndpoints['getRecordNotes'] = async (
 	const { module, recordId, page, per_page, fields } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['getRecordNotes']
-	>(`${module}/${recordId}/Notes`, ctx.key, {
+	>(`${module}/${recordId}/Notes`, ctx, {
 		method: 'GET',
 		query: { page, per_page, fields },
 	});
@@ -121,7 +121,7 @@ export const updateNote: ZohoBiginEndpoints['updateNote'] = async (
 	const { module, recordId, noteId, data } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['updateNote']
-	>(`${module}/${recordId}/Notes/${noteId}`, ctx.key, {
+	>(`${module}/${recordId}/Notes/${noteId}`, ctx, {
 		method: 'PUT',
 		body: { data: [data] },
 	});

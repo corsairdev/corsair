@@ -290,11 +290,12 @@ export function CodeWindow({
 				{title}
 			</figcaption>
 			<pre
+				translate="no"
 				className={`m-0 p-4 font-[family-name:var(--font-code)] text-[12.5px] leading-[1.6] text-background ${
 					wrap ? 'whitespace-pre-wrap break-words' : 'overflow-x-auto'
 				}`}
 			>
-				<code>{code}</code>
+				<code translate="no">{code}</code>
 			</pre>
 		</figure>
 	);
@@ -307,6 +308,7 @@ export function Inline({ text }: { text: string }) {
 			{text.split('`').map((part, i) =>
 				i % 2 ? (
 					<code
+						translate="no"
 						key={i}
 						className="rounded bg-foreground/5 px-1 py-0.5 font-[family-name:var(--font-code)] text-[0.9em] text-foreground"
 					>

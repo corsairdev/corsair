@@ -3,7 +3,7 @@
   "displayName": "Monday.com",
   "description": "Work operating system for boards, workflows, automations, and cross-team project tracking.",
   "npmPackageName": "@corsair-dev/monday",
-  "authTypes": ["api_key"],
+  "authTypes": ["api_key", "oauth_2"],
   "defaultAuthType": "api_key",
   "counts": {
     "api": 30,
@@ -16,8 +16,30 @@
       "authType": "api_key",
       "integrationFields": [],
       "accountFields": ["api_key", "webhook_signature", "accountId"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "accountId"
+      ]
     }
   ],
+  "connect": {
+    "fields": {
+      "accountId": {
+        "optional": true
+      }
+    },
+    "check": {
+      "op": "users.list"
+    }
+  },
   "api": [
     {
       "path": "monday.api.boards.archive",
@@ -622,7 +644,7 @@
           {
             "key": "items",
             "optional": false,
-            "type": "{ id: string, name: string, state?: string, created_at?: string | null, creator_id?: string | null, board?: { id: string }, group?: { id: string, title?: string }, column_values?: { id: string, title?: string, text?: string | null, value?: string | null, type?: string }[] }[]"
+            "type": "{ id: string, name: string, state?: string, created_at?: string | null, creator_id?: string | null, board?: { id: string }, group?: { id: string, title?: string }, column_values?: { id: string, title?: string, column?: { title?: string | null } | null, text?: string | null, value?: string | null, type?: string }[] }[]"
           }
         ]
       }
@@ -658,7 +680,7 @@
           {
             "key": "boards",
             "optional": false,
-            "type": "{ items_page: { cursor?: string | null, items: { id: string, name: string, state?: string, created_at?: string | null, creator_id?: string | null, board?: { id: string }, group?: { id: string, title?: string }, column_values?: { id: string, title?: string, text?: string | null, value?: string | null, type?: string }[] }[] } }[]"
+            "type": "{ items_page: { cursor?: string | null, items: { id: string, name: string, state?: string, created_at?: string | null, creator_id?: string | null, board?: { id: string }, group?: { id: string, title?: string }, column_values?: { id: string, title?: string, column?: { title?: string | null } | null, text?: string | null, value?: string | null, type?: string }[] }[] } }[]"
           }
         ]
       }

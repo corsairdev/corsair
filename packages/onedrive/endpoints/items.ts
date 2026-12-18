@@ -1,7 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse } from 'corsair/http';
-import { toFileOutput } from 'corsair/http';
-import { makeOnedriveRequest } from '../client';
+import { resolveFileInput, toFileOutput } from 'corsair/http';
+import { makeOnedriveRequest, UPLOAD_MAX_BYTES } from '../client';
 import type { OnedriveEndpoints } from '../index';
 import type { OnedriveEndpointOutputs } from './types';
 
@@ -102,12 +102,14 @@ export const updateMetadata: OnedriveEndpoints['itemsUpdateMetadata'] = async (
 		Object.assign(body, additional_properties);
 	}
 
-	const query: Record<string, string | undefined> = {};
-	if (ifMatch) query['if-match'] = ifMatch;
-
+	// Graph reads the condition from the If-Match header; as a query it was ignored.
 	const result = await makeOnedriveRequest<
 		OnedriveEndpointOutputs['itemsUpdateMetadata']
-	>(url, ctx.key, { method: 'PATCH', body, query });
+	>(url, ctx.key, {
+		method: 'PATCH',
+		body,
+		...(ifMatch ? { headers: { 'If-Match': ifMatch } } : {}),
+	});
 
 	if (result.id && ctx.db.driveItems) {
 		try {
@@ -134,12 +136,11 @@ export const deleteItem: OnedriveEndpoints['itemsDelete'] = async (
 	input,
 ) => {
 	const { item_id, if_match } = input;
-	const query: Record<string, string | undefined> = {};
-	if (if_match) query['if-match'] = if_match;
 
+	// If-Match as a header: a stale etag makes Graph refuse the delete (412) instead of deleting a newer version.
 	await makeOnedriveRequest<void>(`me/drive/items/${item_id}`, ctx.key, {
 		method: 'DELETE',
-		query,
+		...(if_match ? { headers: { 'If-Match': if_match } } : {}),
 	});
 
 	await logEventFromContext(
@@ -523,6 +524,66 @@ export const getThumbnails: OnedriveEndpoints['itemsGetThumbnails'] = async (
 	return result;
 };
 
+// How long the bytes behind an item's own download link may take to arrive.
+const LINK_DOWNLOAD_TIMEOUT_MS = 120_000;
+
+type ItemLink = {
+	name?: string;
+	file?: { mimeType?: string };
+	'@microsoft.graph.downloadUrl'?: string;
+};
+
+/**
+ * The file's bytes from its own pre-signed link, which Graph puts on the item
+ * (`@microsoft.graph.downloadUrl`): a short-lived address that needs no token,
+ * which the result passes on as `sourceUrl`. The item is read without $select,
+ * because Graph leaves the link out of a selected item. Null when the item has
+ * no link (a folder or package) or the bytes can't be read from it; the caller
+ * then downloads through /content as before. A missing item fails here, as it
+ * would there.
+ */
+async function viaDownloadUrl(
+	token: string,
+	itemUrl: string,
+): Promise<{
+	bytes: Uint8Array;
+	contentType: string | null;
+	name?: string;
+	sourceUrl: string;
+} | null> {
+	const item = await makeOnedriveRequest<ItemLink>(itemUrl, token, {
+		method: 'GET',
+	});
+	const link = item['@microsoft.graph.downloadUrl'];
+	if (!link?.startsWith('https://')) return null;
+	try {
+		// No Authorization header: the link is its own credential.
+		const response = await fetch(link, {
+			signal: AbortSignal.timeout(LINK_DOWNLOAD_TIMEOUT_MS),
+		});
+		if (!response.ok) {
+			// Freed before the fallback starts its own request.
+			await response.body?.cancel().catch(() => undefined);
+			return null;
+		}
+		const bytes = new Uint8Array(await response.arrayBuffer());
+		const served = response.headers.get('content-type');
+		// The download host serves most files as octet-stream; the item knows better.
+		const contentType =
+			served && !/octet-stream/i.test(served)
+				? served
+				: (item.file?.mimeType ?? served);
+		return {
+			bytes,
+			contentType,
+			...(item.name ? { name: item.name } : {}),
+			sourceUrl: link,
+		};
+	} catch {
+		return null;
+	}
+}
+
 export const download: OnedriveEndpoints['itemsDownload'] = async (
 	ctx,
 	input,
@@ -533,13 +594,22 @@ export const download: OnedriveEndpoints['itemsDownload'] = async (
 	const url = buildItemUrl(item_id, drive_id, undefined, user_id);
 	const query: Record<string, string | undefined> = {};
 	if (format) query.format = format;
-	if (if_none_match) query['if-none-match'] = if_none_match;
+	// If-None-Match as a header: Graph answers 304 when the file still has that etag.
+	const headers: Record<string, string> | undefined = if_none_match
+		? { 'If-None-Match': if_none_match }
+		: undefined;
 
-	const { bytes, contentType } = await makeOnedriveRequest<BinaryResponse>(
-		`${url}/content`,
-		ctx.key,
-		{ method: 'GET', query, responseType: 'binary' },
-	);
+	// A conversion or a conditional read has no pre-signed link: /content does those.
+	const linked =
+		format || if_none_match ? null : await viaDownloadUrl(ctx.key, url);
+	const { bytes, contentType } =
+		linked ??
+		(await makeOnedriveRequest<BinaryResponse>(`${url}/content`, ctx.key, {
+			method: 'GET',
+			query,
+			responseType: 'binary',
+			...(headers ? { headers } : {}),
+		}));
 
 	await logEventFromContext(
 		ctx,
@@ -547,7 +617,11 @@ export const download: OnedriveEndpoints['itemsDownload'] = async (
 		{ item_id },
 		'completed',
 	);
-	return toFileOutput(bytes, contentType, { filename: file_name });
+	return toFileOutput(bytes, contentType, {
+		// The item's own name when the call gives none, so the file is kept and handed on under it.
+		filename: file_name ?? linked?.name,
+		...(linked ? { sourceUrl: linked.sourceUrl } : {}),
+	});
 };
 
 export const downloadByPath: OnedriveEndpoints['itemsDownloadByPath'] = async (
@@ -556,11 +630,14 @@ export const downloadByPath: OnedriveEndpoints['itemsDownloadByPath'] = async (
 ) => {
 	const { item_path, file_name } = input;
 
-	const { bytes, contentType } = await makeOnedriveRequest<BinaryResponse>(
-		`me/drive/root:/${item_path}:/content`,
-		ctx.key,
-		{ method: 'GET', responseType: 'binary' },
-	);
+	const linked = await viaDownloadUrl(ctx.key, `me/drive/root:/${item_path}`);
+	const { bytes, contentType } =
+		linked ??
+		(await makeOnedriveRequest<BinaryResponse>(
+			`me/drive/root:/${item_path}:/content`,
+			ctx.key,
+			{ method: 'GET', responseType: 'binary' },
+		));
 
 	await logEventFromContext(
 		ctx,
@@ -568,7 +645,11 @@ export const downloadByPath: OnedriveEndpoints['itemsDownloadByPath'] = async (
 		{ item_path },
 		'completed',
 	);
-	return toFileOutput(bytes, contentType, { filename: file_name });
+	return toFileOutput(bytes, contentType, {
+		// The item's own name when the call gives none, so the file is kept and handed on under it.
+		filename: file_name ?? linked?.name ?? item_path.split('/').pop(),
+		...(linked ? { sourceUrl: linked.sourceUrl } : {}),
+	});
 };
 
 export const downloadAsFormat: OnedriveEndpoints['itemsDownloadAsFormat'] =
@@ -620,35 +701,68 @@ export const updateContent: OnedriveEndpoints['itemsUpdateContent'] = async (
 		site_id,
 		user_id,
 		group_id,
+		content,
+		file,
 		if_match_etag,
 		if_none_match_etag,
-		defer_commit,
-		file_size,
 		description,
-		media_source,
 		file_system_info,
 		conflict_behavior,
-		drive_item_source,
 	} = input;
+	if (content === undefined && file === undefined) {
+		throw new Error(
+			'items.updateContent needs the new content: content (text) or file.',
+		);
+	}
 
 	const url = buildItemUrl(item_id, drive_id, site_id, user_id, group_id);
-	const body: Record<string, unknown> = {};
-	if (description) body.description = description;
-	if (defer_commit !== undefined) body.deferCommit = defer_commit;
-	if (file_size !== undefined) body.fileSize = file_size;
-	if (media_source) body.mediaSource = media_source;
-	if (file_system_info) body.fileSystemInfo = file_system_info;
-	if (conflict_behavior)
-		body['@microsoft.graph.conflictBehavior'] = conflict_behavior;
-	if (drive_item_source) body.driveItemSource = drive_item_source;
-
 	const query: Record<string, string | undefined> = {};
-	if (if_match_etag) query['if-match'] = if_match_etag;
-	if (if_none_match_etag) query['if-none-match'] = if_none_match_etag;
+	// Conditions go as headers: Graph ignored them as a query, so a stale etag never stopped an overwrite.
+	const conditions: Record<string, string> = {
+		...(if_match_etag ? { 'If-Match': if_match_etag } : {}),
+		...(if_none_match_etag ? { 'If-None-Match': if_none_match_etag } : {}),
+	};
+	if (conflict_behavior)
+		query['@microsoft.graph.conflictBehavior'] = conflict_behavior;
 
-	const result = await makeOnedriveRequest<
+	// The file's own bytes, sent as they are. This used to PUT the item's
+	// metadata as JSON to /content, which replaced the file with that JSON.
+	const body =
+		file !== undefined
+			? new Blob([
+					(
+						await resolveFileInput(file, {
+							maxBytes: UPLOAD_MAX_BYTES,
+							fallbackName: 'file',
+						})
+					).bytes,
+				])
+			: (content as string);
+	let result = await makeOnedriveRequest<
 		OnedriveEndpointOutputs['itemsUpdateContent']
-	>(`${url}/content`, ctx.key, { method: 'PUT', body, query });
+	>(`${url}/content`, ctx.key, {
+		method: 'PUT',
+		body,
+		contentType:
+			file !== undefined
+				? 'application/octet-stream'
+				: 'text/plain; charset=utf-8',
+		query,
+		...(Object.keys(conditions).length ? { headers: conditions } : {}),
+	});
+
+	// A description or the file's own times are the item's, not its content's.
+	if (description !== undefined || file_system_info) {
+		result = await makeOnedriveRequest<
+			OnedriveEndpointOutputs['itemsUpdateContent']
+		>(url, ctx.key, {
+			method: 'PATCH',
+			body: {
+				...(description !== undefined ? { description } : {}),
+				...(file_system_info ? { fileSystemInfo: file_system_info } : {}),
+			},
+		});
+	}
 
 	await logEventFromContext(
 		ctx,

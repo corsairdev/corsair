@@ -1,0 +1,212 @@
+displayName: Lovable
+description: Manage Lovable projects and publishing, read workspace members, groups, and folders, review security scans, Security Center insights, and personal data findings, read site analytics, and receive signed project events and the before-message hook.
+domain: lovable.dev
+category: developer
+recommendedAuth: api_key
+connect:
+  check:
+    op: identity.get
+overviewNote: |
+  Create a workspace API key at Workspace settings, API keys & OAuth, Workspace access tokens (https://lovable.dev/settings/api-keys). Creating a key needs a Business or Enterprise plan and an owner or admin role. The account email must be verified. Keys start with `lov_`.
+
+  Every call sends `Lovable-API-Key` and `Lovable-Version: 2026-09-11`. A `402` with type `payment_required` means the workspace plan does not include the API. Use a key from a Business or Enterprise workspace.
+
+  The public API manages projects that already exist. Project creation and the AI editor stay in the Lovable app and the Lovable MCP server. Publishing builds and deploys the current project without spending AI build credits.
+
+  All 27 operations of the 2026-09-11 API are wrapped. Analytics and security reads need a Business plan; `projects.listPiiLabels` and `security.listInsightProjects` need Enterprise.
+
+  Signed events are `projects.created`, `projects.deleted`, `projects.published`, and `projects.transferred`. `messages.beforeSubmit` is the synchronous `message.before_submit.v1` hook: Lovable waits up to 5 seconds for an `allow` or `deny` body. Pass `decideMessage` to the plugin to decide; it receives the message text and attachments, and every message is allowed without it. The answer is in the result's `returnToSender` (processWebhook also spreads it into `response`): send it back as JSON with HTTP 200. The 4 second budget counts from arrival, before hooks included; a decider that throws, answers something invalid, or runs past it gets a 5xx, so the subscription's failure setting applies. After hooks get ids, the attachment count, and the decision, never the message text or attachment URLs. Core runs after hooks before the response goes out, so keep them short on this hook or move slow work out of the request. Corsair Hub does not return hook bodies yet, so run this hook through `processWebhook` on your own server. Lovable signs the raw body with the destination secret using Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature`). Acknowledge with any 2xx. Retries cover network failures and HTTP 408, 429, and 5xx, at most 8 times in 24 hours. Deduplicate with `webhook-id`. `projects.published` fires when the deployment is observed, not when publish is accepted.
+examples:
+  read:
+    path: projects.list
+    title: List projects in a workspace
+    args:
+      workspace_id:
+        - workspace_01jw3k9m2xq8r5v0c7d4e6f2gh
+      limit: 20
+  write:
+    path: deployments.publish
+    title: Publish a project
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+apiExamples:
+  identity.get:
+    args: {}
+  workspaces.list:
+    args:
+      limit: 20
+  workspaces.get:
+    args:
+      workspace_id: workspace_01jw3k9m2xq8r5v0c7d4e6f2gh
+  workspaces.listFolders:
+    args:
+      workspace_id: workspace_01jw3k9m2xq8r5v0c7d4e6f2gh
+      limit: 50
+  workspaces.listGroups:
+    args:
+      workspace_id: workspace_01jw3k9m2xq8r5v0c7d4e6f2gh
+  workspaces.listMembers:
+    args:
+      workspace_id: workspace_01jw3k9m2xq8r5v0c7d4e6f2gh
+      role:
+        - workspace_admin
+        - workspace_editor
+      sort_by: joined_at
+      sort_order: desc
+      limit: 50
+  workspaces.getMember:
+    args:
+      workspace_id: workspace_01jw3k9m2xq8r5v0c7d4e6f2gh
+      user_id: 404666c6-b533-5d2c-9768-c425bf40559b
+  projects.list:
+    args:
+      workspace_id:
+        - workspace_01jw3k9m2xq8r5v0c7d4e6f2gh
+      is_published: false
+      limit: 20
+  projects.get:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+  projects.update:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+      visibility: workspace_view
+  projects.delete:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+  projects.createEmbedUrl:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+      parent_origin: https://acme.com
+  projects.listCollaborators:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+      limit: 50
+  projects.listPiiLabels:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+      limit: 50
+  deployments.publish:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+      audience: workspace
+  deployments.get:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+      deployment_id: c3d4e5f6-a7b8-9012-cdef-345678901234
+  deployments.update:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+      audience: custom
+      audience_targets:
+        - type: group
+          id: grp_01jw3k9m2xq8r5v0c7d4e6f2gh
+  deployments.unpublish:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+  security.listScans:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+      limit: 10
+  security.getScan:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+      scan_id: scan_01jw3k9m2xq8r5v0c7d4e6f2gh
+  security.listScanFindings:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+      scan_id: scan_01jw3k9m2xq8r5v0c7d4e6f2gh
+      limit: 100
+  security.getInsights:
+    args:
+      workspace_id: workspace_01jw3k9m2xq8r5v0c7d4e6f2gh
+      review_priority:
+        - needs_review
+  security.listInsightProjects:
+    args:
+      workspace_id: workspace_01jw3k9m2xq8r5v0c7d4e6f2gh
+      review_priority:
+        - needs_review
+      is_published: true
+      sort_by: visitors_30d
+      sort_order: desc
+      limit: 25
+  analytics.getProject:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+      starts_at: "2026-04-01T00:00:00Z"
+      ends_at: "2026-04-08T00:00:00Z"
+      granularity: daily
+  analytics.getProjectBreakdowns:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+      starts_at: "2026-04-01T00:00:00Z"
+      ends_at: "2026-04-08T00:00:00Z"
+  analytics.getProjectRealtime:
+    args:
+      project_id: prj_01jw3k9m2xq8r5v0c7d4e6f2gh
+  analytics.getWorkspace:
+    args:
+      workspace_id: workspace_01jw3k9m2xq8r5v0c7d4e6f2gh
+      starts_at: "2026-04-01T00:00:00Z"
+      ends_at: "2026-04-30T23:59:59Z"
+exampleWebhook:
+  path: projects.published
+  note: Lovable signs each delivery with the destination secret from Workspace settings, Customization, Events & Hooks. Pass `webhookSecret` (it starts with `whsec_`) or store it with `keys.set_webhook_signature`. The `webhook-id` header is the delivery id. The JSON `id` is the event id. They are not the same value.
+  after: |
+    console.log(result.data?.project_id, result.data?.data.published_at);
+apiNotes:
+  identity.get: |
+    Works with an API key only. The response lists scopes and the owner. It does not include the key.
+  workspaces.list: |
+    Ordered by join date, oldest first. A workspace-scoped key returns only its workspace. `num_projects` can lag a recent create or delete. Pass `pagination.next_cursor` back as `cursor`. `limit` is 1 to 100 and defaults to 50.
+  workspaces.get: |
+    Seat count, billing period, and the default member credit limit are null when the caller cannot view workspace usage.
+  projects.list: |
+    `workspace_id` is required and accepts up to 10 ids. Projects are sorted by last edit, newest first. `publish_audience` cannot be set when `is_published` is false. `is_in_folder: false` cannot be combined with `folder_id`. Terms in `query` shorter than 3 characters are ignored by Lovable.
+  projects.get: |
+    `visibility` and `publish_audience` may gain values later. Unknown values are returned as strings.
+  projects.update: |
+    Send only the fields to change. The generated description cannot be edited here. Published-app access is `deployments.update`, not this call.
+  projects.delete: |
+    Answers 204. Where trash is available the project can be restored in the editor. Otherwise the delete is permanent. Deleting a project that is already gone answers 404 `project_not_found`.
+  projects.createEmbedUrl: |
+    The URL is valid for one hour and only loads in an iframe on `parent_origin`. `parent_origin` is an `https` origin with a lowercase host and no port, path, query, or fragment. The URL is a credential. It is not written to the event log.
+  projects.listCollaborators: |
+    Lists explicit user grants only. Access through a group, a folder, or a workspace role is omitted. Pending invitations to email addresses without a Lovable account are omitted.
+  deployments.publish: |
+    Answers 202 with status `running`. Poll `deployments.get` with the same `project_id` and the returned `id` until status is `completed` or `error`. `unknown` means the outcome is not known yet. Poll at most once every 2 seconds. A second publish can start another deployment. A workspace that blocks critical findings answers 400 `security_critical_findings` before the deployment starts.
+  deployments.get: |
+    `error_class` says where to look after a failure (`transient`, `code`, `configuration`, `data`, `integration`, `policy`, `internal`). An unknown class should be shown to a person, not retried automatically. `url` stays null until this deployment succeeds.
+  deployments.update: |
+    Changes who can open the published app without a rebuild. `audience_targets` is only valid when `audience` is `custom`, and only group ids can be set. Where a workspace policy requires a publish to make an app public, Lovable answers 409 `publish_visibility_requires_publish`.
+  deployments.unpublish: |
+    Answers 204 and takes the app offline for every visitor. Publish again to bring the latest saved version back; it may differ from the version that was live. Marked destructive.
+  workspaces.listFolders: |
+    Sorted by name, then id. `parent_id` is null for a top-level folder. Restricted folders appear only to their creator, people given access, and admins who manage every restricted folder.
+  workspaces.listGroups: |
+    Sorted by name. `member_count` includes pending members and invited users who have not signed up. Use a group `id` in `audience_targets` for a custom publish audience.
+  workspaces.listMembers: |
+    Accepted members only. `role` repeats to match any of several; the legacy names `owner`, `admin`, `editor`, `member`, `viewer`, and `collaborator` are aliases. `sort_order` needs `sort_by`, and `sort_by: relevance` needs `query`. A cursor only works with the filters and sort it was issued under. The search text is not logged.
+  workspaces.getMember: |
+    Takes the `user_id` from `workspaces.listMembers`. Unknown users and inactive memberships answer 404.
+  projects.listPiiLabels: |
+    Enterprise plan, with personal data detection on for the workspace; otherwise Lovable answers 404. Newest first, including ignored and fixed findings. `quote` can be the detected value unmasked; it is returned to you and never logged.
+  security.listScans: |
+    Newest first. `status` is `running`, `completed`, or `failed`, and may gain values. A completed scan can still have findings.
+  security.getScan: |
+    `finished_at` is null while the scan runs. Read the findings with `security.listScanFindings`.
+  security.listScanFindings: |
+    The full snapshot for the scan, including results reused from earlier scans and findings marked fixed, ignored, or suppressed. Ordered by `scanner_name`. Follow `pagination.next_cursor` until `has_more` is false.
+  security.getInsights: |
+    Needs Security Center access. `review_priority` filters only the finding types; the summary counts stay workspace-wide. Counts across finding types overlap, so do not add them up. Use a finding `id` as `finding_type_id` in `security.listInsightProjects`.
+  security.listInsightProjects: |
+    Enterprise plan. `total` counts every matching project. `has_pii`, `sort_by: open_pii_finding_count`, and personal-data finding types answer 402 when personal data detection is not on the plan. `publish_audience` cannot be combined with `is_published: false`, and `is_in_folder: false` cannot be combined with `folder_id`. Unknown `finding_type_id` values answer 400.
+  analytics.getProject: |
+    Published projects only. `starts_at` and `ends_at` are RFC 3339 timestamps; any offset is converted to UTC. Ranges are limited to 365 days, or 31 days with `granularity: hourly`. Some projects keep 90 days of data; older buckets are zero.
+  analytics.getProjectBreakdowns: |
+    Up to 10 items each for pages, referring domains (`Direct` when none), devices, and countries (`Unknown` when not known), over whole UTC days. A session can count under several items.
+  analytics.getProjectRealtime: |
+    One-minute buckets for the last 30 minutes, oldest first; minutes without visits are left out. `current_visitors` counts the last 5 minutes.
+  analytics.getWorkspace: |
+    Traffic for the whole workspace, including projects deleted since. Same range limits as `analytics.getProject`. No pagination.

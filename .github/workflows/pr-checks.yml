@@ -111,12 +111,32 @@ jobs:
       - name: Validate Plugins
         run: pnpm run validate:plugins
 
+      # A pull request is checked out as its merge into main, so its first parent is main. A push can hold several
+      # commits: those are compared with what main was before it, when that can still be fetched.
+      - name: Find what the plugins are compared with
+        id: base
+        env:
+          BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
+        run: |
+          base='HEAD^1'
+          if [ -n "$BEFORE" ] && git fetch --quiet --depth=1 origin "$BEFORE"; then base="$BEFORE"; fi
+          echo "ref=$base" >> "$GITHUB_OUTPUT"
+
+      # Runs each changed plugin with its fields left empty, so a form can't accept a key that will never work.
+      - name: Check connect forms
+        run: pnpm check:connect --changed "${{ steps.base.outputs.ref }}"
+
       # The check imports every plugin into one process and ran out of Node's
       # default 4 GB heap; it peaks near 5 GB. The runner has 16 GB.
       - name: Check plugin READMEs and npm metadata
         env:
           NODE_OPTIONS: --max-old-space-size=8192
         run: pnpm generate:readmes:all --check
+
+      # Sends each changed plugin's webhook contract deliveries no vendor sent. New webhooks can't ship without one:
+      # Hub has no other way to check them, and refuses them all.
+      - name: Check webhook contracts
+        run: pnpm check:webhooks --changed "${{ steps.base.outputs.ref }}"
 
       - name: Validate Docs
         run: pnpm run validate:docs
@@ -148,7 +168,9 @@ jobs:
           scripts/pr-review/pr-scope.test.ts
           scripts/pr-review/codeql-scope.test.ts
           scripts/plugin-docs-requirements.test.ts
+          scripts/plugin-connect.test.ts
           scripts/plugin-docs-urls.test.ts
+          scripts/webhook-contract.test.ts
           scripts/plugin-categories.test.ts
           scripts/plugin-deprecation-docs.test.ts
           scripts/release-on-merge.test.mjs

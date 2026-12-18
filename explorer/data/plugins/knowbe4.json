@@ -1,0 +1,931 @@
+{
+  "id": "knowbe4",
+  "displayName": "KnowBe4",
+  "description": "Review security awareness training, enrollment progress, phishing test outcomes, group membership and risk history in an authorized KnowBe4 account.",
+  "npmPackageName": "@corsair-dev/knowbe4",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 24,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "region"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "region": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "knowbe4.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get Account and Subscription Data",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number_of_seats",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "current_risk_score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "subscription_level",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "knowbe4.api.account.riskHistory",
+      "shortPath": "account.riskHistory",
+      "description": "Get Account Risk Score History",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "full",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ risk_score?: number | null, date: string }[] | { risk_score?: number | null, date: string }"
+      }
+    },
+    {
+      "path": "knowbe4.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Get a Specific Group",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "group_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "current_risk_score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "member_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "knowbe4.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "Get a List of All Groups",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | archived"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name: string, group_type?: string | null, current_risk_score?: number | null, member_count?: number | null, status?: string | null }[] | { id: number, name: string, group_type?: string | null, current_risk_score?: number | null, member_count?: number | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "knowbe4.api.groups.members",
+      "shortPath": "groups.members",
+      "description": "Get a List of Users in a Specific Group",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, groups?: (number | { id: nonoptional, name?: string, group_type?: string | null, current_risk_score?: number | null, member_count?: number | null, status?: string | null })[] | null, current_risk_score?: number | null, phish_prone_percentage?: number | null, status?: string | null }[] | { id: number, groups?: (number | { id: nonoptional, name?: string, group_type?: string | null, current_risk_score?: number | null, member_count?: number | null, status?: string | null })[] | null, current_risk_score?: number | null, phish_prone_percentage?: number | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "knowbe4.api.groups.riskHistory",
+      "shortPath": "groups.riskHistory",
+      "description": "Get a Specific Group's Risk Score History",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "full",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ risk_score?: number | null, date: string }[] | { risk_score?: number | null, date: string }"
+      }
+    },
+    {
+      "path": "knowbe4.api.phishing.campaign",
+      "shortPath": "phishing.campaign",
+      "description": "Get a Specific Phishing Campaign",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "campaign_type",
+            "optional": true,
+            "type": "callback"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ campaign_id: number, name: string, status?: string | null, last_phish_prone_percentage?: number | null, psts_count?: number | null } | [{ campaign_id: number, name: string, status?: string | null, last_phish_prone_percentage?: number | null, psts_count?: number | null }]"
+      }
+    },
+    {
+      "path": "knowbe4.api.phishing.campaigns",
+      "shortPath": "phishing.campaigns",
+      "description": "Get All Phishing Campaigns",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ campaign_id: number, name: string, status?: string | null, last_phish_prone_percentage?: number | null, psts_count?: number | null }[]"
+      }
+    },
+    {
+      "path": "knowbe4.api.phishing.campaignTests",
+      "shortPath": "phishing.campaignTests",
+      "description": "Get All PSTs From a Specific Campaign",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "campaign_type",
+            "optional": true,
+            "type": "callback"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ pst_id: number, campaign_id?: number | null, name?: string | null, status?: string | null, phish_prone_percentage?: number | null, clicked_count?: number | null, delivered_count?: number | null, reported_count?: number | null, started_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "knowbe4.api.phishing.recipient",
+      "shortPath": "phishing.recipient",
+      "description": "Get a Specific Recipient's Results",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pst_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "recipient_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "campaign_type",
+            "optional": true,
+            "type": "callback"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ recipient_id: number, pst_id?: number | null, user?: { id: number } | null, clicked_at?: string | null, delivered_at?: string | null, reported_at?: string | null, opened_at?: string | null } | [{ recipient_id: number, pst_id?: number | null, user?: { id: number } | null, clicked_at?: string | null, delivered_at?: string | null, reported_at?: string | null, opened_at?: string | null }]"
+      }
+    },
+    {
+      "path": "knowbe4.api.phishing.recipients",
+      "shortPath": "phishing.recipients",
+      "description": "Get All Recipient Results",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "pst_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "campaign_type",
+            "optional": true,
+            "type": "callback"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ recipient_id: number, pst_id?: number | null, user?: { id: number } | null, clicked_at?: string | null, delivered_at?: string | null, reported_at?: string | null, opened_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "knowbe4.api.phishing.test",
+      "shortPath": "phishing.test",
+      "description": "Get a Specific PST",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pst_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "campaign_type",
+            "optional": true,
+            "type": "callback"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ pst_id: number, campaign_id?: number | null, name?: string | null, status?: string | null, phish_prone_percentage?: number | null, clicked_count?: number | null, delivered_count?: number | null, reported_count?: number | null, started_at?: string | null } | [{ pst_id: number, campaign_id?: number | null, name?: string | null, status?: string | null, phish_prone_percentage?: number | null, clicked_count?: number | null, delivered_count?: number | null, reported_count?: number | null, started_at?: string | null }]"
+      }
+    },
+    {
+      "path": "knowbe4.api.phishing.tests",
+      "shortPath": "phishing.tests",
+      "description": "Get All Phishing Security Tests (PSTs)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "campaign_type",
+            "optional": true,
+            "type": "callback"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ pst_id: number, campaign_id?: number | null, name?: string | null, status?: string | null, phish_prone_percentage?: number | null, clicked_count?: number | null, delivered_count?: number | null, reported_count?: number | null, started_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "knowbe4.api.training.campaign",
+      "shortPath": "training.campaign",
+      "description": "Get a Specific Training Campaign",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": true,
+            "type": "({ store_purchase_id?: number | null, policy_id?: number | null, name?: string | null, content_type?: string | null } | { store_purchase_id?: number | null, policy_id?: number | null, name?: string | null, content_type?: string | null }[])[] | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completion_percentage",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "knowbe4.api.training.campaigns",
+      "shortPath": "training.campaigns",
+      "description": "Get all Training Campaigns",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "exclude_percentages",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ content?: ({ store_purchase_id?: number | null, policy_id?: number | null, name?: string | null, content_type?: string | null } | { store_purchase_id?: number | null, policy_id?: number | null, name?: string | null, content_type?: string | null }[])[] | null, campaign_id: number, name: string, status?: string | null, start_date?: string | null, end_date?: string | null, completion_percentage?: number | null }[] | { content?: ({ store_purchase_id?: number | null, policy_id?: number | null, name?: string | null, content_type?: string | null } | { store_purchase_id?: number | null, policy_id?: number | null, name?: string | null, content_type?: string | null }[])[] | null, campaign_id: number, name: string, status?: string | null, start_date?: string | null, end_date?: string | null, completion_percentage?: number | null }"
+      }
+    },
+    {
+      "path": "knowbe4.api.training.enrollment",
+      "shortPath": "training.enrollment",
+      "description": "Get a Specific Training Enrollment",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enrollment_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "include_campaign_id",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enrollment_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "store_purchase_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id: number } | null"
+          },
+          {
+            "key": "module_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "campaign_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completion_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_spent",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "policy_acknowledged",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "knowbe4.api.training.enrollments",
+      "shortPath": "training.enrollments",
+      "description": "Get all Training Enrollments",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "store_purchase_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "exclude_archived_users",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_campaign_id",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_store_purchase_id",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_employee_number",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ enrollment_id: number, store_purchase_id?: number | null, campaign_id?: number | null, user?: { id: number } | null, module_name?: string | null, campaign_name?: string | null, status?: string | null, completion_date?: string | null, time_spent?: number | null, policy_acknowledged?: boolean | null }[] | { enrollment_id: number, store_purchase_id?: number | null, campaign_id?: number | null, user?: { id: number } | null, module_name?: string | null, campaign_name?: string | null, status?: string | null, completion_date?: string | null, time_spent?: number | null, policy_acknowledged?: boolean | null }"
+      }
+    },
+    {
+      "path": "knowbe4.api.training.policies",
+      "shortPath": "training.policies",
+      "description": "Get all Policies",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ policy_id: number, name: string, minimum_time?: number | null, status?: number | string | null }[] | { policy_id: number, name: string, minimum_time?: number | null, status?: number | string | null }"
+      }
+    },
+    {
+      "path": "knowbe4.api.training.policy",
+      "shortPath": "training.policy",
+      "description": "Get a Specific Policy",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policy_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policy_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "minimum_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "knowbe4.api.training.purchase",
+      "shortPath": "training.purchase",
+      "description": "Get a Specific Store Purchase",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "store_purchase_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "store_purchase_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "store_purchased_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "retired",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "knowbe4.api.training.purchases",
+      "shortPath": "training.purchases",
+      "description": "Get all Store Purchases",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, store_purchase_id?: number | null, store_purchased_id?: number | null, content_type?: string | null, duration?: number | null, retired?: boolean | null }[] | { name: string, store_purchase_id?: number | null, store_purchased_id?: number | null, content_type?: string | null, duration?: number | null, retired?: boolean | null }"
+      }
+    },
+    {
+      "path": "knowbe4.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get a Specific User",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "(number | { id: nonoptional, name?: string, group_type?: string | null, current_risk_score?: number | null, member_count?: number | null, status?: string | null })[] | null"
+          },
+          {
+            "key": "current_risk_score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "phish_prone_percentage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "knowbe4.api.users.list",
+      "shortPath": "users.list",
+      "description": "Get a List of All Users",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | archived"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "group"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, groups?: (number | { id: nonoptional, name?: string, group_type?: string | null, current_risk_score?: number | null, member_count?: number | null, status?: string | null })[] | null, current_risk_score?: number | null, phish_prone_percentage?: number | null, status?: string | null }[] | { id: number, groups?: (number | { id: nonoptional, name?: string, group_type?: string | null, current_risk_score?: number | null, member_count?: number | null, status?: string | null })[] | null, current_risk_score?: number | null, phish_prone_percentage?: number | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "knowbe4.api.users.riskHistory",
+      "shortPath": "users.riskHistory",
+      "description": "Get a Specific User's Risk Score History",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "full",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ risk_score?: number | null, date: string }[] | { risk_score?: number | null, date: string }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

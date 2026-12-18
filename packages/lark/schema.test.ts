@@ -12,7 +12,7 @@ import {
 import { LARK_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = larkOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 438;
+const OPERATION_COUNT = 710;
 
 describe('lark-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -95,7 +95,7 @@ describe('schemas', () => {
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
 		const bodyless = larkOperations.filter((o) => o.request === 'none');
-		expect(bodyless).toHaveLength(192);
+		expect(bodyless).toHaveLength(315);
 		for (const operation of bodyless) {
 			const schema = getLarkInputSchema(operation.id);
 			if (/\{[\w.-]+\}/.test(operation.path)) {
@@ -124,7 +124,7 @@ describe('schemas', () => {
 				Boolean(resolved.properties)
 			);
 		});
-		expect(objects).toHaveLength(431);
+		expect(objects).toHaveLength(700);
 		const failed = objects
 			.filter(
 				(operation) =>
@@ -142,13 +142,13 @@ describe('schemas', () => {
 			examples: Record<string, unknown>;
 		};
 		const examples = Object.entries(documented.examples);
-		expect(examples).toHaveLength(386);
+		expect(examples).toHaveLength(619);
 		const failed = examples
 			.filter(([id, data]) => !getLarkOutputSchema(id).safeParse(data).success)
 			.map(([id]) => id);
 		expect(failed).toEqual([]);
-		// The rest answer a file (7) or document no example (45, listed in the PR).
-		expect(ids.filter((id) => !(id in documented.examples))).toHaveLength(52);
+		// The rest answer a file or document no example.
+		expect(ids.filter((id) => !(id in documented.examples))).toHaveLength(91);
 	});
 });
 
@@ -183,6 +183,18 @@ describe('risk levels (R8)', () => {
 		'media.getDownloadUrls': 'destructive',
 		'taskAttachments.get': 'destructive',
 		'chats.getShareLink': 'destructive',
+		'mailMessages.list': 'read',
+		'mailMessages.get': 'read',
+		'mailMessages.search': 'read',
+		// Email that leaves the mailbox, and attachment links that work without signing in.
+		'mailMessages.send': 'destructive',
+		'mailDrafts.send': 'destructive',
+		'mailMessages.getAttachmentUrls': 'destructive',
+		'minutes.getMedia': 'destructive',
+		'mailGroupManagers.deleteMany': 'destructive',
+		'userMigrations.cancel': 'destructive',
+		// Stream commands (start, finalize, cancel) change state: never resent as a query.
+		'ai.transcribeStream': 'write',
 		// A CalDAV password that works until it is revoked in the Lark client.
 		'calendars.createCaldavConfig': 'destructive',
 		// Who may see or edit (review 6, 2-3): sheet protection and deletes,
@@ -244,26 +256,65 @@ describe('risk levels (R8)', () => {
 			.map((o) => o.id)
 			.sort();
 		expect(reads).toEqual([
+			'ai.detectLanguage',
+			'ai.recognizeBusinessCard',
+			'ai.recognizeInvoice',
+			'ai.recognizeJpDrivingLicense',
+			'ai.recognizeText',
+			'ai.transcribeFile',
+			'ai.translate',
 			'approvalInstances.preview',
 			'approvalInstances.search',
 			'approvalInstances.searchCc',
 			'approvalTasks.search',
+			'apps.checkVisibility',
+			'attendanceApprovals.list',
+			'attendanceCorrections.list',
+			'attendanceCorrections.listAllowed',
+			'attendanceGroups.search',
+			'attendanceRecords.list',
+			'attendanceResults.list',
+			'attendanceSchedules.list',
+			'attendanceShifts.find',
+			'attendanceStats.getView',
+			'attendanceStats.listFields',
+			'attendanceStats.query',
+			'auditLogs.listApiCalls',
 			'baseRecords.getMany',
 			'baseRecords.search',
 			'calendars.getPrimary',
 			'calendars.search',
 			'comments.getMany',
 			'departments.search',
+			'directoryDepartments.filter',
+			'directoryDepartments.getMany',
+			'directoryDepartments.search',
+			'directoryEmployees.filter',
+			'directoryEmployees.getMany',
+			'directoryEmployees.search',
 			'documents.convertToBlocks',
 			'documents.search',
 			'events.search',
 			'externalApprovals.checkInstances',
 			'files.getMetas',
 			'freebusy.list',
+			'mailMessages.getMany',
+			'mailMessages.search',
+			'mailboxes.queryAddresses',
+			'mailboxes.searchRecipients',
+			'roomLevels.getMany',
+			'rooms.getMany',
+			'rooms.search',
+			'search.docs',
+			'search.messages',
 			'sheets.find',
 			'tasklists.search',
 			'tasks.search',
+			'userMigrations.search',
 			'users.findIds',
+			'workplaceAccess.search',
+			'workplaceAccess.searchBlocks',
+			'workplaceAccess.searchCustom',
 		]);
 	});
 
@@ -329,6 +380,10 @@ describe('links and secrets in outputs (Y54, Y62)', () => {
 		['events.get', 'event.vchat.meeting_settings', 'password'],
 		['events.update', 'event.vchat.meeting_settings', 'password'],
 		['externalApprovals.syncInstance', 'data', 'trusteeship_url_token'],
+		['mailboxes.listSignatures', 'signatures.[].images.[]', 'download_url'],
+		['okrProgress.create', 'content.blocks.[].gallery.imageList.[]', 'src'],
+		['okrProgress.get', 'content.blocks.[].gallery.imageList.[]', 'src'],
+		['okrProgress.update', 'content.blocks.[].gallery.imageList.[]', 'src'],
 		['taskAttachments.list', 'items.[]', 'url'],
 		['taskAttachments.upload', 'items.[]', 'url'],
 		['tasks.addMembers', 'task.attachments.[]', 'url'],
@@ -400,6 +455,8 @@ describe('links and secrets in outputs (Y54, Y62)', () => {
 		key: 'a form field, mention or Jira issue key',
 		license_plan_key: 'license plan id',
 		next_page_token: 'page cursor',
+		media_cover_image_key: 'Moments video cover image id',
+		media_file_token: 'Moments media file id',
 		node_key: 'approval node id',
 		node_token: 'Wiki node id',
 		obj_token: 'Wiki document id',
@@ -409,7 +466,17 @@ describe('links and secrets in outputs (Y54, Y62)', () => {
 		parent_node_token: 'Wiki node id',
 		parent_token: 'Drive folder id',
 		pin: 'a pinned message',
+		api_key: 'the Lark API an audit log entry names',
+		face_key: 'attendance face photo file id',
+		field_key: 'custom field id',
+		fileToken: 'OKR progress image id',
+		i18n_key: "language code of an app's name and description",
+		reply_signature_id: 'email signature id used on replies',
 		require_signature: 'whether an approval asks for a handwritten signature',
+		send_mail_signature_id: 'email signature id used on new mail',
+		signature_device: 'whether an email signature is for PC or mobile',
+		signature_type:
+			"whether an email signature is the user's own or the company's",
 		spreadsheetToken: 'spreadsheet id',
 		spreadsheet_token: 'spreadsheet id',
 		sync_token: 'calendar sync cursor',
@@ -563,12 +630,18 @@ describe('uploads (Y59)', () => {
 	it('requires a file on every multipart route, so no empty form is sent', () => {
 		const uploads = larkOperations.filter((o) => o.request === 'multipart');
 		expect(uploads.map((o) => o.id).sort()).toEqual([
+			'ai.recognizeBusinessCard',
+			'ai.recognizeInvoice',
+			'ai.recognizeJpDrivingLicense',
+			'attendanceFiles.upload',
+			'badges.uploadImage',
 			'files.upload',
 			'files.uploadPart',
 			'images.upload',
 			'media.upload',
 			'media.uploadPart',
 			'messageFiles.upload',
+			'okrProgress.uploadImage',
 			'taskAttachments.upload',
 		]);
 		for (const operation of uploads) {

@@ -47,7 +47,7 @@ describe('blog code blocks', () => {
 		assert.match(html, /~\/\.codex\/config\.toml/);
 		assert.match(
 			html,
-			/<pre[^>]*><code>\[mcp_servers\.corsair\]\nurl = &quot;https:\/\/mcp\.corsair\.dev\/mcp&quot;<\/code><\/pre>/,
+			/<pre[^>]*><code translate="no">\[mcp_servers\.corsair\]\nurl = &quot;https:\/\/mcp\.corsair\.dev\/mcp&quot;<\/code><\/pre>/,
 		);
 	});
 

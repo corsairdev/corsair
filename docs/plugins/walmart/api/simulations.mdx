@@ -1,0 +1,730 @@
+---
+title: "Walmart Marketplace API: Simulations"
+sidebarTitle: "Simulations"
+description: "Walmart Marketplace API reference for Simulations: 8 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createItem
+
+`simulations.createItem`
+
+This request creates new items in the Marketplace dynamic sandbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.simulations.createItem({
+	items: [{
+		sku: 'MUG-BLUE',
+		productName: 'sample',
+		productType: 'sample',
+		price: { amount: 1, currency: 'sample' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  sku: string,
+  productName: string,
+  productType: string,
+  condition?: NEW | REFURBISHED | USED,
+  price: {
+    amount: number,
+    currency: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sku?: string | null,
+  productName?: string | null,
+  productType?: string | null,
+  condition?: string | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null
+}[] | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOrder
+
+`simulations.createOrder`
+
+This request creates a new order in the Marketplace dynamic sandbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.simulations.createOrder({
+	customerEmailId: 'sample',
+	shippingInfo: {
+		phone: 'sample',
+		postalAddress: { name: 'sample', address1: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerEmailId` | `string` | No | Customer email. |
+| `shippingInfo` | `object` | No | Shipping information for the order. |
+| `orderLines` | `object` | No | Order line information. |
+
+<AccordionGroup>
+<Accordion title="shippingInfo full type">
+
+```text
+{
+  phone?: string,
+  postalAddress?: {
+    name?: string,
+    address1?: string,
+    city?: string,
+    state?: string,
+    postalCode?: string,
+    country?: string,
+    addressType?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="orderLines full type">
+
+```text
+{
+  orderLine?: {
+    item?: {
+      sku: string
+    },
+    orderLineQuantity?: {
+      unitOfMeasurement?: string,
+      amount?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  purchaseOrderId?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createReturn
+
+`simulations.createReturn`
+
+Simulates return creation for a given customer order and line item.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.simulations.createReturn({
+	serviceVersion: '1.0',
+	purchaseOrderId: 'sample',
+	lineNumber: 1,
+	qty: 1,
+	returnReason: 'DEFECTIVE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceVersion` | `string` | Yes | Service Version to access the API based on the version. |
+| `purchaseOrderId` | `string` | Yes | Purchase order identifier for the order being used in the return simulation. |
+| `lineNumber` | `number` | Yes | Line number of the item within the order to return. |
+| `qty` | `number` | Yes | Quantity of units being returned for the specified order line. |
+| `returnReason` | `DEFECTIVE \| WRONG_ITEM \| BUYER_CHANGED_MIND \| SELLER_WRONG_ITEM_SHIPPED \| CANCEL_ORDER \| MISSING_PARTS \| ARRIVED_DAMAGED \| NOT_AS_DESCRIBED \| ITEM_NOT_WORKING \| ORDERED_WRONG_ITEM` | Yes | Reason for initiating the return. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  returnOrderId?: string | null,
+  customerOrderId?: string | null,
+  customerEmailId?: string | null,
+  customerName?: {
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  purchaseOrderId?: string | null,
+  refundMode?: string | null,
+  returnOrderDate?: number | string | null,
+  returnType?: string | null,
+  replacementCustomerOrderId?: string | null,
+  returnByDate?: string | null,
+  totalRefundAmount?: {
+    currencyAmount?: number | string | null,
+    currencyUnit?: string | null
+  } | null,
+  returnLineGroups?: {
+    groupNo?: number | string | null,
+    returnLines?: {
+    }[] | null,
+    labels?: {
+    }[] | null,
+    returnExpectedFlag?: boolean | null
+  }[] | null,
+  returnOrderLines?: {
+    returnOrderLineNumber?: number | string | null,
+    salesOrderLineNumber?: number | string | null,
+    returnReason?: string | null,
+    returnDescription?: string | null,
+    purchaseOrderId?: string | null,
+    sellerOrderId?: string | null,
+    purchaseOrderLineNumber?: number | string | null,
+    isReturnForException?: boolean | null,
+    exceptionItemType?: string | null,
+    rechargeReason?: string | null,
+    returnCancellationReason?: string | null,
+    item?: {
+      sku?: string | null,
+      condition?: string | null,
+      productName?: string | null,
+      itemWeight?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null
+    } | null,
+    charges?: {
+      chargeCategory?: string | null,
+      chargeName?: string | null,
+      chargePerUnit?: {
+        currencyAmount?: number | string | null,
+        currencyUnit?: string | null
+      } | null,
+      isDiscount?: boolean | null,
+      isBillable?: boolean | null,
+      tax?: {
+        taxName?: string | null,
+        excessTax?: {
+          currencyAmount?: number | string | null,
+          currencyUnit?: string | null
+        } | null,
+        taxPerUnit?: {
+          currencyAmount?: number | string | null,
+          currencyUnit?: string | null
+        } | null
+      }[] | null,
+      excessCharge?: {
+        currencyAmount?: number | string | null,
+        currencyUnit?: string | null
+      } | null,
+      references?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    unitPrice?: {
+      currencyAmount?: number | string | null,
+      currencyUnit?: string | null
+    } | null,
+    chargeTotals?: {
+      name?: string | null,
+      value?: {
+        currencyAmount?: number | string | null,
+        currencyUnit?: string | null
+      } | null
+    }[] | null,
+    currentDeliveryStatus?: string | null,
+    currentRefundStatus?: string | null,
+    currentTrackingStatuses?: {
+      status?: string | null,
+      statusTime?: string | null,
+      currentRefundStatus?: string | null,
+      quantity?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null
+    }[] | null,
+    refundChannels?: {
+      refundChannelName?: string | null,
+      quantity?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null
+    }[] | null,
+    cancellableQty?: number | string | null,
+    quantity?: {
+      unitOfMeasure?: string | null,
+      measurementValue?: number | string | null
+    } | null,
+    returnExpectedFlag?: boolean | null,
+    isFastReplacement?: boolean | null,
+    isKeepIt?: boolean | null,
+    lastItem?: boolean | null,
+    refundedQty?: number | string | null,
+    rechargeableQty?: number | string | null,
+    refundCoveredBy?: string | null,
+    returnTrackingDetail?: {
+      sequenceNo?: number | string | null,
+      eventTag?: string | null,
+      eventDescription?: string | null,
+      eventTime?: string | null,
+      references?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    status?: string | null,
+    statusTime?: string | null,
+    itemReturnSettings?: {
+    }[] | null
+  }[] | null,
+  returnChannel?: {
+    channelName?: string | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deliverOrder
+
+`simulations.deliverOrder`
+
+This request updates an order with delivery information in the Marketplace dynamic sandbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.simulations.deliverOrder({
+	purchaseOrderId: '12345678',
+	orderLines: {
+		orderLine: [{
+			lineNumber: 'sample',
+			orderLineStatuses: {
+				orderLineStatus: [{ status: 'sample' }],
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Order identifier. |
+| `orderLines` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderLines full type">
+
+```text
+{
+  orderLine?: {
+    lineNumber?: string,
+    orderLineStatuses?: {
+      orderLineStatus?: {
+        status?: string
+      }[]
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getItem
+
+`simulations.getItem`
+
+This request retrieves a specific item by SKU in your Marketplace simulation environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.simulations.getItem({ sku: 'SKU011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | Stock keeping unit (SKU) identifier assigned to the item. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sku?: string | null,
+  productName?: string | null,
+  productType?: string | null,
+  condition?: string | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listItems
+
+`simulations.listItems`
+
+This request lists all items in the Marketplace dynamic sandbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.simulations.listItems({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sku?: string | null,
+  productName?: string | null,
+  productType?: string | null,
+  condition?: string | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null
+}[] | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateItem
+
+`simulations.updateItem`
+
+This request updates existing items in the Marketplace dynamic sandbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.simulations.updateItem({ sku: 'SKU01', bodySku: 'MUG-BLUE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | Stock keeping unit (SKU) identifier assigned to the item. |
+| `mart` | `string` | No | Mart for which the item is being updated. |
+| `bodySku` | `string` | Yes | Stock keeping unit (SKU) identifier assigned to the item. |
+| `condition` | `NEW \| REFURBISHED \| USED` | No | Condition of the item. |
+| `availability` | `string \| null` | No | Availability of the item. |
+| `wpid` | `string` | No | Walmart Product ID of the item. |
+| `upc` | `string` | No | Universal Product Code of the item. |
+| `gtin` | `string` | No | Global Trade Item Number of the item. |
+| `productName` | `string` | No | Seller-specified, alphanumeric product name. |
+| `productType` | `string` | No | Product type. |
+| `shelf` | `string[]` | No | Shelf categories to which product belongs. |
+| `price` | `object` | No | — |
+| `publishedStatus` | `string` | No | Publication status of the product. |
+| `lifecycleStatus` | `string` | No | Lifecycle status of the product. |
+| `isDuplicate` | `true \| false` | No | Indicates if the product is a duplicate listing. |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount: number,
+  currency: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateReturn
+
+`simulations.updateReturn`
+
+Updates the return status and event tag for a simulated return.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.simulations.updateReturn({
+	serviceVersion: '1.0',
+	returnOrderId: 'sample',
+	lineNumber: 1,
+	qty: 1,
+	status: 'sample',
+	eventTag: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceVersion` | `string` | Yes | Service Version to access the API based on the version. |
+| `returnOrderId` | `string` | Yes | Identifier of the return order created by the simulation. |
+| `lineNumber` | `number` | Yes | Line number within the return order that the update applies to. |
+| `qty` | `number` | Yes | Quantity of units affected by this update for the specified return line. |
+| `status` | `string` | Yes | Return simulation status to apply to the specified return line. |
+| `eventTag` | `string` | Yes | Client-defined label used to identify or group this update event for tracking. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  returnOrderId?: string | null,
+  customerOrderId?: string | null,
+  customerEmailId?: string | null,
+  customerName?: {
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  purchaseOrderId?: string | null,
+  refundMode?: string | null,
+  returnOrderDate?: number | string | null,
+  returnType?: string | null,
+  replacementCustomerOrderId?: string | null,
+  returnByDate?: string | null,
+  totalRefundAmount?: {
+    currencyAmount?: number | string | null,
+    currencyUnit?: string | null
+  } | null,
+  returnLineGroups?: {
+    groupNo?: number | string | null,
+    returnLines?: {
+    }[] | null,
+    labels?: {
+    }[] | null,
+    returnExpectedFlag?: boolean | null
+  }[] | null,
+  returnOrderLines?: {
+    returnOrderLineNumber?: number | string | null,
+    salesOrderLineNumber?: number | string | null,
+    returnReason?: string | null,
+    returnDescription?: string | null,
+    purchaseOrderId?: string | null,
+    sellerOrderId?: string | null,
+    purchaseOrderLineNumber?: number | string | null,
+    isReturnForException?: boolean | null,
+    exceptionItemType?: string | null,
+    rechargeReason?: string | null,
+    returnCancellationReason?: string | null,
+    item?: {
+      sku?: string | null,
+      condition?: string | null,
+      productName?: string | null,
+      itemWeight?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null
+    } | null,
+    charges?: {
+      chargeCategory?: string | null,
+      chargeName?: string | null,
+      chargePerUnit?: {
+        currencyAmount?: number | string | null,
+        currencyUnit?: string | null
+      } | null,
+      isDiscount?: boolean | null,
+      isBillable?: boolean | null,
+      tax?: {
+        taxName?: string | null,
+        excessTax?: {
+          currencyAmount?: number | string | null,
+          currencyUnit?: string | null
+        } | null,
+        taxPerUnit?: {
+          currencyAmount?: number | string | null,
+          currencyUnit?: string | null
+        } | null
+      }[] | null,
+      excessCharge?: {
+        currencyAmount?: number | string | null,
+        currencyUnit?: string | null
+      } | null,
+      references?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    unitPrice?: {
+      currencyAmount?: number | string | null,
+      currencyUnit?: string | null
+    } | null,
+    chargeTotals?: {
+      name?: string | null,
+      value?: {
+        currencyAmount?: number | string | null,
+        currencyUnit?: string | null
+      } | null
+    }[] | null,
+    currentDeliveryStatus?: string | null,
+    currentRefundStatus?: string | null,
+    currentTrackingStatuses?: {
+      status?: string | null,
+      statusTime?: string | null,
+      currentRefundStatus?: string | null,
+      quantity?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null
+    }[] | null,
+    refundChannels?: {
+      refundChannelName?: string | null,
+      quantity?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null
+    }[] | null,
+    cancellableQty?: number | string | null,
+    quantity?: {
+      unitOfMeasure?: string | null,
+      measurementValue?: number | string | null
+    } | null,
+    returnExpectedFlag?: boolean | null,
+    isFastReplacement?: boolean | null,
+    isKeepIt?: boolean | null,
+    lastItem?: boolean | null,
+    refundedQty?: number | string | null,
+    rechargeableQty?: number | string | null,
+    refundCoveredBy?: string | null,
+    returnTrackingDetail?: {
+      sequenceNo?: number | string | null,
+      eventTag?: string | null,
+      eventDescription?: string | null,
+      eventTime?: string | null,
+      references?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    status?: string | null,
+    statusTime?: string | null,
+    itemReturnSettings?: {
+    }[] | null
+  }[] | null,
+  returnChannel?: {
+    channelName?: string | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

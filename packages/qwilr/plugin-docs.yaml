@@ -1,0 +1,49 @@
+displayName: Qwilr
+description: "Create and publish Qwilr proposals, update quotes and taxes, and manage page event subscriptions."
+category: docs
+domain: qwilr.com
+recommendedAuth: api_key
+connect:
+  check:
+    op: pages.list
+overviewNote: |
+  Create a bearer token in Qwilr API Settings. The [public API](https://docs.qwilr.com/api-reference) works against the live account. Create a draft with a template ID or saved blocks and check it before publishing. Supplying blocks on update replaces existing page content.
+  Pass nextCursor back as cursor until it is null. Supply status, tags and expand as arrays.
+  Register each page event separately with subscriptions.create and an HTTPS targetUrl. Qwilr documents no signature for these deliveries. Use an external receiver that authenticates the source and checks the page with pages.get before acting. This plugin manages subscriptions only.
+  Store each API key on its account. The key option only applies when the SDK confirms the default tenant has no explicit account. Use readonly mode to block changes. For a held operation, share the confirmation URL with an approver and wait for a decision before continuing.
+examples:
+  read:
+    path: pages.list
+    args: {"limit": 10, "status": ["draft", "live"], "expand": ["metadata"]}
+  write:
+    path: pages.create
+    args: {"name": "Pilot", "templateId": "aaaaaaaaaaaaaaaaaaaaaaaa", "published": false}
+apiExamples:
+  pages.list:
+    args: {"limit": 10, "status": ["draft", "live"], "expand": ["metadata"]}
+  pages.create:
+    args: {"name": "Pilot", "templateId": "aaaaaaaaaaaaaaaaaaaaaaaa", "published": false}
+  pages.get:
+    args: {"pageId": "aaaaaaaaaaaaaaaaaaaaaaaa", "expand": ["metadata", "acceptance"]}
+  pages.update:
+    args: {"pageId": "aaaaaaaaaaaaaaaaaaaaaaaa", "published": true}
+  blocks.list:
+    args: {}
+  taxes.list:
+    args: {}
+  taxes.create:
+    args: {"id": "gst", "name": "GST", "rate": 10}
+  taxes.update:
+    args: {"taxId": "gst", "rate": 8}
+  taxes.delete:
+    args: {"taxId": "gst"}
+  paymentGateways.list:
+    args: {}
+  subscriptions.list:
+    args: {}
+  subscriptions.create:
+    args: {"event": "pageAccepted", "targetUrl": "https://example.com/events"}
+  subscriptions.delete:
+    args: {"subscriptionId": "sub_1"}
+  users.list:
+    args: {}

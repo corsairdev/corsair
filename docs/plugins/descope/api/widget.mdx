@@ -1,0 +1,391 @@
+---
+title: "Descope API: Widget"
+sidebarTitle: "Widget"
+description: "Descope API reference for Widget: 4 `descope.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Descope API reference](/plugins/descope/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteWidget
+
+`widget.deleteWidget`
+
+Delete widget
+
+**Risk:** `destructive`
+
+```ts
+await corsair.descope.api.widget.deleteWidget({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `200` | Yes | — |
+
+
+
+---
+
+## getWidget
+
+`widget.getWidget`
+
+Get widget
+
+**Risk:** `read`
+
+```ts
+await corsair.descope.api.widget.getWidget({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetId` | `string` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `screens` | `object[] \| null` | No | — |
+| `flows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  type?: string | null,
+  components?: string[] | null,
+  columns?: string[] | null,
+  flowsIds?: string[] | null,
+  allowSubTenants?: boolean | null,
+  eventActions?: string[] | null,
+  editMultiTenantUsers?: boolean | null,
+  forAppUsers?: boolean | null,
+  forTenantUsers?: boolean | null,
+  eventExcludeFields?: string[] | null,
+  eventFilter?: {
+    key?: string | null,
+    value?: string[] | null,
+    operator?: string | null,
+    type?: string | null,
+    valueStr?: string | null
+  }[] | null,
+  translation?: {
+    enabled?: boolean | null,
+    connectorId?: string | null,
+    sourceLanguage?: string | null,
+    targetLanguages?: string[] | null
+  } | null,
+  requiredPermissions?: string[] | null,
+  ssoAppIds?: string[] | null,
+  flowTarget?: "" | modal | popup | null
+}
+```
+</Accordion>
+
+<Accordion title="screens full type">
+
+```text
+{
+  screenId: string,
+  interactions?: {
+    id?: string | null,
+    type?: string | null,
+    label?: string | null,
+    icon?: string | null,
+    subType?: string | null
+  }[] | null,
+  contents: Record<string, JsonValue>,
+  componentsConditions?: {
+    values?: JsonValue[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="flows full type">
+
+```text
+{
+  flowId: string,
+  metadata: {
+    name: string,
+    description?: string | null,
+    componentsVersion?: string | null,
+    disabled?: boolean | null,
+    fingerprint?: boolean | null,
+    widget?: boolean | null,
+    translation?: {
+      enabled?: boolean | null,
+      connectorId?: string | null,
+      sourceLanguage?: string | null,
+      targetLanguages?: string[] | null
+    } | null,
+    sharedInteractions?: {
+      id?: string | null,
+      type?: string | null,
+      label?: string | null,
+      icon?: string | null,
+      subType?: string | null
+    }[] | null,
+    management?: boolean | null,
+    managementConfig?: {
+      triggers?: {
+        enabled?: boolean | null,
+        triggerType?: schedule | event | "" | null,
+        eventTriggers?: {
+          triggeringEventTypes?: JsonValue | null
+        } | null,
+        scheduleTriggers?: {
+          type?: JsonValue | null,
+          interval?: JsonValue | null,
+          intervalUnit?: JsonValue | null,
+          startTime?: JsonValue | null
+        } | null
+      } | null
+    } | null,
+    clientValidationTracking?: boolean | null,
+    autoAuditOptIn?: boolean | null
+  },
+  contents: Record<string, JsonValue>,
+  screens?: {
+    screenId?: string | null,
+    interactions?: {
+      id?: string | null,
+      type?: string | null,
+      label?: string | null,
+      icon?: string | null,
+      subType?: string | null
+    }[] | null,
+    contents?: Record<string, JsonValue> | null
+  }[] | null,
+  references?: {
+    connectors?: Record<string, string> | null,
+    oauth?: string[] | null,
+    omitted?: string[] | null,
+    roles?: Record<string, string> | null,
+    userAttributes?: string[] | null,
+    tenantAttributes?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWidgets
+
+`widget.listWidgets`
+
+List all widgets
+
+**Risk:** `read`
+
+```ts
+await corsair.descope.api.widget.listWidgets({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  widgetId?: string | null,
+  name?: string | null,
+  type?: string | null,
+  disabled?: boolean | null,
+  requiredPermissions?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setWidget
+
+`widget.setWidget`
+
+Set widget
+
+**Risk:** `write`
+
+```ts
+await corsair.descope.api.widget.setWidget({
+	body: {
+		widgetId: 'sample',
+		metadata: { name: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  widgetId: string,
+  metadata: {
+    name: string,
+    description?: string,
+    type?: string,
+    components?: string[],
+    columns?: string[],
+    flowsIds?: string[],
+    allowSubTenants?: boolean,
+    eventActions?: string[],
+    editMultiTenantUsers?: boolean,
+    forAppUsers?: boolean,
+    forTenantUsers?: boolean,
+    eventExcludeFields?: string[],
+    eventFilter?: {
+      key?: string,
+      value?: string[],
+      operator?: string,
+      type?: string,
+      valueStr?: string
+    }[],
+    translation?: {
+      enabled?: boolean,
+      connectorId?: string,
+      sourceLanguage?: string,
+      targetLanguages?: string[]
+    },
+    requiredPermissions?: string[],
+    ssoAppIds?: string[],
+    flowTarget?: "" | modal | popup
+  },
+  screens?: {
+    screenId: string,
+    interactions?: {
+      id?: string,
+      type?: string,
+      label?: string,
+      icon?: string,
+      subType?: string
+    }[],
+    contents: Record<string, JsonValue>,
+    componentsConditions?: {
+      values?: JsonValue[]
+    }
+  }[],
+  flows?: {
+    flowId: string,
+    metadata: {
+      name: string,
+      description?: string,
+      componentsVersion?: string,
+      disabled?: boolean,
+      fingerprint?: boolean,
+      widget?: boolean,
+      translation?: {
+        enabled?: boolean,
+        connectorId?: string,
+        sourceLanguage?: string,
+        targetLanguages?: string[]
+      },
+      sharedInteractions?: {
+        id?: string,
+        type?: string,
+        label?: string,
+        icon?: string,
+        subType?: string
+      }[],
+      management?: boolean,
+      managementConfig?: {
+        triggers?: {
+          enabled?: boolean,
+          triggerType?: schedule | event | "",
+          eventTriggers?: {
+            triggeringEventTypes?: JsonValue
+          },
+          scheduleTriggers?: {
+            type?: JsonValue,
+            interval?: JsonValue,
+            intervalUnit?: JsonValue,
+            startTime?: JsonValue
+          }
+        }
+      },
+      clientValidationTracking?: boolean,
+      autoAuditOptIn?: boolean
+    },
+    contents: Record<string, JsonValue>,
+    screens?: {
+      screenId?: string,
+      interactions?: {
+        id?: string,
+        type?: string,
+        label?: string,
+        icon?: string,
+        subType?: string
+      }[],
+      contents?: Record<string, JsonValue>
+    }[],
+    references?: {
+      connectors?: Record<string, string>,
+      oauth?: string[],
+      omitted?: string[],
+      roles?: Record<string, string>,
+      userAttributes?: string[],
+      tenantAttributes?: string[]
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `200` | Yes | — |
+
+
+
+---

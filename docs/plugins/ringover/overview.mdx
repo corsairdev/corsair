@@ -1,0 +1,147 @@
+---
+title: "Ringover plugin"
+sidebarTitle: "Overview"
+description: "Manage Ringover calls, SMS, WhatsApp, campaigns, contacts, teams and workflows, and receive signed notifications."
+---
+
+Use **Ringover** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Store the public access token with set_api_key. Set region to eu (default) or us. Use the documented pagination fields on each list. Webhook verification needs the public URL provided by Hub. Direct SDK delivery without that URL is unsupported. For Hub webhooks store JSON with signingKey and, for contact.call, contactKey using set_webhook_signature. Preserve the public URL, raw body and all Ringover signature headers. Deduplicate deliveries at the receiver.
+Accepts V1 HS512 JWT and V3 HMAC-SHA256 signatures, preferring V3 on dual-signed events. Contact search only supplies a shared secret and is excluded. Omits credential and webhook management, SCIM, binary and CSV uploads, undocumented success payloads on reads and deprecated routes. Status-only writes return the exact documented HTTP status.
+See the [API reference](https://developer.ringover.com/). Store credentials separately for each account. Configuration options apply only to the default tenant without an explicit account.
+
+**What you get:**
+
+- 170 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ringover better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ringover better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ringover better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ringover better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ringover } from '@corsair-dev/ringover';
+
+export const corsair = createCorsair({
+	plugins: [
+		ringover({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Ringover API key before the first call: `pnpm corsair setup --plugin=ringover --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+ringover({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ringover',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`teams.getTeams`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ringover.api.teams.getTeams({});
+```
+
+
+**`sms.postPushSms`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ringover.api.sms.postPushSms({
+	body: { from_number: 'from_number_1', to_number: 'to_number_1', content: 'Example' },
+});
+```
+
+
+See the full list on the [API](/plugins/ringover/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/ringover/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ringover/api">
+    Every `ringover.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/ringover/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,4834 @@
+---
+title: "Orb API: Credit"
+sidebarTitle: "Credit"
+description: "Orb API reference for Credit: 18 `orb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Orb API reference](/plugins/orb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createLedgerEntry
+
+`credit.createLedgerEntry`
+
+Create ledger entry
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.credit.createLedgerEntry({
+	customer_id: 'sample',
+	'Idempotency-Key': 'sample',
+	body: { entry_type: 'increment', amount: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| null` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata?: Record<string, string | null> | null,
+  currency?: string | null,
+  description?: string | null,
+  entry_type: increment,
+  amount: number,
+  expiry_date?: string | string | null,
+  effective_date?: string | string | null,
+  per_unit_cost_basis?: string | null,
+  invoice_settings?: {
+    auto_collection: boolean,
+    net_terms?: number | null,
+    memo?: string | null,
+    require_successful_payment?: boolean,
+    invoice_date?: string | string | null,
+    custom_due_date?: string | string | null,
+    item_id?: string | null,
+    mark_as_paid?: boolean,
+    payment_external_id?: string | null
+  } | null,
+  filters?: {
+    field: item_id,
+    operator: includes | excludes,
+    values: string[]
+  }[] | null
+} | {
+  metadata?: Record<string, string | null> | null,
+  currency?: string | null,
+  description?: string | null,
+  entry_type: decrement,
+  amount: number
+} | {
+  metadata?: Record<string, string | null> | null,
+  currency?: string | null,
+  description?: string | null,
+  entry_type: expiration_change,
+  amount?: number | null,
+  expiry_date?: string | string | null,
+  block_id?: string | null,
+  target_expiry_date: string
+} | {
+  metadata?: Record<string, string | null> | null,
+  currency?: string | null,
+  description?: string | null,
+  entry_type: void,
+  block_id: string,
+  void_reason?: refund | null,
+  amount: number
+} | {
+  metadata?: Record<string, string | null> | null,
+  currency?: string | null,
+  description?: string | null,
+  entry_type: amendment,
+  amount: number,
+  block_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  ledger_sequence_number: number,
+  entry_status: committed | pending,
+  customer: {
+    id: string,
+    external_customer_id: string | null
+  },
+  starting_balance: number,
+  ending_balance: number,
+  amount: number,
+  currency: string,
+  created_at: string,
+  description: string | null,
+  credit_block: {
+    id: string,
+    expiry_date: string | null,
+    per_unit_cost_basis: string | null,
+    filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[]
+  },
+  actor: {
+    type: user,
+    id: string,
+    name: string | null
+  } | {
+    type: api_key,
+    id: string,
+    name: string | null
+  } | null,
+  entry_type: increment,
+  created_invoices?: {
+    voided_at: string | null,
+    paid_at: string | null,
+    issued_at: string | null,
+    scheduled_issue_at: string | null,
+    auto_collection: {
+      next_attempt_at: string | null,
+      previously_attempted_at: string | null,
+      enabled: boolean | null,
+      num_attempts: number | null
+    },
+    issue_failed_at: string | null,
+    sync_failed_at: string | null,
+    payment_failed_at: string | null,
+    payment_started_at: string | null,
+    amount_due: string,
+    created_at: string,
+    currency: string,
+    customer: {
+      id: string,
+      external_customer_id: string | null
+    },
+    billing_entity_id: string | null,
+    due_date: string | null,
+    service_period_start: string | null,
+    service_period_end: string | null,
+    id: string,
+    invoice_number: string,
+    subscription: {
+      id: string
+    } | null,
+    total: string,
+    customer_balance_transactions: {
+      id: string,
+      created_at: string,
+      starting_balance: string,
+      ending_balance: string,
+      amount: string,
+      action: applied_to_invoice | manual_adjustment | prorated_refund | revert_prorated_refund | return_from_voiding | credit_note_applied | credit_note_voided | overpayment_refund | external_payment | small_invoice_carryover | prepaid_commit_cancel,
+      description: string | null,
+      invoice: {
+        id: string
+      } | null,
+      type: increment | decrement,
+      credit_note: {
+        id: string
+      } | null
+    }[],
+    status: issued | paid | synced | void | draft,
+    invoice_source: subscription | partial | one_off,
+    will_auto_issue: boolean,
+    eligible_to_issue_at: string | null,
+    memo: string | null,
+    credit_notes: {
+      id: string,
+      credit_note_number: string,
+      reason: string,
+      total: string,
+      voided_at: string | null,
+      type: string,
+      memo: string | null
+    }[],
+    payment_received_at: string | null,
+    payment_attempts: {
+      id: string,
+      payment_provider: stripe | adyen | null,
+      payment_provider_id: string | null,
+      amount: string,
+      succeeded: boolean,
+      created_at: string
+    }[],
+    discount: JsonValue | null,
+    discounts: (
+      {
+        discount_type: percentage,
+        applies_to_price_ids?: string[] | null | null,
+        filters?: {
+          field: JsonValue,
+          operator: JsonValue,
+          values: JsonValue
+        }[] | null | null,
+        reason?: string | null | null,
+        percentage_discount: number
+      } | {
+        discount_type: amount,
+        applies_to_price_ids?: string[] | null | null,
+        filters?: {
+          field: JsonValue,
+          operator: JsonValue,
+          values: JsonValue
+        }[] | null | null,
+        reason?: string | null | null,
+        amount_discount: string
+      } | {
+        discount_type: trial,
+        applies_to_price_ids?: string[] | null | null,
+        filters?: {
+          field: JsonValue,
+          operator: JsonValue,
+          values: JsonValue
+        }[] | null | null,
+        reason?: string | null | null,
+        trial_amount_discount?: string | null | null,
+        trial_percentage_discount?: number | null | null
+      } | {
+        discount_type: tiered_percentage,
+        applies_to_price_ids?: string[] | null | null,
+        filters?: {
+          field: JsonValue,
+          operator: JsonValue,
+          values: JsonValue
+        }[] | null | null,
+        reason?: string | null | null,
+        tiers: {
+          lower_bound: number,
+          upper_bound?: JsonValue | null | null,
+          percentage: number
+        }[]
+      }
+    )[],
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null,
+    line_items: {
+      amount: string,
+      end_date: string,
+      grouping: string | null,
+      adjustments: (
+        {
+          id: string,
+          is_invoice_level: boolean,
+          filters: JsonValue[],
+          applies_to_price_ids: JsonValue[],
+          reason: JsonValue | null,
+          replaces_adjustment_id: JsonValue | null,
+          adjustment_type: usage_discount,
+          usage_discount: number,
+          amount: string
+        } | {
+          id: string,
+          is_invoice_level: boolean,
+          filters: JsonValue[],
+          applies_to_price_ids: JsonValue[],
+          reason: JsonValue | null,
+          replaces_adjustment_id: JsonValue | null,
+          adjustment_type: amount_discount,
+          amount_discount: string,
+          amount: string
+        } | {
+          id: string,
+          is_invoice_level: boolean,
+          filters: JsonValue[],
+          applies_to_price_ids: JsonValue[],
+          reason: JsonValue | null,
+          replaces_adjustment_id: JsonValue | null,
+          adjustment_type: percentage_discount,
+          percentage_discount: number,
+          amount: string
+        } | {
+          id: string,
+          is_invoice_level: boolean,
+          filters: JsonValue[],
+          applies_to_price_ids: JsonValue[],
+          reason: JsonValue | null,
+          replaces_adjustment_id: JsonValue | null,
+          adjustment_type: tiered_percentage_discount,
+          tiers: JsonValue[],
+          amount: string
+        } | {
+          id: string,
+          is_invoice_level: boolean,
+          filters: JsonValue[],
+          applies_to_price_ids: JsonValue[],
+          reason: JsonValue | null,
+          replaces_adjustment_id: JsonValue | null,
+          adjustment_type: minimum,
+          minimum_amount: string,
+          item_id: string,
+          prorated?: boolean | null,
+          amount: string
+        } | {
+          id: string,
+          is_invoice_level: boolean,
+          filters: JsonValue[],
+          applies_to_price_ids: JsonValue[],
+          reason: JsonValue | null,
+          replaces_adjustment_id: JsonValue | null,
+          adjustment_type: maximum,
+          maximum_amount: string,
+          amount: string
+        }
+      )[],
+      name: string,
+      quantity: number,
+      start_date: string,
+      subtotal: string,
+      adjusted_subtotal: string,
+      credits_applied: string,
+      partially_invoiced_amount: string,
+      sub_line_items: (
+        {
+          amount: string,
+          name: string,
+          quantity: number,
+          grouping: JsonValue | null,
+          type: matrix,
+          scaled_quantity?: JsonValue | null | null,
+          matrix_config: {
+            dimension_values: JsonValue
+          }
+        } | {
+          amount: string,
+          name: string,
+          quantity: number,
+          grouping: JsonValue | null,
+          type: tier,
+          tier_config: {
+            first_unit: JsonValue,
+            last_unit: JsonValue,
+            unit_amount: JsonValue
+          }
+        } | {
+          amount: string,
+          name: string,
+          quantity: number,
+          grouping: JsonValue | null,
+          type: 'null'
+        }
+      )[],
+      tax_amounts: {
+        tax_rate_description: string,
+        tax_rate_percentage: string | null,
+        amount: string,
+        tax_reason?: taxed | reverse_charge | customer_exempt | product_exempt | not_registered | zero_rated | not_taxed_other | null | null
+      }[],
+      id: string,
+      price: {
+        model_type: unit,
+        unit_config: {
+          unit_amount: string,
+          scaling_factor?: JsonValue | null | null,
+          prorated?: boolean | null
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: tiered,
+        tiered_config: {
+          tiers: JsonValue[],
+          prorated?: boolean | null
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: bulk,
+        bulk_config: {
+          tiers: JsonValue[]
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: bulk_with_filters,
+        bulk_with_filters_config: {
+          tiers: JsonValue[],
+          filters: JsonValue[]
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: package,
+        package_config: {
+          package_amount: string,
+          package_size: number
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: matrix,
+        matrix_config: {
+          dimensions: JsonValue[],
+          default_unit_amount: string,
+          scaling_factor?: JsonValue | null | null,
+          matrix_values: JsonValue[]
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: threshold_total_amount,
+        threshold_total_amount_config: {
+          consumption_table: JsonValue[],
+          prorate?: JsonValue | null | null
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: tiered_package,
+        tiered_package_config: {
+          tiers: JsonValue[],
+          package_size: string
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: tiered_with_minimum,
+        tiered_with_minimum_config: {
+          tiers: JsonValue[],
+          hide_zero_amount_tiers?: boolean | null,
+          prorate?: boolean | null
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: grouped_tiered,
+        grouped_tiered_config: {
+          tiers: JsonValue[],
+          grouping_key: string
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: grouped_tiered_matrix,
+        grouped_tiered_matrix_config: {
+          dimension: string,
+          default_unit_amount: string,
+… 2,009 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createLedgerEntryExternalId
+
+`credit.createLedgerEntryExternalId`
+
+Create ledger entry by external ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.credit.createLedgerEntryExternalId({
+	external_customer_id: 'sample',
+	'Idempotency-Key': 'sample',
+	body: { entry_type: 'increment', amount: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_customer_id` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata?: Record<string, string | null> | null,
+  currency?: string | null,
+  description?: string | null,
+  entry_type: increment,
+  amount: number,
+  expiry_date?: string | string | null,
+  effective_date?: string | string | null,
+  per_unit_cost_basis?: string | null,
+  invoice_settings?: {
+    auto_collection: boolean,
+    net_terms?: number | null,
+    memo?: string | null,
+    require_successful_payment?: boolean,
+    invoice_date?: string | string | null,
+    custom_due_date?: string | string | null,
+    item_id?: string | null,
+    mark_as_paid?: boolean,
+    payment_external_id?: string | null
+  } | null,
+  filters?: {
+    field: item_id,
+    operator: includes | excludes,
+    values: string[]
+  }[] | null
+} | {
+  metadata?: Record<string, string | null> | null,
+  currency?: string | null,
+  description?: string | null,
+  entry_type: decrement,
+  amount: number
+} | {
+  metadata?: Record<string, string | null> | null,
+  currency?: string | null,
+  description?: string | null,
+  entry_type: expiration_change,
+  amount?: number | null,
+  expiry_date?: string | string | null,
+  block_id?: string | null,
+  target_expiry_date: string
+} | {
+  metadata?: Record<string, string | null> | null,
+  currency?: string | null,
+  description?: string | null,
+  entry_type: void,
+  block_id: string,
+  void_reason?: refund | null,
+  amount: number
+} | {
+  metadata?: Record<string, string | null> | null,
+  currency?: string | null,
+  description?: string | null,
+  entry_type: amendment,
+  amount: number,
+  block_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  ledger_sequence_number: number,
+  entry_status: committed | pending,
+  customer: {
+    id: string,
+    external_customer_id: string | null
+  },
+  starting_balance: number,
+  ending_balance: number,
+  amount: number,
+  currency: string,
+  created_at: string,
+  description: string | null,
+  credit_block: {
+    id: string,
+    expiry_date: string | null,
+    per_unit_cost_basis: string | null,
+    filters: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[]
+  },
+  actor: {
+    type: user,
+    id: string,
+    name: string | null
+  } | {
+    type: api_key,
+    id: string,
+    name: string | null
+  } | null,
+  entry_type: increment,
+  created_invoices?: {
+    voided_at: string | null,
+    paid_at: string | null,
+    issued_at: string | null,
+    scheduled_issue_at: string | null,
+    auto_collection: {
+      next_attempt_at: string | null,
+      previously_attempted_at: string | null,
+      enabled: boolean | null,
+      num_attempts: number | null
+    },
+    issue_failed_at: string | null,
+    sync_failed_at: string | null,
+    payment_failed_at: string | null,
+    payment_started_at: string | null,
+    amount_due: string,
+    created_at: string,
+    currency: string,
+    customer: {
+      id: string,
+      external_customer_id: string | null
+    },
+    billing_entity_id: string | null,
+    due_date: string | null,
+    service_period_start: string | null,
+    service_period_end: string | null,
+    id: string,
+    invoice_number: string,
+    subscription: {
+      id: string
+    } | null,
+    total: string,
+    customer_balance_transactions: {
+      id: string,
+      created_at: string,
+      starting_balance: string,
+      ending_balance: string,
+      amount: string,
+      action: applied_to_invoice | manual_adjustment | prorated_refund | revert_prorated_refund | return_from_voiding | credit_note_applied | credit_note_voided | overpayment_refund | external_payment | small_invoice_carryover | prepaid_commit_cancel,
+      description: string | null,
+      invoice: {
+        id: string
+      } | null,
+      type: increment | decrement,
+      credit_note: {
+        id: string
+      } | null
+    }[],
+    status: issued | paid | synced | void | draft,
+    invoice_source: subscription | partial | one_off,
+    will_auto_issue: boolean,
+    eligible_to_issue_at: string | null,
+    memo: string | null,
+    credit_notes: {
+      id: string,
+      credit_note_number: string,
+      reason: string,
+      total: string,
+      voided_at: string | null,
+      type: string,
+      memo: string | null
+    }[],
+    payment_received_at: string | null,
+    payment_attempts: {
+      id: string,
+      payment_provider: stripe | adyen | null,
+      payment_provider_id: string | null,
+      amount: string,
+      succeeded: boolean,
+      created_at: string
+    }[],
+    discount: JsonValue | null,
+    discounts: (
+      {
+        discount_type: percentage,
+        applies_to_price_ids?: string[] | null | null,
+        filters?: {
+          field: JsonValue,
+          operator: JsonValue,
+          values: JsonValue
+        }[] | null | null,
+        reason?: string | null | null,
+        percentage_discount: number
+      } | {
+        discount_type: amount,
+        applies_to_price_ids?: string[] | null | null,
+        filters?: {
+          field: JsonValue,
+          operator: JsonValue,
+          values: JsonValue
+        }[] | null | null,
+        reason?: string | null | null,
+        amount_discount: string
+      } | {
+        discount_type: trial,
+        applies_to_price_ids?: string[] | null | null,
+        filters?: {
+          field: JsonValue,
+          operator: JsonValue,
+          values: JsonValue
+        }[] | null | null,
+        reason?: string | null | null,
+        trial_amount_discount?: string | null | null,
+        trial_percentage_discount?: number | null | null
+      } | {
+        discount_type: tiered_percentage,
+        applies_to_price_ids?: string[] | null | null,
+        filters?: {
+          field: JsonValue,
+          operator: JsonValue,
+          values: JsonValue
+        }[] | null | null,
+        reason?: string | null | null,
+        tiers: {
+          lower_bound: number,
+          upper_bound?: JsonValue | null | null,
+          percentage: number
+        }[]
+      }
+    )[],
+    minimum: {
+      minimum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    minimum_amount: string | null,
+    maximum: {
+      maximum_amount: string,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[],
+      applies_to_price_ids: string[]
+    } | null,
+    maximum_amount: string | null,
+    line_items: {
+      amount: string,
+      end_date: string,
+      grouping: string | null,
+      adjustments: (
+        {
+          id: string,
+          is_invoice_level: boolean,
+          filters: JsonValue[],
+          applies_to_price_ids: JsonValue[],
+          reason: JsonValue | null,
+          replaces_adjustment_id: JsonValue | null,
+          adjustment_type: usage_discount,
+          usage_discount: number,
+          amount: string
+        } | {
+          id: string,
+          is_invoice_level: boolean,
+          filters: JsonValue[],
+          applies_to_price_ids: JsonValue[],
+          reason: JsonValue | null,
+          replaces_adjustment_id: JsonValue | null,
+          adjustment_type: amount_discount,
+          amount_discount: string,
+          amount: string
+        } | {
+          id: string,
+          is_invoice_level: boolean,
+          filters: JsonValue[],
+          applies_to_price_ids: JsonValue[],
+          reason: JsonValue | null,
+          replaces_adjustment_id: JsonValue | null,
+          adjustment_type: percentage_discount,
+          percentage_discount: number,
+          amount: string
+        } | {
+          id: string,
+          is_invoice_level: boolean,
+          filters: JsonValue[],
+          applies_to_price_ids: JsonValue[],
+          reason: JsonValue | null,
+          replaces_adjustment_id: JsonValue | null,
+          adjustment_type: tiered_percentage_discount,
+          tiers: JsonValue[],
+          amount: string
+        } | {
+          id: string,
+          is_invoice_level: boolean,
+          filters: JsonValue[],
+          applies_to_price_ids: JsonValue[],
+          reason: JsonValue | null,
+          replaces_adjustment_id: JsonValue | null,
+          adjustment_type: minimum,
+          minimum_amount: string,
+          item_id: string,
+          prorated?: boolean | null,
+          amount: string
+        } | {
+          id: string,
+          is_invoice_level: boolean,
+          filters: JsonValue[],
+          applies_to_price_ids: JsonValue[],
+          reason: JsonValue | null,
+          replaces_adjustment_id: JsonValue | null,
+          adjustment_type: maximum,
+          maximum_amount: string,
+          amount: string
+        }
+      )[],
+      name: string,
+      quantity: number,
+      start_date: string,
+      subtotal: string,
+      adjusted_subtotal: string,
+      credits_applied: string,
+      partially_invoiced_amount: string,
+      sub_line_items: (
+        {
+          amount: string,
+          name: string,
+          quantity: number,
+          grouping: JsonValue | null,
+          type: matrix,
+          scaled_quantity?: JsonValue | null | null,
+          matrix_config: {
+            dimension_values: JsonValue
+          }
+        } | {
+          amount: string,
+          name: string,
+          quantity: number,
+          grouping: JsonValue | null,
+          type: tier,
+          tier_config: {
+            first_unit: JsonValue,
+            last_unit: JsonValue,
+            unit_amount: JsonValue
+          }
+        } | {
+          amount: string,
+          name: string,
+          quantity: number,
+          grouping: JsonValue | null,
+          type: 'null'
+        }
+      )[],
+      tax_amounts: {
+        tax_rate_description: string,
+        tax_rate_percentage: string | null,
+        amount: string,
+        tax_reason?: taxed | reverse_charge | customer_exempt | product_exempt | not_registered | zero_rated | not_taxed_other | null | null
+      }[],
+      id: string,
+      price: {
+        model_type: unit,
+        unit_config: {
+          unit_amount: string,
+          scaling_factor?: JsonValue | null | null,
+          prorated?: boolean | null
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: tiered,
+        tiered_config: {
+          tiers: JsonValue[],
+          prorated?: boolean | null
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: bulk,
+        bulk_config: {
+          tiers: JsonValue[]
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: bulk_with_filters,
+        bulk_with_filters_config: {
+          tiers: JsonValue[],
+          filters: JsonValue[]
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: package,
+        package_config: {
+          package_amount: string,
+          package_size: number
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: matrix,
+        matrix_config: {
+          dimensions: JsonValue[],
+          default_unit_amount: string,
+          scaling_factor?: JsonValue | null | null,
+          matrix_values: JsonValue[]
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: threshold_total_amount,
+        threshold_total_amount_config: {
+          consumption_table: JsonValue[],
+          prorate?: JsonValue | null | null
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: tiered_package,
+        tiered_package_config: {
+          tiers: JsonValue[],
+          package_size: string
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: tiered_with_minimum,
+        tiered_with_minimum_config: {
+          tiers: JsonValue[],
+          hide_zero_amount_tiers?: boolean | null,
+          prorate?: boolean | null
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: grouped_tiered,
+        grouped_tiered_config: {
+          tiers: JsonValue[],
+          grouping_key: string
+        },
+        id: string,
+        name: string,
+        external_price_id: string | null,
+        replaces_price_id: string | null,
+        price_type: usage_price | fixed_price | composite_price,
+        created_at: string,
+        cadence: one_time | monthly | quarterly | semi_annual | annual | custom,
+        billing_mode: in_advance | in_arrear,
+        billing_cycle_configuration: {
+          duration: number,
+          duration_unit: day | month
+        },
+        invoicing_cycle_configuration: {
+          duration: JsonValue,
+          duration_unit: JsonValue
+        } | null,
+        billable_metric: {
+          id: JsonValue
+        } | null,
+        dimensional_price_configuration?: {
+          dimensional_price_group_id: JsonValue,
+          dimension_values: JsonValue
+        } | null | null,
+        fixed_price_quantity: number | null,
+        plan_phase_order: number | null,
+        currency: string,
+        conversion_rate: number | null,
+        conversion_rate_config: JsonValue | null,
+        item: {
+          id: string,
+          name: string
+        },
+        credit_allocation: {
+          currency: JsonValue,
+          allows_rollover: JsonValue,
+          custom_expiration: JsonValue,
+          filters?: JsonValue | null,
+          license_type_id?: JsonValue | null
+        } | null,
+        composite_price_filters: JsonValue[] | null,
+        invoice_grouping_key: string | null,
+        license_type?: {
+          id: JsonValue,
+          name: JsonValue,
+          grouping_key: JsonValue
+        } | null | null,
+        discount: JsonValue | null,
+        minimum: {
+          minimum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        minimum_amount: string | null,
+        maximum: {
+          maximum_amount: JsonValue,
+          filters: JsonValue,
+          applies_to_price_ids: JsonValue
+        } | null,
+        maximum_amount: string | null
+      } | {
+        model_type: grouped_tiered_matrix,
+        grouped_tiered_matrix_config: {
+          dimension: string,
+          default_unit_amount: string,
+… 2,009 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTopUp
+
+`credit.createTopUp`
+
+Create top-up
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.credit.createTopUp({
+	customer_id: 'sample',
+	'Idempotency-Key': 'sample',
+	body: {
+		currency: 'sample',
+		threshold: 'sample',
+		amount: 'sample',
+		per_unit_cost_basis: 'sample',
+		invoice_settings: { auto_collection: true, net_terms: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| null` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  currency: string,
+  threshold: string,
+  amount: string,
+  per_unit_cost_basis: string,
+  invoice_settings: {
+    auto_collection: boolean,
+    net_terms: number,
+    memo?: string | null,
+    require_successful_payment?: boolean
+  },
+  expires_after?: number | null,
+  expires_after_unit?: day | month | null,
+  active_from?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `threshold` | `string` | Yes | — |
+| `amount` | `string` | Yes | — |
+| `per_unit_cost_basis` | `string` | Yes | — |
+| `invoice_settings` | `object` | Yes | — |
+| `expires_after` | `number \| null \| null` | No | — |
+| `expires_after_unit` | `day \| month \| null \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `active` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice_settings full type">
+
+```text
+{
+  auto_collection: boolean,
+  net_terms: number,
+  memo?: string | null | null,
+  require_successful_payment?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTopUpExternalId
+
+`credit.createTopUpExternalId`
+
+Create top-up by external ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.credit.createTopUpExternalId({
+	external_customer_id: 'sample',
+	'Idempotency-Key': 'sample',
+	body: {
+		currency: 'sample',
+		threshold: 'sample',
+		amount: 'sample',
+		per_unit_cost_basis: 'sample',
+		invoice_settings: { auto_collection: true, net_terms: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_customer_id` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  currency: string,
+  threshold: string,
+  amount: string,
+  per_unit_cost_basis: string,
+  invoice_settings: {
+    auto_collection: boolean,
+    net_terms: number,
+    memo?: string | null,
+    require_successful_payment?: boolean
+  },
+  expires_after?: number | null,
+  expires_after_unit?: day | month | null,
+  active_from?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `threshold` | `string` | Yes | — |
+| `amount` | `string` | Yes | — |
+| `per_unit_cost_basis` | `string` | Yes | — |
+| `invoice_settings` | `object` | Yes | — |
+| `expires_after` | `number \| null \| null` | No | — |
+| `expires_after_unit` | `day \| month \| null \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `active` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice_settings full type">
+
+```text
+{
+  auto_collection: boolean,
+  net_terms: number,
+  memo?: string | null | null,
+  require_successful_payment?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCreditBlock
+
+`credit.deleteCreditBlock`
+
+Delete credit block
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.credit.deleteCreditBlock({ block_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteTopUp
+
+`credit.deleteTopUp`
+
+Deactivate top-up
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.credit.deleteTopUp({ top_up_id: 'sample', customer_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top_up_id` | `string` | Yes | — |
+| `customer_id` | `string \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteTopUpExternalId
+
+`credit.deleteTopUpExternalId`
+
+Deactivate top-up by external ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.credit.deleteTopUpExternalId({ top_up_id: 'sample', external_customer_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top_up_id` | `string` | Yes | — |
+| `external_customer_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## fetchCreditBlock
+
+`credit.fetchCreditBlock`
+
+Fetch credit block
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.credit.fetchCreditBlock({ block_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `balance` | `number` | Yes | — |
+| `effective_date` | `string \| null` | Yes | — |
+| `expiry_date` | `string \| null` | Yes | — |
+| `per_unit_cost_basis` | `string \| null` | Yes | — |
+| `status` | `active \| pending_payment \| deleted` | Yes | — |
+| `maximum_initial_balance` | `number \| null` | Yes | — |
+| `filters` | `object[]` | Yes | — |
+| `credit_block_source` | `allocation \| top_up \| commitment \| manual` | Yes | — |
+| `credit_allocation` | `object \| null` | No | — |
+| `credit_commitment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: price_id | item_id | price_type | currency | pricing_unit_id,
+  operator: includes | excludes,
+  values: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="credit_allocation full type">
+
+```text
+{
+  currency: string,
+  allows_rollover: boolean,
+  custom_expiration: {
+    duration: number,
+    duration_unit: day | month
+  } | null,
+  filters?: {
+    field: price_id | item_id | price_type | currency | pricing_unit_id,
+    operator: includes | excludes,
+    values: string[]
+  }[] | null,
+  license_type_id?: string | null | null,
+  item_id: string
+} | null | null
+```
+</Accordion>
+
+<Accordion title="credit_commitment full type">
+
+```text
+{
+  id: string,
+  subscription_id?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fetchCustomerCreditBalanceSummary
+
+`credit.fetchCustomerCreditBalanceSummary`
+
+Fetch customer credit balance summary
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.credit.fetchCustomerCreditBalanceSummary({ customer_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| null` | Yes | — |
+| `currency` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | Yes | — |
+| `balance` | `number` | Yes | — |
+| `pending_payment_balance` | `number` | Yes | — |
+| `next_expiry_date` | `string \| null` | Yes | — |
+| `next_expiry_balance` | `number \| null` | Yes | — |
+
+
+
+---
+
+## fetchCustomerCreditBalanceSummaryExternalId
+
+`credit.fetchCustomerCreditBalanceSummaryExternalId`
+
+Fetch customer credit balance summary by external customer id
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.credit.fetchCustomerCreditBalanceSummaryExternalId({ external_customer_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_customer_id` | `string` | Yes | — |
+| `currency` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | Yes | — |
+| `balance` | `number` | Yes | — |
+| `pending_payment_balance` | `number` | Yes | — |
+| `next_expiry_date` | `string \| null` | Yes | — |
+| `next_expiry_balance` | `number \| null` | Yes | — |
+
+
+
+---
+
+## fetchCustomerCredits
+
+`credit.fetchCustomerCredits`
+
+Fetch customer credit balance
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.credit.fetchCustomerCredits({ customer_id: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| null` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `include_all_blocks` | `boolean` | No | — |
+| `effective_date[gte]` | `string \| null` | No | — |
+| `effective_date[gt]` | `string \| null` | No | — |
+| `effective_date[lt]` | `string \| null` | No | — |
+| `effective_date[lte]` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  balance: number,
+  effective_date: string | null,
+  expiry_date: string | null,
+  per_unit_cost_basis: string | null,
+  status: active | pending_payment,
+  maximum_initial_balance: number | null,
+  filters: {
+    field: item_id,
+    operator: includes | excludes,
+    values: string[]
+  }[],
+  credit_block_source: allocation | top_up | commitment | manual,
+  credit_allocation?: {
+    currency: string,
+    allows_rollover: boolean,
+    custom_expiration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    filters?: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    license_type_id?: string | null | null,
+    item_id: string
+  } | null | null,
+  credit_commitment?: {
+    id: string,
+    subscription_id?: string | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fetchCustomerCreditsExternalId
+
+`credit.fetchCustomerCreditsExternalId`
+
+Fetch customer credit balance by external customer id
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.credit.fetchCustomerCreditsExternalId({ external_customer_id: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_customer_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `include_all_blocks` | `boolean` | No | — |
+| `effective_date[gte]` | `string \| null` | No | — |
+| `effective_date[gt]` | `string \| null` | No | — |
+| `effective_date[lt]` | `string \| null` | No | — |
+| `effective_date[lte]` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  balance: number,
+  effective_date: string | null,
+  expiry_date: string | null,
+  per_unit_cost_basis: string | null,
+  status: active | pending_payment,
+  maximum_initial_balance: number | null,
+  filters: {
+    field: item_id,
+    operator: includes | excludes,
+    values: string[]
+  }[],
+  credit_block_source: allocation | top_up | commitment | manual,
+  credit_allocation?: {
+    currency: string,
+    allows_rollover: boolean,
+    custom_expiration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    filters?: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    license_type_id?: string | null | null,
+    item_id: string
+  } | null | null,
+  credit_commitment?: {
+    id: string,
+    subscription_id?: string | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fetchCustomerCreditsLedger
+
+`credit.fetchCustomerCreditsLedger`
+
+Fetch customer credits ledger
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.credit.fetchCustomerCreditsLedger({ customer_id: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| null` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `minimum_amount` | `string \| null` | No | — |
+| `entry_type` | `increment \| decrement \| expiration_change \| credit_block_expiry \| void \| void_initiated \| amendment \| null` | No | — |
+| `entry_status` | `committed \| pending \| null` | No | — |
+| `created_at[gte]` | `string \| null` | No | — |
+| `created_at[gt]` | `string \| null` | No | — |
+| `created_at[lt]` | `string \| null` | No | — |
+| `created_at[lte]` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id: string,
+    ledger_sequence_number: number,
+    entry_status: committed | pending,
+    customer: {
+      id: string,
+      external_customer_id: string | null
+    },
+    starting_balance: number,
+    ending_balance: number,
+    amount: number,
+    currency: string,
+    created_at: string,
+    description: string | null,
+    credit_block: {
+      id: string,
+      expiry_date: string | null,
+      per_unit_cost_basis: string | null,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[]
+    },
+    actor: {
+      type: user,
+      id: string,
+      name: string | null
+    } | {
+      type: api_key,
+      id: string,
+      name: string | null
+    } | null,
+    entry_type: increment,
+    created_invoices?: {
+      voided_at: string | null,
+      paid_at: string | null,
+      issued_at: string | null,
+      scheduled_issue_at: string | null,
+      auto_collection: {
+        next_attempt_at: string | null,
+        previously_attempted_at: string | null,
+        enabled: boolean | null,
+        num_attempts: number | null
+      },
+      issue_failed_at: string | null,
+      sync_failed_at: string | null,
+      payment_failed_at: string | null,
+      payment_started_at: string | null,
+      amount_due: string,
+      created_at: string,
+      currency: string,
+      customer: {
+        id: string,
+        external_customer_id: string | null
+      },
+      billing_entity_id: string | null,
+      due_date: string | null,
+      service_period_start: string | null,
+      service_period_end: string | null,
+      id: string,
+      invoice_number: string,
+      subscription: {
+        id: string
+      } | null,
+      total: string,
+      customer_balance_transactions: {
+        id: string,
+        created_at: string,
+        starting_balance: string,
+        ending_balance: string,
+        amount: string,
+        action: applied_to_invoice | manual_adjustment | prorated_refund | revert_prorated_refund | return_from_voiding | credit_note_applied | credit_note_voided | overpayment_refund | external_payment | small_invoice_carryover | prepaid_commit_cancel,
+        description: string | null,
+        invoice: {
+          id: JsonValue
+        } | null,
+        type: increment | decrement,
+        credit_note: {
+          id: JsonValue
+        } | null
+      }[],
+      status: issued | paid | synced | void | draft,
+      invoice_source: subscription | partial | one_off,
+      will_auto_issue: boolean,
+      eligible_to_issue_at: string | null,
+      memo: string | null,
+      credit_notes: {
+        id: string,
+        credit_note_number: string,
+        reason: string,
+        total: string,
+        voided_at: string | null,
+        type: string,
+        memo: string | null
+      }[],
+      payment_received_at: string | null,
+      payment_attempts: {
+        id: string,
+        payment_provider: stripe | adyen | null,
+        payment_provider_id: string | null,
+        amount: string,
+        succeeded: boolean,
+        created_at: string
+      }[],
+      discount: JsonValue | null,
+      discounts: (
+        {
+          discount_type: percentage,
+          applies_to_price_ids?: JsonValue | null | null,
+          filters?: JsonValue | null | null,
+          reason?: JsonValue | null | null,
+          percentage_discount: number
+        } | {
+          discount_type: amount,
+          applies_to_price_ids?: JsonValue | null | null,
+          filters?: JsonValue | null | null,
+          reason?: JsonValue | null | null,
+          amount_discount: string
+        } | {
+          discount_type: trial,
+          applies_to_price_ids?: JsonValue | null | null,
+          filters?: JsonValue | null | null,
+          reason?: JsonValue | null | null,
+          trial_amount_discount?: JsonValue | null | null,
+          trial_percentage_discount?: JsonValue | null | null
+        } | {
+          discount_type: tiered_percentage,
+          applies_to_price_ids?: JsonValue | null | null,
+          filters?: JsonValue | null | null,
+          reason?: JsonValue | null | null,
+          tiers: JsonValue[]
+        }
+      )[],
+      minimum: {
+        minimum_amount: string,
+        filters: {
+          field: JsonValue,
+          operator: JsonValue,
+          values: JsonValue
+        }[],
+        applies_to_price_ids: string[]
+      } | null,
+      minimum_amount: string | null,
+      maximum: {
+        maximum_amount: string,
+        filters: {
+          field: JsonValue,
+          operator: JsonValue,
+          values: JsonValue
+        }[],
+        applies_to_price_ids: string[]
+      } | null,
+      maximum_amount: string | null,
+      line_items: {
+        amount: string,
+        end_date: string,
+        grouping: string | null,
+        adjustments: JsonValue[],
+        name: string,
+        quantity: number,
+        start_date: string,
+        subtotal: string,
+        adjusted_subtotal: string,
+        credits_applied: string,
+        partially_invoiced_amount: string,
+        sub_line_items: JsonValue[],
+        tax_amounts: {
+          tax_rate_description: JsonValue,
+          tax_rate_percentage: JsonValue,
+          amount: JsonValue,
+          tax_reason?: JsonValue | null
+        }[],
+        id: string,
+        price: {
+          model_type: JsonValue,
+          unit_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          tiered_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          bulk_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          bulk_with_filters_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          package_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          matrix_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          threshold_total_amount_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          tiered_package_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          tiered_with_minimum_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          grouped_tiered_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          grouped_tiered_matrix_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          tiered_package_with_minimum_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          package_with_allocation_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          unit_with_percent_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          matrix_with_allocation_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          tiered_matrix_with_allocation_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          matrix_with_threshold_discounts_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          tiered_with_proration_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          unit_with_proration_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          grouped_allocation_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          bulk_with_proration_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          grouped_with_prorated_minimum_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+… 671 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fetchCustomerCreditsLedgerExternalId
+
+`credit.fetchCustomerCreditsLedgerExternalId`
+
+Fetch customer credits ledger by external ID
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.credit.fetchCustomerCreditsLedgerExternalId({ external_customer_id: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_customer_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `minimum_amount` | `string \| null` | No | — |
+| `entry_type` | `increment \| decrement \| expiration_change \| credit_block_expiry \| void \| void_initiated \| amendment \| null` | No | — |
+| `entry_status` | `committed \| pending \| null` | No | — |
+| `created_at[gte]` | `string \| null` | No | — |
+| `created_at[gt]` | `string \| null` | No | — |
+| `created_at[lt]` | `string \| null` | No | — |
+| `created_at[lte]` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id: string,
+    ledger_sequence_number: number,
+    entry_status: committed | pending,
+    customer: {
+      id: string,
+      external_customer_id: string | null
+    },
+    starting_balance: number,
+    ending_balance: number,
+    amount: number,
+    currency: string,
+    created_at: string,
+    description: string | null,
+    credit_block: {
+      id: string,
+      expiry_date: string | null,
+      per_unit_cost_basis: string | null,
+      filters: {
+        field: price_id | item_id | price_type | currency | pricing_unit_id,
+        operator: includes | excludes,
+        values: string[]
+      }[]
+    },
+    actor: {
+      type: user,
+      id: string,
+      name: string | null
+    } | {
+      type: api_key,
+      id: string,
+      name: string | null
+    } | null,
+    entry_type: increment,
+    created_invoices?: {
+      voided_at: string | null,
+      paid_at: string | null,
+      issued_at: string | null,
+      scheduled_issue_at: string | null,
+      auto_collection: {
+        next_attempt_at: string | null,
+        previously_attempted_at: string | null,
+        enabled: boolean | null,
+        num_attempts: number | null
+      },
+      issue_failed_at: string | null,
+      sync_failed_at: string | null,
+      payment_failed_at: string | null,
+      payment_started_at: string | null,
+      amount_due: string,
+      created_at: string,
+      currency: string,
+      customer: {
+        id: string,
+        external_customer_id: string | null
+      },
+      billing_entity_id: string | null,
+      due_date: string | null,
+      service_period_start: string | null,
+      service_period_end: string | null,
+      id: string,
+      invoice_number: string,
+      subscription: {
+        id: string
+      } | null,
+      total: string,
+      customer_balance_transactions: {
+        id: string,
+        created_at: string,
+        starting_balance: string,
+        ending_balance: string,
+        amount: string,
+        action: applied_to_invoice | manual_adjustment | prorated_refund | revert_prorated_refund | return_from_voiding | credit_note_applied | credit_note_voided | overpayment_refund | external_payment | small_invoice_carryover | prepaid_commit_cancel,
+        description: string | null,
+        invoice: {
+          id: JsonValue
+        } | null,
+        type: increment | decrement,
+        credit_note: {
+          id: JsonValue
+        } | null
+      }[],
+      status: issued | paid | synced | void | draft,
+      invoice_source: subscription | partial | one_off,
+      will_auto_issue: boolean,
+      eligible_to_issue_at: string | null,
+      memo: string | null,
+      credit_notes: {
+        id: string,
+        credit_note_number: string,
+        reason: string,
+        total: string,
+        voided_at: string | null,
+        type: string,
+        memo: string | null
+      }[],
+      payment_received_at: string | null,
+      payment_attempts: {
+        id: string,
+        payment_provider: stripe | adyen | null,
+        payment_provider_id: string | null,
+        amount: string,
+        succeeded: boolean,
+        created_at: string
+      }[],
+      discount: JsonValue | null,
+      discounts: (
+        {
+          discount_type: percentage,
+          applies_to_price_ids?: JsonValue | null | null,
+          filters?: JsonValue | null | null,
+          reason?: JsonValue | null | null,
+          percentage_discount: number
+        } | {
+          discount_type: amount,
+          applies_to_price_ids?: JsonValue | null | null,
+          filters?: JsonValue | null | null,
+          reason?: JsonValue | null | null,
+          amount_discount: string
+        } | {
+          discount_type: trial,
+          applies_to_price_ids?: JsonValue | null | null,
+          filters?: JsonValue | null | null,
+          reason?: JsonValue | null | null,
+          trial_amount_discount?: JsonValue | null | null,
+          trial_percentage_discount?: JsonValue | null | null
+        } | {
+          discount_type: tiered_percentage,
+          applies_to_price_ids?: JsonValue | null | null,
+          filters?: JsonValue | null | null,
+          reason?: JsonValue | null | null,
+          tiers: JsonValue[]
+        }
+      )[],
+      minimum: {
+        minimum_amount: string,
+        filters: {
+          field: JsonValue,
+          operator: JsonValue,
+          values: JsonValue
+        }[],
+        applies_to_price_ids: string[]
+      } | null,
+      minimum_amount: string | null,
+      maximum: {
+        maximum_amount: string,
+        filters: {
+          field: JsonValue,
+          operator: JsonValue,
+          values: JsonValue
+        }[],
+        applies_to_price_ids: string[]
+      } | null,
+      maximum_amount: string | null,
+      line_items: {
+        amount: string,
+        end_date: string,
+        grouping: string | null,
+        adjustments: JsonValue[],
+        name: string,
+        quantity: number,
+        start_date: string,
+        subtotal: string,
+        adjusted_subtotal: string,
+        credits_applied: string,
+        partially_invoiced_amount: string,
+        sub_line_items: JsonValue[],
+        tax_amounts: {
+          tax_rate_description: JsonValue,
+          tax_rate_percentage: JsonValue,
+          amount: JsonValue,
+          tax_reason?: JsonValue | null
+        }[],
+        id: string,
+        price: {
+          model_type: JsonValue,
+          unit_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          tiered_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          bulk_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          bulk_with_filters_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          package_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          matrix_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          threshold_total_amount_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          tiered_package_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          tiered_with_minimum_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          grouped_tiered_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          grouped_tiered_matrix_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          tiered_package_with_minimum_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          package_with_allocation_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          unit_with_percent_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          matrix_with_allocation_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          tiered_matrix_with_allocation_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          matrix_with_threshold_discounts_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          tiered_with_proration_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          unit_with_proration_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          grouped_allocation_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          bulk_with_proration_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+          grouped_with_prorated_minimum_config: JsonValue,
+          id: JsonValue,
+          name: JsonValue,
+          external_price_id: JsonValue,
+          replaces_price_id: JsonValue,
+          price_type: JsonValue,
+          created_at: JsonValue,
+          cadence: JsonValue,
+          billing_mode: JsonValue,
+          billing_cycle_configuration: JsonValue,
+          invoicing_cycle_configuration: JsonValue,
+          billable_metric: JsonValue,
+          dimensional_price_configuration?: JsonValue | null,
+          fixed_price_quantity: JsonValue,
+          plan_phase_order: JsonValue,
+          currency: JsonValue,
+          conversion_rate: JsonValue,
+          conversion_rate_config: JsonValue,
+          item: JsonValue,
+          credit_allocation: JsonValue,
+          composite_price_filters: JsonValue,
+          invoice_grouping_key: JsonValue,
+          license_type?: JsonValue | null,
+          discount: JsonValue,
+          minimum: JsonValue,
+          minimum_amount: JsonValue,
+          maximum: JsonValue,
+          maximum_amount: JsonValue
+        } | {
+          model_type: JsonValue,
+… 671 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCreditBlockInvoices
+
+`credit.listCreditBlockInvoices`
+
+List invoices for credit block
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.credit.listCreditBlockInvoices({ block_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block` | `object` | Yes | — |
+| `invoices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="block full type">
+
+```text
+{
+  id: string,
+  balance: number,
+  effective_date: string | null,
+  expiry_date: string | null,
+  per_unit_cost_basis: string | null,
+  status: active | pending_payment | deleted,
+  maximum_initial_balance: number | null,
+  filters: {
+    field: price_id | item_id | price_type | currency | pricing_unit_id,
+    operator: includes | excludes,
+    values: string[]
+  }[],
+  credit_block_source: allocation | top_up | commitment | manual,
+  credit_allocation?: {
+    currency: string,
+    allows_rollover: boolean,
+    custom_expiration: {
+      duration: number,
+      duration_unit: day | month
+    } | null,
+    filters?: {
+      field: price_id | item_id | price_type | currency | pricing_unit_id,
+      operator: includes | excludes,
+      values: string[]
+    }[] | null,
+    license_type_id?: string | null | null,
+    item_id: string
+  } | null | null,
+  credit_commitment?: {
+    id: string,
+    subscription_id?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+
+<Accordion title="invoices full type">
+
+```text
+{
+  id: string,
+  invoice_number: string,
+  status: issued | paid | synced | void | draft,
+  customer: {
+    id: string,
+    external_customer_id: string | null
+  },
+  subscription: {
+    id: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopUps
+
+`credit.listTopUps`
+
+List top-ups
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.credit.listTopUps({ customer_id: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| null` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `include_inactive` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  currency: string,
+  threshold: string,
+  amount: string,
+  per_unit_cost_basis: string,
+  invoice_settings: {
+    auto_collection: boolean,
+    net_terms: number,
+    memo?: string | null | null,
+    require_successful_payment?: boolean | null
+  },
+  expires_after?: number | null | null,
+  expires_after_unit?: day | month | null | null,
+  created_at: string,
+  active: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopUpsExternalId
+
+`credit.listTopUpsExternalId`
+
+List top-ups by external ID
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.credit.listTopUpsExternalId({ external_customer_id: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_customer_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `include_inactive` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  currency: string,
+  threshold: string,
+  amount: string,
+  per_unit_cost_basis: string,
+  invoice_settings: {
+    auto_collection: boolean,
+    net_terms: number,
+    memo?: string | null | null,
+    require_successful_payment?: boolean | null
+  },
+  expires_after?: number | null | null,
+  expires_after_unit?: day | month | null | null,
+  created_at: string,
+  active: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCreditBlock
+
+`credit.updateCreditBlock`
+
+Update credit block
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.credit.updateCreditBlock({
+	block_id: 'sample',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata?: Record<string, string | null> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `balance` | `number` | Yes | — |
+| `effective_date` | `string \| null` | Yes | — |
+| `expiry_date` | `string \| null` | Yes | — |
+| `per_unit_cost_basis` | `string \| null` | Yes | — |
+| `status` | `active \| pending_payment \| deleted` | Yes | — |
+| `maximum_initial_balance` | `number \| null` | Yes | — |
+| `filters` | `object[]` | Yes | — |
+| `credit_block_source` | `allocation \| top_up \| commitment \| manual` | Yes | — |
+| `credit_allocation` | `object \| null` | No | — |
+| `credit_commitment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: price_id | item_id | price_type | currency | pricing_unit_id,
+  operator: includes | excludes,
+  values: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="credit_allocation full type">
+
+```text
+{
+  currency: string,
+  allows_rollover: boolean,
+  custom_expiration: {
+    duration: number,
+    duration_unit: day | month
+  } | null,
+  filters?: {
+    field: price_id | item_id | price_type | currency | pricing_unit_id,
+    operator: includes | excludes,
+    values: string[]
+  }[] | null,
+  license_type_id?: string | null | null,
+  item_id: string
+} | null | null
+```
+</Accordion>
+
+<Accordion title="credit_commitment full type">
+
+```text
+{
+  id: string,
+  subscription_id?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

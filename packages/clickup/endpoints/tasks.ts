@@ -3,6 +3,7 @@ import type { ClickupQueryValue } from '../client';
 import {
 	CLICKUP_API_V2_BASE,
 	ClickupAPIError,
+	clickupAuthorization,
 	makeClickupRequest,
 } from '../client';
 import type { ClickupRequestContext } from './context';
@@ -77,7 +78,7 @@ export async function list(
 	};
 	const response = await makeClickupRequest<TasksListResponse>(
 		`list/${list_id}/task`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -119,7 +120,7 @@ export async function filteredTeam(
 	};
 	const response = await makeClickupRequest<TasksFilteredTeamResponse>(
 		`team/${team_id}/task`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -139,7 +140,7 @@ export async function get(
 	const { task_id, ...query } = input;
 	const response = await makeClickupRequest<TasksGetResponse>(
 		`task/${task_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -154,7 +155,7 @@ export async function create(
 	const { list_id, ...body } = input;
 	const response = await makeClickupRequest<TasksCreateResponse>(
 		`list/${list_id}/task`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -174,7 +175,7 @@ export async function update(
 	const { task_id, ...body } = input;
 	const response = await makeClickupRequest<TasksUpdateResponse>(
 		`task/${task_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -194,7 +195,7 @@ export async function deleteFn(
 	const { task_id, ...query } = input;
 	const response = await makeClickupRequest<TasksDeleteResponse>(
 		`task/${task_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE', query },
 	);
 
@@ -214,7 +215,7 @@ export async function createFromTemplate(
 	const { list_id, template_id, ...body } = input;
 	const response = await makeClickupRequest<TasksCreateFromTemplateResponse>(
 		`list/${list_id}/taskTemplate/${template_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -234,7 +235,7 @@ export async function moveToHomeList(
 	const { workspace_id, task_id, list_id, ...body } = input;
 	const response = await makeClickupRequest<TasksMoveToHomeListResponse>(
 		`workspaces/${workspace_id}/tasks/${task_id}/home_list/${list_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', version: 'v3', body },
 	);
 
@@ -253,7 +254,7 @@ export async function members(
 ): Promise<TasksMembersResponse> {
 	const response = await makeClickupRequest<TasksMembersResponse>(
 		`task/${input.task_id}/member`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -272,7 +273,7 @@ export async function timeInStatus(
 ): Promise<TasksTimeInStatusResponse> {
 	const response = await makeClickupRequest<TasksTimeInStatusResponse>(
 		`task/${input.task_id}/time_in_status`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -291,7 +292,7 @@ export async function bulkTimeInStatus(
 ): Promise<TasksBulkTimeInStatusResponse> {
 	const response = await makeClickupRequest<TasksBulkTimeInStatusResponse>(
 		'task/bulk_time_in_status/task_ids',
-		ctx.key,
+		ctx,
 		{ method: 'GET', query: { task_ids: input.task_ids } },
 	);
 
@@ -311,7 +312,7 @@ export async function templates(
 	const { team_id, ...query } = input;
 	const response = await makeClickupRequest<TasksTemplatesResponse>(
 		`team/${team_id}/taskTemplate`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -330,7 +331,7 @@ export async function trackedTimeGet(
 ): Promise<TasksTrackedTimeGetResponse> {
 	const response = await makeClickupRequest<TasksTrackedTimeGetResponse>(
 		`task/${input.task_id}/time`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -350,7 +351,7 @@ export async function trackedTimeCreate(
 	const { task_id, ...body } = input;
 	const response = await makeClickupRequest<TasksTrackedTimeCreateResponse>(
 		`task/${task_id}/time`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -370,7 +371,7 @@ export async function trackedTimeUpdate(
 	const { task_id, interval_id, ...body } = input;
 	const response = await makeClickupRequest<TasksTrackedTimeUpdateResponse>(
 		`task/${task_id}/time/${interval_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -389,7 +390,7 @@ export async function trackedTimeDelete(
 ): Promise<TasksTrackedTimeDeleteResponse> {
 	const response = await makeClickupRequest<TasksTrackedTimeDeleteResponse>(
 		`task/${input.task_id}/time/${input.interval_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 
@@ -409,7 +410,7 @@ export async function tagsAdd(
 	const { task_id, tag_name, ...query } = input;
 	const response = await makeClickupRequest<TasksTagsAddResponse>(
 		`task/${task_id}/tag/${tag_name}`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', query },
 	);
 
@@ -429,7 +430,7 @@ export async function tagsRemove(
 	const { task_id, tag_name, ...query } = input;
 	const response = await makeClickupRequest<TasksTagsRemoveResponse>(
 		`task/${task_id}/tag/${tag_name}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE', query },
 	);
 
@@ -455,12 +456,20 @@ export async function attachmentsCreate(
 		`${CLICKUP_API_V2_BASE}/task/${input.task_id}/attachment`,
 		{
 			method: 'POST',
-			headers: { Authorization: ctx.key },
+			headers: { Authorization: clickupAuthorization(ctx) },
 			body: form,
 		},
 	);
 	if (!res.ok) {
-		throw new ClickupAPIError(`Attachment upload failed: ${res.status}`);
+		const retryAfterSeconds = Number(res.headers.get('retry-after'));
+		throw new ClickupAPIError(
+			`Attachment upload failed: ${res.status}`,
+			undefined,
+			res.status,
+			Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+				? retryAfterSeconds * 1000
+				: undefined,
+		);
 	}
 	// unknown: ClickUp attachment payloads vary by file kind; Zod validates below.
 	const data: unknown = await res.json();

@@ -136,12 +136,17 @@ export function createThreadsOperation<Id extends ThreadsOperationId>(
 			}
 		}
 
+		if (operation.defaultFields && query.fields === undefined) {
+			query.fields = operation.defaultFields;
+		}
+
 		const request: ThreadsRequest = {
 			method: operation.method,
 			path: operation.path,
 			pathParameters,
 			query,
 			headers,
+			...(operation.auth === 'none' ? { withoutToken: true } : {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};

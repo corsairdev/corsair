@@ -1,0 +1,76 @@
+displayName: Huntress
+domain: huntress.io
+category: security
+description: "Review Huntress agents, incident reports, remediations, identities, escalations, signals, posture, security controls and SIEM sources. Schedule agent isolation or release."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_secret: { required: true }
+  check:
+    op: account.get
+overviewNote: |
+  Store the Basic authentication pair as api_key and api_secret. Huntress documents a single API origin, https://api.huntress.io. Use a read-only account key for reports. Isolation requires a user credential with the relevant permission. Recheck firewall_status after a response action. Stored values take precedence. Only the implicit default account can use options for missing fields.
+
+  Configure an HTTPS endpoint under Integrations → Webhooks in Huntress. Save its Svix signing secret as webhook_signature. Pass the unchanged raw body and all three signing headers (id, timestamp and signature) with either the svix- or webhook- prefix. The handler verifies HMAC-SHA256 within five minutes and returns only the delivery ID and timestamp. Svix headers alone cannot identify the sender. Give each provider its own route. On the Huntress route, pass `{ plugin: 'huntress' }` as the fifth argument to `processWebhook`. Select the corresponding plugin on every other route and leave `hubVerified` unset so signatures are checked. Deduplicate by delivery ID.
+examples:
+  read:
+    path: account.get
+    title: "Read the current account status"
+    args: {}
+apiExamples:
+  account.get:
+    args: {}
+  agents.list:
+    args: {"limit": 2}
+  agents.get:
+    args: {"id": 1}
+  organizations.list:
+    args: {"limit": 2}
+  organizations.get:
+    args: {"id": 1}
+  incidents.list:
+    args: {"limit": 2}
+  incidents.get:
+    args: {"id": 1}
+  escalations.list:
+    args: {"limit": 2}
+  escalations.get:
+    args: {"id": 1}
+  actions.list:
+    args: {"limit": 2}
+  actions.get:
+    args: {"id": 1}
+  controls.list:
+    args: {"limit": 2}
+  controls.get:
+    args: {"id": 1}
+  signals.list:
+    args: {"limit": 2}
+  signals.get:
+    args: {"id": 1}
+  identities.list:
+    args: {"limit": 2}
+  identities.get:
+    args: {"id": 1}
+  reports.list:
+    args: {"limit": 2}
+  reports.get:
+    args: {"id": 1}
+  pdfReports.list:
+    args: {"limit": 2}
+  pdfReports.get:
+    args: {"id": 1}
+  logSources.list:
+    args: {"limit": 2}
+  logSources.get:
+    args: {"id": 1}
+  remediations.list:
+    args: {"incident_report_id": 1, "limit": 2}
+  remediations.get:
+    args: {"incident_report_id": 1, "remediation_id": 1}
+  organizations.posture:
+    args: {"id": 1}
+  agents.isolate:
+    args: {"id": 1, "reason": "Incident response", "strict_isolation": false}
+  agents.release:
+    args: {"id": 1}

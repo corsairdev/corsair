@@ -1,0 +1,3385 @@
+{
+  "id": "stytch",
+  "displayName": "Stytch",
+  "description": "Manage Stytch users, organizations, members, roles and sessions across consumer and B2B projects.",
+  "npmPackageName": "@corsair-dev/stytch",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 76,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "project_id"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "project_id": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "debug.whoami"
+    }
+  },
+  "api": [
+    {
+      "path": "stytch.api.b2bMagic.invite",
+      "shortPath": "b2bMagic.invite",
+      "description": "Invite b2b magic",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organization_id: string, email_address: string, invite_redirect_url?: string, invited_by_member_id?: string, name?: string, trusted_metadata?: Record<string, JsonValue>, untrusted_metadata?: Record<string, JsonValue>, invite_template_id?: string, locale?: en | es | pt-br | fr, roles?: string[], invite_expiration_minutes?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ organization_id: string, member_id: string, email_address: string, status: string, name: string, sso_registrations: { connection_id: string, external_id: string, registration_id: string, sso_attributes?: Record<string, JsonValue> | null }[], is_breakglass: boolean, member_password_id: string, oauth_registrations: { provider_type: string, provider_subject: string, member_oauth_registration_id: string, profile_picture_url?: string | null, locale?: string | null }[], email_address_verified: boolean, mfa_phone_number_verified: boolean, is_admin: boolean, totp_registration_id: string, retired_email_addresses: { email_id: string, email_address: string }[], is_locked: boolean, mfa_enrolled: boolean, mfa_phone_number: string, default_mfa_method: string, roles: { role_id: string, sources: { type: string, details?: Record<string, JsonValue> | null }[] }[], created_at?: string | null, updated_at?: string | null, scim_registration?: { connection_id: string, registration_id: string, external_id?: string | null, scim_attributes?: { user_name: string, id: string, external_id: string, active: boolean, groups: { value: string, display: string }[], display_name: string, nick_name: string, profile_url: string, user_type: string, title: string, preferred_language: string, locale: string, timezone: string, emails: { value: string, type: string, primary: boolean }[], phone_numbers: { value: string, type: string, primary: boolean }[], addresses: { formatted: string, street_address: string, locality: string, region: string, postal_code: string, country: string, type: string, primary: boolean }[], ims: { value: string, type: string, primary: boolean }[], photos: { value: string, type: string, primary: boolean }[], entitlements: { value: string, type: string, primary: boolean }[], roles: { value: string, type: string, primary: boolean }[], x509certificates: { value: string, type: string, primary: boolean }[], name?: { formatted: string, family_name: string, given_name: string, middle_name: string, honorific_prefix: string, honorific_suffix: string } | null, enterprise_extension?: { employee_number: string, cost_center: string, division: string, department: string, organization: string, manager?: { value: string, ref: string, display_name: string } | null } | null } | null } | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.b2bPassword.requireReset",
+      "shortPath": "b2bPassword.requireReset",
+      "description": "Require Reset b2b password",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email_address: string, organization_id?: string, member_id?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "member_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "member",
+            "optional": true,
+            "type": "{ organization_id: string, member_id: string, email_address: string, status: string, name: string, sso_registrations: { connection_id: string, external_id: string, registration_id: string, sso_attributes?: Record<string, JsonValue> | null }[], is_breakglass: boolean, member_password_id: string, oauth_registrations: { provider_type: string, provider_subject: string, member_oauth_registration_id: string, profile_picture_url?: string | null, locale?: string | null }[], email_address_verified: boolean, mfa_phone_number_verified: boolean, is_admin: boolean, totp_registration_id: string, retired_email_addresses: { email_id: string, email_address: string }[], is_locked: boolean, mfa_enrolled: boolean, mfa_phone_number: string, default_mfa_method: string, roles: { role_id: string, sources: { type: string, details?: Record<string, JsonValue> | null }[] }[], created_at?: string | null, updated_at?: string | null, scim_registration?: { connection_id: string, registration_id: string, external_id?: string | null, scim_attributes?: { user_name: string, id: string, external_id: string, active: boolean, groups: { value: string, display: string }[], display_name: string, nick_name: string, profile_url: string, user_type: string, title: string, preferred_language: string, locale: string, timezone: string, emails: { value: string, type: string, primary: boolean }[], phone_numbers: { value: string, type: string, primary: boolean }[], addresses: { formatted: string, street_address: string, locality: string, region: string, postal_code: string, country: string, type: string, primary: boolean }[], ims: { value: string, type: string, primary: boolean }[], photos: { value: string, type: string, primary: boolean }[], entitlements: { value: string, type: string, primary: boolean }[], roles: { value: string, type: string, primary: boolean }[], x509certificates: { value: string, type: string, primary: boolean }[], name?: { formatted: string, family_name: string, given_name: string, middle_name: string, honorific_prefix: string, honorific_suffix: string } | null, enterprise_extension?: { employee_number: string, cost_center: string, division: string, department: string, organization: string, manager?: { value: string, ref: string, display_name: string } | null } | null } | null } | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null } | null"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.b2bRbac.getOrgPolicy",
+      "shortPath": "b2bRbac.getOrgPolicy",
+      "description": "Get Org Policy b2b rbac",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "org_policy",
+            "optional": false,
+            "type": "{ roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[] }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.b2bRbac.policy",
+      "shortPath": "b2bRbac.policy",
+      "description": "Policy b2b rbac",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "policy",
+            "optional": true,
+            "type": "{ roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], resources: { resource_id: string, description: string, actions: string[] }[], scopes: { scope: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.b2bRbac.setOrgPolicy",
+      "shortPath": "b2bRbac.setOrgPolicy",
+      "description": "Set Org Policy b2b rbac",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ org_policy: { roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "org_policy",
+            "optional": false,
+            "type": "{ roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[] }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.b2bScim.delete",
+      "shortPath": "b2bScim.delete",
+      "description": "Delete b2b scim",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.b2bScim.get",
+      "shortPath": "b2bScim.get",
+      "description": "Get b2b scim",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "connection",
+            "optional": true,
+            "type": "{ organization_id: string, connection_id: string, status: string, display_name: string, identity_provider: string, base_url: string, scim_group_implicit_role_assignments: { role_id: string, group_id: string, group_name: string }[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.b2bScim.getGroups",
+      "shortPath": "b2bScim.getGroups",
+      "description": "Get Groups b2b scim",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scim_groups",
+            "optional": false,
+            "type": "{ group_id: string, group_name: string, organization_id: string, connection_id: string }[]"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.b2bScim.update",
+      "shortPath": "b2bScim.update",
+      "description": "Update b2b scim",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ display_name?: string, identity_provider?: generic | okta | microsoft-entra | cyberark | jumpcloud | onelogin | pingfederate | rippling, scim_group_implicit_role_assignments?: { role_id: string, group_id: string, group_name: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "connection",
+            "optional": true,
+            "type": "{ organization_id: string, connection_id: string, status: string, display_name: string, identity_provider: string, base_url: string, scim_group_implicit_role_assignments: { role_id: string, group_id: string, group_name: string }[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.b2bSession.get",
+      "shortPath": "b2bSession.get",
+      "description": "Get b2b session",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_sessions",
+            "optional": false,
+            "type": "{ member_session_id: string, member_id: string, started_at: string, last_accessed_at: string, expires_at: string, authentication_factors: { type: magic_link | otp | oauth | webauthn | totp | crypto | password | signature_challenge | sso | imported | recovery_codes | email_otp | impersonated | trusted_auth_token, delivery_method: email | sms | whatsapp | embedded | oauth_google | oauth_microsoft | oauth_apple | webauthn_registration | authenticator_app | oauth_github | recovery_code | oauth_facebook | crypto_wallet | oauth_amazon | oauth_bitbucket | oauth_coinbase | oauth_discord | oauth_figma | oauth_gitlab | oauth_instagram | oauth_linkedin | oauth_shopify | oauth_slack | oauth_snapchat | oauth_spotify | oauth_steam | oauth_tiktok | oauth_twitch | oauth_twitter | knowledge | biometric | sso_saml | sso_oidc | oauth_salesforce | oauth_yahoo | oauth_hubspot | imported_auth0 | oauth_exchange_slack | oauth_exchange_hubspot | oauth_exchange_github | oauth_exchange_google | impersonation | oauth_access_token_exchange | trusted_token_exchange, last_authenticated_at?: string | null, created_at?: string | null, updated_at?: string | null, email_factor?: { email_id: string, email_address: string } | null, phone_number_factor?: { phone_id: string, phone_number: string } | null, google_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, microsoft_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, apple_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, webauthn_factor?: { webauthn_registration_id: string, domain: string, user_agent?: string | null } | null, authenticator_app_factor?: { totp_id: string } | null, github_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, facebook_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, crypto_wallet_factor?: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string } | null, amazon_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, bitbucket_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, coinbase_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, discord_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, figma_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, git_lab_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, instagram_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, linked_in_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, shopify_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, slack_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, snapchat_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, spotify_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, steam_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, tik_tok_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, twitch_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, twitter_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, embeddable_magic_link_factor?: { embedded_id: string } | null, biometric_factor?: { biometric_registration_id: string } | null, saml_sso_factor?: { id: string, provider_id: string, external_id: string } | null, oidc_sso_factor?: { id: string, provider_id: string, external_id: string } | null, salesforce_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, yahoo_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, hubspot_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, slack_oauth_exchange_factor?: { email_id: string } | null, hubspot_oauth_exchange_factor?: { email_id: string } | null, github_oauth_exchange_factor?: { email_id: string } | null, google_oauth_exchange_factor?: { email_id: string } | null, impersonated_factor?: { impersonator_id: string, impersonator_email_address: string } | null, trusted_auth_token_factor?: { token_id: string } | null }[], organization_id: string, roles: string[], organization_slug: string }[]"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.b2bSession.revoke",
+      "shortPath": "b2bSession.revoke",
+      "description": "Revoke b2b session",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ member_session_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.connectedapps.delete",
+      "shortPath": "connectedapps.delete",
+      "description": "Delete connectedapps",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.connectedapps.get",
+      "shortPath": "connectedapps.get",
+      "description": "Get connectedapps",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connected_app",
+            "optional": false,
+            "type": "{ client_id: string, client_name: string, client_description: string, status: string, full_access_allowed: boolean, client_type: string, redirect_urls: string[], post_logout_redirect_urls: string[], bypass_consent_for_offline_access: boolean, creation_method: string, id_token_template_content: string, logo_url?: string | null, client_id_metadata_url?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.connectedapps.search",
+      "shortPath": "connectedapps.search",
+      "description": "Search connectedapps",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ cursor?: string, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connected_apps",
+            "optional": false,
+            "type": "{ client_id: string, client_name: string, client_description: string, status: string, full_access_allowed: boolean, client_type: string, redirect_urls: string[], post_logout_redirect_urls: string[], bypass_consent_for_offline_access: boolean, creation_method: string, id_token_template_content: string, logo_url?: string | null, client_id_metadata_url?: string | null }[]"
+          },
+          {
+            "key": "results_metadata",
+            "optional": false,
+            "type": "{ total: number, next_cursor?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.connectedapps.update",
+      "shortPath": "connectedapps.update",
+      "description": "Update connectedapps",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ client_name?: string, client_description?: string, redirect_urls?: string[], full_access_allowed?: boolean, access_token_expiry_minutes?: number, access_token_custom_audience?: string, access_token_template_content?: string, post_logout_redirect_urls?: string[], logo_url?: string, bypass_consent_for_offline_access?: boolean, id_token_template_content?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connected_app",
+            "optional": false,
+            "type": "{ client_id: string, client_name: string, client_description: string, status: string, full_access_allowed: boolean, client_type: string, redirect_urls: string[], post_logout_redirect_urls: string[], bypass_consent_for_offline_access: boolean, creation_method: string, id_token_template_content: string, logo_url?: string | null, client_id_metadata_url?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.consumerRbac.policy",
+      "shortPath": "consumerRbac.policy",
+      "description": "Policy consumer rbac",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "policy",
+            "optional": true,
+            "type": "{ roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], resources: { resource_id: string, description: string, actions: string[] }[], scopes: { scope: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.debug.whoami",
+      "shortPath": "debug.whoami",
+      "description": "Whoami debug",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.m2m.delete",
+      "shortPath": "m2m.delete",
+      "description": "Delete m2m",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.m2m.get",
+      "shortPath": "m2m.get",
+      "description": "Get m2m",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "m2m_client",
+            "optional": false,
+            "type": "{ client_id: string, client_name: string, client_description: string, status: string, scopes: string[] }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.m2m.search",
+      "shortPath": "m2m.search",
+      "description": "Search m2m",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ cursor?: string, limit?: number, query?: { operator: OR | AND, operands: Record<string, JsonValue>[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "m2m_clients",
+            "optional": false,
+            "type": "{ client_id: string, client_name: string, client_description: string, status: string, scopes: string[] }[]"
+          },
+          {
+            "key": "results_metadata",
+            "optional": false,
+            "type": "{ total: number, next_cursor?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.m2m.update",
+      "shortPath": "m2m.update",
+      "description": "Update m2m",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ client_name?: string, client_description?: string, status?: active | inactive, scopes?: string[], trusted_metadata?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "m2m_client",
+            "optional": false,
+            "type": "{ client_id: string, client_name: string, client_description: string, status: string, scopes: string[] }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.magic.invite",
+      "shortPath": "magic.invite",
+      "description": "Invite magic",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, invite_template_id?: string, attributes?: { ip_address?: string, user_agent?: string }, name?: { first_name?: string, middle_name?: string, last_name?: string }, invite_magic_link_url?: string, invite_expiration_minutes?: number, locale?: en | es | pt-br | fr, trusted_metadata?: Record<string, JsonValue>, untrusted_metadata?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.magic.revokeInvite",
+      "shortPath": "magic.revokeInvite",
+      "description": "Revoke Invite magic",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.create",
+      "shortPath": "members.create",
+      "description": "Create members",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email_address: string, name?: string, trusted_metadata?: Record<string, JsonValue>, untrusted_metadata?: Record<string, JsonValue>, create_member_as_pending?: boolean, is_breakglass?: boolean, mfa_phone_number?: string, mfa_enrolled?: boolean, roles?: string[], external_id?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ organization_id: string, member_id: string, email_address: string, status: string, name: string, sso_registrations: { connection_id: string, external_id: string, registration_id: string, sso_attributes?: Record<string, JsonValue> | null }[], is_breakglass: boolean, member_password_id: string, oauth_registrations: { provider_type: string, provider_subject: string, member_oauth_registration_id: string, profile_picture_url?: string | null, locale?: string | null }[], email_address_verified: boolean, mfa_phone_number_verified: boolean, is_admin: boolean, totp_registration_id: string, retired_email_addresses: { email_id: string, email_address: string }[], is_locked: boolean, mfa_enrolled: boolean, mfa_phone_number: string, default_mfa_method: string, roles: { role_id: string, sources: { type: string, details?: Record<string, JsonValue> | null }[] }[], created_at?: string | null, updated_at?: string | null, scim_registration?: { connection_id: string, registration_id: string, external_id?: string | null, scim_attributes?: { user_name: string, id: string, external_id: string, active: boolean, groups: { value: string, display: string }[], display_name: string, nick_name: string, profile_url: string, user_type: string, title: string, preferred_language: string, locale: string, timezone: string, emails: { value: string, type: string, primary: boolean }[], phone_numbers: { value: string, type: string, primary: boolean }[], addresses: { formatted: string, street_address: string, locality: string, region: string, postal_code: string, country: string, type: string, primary: boolean }[], ims: { value: string, type: string, primary: boolean }[], photos: { value: string, type: string, primary: boolean }[], entitlements: { value: string, type: string, primary: boolean }[], roles: { value: string, type: string, primary: boolean }[], x509certificates: { value: string, type: string, primary: boolean }[], name?: { formatted: string, family_name: string, given_name: string, middle_name: string, honorific_prefix: string, honorific_suffix: string } | null, enterprise_extension?: { employee_number: string, cost_center: string, division: string, department: string, organization: string, manager?: { value: string, ref: string, display_name: string } | null } | null } | null } | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.delete",
+      "shortPath": "members.delete",
+      "description": "Delete members",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.deleteExternalId",
+      "shortPath": "members.deleteExternalId",
+      "description": "Delete External Id members",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ organization_id: string, member_id: string, email_address: string, status: string, name: string, sso_registrations: { connection_id: string, external_id: string, registration_id: string, sso_attributes?: Record<string, JsonValue> | null }[], is_breakglass: boolean, member_password_id: string, oauth_registrations: { provider_type: string, provider_subject: string, member_oauth_registration_id: string, profile_picture_url?: string | null, locale?: string | null }[], email_address_verified: boolean, mfa_phone_number_verified: boolean, is_admin: boolean, totp_registration_id: string, retired_email_addresses: { email_id: string, email_address: string }[], is_locked: boolean, mfa_enrolled: boolean, mfa_phone_number: string, default_mfa_method: string, roles: { role_id: string, sources: { type: string, details?: Record<string, JsonValue> | null }[] }[], created_at?: string | null, updated_at?: string | null, scim_registration?: { connection_id: string, registration_id: string, external_id?: string | null, scim_attributes?: { user_name: string, id: string, external_id: string, active: boolean, groups: { value: string, display: string }[], display_name: string, nick_name: string, profile_url: string, user_type: string, title: string, preferred_language: string, locale: string, timezone: string, emails: { value: string, type: string, primary: boolean }[], phone_numbers: { value: string, type: string, primary: boolean }[], addresses: { formatted: string, street_address: string, locality: string, region: string, postal_code: string, country: string, type: string, primary: boolean }[], ims: { value: string, type: string, primary: boolean }[], photos: { value: string, type: string, primary: boolean }[], entitlements: { value: string, type: string, primary: boolean }[], roles: { value: string, type: string, primary: boolean }[], x509certificates: { value: string, type: string, primary: boolean }[], name?: { formatted: string, family_name: string, given_name: string, middle_name: string, honorific_prefix: string, honorific_suffix: string } | null, enterprise_extension?: { employee_number: string, cost_center: string, division: string, department: string, organization: string, manager?: { value: string, ref: string, display_name: string } | null } | null } | null } | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.deleteMFAPhoneNumber",
+      "shortPath": "members.deleteMFAPhoneNumber",
+      "description": "Delete MFAPhone Number members",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ organization_id: string, member_id: string, email_address: string, status: string, name: string, sso_registrations: { connection_id: string, external_id: string, registration_id: string, sso_attributes?: Record<string, JsonValue> | null }[], is_breakglass: boolean, member_password_id: string, oauth_registrations: { provider_type: string, provider_subject: string, member_oauth_registration_id: string, profile_picture_url?: string | null, locale?: string | null }[], email_address_verified: boolean, mfa_phone_number_verified: boolean, is_admin: boolean, totp_registration_id: string, retired_email_addresses: { email_id: string, email_address: string }[], is_locked: boolean, mfa_enrolled: boolean, mfa_phone_number: string, default_mfa_method: string, roles: { role_id: string, sources: { type: string, details?: Record<string, JsonValue> | null }[] }[], created_at?: string | null, updated_at?: string | null, scim_registration?: { connection_id: string, registration_id: string, external_id?: string | null, scim_attributes?: { user_name: string, id: string, external_id: string, active: boolean, groups: { value: string, display: string }[], display_name: string, nick_name: string, profile_url: string, user_type: string, title: string, preferred_language: string, locale: string, timezone: string, emails: { value: string, type: string, primary: boolean }[], phone_numbers: { value: string, type: string, primary: boolean }[], addresses: { formatted: string, street_address: string, locality: string, region: string, postal_code: string, country: string, type: string, primary: boolean }[], ims: { value: string, type: string, primary: boolean }[], photos: { value: string, type: string, primary: boolean }[], entitlements: { value: string, type: string, primary: boolean }[], roles: { value: string, type: string, primary: boolean }[], x509certificates: { value: string, type: string, primary: boolean }[], name?: { formatted: string, family_name: string, given_name: string, middle_name: string, honorific_prefix: string, honorific_suffix: string } | null, enterprise_extension?: { employee_number: string, cost_center: string, division: string, department: string, organization: string, manager?: { value: string, ref: string, display_name: string } | null } | null } | null } | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.deletePassword",
+      "shortPath": "members.deletePassword",
+      "description": "Delete Password members",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_password_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ organization_id: string, member_id: string, email_address: string, status: string, name: string, sso_registrations: { connection_id: string, external_id: string, registration_id: string, sso_attributes?: Record<string, JsonValue> | null }[], is_breakglass: boolean, member_password_id: string, oauth_registrations: { provider_type: string, provider_subject: string, member_oauth_registration_id: string, profile_picture_url?: string | null, locale?: string | null }[], email_address_verified: boolean, mfa_phone_number_verified: boolean, is_admin: boolean, totp_registration_id: string, retired_email_addresses: { email_id: string, email_address: string }[], is_locked: boolean, mfa_enrolled: boolean, mfa_phone_number: string, default_mfa_method: string, roles: { role_id: string, sources: { type: string, details?: Record<string, JsonValue> | null }[] }[], created_at?: string | null, updated_at?: string | null, scim_registration?: { connection_id: string, registration_id: string, external_id?: string | null, scim_attributes?: { user_name: string, id: string, external_id: string, active: boolean, groups: { value: string, display: string }[], display_name: string, nick_name: string, profile_url: string, user_type: string, title: string, preferred_language: string, locale: string, timezone: string, emails: { value: string, type: string, primary: boolean }[], phone_numbers: { value: string, type: string, primary: boolean }[], addresses: { formatted: string, street_address: string, locality: string, region: string, postal_code: string, country: string, type: string, primary: boolean }[], ims: { value: string, type: string, primary: boolean }[], photos: { value: string, type: string, primary: boolean }[], entitlements: { value: string, type: string, primary: boolean }[], roles: { value: string, type: string, primary: boolean }[], x509certificates: { value: string, type: string, primary: boolean }[], name?: { formatted: string, family_name: string, given_name: string, middle_name: string, honorific_prefix: string, honorific_suffix: string } | null, enterprise_extension?: { employee_number: string, cost_center: string, division: string, department: string, organization: string, manager?: { value: string, ref: string, display_name: string } | null } | null } | null } | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.deleteTOTP",
+      "shortPath": "members.deleteTOTP",
+      "description": "Delete TOTP members",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ organization_id: string, member_id: string, email_address: string, status: string, name: string, sso_registrations: { connection_id: string, external_id: string, registration_id: string, sso_attributes?: Record<string, JsonValue> | null }[], is_breakglass: boolean, member_password_id: string, oauth_registrations: { provider_type: string, provider_subject: string, member_oauth_registration_id: string, profile_picture_url?: string | null, locale?: string | null }[], email_address_verified: boolean, mfa_phone_number_verified: boolean, is_admin: boolean, totp_registration_id: string, retired_email_addresses: { email_id: string, email_address: string }[], is_locked: boolean, mfa_enrolled: boolean, mfa_phone_number: string, default_mfa_method: string, roles: { role_id: string, sources: { type: string, details?: Record<string, JsonValue> | null }[] }[], created_at?: string | null, updated_at?: string | null, scim_registration?: { connection_id: string, registration_id: string, external_id?: string | null, scim_attributes?: { user_name: string, id: string, external_id: string, active: boolean, groups: { value: string, display: string }[], display_name: string, nick_name: string, profile_url: string, user_type: string, title: string, preferred_language: string, locale: string, timezone: string, emails: { value: string, type: string, primary: boolean }[], phone_numbers: { value: string, type: string, primary: boolean }[], addresses: { formatted: string, street_address: string, locality: string, region: string, postal_code: string, country: string, type: string, primary: boolean }[], ims: { value: string, type: string, primary: boolean }[], photos: { value: string, type: string, primary: boolean }[], entitlements: { value: string, type: string, primary: boolean }[], roles: { value: string, type: string, primary: boolean }[], x509certificates: { value: string, type: string, primary: boolean }[], name?: { formatted: string, family_name: string, given_name: string, middle_name: string, honorific_prefix: string, honorific_suffix: string } | null, enterprise_extension?: { employee_number: string, cost_center: string, division: string, department: string, organization: string, manager?: { value: string, ref: string, display_name: string } | null } | null } | null } | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.get",
+      "shortPath": "members.get",
+      "description": "Get members",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email_address",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ organization_id: string, member_id: string, email_address: string, status: string, name: string, sso_registrations: { connection_id: string, external_id: string, registration_id: string, sso_attributes?: Record<string, JsonValue> | null }[], is_breakglass: boolean, member_password_id: string, oauth_registrations: { provider_type: string, provider_subject: string, member_oauth_registration_id: string, profile_picture_url?: string | null, locale?: string | null }[], email_address_verified: boolean, mfa_phone_number_verified: boolean, is_admin: boolean, totp_registration_id: string, retired_email_addresses: { email_id: string, email_address: string }[], is_locked: boolean, mfa_enrolled: boolean, mfa_phone_number: string, default_mfa_method: string, roles: { role_id: string, sources: { type: string, details?: Record<string, JsonValue> | null }[] }[], created_at?: string | null, updated_at?: string | null, scim_registration?: { connection_id: string, registration_id: string, external_id?: string | null, scim_attributes?: { user_name: string, id: string, external_id: string, active: boolean, groups: { value: string, display: string }[], display_name: string, nick_name: string, profile_url: string, user_type: string, title: string, preferred_language: string, locale: string, timezone: string, emails: { value: string, type: string, primary: boolean }[], phone_numbers: { value: string, type: string, primary: boolean }[], addresses: { formatted: string, street_address: string, locality: string, region: string, postal_code: string, country: string, type: string, primary: boolean }[], ims: { value: string, type: string, primary: boolean }[], photos: { value: string, type: string, primary: boolean }[], entitlements: { value: string, type: string, primary: boolean }[], roles: { value: string, type: string, primary: boolean }[], x509certificates: { value: string, type: string, primary: boolean }[], name?: { formatted: string, family_name: string, given_name: string, middle_name: string, honorific_prefix: string, honorific_suffix: string } | null, enterprise_extension?: { employee_number: string, cost_center: string, division: string, department: string, organization: string, manager?: { value: string, ref: string, display_name: string } | null } | null } | null } | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.getConnectedApps",
+      "shortPath": "members.getConnectedApps",
+      "description": "Get Connected Apps members",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connected_apps",
+            "optional": false,
+            "type": "{ connected_app_id: string, name: string, description: string, client_type: string, scopes_granted: string, logo_url?: string | null }[]"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.reactivate",
+      "shortPath": "members.reactivate",
+      "description": "Reactivate members",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ organization_id: string, member_id: string, email_address: string, status: string, name: string, sso_registrations: { connection_id: string, external_id: string, registration_id: string, sso_attributes?: Record<string, JsonValue> | null }[], is_breakglass: boolean, member_password_id: string, oauth_registrations: { provider_type: string, provider_subject: string, member_oauth_registration_id: string, profile_picture_url?: string | null, locale?: string | null }[], email_address_verified: boolean, mfa_phone_number_verified: boolean, is_admin: boolean, totp_registration_id: string, retired_email_addresses: { email_id: string, email_address: string }[], is_locked: boolean, mfa_enrolled: boolean, mfa_phone_number: string, default_mfa_method: string, roles: { role_id: string, sources: { type: string, details?: Record<string, JsonValue> | null }[] }[], created_at?: string | null, updated_at?: string | null, scim_registration?: { connection_id: string, registration_id: string, external_id?: string | null, scim_attributes?: { user_name: string, id: string, external_id: string, active: boolean, groups: { value: string, display: string }[], display_name: string, nick_name: string, profile_url: string, user_type: string, title: string, preferred_language: string, locale: string, timezone: string, emails: { value: string, type: string, primary: boolean }[], phone_numbers: { value: string, type: string, primary: boolean }[], addresses: { formatted: string, street_address: string, locality: string, region: string, postal_code: string, country: string, type: string, primary: boolean }[], ims: { value: string, type: string, primary: boolean }[], photos: { value: string, type: string, primary: boolean }[], entitlements: { value: string, type: string, primary: boolean }[], roles: { value: string, type: string, primary: boolean }[], x509certificates: { value: string, type: string, primary: boolean }[], name?: { formatted: string, family_name: string, given_name: string, middle_name: string, honorific_prefix: string, honorific_suffix: string } | null, enterprise_extension?: { employee_number: string, cost_center: string, division: string, department: string, organization: string, manager?: { value: string, ref: string, display_name: string } | null } | null } | null } | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.revoke",
+      "shortPath": "members.revoke",
+      "description": "Revoke members",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connected_app_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.search",
+      "shortPath": "members.search",
+      "description": "Search members",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organization_ids: string[], cursor?: string, limit?: number, query?: { operator: OR | AND, operands: Record<string, JsonValue>[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "members",
+            "optional": false,
+            "type": "{ organization_id: string, member_id: string, email_address: string, status: string, name: string, sso_registrations: { connection_id: string, external_id: string, registration_id: string, sso_attributes?: Record<string, JsonValue> | null }[], is_breakglass: boolean, member_password_id: string, oauth_registrations: { provider_type: string, provider_subject: string, member_oauth_registration_id: string, profile_picture_url?: string | null, locale?: string | null }[], email_address_verified: boolean, mfa_phone_number_verified: boolean, is_admin: boolean, totp_registration_id: string, retired_email_addresses: { email_id: string, email_address: string }[], is_locked: boolean, mfa_enrolled: boolean, mfa_phone_number: string, default_mfa_method: string, roles: { role_id: string, sources: { type: string, details?: Record<string, JsonValue> | null }[] }[], created_at?: string | null, updated_at?: string | null, scim_registration?: { connection_id: string, registration_id: string, external_id?: string | null, scim_attributes?: { user_name: string, id: string, external_id: string, active: boolean, groups: { value: string, display: string }[], display_name: string, nick_name: string, profile_url: string, user_type: string, title: string, preferred_language: string, locale: string, timezone: string, emails: { value: string, type: string, primary: boolean }[], phone_numbers: { value: string, type: string, primary: boolean }[], addresses: { formatted: string, street_address: string, locality: string, region: string, postal_code: string, country: string, type: string, primary: boolean }[], ims: { value: string, type: string, primary: boolean }[], photos: { value: string, type: string, primary: boolean }[], entitlements: { value: string, type: string, primary: boolean }[], roles: { value: string, type: string, primary: boolean }[], x509certificates: { value: string, type: string, primary: boolean }[], name?: { formatted: string, family_name: string, given_name: string, middle_name: string, honorific_prefix: string, honorific_suffix: string } | null, enterprise_extension?: { employee_number: string, cost_center: string, division: string, department: string, organization: string, manager?: { value: string, ref: string, display_name: string } | null } | null } | null } | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }[]"
+          },
+          {
+            "key": "results_metadata",
+            "optional": false,
+            "type": "{ total: number, next_cursor?: string | null }"
+          },
+          {
+            "key": "organizations",
+            "optional": false,
+            "type": "Record<string, { organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }>"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.startEmailUpdate",
+      "shortPath": "members.startEmailUpdate",
+      "description": "Start Email Update members",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email_address: string, login_redirect_url?: string, locale?: en | es | pt-br | fr, login_template_id?: string, delivery_method?: EMAIL_MAGIC_LINK | EMAIL_OTP }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ organization_id: string, member_id: string, email_address: string, status: string, name: string, sso_registrations: { connection_id: string, external_id: string, registration_id: string, sso_attributes?: Record<string, JsonValue> | null }[], is_breakglass: boolean, member_password_id: string, oauth_registrations: { provider_type: string, provider_subject: string, member_oauth_registration_id: string, profile_picture_url?: string | null, locale?: string | null }[], email_address_verified: boolean, mfa_phone_number_verified: boolean, is_admin: boolean, totp_registration_id: string, retired_email_addresses: { email_id: string, email_address: string }[], is_locked: boolean, mfa_enrolled: boolean, mfa_phone_number: string, default_mfa_method: string, roles: { role_id: string, sources: { type: string, details?: Record<string, JsonValue> | null }[] }[], created_at?: string | null, updated_at?: string | null, scim_registration?: { connection_id: string, registration_id: string, external_id?: string | null, scim_attributes?: { user_name: string, id: string, external_id: string, active: boolean, groups: { value: string, display: string }[], display_name: string, nick_name: string, profile_url: string, user_type: string, title: string, preferred_language: string, locale: string, timezone: string, emails: { value: string, type: string, primary: boolean }[], phone_numbers: { value: string, type: string, primary: boolean }[], addresses: { formatted: string, street_address: string, locality: string, region: string, postal_code: string, country: string, type: string, primary: boolean }[], ims: { value: string, type: string, primary: boolean }[], photos: { value: string, type: string, primary: boolean }[], entitlements: { value: string, type: string, primary: boolean }[], roles: { value: string, type: string, primary: boolean }[], x509certificates: { value: string, type: string, primary: boolean }[], name?: { formatted: string, family_name: string, given_name: string, middle_name: string, honorific_prefix: string, honorific_suffix: string } | null, enterprise_extension?: { employee_number: string, cost_center: string, division: string, department: string, organization: string, manager?: { value: string, ref: string, display_name: string } | null } | null } | null } | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.unlinkRetiredEmail",
+      "shortPath": "members.unlinkRetiredEmail",
+      "description": "Unlink Retired Email members",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email_id?: string, email_address?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ organization_id: string, member_id: string, email_address: string, status: string, name: string, sso_registrations: { connection_id: string, external_id: string, registration_id: string, sso_attributes?: Record<string, JsonValue> | null }[], is_breakglass: boolean, member_password_id: string, oauth_registrations: { provider_type: string, provider_subject: string, member_oauth_registration_id: string, profile_picture_url?: string | null, locale?: string | null }[], email_address_verified: boolean, mfa_phone_number_verified: boolean, is_admin: boolean, totp_registration_id: string, retired_email_addresses: { email_id: string, email_address: string }[], is_locked: boolean, mfa_enrolled: boolean, mfa_phone_number: string, default_mfa_method: string, roles: { role_id: string, sources: { type: string, details?: Record<string, JsonValue> | null }[] }[], created_at?: string | null, updated_at?: string | null, scim_registration?: { connection_id: string, registration_id: string, external_id?: string | null, scim_attributes?: { user_name: string, id: string, external_id: string, active: boolean, groups: { value: string, display: string }[], display_name: string, nick_name: string, profile_url: string, user_type: string, title: string, preferred_language: string, locale: string, timezone: string, emails: { value: string, type: string, primary: boolean }[], phone_numbers: { value: string, type: string, primary: boolean }[], addresses: { formatted: string, street_address: string, locality: string, region: string, postal_code: string, country: string, type: string, primary: boolean }[], ims: { value: string, type: string, primary: boolean }[], photos: { value: string, type: string, primary: boolean }[], entitlements: { value: string, type: string, primary: boolean }[], roles: { value: string, type: string, primary: boolean }[], x509certificates: { value: string, type: string, primary: boolean }[], name?: { formatted: string, family_name: string, given_name: string, middle_name: string, honorific_prefix: string, honorific_suffix: string } | null, enterprise_extension?: { employee_number: string, cost_center: string, division: string, department: string, organization: string, manager?: { value: string, ref: string, display_name: string } | null } | null } | null } | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.members.update",
+      "shortPath": "members.update",
+      "description": "Update members",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, trusted_metadata?: Record<string, JsonValue>, untrusted_metadata?: Record<string, JsonValue>, is_breakglass?: boolean, mfa_phone_number?: string, mfa_enrolled?: boolean, roles?: string[], preserve_existing_sessions?: boolean, default_mfa_method?: string, email_address?: string, external_id?: string, unlink_email?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ organization_id: string, member_id: string, email_address: string, status: string, name: string, sso_registrations: { connection_id: string, external_id: string, registration_id: string, sso_attributes?: Record<string, JsonValue> | null }[], is_breakglass: boolean, member_password_id: string, oauth_registrations: { provider_type: string, provider_subject: string, member_oauth_registration_id: string, profile_picture_url?: string | null, locale?: string | null }[], email_address_verified: boolean, mfa_phone_number_verified: boolean, is_admin: boolean, totp_registration_id: string, retired_email_addresses: { email_id: string, email_address: string }[], is_locked: boolean, mfa_enrolled: boolean, mfa_phone_number: string, default_mfa_method: string, roles: { role_id: string, sources: { type: string, details?: Record<string, JsonValue> | null }[] }[], created_at?: string | null, updated_at?: string | null, scim_registration?: { connection_id: string, registration_id: string, external_id?: string | null, scim_attributes?: { user_name: string, id: string, external_id: string, active: boolean, groups: { value: string, display: string }[], display_name: string, nick_name: string, profile_url: string, user_type: string, title: string, preferred_language: string, locale: string, timezone: string, emails: { value: string, type: string, primary: boolean }[], phone_numbers: { value: string, type: string, primary: boolean }[], addresses: { formatted: string, street_address: string, locality: string, region: string, postal_code: string, country: string, type: string, primary: boolean }[], ims: { value: string, type: string, primary: boolean }[], photos: { value: string, type: string, primary: boolean }[], entitlements: { value: string, type: string, primary: boolean }[], roles: { value: string, type: string, primary: boolean }[], x509certificates: { value: string, type: string, primary: boolean }[], name?: { formatted: string, family_name: string, given_name: string, middle_name: string, honorific_prefix: string, honorific_suffix: string } | null, enterprise_extension?: { employee_number: string, cost_center: string, division: string, department: string, organization: string, manager?: { value: string, ref: string, display_name: string } | null } | null } | null } | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.organization.connectedApps",
+      "shortPath": "organization.connectedApps",
+      "description": "Connected Apps organization",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connected_apps",
+            "optional": false,
+            "type": "{ connected_app_id: string, name: string, description: string, client_type: string, logo_url?: string | null }[]"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.organization.create",
+      "shortPath": "organization.create",
+      "description": "Create organization",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organization_name: string, organization_slug?: string, organization_logo_url?: string, trusted_metadata?: Record<string, JsonValue>, organization_external_id?: string, sso_jit_provisioning?: string, email_allowed_domains?: string[], email_jit_provisioning?: string, email_invites?: string, auth_methods?: string, allowed_auth_methods?: string[], mfa_policy?: string, rbac_email_implicit_role_assignments?: { domain: string, role_id: string }[], mfa_methods?: string, allowed_mfa_methods?: string[], oauth_tenant_jit_provisioning?: string, allowed_oauth_tenants?: Record<string, JsonValue>, claimed_email_domains?: string[], first_party_connected_apps_allowed_type?: ALL_ALLOWED | RESTRICTED | NOT_ALLOWED, allowed_first_party_connected_apps?: string[], third_party_connected_apps_allowed_type?: ALL_ALLOWED | RESTRICTED | NOT_ALLOWED, allowed_third_party_connected_apps?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.organization.delete",
+      "shortPath": "organization.delete",
+      "description": "Delete organization",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.organization.deleteExternalId",
+      "shortPath": "organization.deleteExternalId",
+      "description": "Delete External Id organization",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.organization.get",
+      "shortPath": "organization.get",
+      "description": "Get organization",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.organization.getConnectedApp",
+      "shortPath": "organization.getConnectedApp",
+      "description": "Get Connected App organization",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connected_app_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connected_app_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "client_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "active_members",
+            "optional": false,
+            "type": "{ member_id: string, granted_scopes: string[] }[]"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "logo_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.organization.metrics",
+      "shortPath": "organization.metrics",
+      "description": "Metrics organization",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.organization.search",
+      "shortPath": "organization.search",
+      "description": "Search organization",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ cursor?: string, limit?: number, query?: { operator: OR | AND, operands: Record<string, JsonValue>[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organizations",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "results_metadata",
+            "optional": false,
+            "type": "{ total: number, next_cursor?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.organization.update",
+      "shortPath": "organization.update",
+      "description": "Update organization",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organization_name?: string, organization_slug?: string, organization_logo_url?: string, trusted_metadata?: Record<string, JsonValue>, organization_external_id?: string, sso_default_connection_id?: string, sso_jit_provisioning?: string, sso_jit_provisioning_allowed_connections?: string[], email_allowed_domains?: string[], email_jit_provisioning?: string, email_invites?: string, auth_methods?: string, allowed_auth_methods?: string[], mfa_policy?: string, rbac_email_implicit_role_assignments?: { domain: string, role_id: string }[], mfa_methods?: string, allowed_mfa_methods?: string[], oauth_tenant_jit_provisioning?: string, allowed_oauth_tenants?: Record<string, JsonValue>, claimed_email_domains?: string[], first_party_connected_apps_allowed_type?: ALL_ALLOWED | RESTRICTED | NOT_ALLOWED, allowed_first_party_connected_apps?: string[], third_party_connected_apps_allowed_type?: ALL_ALLOWED | RESTRICTED | NOT_ALLOWED, allowed_third_party_connected_apps?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "{ organization_id: string, organization_name: string, organization_logo_url: string, organization_slug: string, sso_jit_provisioning: string, sso_jit_provisioning_allowed_connections: string[], sso_active_connections: { connection_id: string, display_name: string, identity_provider: string }[], email_allowed_domains: string[], email_jit_provisioning: string, email_invites: string, auth_methods: string, allowed_auth_methods: string[], mfa_policy: string, rbac_email_implicit_role_assignments: { domain: string, role_id: string }[], mfa_methods: string, allowed_mfa_methods: string[], oauth_tenant_jit_provisioning: string, claimed_email_domains: string[], first_party_connected_apps_allowed_type: string, allowed_first_party_connected_apps: string[], third_party_connected_apps_allowed_type: string, allowed_third_party_connected_apps: string[], custom_roles: { role_id: string, description: string, permissions: { resource_id: string, actions: JsonValue[] }[] }[], created_at?: string | null, updated_at?: string | null, organization_external_id?: string | null, sso_default_connection_id?: string | null, scim_active_connection?: { connection_id: string, display_name: string } | null, allowed_oauth_tenants?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.project.metrics",
+      "shortPath": "project.metrics",
+      "description": "Metrics project",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metrics",
+            "optional": false,
+            "type": "{ metric_type: UNKNOWN | USER_COUNT | ORGANIZATION_COUNT | MEMBER_COUNT | M2M_CLIENT_COUNT, count: number }[]"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.session.get",
+      "shortPath": "session.get",
+      "description": "Get session",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sessions",
+            "optional": false,
+            "type": "{ session_id: string, user_id: string, authentication_factors: { type: magic_link | otp | oauth | webauthn | totp | crypto | password | signature_challenge | sso | imported | recovery_codes | email_otp | impersonated | trusted_auth_token, delivery_method: email | sms | whatsapp | embedded | oauth_google | oauth_microsoft | oauth_apple | webauthn_registration | authenticator_app | oauth_github | recovery_code | oauth_facebook | crypto_wallet | oauth_amazon | oauth_bitbucket | oauth_coinbase | oauth_discord | oauth_figma | oauth_gitlab | oauth_instagram | oauth_linkedin | oauth_shopify | oauth_slack | oauth_snapchat | oauth_spotify | oauth_steam | oauth_tiktok | oauth_twitch | oauth_twitter | knowledge | biometric | sso_saml | sso_oidc | oauth_salesforce | oauth_yahoo | oauth_hubspot | imported_auth0 | oauth_exchange_slack | oauth_exchange_hubspot | oauth_exchange_github | oauth_exchange_google | impersonation | oauth_access_token_exchange | trusted_token_exchange, last_authenticated_at?: string | null, created_at?: string | null, updated_at?: string | null, email_factor?: { email_id: string, email_address: string } | null, phone_number_factor?: { phone_id: string, phone_number: string } | null, google_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, microsoft_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, apple_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, webauthn_factor?: { webauthn_registration_id: string, domain: string, user_agent?: string | null } | null, authenticator_app_factor?: { totp_id: string } | null, github_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, facebook_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, crypto_wallet_factor?: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string } | null, amazon_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, bitbucket_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, coinbase_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, discord_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, figma_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, git_lab_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, instagram_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, linked_in_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, shopify_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, slack_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, snapchat_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, spotify_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, steam_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, tik_tok_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, twitch_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, twitter_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, embeddable_magic_link_factor?: { embedded_id: string } | null, biometric_factor?: { biometric_registration_id: string } | null, saml_sso_factor?: { id: string, provider_id: string, external_id: string } | null, oidc_sso_factor?: { id: string, provider_id: string, external_id: string } | null, salesforce_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, yahoo_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, hubspot_oauth_factor?: { id: string, provider_subject: string, email_id?: string | null } | null, slack_oauth_exchange_factor?: { email_id: string } | null, hubspot_oauth_exchange_factor?: { email_id: string } | null, github_oauth_exchange_factor?: { email_id: string } | null, google_oauth_exchange_factor?: { email_id: string } | null, impersonated_factor?: { impersonator_id: string, impersonator_email_address: string } | null, trusted_auth_token_factor?: { token_id: string } | null }[], roles: string[], started_at?: string | null, last_accessed_at?: string | null, expires_at?: string | null, attributes?: { ip_address?: string | null, user_agent?: string | null } | null }[]"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.session.revoke",
+      "shortPath": "session.revoke",
+      "description": "Revoke session",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ session_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.sso.deleteConnection",
+      "shortPath": "sso.deleteConnection",
+      "description": "Delete Connection sso",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.sso.getConnections",
+      "shortPath": "sso.getConnections",
+      "description": "Get Connections sso",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "saml_connections",
+            "optional": false,
+            "type": "{ organization_id: string, connection_id: string, status: string, idp_entity_id: string, display_name: string, idp_sso_url: string, acs_url: string, audience_uri: string, signing_certificates: { certificate_id: string, certificate: string, issuer: string, created_at?: string | null, expires_at?: string | null, updated_at?: string | null }[], verification_certificates: { certificate_id: string, certificate: string, issuer: string, created_at?: string | null, expires_at?: string | null, updated_at?: string | null }[], saml_connection_implicit_role_assignments: { role_id: string }[], saml_group_implicit_role_assignments: { role_id: string, group: string }[], alternative_audience_uri: string, identity_provider: string, nameid_format: string, alternative_acs_url: string, idp_initiated_auth_disabled: boolean, allow_gateway_callback: boolean, attribute_mapping?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "oidc_connections",
+            "optional": false,
+            "type": "{ organization_id: string, connection_id: string, status: string, display_name: string, redirect_url: string, client_id: string, issuer: string, authorization_url: string, token_url: string, userinfo_url: string, jwks_url: string, identity_provider: string, custom_scopes: string, attribute_mapping?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "external_connections",
+            "optional": false,
+            "type": "{ organization_id: string, connection_id: string, external_organization_id: string, external_connection_id: string, display_name: string, status: string, external_connection_implicit_role_assignments: { role_id: string }[], external_group_implicit_role_assignments: { role_id: string, group: string }[] }[]"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.ssoExternal.createConnection",
+      "shortPath": "ssoExternal.createConnection",
+      "description": "Create Connection sso external",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ external_organization_id: string, external_connection_id: string, display_name?: string, connection_implicit_role_assignments?: { role_id: string }[], group_implicit_role_assignments?: { role_id: string, group: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "connection",
+            "optional": true,
+            "type": "{ organization_id: string, connection_id: string, external_organization_id: string, external_connection_id: string, display_name: string, status: string, external_connection_implicit_role_assignments: { role_id: string }[], external_group_implicit_role_assignments: { role_id: string, group: string }[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.ssoExternal.updateConnection",
+      "shortPath": "ssoExternal.updateConnection",
+      "description": "Update Connection sso external",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ display_name?: string, external_connection_implicit_role_assignments?: { role_id: string }[], external_group_implicit_role_assignments?: { role_id: string, group: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "connection",
+            "optional": true,
+            "type": "{ organization_id: string, connection_id: string, external_organization_id: string, external_connection_id: string, display_name: string, status: string, external_connection_implicit_role_assignments: { role_id: string }[], external_group_implicit_role_assignments: { role_id: string, group: string }[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.ssoOidc.createConnection",
+      "shortPath": "ssoOidc.createConnection",
+      "description": "Create Connection sso oidc",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ display_name?: string, identity_provider?: classlink | cyberark | duo | generic | google-workspace | jumpcloud | keycloak | miniorange | microsoft-entra | okta | onelogin | pingfederate | rippling | salesforce | shibboleth }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "connection",
+            "optional": true,
+            "type": "{ organization_id: string, connection_id: string, status: string, display_name: string, redirect_url: string, client_id: string, issuer: string, authorization_url: string, token_url: string, userinfo_url: string, jwks_url: string, identity_provider: string, custom_scopes: string, attribute_mapping?: Record<string, JsonValue> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.ssoOidc.updateConnection",
+      "shortPath": "ssoOidc.updateConnection",
+      "description": "Update Connection sso oidc",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ display_name?: string, client_id?: string, client_secret?: string, issuer?: string, authorization_url?: string, token_url?: string, userinfo_url?: string, jwks_url?: string, identity_provider?: classlink | cyberark | duo | generic | google-workspace | jumpcloud | keycloak | miniorange | microsoft-entra | okta | onelogin | pingfederate | rippling | salesforce | shibboleth, custom_scopes?: string, attribute_mapping?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "connection",
+            "optional": true,
+            "type": "{ organization_id: string, connection_id: string, status: string, display_name: string, redirect_url: string, client_id: string, issuer: string, authorization_url: string, token_url: string, userinfo_url: string, jwks_url: string, identity_provider: string, custom_scopes: string, attribute_mapping?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "warning",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.ssoSaml.createConnection",
+      "shortPath": "ssoSaml.createConnection",
+      "description": "Create Connection sso saml",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ display_name?: string, identity_provider?: classlink | cyberark | duo | generic | google-workspace | jumpcloud | keycloak | miniorange | microsoft-entra | okta | onelogin | pingfederate | rippling | salesforce | shibboleth }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "connection",
+            "optional": true,
+            "type": "{ organization_id: string, connection_id: string, status: string, idp_entity_id: string, display_name: string, idp_sso_url: string, acs_url: string, audience_uri: string, signing_certificates: { certificate_id: string, certificate: string, issuer: string, created_at?: string | null, expires_at?: string | null, updated_at?: string | null }[], verification_certificates: { certificate_id: string, certificate: string, issuer: string, created_at?: string | null, expires_at?: string | null, updated_at?: string | null }[], saml_connection_implicit_role_assignments: { role_id: string }[], saml_group_implicit_role_assignments: { role_id: string, group: string }[], alternative_audience_uri: string, identity_provider: string, nameid_format: string, alternative_acs_url: string, idp_initiated_auth_disabled: boolean, allow_gateway_callback: boolean, attribute_mapping?: Record<string, JsonValue> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.ssoSaml.deleteEncryptionPrivateKey",
+      "shortPath": "ssoSaml.deleteEncryptionPrivateKey",
+      "description": "Delete Encryption Private Key sso saml",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "private_key_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "private_key_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.ssoSaml.deleteVerificationCertificate",
+      "shortPath": "ssoSaml.deleteVerificationCertificate",
+      "description": "Delete Verification Certificate sso saml",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "certificate_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "certificate_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.ssoSaml.updateByURL",
+      "shortPath": "ssoSaml.updateByURL",
+      "description": "Update By URL sso saml",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ metadata_url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "connection",
+            "optional": true,
+            "type": "{ organization_id: string, connection_id: string, status: string, idp_entity_id: string, display_name: string, idp_sso_url: string, acs_url: string, audience_uri: string, signing_certificates: { certificate_id: string, certificate: string, issuer: string, created_at?: string | null, expires_at?: string | null, updated_at?: string | null }[], verification_certificates: { certificate_id: string, certificate: string, issuer: string, created_at?: string | null, expires_at?: string | null, updated_at?: string | null }[], saml_connection_implicit_role_assignments: { role_id: string }[], saml_group_implicit_role_assignments: { role_id: string, group: string }[], alternative_audience_uri: string, identity_provider: string, nameid_format: string, alternative_acs_url: string, idp_initiated_auth_disabled: boolean, allow_gateway_callback: boolean, attribute_mapping?: Record<string, JsonValue> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.ssoSaml.updateConnection",
+      "shortPath": "ssoSaml.updateConnection",
+      "description": "Update Connection sso saml",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ idp_entity_id?: string, display_name?: string, attribute_mapping?: Record<string, JsonValue>, x509_certificate?: string, idp_sso_url?: string, saml_connection_implicit_role_assignments?: { role_id: string }[], saml_group_implicit_role_assignments?: { role_id: string, group: string }[], alternative_audience_uri?: string, identity_provider?: classlink | cyberark | duo | generic | google-workspace | jumpcloud | keycloak | miniorange | microsoft-entra | okta | onelogin | pingfederate | rippling | salesforce | shibboleth, signing_private_key?: string, nameid_format?: string, alternative_acs_url?: string, idp_initiated_auth_disabled?: boolean, saml_encryption_private_key?: string, allow_gateway_callback?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "connection",
+            "optional": true,
+            "type": "{ organization_id: string, connection_id: string, status: string, idp_entity_id: string, display_name: string, idp_sso_url: string, acs_url: string, audience_uri: string, signing_certificates: { certificate_id: string, certificate: string, issuer: string, created_at?: string | null, expires_at?: string | null, updated_at?: string | null }[], verification_certificates: { certificate_id: string, certificate: string, issuer: string, created_at?: string | null, expires_at?: string | null, updated_at?: string | null }[], saml_connection_implicit_role_assignments: { role_id: string }[], saml_group_implicit_role_assignments: { role_id: string, group: string }[], alternative_audience_uri: string, identity_provider: string, nameid_format: string, alternative_acs_url: string, idp_initiated_auth_disabled: boolean, allow_gateway_callback: boolean, attribute_mapping?: Record<string, JsonValue> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.connectedApps",
+      "shortPath": "user.connectedApps",
+      "description": "Connected Apps user",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connected_apps",
+            "optional": false,
+            "type": "{ connected_app_id: string, name: string, description: string, client_type: string, scopes_granted: string, logo_url?: string | null }[]"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.create",
+      "shortPath": "user.create",
+      "description": "Create user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email?: string, name?: { first_name?: string, middle_name?: string, last_name?: string }, attributes?: { ip_address?: string, user_agent?: string }, phone_number?: string, create_user_as_pending?: boolean, trusted_metadata?: Record<string, JsonValue>, untrusted_metadata?: Record<string, JsonValue>, external_id?: string, roles?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "phone_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ user_id: string, emails: { email_id: string, email: string, verified: boolean }[], status: string, phone_numbers: { phone_id: string, phone_number: string, verified: boolean }[], webauthn_registrations: { webauthn_registration_id: string, domain: string, user_agent: string, verified: boolean, authenticator_type: string, name: string }[], providers: { provider_type: string, provider_subject: string, profile_picture_url: string, locale: string, oauth_user_registration_id: string }[], totps: { totp_id: string, verified: boolean }[], crypto_wallets: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[], biometric_registrations: { biometric_registration_id: string, verified: boolean }[], is_locked: boolean, roles: string[], name?: { first_name?: string | null, middle_name?: string | null, last_name?: string | null } | null, created_at?: string | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.delete",
+      "shortPath": "user.delete",
+      "description": "Delete user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.deleteBiometricRegistration",
+      "shortPath": "user.deleteBiometricRegistration",
+      "description": "Delete Biometric Registration user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "biometric_registration_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ user_id: string, emails: { email_id: string, email: string, verified: boolean }[], status: string, phone_numbers: { phone_id: string, phone_number: string, verified: boolean }[], webauthn_registrations: { webauthn_registration_id: string, domain: string, user_agent: string, verified: boolean, authenticator_type: string, name: string }[], providers: { provider_type: string, provider_subject: string, profile_picture_url: string, locale: string, oauth_user_registration_id: string }[], totps: { totp_id: string, verified: boolean }[], crypto_wallets: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[], biometric_registrations: { biometric_registration_id: string, verified: boolean }[], is_locked: boolean, roles: string[], name?: { first_name?: string | null, middle_name?: string | null, last_name?: string | null } | null, created_at?: string | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.deleteCryptoWallet",
+      "shortPath": "user.deleteCryptoWallet",
+      "description": "Delete Crypto Wallet user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "crypto_wallet_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ user_id: string, emails: { email_id: string, email: string, verified: boolean }[], status: string, phone_numbers: { phone_id: string, phone_number: string, verified: boolean }[], webauthn_registrations: { webauthn_registration_id: string, domain: string, user_agent: string, verified: boolean, authenticator_type: string, name: string }[], providers: { provider_type: string, provider_subject: string, profile_picture_url: string, locale: string, oauth_user_registration_id: string }[], totps: { totp_id: string, verified: boolean }[], crypto_wallets: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[], biometric_registrations: { biometric_registration_id: string, verified: boolean }[], is_locked: boolean, roles: string[], name?: { first_name?: string | null, middle_name?: string | null, last_name?: string | null } | null, created_at?: string | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.deleteEmail",
+      "shortPath": "user.deleteEmail",
+      "description": "Delete Email user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ user_id: string, emails: { email_id: string, email: string, verified: boolean }[], status: string, phone_numbers: { phone_id: string, phone_number: string, verified: boolean }[], webauthn_registrations: { webauthn_registration_id: string, domain: string, user_agent: string, verified: boolean, authenticator_type: string, name: string }[], providers: { provider_type: string, provider_subject: string, profile_picture_url: string, locale: string, oauth_user_registration_id: string }[], totps: { totp_id: string, verified: boolean }[], crypto_wallets: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[], biometric_registrations: { biometric_registration_id: string, verified: boolean }[], is_locked: boolean, roles: string[], name?: { first_name?: string | null, middle_name?: string | null, last_name?: string | null } | null, created_at?: string | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.deleteExternalId",
+      "shortPath": "user.deleteExternalId",
+      "description": "Delete External Id user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ user_id: string, emails: { email_id: string, email: string, verified: boolean }[], status: string, phone_numbers: { phone_id: string, phone_number: string, verified: boolean }[], webauthn_registrations: { webauthn_registration_id: string, domain: string, user_agent: string, verified: boolean, authenticator_type: string, name: string }[], providers: { provider_type: string, provider_subject: string, profile_picture_url: string, locale: string, oauth_user_registration_id: string }[], totps: { totp_id: string, verified: boolean }[], crypto_wallets: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[], biometric_registrations: { biometric_registration_id: string, verified: boolean }[], is_locked: boolean, roles: string[], name?: { first_name?: string | null, middle_name?: string | null, last_name?: string | null } | null, created_at?: string | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.deleteOAuthRegistration",
+      "shortPath": "user.deleteOAuthRegistration",
+      "description": "Delete OAuth Registration user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "oauth_user_registration_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ user_id: string, emails: { email_id: string, email: string, verified: boolean }[], status: string, phone_numbers: { phone_id: string, phone_number: string, verified: boolean }[], webauthn_registrations: { webauthn_registration_id: string, domain: string, user_agent: string, verified: boolean, authenticator_type: string, name: string }[], providers: { provider_type: string, provider_subject: string, profile_picture_url: string, locale: string, oauth_user_registration_id: string }[], totps: { totp_id: string, verified: boolean }[], crypto_wallets: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[], biometric_registrations: { biometric_registration_id: string, verified: boolean }[], is_locked: boolean, roles: string[], name?: { first_name?: string | null, middle_name?: string | null, last_name?: string | null } | null, created_at?: string | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.deletePassword",
+      "shortPath": "user.deletePassword",
+      "description": "Delete Password user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "password_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ user_id: string, emails: { email_id: string, email: string, verified: boolean }[], status: string, phone_numbers: { phone_id: string, phone_number: string, verified: boolean }[], webauthn_registrations: { webauthn_registration_id: string, domain: string, user_agent: string, verified: boolean, authenticator_type: string, name: string }[], providers: { provider_type: string, provider_subject: string, profile_picture_url: string, locale: string, oauth_user_registration_id: string }[], totps: { totp_id: string, verified: boolean }[], crypto_wallets: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[], biometric_registrations: { biometric_registration_id: string, verified: boolean }[], is_locked: boolean, roles: string[], name?: { first_name?: string | null, middle_name?: string | null, last_name?: string | null } | null, created_at?: string | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.deletePhoneNumber",
+      "shortPath": "user.deletePhoneNumber",
+      "description": "Delete Phone Number user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ user_id: string, emails: { email_id: string, email: string, verified: boolean }[], status: string, phone_numbers: { phone_id: string, phone_number: string, verified: boolean }[], webauthn_registrations: { webauthn_registration_id: string, domain: string, user_agent: string, verified: boolean, authenticator_type: string, name: string }[], providers: { provider_type: string, provider_subject: string, profile_picture_url: string, locale: string, oauth_user_registration_id: string }[], totps: { totp_id: string, verified: boolean }[], crypto_wallets: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[], biometric_registrations: { biometric_registration_id: string, verified: boolean }[], is_locked: boolean, roles: string[], name?: { first_name?: string | null, middle_name?: string | null, last_name?: string | null } | null, created_at?: string | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.deleteTOTP",
+      "shortPath": "user.deleteTOTP",
+      "description": "Delete TOTP user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totp_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ user_id: string, emails: { email_id: string, email: string, verified: boolean }[], status: string, phone_numbers: { phone_id: string, phone_number: string, verified: boolean }[], webauthn_registrations: { webauthn_registration_id: string, domain: string, user_agent: string, verified: boolean, authenticator_type: string, name: string }[], providers: { provider_type: string, provider_subject: string, profile_picture_url: string, locale: string, oauth_user_registration_id: string }[], totps: { totp_id: string, verified: boolean }[], crypto_wallets: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[], biometric_registrations: { biometric_registration_id: string, verified: boolean }[], is_locked: boolean, roles: string[], name?: { first_name?: string | null, middle_name?: string | null, last_name?: string | null } | null, created_at?: string | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.deleteWebAuthnRegistration",
+      "shortPath": "user.deleteWebAuthnRegistration",
+      "description": "Delete Web Authn Registration user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webauthn_registration_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ user_id: string, emails: { email_id: string, email: string, verified: boolean }[], status: string, phone_numbers: { phone_id: string, phone_number: string, verified: boolean }[], webauthn_registrations: { webauthn_registration_id: string, domain: string, user_agent: string, verified: boolean, authenticator_type: string, name: string }[], providers: { provider_type: string, provider_subject: string, profile_picture_url: string, locale: string, oauth_user_registration_id: string }[], totps: { totp_id: string, verified: boolean }[], crypto_wallets: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[], biometric_registrations: { biometric_registration_id: string, verified: boolean }[], is_locked: boolean, roles: string[], name?: { first_name?: string | null, middle_name?: string | null, last_name?: string | null } | null, created_at?: string | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.get",
+      "shortPath": "user.get",
+      "description": "Get user",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "{ email_id: string, email: string, verified: boolean }[]"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "phone_numbers",
+            "optional": false,
+            "type": "{ phone_id: string, phone_number: string, verified: boolean }[]"
+          },
+          {
+            "key": "webauthn_registrations",
+            "optional": false,
+            "type": "{ webauthn_registration_id: string, domain: string, user_agent: string, verified: boolean, authenticator_type: string, name: string }[]"
+          },
+          {
+            "key": "providers",
+            "optional": false,
+            "type": "{ provider_type: string, provider_subject: string, profile_picture_url: string, locale: string, oauth_user_registration_id: string }[]"
+          },
+          {
+            "key": "totps",
+            "optional": false,
+            "type": "{ totp_id: string, verified: boolean }[]"
+          },
+          {
+            "key": "crypto_wallets",
+            "optional": false,
+            "type": "{ crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[]"
+          },
+          {
+            "key": "biometric_registrations",
+            "optional": false,
+            "type": "{ biometric_registration_id: string, verified: boolean }[]"
+          },
+          {
+            "key": "is_locked",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "roles",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "{ first_name?: string | null, middle_name?: string | null, last_name?: string | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lock_created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lock_expires_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.revoke",
+      "shortPath": "user.revoke",
+      "description": "Revoke user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "connected_app_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.search",
+      "shortPath": "user.search",
+      "description": "Search user",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ cursor?: string, limit?: number, query?: { operator: OR | AND, operands: Record<string, JsonValue>[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ user_id: string, emails: { email_id: string, email: string, verified: boolean }[], status: string, phone_numbers: { phone_id: string, phone_number: string, verified: boolean }[], webauthn_registrations: { webauthn_registration_id: string, domain: string, user_agent: string, verified: boolean, authenticator_type: string, name: string }[], providers: { provider_type: string, provider_subject: string, profile_picture_url: string, locale: string, oauth_user_registration_id: string }[], totps: { totp_id: string, verified: boolean }[], crypto_wallets: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[], biometric_registrations: { biometric_registration_id: string, verified: boolean }[], is_locked: boolean, roles: string[], name?: { first_name?: string | null, middle_name?: string | null, last_name?: string | null } | null, created_at?: string | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }[]"
+          },
+          {
+            "key": "results_metadata",
+            "optional": false,
+            "type": "{ total: number, next_cursor?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stytch.api.user.update",
+      "shortPath": "user.update",
+      "description": "Update user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: { first_name?: string, middle_name?: string, last_name?: string }, attributes?: { ip_address?: string, user_agent?: string }, trusted_metadata?: Record<string, JsonValue>, untrusted_metadata?: Record<string, JsonValue>, external_id?: string, roles?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "{ email_id: string, email: string, verified: boolean }[]"
+          },
+          {
+            "key": "phone_numbers",
+            "optional": false,
+            "type": "{ phone_id: string, phone_number: string, verified: boolean }[]"
+          },
+          {
+            "key": "crypto_wallets",
+            "optional": false,
+            "type": "{ crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[]"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ user_id: string, emails: { email_id: string, email: string, verified: boolean }[], status: string, phone_numbers: { phone_id: string, phone_number: string, verified: boolean }[], webauthn_registrations: { webauthn_registration_id: string, domain: string, user_agent: string, verified: boolean, authenticator_type: string, name: string }[], providers: { provider_type: string, provider_subject: string, profile_picture_url: string, locale: string, oauth_user_registration_id: string }[], totps: { totp_id: string, verified: boolean }[], crypto_wallets: { crypto_wallet_id: string, crypto_wallet_address: string, crypto_wallet_type: string, verified: boolean }[], biometric_registrations: { biometric_registration_id: string, verified: boolean }[], is_locked: boolean, roles: string[], name?: { first_name?: string | null, middle_name?: string | null, last_name?: string | null } | null, created_at?: string | null, external_id?: string | null, lock_created_at?: string | null, lock_expires_at?: string | null }"
+          },
+          {
+            "key": "status_code",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "stytch.webhooks.events.receive",
+      "shortPath": "events.receive",
+      "description": "A Stytch object changed. The event contains identifiers and timing, without the object.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "CREATE | UPDATE | DELETE"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ id?: string, event_id: string, object_type: string, action: CREATE | UPDATE | DELETE, source: string, timestamp: string }",
+      "usageExample": "stytch({\n    webhookHooks: {\n        events: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

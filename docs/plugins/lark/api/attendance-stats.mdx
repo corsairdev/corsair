@@ -1,0 +1,279 @@
+---
+title: "Lark API: Attendance Stats"
+sidebarTitle: "Attendance Stats"
+description: "Lark API reference for Attendance Stats: 4 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getView
+
+`attendanceStats.getView`
+
+Query Statistics Settings / Query Statistics Configuration. Queries the header settings of statistical report for daily statistics or monthly statistics customized by developers. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`, `attendance:task:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceStats.getView({ employee_type: 'employee_id', locale: 'zh', stats_type: 'daily' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `string` | Yes | Type of employee ID for user_id in response body - `employee_id`: Employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details - `employee_no`: Employee number, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+| `locale` | `string` | Yes | Language - `en`: English - `ja`: Japanese - `zh`: Chinese |
+| `stats_type` | `string` | Yes | Statistics type - `daily`: Daily statistics - `month`: Monthly statistics |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `object \| null` | No | Statistics view |
+
+<AccordionGroup>
+<Accordion title="view full type">
+
+```text
+{
+  view_id?: string | null,
+  stats_type?: string | null,
+  user_id?: string | null,
+  items?: {
+    code?: string | null,
+    title?: string | null,
+    child_items?: {
+      code?: string | null,
+      value?: string | null,
+      title?: string | null,
+      column_type?: number | null,
+      read_only?: boolean | null,
+      min_value?: string | null,
+      max_value?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFields
+
+`attendanceStats.listFields`
+
+Query Statistics Header / Query the Statistics Table Header. Queries the statistics headers for daily or monthly statistics supported by the attendance statistics. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`, `attendance:task:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceStats.listFields({
+	employee_type: 'employee_id',
+	locale: 'zh',
+	stats_type: 'daily',
+	start_date: 20210316,
+	end_date: 20210323,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `string` | Yes | Type of employee ID for user_id in response body - `employee_id`: Employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details - `employee_no`: Employee number, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+| `locale` | `string` | Yes | Language - `en`: English - `ja`: Japanese - `zh`: Chinese |
+| `stats_type` | `string` | Yes | Statistics type - `daily`: Daily statistics - `month`: Monthly statistics |
+| `start_date` | `number` | Yes | Start time |
+| `end_date` | `number` | Yes | End time (The time interval can't exceed 40 days.) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_stats_field` | `object \| null` | No | Statistics data header |
+
+<AccordionGroup>
+<Accordion title="user_stats_field full type">
+
+```text
+{
+  stats_type?: string | null,
+  user_id?: string | null,
+  fields?: {
+    code?: string | null,
+    title?: string | null,
+    child_fields?: {
+      code?: string | null,
+      title?: string | null,
+      time_unit?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`attendanceStats.query`
+
+Query statistical data / Query Statistics. Queries statistical data for daily or monthly statistics. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`, `attendance:task:readonly`. Rate limit: 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceStats.query({
+	employee_type: 'employee_id',
+	locale: 'zh',
+	stats_type: 'month',
+	start_date: 20210316,
+	end_date: 20210323,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `employee_id \| employee_no` | Yes | Type of employee ID for user_ids in request body and user_id in response body Values: `employee_id`: Employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details; `employee_no`: Employee number, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+| `locale` | `en \| ja \| zh` | Yes | Language Values: `en`: English; `ja`: Japanese; `zh`: Chinese |
+| `stats_type` | `daily \| month` | Yes | Statistics type Values: `daily`: Daily statistics; `month`: Monthly statistics |
+| `start_date` | `number` | Yes | Start time |
+| `end_date` | `number` | Yes | End time (The time interval can't exceed 31 days.) |
+| `user_ids` | `string[]` | No | User ID list to query (Can't exceed 20 users) * Mandatory field ( system has upgrade, the new system requires a required field) |
+| `need_history` | `boolean` | No | Whether historical data is required |
+| `current_group_only` | `boolean` | No | Display only the current attendance group |
+| `user_id` | `string` | No | The user_id of the operator. * Each report of different operators (administrators) may have different field settings. The system will query the statistical data of the specified report based on user_id. * Required field (all have been upgraded to the new system, and the new system requires this field to be filled in). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_datas` | `object[] \| null` | No | User statistics data（limit 1000） |
+| `invalid_user_list` | `string[] \| null` | No | List of users without permission |
+
+<AccordionGroup>
+<Accordion title="user_datas full type">
+
+```text
+{
+  name?: string | null,
+  user_id?: string | null,
+  datas?: {
+    code?: string | null,
+    value?: string | null,
+    features?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    title?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateView
+
+`attendanceStats.updateView`
+
+Update Statistics Settings / Update Statistics Settings. Updates the header settings of statistical report for daily statistics or monthly statistics customized by developers. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.attendanceStats.updateView({
+	user_stats_view_id: 'TmpZNU5qTTJORFF6T1RnNU5UTTNOakV6TWl0dGIyNTBhQT09',
+	employee_type: 'employee_id',
+	view: { view_id: 'TmpZNU5qTTJORFF6T1RnNU5UTTNOakV6TWl0dGIyNTBhQT09', stats_type: 'month', user_id: 'ec8ddg56' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_stats_view_id` | `string` | Yes | User view ID is obtained as follows: 1) Query statistics settings |
+| `employee_type` | `string` | Yes | Employee ID type - `employee_id`: Employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details - `employee_no`: Employee number, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+| `view` | `object` | Yes | Statistics settings |
+
+<AccordionGroup>
+<Accordion title="view full type">
+
+```text
+{
+  view_id: string,
+  stats_type: string,
+  user_id: string,
+  items?: {
+    code: string,
+    child_items?: {
+      code: string,
+      value: string
+    }[],
+    title?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `object \| null` | No | View |
+
+<AccordionGroup>
+<Accordion title="view full type">
+
+```text
+{
+  view_id?: string | null,
+  stats_type?: string | null,
+  user_id?: string | null,
+  items?: {
+    code?: string | null,
+    title?: string | null,
+    child_items?: {
+      code?: string | null,
+      value?: string | null,
+      title?: string | null,
+      column_type?: number | null,
+      read_only?: boolean | null,
+      min_value?: string | null,
+      max_value?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

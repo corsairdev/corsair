@@ -38,8 +38,28 @@ const RecordIdSchema = z
 	.describe('The numeric record id.');
 
 /**
- * A cell value: a string, number, boolean or null, or for a `multi` field an
- * array of option ids (Ninox answers and takes arrays there).
+ * A file field's value, as files.completeUpload answers it and as a record
+ * read gives it back. Ninox stores the document ids; the rest describes the
+ * file. Loose, so a key Ninox adds on read does not fail the read.
+ */
+const FileValueSchema = z
+	.looseObject({
+		documentId: z.string(),
+		// nullish: files.completeUpload's answer types these as optional and
+		// nullable, so its `data` passes here as it is.
+		documentVersionId: z.string().nullish(),
+		fileName: z.string().nullish(),
+		fileSize: z.number().nullish(),
+		fileType: z.string().nullish(),
+	})
+	.describe(
+		'A file field value: the `data` object files.completeUpload answers, passed as it is.',
+	);
+
+/**
+ * A cell value: a string, number, boolean or null, for a `multi` field an
+ * array of option ids (Ninox answers and takes arrays there), or for a file
+ * field the file value files.completeUpload answers.
  */
 const CellSchema = z.union([
 	z.string(),
@@ -47,6 +67,7 @@ const CellSchema = z.union([
 	z.boolean(),
 	z.null(),
 	z.array(z.union([z.string(), z.number()])),
+	FileValueSchema,
 ]);
 
 /** A record body keyed by the table's own field names. */
@@ -286,7 +307,8 @@ const RecordUpdateSchema = z
 				ctx.addIssue({
 					code: 'custom',
 					path: [key],
-					message: 'A field value must be a cell, not a nested object.',
+					message:
+						'A field value must be a cell (or a file value), not a nested object.',
 				});
 			}
 		}

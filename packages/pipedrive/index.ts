@@ -13,6 +13,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { withOAuthRetry } from './client';
 import {
 	Activities,
@@ -40,7 +41,7 @@ import { errorHandlers } from './error-handlers';
 import { PipedriveSchema } from './schema';
 
 export type PipedrivePluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	hooks?: InternalPipedrivePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -526,6 +527,7 @@ const pipedriveEndpointMeta = {
 export const pipedriveAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 const PIPEDRIVE_OAUTH_AUTH_URL = 'https://oauth.pipedrive.com/oauth/authorize';
@@ -613,8 +615,13 @@ export function pipedrive<const T extends PipedrivePluginOptions>(
 		errorHandlers: orderedErrorHandlers,
 		keyBuilder: async (ctx: PipedriveKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			// A key in options is a token the caller supplied. A Hub-managed connection
+			// must use Hub's token, never a leftover key.
+			if (options.key && (ctx.authType ?? options.authType) !== 'managed')
+				return options.key;
 			if (!ctx.keys) throw new AuthMissingError('pipedrive', ctx.authType);
+			if (ctx.authType === 'managed')
+				return resolveManagedAccessToken(ctx, 'pipedrive');
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'pipedrive',

@@ -498,6 +498,61 @@ describe('records.update', () => {
 		expect(asRecord(result)?.updatedIds).toEqual(['12']);
 	});
 
+	it('writes the file value files.completeUpload answers into a file field', async () => {
+		const file = {
+			documentId: 'doc1',
+			documentVersionId: 'ver1',
+			fileName: 'big.pdf',
+			fileSize: 104857600,
+			fileType: 'application/pdf',
+		};
+		const { init } = await capture(
+			endpoints.records.update,
+			{
+				workspaceId: WORKSPACE,
+				moduleName: 'crm',
+				tableName: 'contacts',
+				records: [{ id: 12, attachment: file }],
+			},
+			updatedRows,
+		);
+		const records = sentBody(init).records;
+		const first = asRecord(Array.isArray(records) ? records[0] : null);
+		expect(first?.attachment).toEqual(file);
+	});
+
+	it('takes the completeUpload value with its nullable fields as they come', async () => {
+		const { init } = await capture(
+			endpoints.records.update,
+			{
+				workspaceId: WORKSPACE,
+				moduleName: 'crm',
+				tableName: 'contacts',
+				records: [
+					{ id: 12, attachment: { documentId: 'doc1', fileName: null } },
+				],
+			},
+			updatedRows,
+		);
+		const records = sentBody(init).records;
+		const first = asRecord(Array.isArray(records) ? records[0] : null);
+		expect(first?.attachment).toEqual({ documentId: 'doc1', fileName: null });
+	});
+
+	it('still refuses any other nested object as a field value', async () => {
+		await expect(
+			endpoints.records.update(
+				makeContext() as never,
+				{
+					workspaceId: WORKSPACE,
+					moduleName: 'crm',
+					tableName: 'contacts',
+					records: [{ id: 12, address: { street: 'Main St' } }],
+				} as never,
+			),
+		).rejects.toThrow();
+	});
+
 	it('passes _expected through and the override flag', async () => {
 		const { init, url } = await capture(
 			endpoints.records.update,
@@ -854,31 +909,42 @@ describe('ninox plugin definition', () => {
 		).toBe(false);
 	});
 
-	it('exposes exactly the 19 catalog operations', () => {
+	it('exposes the 19 hand-written operations beside the 70 generated ones', () => {
 		const nested = Object.entries(ninoxEndpointsNested).flatMap(
 			([group, fns]) => Object.keys(fns).map((name) => `${group}.${name}`),
 		);
-		expect(nested.sort()).toEqual([
-			'fields.create',
-			'fields.delete',
-			'fields.list',
-			'modules.get',
-			'modules.list',
-			'records.changes',
-			'records.create',
-			'records.delete',
-			'records.get',
-			'records.list',
-			'records.update',
-			'records.upsert',
-			'scripts.execute',
-			'tables.create',
-			'tables.delete',
-			'tables.get',
-			'tables.list',
-			'views.list',
-			'workspace.get',
-		]);
+		expect(nested).toHaveLength(89);
+		expect(new Set(nested).size).toBe(89);
+		expect(nested).toEqual(
+			expect.arrayContaining([
+				'fields.create',
+				'fields.delete',
+				'fields.list',
+				'modules.get',
+				'modules.list',
+				'records.changes',
+				'records.create',
+				'records.delete',
+				'records.get',
+				'records.list',
+				'records.update',
+				'records.upsert',
+				'scripts.execute',
+				'tables.create',
+				'tables.delete',
+				'tables.get',
+				'tables.list',
+				'views.list',
+				'workspace.get',
+			]),
+		);
+		const plugin = ninox();
+		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(
+			[...nested].sort(),
+		);
+		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(
+			[...nested].sort(),
+		);
 	});
 
 	it('marks the delete destructive and the writes as writes', () => {

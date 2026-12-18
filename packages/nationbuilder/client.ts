@@ -80,10 +80,36 @@ export type NationBuilderRequest = {
 	timeoutMs?: number;
 };
 
-export function nationOrigin(slug: string): string {
+const NATION_HOST_SUFFIX = '.nationbuilder.com';
+const NATION_SLUG_ERROR =
+	'Invalid NationBuilder nation slug: use the part before .nationbuilder.com, such as acme for https://acme.nationbuilder.com';
+
+/**
+ * `acme`, `acme.nationbuilder.com` or `https://acme.nationbuilder.com/admin` → `https://acme.nationbuilder.com`.
+ * Any other host is refused: the token travels in a header.
+ */
+export function nationOrigin(value: string): string {
+	let host = value.trim().toLowerCase();
+	if (/^https?:\/\//.test(host)) {
+		// A malformed URL throws a TypeError that carries the pasted text, which
+		// can hold credentials: answer the generic error.
+		try {
+			host = new URL(host).hostname;
+		} catch {
+			throw new Error(NATION_SLUG_ERROR);
+		}
+		// A pasted URL names its host, so `https://intranet/` isn't read as the
+		// slug `intranet`.
+		if (!host.endsWith(NATION_HOST_SUFFIX)) throw new Error(NATION_SLUG_ERROR);
+	}
+	const slash = host.indexOf('/');
+	if (slash !== -1) host = host.slice(0, slash);
+	const slug = host.endsWith(NATION_HOST_SUFFIX)
+		? host.slice(0, -NATION_HOST_SUFFIX.length)
+		: host;
 	if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(slug))
-		throw new Error('Invalid NationBuilder nation slug');
-	return 'https://' + slug + '.nationbuilder.com';
+		throw new Error(NATION_SLUG_ERROR);
+	return 'https://' + slug + NATION_HOST_SUFFIX;
 }
 function credentialOf(value: string): { token: string; baseUrl: string } {
 	const fields = recordOf(JSON.parse(value));

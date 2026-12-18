@@ -18,7 +18,7 @@ export async function accessible(
 ): Promise<CustomFieldsAccessibleResponse> {
 	const response = await makeClickupRequest<CustomFieldsAccessibleResponse>(
 		`list/${input.list_id}/field`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -37,7 +37,7 @@ export async function folderFields(
 ): Promise<CustomFieldsFolderFieldsResponse> {
 	const response = await makeClickupRequest<CustomFieldsFolderFieldsResponse>(
 		`folder/${input.folder_id}/field`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -57,7 +57,7 @@ export async function setValue(
 	const { task_id, field_id, custom_task_ids, team_id, ...body } = input;
 	const response = await makeClickupRequest<CustomFieldsSetValueResponse>(
 		`task/${task_id}/field/${field_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body, query: { custom_task_ids, team_id } },
 	);
 
@@ -77,7 +77,7 @@ export async function removeValue(
 	const { task_id, field_id, ...query } = input;
 	const response = await makeClickupRequest<CustomFieldsRemoveValueResponse>(
 		`task/${task_id}/field/${field_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE', query },
 	);
 

@@ -1,0 +1,77 @@
+displayName: Vtiger
+domain: vtiger.com
+category: crm
+description: "Read module metadata, query and sync Vtiger CRM records, convert leads and manage relationships, tags and picklists."
+recommendedAuth: api_key
+connect:
+  fields:
+    username: { required: true }
+    instance_url: { required: true }
+  check:
+    op: account.me
+overviewNote: |
+  Use the access key from My Preferences as api_key, your login email as username and the HTTPS instance origin as instance_url. Set this trusted origin only on the account. Query pages use LIMIT offset, count. For sync pass lastModifiedTime as the next modifiedTime while more is true. Factory options apply only to the default tenant when the SDK confirms that no account was selected. Store a complete set on each account.
+examples:
+  read:
+    path: account.me
+    title: "Read the signed-in user"
+    args: {}
+  write:
+    path: records.create
+    title: "Create a module record"
+    args: {"elementType": "Contacts", "element": {"lastname": "Sample"}}
+apiExamples:
+  account.me:
+    args: {}
+  modules.listtypes:
+    args: {}
+  modules.relatedtypes:
+    args: {"elementType": "Contacts"}
+  modules.describe:
+    args: {"elementType": "Contacts"}
+  records.retrieve:
+    args: {"id": "4x21"}
+  records.create:
+    args: {"elementType": "Contacts", "element": {"lastname": "Sample"}}
+  records.update:
+    args: {"element": {"id": "4x21", "lastname": "Sample"}}
+  records.revise:
+    args: {"element": {"id": "4x21", "lastname": "Sample"}}
+  records.delete:
+    args: {"id": "4x21"}
+  records.reopen:
+    args: {"id": "4x21"}
+  records.query:
+    args: {"query": "SELECT * FROM Contacts LIMIT 0, 10;"}
+  records.sync:
+    args: {"modifiedTime": 1670000000, "elementType": "Contacts", "syncType": "user"}
+  records.convertlead:
+    args: {"element": {"leadId": ["2x3"], "entities": {"Contacts": {"create": true, "name": "Contacts"}}}}
+  relationships.retrieveRelated:
+    args: {"id": "4x21", "relatedLabel": "Contacts", "relatedType": "Contacts"}
+  relationships.queryRelated:
+    args: {"id": "4x21", "relatedLabel": "Contacts", "query": "SELECT * FROM Contacts LIMIT 0, 10;"}
+  relationships.addRelated:
+    args: {"sourceRecordId": "3x1", "relatedRecordId": "4x21", "relationIdLabel": "Contacts"}
+  relationships.deleteRelated:
+    args: {"sourceRecordId": "3x1", "relatedRecordId": "4x21"}
+  tags.tagsAdd:
+    args: {"id": "4x21", "tags": ["Sales"]}
+  tags.tagsRetrieve:
+    args: {"id": "4x21"}
+  tags.tagDelete:
+    args: {"id": "4x21", "tags": ["Sales"], "delete_all": false}
+  files.filesRetrieve:
+    args: {"id": "1"}
+  records.lookup:
+    args: {"type": "email", "value": "agent@example.com", "searchIn": {"Contacts": ["email"]}}
+  records.getAccountHierarchy:
+    args: {"id": "4x21"}
+  modules.picklistDependency:
+    args: {"module": "Potentials", "sourcefield": "pipeline", "targetfield": "sales_stage"}
+  modules.addPicklist:
+    args: {"elementType": "Contacts", "element": {"fieldname": "leadsource", "values": ["New"]}}
+  modules.editPicklist:
+    args: {"elementType": "Contacts", "element": {"fieldname": "leadsource", "current_value": "New", "new_value": "Open"}}
+  modules.deletePicklist:
+    args: {"elementType": "Contacts", "element": {"fieldname": "leadsource", "delete_values": ["New"], "replace_with": "Open"}}

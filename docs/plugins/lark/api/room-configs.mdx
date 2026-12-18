@@ -1,0 +1,289 @@
+---
+title: "Lark API: Room Configs"
+sidebarTitle: "Room Configs"
+description: "Lark API reference for Room Configs: 4 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`roomConfigs.query`
+
+Query meeting room configuration. Queries room configurations within a scope. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:room:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.roomConfigs.query({ scope: 5, building_id: 'omb_8d020b12fe49e82847c2af3c193d5754', floor_name: 'F1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | Yes | Query node scope Values: `1`; `2`; `3`; `4`; `5`; `6` |
+| `country_id` | `string` | No | The parameter is required when the country/region ID scope is 2 or 3 |
+| `district_id` | `string` | No | The parameter is required when the city ID scope is 3 |
+| `building_id` | `string` | No | The parameter is required when the building ID scope is 4 or 5 |
+| `floor_name` | `string` | No | The parameter is required when the floor scope is 5 |
+| `room_id` | `string` | No | The parameter is required when the room ID scope is 6 |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_background` | `string \| null` | No | Lark room background |
+| `display_background` | `string \| null` | No | Lark sign board background |
+| `digital_signage` | `object \| null` | No | Lark room digital labels |
+| `room_box_digital_signage` | `object \| null` | No | Lark room box digital signage |
+| `room_status` | `object \| null` | No | Room status |
+
+<AccordionGroup>
+<Accordion title="digital_signage full type">
+
+```text
+{
+  enable?: boolean | null,
+  mute?: boolean | null,
+  start_display?: number | null,
+  stop_display?: number | null,
+  materials?: {
+    id?: string | null,
+    name?: string | null,
+    material_type?: number | null,
+    url?: string | null,
+    duration?: number | null,
+    cover?: string | null,
+    md5?: string | null,
+    vid?: string | null,
+    size?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="room_box_digital_signage full type">
+
+```text
+{
+  enable?: boolean | null,
+  mute?: boolean | null,
+  start_display?: number | null,
+  stop_display?: number | null,
+  materials?: {
+    id?: string | null,
+    name?: string | null,
+    material_type?: number | null,
+    url?: string | null,
+    duration?: number | null,
+    cover?: string | null,
+    md5?: string | null,
+    vid?: string | null,
+    size?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="room_status full type">
+
+```text
+{
+  status?: boolean | null,
+  schedule_status?: boolean | null,
+  disable_start_time?: string | null,
+  disable_end_time?: string | null,
+  disable_reason?: string | null,
+  contact_ids?: string[] | null,
+  disable_notice?: boolean | null,
+  resume_notice?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`roomConfigs.set`
+
+Set up meeting room configuration. Sets room configurations within a scope. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:room`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.roomConfigs.set({
+	scope: 5,
+	room_config: {},
+	building_id: 'omb_8d020b12fe49e82847c2af3c193d5754',
+	floor_name: 'F1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `scope` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | Yes | Set node scope Values: `1`: Tenant; `2`: Country/region; `3`: City; `4`: Building; `5`: Floor; `6`: Room |
+| `country_id` | `string` | No | The parameter is required when the country/region ID scope is 2 or 3 |
+| `district_id` | `string` | No | The parameter is required when the city ID scope is 3 |
+| `building_id` | `string` | No | The parameter is required when the building ID scope is 4 or 5 |
+| `floor_name` | `string` | No | The parameter is required when the floor scope is 5 |
+| `room_id` | `string` | No | The parameter is required when the room ID scope is 6 |
+| `room_config` | `object` | Yes | Room settings |
+
+<AccordionGroup>
+<Accordion title="room_config full type">
+
+```text
+{
+  room_background?: string,
+  display_background?: string,
+  digital_signage?: {
+    enable?: boolean,
+    mute?: boolean,
+    start_display?: number,
+    stop_display?: number,
+    materials?: {
+      id?: string,
+      name?: string,
+      material_type?: 1 | 2 | 3,
+      url?: string,
+      duration?: number,
+      cover?: string,
+      md5?: string,
+      vid?: string,
+      size?: string
+    }[]
+  },
+  room_box_digital_signage?: {
+    enable?: boolean,
+    mute?: boolean,
+    start_display?: number,
+    stop_display?: number,
+    materials?: {
+      id?: string,
+      name?: string,
+      material_type?: 1 | 2 | 3,
+      url?: string,
+      duration?: number,
+      cover?: string,
+      md5?: string,
+      vid?: string,
+      size?: string
+    }[]
+  },
+  room_status?: {
+    status: boolean,
+    disable_start_time?: string,
+    disable_end_time?: string,
+    disable_reason?: string,
+    contact_ids?: string[],
+    disable_notice?: boolean,
+    resume_notice?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setCheckboardAccessCode
+
+`roomConfigs.setCheckboardAccessCode`
+
+set_checkboard_access_code. Create a scoped checkboard access code. The answer is an access code that signs a device in as the room's board. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:room`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.roomConfigs.setCheckboardAccessCode({
+	scope: 5,
+	valid_day: 1,
+	building_id: 'omb_8d020b12fe49e82847c2af3c193d5754',
+	floor_name: 'F1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | Yes | set node scope Values: `1`: Tenant; `2`: Country/region; `3`: City; `4`: Building; `5`: Floor; `6`: Room |
+| `country_id` | `string` | No | This parameter is required when country ID scope is 2, 3 |
+| `district_id` | `string` | No | This parameter is required when the city ID scope is 3 |
+| `building_id` | `string` | No | This parameter is required when the building ID scope is 4 and 5 |
+| `floor_name` | `string` | No | This parameter is required when the floor scope is 5 |
+| `room_id` | `string` | No | This parameter is required when the meeting room ID scope is 6 |
+| `valid_day` | `1 \| 7 \| 30` | Yes | valid date Values: `1`: 1 day; `7`: 7 days; `30`: 30 days |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_code` | `string \| null` | No | Access Code |
+
+
+
+---
+
+## setRoomAccessCode
+
+`roomConfigs.setRoomAccessCode`
+
+set_room_access_code. Create a range of meeting room access codes. The answer is an access code that signs a device in as the room. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:room`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.roomConfigs.setRoomAccessCode({
+	scope: 5,
+	valid_day: 1,
+	building_id: 'omb_8d020b12fe49e82847c2af3c193d5754',
+	floor_name: 'F1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | Yes | Set node range Values: `1`: Tenant; `2`: Country/region; `3`: City; `4`: Building; `5`: Floor; `6`: Room |
+| `country_id` | `string` | No | This parameter is required when the country ID scope is 2, 3 |
+| `district_id` | `string` | No | This parameter is required when the city ID scope is 3 |
+| `building_id` | `string` | No | This parameter is required when the building ID scope is 4, 5 |
+| `floor_name` | `string` | No | This parameter is required when the floor scope is 5 |
+| `room_id` | `string` | No | This parameter is required when the conference room ID scope is 6 |
+| `valid_day` | `1 \| 7 \| 30` | Yes | Effective days Values: `1`: 1 day; `7`: 7 days; `30`: 30 days |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_code` | `string \| null` | No | access code |
+
+
+
+---
+

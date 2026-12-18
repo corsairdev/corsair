@@ -1,0 +1,288 @@
+---
+title: "Cashfree API: Offers"
+sidebarTitle: "Offers"
+description: "Cashfree API reference for Offers: 2 `cashfree.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cashfree API reference](/plugins/cashfree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## pgcreateOffer
+
+`offers.pgcreateOffer`
+
+Create Offer
+
+**Risk:** `write`
+
+```ts
+await corsair.cashfree.api.offers.pgcreateOffer({
+	'x-api-version': '2026-01-01',
+	body: {
+		offer_meta: {
+			offer_title: 'sample',
+			offer_description: 'sample',
+			offer_code: 'sample',
+			offer_start_time: 'sample',
+			offer_end_time: 'sample',
+		},
+		offer_tnc: { offer_tnc_type: 'text', offer_tnc_value: 'sample' },
+		offer_details: { offer_type: 'DISCOUNT' },
+		offer_validations: {
+			max_allowed: 1,
+			payment_method: {
+				all: { item: 'sample' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  offer_meta: {
+    offer_title: string,
+    offer_description: string,
+    offer_code: string,
+    offer_start_time: string,
+    offer_end_time: string
+  },
+  offer_tnc: {
+    offer_tnc_type: text | link,
+    offer_tnc_value: string
+  },
+  offer_details: {
+    offer_type: DISCOUNT | CASHBACK | DISCOUNT_AND_CASHBACK | NO_COST_EMI,
+    discount_details?: {
+      discount_type: flat | percentage,
+      discount_value: number,
+      max_discount_amount: number
+    },
+    cashback_details?: {
+      cashback_type: flat | percentage,
+      cashback_value: number,
+      max_cashback_amount: number
+    }
+  },
+  offer_validations: {
+    min_amount?: number,
+    max_allowed: number,
+    payment_method: {
+      all: Record<string, JsonValue>
+    } | {
+      card: {
+        type: string[],
+        bank_name: string,
+        scheme_name: string[]
+      }
+    } | {
+      netbanking: {
+        bank_name?: string
+      }
+    } | {
+      app: {
+        provider?: string
+      }
+    } | {
+      upi: Record<string, JsonValue>
+    } | {
+      paylater: {
+        provider?: string
+      }
+    } | {
+      emi?: {
+        type: string,
+        issuer: string,
+        tenures: number[]
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offer_id` | `string \| null` | No | — |
+| `offer_status` | `string \| null` | No | — |
+| `order_amount` | `number \| null` | No | — |
+| `payable_amount` | `number \| null` | No | — |
+| `offer_meta` | `object \| null` | No | — |
+| `offer_tnc` | `object \| null` | No | — |
+| `offer_details` | `object \| null` | No | — |
+| `offer_validations` | `object \| null` | No | — |
+| `redemption_amount` | `number \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offer_meta full type">
+
+```text
+{
+  offer_code?: string | null,
+  offer_description?: string | null,
+  offer_end_time?: string | null,
+  offer_start_time?: string | null,
+  offer_title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offer_tnc full type">
+
+```text
+{
+  offer_tnc_type?: text | link | null,
+  offer_tnc_value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offer_details full type">
+
+```text
+{
+  cashback_details?: {
+    cashback_type: flat | percentage,
+    cashback_value: number,
+    max_cashback_amount: number
+  } | null,
+  discount_details?: {
+    discount_type: flat | percentage,
+    discount_value: number,
+    max_discount_amount: number
+  } | null,
+  offer_type?: DISCOUNT | CASHBACK | DISCOUNT_AND_CASHBACK | NO_COST_EMI | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offer_validations full type">
+
+```text
+{
+  max_allowed?: number | null,
+  min_amount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgfetchOffer
+
+`offers.pgfetchOffer`
+
+Get Offer by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.offers.pgfetchOffer({ 'x-api-version': '2026-01-01', offer_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `offer_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offer_id` | `string \| null` | No | — |
+| `offer_status` | `string \| null` | No | — |
+| `order_amount` | `number \| null` | No | — |
+| `payable_amount` | `number \| null` | No | — |
+| `offer_meta` | `object \| null` | No | — |
+| `offer_tnc` | `object \| null` | No | — |
+| `offer_details` | `object \| null` | No | — |
+| `offer_validations` | `object \| null` | No | — |
+| `redemption_amount` | `number \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offer_meta full type">
+
+```text
+{
+  offer_code?: string | null,
+  offer_description?: string | null,
+  offer_end_time?: string | null,
+  offer_start_time?: string | null,
+  offer_title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offer_tnc full type">
+
+```text
+{
+  offer_tnc_type?: text | link | null,
+  offer_tnc_value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offer_details full type">
+
+```text
+{
+  cashback_details?: {
+    cashback_type: flat | percentage,
+    cashback_value: number,
+    max_cashback_amount: number
+  } | null,
+  discount_details?: {
+    discount_type: flat | percentage,
+    discount_value: number,
+    max_discount_amount: number
+  } | null,
+  offer_type?: DISCOUNT | CASHBACK | DISCOUNT_AND_CASHBACK | NO_COST_EMI | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offer_validations full type">
+
+```text
+{
+  max_allowed?: number | null,
+  min_amount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

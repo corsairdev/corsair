@@ -1,0 +1,140 @@
+---
+title: "Lark API: Tenants"
+sidebarTitle: "Tenants"
+description: "Lark API reference for Tenants: 3 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tenants.get`
+
+Get Tenant Information. Obtains company information such as the company name and the company ID. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `tenant:tenant:readonly`, `tenant:tenant.domain:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tenants.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant` | `object \| null` | No | Company information |
+
+<AccordionGroup>
+<Accordion title="tenant full type">
+
+```text
+{
+  name?: string | null,
+  display_id?: string | null,
+  tenant_tag?: number | null,
+  tenant_key?: string | null,
+  avatar?: {
+    avatar_origin?: string | null,
+    avatar_72?: string | null,
+    avatar_240?: string | null,
+    avatar_640?: string | null
+  } | null,
+  domain?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDataResidency
+
+`tenants.getDataResidency`
+
+Get a list of geographic locations available to your organization. Scopes (any one): `security_and_compliance:multi_geo_entity.tenant:readonly`, `security_and_compliance:user_migration:multi-geo`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tenants.getDataResidency({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant` | `object \| null` | No | Tenant |
+
+<AccordionGroup>
+<Accordion title="tenant full type">
+
+```text
+{
+  available_geo_locations?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductAssignments
+
+`tenants.getProductAssignments`
+
+Obtain company assign information. Obtain the seat list under the tenant, including seat name, subscription ID, quantity and validity period. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `tenant:tenant.product_assign_info:read`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tenants.getProductAssignments({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assign_info_list` | `object[] \| null` | No | List of seats to be allocated by tenants |
+
+<AccordionGroup>
+<Accordion title="assign_info_list full type">
+
+```text
+{
+  subscription_id?: string | null,
+  license_plan_key?: string | null,
+  product_name?: string | null,
+  i18n_name?: {
+    zh_cn?: string | null,
+    ja_jp?: string | null,
+    en_us?: string | null
+  } | null,
+  total_seats?: string | null,
+  assigned_seats?: string | null,
+  start_time?: string | null,
+  end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

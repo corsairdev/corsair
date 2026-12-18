@@ -1,0 +1,123 @@
+---
+title: "Didit webhooks"
+sidebarTitle: "Webhooks"
+description: "Didit incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Didit plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/didit/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `auth`
+  - [`accountLocked`](/plugins/didit/webhooks/auth#account-locked) (`auth.accountLocked`)
+  - [`login`](/plugins/didit/webhooks/auth#login) (`auth.login`)
+  - [`loginFailed`](/plugins/didit/webhooks/auth#login-failed) (`auth.loginFailed`)
+  - [`mfaChanged`](/plugins/didit/webhooks/auth#mfa-changed) (`auth.mfaChanged`)
+  - [`newDevice`](/plugins/didit/webhooks/auth#new-device) (`auth.newDevice`)
+  - [`passwordResetCompleted`](/plugins/didit/webhooks/auth#password-reset-completed) (`auth.passwordResetCompleted`)
+  - [`passwordResetRequested`](/plugins/didit/webhooks/auth#password-reset-requested) (`auth.passwordResetRequested`)
+  - [`signup`](/plugins/didit/webhooks/auth#signup) (`auth.signup`)
+- `bank`
+  - [`connectionConsentExpiring`](/plugins/didit/webhooks/bank#connection-consent-expiring) (`bank.connectionConsentExpiring`)
+  - [`connectionCreated`](/plugins/didit/webhooks/bank#connection-created) (`bank.connectionCreated`)
+  - [`connectionDeleted`](/plugins/didit/webhooks/bank#connection-deleted) (`bank.connectionDeleted`)
+  - [`connectionHistoryComplete`](/plugins/didit/webhooks/bank#connection-history-complete) (`bank.connectionHistoryComplete`)
+  - [`connectionRenewalRequired`](/plugins/didit/webhooks/bank#connection-renewal-required) (`bank.connectionRenewalRequired`)
+  - [`connectionRenewed`](/plugins/didit/webhooks/bank#connection-renewed) (`bank.connectionRenewed`)
+  - [`connectionRevoked`](/plugins/didit/webhooks/bank#connection-revoked) (`bank.connectionRevoked`)
+  - [`connectionUpdated`](/plugins/didit/webhooks/bank#connection-updated) (`bank.connectionUpdated`)
+  - [`dataUpdated`](/plugins/didit/webhooks/bank#data-updated) (`bank.dataUpdated`)
+  - [`linkCancelled`](/plugins/didit/webhooks/bank#link-cancelled) (`bank.linkCancelled`)
+  - [`linkCompleted`](/plugins/didit/webhooks/bank#link-completed) (`bank.linkCompleted`)
+  - [`linkExpired`](/plugins/didit/webhooks/bank#link-expired) (`bank.linkExpired`)
+  - [`linkFailed`](/plugins/didit/webhooks/bank#link-failed) (`bank.linkFailed`)
+  - [`syncCompleted`](/plugins/didit/webhooks/bank#sync-completed) (`bank.syncCompleted`)
+  - [`syncFailed`](/plugins/didit/webhooks/bank#sync-failed) (`bank.syncFailed`)
+  - [`syncRecovered`](/plugins/didit/webhooks/bank#sync-recovered) (`bank.syncRecovered`)
+- `business`
+  - [`dataUpdated`](/plugins/didit/webhooks/business#data-updated) (`business.dataUpdated`)
+  - [`statusUpdated`](/plugins/didit/webhooks/business#status-updated) (`business.statusUpdated`)
+- `contact`
+  - [`consentUpdated`](/plugins/didit/webhooks/contact#consent-updated) (`contact.consentUpdated`)
+- `investigator`
+  - [`automationPaused`](/plugins/didit/webhooks/investigator#automation-paused) (`investigator.automationPaused`)
+  - [`decisionAutomated`](/plugins/didit/webhooks/investigator#decision-automated) (`investigator.decisionAutomated`)
+  - [`decisionContested`](/plugins/didit/webhooks/investigator#decision-contested) (`investigator.decisionContested`)
+  - [`decisionOverridden`](/plugins/didit/webhooks/investigator#decision-overridden) (`investigator.decisionOverridden`)
+  - [`driftDetected`](/plugins/didit/webhooks/investigator#drift-detected) (`investigator.driftDetected`)
+  - [`externalReportReady`](/plugins/didit/webhooks/investigator#external-report-ready) (`investigator.externalReportReady`)
+  - [`qaFailed`](/plugins/didit/webhooks/investigator#qa-failed) (`investigator.qaFailed`)
+  - [`questionRaised`](/plugins/didit/webhooks/investigator#question-raised) (`investigator.questionRaised`)
+  - [`reportReady`](/plugins/didit/webhooks/investigator#report-ready) (`investigator.reportReady`)
+  - [`rfiAnswered`](/plugins/didit/webhooks/investigator#rfi-answered) (`investigator.rfiAnswered`)
+  - [`rfiOverdue`](/plugins/didit/webhooks/investigator#rfi-overdue) (`investigator.rfiOverdue`)
+  - [`slaBreached`](/plugins/didit/webhooks/investigator#sla-breached) (`investigator.slaBreached`)
+- `message`
+  - [`received`](/plugins/didit/webhooks/message#received) (`message.received`)
+  - [`statusUpdated`](/plugins/didit/webhooks/message#status-updated) (`message.statusUpdated`)
+- `session`
+  - [`dataUpdated`](/plugins/didit/webhooks/session#data-updated) (`session.dataUpdated`)
+  - [`statusUpdated`](/plugins/didit/webhooks/session#status-updated) (`session.statusUpdated`)
+- `transaction`
+  - [`created`](/plugins/didit/webhooks/transaction#created) (`transaction.created`)
+  - [`statusUpdated`](/plugins/didit/webhooks/transaction#status-updated) (`transaction.statusUpdated`)
+- `transactionRuleSuggestions`
+  - [`created`](/plugins/didit/webhooks/transaction-rule-suggestions#created) (`transactionRuleSuggestions.created`)
+- `travelRule`
+  - [`statusUpdated`](/plugins/didit/webhooks/travel-rule#status-updated) (`travelRule.statusUpdated`)
+- `user`
+  - [`dataUpdated`](/plugins/didit/webhooks/user#data-updated) (`user.dataUpdated`)
+  - [`statusUpdated`](/plugins/didit/webhooks/user#status-updated) (`user.statusUpdated`)
+- `workflow`
+  - [`complianceChanged`](/plugins/didit/webhooks/workflow#compliance-changed) (`workflow.complianceChanged`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Didit has 50 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Auth | 8 | [Auth](/plugins/didit/webhooks/auth) |
+| Bank | 16 | [Bank](/plugins/didit/webhooks/bank) |
+| Business | 2 | [Business](/plugins/didit/webhooks/business) |
+| Contact | 1 | [Contact](/plugins/didit/webhooks/contact) |
+| Investigator | 12 | [Investigator](/plugins/didit/webhooks/investigator) |
+| Message | 2 | [Message](/plugins/didit/webhooks/message) |
+| Session | 2 | [Session](/plugins/didit/webhooks/session) |
+| Transaction | 2 | [Transaction](/plugins/didit/webhooks/transaction) |
+| Transaction Rule Suggestions | 1 | [Transaction Rule Suggestions](/plugins/didit/webhooks/transaction-rule-suggestions) |
+| Travel Rule | 1 | [Travel Rule](/plugins/didit/webhooks/travel-rule) |
+| User | 2 | [User](/plugins/didit/webhooks/user) |
+| Workflow | 1 | [Workflow](/plugins/didit/webhooks/workflow) |

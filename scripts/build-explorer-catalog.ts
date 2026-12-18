@@ -49,6 +49,12 @@ import type {
 } from '../packages/corsair/core/inspect/index.ts';
 import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
+import type { PluginConnect } from './plugin-connect.ts';
+import {
+	connectProblems,
+	offeredAuthTypes,
+	readRecommendedAuth,
+} from './plugin-connect.ts';
 import { resolvePluginDocsUrl } from './plugin-docs-urls.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -109,6 +115,10 @@ type PluginDocsFile = {
 	replacedBy?: string;
 	/** Where the catalog lists it; wins over scripts/plugin-categories.json. */
 	category?: string;
+	/** The way in the docs recommend: one of the plugin's auth types, or `managed`. */
+	recommendedAuth?: string;
+	/** What the connect form asks for and how a key is tried (scripts/plugin-connect.ts). */
+	connect?: PluginConnect;
 };
 
 type PackageJson = { name?: string; description?: string; version?: string };
@@ -186,32 +196,24 @@ function titleFromPackageDescription(desc: string | undefined): string | null {
 	return raw;
 }
 
+/** Throws on YAML that is not a mapping, or does not parse: read as empty, it would drop what the file says about connecting the app. */
 function readPluginDocsConfig(packageDir: string): PluginDocsFile {
 	const p = join(packageDir, PLUGIN_DOCS_FILE);
 	if (!existsSync(p)) return {};
-	try {
-		const doc = parseYaml(readFileSync(p, 'utf8')) as unknown;
-		if (doc && typeof doc === 'object' && !Array.isArray(doc)) {
-			return doc as PluginDocsFile;
-		}
-	} catch {
-		// ignore invalid yaml
-	}
-	return {};
+	const doc = parseYaml(readFileSync(p, 'utf8')) as unknown;
+	// An empty file, or one with only comments.
+	if (doc === null) return {};
+	if (typeof doc !== 'object' || Array.isArray(doc))
+		throw new Error('it must be a mapping');
+	return doc as PluginDocsFile;
 }
 
 function inferAuthTypesFromSource(source: string): PluginAuthType[] {
-	const re = /PickAuth<\s*([^>]+)\s*>/g;
 	let best: PluginAuthType[] = [];
-	let m: RegExpExecArray | null;
-	while ((m = re.exec(source)) !== null) {
-		const inner = m[1]!.replace(/\s+/g, ' ').trim();
-		const types = inner
-			.split('|')
-			.map((s) => s.trim().replace(/['"]/g, ''))
-			.filter((s): s is PluginAuthType =>
-				(KNOWN_AUTH_TYPES as readonly string[]).includes(s),
-			);
+	for (const offered of offeredAuthTypes(source)) {
+		const types = offered.filter((s): s is PluginAuthType =>
+			(KNOWN_AUTH_TYPES as readonly string[]).includes(s),
+		);
 		if (types.length > best.length) {
 			best = types;
 		}
@@ -324,7 +326,14 @@ async function buildPluginEntry(
 		if (method) authTypes.push(method);
 	}
 	const defaultAuthType = inferDefaultAuthTypeFromSource(entrySource);
-	const docsConfig = readPluginDocsConfig(packageDir);
+	let docsConfig: PluginDocsFile;
+	try {
+		docsConfig = readPluginDocsConfig(packageDir);
+	} catch (e) {
+		return {
+			error: `${PLUGIN_DOCS_FILE} can't be read: ${(e as Error).message.split('\n')[0]}`,
+		};
+	}
 
 	const displayName =
 		docsConfig.displayName?.trim() ??
@@ -369,6 +378,18 @@ async function buildPluginEntry(
 		};
 	});
 
+	// A block that names a field or an operation the plugin doesn't have fails the build, not the person connecting.
+	const problems = connectProblems(docsConfig.connect, { auth, api });
+	const recommended = readRecommendedAuth(
+		docsConfig.recommendedAuth,
+		entrySource,
+		authTypes,
+	);
+	const recommendedAuth = recommended.auth;
+	if (recommended.problem) problems.push(recommended.problem);
+	if (problems.length > 0)
+		return { error: `plugin-docs.yaml: ${problems.join('; ')}` };
+
 	return {
 		id: pluginId,
 		displayName,
@@ -376,6 +397,7 @@ async function buildPluginEntry(
 		npmPackageName,
 		authTypes,
 		...(defaultAuthType ? { defaultAuthType } : {}),
+		...(recommendedAuth ? { recommendedAuth } : {}),
 		counts: { api: api.length, webhooks: webhooks.length, db: db.length },
 		...(docsUrl ? { docsUrl } : {}),
 		...(deprecated ? { deprecated: true as const } : {}),
@@ -384,6 +406,7 @@ async function buildPluginEntry(
 			? { category: docsConfig.category.trim() }
 			: {}),
 		auth,
+		...(docsConfig.connect ? { connect: docsConfig.connect } : {}),
 		api,
 		webhooks,
 		db,
@@ -398,6 +421,7 @@ function toSummary(entry: PluginEntry) {
 		npmPackageName,
 		authTypes,
 		defaultAuthType,
+		recommendedAuth,
 		counts,
 		docsUrl,
 		deprecated,
@@ -411,6 +435,7 @@ function toSummary(entry: PluginEntry) {
 		npmPackageName,
 		authTypes,
 		defaultAuthType,
+		...(recommendedAuth ? { recommendedAuth } : {}),
 		counts,
 		...(docsUrl ? { docsUrl } : {}),
 		...(deprecated ? { deprecated } : {}),
@@ -496,6 +521,12 @@ async function main(): Promise<void> {
 	console.log(`[explorer:catalog] Found ${dirs.length} plugin packages.`);
 
 	const { plugins, failures } = buildInChunks(dirs);
+	// Before anything is written: the files on disk are a whole catalog, and this one would lack these plugins.
+	if (failures.length > 0) {
+		console.error(`[explorer:catalog] ${failures.length} plugin(s) failed:`);
+		for (const f of failures) console.error(`  - ${f.dir}: ${f.error}`);
+		process.exit(1);
+	}
 
 	plugins.sort((a, b) => a.id.localeCompare(b.id));
 
@@ -578,13 +609,6 @@ async function main(): Promise<void> {
 	console.log(
 		`\n[explorer:catalog] Wrote ${catalogPath} and ${plugins.length} files under ${pluginsDir}/`,
 	);
-	if (failures.length > 0) {
-		console.error(`[explorer:catalog] ${failures.length} plugin(s) failed:`);
-		for (const f of failures) {
-			console.error(`  - ${f.dir}: ${f.error}`);
-		}
-		process.exit(1);
-	}
 }
 
 const [flag, outFile, ...chunkDirs] = process.argv.slice(2);

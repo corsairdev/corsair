@@ -1,0 +1,62 @@
+displayName: Visualping
+description: "Manage Visualping monitors, change history, notifications, labels and saved settings."
+category: developer
+domain: visualping.io
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.get
+overviewNote: |
+  Create an [API key](https://visualping.io/account/developer) for the workspace or organization. Call account.get to find workspace IDs for business requests. Labels and presets use organisationId. Follow the [API reference](https://github.com/webmonitoring/visualping-api-skill/blob/develop/reference/api-reference.md) for plan requirements.
+  Use the numeric jobid from creation for later calls. Page indexes start at zero. Inspect jobs.list before retrying a timed-out create. Scheduling a check can consume credits. Set dryRun to true to estimate a launch first. To launch all monitors, explicitly supply allJobs and the intended workspace ID.
+  Set notification.config.webhook with an HTTPS URL to send change and error alerts. The published payload has no documented signature, so this plugin does not authenticate inbound deliveries. Notification URLs, screenshot links and confirmation tokens are omitted from results. Mutations without a documented response body return the HTTP status.
+  Store credentials on each account. Direct options apply only to an unselected account on the default tenant. Set `permissions: { mode: "readonly" }` to disable changes.
+examples:
+  read:
+    path: account.get
+    title: Find the current account, organization and available workspaces
+    args: {}
+  write:
+    path: labels.create
+    args: {"body": {"organisationId": 1, "labels": [{"id": -1, "name": "Pricing", "color": "#FFFAEB"}]}}
+apiExamples:
+  account.get:
+    args: {}
+  jobs.list:
+    args: {"workspaceId": 2, "pageIndex": 0, "pageSize": 20, "sortBy": ["id_asc"]}
+  jobs.get:
+    args: {"jobId": 3, "workspaceId": 2}
+  jobs.create:
+    args: {"body": {"workspaceId": 2, "url": "https://example.org/pricing", "description": "Pricing", "interval": "1440", "notification": {"config": {"webhook": {"url": "https://example.org/alerts", "active": true, "notificationType": "webhook"}}}}}
+  jobs.createFromPreset:
+    args: {"body": {"workspaceId": 2, "url": "https://example.org/pricing", "description": "Pricing", "savedJobSettingsId": 4}}
+  jobs.bulkCreate:
+    args: {"body": {"workspaceId": 2, "settings": {"interval": "1440"}, "jobs": [{"url": "https://example.org/pricing"}]}}
+  jobs.bulkCreateFromPreset:
+    args: {"body": {"workspaceId": 2, "savedJobSettingsId": 4, "jobs": [{"url": "https://example.org/pricing"}]}}
+  jobs.update:
+    args: {"jobId": 3, "body": {"workspaceId": 2, "active": false}}
+  jobs.delete:
+    args: {"jobId": 3, "workspaceId": 2}
+  jobs.launch:
+    args: {"body": {"workspaceId": 2, "jobIds": [3], "dryRun": true}}
+  reports.activity:
+    args: {"body": {"workspaceId": 2, "scope": {"comboId": -2}, "level": "allChecks"}}
+  labels.list:
+    args: {"organisationId": 1, "computeUsage": 1}
+  labels.create:
+    args: {"body": {"organisationId": 1, "labels": [{"id": -1, "name": "Pricing", "color": "#FFFAEB"}]}}
+  labels.update:
+    args: {"body": {"organisationId": 1, "labels": [{"id": 5, "name": "Pricing", "color": "#FFFAEB"}]}}
+  labels.delete:
+    args: {"body": {"organisationId": 1, "id": 5}}
+  labels.assign:
+    args: {"body": {"organisationId": 1, "jobIds": [3], "addLabelIds": [5]}}
+  presets.list:
+    args: {"organisationId": 1}
+  presets.create:
+    args: {"body": {"organisationId": 1, "settings": {"name": "Weekly", "settings": {"interval": "10080"}}}}
+  presets.delete:
+    args: {"savedJobSettingsId": 4, "body": {"organisationId": 1, "savedJobSettingsId": 4}}
+  presets.toggleDefault:
+    args: {"savedJobSettingsId": 4, "body": {"organisationId": 1, "savedJobSettingsId": 4, "workspaceId": 2}}

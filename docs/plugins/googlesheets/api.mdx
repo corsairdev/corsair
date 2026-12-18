@@ -52,9 +52,16 @@ await corsair.googlesheets.api.sheets.appendOrUpdateRow({});
 
 ```text
 {
-  range?: string,
-  majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED,
-  values?: (string | number | boolean | null)[][]
+  spreadsheetId?: string,
+  updatedRange?: string,
+  updatedRows?: number,
+  updatedColumns?: number,
+  updatedCells?: number,
+  updatedData?: {
+    range?: string,
+    majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED,
+    values?: (string | number | boolean | null)[][]
+  }
 }[]
 ```
 </Accordion>
@@ -341,6 +348,7 @@ await corsair.googlesheets.api.sheets.getRows({});
 | `range` | `string` | No | — |
 | `majorDimension` | `ROWS \| COLUMNS \| DIMENSION_UNSPECIFIED` | No | — |
 | `values` | `(string \| number \| boolean \| null)[][]` | No | — |
+| `sheetNames` | `string[]` | No | — |
 
 
 
@@ -433,9 +441,16 @@ await corsair.googlesheets.api.sheets.updateRow({});
 
 ```text
 {
-  range?: string,
-  majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED,
-  values?: (string | number | boolean | null)[][]
+  spreadsheetId?: string,
+  updatedRange?: string,
+  updatedRows?: number,
+  updatedColumns?: number,
+  updatedCells?: number,
+  updatedData?: {
+    range?: string,
+    majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED,
+    values?: (string | number | boolean | null)[][]
+  }
 }[]
 ```
 </Accordion>
@@ -571,6 +586,306 @@ await corsair.googlesheets.api.spreadsheets.list({});
   modifiedTime?: string,
   webViewLink?: string
 }[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Values
+
+### append
+
+`values.append`
+
+Add rows of cells after the last row of a table (Sheet1 or Sheet1!A:C) in one call.
+
+**Risk:** `write`
+
+```ts
+await corsair.googlesheets.api.values.append({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `string` | Yes | — |
+| `range` | `string` | Yes | The table to add to, in A1 notation (Sheet1 or Sheet1!A:C). The rows go after its last row. |
+| `values` | `(string \| number \| boolean \| null)[][]` | Yes | Rows of cells, e.g. [["name","score"],["Ada",3]]. null leaves a cell as it is; "" empties it. |
+| `majorDimension` | `ROWS \| COLUMNS` | No | Whether each inner list is a row (ROWS, the default) or a column. |
+| `valueInputOption` | `RAW \| USER_ENTERED` | No | USER_ENTERED (default) reads values as typed into the UI: =SUM(A1:A3) is a formula, 3/4 a date. RAW stores them as given. |
+| `insertDataOption` | `OVERWRITE \| INSERT_ROWS` | No | INSERT_ROWS (default) inserts new rows; OVERWRITE writes over whatever is below the table. |
+| `includeValuesInResponse` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `string` | No | — |
+| `tableRange` | `string` | No | — |
+| `updates` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  spreadsheetId?: string,
+  updatedRange?: string,
+  updatedRows?: number,
+  updatedColumns?: number,
+  updatedCells?: number,
+  updatedData?: {
+    range?: string,
+    majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED,
+    values?: (string | number | boolean | null)[][]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### batchGet
+
+`values.batchGet`
+
+Read several ranges in one call.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlesheets.api.values.batchGet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `string` | Yes | — |
+| `ranges` | `string[]` | Yes | — |
+| `majorDimension` | `ROWS \| COLUMNS` | No | Whether each inner list is a row (ROWS, the default) or a column. |
+| `valueRenderOption` | `FORMATTED_VALUE \| UNFORMATTED_VALUE \| FORMULA` | No | — |
+| `dateTimeRenderOption` | `SERIAL_NUMBER \| FORMATTED_STRING` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `string` | No | — |
+| `valueRanges` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="valueRanges full type">
+
+```text
+{
+  range?: string,
+  majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED,
+  values?: (string | number | boolean | null)[][]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### batchUpdate
+
+`values.batchUpdate`
+
+Write rows to several ranges, or several tabs, in one request.
+
+**Risk:** `write`
+
+```ts
+await corsair.googlesheets.api.values.batchUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `string` | Yes | — |
+| `data` | `object[]` | Yes | Each range and the rows written there, all in one request. |
+| `valueInputOption` | `RAW \| USER_ENTERED` | No | USER_ENTERED (default) reads values as typed into the UI: =SUM(A1:A3) is a formula, 3/4 a date. RAW stores them as given. |
+| `includeValuesInResponse` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  range: string,
+  values: (string | number | boolean | null)[][],
+  majorDimension?: ROWS | COLUMNS
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `string` | No | — |
+| `totalUpdatedRows` | `number` | No | — |
+| `totalUpdatedColumns` | `number` | No | — |
+| `totalUpdatedCells` | `number` | No | — |
+| `totalUpdatedSheets` | `number` | No | — |
+| `responses` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  spreadsheetId?: string,
+  updatedRange?: string,
+  updatedRows?: number,
+  updatedColumns?: number,
+  updatedCells?: number,
+  updatedData?: {
+    range?: string,
+    majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED,
+    values?: (string | number | boolean | null)[][]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### clear
+
+`values.clear`
+
+Empty a range's values; formatting stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlesheets.api.values.clear({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `string` | Yes | — |
+| `range` | `string` | Yes | A1 notation: Sheet1!A1:C10, Sheet1!A:C, or Sheet1 for the whole tab. Quote a tab name with spaces: 'Q3 Plan'!A1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `string` | No | — |
+| `clearedRange` | `string` | No | — |
+
+
+
+---
+
+### get
+
+`values.get`
+
+Read a range in A1 notation (Sheet1!A1:D50, or Sheet1 for the whole tab) as rows of cells.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlesheets.api.values.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `string` | Yes | — |
+| `range` | `string` | Yes | A1 notation: Sheet1!A1:C10, Sheet1!A:C, or Sheet1 for the whole tab. Quote a tab name with spaces: 'Q3 Plan'!A1. |
+| `majorDimension` | `ROWS \| COLUMNS` | No | Whether each inner list is a row (ROWS, the default) or a column. |
+| `valueRenderOption` | `FORMATTED_VALUE \| UNFORMATTED_VALUE \| FORMULA` | No | — |
+| `dateTimeRenderOption` | `SERIAL_NUMBER \| FORMATTED_STRING` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `range` | `string` | No | — |
+| `majorDimension` | `ROWS \| COLUMNS \| DIMENSION_UNSPECIFIED` | No | — |
+| `values` | `(string \| number \| boolean \| null)[][]` | No | — |
+
+
+
+---
+
+### update
+
+`values.update`
+
+Write rows of cells to a range in one call: values is a list of rows, so 100 rows are one write, not 100. Formulas work with USER_ENTERED (the default).
+
+**Risk:** `write`
+
+```ts
+await corsair.googlesheets.api.values.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `string` | Yes | — |
+| `range` | `string` | Yes | Where the rows go, in A1 notation: Sheet1!A1 starts there and fills as far as the rows reach. |
+| `values` | `(string \| number \| boolean \| null)[][]` | Yes | Rows of cells, e.g. [["name","score"],["Ada",3]]. null leaves a cell as it is; "" empties it. |
+| `majorDimension` | `ROWS \| COLUMNS` | No | Whether each inner list is a row (ROWS, the default) or a column. |
+| `valueInputOption` | `RAW \| USER_ENTERED` | No | USER_ENTERED (default) reads values as typed into the UI: =SUM(A1:A3) is a formula, 3/4 a date. RAW stores them as given. |
+| `includeValuesInResponse` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `string` | No | — |
+| `updatedRange` | `string` | No | — |
+| `updatedRows` | `number` | No | — |
+| `updatedColumns` | `number` | No | — |
+| `updatedCells` | `number` | No | — |
+| `updatedData` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="updatedData full type">
+
+```text
+{
+  range?: string,
+  majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED,
+  values?: (string | number | boolean | null)[][]
+}
 ```
 </Accordion>
 </AccordionGroup>

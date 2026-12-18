@@ -31,6 +31,7 @@ import {
 export { verifyZernioSignature } from './webhooks';
 
 import { ZernioSchema } from './schema';
+import { zernioWebhookContract } from './webhooks/contract';
 
 export type ZernioPluginOptions = {
 	authType?: PickAuth<'api_key'>;
@@ -112,6 +113,7 @@ export function zernio<const T extends ZernioPluginOptions>(
 		hooks: options.hooks,
 		endpoints: zernioEndpointsNested,
 		webhooks: zernioWebhooks,
+		webhookContract: zernioWebhookContract,
 		webhookSchemas: zernioWebhookSchemas,
 		webhookHooks: options.webhookHooks,
 		authConfig: zernioAuthConfig,

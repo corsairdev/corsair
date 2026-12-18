@@ -1,5 +1,5 @@
 import type { FileOutput } from 'corsair/http';
-import { FileOutputSchema } from 'corsair/http';
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	File,
@@ -63,21 +63,68 @@ const FilesGetInputSchema = z.object({
 
 const FilesCreateFromTextInputSchema = z.object({
 	name: z.string(),
-	content: z.string(),
-	mimeType: z.string().optional(),
-	parents: z.array(z.string()).optional(),
+	content: z
+		.string()
+		.describe(
+			'The text the file holds: CSV for a Google Sheet, plain text, Markdown or HTML for a Google Doc, or any text for a regular file.',
+		),
+	mimeType: z
+		.string()
+		.optional()
+		.describe(
+			'The type of the file in Drive. application/vnd.google-apps.spreadsheet makes a Google Sheet from CSV content; application/vnd.google-apps.document makes a Google Doc. Any other type (text/csv, application/json, text/markdown) makes a regular file of that type. Defaults to text/plain.',
+		),
+	contentType: z
+		.string()
+		.optional()
+		.describe(
+			'The type of the text itself, when it differs from the default: text/markdown or text/html for a Google Doc, text/tab-separated-values for a Sheet. Defaults to text/csv for a Sheet, text/plain for a Doc, else mimeType.',
+		),
+	parents: z
+		.array(z.string())
+		.optional()
+		.describe('The folder to create it in, as a one-item list of its id.'),
 	description: z.string().optional(),
 });
 
 const FilesUploadInputSchema = z.object({
-	name: z.string(),
-	mimeType: z.string().optional(),
-	parents: z.array(z.string()).optional(),
+	file: FileInputSchema.describe(
+		'The file to upload, up to 25 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?}. On Corsair, a Files id or repo path passes too.',
+	),
+	name: z
+		.string()
+		.optional()
+		.describe("The name in Drive. Defaults to the file's own name."),
+	mimeType: z
+		.string()
+		.optional()
+		.describe(
+			"The type in Drive. A Google type converts on upload: application/vnd.google-apps.spreadsheet for an .xlsx or CSV, application/vnd.google-apps.document for a .docx, application/vnd.google-apps.presentation for a .pptx. Defaults to the file's own type.",
+		),
+	parents: z
+		.array(z.string())
+		.optional()
+		.describe('The folder to upload into, as a one-item list of its id.'),
 	description: z.string().optional(),
 });
 
 const FilesUpdateInputSchema = z.object({
 	fileId: z.string(),
+	content: z
+		.string()
+		.optional()
+		.describe(
+			"Replaces the file's content with this text: CSV for a Google Sheet, plain text for a Google Doc. Leave out to change metadata only.",
+		),
+	contentType: z
+		.string()
+		.optional()
+		.describe(
+			"The type of content, e.g. text/markdown or text/html for a Google Doc. Defaults to text/csv for a Sheet, text/plain for a Doc, else the file's current type.",
+		),
+	file: FileInputSchema.optional().describe(
+		"Replaces the file's content with this file, up to 25 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?}. Not together with content.",
+	),
 	name: z.string().optional(),
 	description: z.string().optional(),
 	starred: z.boolean().optional(),

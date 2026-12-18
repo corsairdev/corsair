@@ -1,0 +1,452 @@
+---
+title: "Ninox API: Records"
+sidebarTitle: "Records"
+description: "Ninox API reference for Records: 8 `ninox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changes
+
+`records.changes`
+
+Poll a table’s row-level change feed since a timestamp, which needs history tracking enabled on that table
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.records.changes({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', since: '2026-11-16T09:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+| `since` | `string` | Yes | Return changes at or after this instant. Only tables with history tracking enabled answer; others return 400. |
+| `asOf` | `string` | No | The first page's meta.asOf, when paging through one poll so the window stays fixed. |
+| `limit` | `number` | No | Most rows to return, 1 to 100. |
+| `offset` | `number` | No | Rows to skip. Starts at 0. |
+
+Needs history tracking on the table, which otherwise answers 400. Pass result.asOf back as since on the next poll.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changes` | `object[]` | Yes | — |
+| `asOf` | `string \| null` | No | Pass as `since` on the next poll to avoid a gap or a repeat. |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  id?: string | null,
+  changeType?: string | null,
+  changedAt?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`records.create`
+
+Create rows in one transaction, so a single bad record rolls the whole batch back
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.records.create({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', records: [{ name: 'Dana Okafor', email: 'dana@northwind.example' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+Record<string, string | number | boolean | null | (string | number)[] | {
+  documentId: string,
+  documentVersionId?: string | null,
+  fileName?: string | null,
+  fileSize?: number | null,
+  fileType?: string | null
+}>[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+
+
+---
+
+## delete
+
+`records.delete`
+
+Delete rows in one transaction, rolling the whole set back if any id is wrong; there is no restore call
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninox.api.records.delete({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', recordIds: [12, 13] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+| `recordIds` | `number[]` | Yes | Records to delete. Ninox deletes them in one transaction and rolls the whole set back if any id is wrong. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedIds` | `string[]` | Yes | — |
+
+
+
+---
+
+## get
+
+`records.get`
+
+Read one row by id, which is the only way to fetch a known record because the id is not filterable
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.records.get({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', recordId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+| `recordId` | `number` | Yes | The numeric record id. |
+| `fields` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `values` | `object \| null` | No | Field name to value. Ninox accepts a date, timestamp or appointment as an ISO 8601 string or a Unix millisecond value, and a choice or multi field as an option id or label. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+Record<string, string | number | boolean | null | (string | number)[] | {
+  documentId: string,
+  documentVersionId?: string | null,
+  fileName?: string | null,
+  fileSize?: number | null,
+  fileType?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importCsv
+
+`records.importCsv`
+
+Import records from a CSV file into an existing table. The endpoint accepts multipart/form-data with: - A CSV file (max 50 MB) - Optional parsing and import options **Auto-mapping**: By default, CSV columns are automatically mapped to table fields by matching column header names to field names (case-insensitive). **Import Modes**: - `append`: Always create new records (default) - `update`: Only update existing records (requires key field mappings) - `upsert`: Update existing records or create new ones (requires key field mappings) **Field Mappings**: Optionally provide explicit mappings to control which CSV columns map to which table fields, and which fields are used as keys for update/upsert operations. **Choice and multi fields**: A cell for a `choice` field holds the option id or an option label, and it is stored as the option id.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.records.importCsv({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `tableName` | `string` | Yes | Table name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `file` | `string \| object \| custom` | Yes | CSV file to import (max 50 MB) The file: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;. |
+| `hasHeader` | `boolean` | No | Whether the CSV file has a header row |
+| `delimiter` | `string` | No | CSV delimiter character (auto-detected if not specified) |
+| `quoteChar` | `string` | No | CSV quote character |
+| `encoding` | `utf8 \| ascii \| latin1 \| iso-latin1 \| utf16 \| windows-cp1252` | No | CSV file encoding |
+| `importMode` | `append \| update \| upsert` | No | Import mode: append (insert all), update (update existing only), upsert (insert or update) |
+| `numberFormat` | `us \| european` | No | Number format for parsing numeric values |
+| `batchSize` | `number` | No | Number of records to process per batch |
+| `mappings` | `string` | No | JSON array of field mappings: [&#123;"csvColumnName": "Name", "fieldName": "name", "updatePolicy": "key"&#125;] |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rowsImported?: number | null,
+  rowsSkipped?: number | null,
+  rowsUpdated?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`records.list`
+
+Read rows from a table with a field filter, sort order and offset paging; only columns the table marks filterable are accepted
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.records.list({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', filter: '{"email":"dana@northwind.example"}', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+| `fields` | `string[]` | No | Only these field names, sent comma-separated. |
+| `filter` | `string` | No | A JSON object of field name to value, e.g. &#123;"email":"a@b.com"&#125;. A filter on a choice field takes an option id or a label. |
+| `sort` | `string` | No | Comma-separated field names; prefix one with - for descending. |
+| `limit` | `number` | No | Most rows to return, 1 to 100. |
+| `offset` | `number` | No | Rows to skip. Starts at 0. |
+
+filter is a JSON string, and only columns the table marks filterable are accepted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id?: string | null,
+  values?: Record<string, string | number | boolean | null | (string | number)[] | {
+    documentId: string,
+    documentVersionId?: string | null,
+    fileName?: string | null,
+    fileSize?: number | null,
+    fileType?: string | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`records.update`
+
+Update rows in one transaction, optionally rejecting a write when a field no longer holds the value the caller read
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.records.update({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', records: [{ id: 12, name: 'Dana O.' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+| `override` | `boolean` | No | Write the values even when one no longer matches its _expected entry, instead of answering 409. |
+| `records` | `object[]` | Yes | — |
+
+Put values you read into _expected; a mismatch answers 409 unless override is true.
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id: number,
+  _expected?: Record<string, string | number | boolean | null | (string | number)[] | {
+    documentId: string,
+    documentVersionId?: string | null,
+    fileName?: string | null,
+    fileSize?: number | null,
+    fileType?: string | null
+  }>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updatedIds` | `string[]` | Yes | — |
+
+
+
+---
+
+## upsert
+
+`records.upsert`
+
+Create or update rows matched by one unique field, refusing an ambiguous match rather than picking a row
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.records.upsert({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts', matchField: 'email', records: [{ email: 'dana@northwind.example', name: 'Dana Okafor' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+| `matchField` | `string` | Yes | The unique field to match on. Ninox refuses a field not marked unique, and a non-unique match answers 409. |
+| `records` | `object[]` | Yes | — |
+
+matchField must be a field marked unique; an ambiguous match answers 409 rather than picking a row.
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+Record<string, string | number | boolean | null | (string | number)[] | {
+  documentId: string,
+  documentVersionId?: string | null,
+  fileName?: string | null,
+  fileSize?: number | null,
+  fileType?: string | null
+}>[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdIds` | `string[]` | Yes | — |
+| `updatedIds` | `string[]` | Yes | — |
+
+
+
+---
+
