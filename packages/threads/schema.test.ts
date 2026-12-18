@@ -52,6 +52,27 @@ describe('threads-manifest.json', () => {
 		expect([...missing]).toEqual([]);
 	});
 
+	it('asks by default only for fields the operation documents', () => {
+		for (const { id, input, defaultFields } of threadsManifest.operations) {
+			// `unknown` because property schemas are raw JSON Schema documents.
+			const properties = input.properties as Record<string, unknown>;
+			const fields = properties.fields as { description: string } | undefined;
+			expect([id, defaultFields !== undefined]).toEqual([
+				id,
+				fields !== undefined,
+			]);
+			if (!fields || !defaultFields) continue;
+			const values = fields.description
+				.replace(/^.*Values: /, '')
+				.replace(/\.$/, '')
+				.split(', ');
+			expect(values).toEqual(expect.arrayContaining(defaultFields.split(',')));
+			expect(fields.description).toContain(
+				`Default: ${defaultFields.split(',').join(', ')}.`,
+			);
+		}
+	});
+
 	it('marks every path parameter required', () => {
 		const loose: string[] = [];
 		for (const operation of threadsOperations) {

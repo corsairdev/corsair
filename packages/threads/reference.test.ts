@@ -60,7 +60,7 @@ it("lists the user's posts and follows the after cursor", async () => {
 	});
 	expect(urls).toEqual([
 		'https://graph.threads.com/v1.0/me/threads?fields=id%2Cmedia_type%2Cpermalink%2Cowner%2Ctext%2Ctimestamp&since=2023-10-15&limit=1',
-		'https://graph.threads.com/v1.0/me/threads?limit=1&after=QVFIUmxtcF',
+		'https://graph.threads.com/v1.0/me/threads?limit=1&after=QVFIUmxtcF&fields=id%2Cusername%2Ctext%2Ctimestamp%2Cmedia_type%2Cmedia_url%2Cpermalink%2Cis_quote_post%2Chas_replies',
 	]);
 });
 
@@ -278,8 +278,8 @@ describe("Meta's cross-field input rules", () => {
 		await api().locations.search({ q: 'Menlo Park' });
 		await api().locations.search({ latitude: 0, longitude: 0 });
 		expect(urls).toEqual([
-			'https://graph.threads.com/v1.0/location_search?q=Menlo%20Park',
-			'https://graph.threads.com/v1.0/location_search?latitude=0&longitude=0',
+			'https://graph.threads.com/v1.0/location_search?q=Menlo%20Park&fields=id%2Cname%2Caddress%2Ccity%2Ccountry%2Clatitude%2Clongitude%2Cpostal_code',
+			'https://graph.threads.com/v1.0/location_search?latitude=0&longitude=0&fields=id%2Cname%2Caddress%2Ccity%2Ccountry%2Clatitude%2Clongitude%2Cpostal_code',
 		]);
 	});
 
@@ -300,7 +300,7 @@ describe("Meta's cross-field input rules", () => {
 			after: 'QVFIUmxtcF',
 		});
 		expect(urls).toEqual([
-			'https://graph.threads.com/v1.0/1234567/replies?after=QVFIUmxtcF',
+			'https://graph.threads.com/v1.0/1234567/replies?after=QVFIUmxtcF&fields=id%2Cusername%2Ctext%2Ctimestamp%2Cmedia_type%2Cmedia_url%2Cpermalink%2Chas_replies%2Creplied_to%2Chide_status',
 		]);
 	});
 
@@ -347,4 +347,118 @@ it('keeps exact coordinates out of an error message', async () => {
 	expect(failure).toBeInstanceOf(ApiError);
 	expect(failure.message).not.toContain('37.4848');
 	expect(failure.message).not.toContain('122.1484');
+});
+
+it('embeds a post without sending the access token', async () => {
+	const url = 'https://www.threads.com/@meta/post/DDzbnVKx57R';
+	const fetched = jest.fn(
+		async (_input: string | URL | Request, _init?: RequestInit) =>
+			Response.json({
+				type: 'rich',
+				version: '1.0',
+				html: '<blockquote class="text-post-media"></blockquote>',
+				provider_name: 'Threads',
+				provider_url: 'https://www.threads.com/',
+				width: 658,
+			}),
+	);
+	global.fetch = fetched;
+	const embed = await api().oembed.get({ url });
+	expect(embed.html).toContain('text-post-media');
+	const [input, init] = fetched.mock.calls[0] ?? [];
+	const sent = new URL(String(input));
+	expect(sent.pathname).toBe('/v1.0/oembed');
+	expect(sent.searchParams.get('url')).toBe(url);
+	expect(sent.href).not.toContain('THQVJlonglived');
+	expect(new Headers(init?.headers).has('authorization')).toBe(false);
+});
+
+it('keeps the fields a caller names', async () => {
+	const fetched = jest.fn(async (_input: string | URL | Request) =>
+		Response.json({ id: '1234567' }),
+	);
+	global.fetch = fetched;
+	await api().posts.get({ threads_media_id: '1234567', fields: 'id' });
+	await api().posts.get({ threads_media_id: '1234567' });
+	const fields = fetched.mock.calls.map(([input]) =>
+		new URL(String(input)).searchParams.get('fields'),
+	);
+	expect(fields[0]).toBe('id');
+	expect(fields[1]?.split(',')).toEqual(
+		expect.arrayContaining(['id', 'text', 'timestamp', 'permalink']),
+	);
+});
+
+it('filters pending replies by approval status', async () => {
+	const fetched = jest.fn(async (_input: string | URL | Request) =>
+		Response.json({ data: [{ id: '1', reply_approval_status: 'ignored' }] }),
+	);
+	global.fetch = fetched;
+	await api().replies.listPending({
+		threads_media_id: '1234567',
+		approval_status: 'ignored',
+	});
+	const sent = new URL(String(fetched.mock.calls[0]?.[0]));
+	expect(sent.searchParams.get('approval_status')).toBe('ignored');
+	expect(sent.searchParams.get('fields')).toContain('reply_approval_status');
+});
+
+describe("Meta's error explanations", () => {
+	const failWith = async (error: Record<string, string | number>) => {
+		global.fetch = jest.fn(async () =>
+			Response.json({ error }, { status: 400 }),
+		);
+		const failure = (await api()
+			.insights.getUser({
+				threads_user_id: 'me',
+				metric: 'follower_demographics',
+				breakdown: 'country',
+			})
+			.catch((cause: unknown) => cause)) as ApiError;
+		expect(failure).toBeInstanceOf(ApiError);
+		return failure;
+	};
+
+	// Both bodies are live answers (2026-12-18); error_user_msg came in Hindi.
+	it('says in English why a known error happened', async () => {
+		const few = await failWith({
+			message: 'Invalid operation',
+			code: 801,
+			type: 'OAuthException',
+			error_subcode: 4279032,
+			error_user_msg: 'ऐसे यूज़र्स 100',
+		});
+		expect(few.message).toBe(
+			'Threads 400: Invalid operation. Follower demographics need a profile with at least 100 followers.',
+		);
+
+		const access = await failWith({
+			message: 'Application does not have permission for this action',
+			code: 10,
+			type: 'OAuthException',
+			error_subcode: 4279067,
+		});
+		expect(access.message).toContain("Meta's App Review");
+		expect(errorHandlers.AUTH_ERROR.match(access)).toBe(true);
+	});
+
+	it("passes on Meta's own explanation for the rest, once", async () => {
+		const unknown = await failWith({
+			message: 'Invalid parameter',
+			code: 100,
+			error_subcode: 1,
+			error_user_msg: 'The breakdown is not supported.',
+		});
+		expect(unknown.message).toBe(
+			'Threads 400: Invalid parameter. The breakdown is not supported.',
+		);
+		const repeated = await failWith({
+			message: 'The breakdown is not supported.',
+			code: 100,
+			error_user_msg: 'The breakdown is not supported.',
+		});
+		expect(repeated.message).toBe(
+			'Threads 400: The breakdown is not supported.',
+		);
+	});
 });

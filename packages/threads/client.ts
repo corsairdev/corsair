@@ -70,6 +70,12 @@ export type ThreadsRequest = {
 	body?: unknown;
 	timeoutMs?: number;
 	/**
+	 * A public route, sent without the access token. Threads refuses `/oembed`
+	 * (code 10) when the token's app lacks oEmbed access, and answers it with
+	 * no token at all.
+	 */
+	withoutToken?: boolean;
+	/**
 	 * Caller strings that aren't values the transport can see: map keys
 	 * (metadata keys). Scrubbed from error bodies like the values sent.
 	 */
@@ -107,7 +113,7 @@ function withoutTrailingSlashes(url: string): string {
 	return url.slice(0, end);
 }
 
-function configFor(base: string, key: string, timeoutMs?: number) {
+function configFor(base: string, key: string | undefined, timeoutMs?: number) {
 	return {
 		BASE: base,
 		VERSION: '1',
@@ -117,7 +123,7 @@ function configFor(base: string, key: string, timeoutMs?: number) {
 		TIMEOUT: Math.ceil(timeoutMs ?? THREADS_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
-			Authorization: `Bearer ${key}`,
+			...(key === undefined ? {} : { Authorization: `Bearer ${key}` }),
 		},
 	} satisfies OpenAPIConfig;
 }
@@ -153,7 +159,11 @@ export async function makeThreadsRequest(
 		throw new AuthMissingError('threads', 'api_key');
 	}
 	const base = baseUrlOf(ctx);
-	const config = configFor(base, ctx.key, options.timeoutMs);
+	const config = configFor(
+		base,
+		options.withoutToken ? undefined : ctx.key,
+		options.timeoutMs,
+	);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -416,6 +426,29 @@ function textOf(value: unknown): string | undefined {
 }
 
 /**
+ * What to do about errors whose `message` doesn't say ("Invalid operation").
+ * Meta explains them in `error_user_msg`, but in the account's own language,
+ * so the ones seen live are worded here, by `error_subcode`.
+ */
+const SUBCODE_DETAILS: Record<number, string> = {
+	4279032: 'Follower demographics need a profile with at least 100 followers.',
+	4279067:
+		"The connected Threads app doesn't have the access level Meta requires for this request. It may need Meta's App Review.",
+};
+
+/** The explanation Meta sends next to an error's `message`, if there is one. */
+// `unknown` because error bodies are untrusted provider JSON, narrowed below.
+function errorDetail(error: unknown): string | undefined {
+	if (typeof error !== 'object' || error === null) return undefined;
+	const { error_subcode: subcode, error_user_msg: userMessage } =
+		// `unknown` because each field is narrowed before it is used.
+		error as { error_subcode?: unknown; error_user_msg?: unknown };
+	const known =
+		typeof subcode === 'number' ? SUBCODE_DETAILS[subcode] : undefined;
+	return known ?? textOf(userMessage);
+}
+
+/**
  * The reason in a Threads error body: `message`, `error` (a string or an object
  * with a message), `detail` (a string or a list of validation entries) or
  * `errors`. A bare text body counts unless it is an HTML page.
@@ -440,6 +473,10 @@ export function threadsErrorMessage(
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
+	}
+	const detail = errorDetail(fields.error);
+	if (reason && detail && !reason.includes(detail)) {
+		reason = `${reason.replace(/[.!?]$/, '')}. ${detail}`;
 	}
 	const text = `Threads ${status}: ${reason || statusText || 'request failed'}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;

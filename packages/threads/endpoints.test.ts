@@ -153,7 +153,13 @@ describe('every operation', () => {
 				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
 			);
 			expect(calls[0]?.method).toBe(operation.method);
-			expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
+			expect(calls[0]?.headers['authorization']).toBe(
+				operation.auth === 'none' ? undefined : `Bearer ${KEY}`,
+			);
+			// A caller who names no fields gets useful ones, not just ids.
+			expect(url.searchParams.get('fields')).toBe(
+				args.fields ?? operation.defaultFields ?? null,
+			);
 			if (operation.request === 'json') {
 				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 				for (const [name, value] of Object.entries(args)) {
