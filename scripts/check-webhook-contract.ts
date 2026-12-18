@@ -100,11 +100,16 @@ async function beforeOf(id: string, ref: string): Promise<Before> {
 				hadContract: plugin.webhookContract !== undefined,
 			};
 	} catch {
-		// It no longer runs, so nobody can say: an old plugin isn't held to a rule on a guess.
+		// It no longer runs with what is installed now, so its source has to say, below.
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
-	return { hadWebhooks: true, hadContract: false };
+	// A contract it names is one to keep. Its webhooks stay a guess, and an old plugin isn't held to a rule on one.
+	const named = ['grep', '-qF', 'webhookContract', ref, '--'];
+	return {
+		hadWebhooks: true,
+		hadContract: git([...named, `packages/${id}/*.ts`]) !== null,
+	};
 }
 
 function changedFiles(ref: string): string {

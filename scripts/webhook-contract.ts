@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import ts from 'typescript';
 import type {
 	PluginWebhookContract,
 	WebhookContractRequest,
@@ -18,33 +19,164 @@ export function owesContract(before: Before): boolean {
 	return before === null || before.hadContract || !before.hadWebhooks;
 }
 
-/** An assertion that something is true, as jest, node:assert and chai write it. */
-const EXPECTS_TRUE =
-	/\b(?:toBe|toEqual|toStrictEqual|equal|strictEqual)\((?:[^;]*?,)?\s*true\s*[,)]|\btoBeTruthy\(|\bassert(?:\.ok)?\(/;
+/** What an expression comes to, without the parentheses, `await`, casts and `!` (non-null) around it. */
+function bare(node: ts.Expression): ts.Expression {
+	let inner = node;
+	while (
+		ts.isParenthesizedExpression(inner) ||
+		ts.isAwaitExpression(inner) ||
+		ts.isAsExpression(inner) ||
+		ts.isSatisfiesExpression(inner) ||
+		ts.isNonNullExpression(inner)
+	)
+		inner = inner.expression;
+	return inner;
+}
 
-/**
- * Whether a test file shows a contract accepting a delivery: it names one (the factory's `webhookContract`, or its own
- * export like `polarWebhookContract`), calls `verify`, and expects something to be true. Read, not run: CI's test jobs
- * run it.
- */
-export function expectsAcceptance(test: string): boolean {
-	return (
-		/webhookContract/i.test(test) &&
-		/\bverify\b/.test(test) &&
-		EXPECTS_TRUE.test(test)
+const isTrue = (node: ts.Expression) =>
+	bare(node).kind === ts.SyntaxKind.TrueKeyword;
+
+/** Anything but `null`, `undefined` and `''`: Hub drops a delivery with such a name. */
+function isName(node: ts.Expression): boolean {
+	const value = bare(node);
+	return !(
+		value.kind === ts.SyntaxKind.NullKeyword ||
+		(ts.isIdentifier(value) && value.text === 'undefined') ||
+		(ts.isStringLiteralLike(value) && value.text === '')
 	);
 }
 
-/** An `eventName` call expected to be something other than null: `expect(…).toBe('x')`, or inside `assert.equal(…, 'x')`. */
-const EXPECTS_A_NAME =
-	/\beventName\b[^;]{0,400}?\.(?:toBe|toEqual|toStrictEqual)\((?!\s*null\s*\))|\b(?:equal|strictEqual|deepEqual)\([^;]{0,400}?\beventName\b[^;]{0,400}?,\s*(?!null\b)[^\s)]/;
+type Assertion = { actual: ts.Expression; expected: ts.Expression | 'truthy' };
+
+/** What a call asserts, as jest, node:assert and chai write it. Nothing for any other call, or for one with `.not`. */
+function assertionsOf(call: ts.CallExpression): Assertion[] {
+	const [first, second] = call.arguments;
+	const { expression } = call;
+	if (ts.isIdentifier(expression))
+		return expression.text === 'assert' && first
+			? [{ actual: first, expected: 'truthy' }]
+			: [];
+	if (!ts.isPropertyAccessExpression(expression)) return [];
+	const matcher = expression.name.text;
+
+	let subject: ts.Expression = expression.expression;
+	while (ts.isPropertyAccessExpression(subject)) {
+		if (subject.name.text === 'not') return [];
+		subject = subject.expression;
+	}
+	if (
+		ts.isCallExpression(subject) &&
+		ts.isIdentifier(subject.expression) &&
+		subject.expression.text === 'expect'
+	) {
+		const actual = subject.arguments[0];
+		if (!actual) return [];
+		if (matcher === 'toBeTruthy') return [{ actual, expected: 'truthy' }];
+		return first && /^(?:toBe|toEqual|toStrictEqual)$/.test(matcher)
+			? [{ actual, expected: first }]
+			: [];
+	}
+
+	if (!first) return [];
+	if (matcher === 'ok') return [{ actual: first, expected: 'truthy' }];
+	return second &&
+		/^(?:equal|strictEqual|deepEqual|deepStrictEqual)$/.test(matcher)
+		? [
+				{ actual: first, expected: second },
+				{ actual: second, expected: first },
+			]
+		: [];
+}
+
+/** Whether a test file asserts something `wanted` of what a contract's `part` answers. Read, not run: CI's test jobs run it. */
+function asserts(
+	test: string,
+	part: 'verify' | 'eventName',
+	wanted: (expected: Assertion['expected']) => boolean,
+): boolean {
+	// The factory's `webhookContract`, or the plugin's own export of it, like `polarWebhookContract`.
+	if (!/webhookContract/i.test(test)) return false;
+	const file = ts.createSourceFile('a.test.ts', test, ts.ScriptTarget.Latest);
+	const calls: ts.CallExpression[] = [];
+	/** The file's own variables and functions, for a test that keeps the answer in one or asks through one. */
+	const values = new Map<string, ts.Node[]>();
+	const declare = (name: string, value: ts.Node) =>
+		values.set(name, [...(values.get(name) ?? []), value]);
+	const visit = (node: ts.Node): void => {
+		if (ts.isCallExpression(node)) calls.push(node);
+		if (ts.isFunctionDeclaration(node) && node.name)
+			declare(node.name.text, node);
+		if (
+			ts.isVariableDeclaration(node) &&
+			ts.isIdentifier(node.name) &&
+			node.initializer
+		)
+			declare(node.name.text, node.initializer);
+		ts.forEachChild(node, visit);
+	};
+	visit(file);
+
+	/** Whether `node` is the answer of `part` itself: `!verify(…)` and `verify(…) === false` are not. */
+	const answers = (node: ts.Expression, seen: ReadonlySet<string>): boolean => {
+		const value = bare(node);
+		const called = ts.isCallExpression(value);
+		const name = called ? bare(value.expression) : value;
+		if (called && ts.isPropertyAccessExpression(name))
+			return name.name.text === part;
+		if (!ts.isIdentifier(name)) return false;
+		if (called && name.text === part) return true;
+		if (seen.has(name.text)) return false;
+		const next = new Set(seen).add(name.text);
+		return (values.get(name.text) ?? []).some((declared) =>
+			called
+				? ts.isFunctionLike(declared) &&
+					returnsOf(declared).some((returned) => answers(returned, next))
+				: ts.isExpression(declared) && answers(declared, next),
+		);
+	};
+	return calls
+		.flatMap(assertionsOf)
+		.some(
+			({ actual, expected }) =>
+				wanted(expected) && answers(actual, new Set<string>()),
+		);
+}
+
+/** What a function returns, the functions inside it left out. */
+function returnsOf(fn: ts.SignatureDeclaration): ts.Expression[] {
+	const body = 'body' in fn ? (fn.body as ts.ConciseBody | undefined) : null;
+	if (!body) return [];
+	if (!ts.isBlock(body)) return [body];
+	const found: ts.Expression[] = [];
+	const visit = (node: ts.Node): void => {
+		if (ts.isFunctionLike(node)) return;
+		if (ts.isReturnStatement(node) && node.expression)
+			found.push(node.expression);
+		ts.forEachChild(node, visit);
+	};
+	visit(body);
+	return found;
+}
+
+/** Whether a test file shows a contract accepting a delivery: one that refuses them all passes every forgery below. */
+export function expectsAcceptance(test: string): boolean {
+	return asserts(
+		test,
+		'verify',
+		(expected) => expected === 'truthy' || isTrue(expected),
+	);
+}
 
 /**
  * Whether a test file shows a contract naming an event. The scaffold's answers null until someone fills it in, and Hub
  * drops a delivery it has no name for without a word to anyone.
  */
 export function expectsEventName(test: string): boolean {
-	return /webhookContract/i.test(test) && EXPECTS_A_NAME.test(test);
+	return asserts(
+		test,
+		'eventName',
+		(expected) => expected !== 'truthy' && isName(expected),
+	);
 }
 
 const SECRET = `whsec_${Buffer.from('k'.repeat(32)).toString('base64')}`;

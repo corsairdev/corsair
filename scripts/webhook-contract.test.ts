@@ -86,11 +86,21 @@ it('wants a test that expects a delivery to be accepted', () => {
 		'expect(verify(signed, secret)).toBe(true);',
 		'await expect(verify(signed, secret)).resolves.toBe(true);',
 		'assert.equal(verify(signed, secret), true);',
+		'assert.ok(await verify(signed, secret));',
+		'const ok = await verify(signed, secret);\nexpect(ok).toBe(true);',
+		'const check = (d) => verify(d, secret);\nexpect(check(signed)).toBe(true);',
+		'function check(d) { return verify(d, secret); }\nexpect(check(signed)).toBeTruthy();',
 	])
 		assert.equal(expectsAcceptance(test(accepts)), true, accepts);
 	for (const not of [
 		'expect(verify(forged, secret)).toBe(false);',
 		'expect(verify).toBeDefined();',
+		'expect(verify(forged, secret)).not.toBe(true);',
+		'expect(!verify(forged, secret)).toBe(true);',
+		'assert.ok(verify(forged, secret) === false);',
+		'expect(verify(forged, secret)).toBe(false);\nexpect(list()).toBe(true);',
+		'const refuses = (d) => !verify(d, secret);\nexpect(refuses(forged)).toBe(true);',
+		'// expect(verify(signed, secret)).toBe(true);',
 	])
 		assert.equal(expectsAcceptance(test(not)), false, not);
 	assert.equal(expectsAcceptance('expect(list()).toBe(true);'), false);
@@ -102,10 +112,17 @@ it('wants a test that expects an event to have a name', () => {
 	for (const names of [
 		"expect(contract.eventName(signed)).toBe('items.added');",
 		"assert.equal(contract.eventName(signed), 'items.added');",
+		"assert.equal('items.added', contract.eventName(signed));",
+		"expect(contract.eventName(signed)).toBe('items.' + action);",
 	])
 		assert.equal(expectsEventName(test(names)), true, names);
 	for (const not of [
 		'expect(contract.eventName(unknown)).toBe(null);',
+		'expect(contract.eventName(unknown)).toBe(null,);',
+		'expect(contract.eventName(unknown)).toBe(null as never);',
+		'expect(contract.eventName(unknown)).toBe(undefined);',
+		"expect(contract.eventName(unknown)).not.toBe('items.added');",
+		"expect(contract.eventName(unknown)).toBe(null);\nexpect(name()).toBe('x');",
 		'expect(contract.eventName).toBeDefined();',
 	])
 		assert.equal(expectsEventName(test(not)), false, not);
