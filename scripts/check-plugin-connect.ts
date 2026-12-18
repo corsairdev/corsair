@@ -220,8 +220,8 @@ export type Run = {
 	said: string;
 	/** Fields whose value starts the host, where the whole address isn't taken: the host it was tried with. */
 	refusesAddress: Record<string, string>;
-	/** Fields whose `host_of` doesn't list the host the plugin sends to: that host. */
-	wrongHost: Record<string, string>;
+	/** Fields whose `host_of` doesn't list the host the plugin sends to: the value tried, and that host. */
+	wrongHost: Record<string, { value: string; host: string }>;
 	/** What the block itself gets wrong (connectProblems). */
 	blockProblems: string[];
 	/** Why the declared check can't run, if it can't. */
@@ -283,7 +283,12 @@ export async function runPlugin(id: string): Promise<Run | null> {
 			riskLevel: meta.riskLevel,
 		})),
 	});
-	const check = connect?.check && 'op' in connect.check ? connect.check : null;
+	const named = connect?.check && 'op' in connect.check ? connect.check : null;
+	// Never run one connectProblems refuses: it may write, and it can't be the check anyway.
+	const check =
+		named && plugin.endpointMeta?.[named.op]?.riskLevel === 'read'
+			? named
+			: null;
 	if (check) {
 		const meta = plugin.endpointMeta?.[check.op];
 		const input = plugin.endpointSchemas?.[check.op]?.input;
@@ -389,17 +394,21 @@ export async function runPlugin(id: string): Promise<Run | null> {
 			round = attempt;
 			// People paste the address they see. Tried once, on the first read that runs.
 			const host = first && full.url ? hostOf(full.url) : null;
-			if (host?.startsWith('acme.'))
+			if (host)
 				for (const field of fields) {
-					if (values[field] !== 'acme') continue;
+					const value = values[field]!;
+					const suffixes = declared[field]?.host_of;
+					// A made-up "us" can start a host too, and nobody pastes an address for a region. A `host_of` says they do.
+					if (value !== 'acme' && !suffixes) continue;
+					// A URL's host is always lower case.
+					if (!host.startsWith(`${value.toLowerCase()}.`)) continue;
 					// Only the field the host follows: another can hold the same made-up value.
 					const moved = { ...values, [field]: 'zeta' };
 					const other = await call(make, id, authType, moved, op, argsOf(op));
 					if (!other.url || !hostOf(other.url)?.startsWith('zeta.')) continue;
-					const suffixes = declared[field]?.host_of;
 					if (suffixes) {
-						if (!suffixes.includes(host.slice('acme'.length)))
-							run.wrongHost[field] = host;
+						if (!suffixes.includes(host.slice(value.length)))
+							run.wrongHost[field] = { value, host };
 						continue;
 					}
 					const pasted = { ...values, [field]: `https://${host}/` };
@@ -476,9 +485,9 @@ export async function problemsWith(id: string): Promise<string[]> {
 		problems.push(
 			`signs in with ${run.insteadOfKey.join(', ')} and no ${run.authType}: mark connect.fields.${run.authType} as optional if people have none or required if they do, or name the fields that replace it in connect.instead_of_key`,
 		);
-	for (const [field, host] of Object.entries(run.wrongHost))
+	for (const [field, { value, host }] of Object.entries(run.wrongHost))
 		problems.push(
-			`sends ${field} "acme" to ${host}, which connect.fields.${field}.host_of doesn't list: add ${host.slice('acme'.length)}`,
+			`sends ${field} "${value}" to ${host}, which connect.fields.${field}.host_of doesn't list: add ${host.slice(value.length)}`,
 		);
 	for (const [field, host] of Object.entries(run.refusesAddress))
 		problems.push(
@@ -497,7 +506,8 @@ export async function problemsWith(id: string): Promise<string[]> {
 function changedPlugins(ref: string): string[] {
 	const files = execFileSync(
 		'git',
-		['diff', '--name-only', ref, '--', 'packages'],
+		// Both ends of a move: the plugin a file left changed too.
+		['diff', '--name-only', '--no-renames', ref, '--', 'packages'],
 		{
 			cwd: ROOT,
 			encoding: 'utf8',
