@@ -5,11 +5,17 @@ displayName: Zeplin
 domain: zeplin.io
 category: projects
 description: "Manage Zeplin projects, screens, notes, styleguides, design tokens, and webhooks."
-recommendedAuth: api_key
+recommendedAuth: managed
 connect:
   check:
     op: users.getCurrent
 overviewNote: |
+  Use `managed` for one-click sign-in when enabled in Hub, `oauth_2` for your own app, or `api_key` (the default) for an existing token. Register `https://auth.corsair.dev/oauth/callback` for Hub sign-in with your own app.
+
+  For `oauth_2`, register an app under Profile → Developer. Zeplin has no named scopes. Each refresh replaces both tokens. Webhook lists only include subscriptions created by the app.
+
+  Zeplin requires an organization admin’s personal access token for `organizationMembers.invite`, `organizationMembers.update` and `organizationMembers.delete`. Use `api_key` for these operations.
+
   Create a personal access token under your Zeplin profile’s Developer tab. Lists that take an offset also accept a limit of 1 to 100. For self-hosted webhook delivery, store the subscription's ID in the account's `webhook_id` and its secret in `webhook_signature`. Use `webhookSecret` as a fallback for the default tenant. For multiple subscriptions on one account, store a JSON object of ID-to-secret entries in `webhook_signatures` and route each callback with its tenant ID. Creation pings for named tenants also need that tenant ID in the callback. Respond with 2xx within 60 seconds.
 
   Zeplin allows 200 requests per minute per user. On a 429, the client uses the documented millisecond reset time and bounds the total retry wait to 60 seconds.

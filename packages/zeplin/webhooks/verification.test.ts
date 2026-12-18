@@ -123,29 +123,39 @@ it('routes deliveries by webhook ID and verifies the matching account secret', a
 	}
 });
 
-it('acknowledges a signed creation ping and refuses modified and expired pings', async () => {
-	const corsair = createCorsair({
-		plugins: [zeplin({ webhookSecret: alphaSecret })],
-	});
-	const sent = delivery(alphaId, alphaSecret, ping);
-	await expect(
-		processWebhook(corsair, sent.headers, sent.body),
-	).resolves.toMatchObject({
-		action: 'events.ping',
-		response: { success: true },
-	});
-	await expect(
-		processWebhook(corsair, sent.headers, sent.body + '\n'),
-	).resolves.toMatchObject({
-		response: { success: false, statusCode: 401 },
-	});
-	const late = delivery(alphaId, alphaSecret, ping, 301);
-	await expect(
-		processWebhook(corsair, late.headers, late.body),
-	).resolves.toMatchObject({
-		response: { success: false, statusCode: 401 },
-	});
-});
+it.each(['api_key', 'oauth_2', 'managed'] as const)(
+	'%s acknowledges signed pings and refuses unsigned, modified and expired pings',
+	async (authType) => {
+		const corsair = createCorsair({
+			plugins: [zeplin({ authType, webhookSecret: alphaSecret })],
+		});
+		const sent = delivery(alphaId, alphaSecret, ping);
+		await expect(
+			corsair.zeplin.webhooks.events.ping.handler({
+				payload: ping,
+				rawBody: sent.body,
+				headers: {},
+			}),
+		).resolves.toMatchObject({ success: false, statusCode: 401 });
+		await expect(
+			processWebhook(corsair, sent.headers, sent.body),
+		).resolves.toMatchObject({
+			action: 'events.ping',
+			response: { success: true },
+		});
+		await expect(
+			processWebhook(corsair, sent.headers, sent.body + '\n'),
+		).resolves.toMatchObject({
+			response: { success: false, statusCode: 401 },
+		});
+		const late = delivery(alphaId, alphaSecret, ping, 301);
+		await expect(
+			processWebhook(corsair, late.headers, late.body),
+		).resolves.toMatchObject({
+			response: { success: false, statusCode: 401 },
+		});
+	},
+);
 
 it('matches a verified Hub retry by its body without the signature header', async () => {
 	const corsair = createCorsair({ plugins: [zeplin()] });

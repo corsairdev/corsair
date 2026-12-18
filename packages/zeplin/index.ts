@@ -10,7 +10,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	zeplinEndpointMeta as generatedEndpointMeta,
@@ -36,7 +37,7 @@ type ZeplinEventHooks = NonNullable<
 >;
 
 export type ZeplinPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** A Zeplin personal access token. */
 	key?: string;
 	/** Signing secret for the default Zeplin connection. */
@@ -55,9 +56,11 @@ export type ZeplinPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof zeplinEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `Authorization` header. */
+/** Webhook verification is independent of the account's bearer token. */
 export const zeplinAuthConfig = {
 	api_key: { account: ['webhook_id', 'webhook_signatures'] as const },
+	managed: { account: ['webhook_id', 'webhook_signatures'] as const },
+	oauth_2: { account: ['webhook_id', 'webhook_signatures'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type ZeplinContext = CorsairPluginContext<
@@ -90,6 +93,7 @@ const zeplinEndpointMeta =
 		typeof zeplinEndpointsNested
 	>;
 
+const TOKEN_URL = 'https://api.zeplin.dev/v1/oauth/token';
 const defaultAuthType = 'api_key' as const;
 
 export type BaseZeplinPlugin<T extends ZeplinPluginOptions> = CorsairPlugin<
@@ -131,6 +135,14 @@ export function zeplin<const T extends ZeplinPluginOptions>(
 			),
 		},
 		authConfig: zeplinAuthConfig,
+		oauthConfig: {
+			providerName: 'Zeplin',
+			authUrl: 'https://api.zeplin.dev/v1/oauth/authorize',
+			tokenUrl: TOKEN_URL,
+			tokenAuthMethod: 'body',
+			requiresRegisteredRedirect: true,
+			scopes: [],
+		},
 		endpointMeta: zeplinEndpointMeta,
 		endpointSchemas: zeplinEndpointSchemas,
 		pluginWebhookMatcher: matchZeplinWebhook,
@@ -154,6 +166,46 @@ export function zeplin<const T extends ZeplinPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: ZeplinKeyBuilderContext, source) => {
 			if (source === 'webhook') return webhookCredential(ctx);
+			const mode = ctx.authType ?? options.authType;
+			if (
+				mode !== 'api_key' &&
+				[
+					'organizationMembers.invite',
+					'organizationMembers.update',
+					'organizationMembers.delete',
+				].includes(ctx.meteredOperationId ?? '')
+			)
+				throw new Error(
+					'Zeplin requires an organization admin’s personal access token to invite, update or remove members.',
+				);
+			// Core may omit the auth type without storage. Managed always needs Hub.
+			if (
+				ctx.authType === 'managed' ||
+				(ctx.authType === undefined && options.authType === 'managed')
+			) {
+				if (!ctx.keys) throw new AuthMissingError('zeplin', 'managed');
+				return resolveManagedAccessToken(ctx, 'zeplin');
+			}
+			if (
+				ctx.authType === 'oauth_2' ||
+				(ctx.authType === undefined && options.authType === 'oauth_2')
+			) {
+				// Retain the default tenant's inline key only when no grant is stored.
+				const inline =
+					(ctx.tenantId ?? 'default') === 'default' ? options.key : undefined;
+				if (
+					inline &&
+					!(await tryGetStoredKey(() => ctx.keys?.get_access_token())) &&
+					!(await tryGetStoredKey(() => ctx.keys?.get_refresh_token()))
+				)
+					return inline;
+				if (!ctx.keys) throw new AuthMissingError('zeplin', 'oauth_2');
+				return getOAuthAccessToken(ctx, {
+					plugin: 'zeplin',
+					tokenUrl: TOKEN_URL,
+					tokenAuthMethod: 'body',
+				});
+			}
 			const stored = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			const key =
 				stored ||
