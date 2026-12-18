@@ -13,7 +13,6 @@ const origins = new Set(
 		'eu2',
 		'us2',
 		'usg',
-		'glz',
 		'us',
 		'eu',
 		'emea',
@@ -71,11 +70,11 @@ export async function getConcurSession(
 	const keys = ctx.keys;
 	const getOrigin = async () => {
 		const stored = await tryGetStoredKey(() => keys?.get_geolocation?.());
-		const configured =
-			stored || (defaultTenant ? ctx.options.geolocation : undefined);
-		if (!configured && !defaultTenant)
-			throw new AuthMissingError('sapconcur', 'oauth_2');
-		return concurOrigin(configured || SAPCONCUR_API_BASE);
+		// Every tenant signs in where the option says, so its token works there
+		// until SAP names another place.
+		return concurOrigin(
+			stored || ctx.options.geolocation || SAPCONCUR_API_BASE,
+		);
 	};
 	const session = async () => {
 		const origin = await getOrigin();
@@ -176,8 +175,9 @@ export async function getConcurSession(
 			origin: nextOrigin,
 		} satisfies ConcurSession);
 	};
-	// Secure credential storage scopes this lock to the DB, account and plugin.
+	// The Hub helper locks on `sapconcur:<tenant>` inside this one, so the names
+	// must never match. Secure credential storage scopes this lock to the DB, account and plugin.
 	return keys?.single_flight
-		? keys.single_flight('sapconcur:oauth', session)
+		? keys.single_flight('sapconcur-session', session)
 		: session();
 }

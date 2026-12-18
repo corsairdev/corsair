@@ -28,19 +28,19 @@ describe('sign-in addresses', () => {
 		},
 	);
 
-	it('refuses a host outside SAP Concur', () => {
-		expect(() =>
-			sapconcur({
-				geolocation: 'https://eu2.api.concursolutions.com.evil.test',
-			}),
-		).toThrow('geolocation');
+	it.each([
+		'https://eu2.api.concursolutions.com.evil.test',
+		// No OAuth path works there.
+		'https://glz.api.concursolutions.com',
+	])('refuses %s', (geolocation) => {
+		expect(() => sapconcur({ geolocation })).toThrow('geolocation');
 	});
 });
 
 /** An account as Cloud keeps it: Hub has the app's secret, the SDK does not. */
-async function cloudAccount(expiresAt: number) {
+async function cloudAccount(expiresAt: number, tenantId = 'default') {
 	const env = createTestDatabase();
-	await createIntegrationAndAccount(env.db, 'sapconcur');
+	await createIntegrationAndAccount(env.db, 'sapconcur', tenantId);
 	await createIntegrationKeyManager({
 		authType: 'oauth_2',
 		integrationName: 'sapconcur',
@@ -53,7 +53,8 @@ async function cloudAccount(expiresAt: number) {
 		plugins: [sapconcur()],
 		database: env.db,
 		kek,
-	}).sapconcur;
+		multiTenancy: true,
+	}).withTenant(tenantId).sapconcur;
 	await keys.issue_new_dek();
 	await keys.set_access_token('old-access');
 	await keys.set_refresh_token('old-refresh');
@@ -62,7 +63,7 @@ async function cloudAccount(expiresAt: number) {
 	const ctx: Record<string, unknown> = {
 		keys,
 		hub,
-		tenantId: 'default',
+		tenantId,
 		authType: 'oauth_2',
 		options: {},
 	};
@@ -111,6 +112,16 @@ describe('renewal when Hub holds the app secret', () => {
 		}
 	});
 
+	it('renews for a tenant named like the lock', async () => {
+		const { env, token } = await cloudAccount(1, 'oauth');
+		try {
+			hubRenews();
+			expect(await token()).toEqual(renewed);
+		} finally {
+			env.cleanup();
+		}
+	});
+
 	it('renews a token once when SAP refuses it before it expires', async () => {
 		const { env, token, renew } = await cloudAccount(now() + 3600);
 		try {
@@ -137,3 +148,36 @@ describe('renewal when Hub holds the app secret', () => {
 		}
 	});
 });
+
+it.each([
+	[undefined, 'https://us2.api.concursolutions.com'],
+	[eu2, eu2],
+])(
+	'calls where a named tenant signed in when none is stored: %s',
+	async (geolocation, origin) => {
+		const env = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(env.db, 'sapconcur', 'acme');
+			const plugin = sapconcur({ geolocation });
+			const { keys } = createCorsair({
+				plugins: [plugin],
+				database: env.db,
+				kek,
+				multiTenancy: true,
+			}).withTenant('acme').sapconcur;
+			await keys.issue_new_dek();
+			await keys.set_access_token('access');
+			const ctx = {
+				keys,
+				tenantId: 'acme',
+				authType: 'oauth_2',
+				options: { geolocation },
+			};
+			expect(
+				JSON.parse(await plugin.keyBuilder!(ctx as never, 'endpoint')),
+			).toEqual({ accessToken: 'access', origin });
+		} finally {
+			env.cleanup();
+		}
+	},
+);

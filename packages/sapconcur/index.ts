@@ -29,8 +29,8 @@ export type SapConcurPluginOptions = {
 	key?: string;
 	/**
 	 * Your company's SAP Concur data center, such as
-	 * `https://eu2.api.concursolutions.com`. Sign-in uses it, and so does the
-	 * default tenant until a geolocation is stored. Defaults to us2.
+	 * `https://eu2.api.concursolutions.com`. Sign-in uses it, and so do API
+	 * calls until a geolocation is stored on the account. Defaults to us2.
 	 */
 	geolocation?: string;
 	hooks?: InternalSapConcurPlugin['hooks'];
