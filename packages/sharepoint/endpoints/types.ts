@@ -1,3 +1,4 @@
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -327,9 +328,22 @@ const ItemsListAttachmentsResponseSchema = z.object({
 const FilesUploadInputSchema = z.object({
 	folder_server_relative_url: z.string(),
 	file_name: z.string(),
-	content_text: z.string().optional(),
-	content_base64: z.string().optional(),
-	overwrite: z.boolean().optional(),
+	content_text: z
+		.string()
+		.optional()
+		.describe('The file as text. Give this or content_base64.'),
+	content_base64: z
+		.string()
+		.optional()
+		.describe(
+			'The file, base64-encoded (a PDF, an image, any file). It is decoded before it is saved. Up to 25 MB.',
+		),
+	overwrite: z
+		.boolean()
+		.optional()
+		.describe(
+			'false refuses to replace a file of the same name. Default: replace it.',
+		),
 });
 
 const FilesUploadResponseSchema = SharepointFileSchema;
@@ -338,11 +352,7 @@ const FilesDownloadInputSchema = z.object({
 	server_relative_url: z.string(),
 });
 
-const FilesDownloadResponseSchema = z.object({
-	content: z.string(),
-	fileName: z.string().optional(),
-	mimeType: z.string().optional(),
-});
+const FilesDownloadResponseSchema = FileOutputSchema;
 
 const FilesListInFolderInputSchema = z.object({
 	folder_server_relative_url: z.string(),
