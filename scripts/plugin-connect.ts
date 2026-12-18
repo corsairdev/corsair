@@ -11,6 +11,7 @@ import { parse as parseYaml } from 'yaml';
 //       subdomain: { required: true, host_of: [.acme.com] }  # a pasted https://you.acme.com/ is saved as "you"
 //       webhook_id: { optional: true }  # only matches webhooks: kept out of the way
 //       deletion_key: { needed_for: deletion requests }  # part of the API needs it, the rest runs without
+//     instead_of_key: [client_id, client_secret]  # people have a key or this pair
 //     check:
 //       op: models.list              # a free read that needs the key
 //       refused: { status: 403, says: api key not found }  # only when a bad key isn't answered with 401
@@ -44,6 +45,8 @@ export type ConnectCheck = {
 export type PluginConnect = {
 	/** By field name. The names are the plugin's own (`authConfig.<type>.account`), so connectProblems checks them. */
 	fields?: Record<string, ConnectField>;
+	/** Fields that sign in by themselves, such as an app's ID and secret: a person gives the key or all of these. */
+	instead_of_key?: string[];
 	/** `none` says why a key can't be tried. */
 	check?: ConnectCheck | { none: string };
 };
@@ -69,9 +72,11 @@ const isMap = (value: unknown): value is Record<string, unknown> =>
  * example there made Telegram, which takes a bot token, read as a key or an OAuth app.
  */
 export function offeredAuthTypes(source: string): string[][] {
-	const code = source
-		.replace(/\/\*[\s\S]*?\*\//g, '')
-		.replace(/^\s*\/\/.*$/gm, '');
+	// Strings are matched first and kept, so a '/*' inside one (a URL pattern) doesn't open a comment.
+	const code = source.replace(
+		/("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\*[\s\S]*?\*\/|\/\/.*$/gm,
+		(_, text?: string) => text ?? '',
+	);
 	return [...code.matchAll(/PickAuth<\s*([^>]+?)\s*>/g)].map((match) =>
 		match[1]!.split('|').map((type) => type.trim().replace(/['"]/g, '')),
 	);
@@ -95,7 +100,7 @@ export function connectProblems(
 	if (!isMap(connect)) return ['connect must be a mapping'];
 	const problems: string[] = [];
 	for (const key of Object.keys(connect))
-		if (!['fields', 'check'].includes(key))
+		if (!['fields', 'instead_of_key', 'check'].includes(key))
 			problems.push(`connect.${key} is not a known setting`);
 
 	const asked = new Set(
@@ -144,6 +149,20 @@ export function connectProblems(
 				problems.push(`connect.fields.${name}.${key} is not a valid setting`);
 		}
 	}
+	const instead = connect.instead_of_key;
+	if (
+		instead !== undefined &&
+		!(
+			Array.isArray(instead) &&
+			instead.length > 0 &&
+			instead.every(
+				(name) => asked.has(String(name)) && !KEY_TYPES.includes(String(name)),
+			)
+		)
+	)
+		problems.push(
+			"connect.instead_of_key must list fields this plugin's key sign-in stores",
+		);
 	return problems.concat(checkProblems(connect.check, plugin.api));
 }
 
@@ -155,6 +174,8 @@ function fieldsOf(input: object | null | undefined) {
 function checkProblems(check: unknown, api: Operation[]): string[] {
 	if (check === undefined) return [];
 	if (!isMap(check)) return ['connect.check must be a mapping'];
+	if ('none' in check && 'op' in check)
+		return ['connect.check has both none and op: keep one'];
 	if ('none' in check)
 		return typeof check.none === 'string' &&
 			check.none.trim() !== '' &&

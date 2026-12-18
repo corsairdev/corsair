@@ -105,3 +105,22 @@ it('takes the hosts a value is the first part of, whole domains only', () => {
 	for (const wrong of [['.com'], ['acme.com'], [], '.acme.com'])
 		assert.match(site(wrong)[0]!, /host_of/);
 });
+
+it('keeps to one way to say a thing', () => {
+	assert.match(
+		problems({ check: { none: 'every read is billed', op: 'me.get' } })[0]!,
+		/both none and op/,
+	);
+	assert.deepEqual(problems({ instead_of_key: ['site'] }), []);
+	assert.match(problems({ instead_of_key: ['secret'] })[0]!, /instead_of_key/);
+	assert.match(problems({ instead_of_key: ['api_key'] })[0]!, /instead_of_key/);
+});
+
+it('reads auth types past comment marks inside strings', () => {
+	const source = `
+const hosts = 'https://*.acme.com/*';
+/** @example PickAuth<'oauth_2'> */
+type Options = { authType?: PickAuth<'api_key' | 'bot_token'> }; // PickAuth<'managed'>
+`;
+	assert.deepEqual(offeredAuthTypes(source), [['api_key', 'bot_token']]);
+});

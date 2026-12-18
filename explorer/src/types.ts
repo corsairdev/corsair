@@ -110,6 +110,8 @@ export type PluginConnectField = {
 /** What a plugin's connect form asks for, and how a pasted key is tried before it is saved. */
 export type PluginConnect = {
 	fields?: Record<string, PluginConnectField>;
+	/** Fields that sign in by themselves, such as an app's ID and secret: the form takes the key or all of these. */
+	instead_of_key?: string[];
 	/** A free read that needs the key, or `none`: why a key can't be tried. */
 	check?:
 		| {

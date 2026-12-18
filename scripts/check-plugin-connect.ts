@@ -3,6 +3,7 @@
  * leaves a person with a connection that can't work:
  *   - the plugin refuses a call with a field empty, and the field isn't `required`;
  *   - the plugin refuses its own address for a field that is the first part of one, and the field has no `host_of`;
+ *   - an app's ID and secret sign in with the key left empty, and nothing says whether a person has a key at all;
  *   - nothing says how a pasted key is tried, or why it can't be;
  *   - the check says nothing about the key: it sends no request, or the same one whatever the key is.
  *
@@ -13,6 +14,7 @@
  * With neither, every plugin is run.
  */
 import { execFileSync, spawn } from 'node:child_process';
+import { generateKeyPairSync } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import net from 'node:net';
 import { availableParallelism } from 'node:os';
@@ -31,15 +33,18 @@ import { listPluginDirs } from './plugin-docs-requirements.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const KEY_TYPES = ['api_key', 'bot_token'] as const;
-const CALL_MS = 5_000;
+const CALL_MS = 15_000;
 /** Enough to find a first read that runs; after that, every read gets a say in what is needed. */
 const FIRST_OPS = 12;
 /** A field that proves who is asking, beside the key itself. */
 const SECRET = /secret|token|password|private_key|client_id|key/i;
+/** The plugin template declares these, and forms leave them out unless the block names them. */
+const LEFTOVERS = ['one', 'tenant_external_id'];
 /** Fields only an incoming webhook uses. No call is refused for them. */
 const WEBHOOK_FIELD = /webhook|signing/;
 
 // ── Nothing leaves this process ─────────────────────────────────────────────
+const SOCKET = 'socket';
 let sent: string | null = null;
 const stopped = () => new TypeError('check-plugin-connect: not sent');
 /** Everything the first request says, to tell whether it changes with the key. */
@@ -63,7 +68,7 @@ const realTimeout = globalThis.setTimeout;
 globalThis.setTimeout = ((run: () => void, ms = 0, ...args: []) =>
 	realTimeout(run, ms < 10_000 ? 0 : ms, ...args)) as typeof setTimeout;
 net.Socket.prototype.connect = function connect(this: net.Socket) {
-	sent ??= 'socket';
+	sent ??= SOCKET;
 	process.nextTick(() => this.destroy(stopped()));
 	return this;
 };
@@ -82,8 +87,24 @@ type Runnable = CorsairPlugin & {
 	>;
 };
 
+/**
+ * Errors past a plugin's own checks that made-up values can't get around: the test database is SQLite and Tableau takes a
+ * Postgres lock to sign in; 1Password's library reads what its token holds.
+ */
+const OUT_OF_REACH =
+	/^unrecognized token|^no such function|^invalid service account token/;
+
+let pem: string | undefined;
+function privateKey(): string {
+	pem ??= generateKeyPairSync('rsa', { modulusLength: 2048 })
+		.privateKey.export({ type: 'pkcs8', format: 'pem' })
+		.toString();
+	return pem;
+}
+
 /** Values worth trying for a field with no `example`, likeliest first. */
 function guesses(field: string, domain: string): string[] {
+	if (/private_key|^pem$/i.test(field)) return [privateKey(), 'acme'];
 	if (/region|zone|center|^dc$|env|pod|tier/i.test(field))
 		return ['us', 'eu', 'us1', 'us-east-1', 'production', 'sandbox', 'test'];
 	if (/url|origin|endpoint|api_base/i.test(field))
@@ -157,12 +178,10 @@ async function call(
 		await within(Promise.resolve(run(args ?? {})));
 		return { reached: true, said: '', url: sent, request };
 	} catch (err) {
-		return {
-			reached: sent !== null,
-			url: sent,
-			request,
-			said: err instanceof Error ? err.message.split('\n')[0]! : String(err),
-		};
+		const said =
+			err instanceof Error ? err.message.split('\n')[0]! : String(err);
+		if (sent === null && OUT_OF_REACH.test(said)) sent = SOCKET;
+		return { reached: sent !== null, url: sent, request, said };
 	} finally {
 		test.cleanup();
 	}
@@ -177,6 +196,8 @@ export type Run = {
 	reached: string[];
 	/** Fields no read gets past an empty value of, with what the plugin said. */
 	needed: Record<string, string>;
+	/** Fields that sign in by themselves, with the key left empty. */
+	insteadOfKey: string[];
 	/** The plugin's own words when no read got that far. */
 	said: string;
 	/** Fields whose value starts the host, where the whole address isn't taken: the host it was tried with. */
@@ -220,6 +241,7 @@ export async function runPlugin(id: string): Promise<Run | null> {
 		fields,
 		reached: [],
 		needed: {},
+		insteadOfKey: [],
 		said: '',
 		refusesAddress: {},
 		blockProblems: [],
@@ -278,7 +300,9 @@ export async function runPlugin(id: string): Promise<Run | null> {
 
 	// The check has to work for a person who fills in what the form asks for and no more, and to say something about it.
 	if (check && !run.checkProblem) {
-		const asked = [authType, ...fields.filter((f) => declared[f]?.required)];
+		const asked = [authType, ...fields].filter((f) =>
+			f === authType ? !declared[f]?.optional : declared[f]?.required,
+		);
 		const tryWith = (values: Record<string, string>) =>
 			call(make, id, authType, values, check.op, check.args);
 		for (let i = 0; i < rounds; i++) {
@@ -287,7 +311,10 @@ export async function runPlugin(id: string): Promise<Run | null> {
 			const tried = await tryWith(values);
 			if (!tried.reached) {
 				const full = await tryWith(all);
-				if (!full.reached) continue;
+				if (!full.reached) {
+					run.checkProblem = `${check.op} sends no request with made-up values ("${full.said.slice(0, 140)}"): give the fields an example of the right shape`;
+					continue;
+				}
 				run.checkProblem = `${check.op} needs more than the form asks for ("${tried.said.slice(0, 100)}")`;
 				break;
 			}
@@ -295,6 +322,9 @@ export async function runPlugin(id: string): Promise<Run | null> {
 				run.checkProblem = `${check.op} sends nothing, so it passes any key`;
 				break;
 			}
+			run.checkProblem = undefined;
+			// What goes over a socket, or is out of reach, can't be read here.
+			if (tried.url === SOCKET) break;
 			// The key, or where a plugin signs in with a client id and secret instead, one of those.
 			let matters = false;
 			for (const field of asked) {
@@ -341,6 +371,19 @@ export async function runPlugin(id: string): Promise<Run | null> {
 						run.refusesAddress[field] = host;
 				}
 			run.reached.push(op);
+			// An app's ID and secret can sign in alone (Help Scout). The read needs them, so it isn't one anyone can make.
+			const secrets = fields.filter((f) => SECRET.test(f));
+			if (first && secrets.length > 0) {
+				const { [authType]: _, ...keyless } = values;
+				const bare = Object.fromEntries(
+					Object.entries(keyless).filter(([f]) => !secrets.includes(f)),
+				);
+				if (
+					(await call(make, id, authType, keyless, op, argsOf(op))).reached &&
+					!(await call(make, id, authType, bare, op, argsOf(op))).reached
+				)
+					run.insteadOfKey = secrets;
+			}
 			for (const field of [...open]) {
 				const { [field]: _, ...rest } = values;
 				const without = await call(make, id, authType, rest, op, argsOf(op));
@@ -365,16 +408,27 @@ export async function problemsWith(id: string): Promise<string[]> {
 			'takes a key, and connect.check is missing: name a free read that needs the key (op), or say why there is none (none)',
 		);
 	if (run.checkProblem) problems.push(`connect.check: ${run.checkProblem}`);
-	for (const [field, said] of Object.entries(run.needed))
+	for (const [field, words] of Object.entries(run.needed))
 		if (!declared[field]?.required && !declared[field]?.needed_for)
 			problems.push(
-				`no read runs with ${field} empty ("${said}"): mark connect.fields.${field} as required, or say what it is needed_for`,
+				`no read runs with ${field} empty ("${words}"): mark connect.fields.${field} as required, or say what it is needed_for`,
 			);
+	const key = declared[run.authType];
+	if (
+		run.insteadOfKey.length > 0 &&
+		!run.connect?.instead_of_key &&
+		!(key?.required || key?.optional || key?.needed_for)
+	)
+		problems.push(
+			`signs in with ${run.insteadOfKey.join(', ')} and no ${run.authType}: mark connect.fields.${run.authType} as optional if people have none or required if they do, or name the fields that replace it in connect.instead_of_key`,
+		);
 	for (const [field, host] of Object.entries(run.refusesAddress))
 		problems.push(
 			`takes "acme" for ${field} and not https://${host}/, which people paste: add host_of: [${host.slice('acme'.length)}] to connect.fields.${field}`,
 		);
-	const unknown = run.fields.filter((field) => !declared[field]);
+	const unknown = run.fields.filter(
+		(field) => !declared[field] && !LEFTOVERS.includes(field),
+	);
 	if (run.reached.length === 0 && unknown.length > 0)
 		problems.push(
 			`couldn't be run with made-up values ("${run.said.slice(0, 140)}"): list ${unknown.join(', ')} under connect.fields, each with required, optional or an example of the right shape`,
