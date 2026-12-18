@@ -339,6 +339,7 @@ export const BaseProviders = [
 	'copper',
 	'coresignal',
 	'coros',
+	'corsairphone',
 	'cosmic',
 	'countdownapi',
 	'craftmypdf',
@@ -1954,6 +1955,7 @@ export const ProviderDisplayNames = {
 	copper: 'Copper',
 	coresignal: 'Coresignal',
 	coros: 'COROS',
+	corsairphone: 'Corsair Phone',
 	cosmic: 'Cosmic',
 	countdownapi: 'Countdown API',
 	craftmypdf: 'CraftMyPDF',
@@ -3576,6 +3578,7 @@ export type AllProviders =
 	| 'copper'
 	| 'coresignal'
 	| 'coros'
+	| 'corsairphone'
 	| 'cosmic'
 	| 'countdownapi'
 	| 'craftmypdf'
