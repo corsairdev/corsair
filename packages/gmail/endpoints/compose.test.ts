@@ -218,7 +218,9 @@ describe('composeEmail', () => {
 			`To: =?UTF-8?B?${Buffer.from('Zoë, Ops').toString('base64')}?= <zoe@example.com>`,
 		);
 		const started = Date.now();
-		await composeEmail({ to: `é${' '.repeat(200_000)}x` });
+		await expect(
+			composeEmail({ to: `é${' '.repeat(200_000)}x` }),
+		).rejects.toThrow(/address too long/);
 		expect(Date.now() - started).toBeLessThan(1_000);
 	});
 
@@ -232,6 +234,12 @@ describe('composeEmail', () => {
 			],
 		});
 		for (const line of email.split('\r\n')) {
+			expect(line.length).toBeLessThanOrEqual(998);
+		}
+		const edge = await composeEmail({
+			to: `${'A'.repeat(599)} <${'a'.repeat(300)}@example.com>`,
+		});
+		for (const line of edge.split('\r\n')) {
 			expect(line.length).toBeLessThanOrEqual(998);
 		}
 		const { headers } = split(email);

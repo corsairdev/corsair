@@ -60,14 +60,17 @@ const headerText = (text: string) =>
 /** `Ada <ada@example.com>` or a bare address; only the name may hold other characters than ASCII. */
 function address(name: string, value: string): string {
 	const line = oneLine(name, value);
-	const open = line.lastIndexOf('<');
-	if (open < 0 || !line.endsWith('>')) return line;
-	if (isAscii(line) && line.length <= 900) return line;
+	const open = line.endsWith('>') ? line.lastIndexOf('<') : -1;
+	const mailbox = open < 0 ? line : line.slice(open);
+	// No real address is near this long, and a header line holds 998 characters.
+	if (mailbox.length > 320)
+		throw badRequest(`${name} has an address too long.`);
+	if (open < 0 || (isAscii(line) && line.length <= 600)) return line;
 	let display = line.slice(0, open).trim();
 	if (display.length > 1 && display.startsWith('"') && display.endsWith('"')) {
 		display = display.slice(1, -1);
 	}
-	return `${headerText(display)} ${line.slice(open)}`;
+	return `${isAscii(display) && display.length <= 600 ? display : encodedWords(display)} ${mailbox}`;
 }
 
 const list = (value: string | string[] | undefined) =>
