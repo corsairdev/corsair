@@ -2,6 +2,10 @@
 displayName: ElevenLabs
 description: AI audio platform; generate speech, dialogue, sound effects and music, transcribe and align audio, change or isolate voices, dub video, manage voices and history, and run conversational agents.
 domain: elevenlabs.io
+connect:
+  check:
+    op: account.user
+    refused: { status: 401, says: invalid api key }
 overviewNote: |
   Audio comes back with `contentType`, `byteLength` and what ElevenLabs reports in its headers: `requestId`, `traceId`, `characterCost` (credits charged) and `historyItemId` (`songId` on music). On a host that keeps files, like Corsair's cloud, an output is offered to it as a file named for what made it (`speech-<historyItemId>.mp3`, `music.mp3`), and one it keeps comes back with its `fileId`: pass that to another app that takes a file, or download it from the host. A short clip is offered only to a host that asks for every file (Corsair's does). An output left out with `includeContent: false` is offered to none; read it later with `history.getAudio({ historyItemId })`. Only a short clip also carries its base64 in `contentBase64`; a longer or generated one is never dropped. A host can decline a file: a generated clip then comes back inline as base64, since nothing else holds it, so check the size of a result you return. Without such a host, audio comes back as base64 in `contentBase64`. Base64 is expensive in an agent's context, so speech operations (`textToSpeech`, `textToDialogue`, `voiceChanger`) take `includeContent: false` to leave it out, and, with no host, leave it out on their own above `maxBytes` (default 700000 bytes, about 43 s of 128 kbps mp3). `contentOmitted` then says why and `note` says how to get it: `history.getAudio({ historyItemId })`. The history item can take a few seconds to appear after the audio returns.
 

@@ -90,6 +90,39 @@ export type PluginAuthFields = {
 	accountFields: string[];
 };
 
+/** A field of a plugin's connect form, from `connect.fields` in its plugin-docs.yaml (scripts/plugin-connect.ts). */
+export type PluginConnectField = {
+	/** Calls fail without it, so the form waits for it. */
+	required?: true;
+	/** No call reads it: kept out of the way. */
+	optional?: true;
+	/** What part of the API needs it. The form can be sent without it. */
+	needed_for?: string;
+	/** The value is the first part of these hosts (".acme.com"): a form cuts a pasted address down to it. */
+	host_of?: string[];
+	/** Holds a whole file (a PEM, a JSON key). */
+	multiline?: true;
+	label?: string;
+	placeholder?: string;
+	example?: string;
+};
+
+/** What a plugin's connect form asks for, and how a pasted key is tried before it is saved. */
+export type PluginConnect = {
+	fields?: Record<string, PluginConnectField>;
+	/** Fields that sign in by themselves, such as an app's ID and secret: the form takes the key or all of these. */
+	instead_of_key?: string[];
+	/** A free read that needs the key, or `none`: why a key can't be tried. */
+	check?:
+		| {
+				op: string;
+				args?: Record<string, unknown>;
+				/** How the app answers a bad key, when that isn't 401. */
+				refused?: { status?: number; says: string };
+		  }
+		| { none: string };
+};
+
 export type PluginSummary = {
 	id: string;
 	displayName: string;
@@ -97,6 +130,11 @@ export type PluginSummary = {
 	npmPackageName: string;
 	authTypes: PluginAuthType[];
 	defaultAuthType?: PluginAuthType;
+	/**
+	 * The way in the plugin's docs recommend (plugin-docs.yaml `recommendedAuth`), where they name one. Unlike
+	 * `defaultAuthType`, which is what the factory falls back to, this is advice for the person connecting.
+	 */
+	recommendedAuth?: PluginAuthType | 'managed';
 	counts: PluginCounts;
 	/** The vendor's developer docs (plugin-docs.yaml `docsUrl`, else scripts/plugin-docs-urls.ts). */
 	docsUrl?: string;
@@ -118,6 +156,8 @@ export type PluginCategory = { id: string; label: string };
 export type PluginEntry = PluginSummary & {
 	/** Auth field metadata — one entry per supported auth type. */
 	auth: PluginAuthFields[];
+	/** Set when plugin-docs.yaml has a `connect:` block. */
+	connect?: PluginConnect;
 	api: DocsApiEndpoint[];
 	webhooks: DocsWebhook[];
 	db: DocsDbEntity[];

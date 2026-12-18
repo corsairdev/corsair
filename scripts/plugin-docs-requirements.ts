@@ -146,6 +146,11 @@ export function starterPluginDocsYaml(displayName: string): string {
 		'description: TODO one sentence on what the API is and what this plugin can do with it.',
 		'# Where corsair.dev and Hub list it. One id from scripts/plugin-categories.json.',
 		'category: TODO',
+		'# What the connect form needs, and a free read that shows a pasted key works. `pnpm check:connect <plugin>`',
+		'# runs the plugin with each field empty and says which are required (scripts/plugin-connect.ts has every setting).',
+		'connect:',
+		'  check:',
+		'    none: TODO name a read with `op:` instead, or say why a key cannot be tried',
 		'',
 	].join('\n');
 }

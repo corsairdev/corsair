@@ -50,7 +50,9 @@ import { helpscout } from '@corsair-dev/helpscout';
 
 export const corsair = createCorsair({
 	plugins: [
-		helpscout(),
+		helpscout({
+			authType: 'api_key',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -68,18 +70,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="OAuth 2.0 (Recommended)">
-
-Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Help Scout OAuth app.
-
-```ts
-helpscout()
-```
-
-More: [OAuth 2.0](/concepts/oauth)
-
-</Tab>
-<Tab title="API Key">
+<Tab title="API Key (Recommended)">
 
 Store the Help Scout API key before the first call: `pnpm corsair setup --plugin=helpscout --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
@@ -90,6 +81,30 @@ helpscout({
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Help Scout** — your tenants connect through Hub when they sign in.
+
+```ts
+helpscout({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Help Scout OAuth app.
+
+```ts
+helpscout()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>
