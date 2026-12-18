@@ -82,6 +82,35 @@ export function offeredAuthTypes(source: string): string[][] {
 	);
 }
 
+/** Why a `recommendedAuth` can't be followed, or null. `offered` is empty when the source names no types. */
+export function recommendedAuthProblem(
+	recommended: string | undefined,
+	offered: readonly string[],
+): string | null {
+	const type = recommended?.trim();
+	return !type || offered.length === 0 || offered.includes(type)
+		? null
+		: `recommendedAuth "${type}" is not a sign-in the plugin offers (${offered.join(', ')})`;
+}
+
+/**
+ * Whether an edit to a plugin-docs.yaml changes how the app is connected. CI then runs the plugin, where a change to its
+ * docs alone skips that.
+ */
+export function changesConnect(before: string, after: string): boolean {
+	const said = (yaml: string) => {
+		const doc: unknown = parseYaml(yaml);
+		return JSON.stringify(
+			isMap(doc) ? [doc.connect, doc.recommendedAuth] : null,
+		);
+	};
+	try {
+		return said(before) !== said(after);
+	} catch {
+		return true;
+	}
+}
+
 /** The `connect:` block of a plugin-docs.yaml. `unknown`: a person wrote it, and connectProblems says if it is one. */
 export function readConnect(yaml: string): unknown {
 	const doc: unknown = parseYaml(yaml);

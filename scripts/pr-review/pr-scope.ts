@@ -86,7 +86,14 @@ export function classifyPushChangeSet(changeSet: PushChangeSet): PrScope {
 	return classifyPrScope(changeSet.files);
 }
 
-export function classifyPrScope(changedFiles: string[]): PrScope {
+/**
+ * `connectChanged`: a plugin-docs.yaml in the change says something new about how the app is connected, which only
+ * running the plugin can check (scripts/check-plugin-connect.ts), so it gets the plugin lane.
+ */
+export function classifyPrScope(
+	changedFiles: string[],
+	{ connectChanged = false }: { connectChanged?: boolean } = {},
+): PrScope {
 	const plugins = new Set(
 		changedFiles
 			.map(pluginOf)
@@ -94,7 +101,7 @@ export function classifyPrScope(changedFiles: string[]): PrScope {
 	);
 	const plugin = detectPlugin(changedFiles);
 
-	if (isPluginDocsManifestPr(changedFiles)) {
+	if (isPluginDocsManifestPr(changedFiles) && !connectChanged) {
 		return { lane: 'skip-heavy' };
 	}
 

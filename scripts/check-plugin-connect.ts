@@ -28,7 +28,11 @@ import {
 	createTestDatabase,
 } from '../packages/corsair/tests/index.ts';
 import type { ConnectField, PluginConnect } from './plugin-connect.ts';
-import { connectProblems, offeredAuthTypes } from './plugin-connect.ts';
+import {
+	connectProblems,
+	offeredAuthTypes,
+	recommendedAuthProblem,
+} from './plugin-connect.ts';
 import { listPluginDirs } from './plugin-docs-requirements.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -301,7 +305,11 @@ export async function runPlugin(id: string): Promise<Run | null> {
 	// The check has to work for a person who fills in what the form asks for and no more, and to say something about it.
 	if (check && !run.checkProblem) {
 		const asked = [authType, ...fields].filter((f) =>
-			f === authType ? !declared[f]?.optional : declared[f]?.required,
+			f === authType
+				? !declared[f]?.optional
+				: declared[f]?.required ||
+					(declared[authType]?.optional &&
+						connect?.instead_of_key?.includes(f)),
 		);
 		const tryWith = (values: Record<string, string>) =>
 			call(make, id, authType, values, check.op, check.args);
@@ -399,10 +407,20 @@ export async function runPlugin(id: string): Promise<Run | null> {
 }
 
 export async function problemsWith(id: string): Promise<string[]> {
+	const dir = join(ROOT, 'packages', id);
+	const recommended = recommendedAuthProblem(
+		(
+			parseYaml(readFileSync(join(dir, 'plugin-docs.yaml'), 'utf8')) as {
+				recommendedAuth?: string;
+			} | null
+		)?.recommendedAuth,
+		offeredAuthTypes(readFileSync(join(dir, 'index.ts'), 'utf8')).flat(),
+	);
+	const problems = recommended ? [recommended] : [];
 	const run = await runPlugin(id);
-	if (!run) return [];
+	if (!run) return problems;
 	const declared = run.connect?.fields ?? {};
-	const problems = [...run.blockProblems];
+	problems.push(...run.blockProblems);
 	if (!run.connect?.check)
 		problems.push(
 			'takes a key, and connect.check is missing: name a free read that needs the key (op), or say why there is none (none)',

@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { changesConnect } from '../plugin-connect.ts';
 import type { ShardMatrixEntry } from './affected.ts';
 import {
 	affectedPackageNames,
@@ -139,6 +140,23 @@ function pullRequestBase(): string | null {
 	}
 }
 
+function connectChanged(changedFiles: string[], base: string | null): boolean {
+	const manifests = changedFiles.filter((file) =>
+		/^packages\/[^/]+\/plugin-docs\.yaml$/.test(file),
+	);
+	if (base === null) return manifests.length > 0;
+	const at = (commit: string, file: string): string => {
+		try {
+			return git(['show', `${commit}:${file}`]);
+		} catch {
+			return '';
+		}
+	};
+	return manifests.some((file) =>
+		changesConnect(at(base, file), at('HEAD', file)),
+	);
+}
+
 function scopeForCurrentEvent(): EventScope {
 	const eventName = process.env.GITHUB_EVENT_NAME;
 	const event = githubEvent();
@@ -149,10 +167,13 @@ function scopeForCurrentEvent(): EventScope {
 			repo,
 			pullRequestNumber(event),
 		);
+		const base = pullRequestBase();
 		return {
-			scope: classifyPrScope(changedFiles),
+			scope: classifyPrScope(changedFiles, {
+				connectChanged: connectChanged(changedFiles, base),
+			}),
 			changedFiles,
-			base: pullRequestBase(),
+			base,
 		};
 	}
 	if (eventName === 'push') {

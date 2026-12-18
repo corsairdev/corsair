@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import {
+	changesConnect,
 	connectProblems,
 	offeredAuthTypes,
 	readConnect,
+	recommendedAuthProblem,
 } from './plugin-connect.ts';
 
 const plugin = {
@@ -123,4 +125,21 @@ const hosts = 'https://*.acme.com/*';
 type Options = { authType?: PickAuth<'api_key' | 'bot_token'> }; // PickAuth<'managed'>
 `;
 	assert.deepEqual(offeredAuthTypes(source), [['api_key', 'bot_token']]);
+});
+
+it('refuses a recommended sign-in the plugin does not offer', () => {
+	assert.equal(recommendedAuthProblem('managed', ['api_key', 'managed']), null);
+	assert.equal(recommendedAuthProblem(undefined, ['api_key']), null);
+	assert.match(
+		recommendedAuthProblem('managed', ['api_key'])!,
+		/not a sign-in/,
+	);
+});
+
+it('tells a change to the form from a change to the docs', () => {
+	const yaml = 'displayName: Acme\nconnect:\n  check: { op: me.get }\n';
+	assert.equal(changesConnect(yaml, yaml.replace('Acme', 'Acme Inc')), false);
+	assert.equal(changesConnect(yaml, yaml.replace('me.get', 'you.get')), true);
+	assert.equal(changesConnect(yaml, `${yaml}recommendedAuth: oauth_2\n`), true);
+	assert.equal(changesConnect(yaml, ': not yaml: ['), true);
 });

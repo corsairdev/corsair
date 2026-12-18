@@ -50,7 +50,11 @@ import type {
 import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
 import type { PluginConnect } from './plugin-connect.ts';
-import { connectProblems, offeredAuthTypes } from './plugin-connect.ts';
+import {
+	connectProblems,
+	offeredAuthTypes,
+	recommendedAuthProblem,
+} from './plugin-connect.ts';
 import { resolvePluginDocsUrl } from './plugin-docs-urls.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -374,10 +378,12 @@ async function buildPluginEntry(
 	const recommendedAuth = [...authTypes, 'managed' as const].find(
 		(type) => type === docsConfig.recommendedAuth?.trim(),
 	);
-	if (docsConfig.recommendedAuth && !recommendedAuth)
-		problems.push(
-			`recommendedAuth "${docsConfig.recommendedAuth}" is not one of its auth types (${authTypes.join(', ')}) or managed`,
-		);
+	const offered = offeredAuthTypes(entrySource).flat();
+	const recommendedProblem = recommendedAuthProblem(
+		docsConfig.recommendedAuth,
+		offered.length > 0 ? offered : authTypes,
+	);
+	if (recommendedProblem) problems.push(recommendedProblem);
 	if (problems.length > 0)
 		return { error: `plugin-docs.yaml: ${problems.join('; ')}` };
 
@@ -512,6 +518,12 @@ async function main(): Promise<void> {
 	console.log(`[explorer:catalog] Found ${dirs.length} plugin packages.`);
 
 	const { plugins, failures } = buildInChunks(dirs);
+	// Before anything is written: the files on disk are a whole catalog, and this one would lack these plugins.
+	if (failures.length > 0) {
+		console.error(`[explorer:catalog] ${failures.length} plugin(s) failed:`);
+		for (const f of failures) console.error(`  - ${f.dir}: ${f.error}`);
+		process.exit(1);
+	}
 
 	plugins.sort((a, b) => a.id.localeCompare(b.id));
 
@@ -594,13 +606,6 @@ async function main(): Promise<void> {
 	console.log(
 		`\n[explorer:catalog] Wrote ${catalogPath} and ${plugins.length} files under ${pluginsDir}/`,
 	);
-	if (failures.length > 0) {
-		console.error(`[explorer:catalog] ${failures.length} plugin(s) failed:`);
-		for (const f of failures) {
-			console.error(`  - ${f.dir}: ${f.error}`);
-		}
-		process.exit(1);
-	}
 }
 
 const [flag, outFile, ...chunkDirs] = process.argv.slice(2);
