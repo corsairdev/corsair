@@ -81,7 +81,10 @@ async function findByUrl(
 			items?: Endpoint[];
 			pagination?: { max_page?: number };
 		}>(ctx, 'GET', '/webhooks/endpoints', { query: { page, limit: 100 } });
-		const found = answer.items?.find((item) => item.url === url);
+		// Read as "none", an answer without a list would make a second endpoint.
+		if (!Array.isArray(answer?.items))
+			throw new Error('Polar did not return its list of webhook endpoints');
+		const found = answer.items.find((item) => item.url === url);
 		if (found || page >= (answer.pagination?.max_page ?? 1)) return found;
 	}
 }
@@ -127,25 +130,26 @@ async function create(
 	return { vendorId: made.id, secret: made.secret };
 }
 
-/** Makes an existing endpoint deliver what the plugin handles, as raw events, to `target`. */
-async function normalize(
+/** Makes an existing endpoint deliver what the plugin handles, as raw events, to `target`. Polar shows the secret on every read, so one reset in Polar's settings is picked up here. */
+async function keep(
 	ctx: SubscribeContext,
 	have: Endpoint,
 	id: string,
 	target: string,
-): Promise<void> {
+): Promise<WebhookSubscription> {
+	if (!have.secret) throw new Error('Polar did not return the webhook secret');
 	if (
-		have.url === target &&
-		have.enabled !== false &&
-		have.format === 'raw' &&
-		sameEvents(have.events)
+		have.url !== target ||
+		have.enabled === false ||
+		have.format !== 'raw' ||
+		!sameEvents(have.events)
 	) {
-		return;
+		await call(ctx, 'PATCH', '/webhooks/endpoints/{id}', {
+			id,
+			body: { url: target, events: events(), enabled: true, format: 'raw' },
+		});
 	}
-	await call(ctx, 'PATCH', '/webhooks/endpoints/{id}', {
-		id,
-		body: { url: target, events: events(), enabled: true, format: 'raw' },
-	});
+	return { vendorId: id, secret: have.secret };
 }
 
 export async function subscribePolar(
@@ -163,24 +167,13 @@ export async function subscribePolar(
 			if (!notFound(error)) throw error;
 			return subscribePolar(ctx, { ...request, current: undefined });
 		}
-		await normalize(ctx, have, id, request.target);
-		return { vendorId: id };
+		return keep(ctx, have, id, request.target);
 	}
 
 	const adopted = await findByUrl(ctx, request.target);
-	if (!adopted?.id) return create(ctx, request.target);
-	await normalize(ctx, adopted, adopted.id, request.target);
-	// Polar shows a secret only when it is made, so an adopted endpoint gets a new one; the URL is ours, so nothing else reads the old one.
-	const reset = await call<Endpoint>(
-		ctx,
-		'PATCH',
-		'/webhooks/endpoints/{id}/secret',
-		{ id: adopted.id },
-	);
-	if (!reset.secret) {
-		throw new Error('Polar did not return the reset webhook secret');
-	}
-	return { vendorId: adopted.id, secret: reset.secret };
+	return adopted?.id
+		? keep(ctx, adopted, adopted.id, request.target)
+		: create(ctx, request.target);
 }
 
 export async function unsubscribePolar(

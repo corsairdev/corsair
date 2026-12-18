@@ -117,7 +117,7 @@ describe('polar subscribe', () => {
 		});
 	});
 
-	it('lists every page and adopts an endpoint with the same url by resetting its secret', async () => {
+	it('lists every page and adopts an endpoint with the same url, with its secret', async () => {
 		respond(
 			[
 				200,
@@ -127,16 +127,22 @@ describe('polar subscribe', () => {
 				},
 			],
 			[200, { items: [endpoint()], pagination: { max_page: 2 } }],
-			[200, endpoint({ secret: 'rotated' })],
 		);
 		const out = await polarWebhookContract.subscribe!(ctx(), request);
-		expect(out).toEqual({ vendorId: ID, secret: 'rotated' });
-		expect(calls.map((c) => c.method)).toEqual(['GET', 'GET', 'PATCH']);
-		expect(calls[2]?.url).toContain(`/webhooks/endpoints/${ID}/secret`);
+		expect(out).toEqual({ vendorId: ID, secret: 'polar-made' });
+		expect(calls.map((c) => c.method)).toEqual(['GET', 'GET']);
 		expect(calls[0]?.url).toContain('limit=100');
 	});
 
-	it('repairs a disabled or incomplete endpoint it adopts, as raw, before resetting its secret', async () => {
+	it('does not make a second endpoint when the list cannot be read', async () => {
+		respond([200, { detail: 'x' }]);
+		await expect(
+			polarWebhookContract.subscribe!(ctx(), request),
+		).rejects.toThrow('list of webhook endpoints');
+		expect(calls).toHaveLength(1);
+	});
+
+	it('repairs a disabled or incomplete endpoint it adopts, as raw', async () => {
 		respond(
 			[
 				200,
@@ -146,13 +152,11 @@ describe('polar subscribe', () => {
 				},
 			],
 			[200, endpoint()],
-			[200, endpoint({ secret: 'rotated' })],
 		);
 		const out = await polarWebhookContract.subscribe!(ctx(), request);
-		expect(out).toEqual({ vendorId: ID, secret: 'rotated' });
-		expect(calls.map((c) => c.method)).toEqual(['GET', 'PATCH', 'PATCH']);
+		expect(out).toEqual({ vendorId: ID, secret: 'polar-made' });
+		expect(calls.map((c) => c.method)).toEqual(['GET', 'PATCH']);
 		expect(calls[1]?.body).toMatchObject({ enabled: true, format: 'raw' });
-		expect(calls[2]?.url).toContain('/secret');
 	});
 
 	it('renews an endpoint whose format is not raw', async () => {
@@ -177,23 +181,23 @@ describe('polar subscribe', () => {
 		expect(out).toEqual({ vendorId: 'new', secret: 'polar-made' });
 	});
 
-	it('returns only the vendorId when the current endpoint is as wanted', async () => {
-		respond([200, endpoint()]);
+	it('picks up a secret that was reset in Polar when it renews', async () => {
+		respond([200, endpoint({ secret: 'reset-in-polar' })]);
 		const out = await polarWebhookContract.subscribe!(ctx(), {
 			...request,
 			current: { vendorId: ID },
 		});
-		expect(out).toEqual({ vendorId: ID });
+		expect(out).toEqual({ vendorId: ID, secret: 'reset-in-polar' });
 		expect(calls).toHaveLength(1);
 	});
 
-	it('patches a disabled endpoint and keeps its secret out of the answer', async () => {
+	it('patches a disabled endpoint when it renews', async () => {
 		respond([200, endpoint({ enabled: false })], [200, endpoint()]);
 		const out = await polarWebhookContract.subscribe!(ctx(), {
 			...request,
 			current: { vendorId: ID },
 		});
-		expect(out).toEqual({ vendorId: ID });
+		expect(out).toEqual({ vendorId: ID, secret: 'polar-made' });
 		expect(calls[1]).toMatchObject({ method: 'PATCH' });
 		expect(calls[1]?.body).toMatchObject({ url: TARGET, enabled: true });
 	});
