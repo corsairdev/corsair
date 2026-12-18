@@ -44,7 +44,14 @@ function job(
 		([name, basis]) => provider === name && unit === basis,
 	);
 	if (!rate) throw new Error('Missing API rate for ' + provider + ' · ' + unit);
-	return { provider, action, result, credits: rate[2] * multiplier, variable };
+	return {
+		provider,
+		action,
+		result,
+		credits: rate[2] * multiplier,
+		variable,
+		multiplier,
+	};
 }
 export const jobs = [
 	job('Firecrawl', 'Per Firecrawl credit', 'Scrape a page', 'pages', 1, true),

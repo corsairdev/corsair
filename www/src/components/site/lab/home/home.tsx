@@ -12,6 +12,7 @@ import { Drawing } from './drawing';
 import type { Questions } from './faq';
 import { Cases, FAQ, Frame, Hero, Section } from './frame';
 import { journal } from './journal';
+import { freeSummary, pricingQuestions } from './plans';
 import { Prices } from './prices';
 import type { Product } from './products';
 import { home, products, slugs } from './products';
@@ -225,18 +226,8 @@ const questions: Questions = {
 		],
 	],
 	Pricing: [
-		[
-			'What comes with Free?',
-			'Free includes 30 connections and 100 credits each month.',
-		],
-		[
-			'What uses credits?',
-			'Paid APIs use credits when you run them on Corsair’s account. The browser assistant in the hub and document parsing with Reducto also use credits.',
-		],
-		[
-			'Do monthly credits roll over?',
-			'No. Monthly credits reset each month. One-time bonus credits do not expire.',
-		],
+		['What comes with Free?', freeSummary],
+		...pricingQuestions,
 		[
 			'Where can I see my balance?',
 			'Ask your agent to list your integrations. The result includes your remaining credits and what you’ve spent this month.',

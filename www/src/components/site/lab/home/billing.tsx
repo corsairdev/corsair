@@ -1,127 +1,198 @@
 'use client';
 import { useState } from 'react';
-import { GATEWAY_PLANS, PRO_YEARLY_SAVING } from '@/lib/gateway-plans';
-import { snapshot } from './rates';
-export function Plans() {
-	const [annual, setAnnual] = useState(false);
+import { CLAIM_HREF, ENTERPRISE_CAL_URL } from '@/lib/site-links';
+import type { Plan } from './plans';
+import { callsLabel, format, growthExample, plans, priceLabel } from './plans';
+import { home } from './products';
+import { RateTable } from './rate-table';
+import { jobs, snapshot } from './rates';
+
+function stop(plan: Plan) {
 	return (
-		<>
-			<div className="as-options" role="group" aria-label="Billing frequency">
-				<button
-					type="button"
-					aria-pressed={!annual}
-					onClick={() => setAnnual(false)}
-				>
-					Monthly
-				</button>
-				<button
-					type="button"
-					aria-pressed={annual}
-					onClick={() => setAnnual(true)}
-				>
-					Yearly · save {PRO_YEARLY_SAVING}
-				</button>
-			</div>
-			<div className="ae-plans">
-				{GATEWAY_PLANS.map((plan) => (
-					<article key={plan.id}>
-						<h2>{plan.name}</h2>
-						<p>{plan.blurb}</p>
-						<div className="ae-price">
-							{annual && plan.yearPrice ? plan.yearPrice : plan.price}
-							<span>{plan.per}</span>
-						</div>
-						<span>
-							{annual ? plan.yearNote : plan.yearNote?.replace('Billed', 'Or')}
-						</span>
-						<a
-							className={plan.id === 'pro' ? 'as-start' : 'as-copy'}
-							href={plan.cta.href}
-						>
-							{plan.cta.label}
-						</a>
-						<ul>
-							{plan.features.map((line) => (
-								<li key={line}>{line.replace('Governance: see', 'See')}</li>
-							))}
-						</ul>
-					</article>
-				))}
-			</div>
-		</>
+		new Intl.NumberFormat('en-US', { notation: 'compact' }).format(plan.calls) +
+		(plan.name === 'Growth' ? '+' : '')
 	);
 }
-
-function estimate(amount: number, price: number, unit: string) {
-	// Whole calls, tokens, seconds or provider credits. Cost-based rows
-	// measure budget in dollars, independently of the credit pack price.
-	if (unit.startsWith('Per $1'))
-		return '$' + (amount / price).toFixed(2) + ' of cost';
-	const factor = unit === 'Per million tokens' ? 1_000_000 : 1;
-	const units = Math.floor((amount * 1000 * factor) / Math.round(price * 1000));
-	return units.toLocaleString('en-US') + (factor !== 1 ? ' tokens' : '');
+function amount(total: number, job: (typeof jobs)[number]) {
+	const units = Math.floor((total * 1000) / Math.round(job.credits * 1000));
+	if (job.result === 'minutes of audio')
+		return format(Math.floor(units / 60)) + ' hours of audio';
+	if (job.result === 'characters')
+		return format(units * job.multiplier) + ' characters';
+	return (job.variable ? 'Up to ' : '') + format(units) + ' ' + job.result;
 }
-export function Converter() {
-	const [value, setValue] = useState('100');
-	const credits = Number(value);
-	const valid =
-		/^\d+$/.test(value) && Number.isSafeInteger(credits * 1_000_000_000);
+function Balance({ plan }: { plan: Plan }) {
+	const balance = plan.credits ?? growthExample;
 	return (
-		<div className="ae-converter">
-			<div className="ae-amount">
-				<label>
-					Credit balance
-					<input
-						type="number"
-						min="0"
-						step="1"
-						value={value}
-						onChange={(e) => setValue(e.target.value)}
-						aria-invalid={!valid}
-					/>
-				</label>
-				<div className="as-options">
-					{[100, 1000, 10000].map((n) => (
-						<button
-							key={n}
-							type="button"
-							aria-pressed={value === String(n)}
-							onClick={() => setValue(String(n))}
-						>
-							{n.toLocaleString('en-US')}
-						</button>
+		<section className="as-band" id="credits">
+			<div className="as-width as-slice ae-balance">
+				<div className="as-heading">
+					<h2>One balance, every API.</h2>
+					<a href={home + '/paid-apis'} className="as-link">
+						How paid APIs work
+					</a>
+				</div>
+				<p>
+					{plan.credits === null
+						? 'Growth includes a custom balance. Here’s an example with ' +
+							format(balance) +
+							' credits.'
+						: 'With ' +
+							plan.name +
+							', spend your ' +
+							format(balance) +
+							' monthly credits on any mix of paid APIs.'}
+				</p>
+				<table>
+					<caption>
+						Corsair Cloud rates ·{' '}
+						<time dateTime={snapshot.date}>{snapshot.date}</time>
+					</caption>
+					<thead>
+						<tr>
+							<th>What you do</th>
+							<th>Provider</th>
+							<th>Credits</th>
+							<th>With {format(balance)} credits</th>
+						</tr>
+					</thead>
+					<tbody>
+						{jobs.slice(0, 7).map((job) => (
+							<tr key={job.provider + job.action}>
+								<th scope="row">{job.action}</th>
+								<td>{job.provider}</td>
+								<td>
+									{job.variable ? 'From ' : ''}
+									{job.credits}
+								</td>
+								<td>{amount(balance, job)}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+				<details>
+					<summary>View all API prices</summary>
+					<RateTable />
+				</details>
+			</div>
+		</section>
+	);
+}
+function Card({
+	plan,
+	selected,
+	onSelect,
+}: {
+	plan: Plan;
+	selected: boolean;
+	onSelect: () => void;
+}) {
+	const custom = plan.price === null;
+	return (
+		<article data-selected={selected}>
+			<h2>
+				<button type="button" aria-pressed={selected} onClick={onSelect}>
+					{plan.name}
+				</button>
+				{selected && <span>Selected</span>}
+			</h2>
+			<div className="ae-price">
+				{priceLabel(plan)}
+				{!custom && <span>/ month</span>}
+			</div>
+			<p>{plan.line}</p>
+			<ul>
+				<li>{callsLabel(plan)} tool calls per month</li>
+				<li>
+					{custom
+						? 'Custom credits'
+						: format(plan.credits) + ' credits per month'}
+				</li>
+				<li>
+					{plan.name === 'Starter' ? 'Everything in Free' : 'Unlimited apps'}
+				</li>
+				<li>
+					{custom
+						? 'Volume pricing'
+						: plan.name === 'Pro'
+							? plan.members + ' team members on the board'
+							: plan.name === 'Starter'
+								? 'Paid APIs on one balance'
+								: 'Approval modes per account'}
+				</li>
+			</ul>
+			<a
+				className={selected ? 'as-start' : 'as-copy'}
+				href={custom ? ENTERPRISE_CAL_URL : CLAIM_HREF}
+			>
+				{custom
+					? 'Book a call'
+					: plan.name === 'Free'
+						? 'Start free'
+						: 'Sign up for ' + plan.name}
+			</a>
+		</article>
+	);
+}
+export function Plans() {
+	const [index, setIndex] = useState(1);
+	const selected = plans[index];
+	const choice = callsLabel(selected) + ' tool calls a month';
+	return (
+		<>
+			<div className="as-width ae-plan-wrap">
+				<div className="ae-picker">
+					<label htmlFor="usage">Monthly tool calls</label>
+					<span aria-live="polite">
+						{selected.name} · {choice}
+					</span>
+					<div className="ae-track">
+						<div aria-hidden="true" className="ae-rail">
+							<div
+								style={{ width: (index / (plans.length - 1)) * 100 + '%' }}
+							/>
+							{plans.map((p) => (
+								<i key={p.name} />
+							))}
+						</div>
+						<input
+							id="usage"
+							type="range"
+							min={0}
+							max={plans.length - 1}
+							step={1}
+							value={index}
+							aria-valuetext={choice + ', ' + selected.name + ' plan'}
+							onChange={(event) => setIndex(event.currentTarget.valueAsNumber)}
+						/>
+					</div>
+					<div className="ae-stops">
+						{plans.map((plan, i) => (
+							<button
+								key={plan.name}
+								type="button"
+								aria-pressed={index === i}
+								onClick={() => setIndex(i)}
+								aria-label={stop(plan) + ' · ' + plan.name}
+							>
+								{stop(plan)}
+								<span>{plan.name}</span>
+							</button>
+						))}
+					</div>
+				</div>
+				<div className="ae-plans">
+					{plans.map((plan, i) => (
+						<Card
+							key={plan.name}
+							plan={plan}
+							selected={index === i}
+							onSelect={() => setIndex(i)}
+						/>
 					))}
 				</div>
 			</div>
-			{!valid && (
-				<p role="alert">Enter a whole number of credits from 0 to 9,007,199.</p>
-			)}
-			<table>
-				<caption>
-					Corsair Cloud rates ·{' '}
-					<time dateTime={snapshot.date}>{snapshot.date}</time>
-				</caption>
-				<thead>
-					<tr>
-						<th>API</th>
-						<th>Unit</th>
-						<th>Credits</th>
-						<th aria-live="polite">
-							{valid ? 'With ' + credits.toLocaleString('en-US') : 'Estimate'}
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					{snapshot.rates.map(([name, unit, price]) => (
-						<tr key={name + unit}>
-							<th scope="row">{name}</th>
-							<td>{unit}</td>
-							<td>{price}</td>
-							<td>{valid ? estimate(credits, price, unit) : '—'}</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
-		</div>
+			<Balance plan={selected} />
+		</>
 	);
 }
