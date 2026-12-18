@@ -79,11 +79,14 @@ export function changeSetForPush(options: {
 	return { kind: 'known', files: options.diff(options.before, options.after) };
 }
 
-export function classifyPushChangeSet(changeSet: PushChangeSet): PrScope {
+export function classifyPushChangeSet(
+	changeSet: PushChangeSet,
+	options?: { connectChanged?: boolean },
+): PrScope {
 	if (changeSet.kind === 'unknown') {
 		return { lane: 'full', includeWww: true };
 	}
-	return classifyPrScope(changeSet.files);
+	return classifyPrScope(changeSet.files, options);
 }
 
 /**

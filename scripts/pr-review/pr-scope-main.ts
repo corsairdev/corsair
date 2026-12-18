@@ -201,10 +201,13 @@ function scopeForCurrentEvent(): EventScope {
 					base: null,
 				};
 			}
+			const base = ensureCommit(range.before) ? range.before : null;
 			return {
-				scope: classifyPushChangeSet(changeSet),
+				scope: classifyPushChangeSet(changeSet, {
+					connectChanged: connectChanged(changeSet.files, base),
+				}),
 				changedFiles: changeSet.files,
-				base: ensureCommit(range.before) ? range.before : null,
+				base,
 			};
 		} catch {
 			return {

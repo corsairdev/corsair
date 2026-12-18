@@ -261,8 +261,10 @@ test('uses the push diff so a plugin land on main stays in the plugin lane', () 
 test('a plugin-docs.yaml that changes how the app is connected gets the plugin lane', () => {
 	const files = ['packages/slack/plugin-docs.yaml'];
 	assert.deepEqual(classifyPrScope(files), { lane: 'skip-heavy' });
-	assert.deepEqual(classifyPrScope(files, { connectChanged: true }), {
-		lane: 'plugin',
-		plugin: 'slack',
-	});
+	const plugin = { lane: 'plugin', plugin: 'slack' };
+	assert.deepEqual(classifyPrScope(files, { connectChanged: true }), plugin);
+	assert.deepEqual(
+		classifyPushChangeSet({ kind: 'known', files }, { connectChanged: true }),
+		plugin,
+	);
 });
