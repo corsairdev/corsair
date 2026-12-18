@@ -286,7 +286,11 @@ export function fitbit<const T extends FitbitPluginOptions>(
 				return '';
 			}
 			if (source !== 'endpoint') return '';
-			if (isDefaultTenant && options.key) return options.key;
+			// A call that names an account never gets the default tenant's token: it
+			// could belong to another person.
+			if (isDefaultTenant && options.key && !ctx.hasExplicitAccount) {
+				return options.key;
+			}
 			if (ctx.authType === 'managed') {
 				return resolveManagedAccessToken(ctx, 'fitbit');
 			}
