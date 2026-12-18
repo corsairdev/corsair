@@ -190,15 +190,7 @@ export function zeplin<const T extends ZeplinPluginOptions>(
 				ctx.authType === 'oauth_2' ||
 				(ctx.authType === undefined && options.authType === 'oauth_2')
 			) {
-				// Retain the default tenant's inline key only when no grant is stored.
-				const inline =
-					(ctx.tenantId ?? 'default') === 'default' ? options.key : undefined;
-				if (
-					inline &&
-					!(await tryGetStoredKey(() => ctx.keys?.get_access_token())) &&
-					!(await tryGetStoredKey(() => ctx.keys?.get_refresh_token()))
-				)
-					return inline;
+				// options.key is a personal token: it never stands in for a sign-in.
 				if (!ctx.keys) throw new AuthMissingError('zeplin', 'oauth_2');
 				return getOAuthAccessToken(ctx, {
 					plugin: 'zeplin',

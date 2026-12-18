@@ -195,14 +195,7 @@ export function whop<const T extends WhopOptions>(
 				ctx.authType === 'oauth_2' ||
 				(ctx.authType === undefined && options.authType === 'oauth_2')
 			) {
-				// Retain the default tenant's inline key only when no grant is stored.
-				const inline = local?.key;
-				if (
-					inline &&
-					!(await getKey(() => ctx.keys?.get_access_token())) &&
-					!(await getKey(() => ctx.keys?.get_refresh_token()))
-				)
-					return productionCredential(ctx, inline);
+				// options.key is an API key: it never stands in for a sign-in.
 				if (!ctx.keys) throw new AuthMissingError('whop', 'oauth_2');
 				return productionCredential(
 					ctx,

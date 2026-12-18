@@ -1147,7 +1147,7 @@ export function gumroad<const T extends GumroadPluginOptions>(
 					resolveManagedAccessToken(tokenContext, 'gumroad'),
 				);
 			}
-			if (options.key) return options.key;
+			// options.key is an API token: it never stands in for a sign-in.
 			if (
 				ctx.authType === 'oauth_2' ||
 				(ctx.authType === undefined && options.authType === 'oauth_2')
@@ -1161,6 +1161,7 @@ export function gumroad<const T extends GumroadPluginOptions>(
 					}),
 				);
 			}
+			if (options.key) return options.key;
 			if (ctx.authType === 'api_key') {
 				const res = await ctx.keys.get_api_key();
 				if (res) return res;
