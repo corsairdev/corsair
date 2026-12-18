@@ -23,6 +23,7 @@ import { blockText, blogOutline, readingMinutes } from '@/lib/blog-outline';
 import {
 	buildBlogPostJsonLd,
 	faqsVisibleInBody,
+	postLastModified,
 	serializeJsonLd,
 } from '@/lib/blog-seo';
 import { clampMetaDescription } from '@/lib/page-seo';
@@ -90,7 +91,7 @@ export async function generateMetadata({
 			type: 'article',
 			url: `/blog/${post.slug}`,
 			publishedTime: post.publishedAt,
-			modifiedTime: post.updatedAt,
+			modifiedTime: postLastModified(post),
 			authors: [post.author],
 			images: [{ url: image, width: 1200, height: 630 }],
 		},
