@@ -12,6 +12,7 @@ import type { DropboxEndpointOutputs } from './types';
 const UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
 
 /** The arguments header takes ASCII only, so a name in another script goes as \\u escapes, which Dropbox reads. */
+// unknown: each call has its own arguments, and they only go through JSON.stringify
 const apiArg = (args: Record<string, unknown>) =>
 	JSON.stringify(args).replace(
 		/[\x7f-\uffff]/g,

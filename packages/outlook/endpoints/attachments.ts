@@ -1,5 +1,5 @@
 import type { FileInput, ResolvedFile } from 'corsair/http';
-import { resolveFileInput } from 'corsair/http';
+import { ApiError, resolveFileInput } from 'corsair/http';
 import { makeOutlookRequest, OutlookAPIError } from '../client';
 import type { OutlookEndpointOutputs } from './types';
 
@@ -38,8 +38,13 @@ export async function resolveAttachments(
 	return files;
 }
 
-export const fitsInMessage = (files: ResolvedFile[]) =>
-	files.reduce((n, f) => n + f.bytes.byteLength, 0) <= INLINE_MAX_BYTES;
+/** Whether the files and the message's own text fit in one request. With no files there is nothing to send apart. */
+export function fitsInMessage(files: ResolvedFile[], body: string): boolean {
+	if (files.length === 0) return true;
+	const bytes = files.reduce((n, f) => n + f.bytes.byteLength, 0);
+	const text = Buffer.byteLength(JSON.stringify(body));
+	return bytes <= INLINE_MAX_BYTES && (bytes * 4) / 3 + text <= 3_900_000;
+}
 
 /** How an image shown inside the message is named in its HTML. */
 export type InlineOptions = {
@@ -68,6 +73,51 @@ export const fileAttachment = (
 	contentBytes: Buffer.from(file.bytes).toString('base64'),
 	...inlineFields(options),
 });
+
+const PIECE_TRIES = 4;
+const LONGEST_WAIT_MS = 20_000;
+
+/** Sends one piece. Told to slow down, it sends that piece again after the wait Outlook asks for, not the whole call. */
+async function putPiece(
+	uploadUrl: string,
+	bytes: Uint8Array,
+	{ range, at }: { range: string; at: string },
+): Promise<Response> {
+	for (let attempt = 1; ; attempt++) {
+		// The address carries its own credential: Graph refuses the account's token here.
+		const done = await fetch(uploadUrl, {
+			method: 'PUT',
+			headers: {
+				'Content-Type': 'application/octet-stream',
+				'Content-Range': range,
+			},
+			body: new Blob([new Uint8Array(bytes)]),
+			signal: AbortSignal.timeout(PIECE_TIMEOUT_MS),
+		});
+		if (done.ok) return done;
+		const asked = Number(done.headers.get('retry-after') ?? Number.NaN) * 1000;
+		const wait = Number.isFinite(asked) ? asked : 1000 * 2 ** (attempt - 1);
+		const busy = done.status === 429 || done.status === 503;
+		if (busy && attempt < PIECE_TRIES && wait <= LONGEST_WAIT_MS) {
+			await new Promise((resolve) => setTimeout(resolve, wait));
+			continue;
+		}
+		// No file name, answer text or upload address: this is logged, and the address is a credential.
+		const url = new URL(uploadUrl).origin;
+		throw new ApiError(
+			{ method: 'PUT', url },
+			{
+				url,
+				ok: false,
+				status: done.status,
+				statusText: done.statusText,
+				body: undefined,
+			},
+			`Uploading an attachment failed at ${at}: HTTP ${done.status}`,
+			busy ? { retryAfter: wait } : undefined,
+		);
+	}
+}
 
 /** Adds one file to a saved message: in one request, or in pieces through an upload session when it is large. */
 export async function attachFile(
@@ -116,23 +166,10 @@ export async function attachFile(
 	let done: Response | undefined;
 	for (let start = 0; start < size; start += CHUNK_BYTES) {
 		const end = Math.min(start + CHUNK_BYTES, size);
-		// The address carries its own credential: Graph refuses the account's token here.
-		done = await fetch(uploadUrl, {
-			method: 'PUT',
-			headers: {
-				'Content-Type': 'application/octet-stream',
-				'Content-Range': `bytes ${start}-${end - 1}/${size}`,
-			},
-			body: new Blob([new Uint8Array(file.bytes.subarray(start, end))]),
-			signal: AbortSignal.timeout(PIECE_TIMEOUT_MS),
+		done = await putPiece(uploadUrl, file.bytes.subarray(start, end), {
+			range: `bytes ${start}-${end - 1}/${size}`,
+			at: `byte ${start} of ${size}`,
 		});
-		if (!done.ok) {
-			// No file name or answer text: this message is logged.
-			throw new OutlookAPIError(
-				`Uploading an attachment failed at byte ${start} of ${size}: HTTP ${done.status}`,
-				String(done.status),
-			);
-		}
 	}
 	// The last piece answers with where the attachment is: .../attachments('<id>')
 	const id = /attachments\('([^']+)'\)/i.exec(
@@ -147,4 +184,26 @@ export async function attachFile(
 		...(options.isInline !== undefined && { isInline: options.isInline }),
 		...(options.contentId && { contentId: options.contentId }),
 	};
+}
+
+/** Adds the files to a draft just made. If one fails the draft goes too, so trying again doesn't leave a second one. */
+export async function attachAll(
+	key: string,
+	draftPath: string,
+	files: ResolvedFile[],
+): Promise<void> {
+	try {
+		for (const file of files) await attachFile(key, draftPath, file);
+	} catch (error) {
+		const left = await makeOutlookRequest(draftPath, key, {
+			method: 'DELETE',
+		}).then(
+			() => false,
+			() => true,
+		);
+		if (left && error instanceof Error) {
+			error.message += `. Its unfinished draft is still in Drafts, id ${draftPath.split('/').at(-1)}`;
+		}
+		throw error;
+	}
 }

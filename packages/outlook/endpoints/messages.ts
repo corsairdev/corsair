@@ -2,6 +2,7 @@ import { logEventFromContext } from 'corsair/core';
 import { makeOutlookRequest, OutlookAPIError } from '../client';
 import type { OutlookEndpoints } from '../index';
 import {
+	attachAll,
 	attachFile,
 	fileAttachment,
 	fitsInMessage,
@@ -43,7 +44,7 @@ const toMessageRecord = (msg: OutlookEndpointOutputs['messagesGet']) => ({
 
 export const send: OutlookEndpoints['messagesSend'] = async (ctx, input) => {
 	const files = await resolveAttachments(input.attachments);
-	const inline = fitsInMessage(files);
+	const inline = fitsInMessage(files, input.body);
 	const base = userPath(input.user_id);
 	const message = {
 		subject: input.subject,
@@ -87,15 +88,7 @@ export const send: OutlookEndpoints['messagesSend'] = async (ctx, input) => {
 			{ method: 'POST', body: message },
 		);
 		const draftPath = `${base}/messages/${draft.id}`;
-		try {
-			for (const file of files) await attachFile(ctx.key, draftPath, file);
-		} catch (error) {
-			// Nothing was sent, so the half-made draft goes too.
-			await makeOutlookRequest(draftPath, ctx.key, { method: 'DELETE' }).catch(
-				() => undefined,
-			);
-			throw error;
-		}
+		await attachAll(ctx.key, draftPath, files);
 		result = await makeOutlookRequest(`${draftPath}/send`, ctx.key, {
 			method: 'POST',
 		});
@@ -115,7 +108,7 @@ export const createDraft: OutlookEndpoints['messagesCreateDraft'] = async (
 	input,
 ) => {
 	const files = await resolveAttachments(input.attachments);
-	const inline = fitsInMessage(files);
+	const inline = fitsInMessage(files, input.body);
 	let result = await makeOutlookRequest<
 		OutlookEndpointOutputs['messagesCreateDraft']
 	>(`${userPath()}/messages`, ctx.key, {
@@ -148,9 +141,7 @@ export const createDraft: OutlookEndpoints['messagesCreateDraft'] = async (
 		},
 	});
 	if (!inline) {
-		for (const file of files) {
-			await attachFile(ctx.key, `${userPath()}/messages/${result.id}`, file);
-		}
+		await attachAll(ctx.key, `${userPath()}/messages/${result.id}`, files);
 		// As it is now, files included: the first answer described it without them.
 		result = await makeOutlookRequest(
 			`${userPath()}/messages/${result.id}`,

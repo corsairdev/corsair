@@ -25,12 +25,16 @@ type Sent = {
 const sent: Sent[] = [];
 let failPiece: number | undefined;
 let refuseSession = false;
+let busy = 0;
+let keepDraft = false;
 const originalFetch = global.fetch;
 
 beforeEach(() => {
 	sent.length = 0;
 	failPiece = undefined;
 	refuseSession = false;
+	busy = 0;
+	keepDraft = false;
 	global.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
 		const request = new Request(input, init);
 		const url = new URL(request.url);
@@ -40,7 +44,16 @@ beforeEach(() => {
 			range: request.headers.get('content-range'),
 			auth: request.headers.has('authorization'),
 		});
+		if (request.method === 'DELETE' && keepDraft)
+			return Response.json({ error: { message: 'no' } }, { status: 500 });
 		if (request.url === UPLOAD) {
+			if (busy > 0) {
+				busy--;
+				return new Response('slow down', {
+					status: 429,
+					headers: { 'retry-after': '0' },
+				});
+			}
 			const pieces = sent.filter((s) => s.range).length;
 			if (pieces === failPiece) return new Response('no', { status: 500 });
 			const last = request.headers
@@ -138,6 +151,59 @@ describe('messages.send', () => {
 			send(ctx, { ...mail, attachments: [half, half] }),
 		).rejects.toThrow(/over 25 MB together/);
 		expect(sent).toEqual([]);
+	});
+});
+
+describe('when Outlook is busy or an upload fails', () => {
+	const mail = {
+		to: 'ada@example.com',
+		subject: 'Offer',
+		body: 'Attached.',
+		attachments: [file(LARGE, 'deck.pdf')],
+	};
+
+	it('sends the refused piece again, not the whole call', async () => {
+		busy = 2;
+		await send(ctx, mail);
+		expect(calls().filter((c) => c === 'POST /v1.0/me/messages')).toHaveLength(
+			1,
+		);
+		expect(sent.filter((s) => s.range).map((s) => s.range)).toEqual([
+			'bytes 0-3932159/8388608',
+			'bytes 0-3932159/8388608',
+			'bytes 0-3932159/8388608',
+			'bytes 3932160-7864319/8388608',
+			'bytes 7864320-8388607/8388608',
+		]);
+	});
+
+	it('gives up after four tries with the status the retry rules read, and no upload address', async () => {
+		busy = 99;
+		const error = await send(ctx, mail).catch((e) => e);
+		expect(error).toMatchObject({ status: 429, retryAfter: 0 });
+		expect(JSON.stringify(error)).not.toContain('token=abc');
+		expect(sent.filter((s) => s.range)).toHaveLength(4);
+	});
+
+	it('removes a draft it could not finish, and names it when that fails too', async () => {
+		const draft = { subject: 'x', body: 'x', attachments: mail.attachments };
+		failPiece = 1;
+		await expect(createDraft(ctx, draft)).rejects.toThrow(/HTTP 500$/);
+		expect(calls().at(-1)).toBe('DELETE /v1.0/me/messages/d1');
+		sent.length = 0;
+		keepDraft = true;
+		await expect(createDraft(ctx, draft)).rejects.toThrow(
+			/HTTP 500\. Its unfinished draft is still in Drafts, id d1$/,
+		);
+	});
+
+	it('counts the text of a long email when it decides what fits in one request', async () => {
+		await send(ctx, {
+			...mail,
+			body: 'x'.repeat(1_000_000),
+			attachments: [file(Buffer.alloc(2_400_000), 'a.bin')],
+		});
+		expect(calls()[0]).toBe('POST /v1.0/me/messages');
 	});
 });
 
