@@ -111,6 +111,10 @@ jobs:
       - name: Validate Plugins
         run: pnpm run validate:plugins
 
+      # Runs each changed plugin with its fields left empty, so a form can't accept a key that will never work.
+      - name: Check connect forms
+        run: pnpm check:connect --changed HEAD^1
+
       # The check imports every plugin into one process and ran out of Node's
       # default 4 GB heap; it peaks near 5 GB. The runner has 16 GB.
       - name: Check plugin READMEs and npm metadata
@@ -148,6 +152,7 @@ jobs:
           scripts/pr-review/pr-scope.test.ts
           scripts/pr-review/codeql-scope.test.ts
           scripts/plugin-docs-requirements.test.ts
+          scripts/plugin-connect.test.ts
           scripts/plugin-docs-urls.test.ts
           scripts/plugin-categories.test.ts
           scripts/plugin-deprecation-docs.test.ts
