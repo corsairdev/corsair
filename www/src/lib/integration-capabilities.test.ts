@@ -6,6 +6,7 @@ import {
 	limitCapabilityGroups,
 	matchesCapabilityQuery,
 	orderCapabilityGroups,
+	summarizeOperations,
 	toolDisplayLabel,
 	triggerLabel,
 	visibleTriggerGroups,
@@ -244,5 +245,88 @@ describe('toolDisplayLabel', () => {
 			toolDisplayLabel('List Cal.com Bookings', 'Cal.com'),
 			'List Cal.com bookings',
 		);
+	});
+});
+
+describe('summarizeOperations', () => {
+	const op = (
+		id: string,
+		riskLevel: 'read' | 'write' | 'destructive' | undefined,
+		description: string,
+	) => ({ id, label: id.split('.')[1], riskLevel, description });
+	// Gmail's real shape: model notes next to plain requests.
+	const gmail: IntegrationCapabilityGroup[] = [
+		{
+			resource: 'messages',
+			resourceLabel: 'Messages',
+			actions: [
+				op('messages.send', 'write', 'Send an email to one or more recipients'),
+				op('messages.list', 'read', 'Search messages with structured fields'),
+			],
+		},
+		{
+			resource: 'threads',
+			resourceLabel: 'Threads',
+			actions: [
+				op(
+					'threads.list',
+					'read',
+					'Returns thread id and snippet only, no messages',
+				),
+				op(
+					'threads.get',
+					'read',
+					'Get every message in a thread. format works as in messages.get',
+				),
+			],
+		},
+		{
+			resource: 'drafts',
+			resourceLabel: 'Drafts',
+			actions: [
+				op('drafts.delete', 'destructive', 'Delete a draft'),
+				op('drafts.create', undefined, 'Send an email draft later'),
+				op('drafts.list', 'read', 'List drafts saved in Gmail'),
+			],
+		},
+	];
+
+	it('splits reads from changes and names what asks first', () => {
+		const summary = summarizeOperations(gmail, 'Gmail');
+		assert.equal(summary.total, 7);
+		assert.deepEqual(summary.areas, [
+			{ label: 'Messages', count: 2 },
+			{ label: 'Threads', count: 2 },
+			{ label: 'Drafts', count: 3 },
+		]);
+		assert.deepEqual(summary.reads, [
+			'messages.list',
+			'threads.list',
+			'threads.get',
+			'drafts.list',
+		]);
+		// No risk level runs as a write.
+		assert.deepEqual(summary.changes, [
+			'messages.send',
+			'drafts.delete',
+			'drafts.create',
+		]);
+		assert.deepEqual(summary.approval, ['drafts.delete']);
+	});
+
+	it('builds requests from descriptions, one per area and verb', () => {
+		assert.deepEqual(summarizeOperations(gmail, 'Gmail').examples, [
+			{
+				request: 'In Gmail, send an email to one or more recipients.',
+				id: 'messages.send',
+			},
+			// threads.list is a note for the model; only the first sentence counts.
+			{
+				request: 'In Gmail, get every message in a thread.',
+				id: 'threads.get',
+			},
+			// Too short, then a verb already used; a request naming the app stays.
+			{ request: 'List drafts saved in Gmail.', id: 'drafts.list' },
+		]);
 	});
 });

@@ -223,3 +223,72 @@ export function toolDisplayLabel(label: string, appName: string): string {
 		})
 		.join(' ');
 }
+
+// A description reads as a request only when it is a short sentence that
+// starts with what to do: "List all tables in an application." Notes written
+// for the model ("Returns thread id and snippet only...") are left out.
+const NOT_A_REQUEST = /^(returns?|use|this|the|a|an|deprecated)\b/i;
+
+function asRequest(description: string | undefined, appName: string) {
+	const sentence =
+		description
+			?.trim()
+			.split(/\.(\s|$)/)[0]
+			?.trim() ?? '';
+	const words = sentence.split(/\s+/).length;
+	if (words < 4 || words > 16 || !/^[A-Z][a-z]+\s/.test(sentence)) return null;
+	if (NOT_A_REQUEST.test(sentence)) return null;
+	// "Read the Adrapid API version" already names the app.
+	if (sentence.toLowerCase().includes(appName.toLowerCase()))
+		return `${sentence}.`;
+	return `In ${appName}, ${sentence.charAt(0).toLowerCase()}${sentence.slice(1)}.`;
+}
+
+export type OperationSummary = {
+	total: number;
+	areas: { label: string; count: number }[];
+	/** Tool ids, as the Tools section and the agent name them. */
+	reads: string[];
+	changes: string[];
+	/** Destructive tools: the default Cautious mode waits for approval on these. */
+	approval: string[];
+	examples: { request: string; id: string }[];
+};
+
+/**
+ * What an app's tools do, from its own catalog data: areas, reads against
+ * changes, what asks first by default, and up to three example requests from
+ * tool descriptions, each from another area and starting with another verb, in
+ * page order. Pass groups already ordered for the page so featured tools lead.
+ */
+export function summarizeOperations(
+	groups: IntegrationCapabilityGroup[],
+	appName: string,
+): OperationSummary {
+	const cards = flattenCapabilityGroups(groups, 'tools');
+	const examples: OperationSummary['examples'] = [];
+	const used = new Set<string>();
+	for (const card of cards) {
+		if (examples.length === 3) break;
+		const request = asRequest(card.description, appName);
+		const verb = card.description?.split(/\s/)[0]?.toLowerCase() ?? '';
+		const area = `area:${card.resource}`;
+		if (!request || used.has(area) || used.has(verb)) continue;
+		used.add(area).add(verb);
+		examples.push({ request, id: card.id });
+	}
+	return {
+		total: cards.length,
+		areas: groups.map((group) => ({
+			label: group.resourceLabel,
+			count: group.actions.length,
+		})),
+		reads: cards.filter((c) => c.riskLevel === 'read').map((c) => c.id),
+		// No risk level runs as a write (countToolsByRisk).
+		changes: cards.filter((c) => c.riskLevel !== 'read').map((c) => c.id),
+		approval: cards
+			.filter((c) => c.riskLevel === 'destructive')
+			.map((c) => c.id),
+		examples,
+	};
+}
