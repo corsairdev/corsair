@@ -38,6 +38,7 @@ export const generateSound: ElevenLabsEndpoints['soundEffectsGenerate'] =
 					},
 					timeoutMs: TIMEOUTS_MS.shortGeneration,
 				}),
+				{ name: 'sound-effect' },
 			),
 		);
 		await logQuietly(ctx, 'elevenlabs.soundEffects.generate', {
@@ -69,6 +70,7 @@ export const composeMusic: ElevenLabsEndpoints['musicCompose'] = async (
 				},
 				timeoutMs: TIMEOUTS_MS.longGeneration,
 			}),
+			{ name: 'music' },
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.music.compose', {
@@ -119,6 +121,7 @@ export const separateStems: ElevenLabsEndpoints['musicSeparateStems'] = async (
 				form,
 				timeoutMs: TIMEOUTS_MS.longGeneration,
 			}),
+			{ name: 'stems' },
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.music.separateStems', {
@@ -144,6 +147,7 @@ export const isolate: ElevenLabsEndpoints['audioIsolationIsolate'] = async (
 				form,
 				timeoutMs: TIMEOUTS_MS.longGeneration,
 			}),
+			{ name: 'isolated-audio' },
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.audioIsolation.isolate', {
@@ -184,7 +188,7 @@ export const changeVoice: ElevenLabsEndpoints['voiceChangerConvert'] = async (
 					timeoutMs: TIMEOUTS_MS.longGeneration,
 				},
 			),
-			resultOptions,
+			{ ...resultOptions, name: 'voice-changer' },
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.voiceChanger.convert', {
