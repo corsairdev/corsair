@@ -87,6 +87,7 @@ it('wants a test that expects a delivery to be accepted', () => {
 		'await expect(verify(signed, secret)).resolves.toBe(true);',
 		'assert.equal(verify(signed, secret), true);',
 		'assert.ok(await verify(signed, secret));',
+		"const ok = verify(signed, secret);\nit('a', () => { expect(ok).toBe(true); });",
 		'const ok = await verify(signed, secret);\nexpect(ok).toBe(true);',
 		'const check = (d) => verify(d, secret);\nexpect(check(signed)).toBe(true);',
 		'function check(d) { return verify(d, secret); }\nexpect(check(signed)).toBeTruthy();',
@@ -101,6 +102,9 @@ it('wants a test that expects a delivery to be accepted', () => {
 		'expect(verify(forged, secret)).toBe(false);\nexpect(list()).toBe(true);',
 		'const refuses = (d) => !verify(d, secret);\nexpect(refuses(forged)).toBe(true);',
 		'// expect(verify(signed, secret)).toBe(true);',
+		// The same name in two tests, and one that hides the outer one.
+		"it('a', () => { const ok = verify(forged, secret); expect(ok).toBe(false); });\nit('b', () => { const ok = true; expect(ok).toBe(true); });",
+		"const ok = verify(forged, secret);\nit.each([true])('b', (ok) => { expect(ok).toBe(true); });",
 	])
 		assert.equal(expectsAcceptance(test(not)), false, not);
 	assert.equal(expectsAcceptance('expect(list()).toBe(true);'), false);
@@ -114,6 +118,8 @@ it('wants a test that expects an event to have a name', () => {
 		"assert.equal(contract.eventName(signed), 'items.added');",
 		"assert.equal('items.added', contract.eventName(signed));",
 		"expect(contract.eventName(signed)).toBe('items.' + action);",
+		"const name = 'items.added';\nexpect(contract.eventName(signed)).toBe(name);",
+		"it.each(['items.added'])('%s', (name) => { expect(contract.eventName(signed)).toBe(name); });",
 	])
 		assert.equal(expectsEventName(test(names)), true, names);
 	for (const not of [
@@ -121,6 +127,7 @@ it('wants a test that expects an event to have a name', () => {
 		'expect(contract.eventName(unknown)).toBe(null,);',
 		'expect(contract.eventName(unknown)).toBe(null as never);',
 		'expect(contract.eventName(unknown)).toBe(undefined);',
+		'const none = null;\nexpect(contract.eventName(unknown)).toBe(none);',
 		"expect(contract.eventName(unknown)).not.toBe('items.added');",
 		"expect(contract.eventName(unknown)).toBe(null);\nexpect(name()).toBe('x');",
 		'expect(contract.eventName).toBeDefined();',

@@ -36,12 +36,57 @@ function bare(node: ts.Expression): ts.Expression {
 const isTrue = (node: ts.Expression) =>
 	bare(node).kind === ts.SyntaxKind.TrueKeyword;
 
-/** Anything but `null`, `undefined` and `''`: Hub drops a delivery with such a name. */
-function isName(node: ts.Expression): boolean {
+/** What a name stands for where it is used: the nearest variable, function or parameter so called. Needs parent links. */
+function declared(name: ts.Identifier): ts.Node | undefined {
+	for (let scope: ts.Node = name.parent; scope; scope = scope.parent) {
+		const found: ts.Node[] = [];
+		const named = (node: ts.BindingName): boolean =>
+			ts.isIdentifier(node)
+				? node.text === name.text
+				: node.elements.some(
+						(element) => ts.isBindingElement(element) && named(element.name),
+					);
+		if (ts.isFunctionLike(scope))
+			found.push(...scope.parameters.filter((param) => named(param.name)));
+		if (ts.isSourceFile(scope) || ts.isBlock(scope))
+			for (const statement of scope.statements) {
+				if (ts.isVariableStatement(statement))
+					found.push(
+						...statement.declarationList.declarations.filter((declaration) =>
+							named(declaration.name),
+						),
+					);
+				if (
+					ts.isFunctionDeclaration(statement) &&
+					statement.name?.text === name.text
+				)
+					found.push(statement);
+			}
+		if (found[0]) return found[0];
+	}
+	return undefined;
+}
+
+/** The value or function a name was given. Nothing for a parameter, or for one taken out of an object. */
+function valueOf(name: ts.Identifier): ts.Node | undefined {
+	const node = declared(name);
+	if (node && ts.isVariableDeclaration(node))
+		return ts.isIdentifier(node.name) ? node.initializer : undefined;
+	return node && ts.isFunctionDeclaration(node) ? node : undefined;
+}
+
+/** Anything but `null`, `undefined` and `''`, also through a constant: Hub drops a delivery with such a name. */
+function isName(node: ts.Expression, seen: readonly ts.Node[] = []): boolean {
 	const value = bare(node);
+	if (ts.isIdentifier(value)) {
+		if (value.text === 'undefined') return false;
+		const given = valueOf(value);
+		return !given || seen.includes(given) || !ts.isExpression(given)
+			? true
+			: isName(given, [...seen, given]);
+	}
 	return !(
 		value.kind === ts.SyntaxKind.NullKeyword ||
-		(ts.isIdentifier(value) && value.text === 'undefined') ||
 		(ts.isStringLiteralLike(value) && value.text === '')
 	);
 }
@@ -96,50 +141,43 @@ function asserts(
 ): boolean {
 	// The factory's `webhookContract`, or the plugin's own export of it, like `polarWebhookContract`.
 	if (!/webhookContract/i.test(test)) return false;
-	const file = ts.createSourceFile('a.test.ts', test, ts.ScriptTarget.Latest);
+	const file = ts.createSourceFile(
+		'a.test.ts',
+		test,
+		ts.ScriptTarget.Latest,
+		true,
+	);
 	const calls: ts.CallExpression[] = [];
-	/** The file's own variables and functions, for a test that keeps the answer in one or asks through one. */
-	const values = new Map<string, ts.Node[]>();
-	const declare = (name: string, value: ts.Node) =>
-		values.set(name, [...(values.get(name) ?? []), value]);
 	const visit = (node: ts.Node): void => {
 		if (ts.isCallExpression(node)) calls.push(node);
-		if (ts.isFunctionDeclaration(node) && node.name)
-			declare(node.name.text, node);
-		if (
-			ts.isVariableDeclaration(node) &&
-			ts.isIdentifier(node.name) &&
-			node.initializer
-		)
-			declare(node.name.text, node.initializer);
 		ts.forEachChild(node, visit);
 	};
 	visit(file);
 
-	/** Whether `node` is the answer of `part` itself: `!verify(…)` and `verify(…) === false` are not. */
-	const answers = (node: ts.Expression, seen: ReadonlySet<string>): boolean => {
+	/**
+	 * Whether `node` is the answer of `part` itself, kept in a variable or asked through a function or not: `!verify(…)`
+	 * and `verify(…) === false` are not.
+	 */
+	const answers = (node: ts.Expression, seen: readonly ts.Node[]): boolean => {
 		const value = bare(node);
 		const called = ts.isCallExpression(value);
 		const name = called ? bare(value.expression) : value;
 		if (called && ts.isPropertyAccessExpression(name))
 			return name.name.text === part;
 		if (!ts.isIdentifier(name)) return false;
-		if (called && name.text === part) return true;
-		if (seen.has(name.text)) return false;
-		const next = new Set(seen).add(name.text);
-		return (values.get(name.text) ?? []).some((declared) =>
-			called
-				? ts.isFunctionLike(declared) &&
-					returnsOf(declared).some((returned) => answers(returned, next))
-				: ts.isExpression(declared) && answers(declared, next),
-		);
+		const given = valueOf(name);
+		if (!given) return called && name.text === part;
+		if (seen.includes(given)) return false;
+		const next = [...seen, given];
+		return called
+			? ts.isFunctionLike(given)
+				? returnsOf(given).some((returned) => answers(returned, next))
+				: name.text === part
+			: ts.isExpression(given) && answers(given, next);
 	};
 	return calls
 		.flatMap(assertionsOf)
-		.some(
-			({ actual, expected }) =>
-				wanted(expected) && answers(actual, new Set<string>()),
-		);
+		.some(({ actual, expected }) => wanted(expected) && answers(actual, []));
 }
 
 /** What a function returns, the functions inside it left out. */
