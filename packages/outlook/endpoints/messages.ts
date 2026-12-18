@@ -67,7 +67,10 @@ export const send: OutlookEndpoints['messagesSend'] = async (ctx, input) => {
 		...(input.from_address && {
 			from: { emailAddress: { address: input.from_address } },
 		}),
-		...(inline && files.length && { attachments: files.map(fileAttachment) }),
+		...(inline &&
+			files.length && {
+				attachments: files.map((file) => fileAttachment(file)),
+			}),
 	};
 
 	let result: OutlookEndpointOutputs['messagesSend'];
@@ -113,7 +116,7 @@ export const createDraft: OutlookEndpoints['messagesCreateDraft'] = async (
 ) => {
 	const files = await resolveAttachments(input.attachments);
 	const inline = fitsInMessage(files);
-	const result = await makeOutlookRequest<
+	let result = await makeOutlookRequest<
 		OutlookEndpointOutputs['messagesCreateDraft']
 	>(`${userPath()}/messages`, ctx.key, {
 		method: 'POST',
@@ -138,13 +141,21 @@ export const createDraft: OutlookEndpoints['messagesCreateDraft'] = async (
 					emailAddress: { address },
 				})),
 			}),
-			...(inline && files.length && { attachments: files.map(fileAttachment) }),
+			...(inline &&
+				files.length && {
+					attachments: files.map((file) => fileAttachment(file)),
+				}),
 		},
 	});
 	if (!inline) {
 		for (const file of files) {
 			await attachFile(ctx.key, `${userPath()}/messages/${result.id}`, file);
 		}
+		// As it is now, files included: the first answer described it without them.
+		result = await makeOutlookRequest(
+			`${userPath()}/messages/${result.id}`,
+			ctx.key,
+		);
 	}
 
 	if (result.id && ctx.db.messages) {
@@ -714,11 +725,20 @@ export const addMailAttachment: OutlookEndpoints['messagesAddAttachment'] =
 		if (input.file !== undefined) {
 			const [file] = await resolveAttachments([input.file]);
 			// resolveAttachments answers one file for one input.
-			const attached = await attachFile(ctx.key, messagePath, {
-				...file!,
-				filename: input.name ?? file!.filename,
-				contentType: input.contentType ?? file!.contentType,
-			});
+			const attached = await attachFile(
+				ctx.key,
+				messagePath,
+				{
+					...file!,
+					filename: input.name ?? file!.filename,
+					contentType: input.contentType ?? file!.contentType,
+				},
+				{
+					isInline: input.isInline,
+					contentId: input.contentId,
+					contentLocation: input.contentLocation,
+				},
+			);
 			await logEventFromContext(
 				ctx,
 				'outlook.messages.addAttachment',

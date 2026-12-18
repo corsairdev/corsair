@@ -24,11 +24,13 @@ type Sent = {
 };
 const sent: Sent[] = [];
 let failPiece: number | undefined;
+let refuseSession = false;
 const originalFetch = global.fetch;
 
 beforeEach(() => {
 	sent.length = 0;
 	failPiece = undefined;
+	refuseSession = false;
 	global.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
 		const request = new Request(input, init);
 		const url = new URL(request.url);
@@ -55,7 +57,9 @@ beforeEach(() => {
 			});
 		}
 		if (url.pathname.endsWith('/createUploadSession'))
-			return Response.json({ uploadUrl: UPLOAD });
+			return refuseSession
+				? Response.json({ error: { message: 'too small' } }, { status: 400 })
+				: Response.json({ uploadUrl: UPLOAD });
 		if (url.pathname.endsWith('/sendMail') || url.pathname.endsWith('/send'))
 			return new Response(null, { status: 202 });
 		return Response.json({ id: 'd1' }, { status: 201 });
@@ -121,7 +125,9 @@ describe('messages.send', () => {
 		failPiece = 2;
 		await expect(
 			send(ctx, { ...mail, attachments: [file(LARGE, 'deck.pdf')] }),
-		).rejects.toThrow(/Uploading deck\.pdf failed at byte 3932160: 500/);
+		).rejects.toThrow(
+			/^Uploading an attachment failed at byte 3932160 of 8388608: HTTP 500$/,
+		);
 		expect(calls().at(-1)).toBe('DELETE /v1.0/me/messages/d1');
 		expect(calls()).not.toContain('POST /v1.0/me/messages/d1/send');
 	});
@@ -144,7 +150,9 @@ describe('drafts', () => {
 		sent.length = 0;
 		await createDraft(ctx, { ...draft, attachments: [file(LARGE, 'b.pdf')] });
 		expect(json(0)).not.toHaveProperty('attachments');
-		expect(calls()).toHaveLength(5);
+		expect(calls()).toHaveLength(6);
+		// Read again, so what comes back and is saved has the file.
+		expect(calls().at(-1)).toBe('GET /v1.0/me/messages/d1');
 	});
 
 	it('attaches a file to a draft and answers with its id and name', async () => {
@@ -160,6 +168,35 @@ describe('drafts', () => {
 			size: LARGE.length,
 			contentType: 'application/pdf',
 		});
+	});
+
+	it('keeps an image shown in the message inline, small or large', async () => {
+		const inline = { message_id: 'd1', isInline: true, contentId: 'logo' };
+		await addMailAttachment(ctx, { ...inline, file: file(SMALL, 'a.png') });
+		expect(json(0)).toMatchObject({ isInline: true, contentId: 'logo' });
+		sent.length = 0;
+		await addMailAttachment(ctx, { ...inline, file: file(LARGE, 'b.png') });
+		expect(json(0).AttachmentItem).toMatchObject({
+			isInline: true,
+			contentId: 'logo',
+		});
+	});
+
+	it('sends in one request only what fits in 4 MB, and falls back when Outlook calls a 3 MB file too small for a session', async () => {
+		const just = { message_id: 'd1', file: file(Buffer.alloc(2_999_999), 'a') };
+		await addMailAttachment(ctx, just);
+		expect(calls()).toEqual(['POST /v1.0/me/messages/d1/attachments']);
+		expect(sent[0]?.body.length).toBeLessThan(4 * MB);
+		sent.length = 0;
+		refuseSession = true;
+		await addMailAttachment(ctx, {
+			message_id: 'd1',
+			file: file(Buffer.alloc(3_100_000), 'b'),
+		});
+		expect(calls().at(-1)).toBe('POST /v1.0/me/messages/d1/attachments');
+		await expect(
+			addMailAttachment(ctx, { message_id: 'd1', file: file(LARGE, 'c') }),
+		).rejects.toThrow();
 	});
 
 	it('still takes contentBytes, and says so when there is nothing to attach', async () => {
