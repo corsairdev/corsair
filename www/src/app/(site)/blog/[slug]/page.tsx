@@ -133,10 +133,10 @@ export default async function BlogArticlePage({ params }: PageProps) {
 		(!post.body[0] ||
 			firstSentence(blockText(post.body[0])) !==
 				firstSentence(post.description));
+	const lastModified = postLastModified(post);
 	const updated =
-		post.updatedAt &&
-		formatPostDate(post.updatedAt) !== formatPostDate(post.publishedAt)
-			? post.updatedAt
+		formatPostDate(lastModified) !== formatPostDate(post.publishedAt)
+			? lastModified
 			: undefined;
 	const [more, apps] = await Promise.all([
 		getRelatedPosts(post.slug),
