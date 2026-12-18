@@ -463,10 +463,12 @@ export default function PrivacyPolicyPage() {
 					This section applies to data Corsair receives from Google APIs,
 					including YouTube API Services, when an End User connects a Google
 					account (Gmail, Google Calendar, Google Drive, Google Docs, Google
-					Sheets, Google Slides, YouTube, Google Photos, Google Tasks, Google
-					Contacts, Google Meet, Google Analytics, or Google Search Console) to
-					a Customer Application through Corsair. For that data, it takes
-					precedence over any other part of this policy.
+					Sheets, Google Slides, Google Forms, YouTube, Google Photos, Google
+					Tasks, Google Contacts, Google Meet, Google Chat, Google Analytics,
+					Google Search Console, Google Ads, Google Apps Script, or Google
+					Health, which includes Fitbit) to a Customer Application through
+					Corsair. For that data, it takes precedence over any other part of
+					this policy.
 				</p>
 
 				<LegalSubsection title="What we access">
@@ -485,8 +487,16 @@ export default function PrivacyPolicyPage() {
 						records, participants, recordings, transcripts, and notes; viewing
 						Google Analytics reports and managing Analytics account and property
 						settings; and viewing Search Console search data and URL inspection
-						results, and managing sites and sitemaps. The YouTube part at the
-						end of this section describes YouTube access.
+						results, and managing sites and sitemaps. They can include creating
+						and editing Google Forms and viewing their responses; viewing and
+						managing Google Chat spaces and their members, sending messages,
+						adding or removing reactions, and, when a Customer uses its own
+						Google app, reading, editing, and deleting messages; viewing Google
+						Ads reports and managing Google Ads accounts and campaigns; and
+						viewing, creating, editing, and deploying Google Apps Script
+						projects, and viewing their runs and usage. The Google Health and
+						YouTube parts at the end of this section describe access to that
+						data.
 					</p>
 				</LegalSubsection>
 
@@ -646,6 +656,73 @@ export default function PrivacyPolicyPage() {
 							Google API Services User Data Policy
 						</a>
 						, including the Limited Use requirements.
+					</p>
+				</LegalSubsection>
+
+				<LegalSubsection title="Google Health">
+					<p>
+						This part covers health and fitness data from Google Health,
+						including Fitbit and Pixel Watch data, when an End User signs in
+						through Corsair&apos;s Google app. Corsair&apos;s connect screen
+						says what health data it collects and why before the End User
+						reaches Google&apos;s consent screen.
+					</p>
+					<p>
+						<strong className="font-medium text-foreground">
+							What we access.
+						</strong>{' '}
+						With the End User&apos;s permission, Corsair can read activity and
+						fitness data (such as steps, distance, calories, and workouts),
+						sleep data (such as sleep times and stages), and health metrics and
+						measurements (such as heart rate, heart rate variability, blood
+						oxygen, breathing rate, body temperature, blood glucose, weight,
+						height, and body fat). The End User can leave out any of these three
+						groups on Google&apos;s consent screen. Corsair cannot add, change,
+						or delete this data through its Google app.
+					</p>
+					<p>
+						<strong className="font-medium text-foreground">
+							How we use and share it.
+						</strong>{' '}
+						Corsair reads this data only to run the requests that the End
+						User&apos;s AI assistant, the Customer Application, or the
+						Customer&apos;s workflows make, such as &ldquo;how did I sleep this
+						week?&rdquo;. It goes only to the recipients listed earlier in this
+						section, mainly the AI assistant or Customer Application that made
+						the request, whose provider handles it under its own terms. Corsair
+						does not sync Google Health data in the background. We do not use it
+						for advertising, to build profiles, or to train AI models, and we do
+						not sell it.
+					</p>
+					<p>
+						<strong className="font-medium text-foreground">
+							What we store.
+						</strong>{' '}
+						Corsair stores the connection&apos;s OAuth tokens, the Google Health
+						user identifier for the account, and a record of which operations
+						ran and the details each request named, such as the data type and
+						dates. The SDK does not save the health records themselves in the
+						project&apos;s database. A workout exported as a file is held as
+						described under &ldquo;Files returned by integrations&rdquo; in
+						Section 4, and a workflow&apos;s run record can contain the data
+						that the workflow read, as described earlier in this section.
+					</p>
+					<p>
+						<strong className="font-medium text-foreground">
+							Revoking access.
+						</strong>{' '}
+						An End User can remove the Google Health connection in Corsair at
+						any time, and Corsair then deletes its tokens. They can also revoke
+						Corsair&apos;s access on their{' '}
+						<a
+							href="https://myaccount.google.com/permissions"
+							target="_blank"
+							rel="noopener noreferrer"
+							className={legalLinkClassName}
+						>
+							Google Account permissions page
+						</a>
+						, and can ask us to delete their data by contacting {CONTACT_EMAIL}.
 					</p>
 				</LegalSubsection>
 
