@@ -1,5 +1,6 @@
 import { Archive } from '@/components/site/lab/home/details';
-import { Chapter, Edition, meta } from '@/components/site/lab/home/edition';
+import { Edition, meta } from '@/components/site/lab/home/edition';
+import { Section } from '@/components/site/lab/home/frame';
 import { journal } from '@/components/site/lab/home/journal';
 import { home } from '@/components/site/lab/home/products';
 import { formatPostDate } from '@/lib/blog';
@@ -22,23 +23,17 @@ export default async function Page() {
 				</div>
 			}
 		>
-			{posts.map((post, i) => (
-				<Chapter
-					band={i % 2 === 0}
-					title={post.title}
-					key={post.slug}
-					intro={
-						<p>
+			<Section className="as-grid ae-stories">
+				{posts.map((post) => (
+					<a key={post.slug} href={home + '/blog/' + post.slug}>
+						<small>
 							{formatPostDate(post.publishedAt)} · {post.author}
-						</p>
-					}
-				>
-					<p>{post.description}</p>
-					<a className="as-link" href={home + '/blog/' + post.slug}>
-						Read {post.title}
+						</small>
+						<h2>{post.title}</h2>
+						<p>{post.description}</p>
 					</a>
-				</Chapter>
-			))}
+				))}
+			</Section>
 		</Edition>
 	);
 }

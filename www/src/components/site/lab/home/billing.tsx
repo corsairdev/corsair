@@ -2,17 +2,20 @@
 import { useState } from 'react';
 import { CLAIM_HREF, ENTERPRISE_CAL_URL } from '@/lib/site-links';
 import type { Plan } from './plans';
-import { callsLabel, format, growthExample, plans, priceLabel } from './plans';
+import {
+	callsLabel,
+	creditLabel,
+	customExample,
+	defaultPlan,
+	format,
+	free,
+	plans,
+	priceLabel,
+} from './plans';
 import { home } from './products';
 import { RateTable } from './rate-table';
 import { jobs, snapshot } from './rates';
 
-function stop(plan: Plan) {
-	return (
-		new Intl.NumberFormat('en-US', { notation: 'compact' }).format(plan.calls) +
-		(plan.name === 'Growth' ? '+' : '')
-	);
-}
 function amount(total: number, job: (typeof jobs)[number]) {
 	const units = Math.floor((total * 1000) / Math.round(job.credits * 1000));
 	if (job.result === 'minutes of audio')
@@ -22,7 +25,7 @@ function amount(total: number, job: (typeof jobs)[number]) {
 	return (job.variable ? 'Up to ' : '') + format(units) + ' ' + job.result;
 }
 function Balance({ plan }: { plan: Plan }) {
-	const balance = plan.credits ?? growthExample;
+	const balance = plan.credits ?? customExample;
 	return (
 		<section className="as-band" id="credits">
 			<div className="as-width as-slice ae-balance">
@@ -34,7 +37,8 @@ function Balance({ plan }: { plan: Plan }) {
 				</div>
 				<p>
 					{plan.credits === null
-						? 'Growth includes a custom balance. Here’s an example with ' +
+						? plan.name +
+							' includes a custom balance. Here’s an example with ' +
 							format(balance) +
 							' credits.'
 						: 'With ' +
@@ -94,62 +98,71 @@ function Card({
 				<button type="button" aria-pressed={selected} onClick={onSelect}>
 					{plan.name}
 				</button>
-				{selected && <span>Selected</span>}
+				{selected && <span>Recommended</span>}
 			</h2>
+			<p>{plan.line}</p>
+			<div className="ae-quota">
+				<div>
+					<strong>{callsLabel(plan)}</strong> tool calls / month
+				</div>
+				<div>
+					<strong>{creditLabel(plan)}</strong> credits / month
+				</div>
+			</div>
 			<div className="ae-price">
 				{priceLabel(plan)}
 				{!custom && <span>/ month</span>}
 			</div>
-			<p>{plan.line}</p>
-			<ul>
-				<li>{callsLabel(plan)} tool calls per month</li>
-				<li>
-					{custom
-						? 'Custom credits'
-						: format(plan.credits) + ' credits per month'}
-				</li>
-				<li>
-					{plan.name === 'Starter' ? 'Everything in Free' : 'Unlimited apps'}
-				</li>
-				<li>
-					{custom
-						? 'Volume pricing'
-						: plan.name === 'Pro'
-							? plan.members + ' team members on the board'
-							: plan.name === 'Starter'
-								? 'Paid APIs on one balance'
-								: 'Approval modes per account'}
-				</li>
-			</ul>
 			<a
 				className={selected ? 'as-start' : 'as-copy'}
 				href={custom ? ENTERPRISE_CAL_URL : CLAIM_HREF}
 			>
 				{custom
 					? 'Book a call'
-					: plan.name === 'Free'
+					: plan.price === 0
 						? 'Start free'
 						: 'Sign up for ' + plan.name}
 			</a>
+			<ul>
+				<li>
+					{plan.price === 0
+						? 'Unlimited connected apps'
+						: 'Everything in ' + free.name}
+				</li>
+				<li>
+					{custom
+						? 'Volume pricing'
+						: plan.members
+							? plan.members + ' team members on the board'
+							: plan.price === 0
+								? 'Approval modes per account'
+								: 'One balance for all paid APIs'}
+				</li>
+			</ul>
 		</article>
 	);
 }
 export function Plans() {
-	const [index, setIndex] = useState(1);
+	const [index, setIndex] = useState(Math.max(defaultPlan, 0));
 	const selected = plans[index];
+	const quote =
+		priceLabel(selected) + (selected.price === null ? ' pricing' : '/month');
 	const choice = callsLabel(selected) + ' tool calls a month';
 	return (
 		<>
-			<div className="as-width ae-plan-wrap">
+			<div
+				className="as-width ae-plan-wrap"
+				style={{ '--plans': plans.length } as React.CSSProperties}
+			>
 				<div className="ae-picker">
-					<label htmlFor="usage">Monthly tool calls</label>
-					<span aria-live="polite">
-						{selected.name} · {choice}
-					</span>
+					<strong aria-hidden="true">{callsLabel(selected)}</strong>
+					<label htmlFor="usage">Tool calls a month</label>
 					<div className="ae-track">
 						<div aria-hidden="true" className="ae-rail">
 							<div
-								style={{ width: (index / (plans.length - 1)) * 100 + '%' }}
+								style={{
+									width: (index / Math.max(1, plans.length - 1)) * 100 + '%',
+								}}
 							/>
 							{plans.map((p) => (
 								<i key={p.name} />
@@ -173,13 +186,15 @@ export function Plans() {
 								type="button"
 								aria-pressed={index === i}
 								onClick={() => setIndex(i)}
-								aria-label={stop(plan) + ' · ' + plan.name}
 							>
-								{stop(plan)}
+								{callsLabel(plan, true)}
 								<span>{plan.name}</span>
 							</button>
 						))}
 					</div>
+					<output htmlFor="usage" aria-live="polite">
+						{selected.name}: {quote}
+					</output>
 				</div>
 				<div className="ae-plans">
 					{plans.map((plan, i) => (

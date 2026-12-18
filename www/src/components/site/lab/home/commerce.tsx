@@ -1,8 +1,18 @@
 import { HUB_ME_BILLING_URL } from '@/lib/site-links';
 import { Plans } from './billing';
-import { Chapter, Edition, meta } from './edition';
+import { Edition, meta } from './edition';
 import { FAQ, Section } from './frame';
-import { freeSummary, pricingQuestions } from './plans';
+import {
+	billingQuestions,
+	callsLabel,
+	creditLabel,
+	definitions,
+	format,
+	free,
+	freeSummary,
+	plans,
+	priceLabel,
+} from './plans';
 import { Prices } from './prices';
 import { home } from './products';
 import { snapshot } from './rates';
@@ -15,7 +25,7 @@ const apis =
 	'Search the web, enrich a contact or transcribe a call. Corsair Cloud uses its own provider keys and charges your balance in credits.';
 export const pricingMeta = meta(
 	'/pricing',
-	'Corsair MCP pricing · Free, Starter, Pro and Growth',
+	'Corsair MCP pricing · ' + plans.map((p) => p.name).join(', '),
 	pricing,
 );
 export const apiMeta = meta(
@@ -28,11 +38,63 @@ export function Pricing() {
 	return (
 		<Edition
 			title="Pricing by usage."
-			lead="Calls to your apps count as tool calls. Paid APIs also use credits."
+			lead={`Start free with ${format(free.calls)} tool calls and ${creditLabel(free)} credits a month.`}
 			trail={[['Pricing', '/pricing']]}
 		>
 			<Plans />
-			<FAQ groups={{ Plans: pricingQuestions }} />
+			<Section className="ae-glossary">
+				<h2>Pricing at a glance.</h2>
+				<dl>
+					{definitions.map(([term, text]) => (
+						<div key={term}>
+							<dt>{term}</dt>
+							<dd>{text}</dd>
+						</div>
+					))}
+				</dl>
+			</Section>
+			<Section className="as-rule ae-compare">
+				<h2>Compare plans.</h2>
+				<table aria-label="Monthly plan comparison">
+					<thead>
+						<tr>
+							<th scope="col">Plan</th>
+							{plans.map((p) => (
+								<th scope="col" key={p.name}>
+									{p.name}
+								</th>
+							))}
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row">Monthly price</th>
+							{plans.map((p) => (
+								<td key={p.name}>{priceLabel(p)}</td>
+							))}
+						</tr>
+						<tr>
+							<th scope="row">Tool calls</th>
+							{plans.map((p) => (
+								<td key={p.name}>{callsLabel(p, true)}</td>
+							))}
+						</tr>
+						<tr>
+							<th scope="row">Credits</th>
+							{plans.map((p) => (
+								<td key={p.name}>{creditLabel(p)}</td>
+							))}
+						</tr>
+						<tr>
+							<th scope="row">Connected apps</th>
+							{plans.map((p) => (
+								<td key={p.name}>Unlimited</td>
+							))}
+						</tr>
+					</tbody>
+				</table>
+			</Section>
+			<FAQ groups={{ Plans: billingQuestions }} />
 		</Edition>
 	);
 }
@@ -55,45 +117,6 @@ export function PaidApis() {
 				</>
 			}
 		>
-			<Chapter
-				title="Pay for the work your agent does."
-				band
-				intro={
-					<p>
-						Choose a provider by name in your request. One balance covers all{' '}
-						{count} providers.
-					</p>
-				}
-			>
-				<ol className="ae-steps">
-					<li>
-						<strong>Check the unit</strong>
-						<p>
-							Ask your agent to look up the operation with{' '}
-							<code>list_operations</code>. A search, a page and a second of
-							audio have different rates.
-						</p>
-					</li>
-					<li>
-						<strong>Reserve credits</strong>
-						<p>
-							Corsair sets aside credits before sending the request. For
-							example, Firecrawl holds one credit for a scrape and two for a
-							search.
-						</p>
-					</li>
-					<li>
-						<strong>Settle the call</strong>
-						<p>
-							Corsair records the usage and charges for the units consumed.
-							Review your balance in Hub.
-						</p>
-						<a href={HUB_ME_BILLING_URL} className="as-link">
-							Open billing
-						</a>
-					</li>
-				</ol>
-			</Chapter>
 			<Section id="rates" className="as-rule">
 				<div className="as-heading">
 					<h2>All API prices.</h2>
@@ -102,6 +125,43 @@ export function PaidApis() {
 					</a>
 				</div>
 				<RateTable />
+			</Section>
+			<Section band className="ae-glossary">
+				<div className="as-heading">
+					<h2>How charges work.</h2>
+					<a href={HUB_ME_BILLING_URL} className="as-link">
+						Open billing
+					</a>
+				</div>
+				<dl>
+					<div>
+						<dt>One balance</dt>
+						<dd>
+							Use the same credits across all {count} providers. Name the
+							provider in your request.
+						</dd>
+					</div>
+					<div>
+						<dt>Unit price</dt>
+						<dd>
+							Ask your agent to check <code>list_operations</code> for the rate
+							per page, search or second of audio.
+						</dd>
+					</div>
+					<div>
+						<dt>Credit hold</dt>
+						<dd>
+							Corsair reserves credits before the call. A Firecrawl scrape holds
+							one credit and a search holds two.
+						</dd>
+					</div>
+					<div>
+						<dt>Final charge</dt>
+						<dd>
+							Corsair charges for actual usage once the provider responds.
+						</dd>
+					</div>
+				</dl>
 			</Section>
 			<FAQ
 				groups={{
@@ -117,10 +177,6 @@ export function PaidApis() {
 						[
 							'How does a cost-based rate work?',
 							'Exa, AnyAPI and DataForSEO measure the underlying provider cost. At the listed rates, $1 of provider cost uses 100 credits. Exa has a one-credit minimum.',
-						],
-						[
-							'Does the amount held always equal the charge?',
-							'No. A hold reserves a budget before the provider responds. The final charge depends on the operation and actual usage.',
 						],
 						[
 							'How can I add credits?',

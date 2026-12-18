@@ -7,7 +7,7 @@ import { getUseCase } from '@/lib/use-cases';
 import { counts } from './counts';
 import { integration } from './integrations/data';
 import { article } from './journal';
-import { callsLabel, format, plans } from './plans';
+import { callsLabel, format, free } from './plans';
 import { pages } from './product-copy';
 import { slugs } from './products';
 import { managedProviders } from './rates';
@@ -31,7 +31,7 @@ const fixed = new Map<string, Card>([
 		'pricing',
 		{
 			title: 'Pricing by usage.',
-			detail: 'Free · ' + callsLabel(plans[0]) + ' calls / month',
+			detail: free.name + ' · ' + callsLabel(free) + ' calls / month',
 			drawing: 'slider',
 		},
 	],

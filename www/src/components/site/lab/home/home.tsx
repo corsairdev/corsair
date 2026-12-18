@@ -12,7 +12,7 @@ import { Drawing } from './drawing';
 import type { Questions } from './faq';
 import { Cases, FAQ, Frame, Hero, Section } from './frame';
 import { journal } from './journal';
-import { freeSummary, pricingQuestions } from './plans';
+import { free, freeSummary, pricingQuestions } from './plans';
 import { Prices } from './prices';
 import type { Product } from './products';
 import { home, products, slugs } from './products';
@@ -226,7 +226,7 @@ const questions: Questions = {
 		],
 	],
 	Pricing: [
-		['What comes with Free?', freeSummary],
+		['What comes with ' + free.name + '?', freeSummary],
 		...pricingQuestions,
 		[
 			'Where can I see my balance?',

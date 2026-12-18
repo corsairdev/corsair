@@ -1,14 +1,14 @@
 import { cases } from '@/components/site/lab/home/cases';
-import {
-	Chapter,
-	Coupler,
-	Edition,
-	Icon,
-	meta,
-} from '@/components/site/lab/home/edition';
+import { Coupler, Edition, meta } from '@/components/site/lab/home/edition';
+import { Section } from '@/components/site/lab/home/frame';
 import { home } from '@/components/site/lab/home/products';
 import { buildUseCaseHubJsonLd } from '@/lib/use-case-seo';
-import { categorySlug, USE_CASES, useCasesByCategory } from '@/lib/use-cases';
+import {
+	categorySlug,
+	USE_CASES,
+	useCaseAppName,
+	useCasesByCategory,
+} from '@/lib/use-cases';
 
 const title = 'AI agent use cases.';
 const lead =
@@ -38,32 +38,25 @@ export default function Page() {
 				</nav>
 			}
 		>
-			{groups.map(({ category, useCases }, i) => (
-				<Chapter
-					band={i % 2 === 0}
-					key={category}
-					id={categorySlug(category)}
-					title={category + '.'}
-				>
-					<div className="ae-rows">
-						{useCases.map((u) => (
-							<a key={u.slug} href={home + '/use-cases/' + u.slug}>
-								<div>
-									<strong>{u.name}</strong>
-									<p>
-										{cases.find((c) => c.slug === u.slug)?.summary ?? u.summary}
-									</p>
-								</div>
-								<div className="ae-stack">
-									{u.apps.map((id) => (
-										<Icon key={id} id={id} />
-									))}
-								</div>
-							</a>
-						))}
-					</div>
-				</Chapter>
-			))}
+			<Section className="as-grid ae-stories">
+				{groups.flatMap(({ category, useCases }) =>
+					useCases.map((u, i) => (
+						<a
+							key={u.slug}
+							id={i === 0 ? categorySlug(category) : undefined}
+							href={home + '/use-cases/' + u.slug}
+						>
+							<small>
+								{category} · {u.apps.map(useCaseAppName).join(', ')}
+							</small>
+							<h2>{u.name}</h2>
+							<p>
+								{cases.find((c) => c.slug === u.slug)?.summary ?? u.summary}
+							</p>
+						</a>
+					)),
+				)}
+			</Section>
 		</Edition>
 	);
 }
