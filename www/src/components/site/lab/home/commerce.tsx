@@ -4,14 +4,12 @@ import { Edition, meta } from './edition';
 import { FAQ, Section } from './frame';
 import {
 	billingQuestions,
-	callsLabel,
 	creditLabel,
 	definitions,
 	format,
 	free,
 	freeSummary,
 	plans,
-	priceLabel,
 } from './plans';
 import { Prices } from './prices';
 import { home } from './products';
@@ -42,7 +40,7 @@ export function Pricing() {
 			trail={[['Pricing', '/pricing']]}
 		>
 			<Plans />
-			<Section className="ae-glossary">
+			<Section className="ae-definitions">
 				<h2>Pricing at a glance.</h2>
 				<dl>
 					{definitions.map(([term, text]) => (
@@ -52,47 +50,6 @@ export function Pricing() {
 						</div>
 					))}
 				</dl>
-			</Section>
-			<Section className="as-rule ae-compare">
-				<h2>Compare plans.</h2>
-				<table aria-label="Monthly plan comparison">
-					<thead>
-						<tr>
-							<th scope="col">Plan</th>
-							{plans.map((p) => (
-								<th scope="col" key={p.name}>
-									{p.name}
-								</th>
-							))}
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<th scope="row">Monthly price</th>
-							{plans.map((p) => (
-								<td key={p.name}>{priceLabel(p)}</td>
-							))}
-						</tr>
-						<tr>
-							<th scope="row">Tool calls</th>
-							{plans.map((p) => (
-								<td key={p.name}>{callsLabel(p, true)}</td>
-							))}
-						</tr>
-						<tr>
-							<th scope="row">Credits</th>
-							{plans.map((p) => (
-								<td key={p.name}>{creditLabel(p)}</td>
-							))}
-						</tr>
-						<tr>
-							<th scope="row">Connected apps</th>
-							{plans.map((p) => (
-								<td key={p.name}>Unlimited</td>
-							))}
-						</tr>
-					</tbody>
-				</table>
 			</Section>
 			<FAQ groups={{ Plans: billingQuestions }} />
 		</Edition>

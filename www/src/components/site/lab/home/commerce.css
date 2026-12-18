@@ -1,63 +1,113 @@
-.ah .ah-edition:has(.ae-picker) {
+.ah:has(.ae-picker) {
+	--quiet-action: color-mix(in srgb, var(--foreground) 8%, var(--background));
+	--faint: color-mix(in srgb, var(--foreground) 10%, transparent);
+	& header {
+		border-color: var(--faint);
+	}
+	& .as-bar .as-start {
+		white-space: nowrap;
+		color: var(--foreground);
+		background: var(--quiet-action);
+	}
+	& .as-bar .as-start:hover {
+		color: var(--background);
+		background: var(--foreground);
+	}
+	& .ae-trail {
+		display: none;
+	}
 	& .ae-intro {
-		padding: 12px 0 26px;
-		text-align: center;
+		padding: 0;
 	}
 	& .ae-intro h1 {
 		max-width: none;
-		font-size: clamp(40px, 4.2vw, 64px);
+		font-size: clamp(min(40px, 11vw), 3.8vw, 60px);
 	}
 	& .ae-intro p {
-		margin: 12px auto 0;
+		margin: 14px 0 0;
 		font-size: 18px;
 		max-width: none;
+		color: var(--dim);
+	}
+}
+/* The title and usage readout share the first row, even when the copy wraps. */
+.ah .ah-edition:has(.ae-picker) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	padding-top: clamp(60px, 6vw, 96px);
+	& > .as-width:has(.ae-intro) {
+		grid-area: 1 / 1;
+		align-self: center;
+	}
+	& .ae-intro {
+		position: relative;
+		width: 60%;
 	}
 }
 .ah .ae-plan-wrap {
-	padding-bottom: 60px;
-}
-.ah .ae-picker {
-	--inset: min(10%, calc(50% / var(--plans)));
-	text-align: center;
-	padding: 14px 0;
-	border: 1px solid var(--line);
-	& strong {
-		font: 500 clamp(36px, 3.25vw, 52px) / 1.1 var(--font-code);
+	display: grid;
+	grid-area: 1 / 1 / span 4;
+	grid-template-rows: subgrid;
+	grid-template-columns: minmax(0, 1fr);
+	padding-bottom: clamp(60px, 6vw, 100px);
+
+	& .ae-picker {
+		text-align: right;
+		align-self: center;
+		justify-self: end;
+	}
+	& .ae-picker strong {
+		font: 600 clamp(46px, 4.3vw, 68px) / 1.1 var(--font-body);
 		letter-spacing: -0.055em;
 		display: block;
 	}
 	& label {
-		font-size: 15px;
+		display: block;
+		margin-top: 6px;
+		font-size: 16px;
 		color: var(--dim);
 	}
 	& output {
 		display: block;
 		font-weight: 650;
-		margin-top: 10px;
+		margin-top: 4px;
+		color: var(--pen);
 	}
 	& .ae-track {
 		position: relative;
 		height: 44px;
-		margin: 0 calc(var(--inset) - 12px);
+		margin: clamp(48px, 5vw, 76px) -12px 0;
 	}
 	& .ae-rail {
+		pointer-events: none;
 		position: absolute;
-		inset: 20px 12px;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		background: var(--line);
+		inset: 20.5px 12px;
+		display: grid;
+		grid-template-columns: repeat(var(--plans), 1fr);
+		background: color-mix(in srgb, var(--foreground) 52%, var(--background));
 	}
 	& .ae-rail > div {
 		position: absolute;
 		inset: 0 auto 0 0;
 		background: var(--pen);
 	}
-	& i {
-		width: 2px;
-		height: 12px;
-		background: var(--pen);
+	& .ae-rail span {
 		position: relative;
+		grid-row: 1;
+		justify-self: end;
+		transform: translate(50%, -34px);
+		font: 500 13px var(--font-code);
+		color: var(--dim);
+	}
+	& .ae-rail span::after {
+		content: "";
+		display: block;
+		width: 2px;
+		height: 11px;
+		background: var(--pen);
+		position: absolute;
+		top: 30px;
+		left: calc(50% - 1px);
 	}
 	& input[type="range"] {
 		appearance: none;
@@ -72,79 +122,83 @@
 		cursor: pointer;
 		touch-action: pan-y;
 	}
-	& input:focus-visible {
+	& input[type="range"]:focus-visible {
+		outline: none;
+	}
+	& input:focus-visible::-webkit-slider-thumb {
+		outline: 2px solid var(--pen);
+		outline-offset: 3px;
+	}
+	& input:focus-visible::-moz-range-thumb {
 		outline: 2px solid var(--pen);
 		outline-offset: 3px;
 	}
 	& input::-webkit-slider-thumb {
 		appearance: none;
 		width: 24px;
-		height: 26px;
-		background: var(--primary);
-		border: 3px solid var(--background);
-		outline: 1px solid var(--primary);
-		border-radius: 1px;
+		height: 24px;
+		background: var(--background);
+		border: 7px solid var(--pen);
+		border-radius: 50%;
 	}
 	& input::-moz-range-thumb {
-		width: 18px;
-		height: 20px;
-		background: var(--primary);
-		border: 3px solid var(--background);
-		outline: 1px solid var(--primary);
-		border-radius: 1px;
+		box-sizing: border-box;
+		width: 24px;
+		height: 24px;
+		background: var(--background);
+		border: 7px solid var(--pen);
+		border-radius: 50%;
 	}
-
-	& .ae-stops {
-		display: flex;
-		justify-content: space-between;
-	}
-	& button {
-		width: calc(2 * var(--inset));
-		font: 500 16px var(--font-code);
+	& .ae-ranges {
+		text-align: center;
+		margin-bottom: 46px;
+		display: grid;
+		grid-template-columns: repeat(var(--plans), 1fr);
 		color: var(--dim);
+		font-size: 15px;
 	}
-	& button span {
-		display: block;
-		font: 500 14px var(--font-body);
-		margin-top: 2px;
-	}
-	& button[aria-pressed="true"],
-	& button:hover {
+	& .ae-ranges [data-selected="true"] {
+		font-weight: 700;
 		color: var(--pen);
 	}
-	& button[aria-pressed="true"] span {
-		font-weight: 750;
-	}
+}
+.ah .ae-plans {
+	--lift: color-mix(in srgb, var(--background) 42%, white);
 }
 .ah .ah-edition .ae-plans {
 	display: grid;
 	grid-template-columns: repeat(var(--plans), minmax(0, 1fr));
-	border: 1px solid var(--line);
-	border-top: 0;
+	position: relative;
+	&::before {
+		content: "";
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: calc(100% / var(--plans));
+		background: var(--lift);
+		transform: translateX(calc(100% * var(--selected)));
+		transition: transform 240ms var(--ease-jetway);
+	}
 	& article {
 		display: grid;
 		grid-row: span 6;
 		grid-template-rows: subgrid;
 		position: relative;
-		padding: clamp(14px, 1.55vw, 26px);
-	}
-	& article + article {
-		border-left: 1px solid var(--line);
-	}
-	& article[data-selected="true"] {
-		background: color-mix(in srgb, var(--pen) 7%, var(--background));
-		box-shadow: inset 0 2px var(--pen);
+		padding: 28px clamp(18px, 2vw, 36px) 38px;
 	}
 	& article:hover h2 button {
 		text-decoration: underline;
 		text-underline-offset: 4px;
 	}
+	& .ae-platform {
+		color: var(--pen);
+		width: 92px;
+		margin-bottom: 18px;
+	}
 	& h2 {
 		display: flex;
 		align-items: center;
-		flex-wrap: wrap;
-		gap: 6px 12px;
-		font-size: 25px;
+		gap: 10px;
+		font-size: 24px;
 		letter-spacing: -0.035em;
 	}
 	& h2 button {
@@ -157,48 +211,41 @@
 	}
 	& h2 span {
 		color: var(--pen);
-		font: 600 12px var(--font-code);
+		font: 650 13px var(--font-body);
+		white-space: nowrap;
 		letter-spacing: 0;
-		border: 1px solid;
-		padding: 3px 6px;
 	}
 	& p {
-		margin: 9px 0 0;
+		margin: 10px 0 0;
 		font-size: 15px;
-		line-height: 1.45;
-	}
-	& .ae-quota {
-		margin: 18px 0 0;
-		font-size: 14px;
-		line-height: 1.75;
-	}
-	& .ae-quota strong {
-		font: 500 15px var(--font-code);
+		line-height: 1.5;
+		color: var(--dim);
 	}
 	& .ae-price {
-		margin: 14px 0;
-		padding-top: 12px;
-		border-top: 1px solid var(--line);
-		font: 500 clamp(34px, 2.8vw, 46px) / 1.15 var(--font-code);
-		letter-spacing: -0.06em;
+		margin: 26px 0;
+		font: 600 clamp(38px, 3.2vw, 50px) / 1.12 var(--font-body);
+		letter-spacing: -0.055em;
 	}
 	& .ae-price span {
-		font: 500 14px var(--font-body);
+		font: 500 15px var(--font-body);
 		margin-left: 8px;
 		letter-spacing: 0;
 		color: var(--dim);
 	}
 	& ul {
-		margin-top: 18px;
+		margin-top: 30px;
 		display: grid;
-		gap: 8px;
+		gap: 12px;
 		align-content: start;
 		font-size: 14px;
 	}
 	& li {
 		display: flex;
 		gap: 9px;
-		line-height: 1.45;
+		line-height: 1.5;
+	}
+	& li strong {
+		font: 500 14px var(--font-code);
 	}
 	& li:before {
 		content: "";
@@ -212,17 +259,26 @@
 	}
 	& a {
 		position: relative;
-		min-height: 44px;
-		height: auto;
-		text-align: center;
+		height: 46px;
+		border-radius: 5px;
 	}
 	& .as-copy {
-		border-color: var(--dim);
+		border: 0;
+		background: var(--quiet-action);
 	}
 	& .as-copy:hover {
-		background: var(--foreground);
-		color: var(--background);
+		background: color-mix(in srgb, var(--foreground) 14%, var(--background));
 	}
+}
+.dark .ah:has(.ae-picker) .ah-edition {
+	--pen: color-mix(in srgb, var(--info) 82%, var(--foreground));
+}
+.dark .ah .ae-plans {
+	--lift: color-mix(in srgb, var(--foreground) 7%, var(--background));
+}
+
+.ah .ae-credits {
+	background: var(--wash);
 }
 .ah .ah-edition .ae-balance {
 	& .as-heading {
@@ -240,31 +296,44 @@
 		text-align: left;
 		color: var(--dim);
 		font-size: 14px;
-		margin-bottom: 12px;
+		caption-side: bottom;
+		padding-top: 20px;
 	}
 	& th,
 	& td {
 		padding: 17px 0;
-		border-bottom: 1px solid var(--line);
+		border-bottom: 1px solid var(--faint);
 		font-size: 16px;
 	}
 	& th {
 		font-weight: 600;
 	}
 	& thead th {
-		border-block: 1px solid var(--pen);
+		padding-block: 12px;
 		color: var(--dim);
 		font-size: 14px;
 	}
-	& table:not(.as-all-rates) :is(th, td):nth-last-child(-n + 2) {
+	@media (min-width: 761px) {
+		& > table {
+			table-layout: fixed;
+		}
+		& > table th:first-child {
+			width: 32%;
+		}
+		& > table thead th:last-child {
+			width: 30%;
+		}
+	}
+	& > table :is(th, td):nth-last-child(-n + 2) {
 		text-align: right;
 	}
-	& table:not(.as-all-rates) td:nth-last-child(-n + 2) {
+	& > table td:nth-last-child(2) {
 		font-family: var(--font-code);
 	}
-	& table:not(.as-all-rates) td:last-child {
+	& > table td:last-child {
 		color: var(--pen);
-		font-weight: 500;
+		font-weight: 650;
+		font-variant-numeric: tabular-nums;
 	}
 	& summary {
 		cursor: pointer;
@@ -279,8 +348,25 @@
 	}
 }
 
-.ah .ae-glossary dl,
-.ah .ae-compare table {
+.ah .ae-definitions {
+	& dl {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 36px 6%;
+		margin-top: 42px;
+	}
+	& dt {
+		font-size: 19px;
+		font-weight: 650;
+		letter-spacing: -0.025em;
+	}
+	& dd {
+		margin-top: 8px;
+		line-height: 1.65;
+		color: var(--dim);
+	}
+}
+.ah .ae-glossary dl {
 	margin-top: 32px;
 	width: 100%;
 	text-align: left;
@@ -294,111 +380,140 @@
 	border-bottom: 1px solid var(--line);
 	line-height: 1.6;
 }
-.ah .ae-glossary dt,
-.ah .ae-compare th {
+.ah .ae-glossary dt {
 	font-weight: 650;
 }
 .ah .ae-glossary dd {
 	max-width: 74ch;
 }
-.ah .ae-compare table {
-	table-layout: fixed;
-}
-.ah .ae-compare :is(th, td) {
-	padding: 16px 0;
-	border-bottom: 1px solid var(--line);
-}
-.ah .ae-compare td {
-	font-family: var(--font-code);
-}
-.ah .ae-compare :is(th, td):not(:first-child) {
-	text-align: right;
+
+@media (min-width: 1001px) and (max-width: 1180px) {
+	.ah .ah-edition .ae-plans {
+		& article {
+			padding-inline: 16px;
+		}
+		& h2 {
+			gap: 8px;
+			font-size: 22px;
+		}
+		& ul,
+		& li strong {
+			font-size: 13px;
+		}
+	}
 }
 @media (max-width: 1000px) {
 	.ah .ah-edition .ae-plans {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		& article:nth-child(odd) {
-			border-left: 0;
+		&::before {
+			display: none;
 		}
-		& article:nth-child(n + 3) {
-			border-top: 1px solid var(--line);
+		& article {
+			transition: background 200ms var(--ease-jetway);
 		}
+		& article[data-selected="true"] {
+			background: var(--lift);
+		}
+	}
+	.ah .ae-definitions dl {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 }
 @media (max-width: 760px) {
-	.ah .ah-edition:has(.ae-picker) .ae-intro {
-		padding: 24px 0;
-	}
-	.ah .ah-edition:has(.ae-picker) .ae-intro p {
-		font-size: 16px;
+	.ah .ah-edition:has(.ae-picker) {
+		display: block;
+		padding-top: 40px;
+		& .ae-intro {
+			width: auto;
+			text-align: center;
+		}
+		& .ae-intro p {
+			margin: 12px auto 32px;
+			font-size: 16px;
+			max-width: 32ch;
+		}
 	}
 	.ah .ae-plan-wrap {
+		display: block;
 		padding-bottom: 40px;
-	}
-	.ah .ae-picker {
-		--inset: calc(50% / var(--plans));
-		& button {
-			font-size: 15px;
+		& .ae-picker {
+			justify-self: center;
+			text-align: center;
+		}
+		& .ae-track {
+			margin-top: 38px;
+		}
+		& .ae-ranges {
+			font-size: 14px;
+			margin-bottom: 28px;
 		}
 	}
 	.ah .ah-edition .ae-plans {
 		grid-template-columns: 1fr;
-		& article[data-selected="true"] {
-			padding: 20px;
-			border: none;
+		background: var(--lift);
+		/* Stack all plans in the same space to keep the tallest plan's height. */
+		& article {
+			grid-area: 1 / 1 / span 6;
+			padding: 22px 24px 28px;
 		}
 		& article[data-selected="false"] {
-			display: none;
+			visibility: hidden;
 		}
+		& .ae-platform {
+			width: 76px;
+			margin-bottom: 12px;
+		}
+		& .ae-price {
+			margin: 18px 0;
+		}
+		& ul {
+			margin-top: 20px;
+			gap: 10px;
+		}
+	}
+	.ah .ae-definitions dl {
+		grid-template-columns: 1fr;
+		gap: 24px;
+		margin-top: 28px;
 	}
 	.ah .ae-glossary dl > div {
 		grid-template-columns: 1fr;
 		gap: 4px;
 		font-size: 15px;
 	}
-	.ah .ae-compare table {
-		font-size: clamp(11px, 3.2vw, 15px);
-		table-layout: auto;
-	}
-	.ah .ae-compare td {
-		font-family: var(--font-body);
-		font-variant-numeric: tabular-nums;
-	}
-	.ah .ae-compare :is(td, th) {
-		padding: 12px 2px;
-	}
 	.ah .ah-edition .ae-balance {
-		& table:not(.as-all-rates) tr {
+		& > table tr {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) 19% 34%;
 			gap: 4px 8px;
 			align-items: center;
-			border-bottom: 1px solid var(--line);
+			border-bottom: 1px solid var(--faint);
 			padding: 14px 0;
 		}
-		& table:not(.as-all-rates) thead tr {
-			border-block: 1px solid var(--pen);
-		}
-		& table:not(.as-all-rates) tr :is(td, th) {
+		& > table tr :is(td, th) {
 			border: none;
 			padding: 0;
 			font-size: 13px;
 		}
-		& table:not(.as-all-rates) thead th:nth-child(2) {
+		& > table thead th:last-child {
+			justify-self: end;
+			max-width: 11ch;
+		}
+		& > table thead th:nth-child(2) {
 			position: absolute;
 			clip-path: inset(50%);
 			width: 1px;
 			height: 1px;
 			overflow: hidden;
 		}
-		& table:not(.as-all-rates) tbody td:nth-child(2) {
+		& > table tbody td:nth-child(2) {
 			grid-area: 2 / 1;
 			color: var(--dim);
 		}
-		& table:not(.as-all-rates) tbody td:nth-child(3) {
+		& > table tbody td:nth-child(3) {
 			grid-area: 1 / 2 / 3 / 3;
 		}
-		& table:not(.as-all-rates) tbody td:last-child {
+		& > table tbody td:last-child {
 			grid-area: 1 / 3 / 3 / 4;
 		}
 		& .as-all-rates :is(th, td) {

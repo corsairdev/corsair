@@ -44,14 +44,19 @@ export const plans: Plan[] = [
 		price: null,
 		calls: proCalls,
 		credits: null,
-		line:
-			'For more than ' + proCalls.toLocaleString('en-US') + ' calls a month.',
+		line: 'Over ' + proCalls.toLocaleString('en-US') + ' calls a month.',
 	},
 ];
 export const free = plans.find((p) => p.price === 0) ?? plans[0];
-export const defaultPlan = plans.findIndex(
-	(p) => p.price !== null && p.price > 0,
-);
+// Slider endpoints and rounding are estimates, independent of the plan limits.
+export const usageScale = {
+	min: 1_000,
+	max: 500_000,
+	initial: 25_000,
+	freeStep: 500,
+	paidStep: 1_000,
+	customStep: 10_000,
+};
 const team = plans.find((p) => p.members);
 const custom = plans.find((p) => p.price === null);
 export const customExample = 50_000;
