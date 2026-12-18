@@ -82,12 +82,19 @@ const loginOf = (sealed: Sealed): string | null => {
 	return ref && !ref.startsWith('acct_') ? ref.toLowerCase() : null;
 };
 
-const EMAIL = /[^\s<>()[\],;:"']+@[^\s<>()[\],;:"']+\.[^\s<>()[\],;:"']+/;
+// Split, then look at each piece once: a label has no length limit, and one
+// pattern for the whole address rescans a long label with no "@" in it.
+const findEmail = (name: string): string | undefined =>
+	name.split(/[\s<>()[\],;:"']+/).find((piece) => {
+		const at = piece.indexOf('@');
+		const dot = piece.lastIndexOf('.');
+		return at > 0 && dot > at + 1 && dot < piece.length - 1;
+	});
 
 // The address the provider gave for the login, from the account's label or ref.
 const emailOf = (sealed: Sealed): string | null => {
 	for (const name of [sealed.account_label, sealed.account_ref]) {
-		const email = name?.match(EMAIL)?.[0];
+		const email = name ? findEmail(name) : undefined;
 		if (email) return email.toLowerCase();
 	}
 	return null;
