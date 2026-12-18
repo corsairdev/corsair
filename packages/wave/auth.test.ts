@@ -42,6 +42,23 @@ afterEach(() => jest.restoreAllMocks());
 
 const managed = wave({ authType: 'managed', key: 'manual' });
 
+// Wave answers invalid_scope for the whole sign-in if one name is unknown:
+// https://developer.waveapps.com/hc/en-us/articles/360032818132
+it('asks only for scopes Wave documents, sending included', () => {
+	const scopes = (wave().oauthConfig?.scopes ?? []).join(' ').split(' ');
+	const documented =
+		/^(?:(?:account|business|customer|estimate|invoice|product|sales_tax|vendor):(?:read|write)|(?:estimate|invoice):send|checkout:read|transaction:write|user:read)$/;
+	expect(scopes.filter((scope) => !documented.test(scope))).toEqual([]);
+	expect(scopes).toEqual(
+		expect.arrayContaining([
+			'sales_tax:read',
+			'sales_tax:write',
+			'invoice:send',
+			'estimate:send',
+		]),
+	);
+});
+
 it('uses the managed token and never the Full Access Token', async () => {
 	expect(
 		await managed.keyBuilder!(account('managed') as never, 'endpoint'),
