@@ -1,5 +1,9 @@
 import { ApiError } from 'corsair/http';
-import { OutlookAPIError, UnfinishedDraftError } from './client';
+import {
+	OutlookAPIError,
+	UnfinishedDraftError,
+	UploadPieceError,
+} from './client';
 import { errorHandlers } from './error-handlers';
 
 type Match = typeof errorHandlers.RATE_LIMIT_ERROR.match;
@@ -28,6 +32,12 @@ describe('which Outlook errors count as throttling', () => {
 
 	it('never replays a call that left a draft behind, whatever its id holds', () => {
 		expect(throttled(new UnfinishedDraftError('AAMk-429-x'))).toBe(false);
+	});
+
+	it('never replays the whole call for a piece that already had its retries', () => {
+		expect(
+			throttled(new UploadPieceError('failed at byte 0: HTTP 429', 429, 5)),
+		).toBe(false);
 	});
 
 	it('still reads the message of an error with no status', () => {

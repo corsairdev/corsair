@@ -26,6 +26,21 @@ export class UnfinishedDraftError extends OutlookAPIError {
 	}
 }
 
+/**
+ * A piece of a file Outlook would not take, after its own retries. Not replayed: the whole call would make another draft
+ * and send every file again. `status` and `retryAfter` (ms) are for the caller.
+ */
+export class UploadPieceError extends OutlookAPIError {
+	constructor(
+		message: string,
+		public readonly status: number,
+		public readonly retryAfter?: number,
+	) {
+		super(message, String(status));
+		this.name = 'UploadPieceError';
+	}
+}
+
 const OUTLOOK_API_BASE = 'https://graph.microsoft.com/v1.0';
 
 const OUTLOOK_RATE_LIMIT_CONFIG: RateLimitConfig = {

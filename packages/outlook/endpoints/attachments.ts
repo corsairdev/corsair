@@ -1,9 +1,10 @@
 import type { FileInput, ResolvedFile } from 'corsair/http';
-import { ApiError, resolveFileInput } from 'corsair/http';
+import { resolveFileInput } from 'corsair/http';
 import {
 	makeOutlookRequest,
 	OutlookAPIError,
 	UnfinishedDraftError,
+	UploadPieceError,
 } from '../client';
 import type { OutlookEndpointOutputs } from './types';
 
@@ -75,7 +76,8 @@ function retryAfterMs(value: string | null): number | undefined {
 	if (!value?.trim()) return undefined;
 	const ms = /^\d+$/.test(value.trim())
 		? Number(value) * 1000
-		: Date.parse(value) - Date.now();
+		: // A date with no comma is the asctime form, which names no zone and means GMT.
+			Date.parse(value.includes(',') ? value : `${value} GMT`) - Date.now();
 	return Number.isNaN(ms) ? undefined : Math.max(0, ms);
 }
 
@@ -109,18 +111,10 @@ async function putPiece(
 			continue;
 		}
 		// No file name, answer text or upload address: this is logged, and the address is a credential.
-		const url = new URL(uploadUrl).origin;
-		throw new ApiError(
-			{ method: 'PUT', url },
-			{
-				url,
-				ok: false,
-				status: done.status,
-				statusText: done.statusText,
-				body: undefined,
-			},
+		throw new UploadPieceError(
 			`Uploading an attachment failed at ${at}: HTTP ${done.status}`,
-			busy ? { retryAfter: wait } : undefined,
+			done.status,
+			busy ? wait : undefined,
 		);
 	}
 }

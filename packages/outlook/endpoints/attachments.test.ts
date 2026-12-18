@@ -208,6 +208,19 @@ describe('when Outlook is busy or an upload fails', () => {
 		expect(sent.filter((s) => s.range)).toHaveLength(1);
 	});
 
+	it('reads a date that names no zone as GMT, wherever it runs', async () => {
+		busy = 1;
+		// "Fri Dec 18 14:30:00 2026": asctime, which has no zone.
+		const [day, date, month, year, time] = new Date(Date.now() + 60_000)
+			.toUTCString()
+			.replace(',', '')
+			.split(' ');
+		retryAfter = `${day} ${month} ${date} ${time} ${year}`;
+		const error = await send(ctx, mail).catch((e) => e);
+		expect(error.retryAfter).toBeGreaterThan(50_000);
+		expect(error.retryAfter).toBeLessThanOrEqual(60_000);
+	});
+
 	it('says no, before anything is made, to a large send that should leave no copy', async () => {
 		await expect(
 			send(ctx, { ...mail, save_to_sent_items: false }),
