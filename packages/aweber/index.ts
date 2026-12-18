@@ -41,7 +41,9 @@ import {
 export type AWeberPluginOptions = {
 	authType?: PickAuth<'managed' | 'oauth_2'>;
 	/**
-	 * A ready access token for the default tenant without account storage or an explicit auth type.
+	 * An AWeber access token for the default tenant, used as is (it expires
+	 * after about 2 hours). Left out, the plugin uses the tenant's OAuth tokens
+	 * and refreshes them. A managed connection ignores it.
 	 */
 	key?: string;
 	/**
@@ -228,16 +230,9 @@ export function aweber<const T extends AWeberPluginOptions>(
 				});
 			}
 			if (source !== 'endpoint') return '';
-			// Preserve the key-only shorthand for an unconfigured default tenant.
-			// An explicit auth type or a stored connection always uses its own token.
-			if (
-				isDefaultTenant &&
-				!ctx.keys &&
-				ctx.authType === undefined &&
-				incomingOptions.authType === undefined &&
-				options.key
-			)
-				return options.key;
+			// A managed connection always uses its own token, never the option.
+			const managed = (ctx.authType ?? options.authType) === 'managed';
+			if (isDefaultTenant && options.key && !managed) return options.key;
 			if (!ctx.keys)
 				throw new AuthMissingError('aweber', ctx.authType ?? options.authType);
 			if (
