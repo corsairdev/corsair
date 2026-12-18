@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { resolveTimelyAccountId } from './endpoints/shared';
+import * as timeEntries from './endpoints/time-entries';
 import { timely } from './index';
 
 function context(authType?: 'oauth_2' | 'managed') {
@@ -126,6 +127,83 @@ it('keeps a non-expiring token until a 401 requests a refresh', async () => {
 	expect(post).not.toHaveBeenCalled();
 	await expect(ctx._refreshAuth?.()).resolves.toBe('renewed');
 	expect(ctx.keys.set_refresh_token).toHaveBeenCalledWith('rotated');
+	// No made-up expiry: later calls keep the renewed token until a 401.
+	expect(ctx.keys.set_expires_at).not.toHaveBeenCalled();
+});
+
+describe('a write refused with 401', () => {
+	const bearer = (call: Parameters<typeof fetch>) =>
+		new Headers(call[1]?.headers).get('authorization');
+	const refused = () => Response.json({}, { status: 401 });
+
+	it('renews the token and sends that request again, once', async () => {
+		const refresh = jest.fn(async () => 'renewed');
+		const ctx = {
+			$getAccountId: async () => 'account',
+			key: 'old',
+			options: { authType: 'managed', accountId: 12 },
+			_refreshAuth: refresh,
+		};
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(refused())
+			.mockResolvedValueOnce(refused());
+		await expect(
+			timeEntries.remove(ctx as never, { id: 7 }),
+		).rejects.toMatchObject({ status: 401 });
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(spy.mock.calls.map(bearer)).toEqual([
+			'Bearer old',
+			'Bearer renewed',
+		]);
+		expect(spy.mock.calls.map(([, init]) => init?.method)).toEqual([
+			'DELETE',
+			'DELETE',
+		]);
+	});
+
+	it('renews during the workspace lookup and writes with the new token', async () => {
+		const refresh = jest.fn(async () => 'renewed-for-write');
+		const save = jest.fn();
+		const ctx = {
+			$getAccountId: async () => 'account',
+			key: 'old-for-write',
+			options: { authType: 'managed' },
+			keys: { set_account_id: save },
+			_refreshAuth: refresh,
+		};
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(refused())
+			.mockResolvedValueOnce(Response.json([{ id: 12 }]))
+			.mockResolvedValueOnce(Response.json({}));
+		await timeEntries.remove(ctx as never, { id: 7 });
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(save).toHaveBeenCalledWith('12');
+		expect(spy.mock.calls.map(bearer)).toEqual([
+			'Bearer old-for-write',
+			'Bearer renewed-for-write',
+			'Bearer renewed-for-write',
+		]);
+	});
+
+	it('leaves other errors alone', async () => {
+		const refresh = jest.fn(async () => 'renewed');
+		const ctx = {
+			$getAccountId: async () => 'account',
+			key: 'old',
+			options: { authType: 'managed', accountId: 12 },
+			_refreshAuth: refresh,
+		};
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({}, { status: 422 }));
+		await expect(
+			timeEntries.remove(ctx as never, { id: 7 }),
+		).rejects.toMatchObject({ status: 422 });
+		expect(refresh).not.toHaveBeenCalled();
+		expect(spy).toHaveBeenCalledTimes(1);
+	});
 });
 
 it('saves the only workspace on a managed account and never guesses between workspaces', async () => {

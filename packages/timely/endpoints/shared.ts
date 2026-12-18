@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { logEventFromContext } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
 import type { TimelyContext } from '..';
 import type { TimelyQueryValue, TimelyRequestOptions } from '../client';
@@ -10,6 +11,36 @@ import {
 } from '../client';
 
 type TimelyId = string | number;
+
+type TimelyCaller = {
+	key: string;
+	/** Set by the keyBuilder: renews the token through Hub or Timely. */
+	_refreshAuth?: () => Promise<string>;
+};
+
+/**
+ * Sends one Timely request. Core renews a refused token only for reads, by
+ * running the endpoint again, so a connection that only writes would stay
+ * refused. A 401 means Timely did not run the request: renew the token and send
+ * that one request again, at most once per call. The rest of the call uses the
+ * new token.
+ */
+async function sendTimelyRequest<T>(
+	ctx: TimelyCaller,
+	path: string,
+	options?: TimelyRequestOptions,
+): Promise<T> {
+	try {
+		return await makeTimelyRequest<T>(path, ctx.key, options);
+	} catch (error) {
+		const refresh = ctx._refreshAuth;
+		if (!refresh || !(error instanceof ApiError) || error.status !== 401)
+			throw error;
+		ctx._refreshAuth = undefined;
+		ctx.key = await refresh();
+		return makeTimelyRequest<T>(path, ctx.key, options);
+	}
+}
 
 // Workspace ids discovered from GET /accounts, keyed by a hash of the token so
 // a long-lived client does not repeat the lookup on every call.
@@ -26,7 +57,7 @@ function tokenFingerprint(token: string): string {
  * that workspace. Never builds a path from an unresolved id.
  */
 export async function resolveTimelyAccountId(
-	ctx: Pick<TimelyContext, 'key' | 'options' | 'keys'>,
+	ctx: Pick<TimelyContext, 'key' | 'options' | 'keys'> & TimelyCaller,
 	explicit?: TimelyId,
 ): Promise<string> {
 	if (explicit !== undefined) return validateTimelyId(explicit, 'accountId');
@@ -37,19 +68,19 @@ export async function resolveTimelyAccountId(
 	if (stored) return validateTimelyId(stored, 'account_id');
 
 	if (!ctx.key) throw new TimelyAccountIdMissingError(0);
-	const fingerprint = tokenFingerprint(ctx.key);
-	const cached = discoveredAccountIds.get(fingerprint);
-	const resolved = cached ?? (await discoverWorkspace(ctx.key));
+	const cached = discoveredAccountIds.get(tokenFingerprint(ctx.key));
+	const resolved = cached ?? (await discoverWorkspace(ctx));
 	if (ctx.options?.authType === 'managed')
 		await ctx.keys?.set_account_id?.(resolved);
-	discoveredAccountIds.set(fingerprint, resolved);
+	// The lookup may have renewed the token, so the key is read again here.
+	discoveredAccountIds.set(tokenFingerprint(ctx.key), resolved);
 	return resolved;
 }
 
-async function discoverWorkspace(token: string) {
-	const accounts = await makeTimelyRequest<Array<{ id?: TimelyId }>>(
+async function discoverWorkspace(ctx: TimelyCaller) {
+	const accounts = await sendTimelyRequest<Array<{ id?: TimelyId }>>(
+		ctx,
 		'/accounts',
-		token,
 	);
 	const ids = (Array.isArray(accounts) ? accounts : [])
 		.map((account) => account?.id)
@@ -113,7 +144,7 @@ export async function timelyCall<TOut>(
 	spec: TimelyCallSpec<TOut>,
 ): Promise<TOut> {
 	// unknown: the raw provider response is validated by spec.output below.
-	const response = await makeTimelyRequest<unknown>(spec.path, ctx.key, {
+	const response = await sendTimelyRequest<unknown>(ctx, spec.path, {
 		method: spec.method ?? 'GET',
 		query: spec.query,
 		body: spec.body,

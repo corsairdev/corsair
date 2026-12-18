@@ -439,11 +439,14 @@ export function timely<const T extends TimelyPluginOptions>(
 			) {
 				// Timely can issue a refresh token even when expires_in is null.
 				// Keep that pair until a 401 instead of rotating it on every call.
+				// Core would save a one-hour expiry after the first refresh, and
+				// later calls would then rotate the pair on a schedule, so the
+				// renewed token keeps having no expiry.
 				if (ctx.hub && !(await ctx.keys.get_expires_at())) {
 					const token = await ctx.keys.get_access_token();
 					if (token) {
 						await attachManagedRefreshAuth(ctx, {
-							keys: ctx.keys,
+							keys: { ...ctx.keys, set_expires_at: async () => {} },
 							hub: ctx.hub,
 							tenantId: ctx.tenantId,
 							plugin: 'timely',
