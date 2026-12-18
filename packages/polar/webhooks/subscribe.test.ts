@@ -191,8 +191,28 @@ describe('polar subscribe', () => {
 		expect(calls).toHaveLength(1);
 	});
 
-	it('patches a disabled endpoint when it renews', async () => {
-		respond([200, endpoint({ enabled: false })], [200, endpoint()]);
+	it.each([
+		['made', [[201, endpoint({ secret: 42 })]]],
+		['renewed', [[200, endpoint({ secret: undefined })]]],
+	] as const)(
+		'refuses a %s endpoint without a usable secret',
+		async (how, [answer]) => {
+			const list: [number, unknown] = [200, { items: [] }];
+			respond(...(how === 'made' ? [list] : []), [answer[0], answer[1]]);
+			await expect(
+				polarWebhookContract.subscribe!(ctx(), {
+					...request,
+					...(how === 'renewed' && { current: { vendorId: ID } }),
+				}),
+			).rejects.toThrow('Polar did not return the');
+		},
+	);
+
+	it('patches a disabled endpoint when it renews, and returns the secret it has after that', async () => {
+		respond(
+			[200, endpoint({ enabled: false, secret: 'before' })],
+			[200, endpoint()],
+		);
 		const out = await polarWebhookContract.subscribe!(ctx(), {
 			...request,
 			current: { vendorId: ID },

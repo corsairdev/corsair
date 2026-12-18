@@ -69,7 +69,22 @@ beforeEach(() => jest.restoreAllMocks());
 				...request,
 				current: { vendorId: made.vendorId },
 			});
-			expect(after).toEqual({ vendorId: made.vendorId, secret: reset.secret });
+			const current = { vendorId: made.vendorId, secret: reset.secret };
+			expect(after).toEqual(current);
+
+			// Someone switches it off: the next renewal repairs it, and its answer has the secret.
+			await makePolarRawRequest(ctx(), {
+				method: 'PATCH',
+				path: '/webhooks/endpoints/{id}',
+				pathParameters: { id: made.vendorId },
+				body: { enabled: false },
+			});
+			const repaired = await polarWebhookContract.subscribe!(ctx(), {
+				...request,
+				current: { vendorId: made.vendorId },
+			});
+			expect(repaired).toEqual(current);
+			expect(await endpoint(made.vendorId)).toMatchObject({ enabled: true });
 		} finally {
 			await polarWebhookContract.unsubscribe!(ctx(), {
 				vendorId: made.vendorId,
