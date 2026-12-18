@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { nationOrigin } from './client';
 import { nationbuilderEndpointsNested } from './endpoints/catalog';
 import type { NationBuilderContext } from './index';
 import { nationbuilder } from './index';
@@ -199,6 +200,55 @@ it('uses the stored nation for a named tenant, ahead of the default nation', asy
 	} finally {
 		db.cleanup();
 	}
+});
+
+it.each([
+	'harbor',
+	' Harbor ',
+	'harbor.nationbuilder.com',
+	'harbor.nationbuilder.com/admin',
+	'https://harbor.nationbuilder.com',
+	'https://harbor.nationbuilder.com/admin?tab=people',
+])('calls the nation when its stored slug is %j', async (stored) => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'nationbuilder', 'harbor');
+		const corsair = createCorsair({
+			plugins: [nationbuilder()],
+			database: db.db,
+			multiTenancy: true,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const tenant = corsair.withTenant('harbor').nationbuilder;
+		await tenant.keys.issue_new_dek();
+		await tenant.keys.set_api_key(token);
+		await tenant.keys.set_nation_slug(stored);
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response({ data: [] }));
+		await tenant.api.sites.list({});
+		expect(new URL(String(mock.mock.calls[0]?.[0])).origin).toBe(
+			'https://harbor.nationbuilder.com',
+		);
+	} finally {
+		db.cleanup();
+	}
+});
+
+it.each([
+	'',
+	'www.harbor.org',
+	'https://harbor/',
+	'https://harbor.nationbuilder.com:port',
+	'https://evil.example/harbor.nationbuilder.com',
+	'https://harbor.nationbuilder.com.evil.example',
+	'https://harbor.nationbuilder.com@evil.example',
+	'evil.example#.nationbuilder.com',
+	'harbor.other.nationbuilder.com',
+])('refuses %j as a nation and says what to enter', (value) => {
+	expect(() => nationOrigin(value)).toThrow(
+		/use the part before \.nationbuilder\.com/,
+	);
 });
 
 it('parses vendor JSON:API media type with the same list response contract', async () => {
