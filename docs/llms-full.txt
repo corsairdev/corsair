@@ -692,8 +692,7 @@ Any other client that supports remote MCP servers with OAuth sign-in works the s
 | `run_script`        | Makes changes in your apps with a short script: send, create, update or delete                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Sensitive write |
 | `get_job`           | Waits for a [long job](https://docs.corsair.dev/cloud/mcp.md#long-jobs) a script started, such as a crawl or a document parse, and returns its result. Shows a [job card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                                                                                                                                                                                                                               | Read            |
 | `repo`              | Runs one shell command in [your repo](https://docs.corsair.dev/cloud/mcp.md#your-repo): reads, edits, and `corsair commit` to save the change to GitHub. Notes, to-dos and [automations](https://docs.corsair.dev/cloud/mcp.md#automations) are written with it                                                                                                                                                                                                                                                                                                                                 | Write           |
-| `upload_file`       | Adds [files](https://docs.corsair.dev/cloud/mcp.md#files) to your repo so your apps can use them: files you attached in the chat, a public URL or a file on your computer. With none of these, it gives you a link to pick the file. It only adds files and never replaces one. Shows an [upload card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                                                                                                  | Write           |
-| `file_access`       | Asks you whether agents may open a file an app returned, when you haven't allowed it yet: **Always allow**, **Allow once** or **Don't allow**. Shows a [file card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                                                                                                                                                                                                                                      | Read            |
+| `upload_file`       | Gives Corsair a [file](https://docs.corsair.dev/cloud/mcp.md#files) so your apps can use it: one you attached in the chat, a public URL or a file on your computer. With none of these, it gives you a link to pick the file. Shows an [upload card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                                                                                                                                                    | Write           |
 | `memory`            | Saves a [memory](https://docs.corsair.dev/cloud/mcp.md#memories), changes one or forgets one. Agents find memories with `search`                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Write           |
 | `submit_feedback`   | Sends the Corsair team a short note about Corsair itself. The agent sends one on its own when Corsair lacks an app or action you asked for, or when a reply says the fault is on Corsair's side, and tells you it did. For a wrong or confusing answer it asks you first. A note never includes your app data                                                                                                                                                                                                                                                                                   | Write           |
 
@@ -703,17 +702,18 @@ Scripts run in a sandbox that can only call your connected apps' actions. They h
 
 Not every link shows every tool:
 
-- `repo`, `upload_file`, `file_access` and `memory` come only on a link whose project has [a repo](https://docs.corsair.dev/cloud/mcp.md#your-repo) connected. Without one, the agent can still search, read and act in your apps.
+- `repo` and `memory` come only on a link whose project has [a repo](https://docs.corsair.dev/cloud/mcp.md#your-repo) connected. Without one, the agent can still search, read and act in your apps, and give them files.
 - A link that isn't allowed to add apps has no `get_connect_link`.
 - A link in Read mode has no `run_script`, `repo`, `upload_file` or `memory`.
 
-`list_integrations`, `list_operations`, `search`, `get_job` and `file_access` are marked read-only, so most clients run them without asking. Clients usually ask you before running the others.
+`list_integrations`, `list_operations`, `search` and `get_job` are marked read-only, so most clients run them without asking. Clients usually ask you before running the others.
 
 ### What replies can carry
 
 A reply can end with a line for you, which the agent passes on:
 
 - **Needs you:** what's waiting on you, such as an app whose sign-in expired, with the fix for each.
+- **Board:** what teammates posted for you on your [team board](https://docs.corsair.dev/cloud/mcp.md#corsairs-own-apps).
 - **Setup bonus:** what connecting apps and agents earned you.
 - **You could:** an offer the agent makes once, in its own words, and acts on only if you want it.
 
@@ -735,25 +735,33 @@ This works whether the app is connected with your own account or runs on Corsair
 
 ## Files
 
-Files live in [your repo](https://docs.corsair.dev/cloud/mcp.md#your-repo), so `upload_file` needs one connected. A script can't carry a file itself, so the agent first adds the file with `upload_file`, then passes its repo path to the app wherever the app takes a file or a file URL. Corsair gives the app a short-lived link to the file in its place.
-
-Each file lands at `<space>/downloads/<name>.<ext>`, where `<space>` is your link's folder, such as `work`, or in a subfolder of `downloads/` when you or the agent picks one. Its text follows at `<name>.<ext>.json` about a minute later, for PDFs, images and Office files. The agent sends several files in one call, up to 4 MB together; a file up to 25 MB goes in parts.
+An agent can give a file to any of your apps: email a PDF, post an image, save a spreadsheet to Drive. A script can't carry a file itself, so the agent first hands it to Corsair with `upload_file`, gets a `fileId` back, and passes that wherever the app takes a file or a file URL. Corsair gives the app a short-lived link to the file in its place.
 
 How a file gets in depends on where you're chatting:
 
-- **ChatGPT.** A file you attach goes straight to your repo.
+- **ChatGPT.** A file you attach goes straight to Corsair.
 - **Claude.** The agent sends a file you attached from its code sandbox. That needs the sandbox to reach Corsair: in claude.ai, add `auth.corsair.dev` under **Settings > Capabilities > Allowed websites**. Until you do, you pick the file in the upload card instead.
 - **An agent with a shell**, such as Claude Code or Codex, sends a file from your computer with one command. The file goes straight to Corsair without passing through the chat.
 - **Anywhere else**, you pick the file in the upload card, or on the upload page its link opens. The link works for 10 minutes.
 - **A public URL**: Corsair fetches it.
 
-`upload_file` only adds files, and sending the same file twice keeps one copy. Search finds files by name, and by what they say when they have text.
+A file can be up to 25 MB.
 
 ### Files your apps return
 
-An app can return a file, such as an attachment or an export. Corsair keeps it in your repo at `<space>/downloads/<app>/<name>.<ext>`, and the reply gives its path instead of its bytes. The agent reads it with `repo` or passes the path to another app. Without a repo, the reply says the file wasn't kept.
+When an app returns a file, such as an attachment or an export, the reply gives its `fileId`, a short-lived link to download it and, for a document, the start of its text. The agent passes the `fileId` to another app, or reads more of the text: a page at a time, or only the passages that match a phrase. A scan or a photo has no text of its own, so the agent uses an app such as Reducto to read it.
 
-Until you say agents may open files, the reply holds the file back and gives only its name, type and size. The agent then asks you, with a [file card](https://docs.corsair.dev/cloud/mcp.md#cards) or in words: **Always allow**, **Allow once** or **Don't allow**. You can change the answer any time: open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me), select the git icon in the top bar and set **Agents open files**.
+### How long Corsair holds a file
+
+- **A file read from an app:** an hour after it was last used, a day at most. After that, Corsair fetches it from the app again when the agent needs it.
+- **Any other file**, such as one you attached: a day.
+- **A file you ask the agent to keep:** until you delete it.
+
+**Files & privacy**, at the bottom of the sidebar at [hub.corsair.dev/me](https://hub.corsair.dev/me), shows the copies Corsair holds for you and deletes them. The workspace's owner can also turn on **Keep no copy of files** there. Corsair then stores no copy of the files your apps return and reads them from the app each time, and holds a file you attach for 15 minutes so it can be sent on. Turning it on deletes the copies held now for everyone in the workspace, and takes the text of attachments out of search.
+
+### With a repo
+
+On a link with [a repo](https://docs.corsair.dev/cloud/mcp.md#your-repo), `upload_file` saves the file in it, at `<space>/downloads/<name>.<ext>`, where `<space>` is your link's folder, such as `work`. The agent passes the file's path to an app instead of a `fileId`. For PDFs, images and Office files, the text follows at `<name>.<ext>.json` about a minute later, and search finds the file by it. The agent can keep a file an app returns in the repo too.
 
 ### Files others shared with you
 
@@ -764,6 +772,7 @@ When someone shares files from their repo with you, the agent finds them with `s
 Besides the apps you connect, Corsair keeps a few things for you itself. They need no other account.
 
 - **Your repo**: a GitHub repo of yours that holds your notes, files, memories, to-dos and automations as markdown. See [Your repo](https://docs.corsair.dev/cloud/mcp.md#your-repo).
+- **Team board**: channels and threads that your team and its agents share. Agents read it before they start work a teammate may already be doing, post what they did, and hand out tasks. It's there once you're on a team in Corsair.
 - **pg**: your own Postgres databases, queried by name. See [Postgres databases](https://docs.corsair.dev/cloud/mcp.md#postgres-databases).
 
 ### Postgres databases
@@ -807,12 +816,11 @@ After `corsair commit`, the agent runs it once with `corsair run <space>/<name>`
 
 ## Cards
 
-In chats that show MCP Apps, such as Claude, four tools add a small card to the conversation:
+In chats that show MCP Apps, such as Claude, three tools add a small card to the conversation:
 
 - **Connect card** (`get_connect_link`): the app's logo, its name and one button. **Connect** opens the sign-in. The card shows when the sign-in has landed and offers **Continue** so the agent carries on. If the link runs out (after 10 minutes) it shows **New link** and gets a fresh one itself.
 - **Job card** (`get_job`): a job that is still running, which keeps checking until the job finishes, fails or is cancelled, then offers **Continue**.
-- **Upload card** (`upload_file`): a place to choose or drop files. It shows each file as it's saved, then offers **Continue**. When the agent is sending the file itself, the card says so and still lets you pick it if that doesn't work.
-- **File card** (`file_access`): a file an app returned that agents may not open yet, with **Always allow**, **Allow once** and **Don't allow**.
+- **Upload card** (`upload_file`): a place to choose or drop files. It shows each file as it lands, then offers **Continue**. When the agent is sending the file itself, the card says so and still lets you pick it if that doesn't work.
 
 Clients without cards get the same information as text, so nothing is lost.
 
@@ -832,16 +840,16 @@ When a call fails at the app, Corsair gives its credits back. That refund is bes
 
 Each link has a mode. Corsair checks every action against it, whatever the client allows.
 
-| Mode               | What it allows                                                                  |
-| ------------------ | ------------------------------------------------------------------------------- |
-| Read               | Reads only. Writes are refused.                                                 |
-| Cautious (default) | Writes go through. A destructive action, such as a delete, needs your approval. |
-| Strict             | Every write needs your approval. Destructive actions are refused.               |
-| Open               | Everything, without asking.                                                     |
+| Mode     | What it allows                                                                  |
+| -------- | ------------------------------------------------------------------------------- |
+| Read     | Reads only. Writes are refused.                                                 |
+| Cautious | Writes go through. A destructive action, such as a delete, needs your approval. |
+| Strict   | Every write needs your approval. Destructive actions are refused.               |
+| Open     | Everything, without asking.                                                     |
 
 When an action needs approval, the agent gives you a link. It shows exactly what will run and with which arguments. Approve or deny it there, then tell the agent to carry on. An approval covers that one action once.
 
-Change a link's mode at [hub.corsair.dev/me](https://hub.corsair.dev/me).
+A new account's first link starts in Open. Change a link's mode at [hub.corsair.dev/me](https://hub.corsair.dev/me).
 
 ## Troubleshooting
 
@@ -865,7 +873,7 @@ The project behind your link has to finish setting the app up first, for example
 
 The link's mode doesn't allow that kind of action. Change the mode at [hub.corsair.dev/me](https://hub.corsair.dev/me), or use a link with a different mode.
 
-**The agent can't save a note, file, memory or automation**
+**The agent can't save a note, memory or automation**
 
 Those live in your repo, so the link needs one connected. Open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me), select the git icon in the top bar, then **Connect GitHub**. Then start a new chat, so the client lists the new tools.
 
