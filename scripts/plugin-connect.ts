@@ -43,7 +43,11 @@ export type ConnectCheck = {
 };
 
 export type PluginConnect = {
-	/** By field name. The names are the plugin's own (`authConfig.<type>.account`), so connectProblems checks them. */
+	/**
+	 * By field name. The names are each plugin's own (`authConfig.<type>.account`) and come from YAML, which nothing
+	 * compiles, so connectProblems checks them. The typed alternative is `ConnectFields<AuthConfig>`, keyed by that
+	 * config's account fields, for when a block is written in the plugin's TypeScript instead.
+	 */
 	fields?: Record<string, ConnectField>;
 	/** Fields that sign in by themselves, such as an app's ID and secret: a person gives the key or all of these. */
 	instead_of_key?: string[];
