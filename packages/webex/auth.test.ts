@@ -135,13 +135,25 @@ it('requests only the permissions registered on the Webex integration', () => {
 			`spark:${resource}_read`,
 			`spark:${resource}_write`,
 		]),
+		// Webex adds it to every integration; needed to read encrypted messages.
+		'spark:kms',
 	]);
 });
 
-it('retains the inline key and existing precedence for own-app connections', async () => {
+it('never uses the inline key for an own-app sign-in', async () => {
 	const plugin = webex({ authType: 'oauth_2', key: 'manual' });
-	expect(await plugin.keyBuilder!({} as never, 'endpoint')).toBe('manual');
 	expect(
 		await plugin.keyBuilder!(account('oauth_2') as never, 'endpoint'),
-	).toBe('manual');
+	).toBe('access');
+	const empty = account('oauth_2');
+	empty.stored.access = '';
+	empty.stored.refresh = '';
+	for (const ctx of [
+		{},
+		empty,
+		{ ...empty, tenantId: 'default', hasExplicitAccount: true },
+	])
+		await expect(
+			plugin.keyBuilder!(ctx as never, 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
 });

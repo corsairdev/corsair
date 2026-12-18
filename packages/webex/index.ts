@@ -424,6 +424,7 @@ export function webex<const T extends WebexPluginOptions>(
 				'spark:team_memberships_write',
 				'spark:webhooks_read',
 				'spark:webhooks_write',
+				'spark:kms',
 			],
 		},
 		endpointMeta: webexEndpointMeta,
@@ -441,7 +442,7 @@ export function webex<const T extends WebexPluginOptions>(
 				if (!ctx.keys) throw new AuthMissingError('webex', 'managed');
 				return resolveManagedAccessToken(ctx, 'webex');
 			}
-			if (options.key) return options.key;
+			// options.key is an API token: it never stands in for a sign-in.
 			if (
 				ctx.authType === 'oauth_2' ||
 				(ctx.authType === undefined && options.authType === 'oauth_2')
@@ -453,6 +454,7 @@ export function webex<const T extends WebexPluginOptions>(
 					tokenAuthMethod: 'body',
 				});
 			}
+			if (options.key) return options.key;
 			if (ctx.authType === 'api_key') {
 				const res = await ctx.keys.get_api_key();
 				if (res) return res;

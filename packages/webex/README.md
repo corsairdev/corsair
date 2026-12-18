@@ -49,7 +49,7 @@ For `oauth_2`, register a Webex Integration. The signed-in user can read people,
 
 Enable these scopes in your app.
 
-`spark:people_read spark:rooms_read spark:rooms_write spark:messages_read spark:messages_write spark:memberships_read spark:memberships_write spark:teams_read spark:teams_write spark:team_memberships_read spark:team_memberships_write spark:webhooks_read spark:webhooks_write`
+`spark:people_read spark:rooms_read spark:rooms_write spark:messages_read spark:messages_write spark:memberships_read spark:memberships_write spark:teams_read spark:teams_write spark:team_memberships_read spark:team_memberships_write spark:webhooks_read spark:webhooks_write spark:kms`
 
 ## Webhooks
 
