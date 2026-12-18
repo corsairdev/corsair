@@ -96,6 +96,22 @@ it('keeps the webhook already there for the address', async () => {
 	expect(calls).toHaveLength(1);
 });
 
+it('replaces one that still has an old address', async () => {
+	respond(
+		[200, [{ id: 'old', callback_url: 'https://old.example/wh' }]],
+		[201, { id: ID, callback_url: TARGET }],
+		[204, null],
+	);
+	expect(
+		await webhookContract.subscribe(ctx, {
+			...request,
+			current: { vendorId: 'old' },
+		}),
+	).toEqual({ vendorId: ID, secret: ID });
+	expect(calls[2]).toMatchObject({ method: 'DELETE' });
+	expect(calls[2]?.url).toContain('/v1/hooks/old');
+});
+
 it('takes it down, and is fine with one already gone', async () => {
 	respond([204, null], [404, { message: 'not found' }], [500, {}]);
 	const gone = { vendorId: ID, resource: '' };

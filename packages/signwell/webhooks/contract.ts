@@ -60,7 +60,7 @@ async function remove(ctx: SubscribeContext, id: string): Promise<void> {
  */
 async function subscribe(
 	ctx: SubscribeContext,
-	{ target }: WebhookSubscribeRequest,
+	{ target, current }: WebhookSubscribeRequest,
 ): Promise<WebhookSubscription> {
 	const hooks = await makeSignwellRequest(ctx.key, {
 		method: 'GET',
@@ -79,6 +79,9 @@ async function subscribe(
 			}),
 		);
 	if (!hook) throw new Error('SignWell did not return the new webhook');
+	// SignWell can't change a webhook's address, so one for an old address is replaced.
+	if (current && current.vendorId !== hook.id)
+		await remove(ctx, current.vendorId);
 	return { vendorId: hook.id, secret: hook.id };
 }
 
