@@ -49,6 +49,8 @@ import type {
 } from '../packages/corsair/core/inspect/index.ts';
 import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
+import type { PluginConnect } from './plugin-connect.ts';
+import { connectProblems } from './plugin-connect.ts';
 import { resolvePluginDocsUrl } from './plugin-docs-urls.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -109,6 +111,8 @@ type PluginDocsFile = {
 	replacedBy?: string;
 	/** Where the catalog lists it; wins over scripts/plugin-categories.json. */
 	category?: string;
+	/** What the connect form asks for and how a key is tried (scripts/plugin-connect.ts). */
+	connect?: PluginConnect;
 };
 
 type PackageJson = { name?: string; description?: string; version?: string };
@@ -369,6 +373,11 @@ async function buildPluginEntry(
 		};
 	});
 
+	// A block that names a field or an operation the plugin doesn't have fails the build, not the person connecting.
+	const problems = connectProblems(docsConfig.connect, { auth, api });
+	if (problems.length > 0)
+		return { error: `plugin-docs.yaml: ${problems.join('; ')}` };
+
 	return {
 		id: pluginId,
 		displayName,
@@ -384,6 +393,7 @@ async function buildPluginEntry(
 			? { category: docsConfig.category.trim() }
 			: {}),
 		auth,
+		...(docsConfig.connect ? { connect: docsConfig.connect } : {}),
 		api,
 		webhooks,
 		db,

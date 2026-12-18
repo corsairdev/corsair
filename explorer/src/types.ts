@@ -90,6 +90,37 @@ export type PluginAuthFields = {
 	accountFields: string[];
 };
 
+/** A field of a plugin's connect form, from `connect.fields` in its plugin-docs.yaml (scripts/plugin-connect.ts). */
+export type PluginConnectField = {
+	/** Calls fail without it, so the form waits for it. */
+	required?: true;
+	/** No call reads it: kept out of the way. */
+	optional?: true;
+	/** What part of the API needs it. The form can be sent without it. */
+	needed_for?: string;
+	/** Holds a whole file (a PEM, a JSON key). */
+	multiline?: true;
+	label?: string;
+	placeholder?: string;
+	example?: string;
+};
+
+/** What a plugin's connect form asks for, and how a pasted key is tried before it is saved. */
+export type PluginConnect = {
+	/** Offered first, when a key alone can't do the job. */
+	start_with?: PluginAuthType;
+	fields?: Record<string, PluginConnectField>;
+	/** A free read that needs the key, or `none`: why a key can't be tried. */
+	check?:
+		| {
+				op: string;
+				args?: Record<string, unknown>;
+				/** How the app answers a bad key, when that isn't 401. */
+				refused?: { status?: number; says: string };
+		  }
+		| { none: string };
+};
+
 export type PluginSummary = {
 	id: string;
 	displayName: string;
@@ -118,6 +149,8 @@ export type PluginCategory = { id: string; label: string };
 export type PluginEntry = PluginSummary & {
 	/** Auth field metadata — one entry per supported auth type. */
 	auth: PluginAuthFields[];
+	/** Set when plugin-docs.yaml has a `connect:` block. */
+	connect?: PluginConnect;
 	api: DocsApiEndpoint[];
 	webhooks: DocsWebhook[];
 	db: DocsDbEntity[];

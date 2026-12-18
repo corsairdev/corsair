@@ -1,0 +1,368 @@
+/**
+ * Runs each plugin that takes a key and fails when its `connect:` block (plugin-docs.yaml, see plugin-connect.ts)
+ * leaves a person with a connection that can't work:
+ *   - the plugin refuses a call with a field empty, and the field isn't `required`;
+ *   - nothing says how a pasted key is tried, or why it can't be.
+ *
+ * The plugin runs against an in-memory database with made-up values, and no request leaves: the first one it tries to
+ * send ends the call and shows that it got past its own checks.
+ *
+ * Usage: tsx --conditions=dev-source scripts/check-plugin-connect.ts [--changed <git ref>] [plugin...]
+ * With neither, every plugin is run.
+ */
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import net from 'node:net';
+import { availableParallelism } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parse as parseYaml } from 'yaml';
+import { createCorsair } from '../packages/corsair/core/index.ts';
+import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
+import {
+	createIntegrationAndAccount,
+	createTestDatabase,
+} from '../packages/corsair/tests/index.ts';
+import type { ConnectField, PluginConnect } from './plugin-connect.ts';
+import { listPluginDirs } from './plugin-docs-requirements.ts';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const KEY_TYPES = ['api_key', 'bot_token'] as const;
+const CALL_MS = 5_000;
+/** Some plugins wait and retry the request that is never sent, on every read: past this, the reads tried decide. */
+const PLUGIN_MS = 20_000;
+/** Enough to find a first read that runs; after that, every read gets a say in what is needed. */
+const FIRST_OPS = 12;
+/** Fields only an incoming webhook uses. No call is refused for them. */
+const WEBHOOK_FIELD = /webhook|signing/;
+
+// ── Nothing leaves this process ─────────────────────────────────────────────
+let sent: string | null = null;
+const stopped = () => new TypeError('check-plugin-connect: not sent');
+globalThis.fetch = async (input) => {
+	sent ??= input instanceof Request ? input.url : String(input);
+	throw stopped();
+};
+net.Socket.prototype.connect = function connect(this: net.Socket) {
+	sent ??= 'socket';
+	process.nextTick(() => this.destroy(stopped()));
+	return this;
+};
+
+type Docs = {
+	domain?: string;
+	connect?: PluginConnect;
+	apiExamples?: Record<string, { args?: unknown }>;
+};
+type Runnable = CorsairPlugin & {
+	authConfig?: Record<string, { account?: readonly string[] } | undefined>;
+	endpointMeta?: Record<string, { riskLevel?: string }>;
+	endpointSchemas?: Record<
+		string,
+		{ input?: { safeParse(value: unknown): { success: boolean } } } | undefined
+	>;
+};
+
+/** Values worth trying for a field with no `example`, likeliest first. */
+function guesses(field: string, domain: string): string[] {
+	if (/region|zone|center|^dc$|env|pod|tier/i.test(field))
+		return ['us', 'eu', 'us1', 'us-east-1', 'production', 'sandbox', 'test'];
+	if (/url|origin|endpoint|api_base/i.test(field))
+		return [`https://acme.${domain}`, 'https://acme.example.com'];
+	if (/host|domain|site|instance/i.test(field))
+		return ['acme', `acme.${domain}`, `https://acme.${domain}`, '123456'];
+	if (/email|username|^user$/i.test(field)) return ['ada@example.com'];
+	return [
+		'acme',
+		'123456',
+		'12345678-1234-4234-8234-123456789012',
+		`acme.${domain}`,
+	];
+}
+
+const within = <T>(work: Promise<T>) =>
+	Promise.race([
+		work,
+		new Promise<never>((_, reject) =>
+			setTimeout(() => reject(new Error('took too long')), CALL_MS).unref(),
+		),
+	]);
+
+async function call(
+	make: (options: object) => Runnable,
+	id: string,
+	authType: string,
+	values: Record<string, string>,
+	op: string,
+	args: unknown,
+): Promise<{ reached: boolean; said: string }> {
+	const test = createTestDatabase();
+	sent = null;
+	try {
+		await createIntegrationAndAccount(test.db, id, 'check');
+		const corsair = createCorsair({
+			plugins: [make({ authType })],
+			database: test.db,
+			multiTenancy: true,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+		});
+		// `any`: the client's shape depends on a plugin only known at run time.
+		const app = (corsair.withTenant('check') as any)[id];
+		await app.keys.issue_new_dek();
+		for (const [field, value] of Object.entries(values))
+			await app.keys[`set_${field}`]?.(value);
+		const run = op
+			.split('.')
+			.reduce((node: any, part: string) => node?.[part], app.api);
+		await within(Promise.resolve(run(args ?? {})));
+		return { reached: true, said: '' };
+	} catch (err) {
+		return {
+			reached: sent !== null,
+			said: err instanceof Error ? err.message.split('\n')[0]! : String(err),
+		};
+	} finally {
+		test.cleanup();
+	}
+}
+
+export type Run = {
+	authType: string;
+	connect: PluginConnect | undefined;
+	/** The key form's fields, the key itself and webhook-only ones left out. */
+	fields: string[];
+	/** Reads that got as far as sending a request with every field filled in. */
+	reached: string[];
+	/** Fields no read gets past an empty value of, with what the plugin said. */
+	needed: Record<string, string>;
+	/** The plugin's own words when no read got that far. */
+	said: string;
+	/** Why the declared check can't run, if it can't. */
+	checkProblem?: string;
+};
+
+/** What a plugin that takes a key can't run without, or null when it takes none. */
+export async function runPlugin(id: string): Promise<Run | null> {
+	const dir = join(ROOT, 'packages', id);
+	const docs = (parseYaml(
+		readFileSync(join(dir, 'plugin-docs.yaml'), 'utf8'),
+	) ?? {}) as Docs;
+	const connect = docs.connect;
+	const module = await import(pathToFileURL(join(dir, 'index.ts')).href);
+	const plain = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+	const make = Object.entries(module).find(
+		([name, value]) => typeof value === 'function' && plain(name) === plain(id),
+	)?.[1] as ((options: object) => Runnable) | undefined;
+	if (!make) return null;
+	const plugin = make({});
+	const authType =
+		KEY_TYPES.find((type) => plugin.authConfig?.[type]) ??
+		KEY_TYPES.find((type) => type === plugin.options?.authType);
+	if (!authType) return null;
+	// Box's code can hold a key, and its options never offer one: the catalog lists what `PickAuth` names.
+	const offered = [
+		...readFileSync(join(dir, 'index.ts'), 'utf8').matchAll(
+			/PickAuth<([^>]+)>/g,
+		),
+	].map((match) => match[1]!);
+	if (offered.length > 0 && !offered.some((types) => types.includes(authType)))
+		return null;
+
+	const declared: Record<string, ConnectField> = connect?.fields ?? {};
+	const fields = [...(plugin.authConfig?.[authType]?.account ?? [])].filter(
+		(field) => field !== authType && !WEBHOOK_FIELD.test(field),
+	);
+	const run: Run = {
+		authType,
+		connect,
+		fields,
+		reached: [],
+		needed: {},
+		said: '',
+	};
+	const check = connect?.check && 'op' in connect.check ? connect.check : null;
+	if (check) {
+		const meta = plugin.endpointMeta?.[check.op];
+		const input = plugin.endpointSchemas?.[check.op]?.input;
+		if (!meta) run.checkProblem = `there is no ${check.op}`;
+		else if (meta.riskLevel !== 'read')
+			run.checkProblem = `${check.op} is not a read`;
+		else if (input && !input.safeParse(check.args ?? {}).success)
+			run.checkProblem = `${check.op} needs input that connect.check.args doesn't give`;
+	}
+	if (fields.length === 0) return run;
+
+	const examples = docs.apiExamples ?? {};
+	const argsOf = (op: string) =>
+		op === check?.op ? check.args : examples[op]?.args;
+	const reads = Object.entries(plugin.endpointMeta ?? {})
+		.filter(([, meta]) => meta.riskLevel === 'read')
+		.map(([op]) => op)
+		.filter(
+			(op) =>
+				op !== check?.op &&
+				(examples[op] ||
+					(plugin.endpointSchemas?.[op]?.input?.safeParse({}).success ?? true)),
+		);
+	// Spread over the whole API: neighbours often share one group's special needs.
+	const step = Math.max(1, Math.floor(reads.length / FIRST_OPS));
+	const ops = [
+		...(check ? [check.op] : []),
+		...reads.filter((_, i) => i % step === 0),
+		...reads.filter((_, i) => i % step !== 0),
+	];
+
+	const options = fields.map((field) => {
+		const example = declared[field]?.example;
+		return example ? [example] : guesses(field, docs.domain ?? `${id}.com`);
+	});
+	const key = declared[authType]?.example ?? 'corsair-check-abcdefghijklmnop';
+	const rounds = Math.max(...options.map((values) => values.length));
+	const filled = (round: number) => {
+		const values: Record<string, string> = { [authType]: key };
+		fields.forEach((field, i) => {
+			values[field] = options[i]![Math.min(round, options[i]!.length - 1)]!;
+		});
+		return values;
+	};
+
+	// A field is needed only when no read runs without it: some serve one part of the API (Brave Search's admin key).
+	const open = new Set(fields.filter((field) => !declared[field]?.required));
+	const until = Date.now() + PLUGIN_MS;
+	let round: number | null = null;
+	for (const [i, op] of ops.entries()) {
+		if (round === null && i >= FIRST_OPS * 2) break;
+		if (round !== null && (open.size === 0 || Date.now() > until)) break;
+		const tries: number[] =
+			round === null ? Array.from({ length: rounds }, (_, i) => i) : [round];
+		for (const attempt of tries) {
+			const values = filled(attempt);
+			const full = await call(make, id, authType, values, op, argsOf(op));
+			run.said ||= full.said;
+			if (!full.reached) continue;
+			round = attempt;
+			run.reached.push(op);
+			for (const field of [...open]) {
+				const { [field]: _, ...rest } = values;
+				const without = await call(make, id, authType, rest, op, argsOf(op));
+				if (without.reached) {
+					open.delete(field);
+					delete run.needed[field];
+				} else run.needed[field] = without.said.slice(0, 160);
+			}
+			break;
+		}
+	}
+	return run;
+}
+
+export async function problemsWith(id: string): Promise<string[]> {
+	const run = await runPlugin(id);
+	if (!run) return [];
+	const declared = run.connect?.fields ?? {};
+	const problems: string[] = [];
+	if (!run.connect?.check)
+		problems.push(
+			'takes a key, and connect.check is missing: name a free read that needs the key (op), or say why there is none (none)',
+		);
+	if (run.checkProblem) problems.push(`connect.check: ${run.checkProblem}`);
+	for (const [field, said] of Object.entries(run.needed))
+		if (!declared[field]?.required && !declared[field]?.needed_for)
+			problems.push(
+				`no read runs with ${field} empty ("${said}"): mark connect.fields.${field} as required, or say what it is needed_for`,
+			);
+	const unknown = run.fields.filter((field) => !declared[field]);
+	if (run.reached.length === 0 && unknown.length > 0)
+		problems.push(
+			`couldn't be run with made-up values ("${run.said.slice(0, 140)}"): list ${unknown.join(', ')} under connect.fields, each with required, optional or an example of the right shape`,
+		);
+	return problems;
+}
+
+function changedPlugins(ref: string): string[] {
+	const files = execFileSync(
+		'git',
+		['diff', '--name-only', ref, '--', 'packages'],
+		{
+			cwd: ROOT,
+			encoding: 'utf8',
+			maxBuffer: 64 * 1024 * 1024,
+		},
+	);
+	const changed = new Set(files.split('\n').map((file) => file.split('/')[1]));
+	return listPluginDirs(join(ROOT, 'packages')).filter(
+		(id) =>
+			changed.has(id) &&
+			existsSync(join(ROOT, 'packages', id, 'plugin-docs.yaml')),
+	);
+}
+
+/** An imported plugin stays in memory, so a long list is shared out between processes of this many. */
+const BATCH = 40;
+
+async function inBatches(ids: string[]): Promise<boolean> {
+	const queue: string[][] = [];
+	for (let i = 0; i < ids.length; i += BATCH)
+		queue.push(ids.slice(i, i + BATCH));
+	let ok = true;
+	const worker = async () => {
+		for (let batch = queue.shift(); batch; batch = queue.shift())
+			ok =
+				(await new Promise<boolean>((done) =>
+					spawn(
+						process.execPath,
+						[...process.execArgv, fileURLToPath(import.meta.url), ...batch!],
+						{ stdio: ['ignore', 'ignore', 'inherit'] },
+					).on('close', (code) => done(code === 0)),
+				)) && ok;
+	};
+	const workers = Math.max(1, Math.min(4, availableParallelism() - 1));
+	await Promise.all(Array.from({ length: workers }, worker));
+	return ok;
+}
+
+async function main() {
+	const args = process.argv.slice(2);
+	const ids =
+		args[0] === '--changed'
+			? changedPlugins(args[1] ?? 'HEAD^1')
+			: args.length > 0
+				? args
+				: listPluginDirs(join(ROOT, 'packages'));
+	if (ids.length > BATCH) {
+		const ok = await inBatches(ids);
+		if (ok) console.log(`connect blocks OK for ${ids.length} plugin(s).`);
+		process.exit(ok ? 0 : 1);
+	}
+	// A plugin's own logs, and a request it left running, say nothing about the check.
+	const { log, error } = console;
+	console.log = console.warn = console.error = () => {};
+	process.on('unhandledRejection', () => {});
+	let failed = 0;
+	for (const id of ids) {
+		let problems: string[];
+		try {
+			problems = await problemsWith(id);
+		} catch (err) {
+			problems = [
+				`couldn't be checked: ${err instanceof Error ? err.message : err}`,
+			];
+		}
+		for (const problem of problems) error(`[ERROR] [${id}] ${problem}`);
+		if (problems.length > 0) failed++;
+	}
+	if (failed > 0) {
+		error(
+			`${failed} of ${ids.length} plugin(s) need a connect block. See scripts/plugin-connect.ts for what goes in it.`,
+		);
+		process.exit(1);
+	}
+	log(`connect blocks OK for ${ids.length} plugin(s).`);
+	process.exit(0);
+}
+
+if (
+	process.argv[1] &&
+	resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+)
+	await main();

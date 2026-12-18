@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import { it } from 'node:test';
+import { connectProblems, readConnect } from './plugin-connect.ts';
+
+const plugin = {
+	auth: [
+		{ authType: 'api_key', accountFields: ['api_key', 'site', 'hook_id'] },
+		{ authType: 'oauth_2', accountFields: ['access_token'] },
+	],
+	api: [
+		{ shortPath: 'me.get', riskLevel: 'read', input: { fields: [] } },
+		{
+			shortPath: 'items.get',
+			riskLevel: 'read',
+			input: { fields: [{ key: 'id' }, { key: 'page', optional: true }] },
+		},
+		{ shortPath: 'items.create', riskLevel: 'write' },
+	],
+};
+const problems = (connect: unknown) => connectProblems(connect, plugin);
+
+it('takes a full block, and none at all', () => {
+	const connect = readConnect(`
+displayName: Acme
+connect:
+  start_with: oauth_2
+  fields:
+    api_key: { label: API token }
+    site: { required: true, example: acme }
+    hook_id: { optional: true }
+  check:
+    op: items.get
+    args: { id: "1" }
+    refused: { status: 403, says: api key not found }
+`);
+	assert.deepEqual(problems(connect), []);
+	assert.deepEqual(problems(readConnect('displayName: Acme')), []);
+	assert.deepEqual(
+		problems({ check: { none: 'every read costs credits' } }),
+		[],
+	);
+});
+
+it('refuses a field or a sign-in the plugin does not have', () => {
+	assert.match(problems({ fields: { sites: {} } })[0]!, /sites is not a field/);
+	assert.match(problems({ start_with: 'bot_token' })[0]!, /start_with/);
+	assert.match(
+		problems({ fields: { site: { required: true, optional: true } } })[0]!,
+		/required and optional/,
+	);
+	assert.deepEqual(
+		problems({ fields: { site: { needed_for: 'exports' } } }),
+		[],
+	);
+	assert.match(
+		problems({
+			fields: { site: { required: true, needed_for: 'exports' } },
+		})[0]!,
+		/required and needed_for/,
+	);
+	assert.match(
+		problems({ fields: { site: { requried: true } } })[0]!,
+		/requried/,
+	);
+});
+
+it('refuses a check that would change something, or that can not run', () => {
+	assert.match(problems({ check: { op: 'items.create' } })[0]!, /not a read/);
+	assert.match(problems({ check: { op: 'items.get' } })[0]!, /also needs id/);
+	assert.match(problems({ check: { op: 'nope' } })[0]!, /doesn't exist/);
+	assert.match(problems({ check: { none: '' } })[0]!, /must say why/);
+	// Words this short match answers that have nothing to do with the key.
+	assert.match(
+		problems({
+			check: { op: 'me.get', refused: { status: 403, says: 'no' } },
+		})[0]!,
+		/6 characters/,
+	);
+});
