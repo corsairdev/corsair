@@ -6,11 +6,13 @@ import type {
 	CorsairPluginContext,
 	KeyBuilderContext,
 	PickAuth,
+	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	CustomFields,
 	Earnings,
@@ -42,7 +44,7 @@ import { errorHandlers } from './error-handlers';
 import { GumroadSchema } from './schema';
 
 export type GumroadPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	hooks?: InternalGumroadPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -621,6 +623,12 @@ export const gumroadEndpointSchemas = {
 	typeof gumroadEndpointsNested
 >;
 
+const authConfig = {
+	api_key: {},
+	oauth_2: {},
+	managed: {},
+} as const satisfies PluginAuthConfig;
+const TOKEN_URL = 'https://gumroad.com/oauth/token';
 const defaultAuthType = 'api_key' as const;
 
 const gumroadEndpointMeta = {
@@ -1027,7 +1035,8 @@ export type BaseGumroadPlugin<T extends GumroadPluginOptions> = CorsairPlugin<
 	typeof gumroadEndpointsNested,
 	{},
 	T,
-	typeof defaultAuthType
+	typeof defaultAuthType,
+	typeof authConfig
 >;
 
 export type InternalGumroadPlugin = BaseGumroadPlugin<GumroadPluginOptions>;
@@ -1059,6 +1068,28 @@ const TOKEN_FREE_OPERATIONS = new Set([
 	'licenses.verify',
 ]);
 
+// Gumroad issues a refresh token but no expiry. Core otherwise rotates managed
+// tokens on every call and invents a one-hour expiry after the first refresh.
+// Supply a non-expiring cache view only to the resolver. Keep the real store's
+// single-flight lock and forward its forced refresh for a 401.
+async function withGumroadExpiry<
+	T extends Exclude<GumroadKeyBuilderContext, { authType: 'api_key' }>,
+>(ctx: T, resolve: (context: T) => Promise<string>) {
+	const context = {
+		...ctx,
+		keys: {
+			...ctx.keys,
+			get_expires_at: async () => String(Number.MAX_SAFE_INTEGER),
+			set_expires_at: async () => {},
+		},
+	};
+	const token = await resolve(context);
+	const refresh = (context as T & { _refreshAuth?: () => Promise<string> })
+		._refreshAuth;
+	if (refresh) Object.assign(ctx, { _refreshAuth: refresh });
+	return token;
+}
+
 export function gumroad<const T extends GumroadPluginOptions>(
 	incomingOptions: GumroadPluginOptions & T = {} as GumroadPluginOptions & T,
 ): ExternalGumroadPlugin<T> {
@@ -1070,25 +1101,72 @@ export function gumroad<const T extends GumroadPluginOptions>(
 		id: 'gumroad',
 		schema: GumroadSchema,
 		options: options,
+		authConfig,
 		hooks: options.hooks,
 		endpoints: gumroadEndpointsNested,
 		webhooks: {},
+		oauthConfig: {
+			providerName: 'Gumroad',
+			authUrl: 'https://gumroad.com/oauth/authorize',
+			tokenUrl: TOKEN_URL,
+			tokenAuthMethod: 'body',
+			requiresRegisteredRedirect: true,
+			scopes: [
+				'view_profile',
+				'edit_profile',
+				'edit_products',
+				'edit_emails',
+				'view_sales',
+				'mark_sales_as_shipped',
+				'edit_sales',
+				'view_payouts',
+				'view_tax_data',
+			],
+		},
 		endpointMeta: gumroadEndpointMeta,
 		endpointSchemas: gumroadEndpointSchemas,
 		pluginWebhookMatcher: () => false,
 		errorHandlers: mergeErrorHandlers(errorHandlers, options.errorHandlers),
 		keyBuilder: async (ctx: GumroadKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) {
-				return options.key;
+			if (source !== 'endpoint')
+				throw new AuthMissingError('gumroad', ctx.authType ?? options.authType);
+			const mode = ctx.authType ?? options.authType;
+			// Public pages run on seller subdomains. Never forward an OAuth token.
+			if (
+				mode !== 'api_key' &&
+				TOKEN_FREE_OPERATIONS.has(ctx.meteredOperationId ?? '')
+			)
+				return '';
+			// Core may omit the auth type without storage. Managed always needs Hub.
+			if (
+				ctx.authType === 'managed' ||
+				(ctx.authType === undefined && options.authType === 'managed')
+			) {
+				if (!ctx.keys) throw new AuthMissingError('gumroad', 'managed');
+				return withGumroadExpiry(ctx, (tokenContext) =>
+					resolveManagedAccessToken(tokenContext, 'gumroad'),
+				);
 			}
-
-			if (source === 'endpoint' && ctx.authType === 'api_key') {
+			if (options.key) return options.key;
+			if (
+				ctx.authType === 'oauth_2' ||
+				(ctx.authType === undefined && options.authType === 'oauth_2')
+			) {
+				if (!ctx.keys) throw new AuthMissingError('gumroad', 'oauth_2');
+				return withGumroadExpiry(ctx, (tokenContext) =>
+					getOAuthAccessToken(tokenContext, {
+						plugin: 'gumroad',
+						tokenUrl: TOKEN_URL,
+						tokenAuthMethod: 'body',
+					}),
+				);
+			}
+			if (ctx.authType === 'api_key') {
 				const res = await ctx.keys.get_api_key();
 				if (res) return res;
 			}
 
 			if (
-				source === 'endpoint' &&
 				ctx.meteredOperationId !== undefined &&
 				TOKEN_FREE_OPERATIONS.has(ctx.meteredOperationId)
 			) {
