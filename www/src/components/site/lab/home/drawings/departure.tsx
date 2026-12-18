@@ -70,6 +70,21 @@ export function Departure() {
 					})}
 					opacity=".58"
 				/>
+				<path
+					d={repeat(31, (i) => {
+						const k = 1 / (1 + i / 45);
+						const x = 930 - (930 - 146) * k;
+						return `M${x.toFixed(1)} ${(92 - 77 * k).toFixed(1)}v${(93 * k).toFixed(1)}`;
+					})}
+					opacity=".8"
+				/>
+				<path
+					d={repeat(
+						6,
+						(i) => `M146 ${17 + i * 16}L460 ${(47 + i * 9.6).toFixed(1)}`,
+					)}
+					strokeWidth="2"
+				/>
 				<path d={arc(146) + 'V109H-146V0Z'} fill={paper} strokeWidth="3" />
 				<path
 					d={
@@ -180,6 +195,23 @@ export function Departure() {
 								fill={blue}
 								fillOpacity=".66"
 							/>
+							<path
+								d={
+									repeat(9, (i) => `M${30 + i * 18} 24h14`) +
+									repeat(
+										4,
+										(i) =>
+											ring(38 + i * 36, 34, 3) +
+											`M${33 + i * 36} 41q5 -8 10 0Z`,
+									)
+								}
+								fill={paper}
+								strokeWidth="1"
+							/>
+							<path
+								d="M8 57H16M196 57H207M11 46V56M203 46V56M2 84H-4M225 84H229"
+								strokeWidth="2.4"
+							/>
 							<path d="M2 52H224V60H2ZM11 81H210V87H11Z" fill={blue} />
 							<path
 								d={
@@ -190,6 +222,12 @@ export function Departure() {
 								}
 								strokeWidth="2"
 								fill={paper}
+							/>
+							<path
+								d={repeat(4, (i) =>
+									ring(22 + (i % 2) * 25 + Math.floor(i / 2) * 150, 87, 4),
+								)}
+								fill={blue}
 							/>
 						</g>
 					))}

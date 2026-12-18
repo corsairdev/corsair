@@ -1,96 +1,53 @@
-import { GITHUB_URL } from '@/lib/site-links';
-import { AppMark } from './app-mark';
-import { now } from './arrivals.json';
 import { apps } from './catalog.json';
 import { counts } from './counts';
+import { Lookup } from './lookup';
+import operations from './operations.json';
 import { home } from './products';
+import { unavailable } from './task';
 
-const google =
-	'https://developers.google.com/workspace/guides/mcp-server-tools';
-
-// Count named tools across available groups. Stripe documents the underlying
-// methods reachable by its general tools, which is a closer comparison.
-export const comparisons = [
-	[
-		'github',
-		'97 tools',
-		'All local toolsets',
-		'https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/README.md',
-	],
-	[
-		'stripe',
-		'152 API methods',
-		'Supported methods',
-		'https://docs.stripe.com/mcp#apis',
-	],
-	[
-		'sentry',
-		'86 tools',
-		'All skills',
-		'https://github.com/getsentry/sentry-mcp/tree/a302b4b25ae36789bd127dcd035a53851ad2cf2f/packages/mcp-core/src',
-	],
-	[
-		'supabase',
-		'41 tools',
-		'All documented groups',
-		'https://supabase.com/docs/guides/ai-tools/mcp#available-tools',
-	],
-	['googlechat', '14 tools', 'Chat v1', google],
-	['googledocs', '2 tools', 'Docs v1', google],
-	['googleslides', '4 tools', 'Slides v1', google],
-	['googlesheets', '9 tools', 'Sheets v1', google],
-];
+const featured: Record<string, string[]> = {
+	github: ['pullRequests.list', 'issues.create', 'pullRequests.merge'],
+	gmail: ['threads.get', 'drafts.create', 'messages.send'],
+	slack: ['messages.search', 'channels.list', 'messages.post'],
+	stripe: ['charges.list', 'charges.get', 'refunds.create'],
+	linear: ['issues.search', 'comments.create', 'issues.update'],
+	notion: ['pages.get', 'comments.list', 'pages.update'],
+};
+// Send just three paths per app. The complete catalog stays on the server.
+const index: Record<string, string> = operations;
+const paths = Object.fromEntries(
+	apps
+		.filter((a) => !unavailable.has(a.id))
+		.map(({ id }) => {
+			const all = index[id].split(' ');
+			const selected = featured[id]?.filter((path) => all.includes(path)) ?? [];
+			if (!selected.length) {
+				const sorted = all.sort((a, b) => a.length - b.length);
+				const resources = new Set<string>();
+				for (const path of sorted) {
+					const resource = path.split('.')[0];
+					if (resources.has(resource)) continue;
+					selected.push(path);
+					resources.add(resource);
+					if (selected.length === 3) break;
+				}
+				for (const path of sorted) {
+					if (selected.length === 3) break;
+					if (!selected.includes(path)) selected.push(path);
+				}
+			}
+			return [id, selected];
+		}),
+);
 export function Coverage() {
 	return (
 		<section id="coverage" className="as-width as-slice">
 			<h2>One MCP server, {counts.operations} API operations.</h2>
-			<p>
-				From GitHub pull requests to Stripe refunds, your agent can look up each
-				action by name.
-			</p>
-			<table>
-				<thead>
-					<tr>
-						<th>App</th>
-						<th>Corsair operations</th>
-						<th>Vendor’s MCP</th>
-					</tr>
-				</thead>
-				<tbody>
-					{comparisons.slice(0, 6).map(([id, tools, scope, url]) => {
-						const app = apps.find((a) => a.id === id);
-						if (!app) return null;
-						return (
-							<tr key={id}>
-								<th scope="row">
-									<a href={home + '/integrations/' + id}>
-										<AppMark id={id} />
-										{app.name}
-									</a>
-								</th>
-								<td>{app.count.toLocaleString('en-US')}</td>
-								<td>
-									<a
-										href={url}
-										title={scope}
-										aria-label={app.name + ' MCP · ' + tools + ' · ' + scope}
-									>
-										{tools}
-									</a>
-								</td>
-							</tr>
-						);
-					})}
-				</tbody>
-			</table>
-			<div className="as-source">
-				<span>One MCP tool can cover several API operations.</span>
-				<a
-					href={GITHUB_URL + '/blob/' + now.sha + '/explorer/data/catalog.json'}
-				>
-					SDK catalog · {now.date}
-				</a>
-			</div>
+			<p>Look up an app to see what your agent can read or change.</p>
+			<Lookup paths={paths} featured={Object.keys(featured)} />
+			<a className="as-link" href={home + '/integrations'}>
+				Browse all integrations
+			</a>
 		</section>
 	);
 }

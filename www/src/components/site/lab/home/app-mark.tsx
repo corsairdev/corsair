@@ -4,7 +4,7 @@ export function AppMark({ id }: { id: string }) {
 			aria-hidden="true"
 			className="as-mark"
 			style={{
-				backgroundImage: 'url(/plugin-icons/' + id + '?theme=light&v=4)',
+				backgroundImage: 'url(/lab/home/marks/' + id + ')',
 			}}
 		/>
 	);

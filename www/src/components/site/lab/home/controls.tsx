@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Barrier } from './instruments';
+import { Checkpoint } from './drawings/checkpoint';
+import './drawings/print.css';
 import { OnView } from './on-view';
 
 export function Copy({ text, label }: { text: string; label?: string }) {
@@ -73,17 +74,17 @@ export function Copy({ text, label }: { text: string; label?: string }) {
 const modes = [
 	{
 		name: 'Read',
-		note: 'Reads only. Writes are refused.',
+		note: 'Only reads run. Writes and destructive calls are blocked.',
 		actions: ['Runs', 'Blocked', 'Blocked'],
 	},
 	{
 		name: 'Cautious',
-		note: 'Writes go through. A destructive call needs approval.',
+		note: 'Reads and writes run. Destructive calls need approval.',
 		actions: ['Runs', 'Runs', 'Ask first'],
 	},
 	{
 		name: 'Strict',
-		note: 'A write needs approval. Destructive calls are refused.',
+		note: 'Reads run. Writes need approval. Destructive calls are blocked.',
 		actions: ['Runs', 'Ask first', 'Blocked'],
 	},
 	{
@@ -92,10 +93,9 @@ const modes = [
 		actions: ['Runs', 'Runs', 'Runs'],
 	},
 ];
-const examples = ['List charges', 'Update issue', 'Issue refund'];
 
 export function Approvals({ hero = false }: { hero?: boolean }) {
-	const [mode, setMode] = useState(modes[3]);
+	const [mode, setMode] = useState(modes[hero ? 3 : 1]);
 	return (
 		<div
 			className={hero ? 'as-mode-preview' : 'as-width as-half as-slice'}
@@ -122,18 +122,16 @@ export function Approvals({ hero = false }: { hero?: boolean }) {
 				<p className="as-explanation" aria-live="polite">
 					{mode.note}
 				</p>
+				{!hero && (
+					<p className="as-review">
+						New links start Open. When Corsair asks, review the app, action and
+						exact arguments. Approval covers one call, once.
+					</p>
+				)}
 			</div>
-			<div className="as-gates" aria-live="polite">
-				{mode.actions.map((state, i) => (
-					<div key={examples[i]}>
-						<OnView className="as-sketch">
-							<Barrier state={state} />
-						</OnView>
-						<strong>{examples[i]}</strong>
-						<span data-status={state}>{state}</span>
-					</div>
-				))}
-			</div>
+			<OnView className="ad-access">
+				<Checkpoint states={mode.actions} />
+			</OnView>
 		</div>
 	);
 }

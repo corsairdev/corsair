@@ -1,21 +1,23 @@
 import Link from 'next/link';
 import { formatPostDate } from '@/lib/blog';
 import { getBuiltWith } from '@/lib/built-with';
-import { GITHUB_URL } from '@/lib/site-links';
+import { GITHUB_URL, MCP_URL } from '@/lib/site-links';
 import { getGithubStarCount } from '@/server/github-stars';
 import { AppMark } from './app-mark';
 import { now, then } from './arrivals.json';
-import { Approvals } from './controls';
+import { Approvals, Copy } from './controls';
 import { counts } from './counts';
 import { Coverage } from './coverage';
 import { Drawing } from './drawing';
+import { Departure } from './drawings/departure';
+import { StoryArt } from './drawings/illustration';
 import type { Questions } from './faq';
 import { Cases, FAQ, Frame, Hero, Section } from './frame';
 import { journal } from './journal';
-import { free, freeSummary, pricingQuestions } from './plans';
+import { free, freeSummary, paidSummary, pricingQuestions } from './plans';
 import { Prices } from './prices';
 import type { Product } from './products';
-import { home, products, slugs } from './products';
+import { home, products, prompt, slugs } from './products';
 import { snapshot } from './rates';
 import { RunLog } from './run-log';
 import { Station } from './station';
@@ -80,6 +82,29 @@ function Route() {
 				extra payment.”
 			</p>
 			<RunLog />
+			<div className="as-grid as-run-notes">
+				<article id="sign-in">
+					<h3>Sign in once.</h3>
+					<p>
+						Use the app’s sign-in screen. For managed OAuth connections, Corsair
+						refreshes the token as it expires.
+					</p>
+				</article>
+				<article>
+					<h3>Read a file in parts.</h3>
+					<p>
+						Your agent can read a document one page at a time and pass its file
+						ID to another app that accepts files.
+					</p>
+				</article>
+				<article>
+					<h3>Hold the refund.</h3>
+					<p>
+						In Cautious mode, the Linear update goes through. The Stripe refund
+						waits for your approval.
+					</p>
+				</article>
+			</div>
 		</Section>
 	);
 }
@@ -88,20 +113,93 @@ const examples: Record<Product, [string, string, string][]> = {
 	apps: [
 		['gmail', 'Gmail · Work', 'Strict'],
 		['gmail', 'Gmail · Personal', 'Read'],
+		['linear', 'Linear · Product', 'Cautious'],
+		['stripe', 'Stripe · Billing', 'Cautious'],
 	],
 	agents: [
+		['stripe', 'Claude · Requested refund', 'Held'],
+		['linear', 'Claude · Updated issue', '10:02'],
 		['stripe', 'Claude · Listed charges', '10:02'],
-		['linear', 'Claude · Updated issue', '10:03'],
+		['gmail', 'Codex · Read thread', '09:58'],
 	],
 	team: [
 		['github', 'GitHub · Engineering', 'Read only'],
-		['', 'Shared with Design', 'Expires Dec 24'],
+		['', 'Shared with', 'Design team'],
+		['', 'Access ends', 'Dec 24'],
+		['', 'Recipient link', 'Research'],
 	],
 	board: [
 		['', 'Triage duplicate charge', 'Claimed by billing'],
-		['', 'billing · Found both payments.', '10:04'],
+		['', 'billing · Checking Stripe.', '10:02'],
+		['', 'billing · Found both payments.', '10:02'],
+		['', 'support · I’ll draft the reply.', '10:03'],
 	],
 };
+const features: Record<Product, [string, string[]]> = {
+	apps: [
+		'Give your agent different rules for your work and personal inboxes.',
+		['Multiple accounts', 'App permissions', 'Approval modes'],
+	],
+	agents: [
+		'Open a session to inspect its calls or sign that agent out.',
+		['Sign-ins', 'Call history', 'Sign out'],
+	],
+	team: [
+		'Choose a person or a whole team and set a date for access to end.',
+		['Read or write', 'Expiry', 'Stop sharing'],
+	],
+	board: [
+		'One agent takes the task while the others follow its progress in the thread.',
+		['Channels', 'Task claims', 'Replies'],
+	],
+};
+function ConnectAgent() {
+	return (
+		<Section className="as-rule as-connect">
+			<div className="as-heading">
+				<h2>Connect your agent to Corsair.</h2>
+				<Link className="as-link" href={home + '/connect'}>
+					Setup for 30+ agents
+				</Link>
+			</div>
+			<div className="as-grid">
+				{[
+					[
+						'Prompt',
+						'Ask Claude Code or Codex to walk you through setup.',
+						prompt,
+						'Connect an agent',
+						'/connect',
+					],
+					[
+						'MCP',
+						'Add this server in ChatGPT, Claude or Cursor and sign in.',
+						MCP_URL,
+						'Choose your apps',
+						'/integrations',
+					],
+					[
+						'SDK',
+						'Call app operations from your own TypeScript agent.',
+						'npm install corsair',
+						'Use the SDK',
+						'/developers',
+					],
+				].map(([name, copy, value, label, path]) => (
+					<article key={name}>
+						<h3>{name}</h3>
+						<p>{copy}</p>
+						<Copy text={value} />
+						<Link href={home + path} className="as-link">
+							{label}
+						</Link>
+					</article>
+				))}
+			</div>
+		</Section>
+	);
+}
+
 function Products() {
 	return (
 		<Section>
@@ -118,7 +216,14 @@ function Products() {
 								<h3>{name}</h3>
 								<span className="as-link">Explore {name}</span>
 							</div>
-							<p>{line}</p>
+							<p>
+								{line} {features[slug][0]}
+							</p>
+							<div className="as-traits">
+								{features[slug][1].map((feature) => (
+									<span key={feature}>{feature}</span>
+								))}
+							</div>
 							<ul>
 								{examples[slug].map(([app, label, value]) => (
 									<li key={label}>
@@ -132,6 +237,21 @@ function Products() {
 					);
 				})}
 			</div>
+			<nav className="as-also" aria-label="Also in Corsair">
+				<strong>Also in Corsair</strong>
+				{[
+					['Approvals', '/approvals'],
+					['Managed sign-in', '#sign-in'],
+					['Search', '#search'],
+					['Skills', '/skills'],
+					['Paid APIs', '/paid-apis'],
+					['Webhooks', '/developers#webhooks'],
+				].map(([name, path]) => (
+					<a key={path} href={home + path}>
+						{name}
+					</a>
+				))}
+			</nav>
 		</Section>
 	);
 }
@@ -145,19 +265,27 @@ function Security() {
 				{[
 					[
 						'credentials',
-						'Corsair encrypts credentials separately for each account.',
+						'Separate account keys',
+						'Corsair Cloud encrypts each account’s credentials with a separate key. Only the runtime attaches them to a call.',
+						'How encryption works',
 					],
 					[
 						'permissions',
-						'You can review the exact arguments and approve a single call.',
+						'Read-only access',
+						'A Read link blocks changes, even when an app or account would otherwise allow a write.',
+						'How permissions work',
 					],
 					[
 						'retention',
-						'Stored files expire after 30 days unless you choose to keep them.',
+						'Expiring files',
+						'Download links last one hour. Stored files expire after 30 days unless you choose to keep them.',
+						'File retention',
 					],
-				].map(([id, line]) => (
+				].map(([id, title, line, label]) => (
 					<Link key={id} href={home + '/security#' + id}>
-						{line}
+						<h3>{title}</h3>
+						<p>{line}</p>
+						<span className="as-link">{label}</span>
 					</Link>
 				))}
 			</div>
@@ -169,7 +297,7 @@ async function Updates() {
 	return (
 		<Section className="as-news">
 			<div className="as-heading">
-				<h2>New guides for working with agents.</h2>
+				<h2>Guides to choosing and connecting tools.</h2>
 				<Link className="as-link" href="/lab/home/blog">
 					All posts
 				</Link>
@@ -182,6 +310,8 @@ async function Updates() {
 							{formatPostDate(post.publishedAt)}
 						</time>
 						<h3>{post.title}</h3>
+						<p>{post.description}</p>
+						<StoryArt slug={post.slug} />
 					</Link>
 				))}
 			</div>
@@ -200,11 +330,29 @@ const questions: Questions = {
 		],
 		[
 			'Which agents can I use?',
-			'Claude, ChatGPT, Cursor and Codex are among the clients with setup guides. You can connect several agents to the same link.',
+			'Corsair has setup guides for 31 clients, including Claude, ChatGPT, Cursor and Codex. You can connect several agents to the same link.',
 		],
 		[
 			'Do I need to write code?',
 			'No. Choose your apps, sign in and give your agent the MCP URL. You can ask for work in plain language.',
+		],
+	],
+	Access: [
+		[
+			'How many tools does my agent load?',
+			'Most links expose seven tools. Your agent uses list_operations to look up app actions and their arguments when it needs them.',
+		],
+		[
+			'How far back can I check a call?',
+			'Activity keeps 30 days of calls. Filter by agent or app, then open a call to see its actions.',
+		],
+		[
+			'How many times can I share one account?',
+			'One connected account can have up to 50 shares. You can share it with individual people or a whole team.',
+		],
+		[
+			'Can I run a task on a schedule?',
+			'Personal schedules and app triggers require a Corsair repo. Every team can schedule messages on its board.',
 		],
 	],
 	Security: [
@@ -227,6 +375,7 @@ const questions: Questions = {
 	],
 	Pricing: [
 		['What comes with ' + free.name + '?', freeSummary],
+		['What do the paid plans include?', paidSummary],
 		...pricingQuestions,
 		[
 			'Where can I see my balance?',
@@ -236,7 +385,7 @@ const questions: Questions = {
 };
 export function Home() {
 	return (
-		<Frame>
+		<Frame scene={<Departure />}>
 			<Hero
 				ticket={<Ticket />}
 				title={
@@ -263,6 +412,7 @@ export function Home() {
 				<Tools />
 			</Section>
 			<Products />
+			<ConnectAgent />
 			<Section band className="as-half">
 				<div>
 					<h2>

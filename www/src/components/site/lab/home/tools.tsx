@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DOCS_URL, MCP_DOCS_URL } from '@/lib/site-links';
 import { Copy } from './controls';
 import './tools.css';
@@ -90,8 +90,16 @@ function Example({ title, code }: { title: string; code: string }) {
 }
 export function Tools() {
 	const [tool, setTool] = useState(tools[1]);
+	useEffect(() => {
+		function showSearch() {
+			if (location.hash === '#search') setTool(tools[0]);
+		}
+		showSearch();
+		window.addEventListener('hashchange', showSearch);
+		return () => window.removeEventListener('hashchange', showSearch);
+	}, []);
 	return (
-		<div className="as-tools">
+		<div id="search" className="as-tools">
 			<div>
 				<h2>Your agent looks up tools as it works.</h2>
 				<div

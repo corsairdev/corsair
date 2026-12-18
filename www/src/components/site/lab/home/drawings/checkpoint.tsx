@@ -106,7 +106,10 @@ export function Checkpoint({ states }: { states: string[] }) {
 			<div className="as-gates" aria-live="polite">
 				{states.map((state, i) => (
 					<div key={examples[i][1]}>
-						<code>{examples[i][1]}</code>
+						<code>
+							<span className="sr-only">{examples[i][0]} </span>
+							{examples[i][1]}
+						</code>
 						<strong>{examples[i][2]}</strong>
 						<span data-status={state}>{state}</span>
 					</div>

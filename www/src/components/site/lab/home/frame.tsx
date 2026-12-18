@@ -2,9 +2,12 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { escapeJsonLd } from '@/lib/integration-seo';
 import { CLAIM_HREF, DOCS_URL, GITHUB_URL, MCP_URL } from '@/lib/site-links';
+import { useCaseAppName } from '@/lib/use-cases';
+import { AppMark } from './app-mark';
 import { cases } from './cases';
 import { Copy } from './controls';
 import { Terminus } from './details';
+import { StoryArt } from './drawings/illustration';
 import type { Questions } from './faq';
 import { QuestionsList } from './faq';
 import { Brand, Connect, Header } from './header';
@@ -139,16 +142,13 @@ export function Cases({
 					<Link key={slug} href={'/lab/home/use-cases/' + slug}>
 						<div className="as-icons">
 							{apps.map((id) => (
-								<i
-									key={id}
-									style={{
-										backgroundImage: `url(/plugin-icons/${id}?theme=light&v=4)`,
-									}}
-								/>
+								<AppMark id={id} key={id} />
 							))}
+							<span>{apps.map(useCaseAppName).join(' · ')}</span>
 						</div>
 						<h3>{name}</h3>
 						<p>{summary}</p>
+						<StoryArt slug={slug} />
 					</Link>
 				))}
 			</div>
@@ -184,7 +184,7 @@ export function FAQ({ groups }: { groups: Questions }) {
 		</Section>
 	);
 }
-function Close() {
+function Close({ scene }: { scene?: ReactNode }) {
 	return (
 		<section className="as-band as-end">
 			<div className="as-width as-slice as-half as-close">
@@ -205,8 +205,8 @@ function Close() {
 					<Copy text={MCP_URL} />
 				</div>
 			</div>
-			<OnView className="as-sketch">
-				<Terminus />
+			<OnView className={scene ? 'as-depart' : 'as-sketch'}>
+				{scene ?? <Terminus />}
 			</OnView>
 		</section>
 	);
@@ -266,16 +266,18 @@ function Footer() {
 export function Frame({
 	children,
 	closing = true,
+	scene,
 }: {
 	children: ReactNode;
 	closing?: boolean;
+	scene?: ReactNode;
 }) {
 	return (
 		<div className="ah">
 			<Header jobs={cases} />
 			<main>
 				{children}
-				{closing && <Close />}
+				{closing && <Close scene={scene} />}
 			</main>
 			<Footer />
 		</div>
