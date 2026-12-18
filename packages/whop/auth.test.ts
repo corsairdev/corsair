@@ -204,3 +204,9 @@ it('never uses the inline key for an own-app sign-in', async () => {
 			plugin.keyBuilder!(ctx as never, 'endpoint'),
 		).rejects.toBeInstanceOf(AuthMissingError);
 });
+
+it('asks for a nonce, which Whop needs with the openid scope', () => {
+	const { scopes, nonce } = whop({ authType: 'oauth_2' }).oauthConfig!;
+	expect(scopes).toContain('openid');
+	expect(nonce).toBe(true);
+});

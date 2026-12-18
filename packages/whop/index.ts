@@ -141,6 +141,8 @@ export function whop<const T extends WhopOptions>(
 				'shipment:create',
 			],
 			pkce: true,
+			// Whop refuses `openid` without one.
+			nonce: true,
 		},
 		endpointMeta,
 		endpointSchemas,
