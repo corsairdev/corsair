@@ -113,7 +113,6 @@ export function whop<const T extends WhopOptions>(
 			tokenAuthMethod: 'body',
 			requiresRegisteredRedirect: true,
 			scopes: [
-				'openid',
 				'profile',
 				'checkout_configuration:basic:read',
 				'checkout_configuration:create',

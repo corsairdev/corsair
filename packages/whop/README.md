@@ -105,7 +105,7 @@ Use `api_key` for `memberships.invite` and `subscriptions.list`, `subscriptions.
 
 Enable these scopes in your app.
 
-`openid profile checkout_configuration:basic:read checkout_configuration:create checkout_configuration:delete payment:basic:read payment:charge payment:manage member:basic:read member:manage affiliate:update membership:resync_access plan:basic:read plan:create plan:delete plan:update access_pass:basic:read access_pass:create access_pass:delete access_pass:update promo_code:basic:read promo_code:create promo_code:delete promo_code:update shipment:basic:read shipment:create`
+`profile checkout_configuration:basic:read checkout_configuration:create checkout_configuration:delete payment:basic:read payment:charge payment:manage member:basic:read member:manage affiliate:update membership:resync_access plan:basic:read plan:create plan:delete plan:update access_pass:basic:read access_pass:create access_pass:delete access_pass:update promo_code:basic:read promo_code:create promo_code:delete promo_code:update shipment:basic:read shipment:create`
 
 ## Webhooks
 
