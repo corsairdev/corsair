@@ -3,11 +3,11 @@ import type { QueryParams } from 'next-sanity';
 import { getSanityCdnClient, getSanityClient } from './client';
 
 type Reader = {
-	fetch: (
+	fetch: <T>(
 		query: string,
 		params: QueryParams,
 		options: { next: { revalidate: number; tags: string[] } },
-	) => Promise<unknown>;
+	) => Promise<T>;
 };
 
 type Readers = { api: Reader; cdn: Reader; building: boolean };
@@ -18,8 +18,11 @@ type Readers = { api: Reader; cdn: Reader; building: boolean };
 const heldForADay = { next: { revalidate: 86_400, tags: ['blog'] } };
 const heldForAMinute = { next: { revalidate: 60, tags: ['blog'] } };
 
+// `unknown` because that is what a catch gives; anything can be thrown.
 function isOverQuota(error: unknown) {
-	return (error as { statusCode?: unknown } | null)?.statusCode === 402;
+	return error instanceof Error && 'statusCode' in error
+		? error.statusCode === 402
+		: false;
 }
 
 /**
@@ -33,13 +36,13 @@ export async function readWith<T>(
 	query: string,
 	params: QueryParams = {},
 ): Promise<T> {
-	if (building) return (await cdn.fetch(query, params, heldForADay)) as T;
+	if (building) return cdn.fetch<T>(query, params, heldForADay);
 
 	try {
-		return (await api.fetch(query, params, heldForADay)) as T;
+		return await api.fetch<T>(query, params, heldForADay);
 	} catch (error) {
 		if (!isOverQuota(error)) throw error;
-		return (await cdn.fetch(query, params, heldForAMinute)) as T;
+		return cdn.fetch<T>(query, params, heldForAMinute);
 	}
 }
 

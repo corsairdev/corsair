@@ -1,17 +1,24 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { QueryParams } from 'next-sanity';
+
 import { readWith } from './read';
 
 type Options = { next: { revalidate: number; tags: string[] } };
 
-function reader(answer: () => unknown) {
+function reader(answer: () => string) {
 	const calls: Options[] = [];
 	return {
 		calls,
-		fetch: async (_query: string, _params: unknown, options: Options) => {
+		fetch: async <T>(
+			_query: string,
+			_params: QueryParams,
+			options: Options,
+		) => {
 			calls.push(options);
-			return answer();
+			// The tests only read strings; T is whatever the caller asked for.
+			return answer() as T;
 		},
 	};
 }
