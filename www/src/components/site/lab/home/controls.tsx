@@ -87,7 +87,7 @@ const modes = [
 	},
 	{
 		name: 'Open',
-		note: 'Everything, unprompted.',
+		note: 'New links start Open and run actions without asking.',
 		actions: ['Runs', 'Runs', 'Runs'],
 	},
 ];
@@ -143,16 +143,15 @@ export function Barrier({ state }: { state: string }) {
 	);
 }
 
-export function Approvals() {
+export function Approvals({ hero = false }: { hero?: boolean }) {
 	const [mode, setMode] = useState(modes[3]);
 	return (
-		<section className="as-width as-half as-slice" id="modes">
+		<div
+			className={hero ? 'as-mode-preview' : 'as-width as-half as-slice'}
+			id="modes"
+		>
 			<div>
-				<h2>
-					Which actions
-					<br />
-					need your OK?
-				</h2>
+				{!hero && <h2>You decide when your agent must ask.</h2>}
 				<div
 					className="as-options"
 					role="group"
@@ -184,6 +183,6 @@ export function Approvals() {
 					</div>
 				))}
 			</div>
-		</section>
+		</div>
 	);
 }

@@ -339,16 +339,10 @@ const descriptions = {
 	team: 'Three individually cut keys on a shared ring',
 	board: 'Station departures board showing example tasks',
 };
-export function Plate({
-	product,
-	live = false,
-}: {
-	product: Product;
-	live?: boolean;
-}) {
+export function Plate({ product }: { product: Product }) {
 	const Illustration = plates[product];
 	return (
-		<Drawing live={live}>
+		<Drawing>
 			<svg
 				className="as-draft as-plate"
 				role="img"

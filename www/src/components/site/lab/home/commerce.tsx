@@ -7,6 +7,7 @@ import { Prices } from './prices';
 import { home } from './products';
 import { snapshot } from './rates';
 import './commerce.css';
+import { RateTable } from './rate-table';
 
 const count = new Set(snapshot.rates.map((row) => row[0])).size;
 const pricing =
@@ -121,18 +122,18 @@ export function PaidApis() {
 						See all rates
 					</a>
 					<a className="as-copy" href={home + '/pricing#credits'}>
-						Convert credits
+						Estimate usage
 					</a>
 				</>
 			}
 		>
 			<Chapter
-				title="Paid APIs at a glance."
+				title="Pay for the work your agent does."
 				band
 				intro={
 					<p>
-						Choose a provider by name in your request. The same balance covers
-						all {count} providers on this board.
+						Choose a provider by name in your request. One balance covers all{' '}
+						{count} providers.
 					</p>
 				}
 			>
@@ -165,22 +166,14 @@ export function PaidApis() {
 					</li>
 				</ol>
 			</Chapter>
-			<Section className="as-half ae-full" id="rates">
-				<div>
-					<h2>Provider rates.</h2>
-					<p>
-						These are Corsair Cloud rates from <code>list_operations</code> on{' '}
-						{snapshot.date}. Check the operation before a large job.
-					</p>
-					<p>
-						At these rates, parsing ten pages with Reducto uses ten credits.
-						Splitting those pages costs another twenty.
-					</p>
-					<a className="as-link" href={home + '/pricing#credits'}>
-						Estimate a job
+			<Section id="rates" className="as-rule">
+				<div className="as-heading">
+					<h2>All API prices.</h2>
+					<a href={home + '/pricing#credits'} className="as-link">
+						Estimate usage
 					</a>
 				</div>
-				<Prices expanded />
+				<RateTable />
 			</Section>
 			<FAQ
 				groups={{

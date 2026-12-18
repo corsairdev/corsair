@@ -1,5 +1,4 @@
-import { Barrier } from '@/components/site/lab/home/controls';
-import { Archive, Safe } from '@/components/site/lab/home/details';
+import { Safe } from '@/components/site/lab/home/details';
 import { Chapter, Edition, meta } from '@/components/site/lab/home/edition';
 import { FAQ } from '@/components/site/lab/home/frame';
 import { home } from '@/components/site/lab/home/products';
@@ -32,7 +31,8 @@ export default function Page() {
 			}
 		>
 			<Chapter
-				title="Keys stay in Corsair Cloud."
+				id="credentials"
+				title="Each account has its own encryption key."
 				band
 				intro={
 					<a
@@ -46,9 +46,9 @@ export default function Page() {
 				}
 			>
 				<p>
-					Each connected account has its own encryption key. Corsair encrypts
-					API keys, OAuth tokens and synced records with AES-256-GCM. AWS Key
-					Management Service protects the workspace keys that unlock them.
+					Corsair encrypts API keys, OAuth tokens and synced records with
+					AES-256-GCM. AWS Key Management Service protects the workspace keys
+					that unlock them.
 				</p>
 				<p>
 					The runtime checks which workspace and account a request can use. A
@@ -62,14 +62,7 @@ export default function Page() {
 					to credentials and the execution environment.
 				</p>
 			</Chapter>
-			<Chapter
-				title="You decide what runs."
-				intro={
-					<div className="ae-picture">
-						<Barrier state="Ask first" />
-					</div>
-				}
-			>
+			<Chapter title="You decide what runs." id="permissions">
 				<p>
 					New links start Open. Anyone using an authorized agent on that link
 					can ask it to make changes within the connected accounts’ permissions.
@@ -86,20 +79,11 @@ export default function Page() {
 					Compare all four modes
 				</a>
 			</Chapter>
-			<Chapter
-				title="Files expire in 30 days."
-				band
-				intro={
-					<div className="ae-picture">
-						<Archive />
-					</div>
-				}
-			>
+			<Chapter title="Files expire in 30 days." band id="retention">
 				<p>
 					Corsair encrypts stored files at rest. Files expire after 30 days
 					unless you choose to keep them. A temporary download link expires
-					after one hour. That link and the stored file have different
-					lifetimes.
+					after one hour.
 				</p>
 				<p>
 					Removing a connection ends retention of its credentials and synced

@@ -14,7 +14,7 @@ export default async function Page() {
 			title={title}
 			lead={lead}
 			trail={[['Skills', '/skills']]}
-			art={<Plate product="board" live />}
+			art={<Plate product="board" />}
 			kind="CollectionPage"
 		>
 			{skillCategories.map((c, i) => (

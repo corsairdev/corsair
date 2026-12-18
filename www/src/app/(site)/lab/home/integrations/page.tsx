@@ -1,3 +1,4 @@
+import { arrivals } from '@/components/site/lab/home/arrivals.json';
 import { Coupler, Edition, meta } from '@/components/site/lab/home/edition';
 import { FAQ } from '@/components/site/lab/home/frame';
 import {
@@ -11,11 +12,11 @@ export const metadata = meta(
 	'Find apps for Claude, ChatGPT, Cursor and Codex. Explore API operations, connection options and approval modes by app.',
 );
 export default async function Page() {
-	const { rows, stamp } = await directory();
+	const { rows } = await directory();
 	const total = rows.reduce((n, row) => n + row.count, 0);
 	return (
 		<Edition
-			title="App integrations."
+			title="Connect your agent to the apps you use."
 			kind="CollectionPage"
 			trail={[['Integrations', '/integrations']]}
 			lead={
@@ -27,13 +28,18 @@ export default async function Page() {
 			}
 			art={<Coupler ids={['github', 'slack', 'gmail']} />}
 		>
+			<nav className="as-width ae-new" id="new" aria-label="New integrations">
+				<strong>Recently added</strong>
+				{arrivals
+					.flatMap(({ id }) => rows.filter((row) => row.id === id))
+					.slice(0, 6)
+					.map(({ id, name }) => (
+						<a key={id} href={'/lab/home/integrations/' + id}>
+							{name}
+						</a>
+					))}
+			</nav>
 			<Grid rows={rows} />
-			<div className="as-width ae-endnote">
-				{stamp
-					? 'Corsair SDK catalog · ' + stamp
-					: 'Corsair integrations catalog'}{' '}
-				· Counts include API operations only.
-			</div>
 			<FAQ
 				groups={{
 					Integrations: [

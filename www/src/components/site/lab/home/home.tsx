@@ -3,18 +3,17 @@ import { formatPostDate } from '@/lib/blog';
 import { getBuiltWith } from '@/lib/built-with';
 import { GITHUB_URL } from '@/lib/site-links';
 import { getGithubStarCount } from '@/server/github-stars';
+import { AppMark } from './app-mark';
 import { now, then } from './arrivals.json';
-import { Approvals, Barrier } from './controls';
+import { Approvals } from './controls';
 import { counts } from './counts';
 import { Coverage } from './coverage';
-import { Archive, Safe } from './details';
 import { Drawing } from './drawing';
 import type { Questions } from './faq';
 import { Cases, FAQ, Frame, Hero, Section } from './frame';
 import { journal } from './journal';
-import { OnView } from './on-view';
-import { Plate } from './plates';
-import { Arrivals, Prices } from './prices';
+import { Prices } from './prices';
+import type { Product } from './products';
 import { home, products, slugs } from './products';
 import { snapshot } from './rates';
 import { RunLog } from './run-log';
@@ -29,7 +28,7 @@ async function Proof() {
 		getGithubStarCount(),
 		getBuiltWith(),
 	]);
-	const projects = built?.projects.slice(0, 2);
+	const added = now.count - then.count;
 	return (
 		<div className="as-band">
 			<div className="as-width as-proof">
@@ -49,134 +48,88 @@ async function Proof() {
 						? 'SDK on GitHub'
 						: stars.toLocaleString('en-US') + ' GitHub stars'}
 				</a>
-				<div>
-					<a href="/built-with">
-						{built?.projects.length
-							? built.projects.length + ' projects built with Corsair'
-							: 'Built with Corsair'}
-					</a>
-					{projects?.map((project) => (
-						<a
-							key={project.id}
-							href={project.url}
-							rel="ugc noopener noreferrer"
-						>
-							{project.name}
-						</a>
-					))}
-				</div>
+				<a href="/built-with">
+					{built?.projects.length
+						? built.projects.length + ' projects built with Corsair'
+						: 'Built with Corsair'}
+				</a>
 				<a href="https://chatgpt.com/plugins/plugin_asdk_app_6ae189f951708191920e9f41269c8cde">
 					<i />
 					Published on ChatGPT
 				</a>
+				<Link href={home + '/integrations#new'}>
+					{added.toLocaleString('en-US')} apps added since{' '}
+					{new Date(then.date).toLocaleDateString('en-US', {
+						month: 'short',
+						day: 'numeric',
+						timeZone: 'UTC',
+					})}
+				</Link>
 			</div>
 		</div>
 	);
 }
 
-function Growth() {
-	const format = new Intl.DateTimeFormat('en-GB', {
-		day: 'numeric',
-		month: 'short',
-		timeZone: 'UTC',
-	});
-	return (
-		<Section className="as-half" id="arrivals">
-			<div>
-				<h2>New arrivals.</h2>
-				<p className="as-growth">
-					{[then, now].map((snapshot) => (
-						<a
-							key={snapshot.sha}
-							href={
-								GITHUB_URL +
-								'/blob/' +
-								snapshot.sha +
-								'/explorer/data/catalog.json'
-							}
-						>
-							<strong>{snapshot.count.toLocaleString('en-US')}</strong>{' '}
-							<span>apps on {format.format(new Date(snapshot.date))}</span>
-						</a>
-					))}
-				</p>
-				<p>
-					The SDK catalog now covers {counts.operations} operations across{' '}
-					{counts.categories} categories. Dates mark the first appearance of
-					each app in the catalog.
-				</p>
-				<a
-					className="as-link"
-					href={GITHUB_URL + '/commits/main/explorer/data/catalog.json'}
-				>
-					Catalog history · {now.date}
-				</a>
-			</div>
-			<Arrivals />
-		</Section>
-	);
-}
 function Route() {
 	return (
-		<Section band className="as-half" id="route">
-			<div>
-				<h2>
-					One request.
-					<br />
-					Many apps.
-				</h2>
-				<p>
-					“Check Stripe for a duplicate charge, flag it in Linear and refund the
-					extra payment.”
-				</p>
-				<p>
-					Try approving the refund.
-					<span className="as-timed">
-						{' '}
-						The timer measures this demo, including the time you take to decide.
-					</span>
-				</p>
-			</div>
+		<Section band id="route">
+			<h2>One request. Many apps.</h2>
+			<p>
+				“Check Stripe for a duplicate charge, flag it in Linear and refund the
+				extra payment.”
+			</p>
 			<RunLog />
 		</Section>
 	);
 }
+
+const examples: Record<Product, [string, string, string][]> = {
+	apps: [
+		['gmail', 'Gmail · Work', 'Strict'],
+		['gmail', 'Gmail · Personal', 'Read'],
+	],
+	agents: [
+		['stripe', 'Claude · Listed charges', '10:02'],
+		['linear', 'Claude · Updated issue', '10:03'],
+	],
+	team: [
+		['github', 'GitHub · Engineering', 'Read only'],
+		['', 'Shared with Design', 'Expires Dec 24'],
+	],
+	board: [
+		['', 'Triage duplicate charge', 'Claimed by billing'],
+		['', 'billing · Found both payments.', '10:04'],
+	],
+};
 function Products() {
 	return (
 		<Section>
 			<div className="as-heading">
-				<h2>Inside Corsair.</h2>
+				<h2>Control access across your team.</h2>
+				<span>Example workspace</span>
 			</div>
 			<div className="as-grid as-two as-products">
 				{slugs.map((slug) => {
-					const { name, line, tags } = products[slug];
+					const { name, line } = products[slug];
 					return (
-						<Link key={name} href={home + '/' + slug}>
+						<Link key={slug} href={home + '/' + slug}>
 							<div>
 								<h3>{name}</h3>
 								<span className="as-link">Explore {name}</span>
 							</div>
 							<p>{line}</p>
-							<Plate product={slug} />
-							<span className="as-tags">{tags.join('  ·  ')}</span>
+							<ul>
+								{examples[slug].map(([app, label, value]) => (
+									<li key={label}>
+										{app && <AppMark id={app} />}
+										<span>{label}</span>
+										<small>{value}</small>
+									</li>
+								))}
+							</ul>
 						</Link>
 					);
 				})}
-			</div>
-			<div className="as-also">
-				<strong>Also in Corsair</strong>
-				{[
-					['Approvals', home + '/approvals'],
-					['Managed sign-in', home + '/apps'],
-					['Search across apps', '#faq'],
-					['Skills', '/lab/home/skills'],
-					['Paid APIs', home + '/paid-apis'],
-					['Webhooks for developers', '/lab/home/developers'],
-				].map(([name, url]) => (
-					<a key={name} href={url}>
-						{name}
-					</a>
-				))}
 			</div>
 		</Section>
 	);
@@ -185,39 +138,27 @@ function Security() {
 	return (
 		<Section band id="security">
 			<div className="as-heading">
-				<h2>Security in Corsair Cloud.</h2>
+				<h2>Corsair Cloud keeps keys out of agent scripts.</h2>
 			</div>
-			<div className="as-grid as-security">
-				<Link href="/lab/home/security">
-					<OnView className="as-sketch">
-						<Safe />
-					</OnView>
-					<h3>Keys stay in Corsair.</h3>
-					<p>
-						Corsair Cloud signs each request. Your agent never sees the app’s
-						API key.
-					</p>
-				</Link>
-				<Link href="/lab/home/security">
-					<OnView className="as-sketch">
-						<Barrier state="Ask first" />
-					</OnView>
-					<h3>You decide what runs.</h3>
-					<p>
-						Check the action and its arguments before you approve it. Each
-						approval works once.
-					</p>
-				</Link>
-				<Link href="/lab/home/security">
-					<OnView className="as-sketch">
-						<Archive />
-					</OnView>
-					<h3>Files expire in 30 days.</h3>
-					<p>
-						Corsair encrypts stored files at rest and deletes them after 30 days
-						unless you choose to keep them.
-					</p>
-				</Link>
+			<div className="as-grid">
+				{[
+					[
+						'credentials',
+						'Corsair encrypts credentials separately for each account.',
+					],
+					[
+						'permissions',
+						'You can review the exact arguments and approve a single call.',
+					],
+					[
+						'retention',
+						'Stored files expire after 30 days unless you choose to keep them.',
+					],
+				].map(([id, line]) => (
+					<Link key={id} href={home + '/security#' + id}>
+						{line}
+					</Link>
+				))}
 			</div>
 		</Section>
 	);
@@ -227,7 +168,7 @@ async function Updates() {
 	return (
 		<Section className="as-news">
 			<div className="as-heading">
-				<h2>Latest updates.</h2>
+				<h2>New guides for working with agents.</h2>
 				<Link className="as-link" href="/lab/home/blog">
 					All posts
 				</Link>
@@ -321,30 +262,27 @@ export function Home() {
 				}
 			>
 				Give your AI agent one MCP URL to read files, send emails and update
-				issues. You decide what needs approval.
+				issues on your terms.
 			</Hero>
 			<Proof />
-			<Growth />
+			<Coverage />
 			<Route />
 			<Approvals />
 			<Section band>
 				<Tools />
 			</Section>
-			<Coverage />
 			<Products />
-			<Section band className="as-half as-price">
+			<Section band className="as-half">
 				<div>
 					<h2>
-						One balance.
-						<br />
+						One balance covers{' '}
 						{new Set(snapshot.rates.map(([name]) => name)).size} paid APIs.
 					</h2>
 					<p>
-						Scrape a page, look up a company or transcribe a call. Corsair uses
-						its own provider keys and charges you in credits.
+						Scrape a page or transcribe a call using Corsair’s provider keys.
 					</p>
 					<Link href="/lab/home/pricing" className="as-link">
-						See plans and credit estimates
+						Compare plans and credits
 					</Link>
 				</div>
 				<Prices />
@@ -352,7 +290,6 @@ export function Home() {
 			<Cases />
 
 			<Security />
-			{/* Customer stories will go here once we have approved case studies. */}
 			<Updates />
 			<FAQ groups={questions} />
 		</Frame>

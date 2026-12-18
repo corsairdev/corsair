@@ -30,13 +30,22 @@ export function ProductPage({ product }: { product: Product }) {
 						{title[1]}
 					</>
 				}
-				drawing={<Plate product={product} live />}
+				drawing={<Plate product={product} />}
 			>
 				{intro}
 			</Hero>
 			<Section className="as-half as-glance">
 				<div>
-					<h2>{name} at a glance.</h2>
+					<h2>
+						{
+							{
+								apps: 'Set access account by account.',
+								agents: 'Trace calls back to each agent.',
+								team: 'Share one account for as long as you choose.',
+								board: 'One agent claims each task.',
+							}[product]
+						}
+					</h2>
 					{definition.map((line) => (
 						<p key={line}>{line}</p>
 					))}

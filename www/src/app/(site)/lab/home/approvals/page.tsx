@@ -1,5 +1,5 @@
 import { cases } from '@/components/site/lab/home/cases';
-import { Approvals, Barrier } from '@/components/site/lab/home/controls';
+import { Approvals } from '@/components/site/lab/home/controls';
 import { Chapter, Edition, meta } from '@/components/site/lab/home/edition';
 import { Cases, FAQ, Section } from '@/components/site/lab/home/frame';
 import { home } from '@/components/site/lab/home/products';
@@ -15,25 +15,22 @@ export default function Page() {
 			title={title}
 			lead={lead}
 			trail={[['Approvals', '/approvals']]}
-			art={
-				<div className="ae-picture">
-					<Barrier state="Ask first" />
-				</div>
-			}
+			art={<Approvals hero />}
 			actions={
 				<>
 					<a className="as-start" href={APP_URL + '/me'}>
 						Manage links
 					</a>
-					<a className="as-copy" href="#modes">
-						Try the modes
+					<a className="as-copy" href="#rules">
+						Compare rules
 					</a>
 				</>
 			}
 		>
 			<Chapter
 				band
-				title="Permissions at a glance."
+				id="rules"
+				title="Four modes control what runs."
 				intro={
 					<p>
 						Each operation has a risk level. Your mode decides how Corsair
@@ -56,7 +53,7 @@ export default function Page() {
 				</dl>
 				<p>YouTube writes always require approval when permitted.</p>
 			</Chapter>
-			<Approvals />
+
 			<Section className="as-grid as-features">
 				<article>
 					<h3>Set the link.</h3>
@@ -82,7 +79,7 @@ export default function Page() {
 			</Section>
 			<Chapter
 				band
-				title="One link for one decision."
+				title="Each approval works once."
 				intro={
 					<p>For example, an agent on a Strict link wants to send an email.</p>
 				}

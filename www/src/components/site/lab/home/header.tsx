@@ -1,6 +1,5 @@
 'use client';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Mark, Wordmark } from '@/components/site/brand';
 import { ThemeToggle } from '@/components/site/theme-toggle';
@@ -11,13 +10,14 @@ import {
 	MCP_DOCS_URL,
 	MCP_URL,
 } from '@/lib/site-links';
+import { AppMark } from './app-mark';
 import type { Job } from './cases';
 import { Copy } from './controls';
 import { home, products, prompt, slugs } from './products';
 
 export function Brand() {
 	return (
-		<Link href={home} className="as-logo" aria-label="Corsair home">
+		<Link href={home} className="as-logo" aria-label="corsair.dev home">
 			<Mark />
 			<Wordmark />
 		</Link>
@@ -120,7 +120,7 @@ const nav = [
 	['Pricing', '/lab/home/pricing'],
 	['Docs', DOCS_URL],
 ];
-function MenuPanel({ jobs, feature }: { jobs: Job[]; feature: ReactNode }) {
+function MenuPanel({ jobs }: { jobs: Job[] }) {
 	const [job, setJob] = useState(jobs[0]);
 	return (
 		<div className="as-panel as-use-menu">
@@ -141,18 +141,22 @@ function MenuPanel({ jobs, feature }: { jobs: Job[]; feature: ReactNode }) {
 				</Link>
 			</div>
 			<Link href={'/lab/home/use-cases/' + job.slug} className="as-feature">
-				{feature}
+				<div className="as-icons">
+					{job.apps.map((id) => (
+						<AppMark id={id} key={id} />
+					))}
+				</div>
 				<strong>{job.name}</strong>
 				<p>{job.summary}</p>
 			</Link>
 		</div>
 	);
 }
-function ProductMenu({ drawing }: { drawing: ReactNode }) {
+function ProductMenu() {
 	return (
 		<div className="as-panel as-product-menu">
 			<Link className="as-feature" href={home + '/agents'}>
-				{drawing}
+				<code>{MCP_URL}</code>
 				<strong>One URL for every agent</strong>
 				<span>Explore Agents</span>
 			</Link>
@@ -175,15 +179,7 @@ function ProductMenu({ drawing }: { drawing: ReactNode }) {
 		</div>
 	);
 }
-export function Header({
-	jobs,
-	feature,
-	junction,
-}: {
-	jobs: Job[];
-	feature: ReactNode;
-	junction: ReactNode;
-}) {
+export function Header({ jobs }: { jobs: Job[] }) {
 	const [menu, setMenu] = useState('');
 	const pinned = useRef('');
 	const [compact, setCompact] = useState(false);
@@ -254,9 +250,9 @@ export function Header({
 							</button>
 							{menu === name &&
 								(name === 'Product' ? (
-									<ProductMenu drawing={feature} />
+									<ProductMenu />
 								) : (
-									<MenuPanel jobs={jobs} feature={junction} />
+									<MenuPanel jobs={jobs} />
 								))}
 						</div>
 					))}

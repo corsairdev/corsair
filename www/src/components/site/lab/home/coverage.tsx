@@ -1,10 +1,13 @@
-import { GITHUB_URL, pluginDocsUrl } from '@/lib/site-links';
+import { GITHUB_URL } from '@/lib/site-links';
+import { AppMark } from './app-mark';
 import { now } from './arrivals.json';
 import { apps } from './catalog.json';
+import { counts } from './counts';
+import { home } from './products';
 
 const google =
 	'https://developers.google.com/workspace/guides/mcp-server-tools';
-const checked = '2026-12-17';
+
 // Count named tools across available groups. Stripe documents the underlying
 // methods reachable by its general tools, which is a closer comparison.
 export const comparisons = [
@@ -40,22 +43,17 @@ export const comparisons = [
 export function Coverage() {
 	return (
 		<section id="coverage" className="as-width as-slice">
-			<div className="as-heading">
-				<h2>What can your agent call?</h2>
-				<a
-					className="as-link"
-					href={GITHUB_URL + '/blob/' + now.sha + '/explorer/data/catalog.json'}
-				>
-					SDK catalog · {now.date}
-				</a>
-			</div>
+			<h2>One MCP server, {counts.operations} API operations.</h2>
+			<p>
+				From GitHub pull requests to Stripe refunds, your agent can look up each
+				action by name.
+			</p>
 			<table>
 				<thead>
 					<tr>
 						<th>App</th>
 						<th>Corsair operations</th>
-						<th>Official MCP</th>
-						<th>Vendor source</th>
+						<th>Vendor’s MCP</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -65,31 +63,34 @@ export function Coverage() {
 						return (
 							<tr key={id}>
 								<th scope="row">
-									<a href={pluginDocsUrl(id)}>{app.name}</a>
+									<a href={home + '/integrations/' + id}>
+										<AppMark id={id} />
+										{app.name}
+									</a>
 								</th>
 								<td>{app.count.toLocaleString('en-US')}</td>
-								<td>{tools}</td>
 								<td>
 									<a
 										href={url}
-										aria-label={
-											app.name + ' source, ' + scope + ', checked ' + checked
-										}
+										title={scope}
+										aria-label={app.name + ' MCP · ' + tools + ' · ' + scope}
 									>
-										{scope}
+										{tools}
 									</a>
-									<time dateTime={checked}>{checked}</time>
 								</td>
 							</tr>
 						);
 					})}
 				</tbody>
 			</table>
-			<p>
-				Each Corsair operation is a callable API action. One MCP tool can cover
-				several actions. Stripe lists the individual methods its tools can call,
-				so we show those here.
-			</p>
+			<div className="as-source">
+				<span>One MCP tool can cover several API operations.</span>
+				<a
+					href={GITHUB_URL + '/blob/' + now.sha + '/explorer/data/catalog.json'}
+				>
+					SDK catalog · {now.date}
+				</a>
+			</div>
 		</section>
 	);
 }

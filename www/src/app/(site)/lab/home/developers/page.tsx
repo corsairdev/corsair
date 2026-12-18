@@ -20,7 +20,7 @@ export default async function Page() {
 			title="Corsair for developers."
 			lead={lead}
 			trail={[['Developers', '/developers']]}
-			art={<Plate product="apps" live />}
+			art={<Plate product="apps" />}
 			actions={
 				<>
 					<a className="as-start" href={DOCS_URL + '/quick-start'}>

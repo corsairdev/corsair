@@ -4,12 +4,11 @@ import { escapeJsonLd } from '@/lib/integration-seo';
 import { CLAIM_HREF, DOCS_URL, GITHUB_URL, MCP_URL } from '@/lib/site-links';
 import { cases } from './cases';
 import { Copy } from './controls';
-import { Junction, Terminus } from './details';
+import { Terminus } from './details';
 import type { Questions } from './faq';
 import { QuestionsList } from './faq';
 import { Brand, Connect, Header } from './header';
 import { OnView } from './on-view';
-import { Plate } from './plates';
 import { home, products, prompt, slugs } from './products';
 import './base.css';
 import './drawing.css';
@@ -128,7 +127,7 @@ export function Cases({
 	return (
 		<Section band={band}>
 			<div className="as-heading">
-				<h2>What you can ask.</h2>
+				<h2>Ask your agent to work across apps.</h2>
 				<Link className="as-link" href="/lab/home/use-cases">
 					All use cases
 				</Link>
@@ -267,11 +266,7 @@ function Footer() {
 export function Frame({ children }: { children: ReactNode }) {
 	return (
 		<div className="ah">
-			<Header
-				jobs={cases}
-				feature={<Plate product="agents" />}
-				junction={<Junction />}
-			/>
+			<Header jobs={cases} />
 			<main>
 				{children}
 				<Close />

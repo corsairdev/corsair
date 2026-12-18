@@ -27,7 +27,7 @@ export default async function Page() {
 			lead={lead}
 			kind="CollectionPage"
 			trail={[['Connect', '/connect']]}
-			art={<Plate product="agents" live />}
+			art={<Plate product="agents" />}
 			actions={
 				<>
 					<a className="as-start" href={CHATGPT_LISTING_URL}>

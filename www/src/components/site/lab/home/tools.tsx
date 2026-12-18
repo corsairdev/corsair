@@ -28,7 +28,7 @@ const tools = [
 	{
 		name: 'run_script',
 		label: 'Create an issue',
-		note: 'On a link with write access, a script can make the call and return just the title. Use your own repository.',
+		note: 'With write access, a script can open a GitHub issue and return its title.',
 		args: {
 			script:
 				"const issue = await corsair.github.api.issues.create({ owner: 'your-org', repo: 'support', title: 'Review duplicate charge' }); return issue.title;",
@@ -38,7 +38,7 @@ const tools = [
 	{
 		name: 'get_connect_link',
 		label: 'Connect an account',
-		note: 'On links that can add apps, ask for a sign-in link. An app that is already connected can return this reply.',
+		note: 'Ask for a sign-in link or check if the account is already connected.',
 		args: { integration: 'github' },
 		reply: {
 			plugin: 'github',
@@ -93,7 +93,7 @@ export function Tools() {
 	return (
 		<div className="as-tools">
 			<div>
-				<h2>How your agent sees Corsair.</h2>
+				<h2>Your agent looks up tools as it works.</h2>
 				<div
 					className="as-pick"
 					role="group"
@@ -112,33 +112,35 @@ export function Tools() {
 					))}
 				</div>
 			</div>
-			<div className="as-window" key={tool.name}>
-				<h3>{tool.label}</h3>
-				<p>{tool.note}</p>
-				{tool.install ? (
-					<>
-						<Example title="Install" code={tool.install} />
-						<Example title="TypeScript" code={tool.snippet} />
-					</>
-				) : (
-					<>
-						<Example
-							title={tool.name + ' · arguments'}
-							code={JSON.stringify(tool.args, null, 2)}
-						/>
-						<Example
-							title="Example reply · excerpt"
-							code={JSON.stringify(tool.reply, null, 2)}
-						/>
-					</>
-				)}
-				<a
-					className="as-link"
-					href={tool.install ? DOCS_URL + '/quick-start' : MCP_DOCS_URL}
-				>
-					{tool.install ? 'SDK quick start' : 'Read the MCP docs'}
-				</a>
-			</div>
+			{tools.map((example) => (
+				<div className="as-window" hidden={tool !== example} key={example.name}>
+					<h3>{example.label}</h3>
+					<p>{example.note}</p>
+					{example.install ? (
+						<>
+							<Example title="Install" code={example.install} />
+							<Example title="TypeScript" code={example.snippet} />
+						</>
+					) : (
+						<>
+							<Example
+								title={example.name + ' · arguments'}
+								code={JSON.stringify(example.args, null, 2)}
+							/>
+							<Example
+								title="Example reply"
+								code={JSON.stringify(example.reply, null, 2)}
+							/>
+						</>
+					)}
+					<a
+						className="as-link"
+						href={example.install ? DOCS_URL + '/quick-start' : MCP_DOCS_URL}
+					>
+						{example.install ? 'SDK quick start' : 'Read the MCP docs'}
+					</a>
+				</div>
+			))}
 		</div>
 	);
 }

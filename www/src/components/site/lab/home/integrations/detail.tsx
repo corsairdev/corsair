@@ -198,12 +198,17 @@ export async function Detail({ app }: { app: App }) {
 					<a href="#operations" className="as-copy">
 						Browse operations
 					</a>
+					{!app.sdkOnly && (
+						<a className="as-link" href="#setup">
+							Setup guide
+						</a>
+					)}
 				</>
 			}
 		>
 			<Chapter
 				band
-				title={name + ' at a glance.'}
+				title={name + ' access and authentication.'}
 				intro={
 					<>
 						<p>{app.description}</p>
@@ -226,11 +231,39 @@ export async function Detail({ app }: { app: App }) {
 							<dd>{value}</dd>
 						</div>
 					))}
+					{comparison && snapshot && (
+						<div>
+							<dt>
+								<a
+									className="ae-source"
+									href={
+										GITHUB_URL +
+										'/blob/' +
+										now.sha +
+										'/explorer/data/catalog.json'
+									}
+								>
+									Corsair SDK · {number(snapshot.count)} operations
+								</a>
+							</dt>
+							<dd>
+								<a
+									className="ae-source"
+									title={comparison[2]}
+									href={comparison[3]}
+								>
+									{name} MCP · {comparison[1]}
+								</a>
+							</dd>
+						</div>
+					)}
 				</dl>
 				<span className="ae-note">
-					{app.stamp
-						? 'SDK catalog · ' + app.stamp
-						: 'Corsair integrations catalog'}
+					{comparison
+						? 'One MCP tool can cover several operations. · ' + now.date
+						: app.stamp
+							? 'SDK catalog · ' + app.stamp
+							: 'Corsair integrations catalog'}
 					{managed ? ' · Cloud calls use credits.' : ''}
 				</span>
 			</Chapter>
@@ -281,43 +314,6 @@ export async function Detail({ app }: { app: App }) {
 					<Setup id={id} name={name} />
 				</Chapter>
 			)}
-			{comparison && snapshot && (
-				<Chapter
-					title={name + ' MCP coverage.'}
-					intro={
-						<p>
-							One MCP tool can call several API methods. These counts describe
-							what each catalog lists.
-						</p>
-					}
-				>
-					<dl className="ae-ledger">
-						<div>
-							<dt>
-								<a
-									className="ae-source"
-									href={
-										GITHUB_URL +
-										'/blob/' +
-										now.sha +
-										'/explorer/data/catalog.json'
-									}
-								>
-									Corsair SDK
-								</a>
-							</dt>
-							<dd>{number(snapshot.count)} operations</dd>
-						</div>
-						<div>
-							<dt>{name} MCP</dt>
-							<dd>{comparison[1]}</dd>
-						</div>
-					</dl>
-					<a className="as-link" href={comparison[3]}>
-						{comparison[2]} · {now.date}
-					</a>
-				</Chapter>
-			)}
 			<Index app={app} />
 			{jobs.length > 0 ? (
 				<Cases jobs={jobs} band />
@@ -344,8 +340,9 @@ export async function Detail({ app }: { app: App }) {
 			)}
 			<FAQ groups={{ [name]: help }} />
 			{related.length > 0 && (
-				<Chapter title={'More in ' + app.category + '.'}>
-					<div className="ae-rows">
+				<Section className="as-rule">
+					<h2>More in {app.category}.</h2>
+					<div className="ae-related">
 						{related.map((r) => (
 							<a key={r.id} href={home + path + r.id}>
 								{r.name}
@@ -355,7 +352,7 @@ export async function Detail({ app }: { app: App }) {
 							</a>
 						))}
 					</div>
-				</Chapter>
+				</Section>
 			)}
 		</Edition>
 	);
