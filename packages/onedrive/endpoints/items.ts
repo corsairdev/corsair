@@ -1,7 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse } from 'corsair/http';
-import { toFileOutput } from 'corsair/http';
-import { makeOnedriveRequest } from '../client';
+import { resolveFileInput, toFileOutput } from 'corsair/http';
+import { makeOnedriveRequest, UPLOAD_MAX_BYTES } from '../client';
 import type { OnedriveEndpoints } from '../index';
 import type { OnedriveEndpointOutputs } from './types';
 
@@ -687,35 +687,64 @@ export const updateContent: OnedriveEndpoints['itemsUpdateContent'] = async (
 		site_id,
 		user_id,
 		group_id,
+		content,
+		file,
 		if_match_etag,
 		if_none_match_etag,
-		defer_commit,
-		file_size,
 		description,
-		media_source,
 		file_system_info,
 		conflict_behavior,
-		drive_item_source,
 	} = input;
+	if (content === undefined && file === undefined) {
+		throw new Error(
+			'items.updateContent needs the new content: content (text) or file.',
+		);
+	}
 
 	const url = buildItemUrl(item_id, drive_id, site_id, user_id, group_id);
-	const body: Record<string, unknown> = {};
-	if (description) body.description = description;
-	if (defer_commit !== undefined) body.deferCommit = defer_commit;
-	if (file_size !== undefined) body.fileSize = file_size;
-	if (media_source) body.mediaSource = media_source;
-	if (file_system_info) body.fileSystemInfo = file_system_info;
-	if (conflict_behavior)
-		body['@microsoft.graph.conflictBehavior'] = conflict_behavior;
-	if (drive_item_source) body.driveItemSource = drive_item_source;
-
 	const query: Record<string, string | undefined> = {};
 	if (if_match_etag) query['if-match'] = if_match_etag;
 	if (if_none_match_etag) query['if-none-match'] = if_none_match_etag;
+	if (conflict_behavior)
+		query['@microsoft.graph.conflictBehavior'] = conflict_behavior;
 
-	const result = await makeOnedriveRequest<
+	// The file's own bytes, sent as they are. This used to PUT the item's
+	// metadata as JSON to /content, which replaced the file with that JSON.
+	const body =
+		file !== undefined
+			? new Blob([
+					(
+						await resolveFileInput(file, {
+							maxBytes: UPLOAD_MAX_BYTES,
+							fallbackName: 'file',
+						})
+					).bytes,
+				])
+			: (content as string);
+	let result = await makeOnedriveRequest<
 		OnedriveEndpointOutputs['itemsUpdateContent']
-	>(`${url}/content`, ctx.key, { method: 'PUT', body, query });
+	>(`${url}/content`, ctx.key, {
+		method: 'PUT',
+		body,
+		contentType:
+			file !== undefined
+				? 'application/octet-stream'
+				: 'text/plain; charset=utf-8',
+		query,
+	});
+
+	// A description or the file's own times are the item's, not its content's.
+	if (description !== undefined || file_system_info) {
+		result = await makeOnedriveRequest<
+			OnedriveEndpointOutputs['itemsUpdateContent']
+		>(url, ctx.key, {
+			method: 'PATCH',
+			body: {
+				...(description !== undefined ? { description } : {}),
+				...(file_system_info ? { fileSystemInfo: file_system_info } : {}),
+			},
+		});
+	}
 
 	await logEventFromContext(
 		ctx,

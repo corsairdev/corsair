@@ -257,7 +257,9 @@ await corsair.onedrive.api.items.download({});
 | `byteLength` | `number` | Yes | Size of the file in bytes. |
 | `filename` | `string` | No | The file name, when known. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -295,7 +297,9 @@ await corsair.onedrive.api.items.downloadAsFormat({});
 | `byteLength` | `number` | Yes | Size of the file in bytes. |
 | `filename` | `string` | No | The file name, when known. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -332,7 +336,9 @@ await corsair.onedrive.api.items.downloadByPath({});
 | `byteLength` | `number` | Yes | Size of the file in bytes. |
 | `filename` | `string` | No | The file name, when known. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -371,7 +377,9 @@ await corsair.onedrive.api.items.downloadVersion({});
 | `byteLength` | `number` | Yes | Size of the file in bytes. |
 | `filename` | `string` | No | The file name, when known. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -1523,7 +1531,7 @@ await corsair.onedrive.api.items.unfollow({});
 
 `items.updateContent`
 
-Update the content of a file
+Replace a file's content with new text (content) or a file (file: a public URL, or base64 for a small one; up to 25 MB). description and file_system_info also set the item's description and times.
 
 **Risk:** `write`
 
@@ -1536,27 +1544,30 @@ await corsair.onedrive.api.items.updateContent({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `item_id` | `string` | Yes | — |
-| `name` | `string` | No | — |
 | `site_id` | `string` | No | — |
 | `user_id` | `string` | No | — |
 | `drive_id` | `string` | No | — |
 | `group_id` | `string` | No | — |
-| `file_size` | `number` | No | — |
-| `description` | `string` | No | — |
-| `defer_commit` | `boolean` | No | — |
-| `media_source` | `object` | No | — |
+| `content` | `string` | No | The new content as text, for a text file. Give this or file. |
+| `file` | `string \| object` | No | The new content as a file: a public URL to it, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. Up to 25 MB. Give this or content. |
+| `description` | `string` | No | Also set the item's description. |
+| `file_system_info` | `object` | No | Also set the item's own created and modified times. |
 | `if_match_etag` | `string` | No | — |
-| `file_system_info` | `object` | No | — |
 | `conflict_behavior` | `string` | No | — |
-| `drive_item_source` | `object` | No | — |
 | `if_none_match_etag` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="media_source full type">
+<Accordion title="file full type">
 
 ```text
-{
-  contentCategory?: string
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
 }
 ```
 </Accordion>
@@ -1568,16 +1579,6 @@ await corsair.onedrive.api.items.updateContent({});
   createdDateTime?: string,
   lastAccessedDateTime?: string,
   lastModifiedDateTime?: string
-}
-```
-</Accordion>
-
-<Accordion title="drive_item_source full type">
-
-```text
-{
-  externalId?: string,
-  application?: string
 }
 ```
 </Accordion>

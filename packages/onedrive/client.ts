@@ -27,18 +27,30 @@ const ONEDRIVE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	},
 };
 
+/**
+ * Most a file sent in one request carries (items.updateContent, files.upload): Graph's simple upload. A larger file
+ * needs an upload session.
+ */
+export const UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
+
 export async function makeOnedriveRequest<T>(
 	endpoint: string,
 	token: string,
 	options: {
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		body?: Record<string, unknown>;
+		/** JSON, or a file's own content (text or a Blob) sent as it is with `contentType`. */
+		body?: Record<string, unknown> | string | Blob;
 		query?: Record<string, string | number | boolean | undefined>;
 		/** Return the body as bytes (`BinaryResponse`) instead of decoding it as text. */
 		responseType?: 'binary';
+		/**
+		 * The body's type, for a file's content. Never a JSON type: the request layer JSON-encodes any body sent with
+		 * one, which is how a text file used to be saved as {"content":"..."} and an upload as {}.
+		 */
+		contentType?: string;
 	} = {},
 ): Promise<T> {
-	const { method = 'GET', body, query, responseType } = options;
+	const { method = 'GET', body, query, responseType, contentType } = options;
 
 	const config: OpenAPIConfig = {
 		BASE: ONEDRIVE_API_BASE,
@@ -58,7 +70,7 @@ export async function makeOnedriveRequest<T>(
 			method === 'POST' || method === 'PUT' || method === 'PATCH'
 				? body
 				: undefined,
-		mediaType: 'application/json; charset=utf-8',
+		mediaType: contentType ?? 'application/json; charset=utf-8',
 		query,
 		responseType,
 	};

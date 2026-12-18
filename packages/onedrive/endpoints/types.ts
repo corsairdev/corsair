@@ -1,4 +1,4 @@
-import { FileOutputSchema } from 'corsair/http';
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // ── Shared Sub-Schemas ────────────────────────────────────────────────────────
@@ -577,34 +577,31 @@ export type ItemsDownloadVersionInput = z.infer<
 
 const ItemsUpdateContentInputSchema = z.object({
 	item_id: z.string(),
-	name: z.string().optional(),
 	site_id: z.string().optional(),
 	user_id: z.string().optional(),
 	drive_id: z.string().optional(),
 	group_id: z.string().optional(),
-	file_size: z.number().optional(),
-	description: z.string().optional(),
-	defer_commit: z.boolean().optional(),
-	media_source: z
-		.object({
-			contentCategory: z.string().optional(),
-		})
-		.optional(),
-	if_match_etag: z.string().optional(),
+	content: z
+		.string()
+		.optional()
+		.describe('The new content as text, for a text file. Give this or file.'),
+	file: FileInputSchema.optional().describe(
+		'The new content as a file: a public URL to it, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. Up to 25 MB. Give this or content.',
+	),
+	description: z
+		.string()
+		.optional()
+		.describe("Also set the item's description."),
 	file_system_info: z
 		.object({
 			createdDateTime: z.string().optional(),
 			lastAccessedDateTime: z.string().optional(),
 			lastModifiedDateTime: z.string().optional(),
 		})
-		.optional(),
+		.optional()
+		.describe("Also set the item's own created and modified times."),
+	if_match_etag: z.string().optional(),
 	conflict_behavior: z.string().optional(),
-	drive_item_source: z
-		.object({
-			externalId: z.string().optional(),
-			application: z.string().optional(),
-		})
-		.optional(),
 	if_none_match_etag: z.string().optional(),
 });
 
