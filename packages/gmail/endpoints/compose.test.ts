@@ -256,6 +256,23 @@ describe('composeEmail', () => {
 		);
 	});
 
+	it('takes several people in one string, and a comma inside a name stays in the name', async () => {
+		const to = async (value: string | string[]) =>
+			split(await composeEmail({ to: value })).headers[0];
+		expect(await to('ada@example.com, Bob <bob@example.com>,')).toBe(
+			'To: ada@example.com, Bob <bob@example.com>',
+		);
+		expect(await to('"Lovelace, Ada" <ada@example.com>')).toBe(
+			'To: "Lovelace, Ada" <ada@example.com>',
+		);
+		const many = Array.from({ length: 60 }, (_, i) => `p${i}@example.com`);
+		expect(await to(many.join(','))).toBe(`To: ${many.join(', ')}`);
+		// Too long to go out as it came, so its quotes go: the comma must not split it.
+		const long = `Lovelace, ${'Ada '.repeat(150)}`.trim();
+		const header = await to(`"${long}" <ada@example.com>`);
+		expect(header).toMatch(/^To: (=\?UTF-8\?B\?[^?]+\?= )+<ada@example\.com>$/);
+	});
+
 	it('lets no field add a header of its own', async () => {
 		for (const fields of [
 			{ to: 'a@example.com\r\nBcc: spy@example.com' },

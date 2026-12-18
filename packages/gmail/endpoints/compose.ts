@@ -70,11 +70,36 @@ function address(name: string, value: string): string {
 	if (display.length > 1 && display.startsWith('"') && display.endsWith('"')) {
 		display = display.slice(1, -1);
 	}
-	return `${isAscii(display) && display.length <= 600 ? display : encodedWords(display)} ${mailbox}`;
+	// Without its quotes a name may hold only plain words: a comma in it would start another address.
+	const plain = /^[\w !#$%&'*+/=?^`{|}~-]*$/.test(display);
+	return `${plain && display.length <= 600 ? display : encodedWords(display)} ${mailbox}`;
+}
+
+/** The addresses in one string: split at commas, except inside quotes or angle brackets ("Lovelace, Ada" <ada@…>). */
+function splitAddresses(value: string): string[] {
+	const out: string[] = [];
+	let from = 0;
+	let quoted = false;
+	let bracketed = false;
+	for (let i = 0; i < value.length; i++) {
+		const c = value[i];
+		if (c === '\\' && quoted) i++;
+		else if (c === '"') quoted = !quoted;
+		else if (!quoted && c === '<') bracketed = true;
+		else if (!quoted && c === '>') bracketed = false;
+		else if (c === ',' && !quoted && !bracketed) {
+			out.push(value.slice(from, i));
+			from = i + 1;
+		}
+	}
+	out.push(value.slice(from));
+	return out.map((v) => v.trim()).filter(Boolean);
 }
 
 const list = (value: string | string[] | undefined) =>
-	value === undefined ? [] : Array.isArray(value) ? value : [value];
+	(value === undefined ? [] : Array.isArray(value) ? value : [value]).flatMap(
+		splitAddresses,
+	);
 
 const base64Lines = (bytes: Uint8Array) =>
 	Buffer.from(bytes)
