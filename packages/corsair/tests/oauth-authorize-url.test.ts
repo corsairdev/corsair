@@ -32,6 +32,15 @@ describe('buildOAuthAuthorizeUrl', () => {
 		expect(parsed.searchParams.get('allow_signup')).toBe('false');
 	});
 
+	it('leaves state off a link built without one', () => {
+		const url = buildOAuthAuthorizeUrl({
+			oauthConfig,
+			clientId: 'client-id',
+			redirectUri: 'http://localhost:4000',
+		});
+		expect(new URL(url).searchParams.has('state')).toBe(false);
+	});
+
 	it('adds a fresh nonce only for a provider that asks for one', () => {
 		const nonce = (config: OAuthConfig) =>
 			new URL(
