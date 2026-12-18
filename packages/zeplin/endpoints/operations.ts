@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { FileInput } from 'corsair/http';
-import { resolveFileInput } from 'corsair/http';
+import { ApiError, resolveFileInput } from 'corsair/http';
 import type { ZeplinRequest } from '../client';
 import { makeZeplinRequest, ZEPLIN_UPLOAD_MAX_BYTES } from '../client';
 import type { ZeplinContext } from '../index';
@@ -219,8 +219,27 @@ export function createZeplinOperation<Id extends ZeplinOperationId>(
 		} else if (operation.request === 'multipart') {
 			request.body = await buildForm(operation, body);
 		}
-		const { body: result, status } = await makeZeplinRequest(ctx.key, request);
-		const safe = maskZeplinOutput(result, ctx.key);
+		// Refresh invalidates the previous token immediately. Core retries reads.
+		// For writes replay only the one request Zeplin refused with 401.
+		let token = ctx.key;
+		const { body: result, status } = await makeZeplinRequest(
+			token,
+			request,
+		).catch(async (error) => {
+			const refresh = (
+				ctx as ZeplinContext & { _refreshAuth?: () => Promise<string> }
+			)._refreshAuth;
+			if (
+				operation.method === 'GET' ||
+				!(error instanceof ApiError) ||
+				error.status !== 401 ||
+				!refresh
+			)
+				throw error;
+			token = await refresh();
+			return makeZeplinRequest(token, request);
+		});
+		const safe = maskZeplinOutput(result, token);
 		const acknowledgment = {
 			success: true as const,
 			status,

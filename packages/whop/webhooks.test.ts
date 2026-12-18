@@ -66,19 +66,33 @@ it('accepts a signed delivery with a read-only ID and scrubs its mutable data', 
 	});
 	expect(event.data).not.toHaveProperty('client_secret');
 });
-it('refuses forged raw bodies and stale or future signed timestamps', async () => {
-	const c = createCorsair({ plugins: [whop({ accountId, webhookSecret })] });
-	const raw = JSON.stringify({ ...example, account_id: accountId });
-	await expect(
-		processWebhook(c, headers(raw), raw.replace('paid', 'refund')),
-	).resolves.toMatchObject({ response: { statusCode: 401 } });
-	for (const moment of [-301, 301]) {
-		const ts = Math.floor(Date.now() / 1000) + moment;
+it.each(['api_key', 'oauth_2', 'managed'] as const)(
+	'%s verifies signed events and refuses missing, forged and stale signatures',
+	async (authType) => {
+		const c = createCorsair({
+			plugins: [whop({ authType, accountId, webhookSecret })],
+		});
+		const payload = { ...example, account_id: accountId };
+		const rawBody = JSON.stringify(payload);
+		const handler = c.whop.webhooks.payments.succeeded.handler;
 		await expect(
-			processWebhook(c, headers(raw, webhookSecret, ts), raw),
+			handler({ payload, rawBody, headers: {} }),
+		).resolves.toMatchObject({ success: false, statusCode: 401 });
+		await expect(
+			handler({ payload, rawBody, headers: headers(rawBody) }),
+		).resolves.toMatchObject({ success: true });
+		const raw = JSON.stringify({ ...example, account_id: accountId });
+		await expect(
+			processWebhook(c, headers(raw), raw.replace('paid', 'refund')),
 		).resolves.toMatchObject({ response: { statusCode: 401 } });
-	}
-});
+		for (const moment of [-301, 301]) {
+			const ts = Math.floor(Date.now() / 1000) + moment;
+			await expect(
+				processWebhook(c, headers(raw, webhookSecret, ts), raw),
+			).resolves.toMatchObject({ response: { statusCode: 401 } });
+		}
+	},
+);
 it('routes events to the matching encrypted account credential', async () => {
 	const db = createTestDatabase();
 	try {

@@ -1,11 +1,19 @@
 displayName: Webex
-description: Cisco Webex messaging - manage spaces, post and read messages and threads, look up people and teams, manage room and team memberships, and subscribe webhooks to Webex events.
+description: Cisco Webex messaging - manage spaces, post and read messages and threads, look up people, and subscribe webhooks to Webex events.
 domain: webex.com
-recommendedAuth: api_key
+recommendedAuth: managed
 connect:
   check:
     op: people.me
 overviewNote: |
+  Use `managed` for one-click sign-in when enabled in Hub, `oauth_2` for your own app, or `api_key` (the default) for an existing token. Register `https://auth.corsair.dev/oauth/callback` for Hub sign-in with your own app.
+
+  For `oauth_2`, register a Webex Integration. The signed-in user can read people, read and change rooms and messages, and manage webhook subscriptions within their permissions. A subscription delivers events to your callback. The plugin does not receive those events.
+
+  Enable these scopes in your app.
+
+  `spark:people_read spark:rooms_read spark:rooms_write spark:messages_read spark:messages_write spark:memberships_read spark:memberships_write spark:teams_read spark:teams_write spark:team_memberships_read spark:team_memberships_write spark:webhooks_read spark:webhooks_write spark:kms`
+
   Create a bot in the Webex developer portal and use its access token, or a personal access token for a quick test. A personal access token expires 12 hours after it is issued; a bot token does not, so use a bot for anything that runs unattended. The bot only sees spaces it has been added to. The token goes in `Authorization: Bearer` and every call is against `https://webexapis.com/v1`.
 
   - **Errors carry a `trackingId`, not a code.** A failure is `{ message, errors: [{ description }], trackingId }`. Cisco support asks for that `trackingId`, so the plugin keeps it on the error and appends it to the message rather than discarding it. The per-field `description` is preferred over the summary `message`, because it says which field failed.

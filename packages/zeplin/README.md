@@ -133,7 +133,11 @@ pnpm add @corsair-dev/zeplin
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Use `managed` for one-click sign-in when enabled in Hub, `oauth_2` for your own app, or `api_key` (the default) for an existing token. Register `https://auth.corsair.dev/oauth/callback` for Hub sign-in with your own app.
+
+For `oauth_2`, register an app under Profile → Developer. Zeplin has no named scopes. Each refresh replaces both tokens. Webhook lists only include subscriptions created by the app.
+
+Zeplin requires an organization admin’s personal access token for `organizationMembers.invite`, `organizationMembers.update` and `organizationMembers.delete`. Use `api_key` for these operations.
 
 ## Webhooks
 
