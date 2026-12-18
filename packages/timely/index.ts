@@ -52,7 +52,7 @@ import {
 export type TimelyPluginOptions = {
 	/** Timely only offers OAuth 2.0 (no API keys or personal tokens). */
 	authType?: PickAuth<'managed' | 'oauth_2'>;
-	/** A ready access token for the default tenant without account storage or an explicit auth type. */
+	/** A ready Timely access token; skips the stored OAuth credentials. A managed connection ignores it. */
 	key?: string;
 	/** Default Timely workspace (account) id for every call. */
 	accountId?: string | number;
@@ -428,16 +428,9 @@ export function timely<const T extends TimelyPluginOptions>(
 				return (await ctx.keys?.get_webhook_signature()) ?? '';
 			}
 
-			// Preserve the key-only shorthand for an unconfigured default tenant.
-			// An explicit auth type or a stored connection always uses its own token.
-			if (
-				(ctx.tenantId ?? 'default') === 'default' &&
-				!ctx.keys &&
-				ctx.authType === undefined &&
-				incomingOptions.authType === undefined &&
-				options.key
-			)
-				return options.key;
+			// A managed connection always uses its own token, never the option.
+			const managed = (ctx.authType ?? options.authType) === 'managed';
+			if (options.key && !managed) return options.key;
 			if (!ctx.keys)
 				throw new AuthMissingError('timely', ctx.authType ?? options.authType);
 			if (

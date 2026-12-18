@@ -38,25 +38,35 @@ it('keeps OAuth as the default and gives managed accounts the same fields', () =
 	);
 });
 
-it.each(['managed', 'oauth_2'] as const)(
-	'%s never substitutes an inline key for account storage',
-	async (authType) => {
-		const plugin = timely({ authType, key: 'leftover' });
-		const fetchMock = jest
-			.spyOn(globalThis, 'fetch')
-			.mockRejectedValue(new Error('unexpected request'));
-		for (const actual of [authType, undefined]) {
-			const ctx = context(actual);
-			await expect(plugin.keyBuilder?.(ctx as never, 'endpoint')).resolves.toBe(
-				'stored',
-			);
+it('managed never substitutes an inline key for account storage', async () => {
+	const authType = 'managed' as const;
+	const plugin = timely({ authType, key: 'leftover' });
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('unexpected request'));
+	for (const actual of [authType, undefined] as const) {
+		const ctx = context(actual);
+		await expect(plugin.keyBuilder?.(ctx as never, 'endpoint')).resolves.toBe(
+			'stored',
+		);
+		await expect(
+			plugin.keyBuilder?.({ ...ctx, keys: undefined } as never, 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
+	}
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('own-app accounts still take a ready token from the key option', async () => {
+	const plugin = timely({ authType: 'oauth_2', key: 'direct' });
+	for (const actual of ['oauth_2', undefined] as const) {
+		const ctx = context(actual);
+		for (const keys of [ctx.keys, undefined]) {
 			await expect(
-				plugin.keyBuilder?.({ ...ctx, keys: undefined } as never, 'endpoint'),
-			).rejects.toBeInstanceOf(AuthMissingError);
+				plugin.keyBuilder?.({ ...ctx, keys } as never, 'endpoint'),
+			).resolves.toBe('direct');
 		}
-		expect(fetchMock).not.toHaveBeenCalled();
-	},
-);
+	}
+});
 
 it('requires Hub even when a managed access token is cached', async () => {
 	const plugin = timely({ authType: 'managed' });
