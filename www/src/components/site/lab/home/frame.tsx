@@ -10,7 +10,8 @@ import { Terminus } from './details';
 import { StoryArt } from './drawings/illustration';
 import type { Questions } from './faq';
 import { QuestionsList } from './faq';
-import { Brand, Connect, Header } from './header';
+import { Connect, Header } from './header';
+import { Lettering } from './lettering';
 import { OnView } from './on-view';
 import { home, products, prompt, slugs } from './products';
 import './base.css';
@@ -241,9 +242,8 @@ const columns = {
 };
 function Footer() {
 	return (
-		<footer className="as-width">
-			<nav aria-label="Footer">
-				<Brand />
+		<footer>
+			<nav className="as-width" aria-label="Footer">
 				{Object.entries(columns).map(([title, links]) => (
 					<div key={title}>
 						<strong>{title}</strong>
@@ -255,11 +255,12 @@ function Footer() {
 					</div>
 				))}
 			</nav>
-			<div className="as-legal">
+			<div className="as-legal as-width">
 				<span>© 2026 Demeter AI, Inc.</span>
 				<a href="/privacy-policy">Privacy</a>
 				<a href="/terms-of-service">Terms</a>
 			</div>
+			<Lettering />
 		</footer>
 	);
 }
