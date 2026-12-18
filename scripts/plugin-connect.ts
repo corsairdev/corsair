@@ -234,6 +234,10 @@ function checkProblems(check: unknown, api: Operation[]): string[] {
 	if (!isMap(check)) return ['connect.check must be a mapping'];
 	if ('none' in check && 'op' in check)
 		return ['connect.check has both none and op: keep one'];
+	if ('none' in check && 'paid' in check)
+		return [
+			'connect.check.paid describes an op, and none has no call to pay for',
+		];
 	if ('none' in check)
 		return typeof check.none === 'string' &&
 			check.none.trim() !== '' &&
