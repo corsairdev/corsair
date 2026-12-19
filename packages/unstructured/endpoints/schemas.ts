@@ -79,11 +79,17 @@ export const uploaded = z.looseObject({
 	mimetype: z.string(),
 	expires_at: z.string().nullable(),
 });
-const source = uploaded.extend({ filename: z.string().nullable() });
+// Transform keeps a source record even when the original upload is unavailable.
+const source = z.looseObject({
+	file_id: z.string().nullable(),
+	filename: z.string().nullable(),
+	mimetype: z.string().nullable(),
+	expires_at: z.string().nullable(),
+});
 const element = z.looseObject({
 	element_id: nonempty,
 	type: z.string(),
-	text: z.string(),
+	text: z.string().nullable(),
 	metadata: z.looseObject({
 		page_number: z.int().nullish(),
 		text_as_html: z.string().nullish(),
@@ -96,7 +102,9 @@ const result = z.looseObject({
 	profile: profile.nullish(),
 	markdown: z.string().nullable(),
 	format_version: z.string(),
-	metadata: z.looseObject({ page_count: z.int().nonnegative() }).nullable(),
+	metadata: z
+		.looseObject({ page_count: z.int().nonnegative().nullable() })
+		.nullable(),
 	elements: z.array(element).nullable(),
 	extracted_data: z
 		.array(

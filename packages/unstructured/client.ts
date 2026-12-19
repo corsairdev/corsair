@@ -66,7 +66,7 @@ export async function send(
 			headers,
 			redirect: 'manual',
 			credentials: 'omit',
-			signal: AbortSignal.timeout(30000),
+			signal: AbortSignal.timeout(30000 + (request.waitSeconds ?? 0) * 1000),
 			body,
 		});
 	} catch {

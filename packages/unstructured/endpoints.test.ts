@@ -447,3 +447,34 @@ it('does not replay a submission after a transport failure', async () => {
 	);
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+
+it('honors the wait window and accepts nullable source metadata and element text', async () => {
+	const timeout = jest.spyOn(AbortSignal, 'timeout');
+	const result = {
+		id: 'document',
+		status: 'completed',
+		profile: null,
+		markdown: null,
+		format_version: '2.0',
+		metadata: { page_count: null },
+		extracted_data: [],
+		elements: [
+			{
+				element_id: 'el-1',
+				type: 'Image',
+				text: null,
+				metadata: { page_number: 1 },
+			},
+		],
+		source: { file_id: null, filename: null, mimetype: null, expires_at: null },
+	};
+	wire().mockResolvedValueOnce(Response.json(result));
+	await expect(
+		api.documents.parse({
+			file_id: 'invoice.pdf',
+			output: 'elements',
+			waitSeconds: 90,
+		}),
+	).resolves.toEqual(result);
+	expect(timeout).toHaveBeenCalledWith(120000);
+});
