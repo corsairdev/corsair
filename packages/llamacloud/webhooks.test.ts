@@ -82,6 +82,97 @@ it.each([
 	expect(JSON.stringify(result.response)).not.toContain('private');
 	expect(webhookSchemas[path!]).toBeDefined();
 });
+it('runs typed hooks only on verified IDs and preserves the signed body for dispatch', async () => {
+	const request = delivery('extract.partial_success');
+	const seen = jest.fn();
+	const after = jest.fn();
+	const hooked = createCorsair({
+		plugins: [
+			llamacloud({
+				webhookSecret: secret,
+				webhookHooks: {
+					extract: {
+						partialSuccess: {
+							before(ctx, args) {
+								seen(
+									args.payload.event_type,
+									args.payload.data.job_id,
+									JSON.stringify(args),
+								);
+								args.payload.data.job_id = 'untrusted-replacement';
+								return { ctx, args, passToAfter: 'checked' };
+							},
+							after,
+						},
+					},
+				},
+			}),
+		],
+	});
+	const invoke = (raw: string, hubVerified = false) =>
+		processWebhook(hooked, hubVerified ? {} : request.headers, raw, undefined, {
+			plugin: 'llamacloud',
+			hubVerified,
+		});
+	await expect(invoke(request.rawBody + ' ')).resolves.toMatchObject({
+		response: { success: false, statusCode: 401 },
+	});
+	expect(seen).not.toHaveBeenCalled();
+	expect(after).not.toHaveBeenCalled();
+	for (const forwarded of [false, true]) {
+		await expect(invoke(request.rawBody, forwarded)).resolves.toMatchObject({
+			response: { success: true },
+			action: 'extract.partialSuccess',
+		});
+		expect(seen).toHaveBeenLastCalledWith(
+			'extract.partial_success',
+			resource,
+			expect.not.stringMatching(/private|document|rawBody|signature/i),
+		);
+		expect(after).toHaveBeenLastCalledWith(
+			expect.anything(),
+			expect.objectContaining({
+				success: true,
+				data: expect.objectContaining({
+					data: { id: resource, job_id: resource },
+				}),
+			}),
+			'checked',
+		);
+	}
+	expect(seen).toHaveBeenCalledTimes(2);
+	expect(after).toHaveBeenCalledTimes(2);
+});
+it('allows only a verified before hook to acknowledge an event early', async () => {
+	const req = delivery('parse.success');
+	const after = jest.fn();
+	const before = jest.fn((ctx, args) => ({
+		ctx,
+		args,
+		continue: false as const,
+	}));
+	const hooked = createCorsair({
+		plugins: [
+			llamacloud({
+				webhookSecret: secret,
+				webhookHooks: { parse: { success: { before, after } } },
+			}),
+		],
+	});
+	const invoke = (raw: string) =>
+		processWebhook(hooked, req.headers, raw, undefined, {
+			plugin: 'llamacloud',
+		});
+	await expect(invoke(req.rawBody + ' ')).resolves.toMatchObject({
+		response: { success: false, statusCode: 401 },
+	});
+	expect(before).not.toHaveBeenCalled();
+	await expect(invoke(req.rawBody)).resolves.toMatchObject({
+		response: { success: true },
+	});
+	expect(before).toHaveBeenCalledTimes(1);
+	expect(after).not.toHaveBeenCalled();
+});
 it('rejects altered bodies and duplicate, missing or forged signatures', async () => {
 	const request = delivery('parse.success');
 	expect(

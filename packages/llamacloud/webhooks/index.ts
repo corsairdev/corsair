@@ -3,13 +3,15 @@ import type {
 	CorsairWebhook,
 	PluginWebhookContract,
 	RawWebhookRequest,
+	WebhookRequest,
+	WebhookResponse,
 } from 'corsair/core';
 import { WebhookSubscribeError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import { send } from '../client';
 import { identifier, webhook } from '../endpoints/schemas';
-import type { LlamaCloudContext } from '../index';
+import type { LlamaCloudContext, LlamaCloudPluginOptions } from '../index';
 
 const events = {
 	'extract.pending': 'extract.pending',
@@ -57,6 +59,8 @@ const notification = z.object({
 		batch_id: identifier.optional(),
 	}),
 });
+type Notification = z.output<typeof notification>;
+// Incoming bodies can be raw JSON or decoded objects until the schema checks them.
 function parse(body: unknown) {
 	try {
 		const value = notification.safeParse(
@@ -92,28 +96,79 @@ function verify(
 		.digest();
 	return timingSafeEqual(expected, Buffer.from(digest, 'hex'));
 }
+function checkedEvent(
+	request: WebhookRequest,
+	secret: string,
+	path: string,
+): WebhookResponse<Notification> {
+	if (request.hubVerified !== true && !verify(request, secret))
+		return {
+			success: false,
+			statusCode: 401,
+			error: 'Invalid LlamaCloud signature',
+		};
+	const data = parse(request.rawBody ?? request.payload);
+	if (!data || events[data.event_type] !== path)
+		return {
+			success: false,
+			statusCode: 400,
+			error: 'Invalid LlamaCloud event',
+		};
+	return { success: true, data };
+}
 function receive(
 	event: Event,
-): CorsairWebhook<LlamaCloudContext, unknown, z.output<typeof notification>> {
+): CorsairWebhook<LlamaCloudContext, Notification, Notification> {
 	return {
 		match: (request) => parse(request.body)?.event_type === event,
-		handler: async (ctx, request) => {
-			if (request.hubVerified !== true && !verify(request, ctx.key))
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Invalid LlamaCloud signature',
-				};
-			const data = parse(request.rawBody ?? request.payload);
-			if (!data || data.event_type !== event)
-				return {
-					success: false,
-					statusCode: 400,
-					error: 'Invalid LlamaCloud event',
-				};
-			return { success: true, data };
-		},
+		handler: async (ctx, request) =>
+			checkedEvent(request, ctx.key, events[event]),
 	};
+}
+
+// Core invokes before hooks prior to the receiver and after hooks only on
+// success. Share verification and give the hook a separate, projected payload.
+type Hooks = LlamaCloudPluginOptions['webhookHooks'];
+export function protectHooks(hooks: Hooks): Hooks {
+	if (!hooks) return hooks;
+	return Object.fromEntries(
+		Object.entries(hooks).map(([group, actions]) => [
+			group,
+			Object.fromEntries(
+				Object.entries(actions ?? {}).map(([action, hook]) => {
+					const before = hook?.before;
+					if (!before) return [action, hook];
+					return [
+						action,
+						{
+							...hook,
+							async before(
+								ctx: LlamaCloudContext,
+								args: WebhookRequest<Notification>,
+							) {
+								const checked = checkedEvent(
+									args,
+									ctx.key,
+									group + '.' + action,
+								);
+								if (!checked.success || !checked.data) return { ctx, args };
+								const result = await before(
+									{ ...ctx },
+									{
+										payload: checked.data,
+										headers: {},
+										hubVerified: args.hubVerified,
+									},
+								);
+								// The handler must verify and parse the original delivery again.
+								return result.continue === false ? result : { ...result, args };
+							},
+						},
+					];
+				}),
+			),
+		]),
+	) as Hooks;
 }
 export const webhooks = {
 	extract: {

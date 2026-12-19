@@ -19,6 +19,7 @@ import { errorHandlers } from './error-handlers';
 import { LlamaCloudSchema } from './schema';
 import {
 	pluginWebhookMatcher,
+	protectHooks,
 	webhookContract,
 	webhookSchemas,
 	webhooks,
@@ -34,6 +35,7 @@ export type LlamaCloudPluginOptions = {
 	region?: 'us' | 'eu';
 	webhookSecret?: string;
 	hooks?: LlamaCloudPlugin<LlamaCloudPluginOptions>['hooks'];
+	webhookHooks?: LlamaCloudPlugin<LlamaCloudPluginOptions>['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof llamacloudEndpoints>;
 };
@@ -72,6 +74,7 @@ export function llamacloud<const T extends LlamaCloudPluginOptions>(
 		schema: LlamaCloudSchema,
 		options,
 		hooks: options.hooks,
+		webhookHooks: protectHooks(options.webhookHooks),
 		endpoints: llamacloudEndpoints,
 		webhooks,
 		webhookSchemas,
