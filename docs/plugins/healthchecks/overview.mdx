@@ -1,0 +1,146 @@
+---
+title: "Healthchecks.io plugin"
+sidebarTitle: "Overview"
+description: "Monitor scheduled jobs, report job runs, inspect ping logs and status changes, and manage checks and notification assignments."
+---
+
+Use **Healthchecks.io** through Corsair: one client, typed API calls.
+
+Create a project API key in **Settings → API Access** at [Healthchecks.io](https://healthchecks.io/). Use the read-only key for checks, status changes and badges. Use the read-write key for changes, integration lists, ping history or reporting a job run. The connect form checks either key by listing its checks. A project ping key is a different credential.
+
+The [Management API v3](https://healthchecks.io/docs/api/) returns a unique_key for a read-only connection and a UUID for a read-write connection. Use the identifier from the same connection. Keep UUIDs private because anyone with a UUID can ping that check. For scheduled checks set schedule and tz. For interval checks set timeout in seconds. Both use grace in seconds. To filter by several tags pass an array in tag.
+
+Use pings.start and pings.success with the same run ID (rid) to measure duration. The [Pinging API](https://healthchecks.io/docs/http_api/) accepts up to five pings a minute for each check. These operations first confirm the UUID against the connected project and then send the signal without the API key. Signals can trigger real alerts. Avoid secrets in diagnostic text. Slug URLs with a separate ping key and automatic provisioning are outside this connection.
+
+To attach notifications, use integrations.list and pass comma-separated IDs in channels. An asterisk selects all integrations. Healthchecks.io custom webhooks are configured in its dashboard and have no standard signed delivery format.
+
+**What you get:**
+
+- 18 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/healthchecks better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/healthchecks better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/healthchecks better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/healthchecks better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { healthchecks } from '@corsair-dev/healthchecks';
+
+export const corsair = createCorsair({
+	plugins: [
+		healthchecks({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Healthchecks.io API key before the first call: `pnpm corsair setup --plugin=healthchecks --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+healthchecks({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'healthchecks',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find production backup checks**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.healthchecks.api.checks.list({
+	tag: ['production', 'backup'],
+});
+```
+
+
+**Monitor an hourly job**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.healthchecks.api.checks.create({
+	name: 'Hourly backup',
+	slug: 'hourly-backup',
+	timeout: 3600,
+	grace: 600,
+});
+```
+
+
+See the full list on the [API](/plugins/healthchecks/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/healthchecks/api">
+    Every `healthchecks.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
