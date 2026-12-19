@@ -1,0 +1,77 @@
+displayName: RubyGems
+domain: rubygems.org
+category: developer
+description: Search RubyGems.org, inspect gem dependencies and release manifests, compare downloads, and receive verified push notifications.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: RubyGems.org API key }
+  check:
+    op: gems.mine
+overviewNote: |
+  Use `rubygems()` for public registry reads. The plugin sends no authorization header on those requests. To access your own gems or subscriptions, create a RubyGems.org key under **Settings → API Keys**. Give it `index_rubygems` for the connection check and `access_webhooks` for webhook management.
+
+  `gems.get` reads the latest release. To inspect a particular build, use `versions.get` with its name, version and optional platform or Ruby ABI. The `full_name` parameter for downloads and attestations includes the version and, for native gems, the platform. This plugin reads metadata and never installs, publishes or runs a gem.
+
+  Register a tenant-specific HTTPS receiver with `subscriptions.create`. Save the exact URL because `subscriptions.remove` requires it and the list operation hides URLs. Use `subscriptions.fire` only with your own test receiver. It sends a real event. RubyGems may deliver the test and then return HTTP 500. Check the receiver before retrying to avoid duplicate actions. Each call that could trigger deliveries or change subscriptions requires destructive permissions.
+
+  For direct webhook delivery, store the account's signing key in `webhook_signature` or set `webhookSecret` for the default tenant. RubyGems uses the legacy key or the digest of the account's first key, which may differ from the API key that manages hooks. The plugin checks both formats. RubyGems signs only the gem name and version, without a timestamp. Treat a delivery as a hint, deduplicate retries, and fetch release details separately before acting.
+
+  See the [RubyGems.org API reference](https://guides.rubygems.org/rubygems-org-api/).
+examples:
+  read:
+    path: gems.get
+    title: Inspect a gem and its dependencies
+    args: {"name":"rake"}
+apiNotes:
+  subscriptions.fire: |
+    RubyGems may deliver the test and then return HTTP 500. Check the receiver before retrying to avoid duplicate actions. The SDK returns the error without automatically retrying the delivery.
+apiExamples:
+  gems.get:
+    args: {"name": "rake"}
+  gems.search:
+    args: {"query": "rake", "page": 1}
+  gems.autocomplete:
+    args: {"query": "rake"}
+  gems.reverseDependencies:
+    args: {"name": "coulda"}
+  gems.mine:
+    args: {}
+  versions.list:
+    args: {"name": "coulda"}
+  versions.latest:
+    args: {"name": "rake"}
+  versions.get:
+    args: {"name": "coulda", "version": "0.7.1"}
+  versions.contents:
+    args: {"name": "rails", "version": "8.1.3.1"}
+  versions.attestations:
+    args: {"full_name": "rails-8.1.3.1"}
+  versions.reverseDependencies:
+    args: {"name": "coulda"}
+  versions.timeframe:
+    args: {"page": 1, "from": "2019-01-18T21:24:29Z", "to": "2019-01-18T21:24:31Z"}
+  downloads.total:
+    args: {}
+  downloads.version:
+    args: {"full_name": "coulda-0.7.1"}
+  downloads.top:
+    args: {}
+  owners.list:
+    args: {"name": "gemcutter"}
+  owners.gems:
+    args: {"handle": "qrush"}
+  profiles.get:
+    args: {"handle": "qrush"}
+  activity.latest:
+    args: {}
+  activity.updated:
+    args: {}
+  subscriptions.list:
+    args: {}
+  subscriptions.create:
+    args: {"gem_name": "rake", "url": "https://example.com/webhooks/rubygems"}
+  subscriptions.remove:
+    args: {"gem_name": "rake", "url": "https://example.com/webhooks/rubygems"}
+  subscriptions.fire:
+    args: {"gem_name": "rake", "url": "https://example.com/webhooks/rubygems"}

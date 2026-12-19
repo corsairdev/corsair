@@ -1228,6 +1228,7 @@ export const BaseProviders = [
 	'rootly',
 	'rosette',
 	'route4me',
+	'rubygems',
 	'rudderstacktransform',
 	'runpod',
 	'runway',
@@ -2843,6 +2844,7 @@ export const ProviderDisplayNames = {
 	rootly: 'Rootly',
 	rosette: 'Rosette',
 	route4me: 'Route4Me',
+	rubygems: 'RubyGems',
 	rudderstacktransform: 'RudderStack Transformations',
 	runpod: 'RunPod',
 	runway: 'Runway',
@@ -4465,6 +4467,7 @@ export type AllProviders =
 	| 'rootly'
 	| 'rosette'
 	| 'route4me'
+	| 'rubygems'
 	| 'rudderstacktransform'
 	| 'runpod'
 	| 'runway'
