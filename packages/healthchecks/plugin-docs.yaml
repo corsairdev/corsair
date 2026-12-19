@@ -2,6 +2,7 @@ displayName: Healthchecks.io
 description: "Monitor scheduled jobs, report job runs, inspect ping logs and status changes, and manage checks and notification assignments."
 domain: healthchecks.io
 category: developer
+readmeAuthLine: "Use a project API key. Choose a read-write key for updates and ping history. Store credentials for each tenant or account before its first authenticated call."
 recommendedAuth: api_key
 connect:
   fields:
@@ -11,11 +12,14 @@ connect:
 overviewNote: |
   Create a project API key in **Settings → API Access** at [Healthchecks.io](https://healthchecks.io/). Use the read-only key for checks, status changes and badges. Use the read-write key for changes, integration lists, ping history or reporting a job run. The connect form checks either key by listing its checks. A project ping key is a different credential.
 
-  The [Management API v3](https://healthchecks.io/docs/api/) returns a unique_key for a read-only connection and a UUID for a read-write connection. Use the identifier from the same connection. Keep UUIDs private because anyone with a UUID can ping that check. For scheduled checks set schedule and tz. For interval checks set timeout in seconds. Both use grace in seconds. To filter by several tags pass an array in tag.
+  The [Management API v3](https://healthchecks.io/docs/api/) returns a unique_key for a read-only connection and a UUID for a read-write connection. The list and get operations omit UUIDs because a UUID authorizes pings. Use the read-only unique key for lookups or store the UUID securely when creating a check. For an existing check, authorized operators can obtain its UUID from the Healthchecks dashboard. For scheduled checks set schedule and tz. For interval checks set timeout in seconds. Both use grace in seconds. To filter by several tags pass an array in tag.
 
   Use pings.start and pings.success with the same run ID (rid) to measure duration. The [Pinging API](https://healthchecks.io/docs/http_api/) accepts up to five pings a minute for each check. These operations first confirm the UUID against the connected project and then send the signal without the API key. Signals can trigger real alerts. Avoid secrets in diagnostic text. Slug URLs with a separate ping key and automatic provisioning are outside this connection.
 
   To attach notifications, use integrations.list and pass comma-separated IDs in channels. An asterisk selects all integrations. Healthchecks.io custom webhooks are configured in its dashboard and have no standard signed delivery format.
+
+  Use `checks.list` to verify project credentials. The public service status endpoint only reports platform availability.
+
 examples:
   read:
     path: checks.list

@@ -45,41 +45,44 @@ export const updateInput = settings
 			(k) => k !== 'uuid' && v[k as keyof typeof v] !== undefined,
 		),
 	);
-export const check = z
-	.object({
-		name: z.string(),
-		slug: z.string(),
-		tags: z.string(),
-		desc: z.string(),
-		grace: z.int(),
-		n_pings: z.int(),
-		status: z.enum(['new', 'up', 'down', 'grace', 'paused']),
-		started: z.boolean(),
-		last_ping: z.string().nullable(),
-		next_ping: z.string().nullable(),
-		manual_resume: z.boolean(),
-		methods: z.string(),
-		start_kw: z.string(),
-		success_kw: z.string(),
-		failure_kw: z.string(),
-		filter_subject: z.boolean(),
-		filter_body: z.boolean(),
-		filter_http_body: z.boolean(),
-		filter_default_fail: z.boolean(),
-		badge_url: z.url().nullish(),
-		uuid: uuid.optional(),
-		unique_key: z
-			.string()
-			.regex(/^[a-f0-9]{40}$/)
-			.optional(),
-		channels: z.string().optional(),
-		timeout: z.int().optional(),
-		schedule: z.string().optional(),
-		tz: z.string().optional(),
-	})
-	.refine(
-		(c) => Boolean(c.uuid || c.unique_key) && Boolean(c.timeout || c.schedule),
-	);
+const checkFields = z.object({
+	name: z.string(),
+	slug: z.string(),
+	tags: z.string(),
+	desc: z.string(),
+	grace: z.int(),
+	n_pings: z.int(),
+	status: z.enum(['new', 'up', 'down', 'grace', 'paused']),
+	started: z.boolean(),
+	last_ping: z.string().nullable(),
+	next_ping: z.string().nullable(),
+	manual_resume: z.boolean(),
+	methods: z.string(),
+	start_kw: z.string(),
+	success_kw: z.string(),
+	failure_kw: z.string(),
+	filter_subject: z.boolean(),
+	filter_body: z.boolean(),
+	filter_http_body: z.boolean(),
+	filter_default_fail: z.boolean(),
+	badge_url: z.url().nullish(),
+	uuid: uuid.optional(),
+	unique_key: z
+		.string()
+		.regex(/^[a-f0-9]{40}$/)
+		.optional(),
+	channels: z.string().optional(),
+	timeout: z.int().optional(),
+	schedule: z.string().optional(),
+	tz: z.string().optional(),
+});
+// The public ping host accepts the UUID itself as a credential.
+export const readCheck = checkFields
+	.omit({ uuid: true })
+	.refine((c) => Boolean(c.timeout || c.schedule));
+export const check = checkFields.refine(
+	(c) => Boolean(c.uuid || c.unique_key) && Boolean(c.timeout || c.schedule),
+);
 export const signal = z.strictObject({
 	uuid,
 	rid: uuid.optional(),

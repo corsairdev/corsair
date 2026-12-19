@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { operations } from './endpoints';
@@ -306,12 +308,16 @@ function resolveKey(
 	hasExplicitAccount?: boolean,
 	saved?: string,
 ) {
+	// The builder only reads these getters. Other key-manager methods require
+	// a configured database and would make this isolation test depend on storage.
 	return build(
 		{
+			authType: 'api_key',
+			options: plugin.options,
 			tenantId,
 			hasExplicitAccount,
 			keys: { get_api_key: async () => saved },
-		} as unknown as Parameters<typeof build>[0],
+		} as Parameters<typeof build>[0],
 		'endpoint',
 	);
 }
@@ -325,4 +331,16 @@ it('isolates credentials across tenants, selected accounts and older SDKs', asyn
 		AuthMissingError,
 	);
 	await expect(resolveKey('default')).rejects.toBeInstanceOf(AuthMissingError);
+});
+
+it('withholds ping credentials from reads even when the project key permits changes', async () => {
+	const upstream = { ...check, ping_url: 'https://hc-ping.com/' + uuid };
+	wire()
+		.mockResolvedValueOnce(Response.json({ checks: [upstream] }))
+		.mockResolvedValueOnce(Response.json(upstream));
+	const listing = await api.checks.list({});
+	const detail = await api.checks.get({ id: uuid });
+	expect(detail.slug).toBe(check.slug);
+	expect(listing.checks[0]).toEqual(detail);
+	expect(JSON.stringify([listing, detail])).not.toContain(uuid);
 });

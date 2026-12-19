@@ -43,10 +43,10 @@ async function connect(key: string) {
 			expect(Array.isArray(checks)).toBe(true);
 			expect(Boolean((await api.badges.list({})).badges['*'])).toBe(true);
 			expect(await api.service.status({})).toBe('OK');
-			const id = checks[0]?.unique_key ?? checks[0]?.uuid;
+			const id = checks[0]?.unique_key;
 			if (id) {
 				const check = await api.checks.get({ id });
-				expect((check.unique_key ?? check.uuid) === id).toBe(true);
+				expect(check.unique_key === id).toBe(true);
 				expect(
 					Array.isArray((await api.flips.list({ id, seconds: 600 })).flips),
 				).toBe(true);

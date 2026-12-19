@@ -33,7 +33,7 @@ pnpm add @corsair-dev/healthchecks
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Use a project API key. Choose a read-write key for updates and ping history. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 

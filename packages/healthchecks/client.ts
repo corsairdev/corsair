@@ -63,6 +63,7 @@ async function exchange(
 	}
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(key: string, request: Request): Promise<unknown> {
 	if ('signal' in request) {
 		const { uuid, suffix, rid, body } = request.signal;
