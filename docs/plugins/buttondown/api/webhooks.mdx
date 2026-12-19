@@ -1,0 +1,196 @@
+---
+title: "Buttondown API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Buttondown API reference for Webhooks: 5 `buttondown.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Buttondown API reference](/plugins/buttondown/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attempts
+
+`webhooks.attempts`
+
+Retrieve Webhook Attempts.
+
+**Risk:** `read`
+
+```ts
+await corsair.buttondown.api.webhooks.attempts({ id: '612f5150-0652-4036-af81-ce72e5a17c10', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `unattempted \| successful \| failed` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `count` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  creation_date?: string | null,
+  status?: string | null,
+  event_type?: string | null | null,
+  attempt_count?: number | string | null,
+  completion_date?: string | null | null,
+  duration_ms?: number | string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Retrieve Webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.buttondown.api.webhooks.get({ id: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `creation_date` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `event_types` | `string[] \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List Webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.buttondown.api.webhooks.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `enabled \| disabled` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `count` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  creation_date?: string | null,
+  status?: string | null,
+  event_types?: string[] | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`webhooks.remove`
+
+Delete Webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buttondown.api.webhooks.remove({ id: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Test Webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buttondown.api.webhooks.test({ id: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `advertising_slot.inquiry \| advertising_slot.purchased \| automation.invoked \| date.day.started \| date.month.started \| date.week.started \| date.year.started \| bigcommerce.customer.created \| bigcommerce.customer.updated \| bigcommerce.order.created \| bigcommerce.order.updated \| email.created \| email.deleted \| email.send.started \| email.sent \| email.status.changed \| email.updated \| external_feed_item.created \| export.completed \| export.created \| export.failed \| firewall.blocked \| mention.created \| memberful.member.updated \| memberful.subscription.created \| memberful.subscription.deleted \| note.created \| note.deleted \| patreon.member.updated \| patreon.membership.created \| patreon.membership.deleted \| shopify.customer.created \| shopify.customer.updated \| social_mention.created \| stripe.charge.succeeded \| stripe.checkout.session.completed \| stripe.customer.updated \| stripe.invoice.upcoming \| stripe.subscription.activated \| stripe.subscription.churning \| stripe.subscription.deactivated \| subscriber.activation_bounced \| subscriber.activation_clicked \| subscriber.activation_complained \| subscriber.activation_deferred \| subscriber.activation_delivered \| subscriber.activation_opened \| subscriber.activation_rejected \| subscriber.bounced \| subscriber.changed_email \| subscriber.churned \| subscriber.clicked \| subscriber.commented \| subscriber.complained \| subscriber.confirmed \| subscriber.created \| subscriber.deferred \| subscriber.deleted \| subscriber.delivered \| subscriber.dropped_from_import \| subscriber.imported \| subscriber.opened \| subscriber.paid \| subscriber.paused \| subscriber.resumed \| subscriber.referred \| subscriber.referred.paid \| subscriber.rejected \| subscriber.replied \| subscriber.sent \| subscriber.responded_to_survey \| subscriber.tags.changed \| subscriber.trial_ended \| subscriber.trial_started \| subscriber.type.changed \| subscriber.unsubscribed \| subscriber.updated \| subscriber.viewed_checkout_page \| survey.cleared_responses \| survey.created \| survey.deleted \| survey.updated \| form.created \| form.deleted \| form.updated` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
