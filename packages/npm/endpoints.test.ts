@@ -1,3 +1,4 @@
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
@@ -277,13 +278,22 @@ const writes = [
 		after: tags,
 	},
 ] as const;
-const endpoints = api as unknown as Record<
-	string,
-	Record<string, (args: object) => Promise<unknown>>
->;
-function invoke(id: NpmOperation, args: object) {
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function invoke(id: NpmOperation, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
-	return endpoints[group!]![action!]!(args);
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 function mockFetch() {
 	return jest
@@ -516,12 +526,16 @@ it('limits configured token fallback to the implicit default account', async () 
 	const resolve = plugin.keyBuilder!;
 	type Ctx = Parameters<typeof resolve>[0];
 	const ctx = {
+		// The key builder only reads the credential getters below. The test omits the
+		// account manager's persistence methods because it has no backing database.
+		options: plugin.options,
+		authType: 'api_key',
 		tenantId: 'default',
 		hasExplicitAccount: false,
 		keys: { get_api_key: async () => null },
 	};
 	const key = (overrides: object) =>
-		resolve({ ...ctx, ...overrides } as unknown as Ctx, 'endpoint');
+		resolve({ ...ctx, ...overrides } as Ctx, 'endpoint');
 	await expect(key({})).resolves.toBe(token);
 	await expect(key({ tenantId: 'other' })).resolves.toBe('');
 	await expect(key({ hasExplicitAccount: true })).resolves.toBe('');

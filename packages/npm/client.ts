@@ -22,6 +22,7 @@ function retryDelay(value: string | null): number | undefined {
 	return Number.isSafeInteger(delay) ? Math.max(0, delay) : undefined;
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(key: string, req: NpmRequest): Promise<unknown> {
 	const base = req.downloads ? downloads : registry;
 	const method = req.method ?? 'GET';

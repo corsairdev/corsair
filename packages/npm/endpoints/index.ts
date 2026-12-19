@@ -23,15 +23,18 @@ type Endpoint<K extends NpmOperation> = CorsairEndpoint<
 
 function endpoint<K extends NpmOperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (key: string, args: NpmEndpointInputs[K]) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (ctx, args) => {
 		const parsed = NpmEndpointInputSchemas[id].safeParse(args);
 		if (!parsed.success) throw new Error('Invalid input for npm ' + id);
 		// Indexed access loses the operation-specific type when Zod parses a union.
+		// The matching input schema just validated this ID's arguments.
 		const value = await run(ctx.key, parsed.data as NpmEndpointInputs[K]);
 		const result = NpmEndpointOutputSchemas[id].safeParse(value);
 		if (!result.success) throw new Error('Unexpected response for npm ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return result.data as NpmEndpointOutputs[K];
 	};
 }

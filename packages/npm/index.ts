@@ -144,6 +144,8 @@ type Schemas = {
 		output: (typeof NpmEndpointOutputSchemas)[K];
 	};
 };
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const npmEndpointSchemas = Object.fromEntries(
 	(Object.keys(NpmEndpointInputSchemas) as NpmOperation[]).map((id) => [
 		id,
