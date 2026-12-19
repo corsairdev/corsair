@@ -1,0 +1,141 @@
+---
+title: "LangSmith plugin"
+sidebarTitle: "Overview"
+description: "Inspect tracing projects and runs, manage evaluation datasets and feedback, and browse annotation queues."
+---
+
+Use **LangSmith** through Corsair: one client, typed API calls.
+
+Use a [LangSmith API key](https://docs.langchain.com/langsmith/create-account-api-key) with dataset read access for the connection check. Provide workspaceId for multi-workspace keys. The region setting selects us (default), eu, apac, aws or azure. Project and trace reads require project access. Only grant dataset, feedback or project write permissions for the mutations you need.
+
+Use v2 projects and runs with cursor and page_size. Dataset, example, annotation queue and feedback pages use offset and limit. Run queries require either project_ids or reference_dataset_id. Run results default to metadata only. Add INPUTS or OUTPUTS to selects only when needed. Treat recorded data as private. Feedback creation disables automatic trace retention upgrades. Deleting a project also removes its traces and feedback.
+
+The current API documents custom headers for prompt webhooks without a standard delivery signature, so no receiver is registered. This plugin targets hosted workspaces and does not run evaluations or deploy agents.
+
+**What you get:**
+
+- 25 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/langsmith better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/langsmith better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/langsmith better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/langsmith better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { langsmith } from '@corsair-dev/langsmith';
+
+export const corsair = createCorsair({
+	plugins: [
+		langsmith({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the LangSmith API key before the first call: `pnpm corsair setup --plugin=langsmith --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+langsmith({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'langsmith',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List datasets by name or data type**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.langsmith.api.datasets.list({
+	limit: 10,
+	offset: 0,
+	data_type: ['kv', 'chat'],
+});
+```
+
+
+**Create an evaluation dataset**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.langsmith.api.datasets.create({ name: 'Support', data_type: 'kv' });
+```
+
+
+See the full list on the [API](/plugins/langsmith/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/langsmith/api">
+    Every `langsmith.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
