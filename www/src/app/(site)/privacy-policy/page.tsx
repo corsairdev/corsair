@@ -409,9 +409,9 @@ export default function PrivacyPolicyPage() {
 								Files you upload.
 							</strong>{' '}
 							We hold a file you upload for up to 24 hours so your apps can use
-							it, or longer if you ask us to keep it. If you have connected a
-							repo to Corsair, the file is saved in that repo instead and stays
-							there until you delete it.
+							it, or longer if you ask us to keep it. If your Corsair workspace
+							has a connected repo, the file is saved in that repo instead and
+							stays there until you delete it.
 						</li>
 						<li>
 							<strong className="font-medium text-foreground">
