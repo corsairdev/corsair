@@ -264,3 +264,67 @@ it('reports missing permissions, tolerates a missing subscription and preserves 
 	).rejects.toMatchObject({ status: 503 });
 	expect(wire).toHaveBeenCalledTimes(3);
 });
+
+it('rejects a receiver owned by another webhook on a later page during renewal', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				data: [
+					{
+						...endpoint,
+						attributes: { ...endpoint.attributes, uri: target + '/old' },
+					},
+				],
+				meta: { pagination: { cursors: { next: 'cursor' } } },
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ data: [{ ...endpoint, id: '43' }] }),
+		);
+	await expect(
+		contract.subscribe?.(ctx, { ...subscription, current: { vendorId: '42' } }),
+	).rejects.toThrow(/different Patreon webhook/);
+	expect(wire.mock.calls.map(([, init]) => init?.method)).toEqual([
+		'GET',
+		'GET',
+	]);
+});
+it('does not create a replacement during renewal of a missing webhook', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: [] }));
+	await expect(
+		contract.subscribe?.(ctx, { ...subscription, current: { vendorId: '42' } }),
+	).rejects.toThrow(/not found/);
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+it('skips unrelated secretless records and retains a known receiver secret on renewal', async () => {
+	const listed = {
+		...endpoint,
+		attributes: { ...endpoint.attributes, secret: undefined },
+	};
+	const other = {
+		...listed,
+		id: '84',
+		attributes: { ...listed.attributes, uri: 'https://example.org/other' },
+	};
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: [other, listed] }))
+		.mockResolvedValueOnce(Response.json({ data: [listed] }));
+	await expect(
+		contract.subscribe?.(ctx, {
+			...subscription,
+			current: { vendorId: listed.id },
+		}),
+	).resolves.toEqual({ vendorId: listed.id });
+	await expect(contract.subscribe?.(ctx, subscription)).rejects.toThrow(
+		/creator portal/,
+	);
+	expect(wire.mock.calls.map(([, init]) => init?.method)).toEqual([
+		'GET',
+		'GET',
+	]);
+});

@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { call } from './client';
@@ -389,9 +391,9 @@ it('will not create a test subscription for a published campaign', async () => {
 	expect(wire.mock.calls[0]?.[1]?.method).toBe('GET');
 });
 
-it.each([true, false])(
-	'cleans up only the unique test path even if creation confirmation is lost (%s)',
-	async (lostResponse) => {
+it.each(['success', 'lost response', 'list outage'])(
+	'cleans up only the unique test path after %s',
+	async (scenario) => {
 		const unrelated = {
 			id: '43',
 			type: 'webhook',
@@ -412,7 +414,11 @@ it.each([true, false])(
 						{ id: '1', type: 'campaign', attributes: { published_at: null } },
 					],
 				});
-			if (init?.method === 'GET') return Response.json({ data: records });
+			if (init?.method === 'GET') {
+				if (scenario === 'list outage' && records.length > 1)
+					throw new Error('List unavailable');
+				return Response.json({ data: records });
+			}
 			if (init?.method === 'POST') {
 				const { data } = JSON.parse(String(init.body));
 				const created = {
@@ -425,7 +431,7 @@ it.each([true, false])(
 					},
 				};
 				records.push(created);
-				if (lostResponse) throw new Error('Response lost');
+				if (scenario === 'lost response') throw new Error('Response lost');
 				return Response.json({ data: created });
 			}
 			if (init?.method === 'DELETE') {
@@ -440,9 +446,21 @@ it.each([true, false])(
 			throw new Error('Unexpected test request');
 		});
 		const run = lifecycle('saved', true, 'https://example.com/receiver');
-		if (lostResponse) await expect(run).rejects.toThrow('valid response');
+		if (scenario !== 'success')
+			await expect(run).rejects.toThrow('valid response');
 		else await expect(run).resolves.toBeUndefined();
 		expect(deleted).toEqual(['44']);
 		expect(records).toEqual([unrelated]);
+	},
+);
+
+it.each(['?', '#', '?key=value', '#section'])(
+	'rejects a smoke URL with a delimiter %s before contacting Patreon',
+	async (suffix) => {
+		const wire = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			lifecycle('saved', false, 'https://example.com/receiver' + suffix),
+		).rejects.toThrow(/without a query or fragment/);
+		expect(wire).not.toHaveBeenCalled();
 	},
 );

@@ -19,7 +19,7 @@ const hook = z.object({
 	id,
 	attributes: z.object({
 		uri: z.string(),
-		secret: z.string().min(1),
+		secret: z.string().min(1).nullish(),
 		triggers: z.array(z.string()),
 		paused: z.boolean(),
 	}),
@@ -51,6 +51,7 @@ const campaigns = z.object({
 		.nullish(),
 });
 
+// Webhook bodies are untrusted until the event parser has checked their shape.
 function read<T>(schema: z.ZodType<T>, response: unknown): T {
 	const parsed = schema.safeParse(response);
 	if (!parsed.success)
@@ -81,7 +82,13 @@ async function find(key: string, { target, current }: WebhookSubscribeRequest) {
 		if (cursor) query.set('page[cursor]', cursor);
 		const page = read(list, await call(key, 'webhooks', { query }));
 		for (const item of page.data) {
-			if (item.attributes.uri === target) return item;
+			if (item.attributes.uri === target) {
+				if (!current?.vendorId) return item;
+				if (item.id !== current.vendorId)
+					throw new Error(
+						'A different Patreon webhook already uses this receiver.',
+					);
+			}
 			if (item.id === current?.vendorId) previous = item;
 		}
 		cursor = page.meta?.pagination?.cursors?.next ?? undefined;
@@ -131,8 +138,18 @@ export async function subscribe(
 	const target = read(receiverUrl, request.target);
 	return permitted('w:campaigns.webhook', async () => {
 		const existing = await find(key, request);
+		// Patreon can omit the signing secret on list responses. Unrelated
+		// receivers can be ignored, but never activate a receiver we cannot verify.
+		if (existing && !existing.attributes.secret && !request.current?.vendorId)
+			throw new WebhookSubscribeError(
+				'not_supported',
+				undefined,
+				'Verify the existing Patreon webhook in the creator portal before connecting. Its secret was not returned.',
+			);
 		let selected: Hook;
 		if (!existing) {
+			if (request.current?.vendorId)
+				throw new Error('The Patreon webhook to renew was not found.');
 			const result = await createSubscription(
 				key,
 				await campaignId(key),
@@ -159,7 +176,15 @@ export async function subscribe(
 			throw new Error(
 				'Patreon did not confirm the requested webhook settings.',
 			);
-		return { vendorId: selected.id, secret: selected.attributes.secret };
+		if (selected.attributes.secret)
+			return { vendorId: selected.id, secret: selected.attributes.secret };
+		if (request.current?.vendorId === selected.id)
+			return { vendorId: selected.id };
+		throw new WebhookSubscribeError(
+			'not_supported',
+			undefined,
+			'Patreon did not return the signing secret. Reconcile the webhook in the creator portal.',
+		);
 	});
 }
 

@@ -38,6 +38,7 @@ export const user = resource('user', {
 	is_email_verified: flag,
 	last_name: text,
 	like_count: numeric,
+	// Each social network supplies its own connection fields.
 	social_connections: z.record(z.string(), z.unknown()).nullish(),
 	thumb_url: text,
 	url: text,
@@ -100,6 +101,7 @@ export const post = resource('post', {
 	app_id: numeric,
 	app_status: text,
 	content: text,
+	// Embed providers return different payloads for audio, video and external posts.
 	embed_data: z.record(z.string(), z.unknown()).nullish(),
 	embed_url: text,
 	is_paid: flag,
@@ -170,6 +172,7 @@ const pledgeEvent = resource('pledge-event', {
 });
 const benefit = resource('benefit', {
 	app_external_id: text,
+	// Each connected app supplies its own metadata keys and value types.
 	app_meta: z.record(z.string(), z.unknown()).nullish(),
 	benefit_type: text,
 	created_at: text,

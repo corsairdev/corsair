@@ -21,6 +21,9 @@ overviewNote: |
   When automatic subscriptions are enabled, Corsair registers all nine v2 triggers for an account with one campaign. A user token needs `campaigns` and `w:campaigns.webhook`, plus `campaigns.members` and `campaigns.posts` for the corresponding data. To configure delivery manually, use [the webhook portal](https://www.patreon.com/portal/registration/register-webhooks) or `webhooks.create`. Store the signing secret as `webhook_signature` on the account. Only creation can return this secret. Receiver URLs are omitted from results. For multiple tenants, give each tenant a separate URL with `?tenantId=` and a separate secret.
 
   Preserve the original request body and both `X-Patreon-Event` and `X-Patreon-Signature` headers. Patreon signs the body with HMAC-MD5. Its signature has no timestamp and leaves the event header unsigned. Treat events as change notifications, handle retries idempotently and confirm current state before granting or removing access. Handlers return only the resource type, resource ID and campaign reference. The raw delivery can contain private details. Avoid logging it.
+
+  If Patreon omits a signing secret during setup, check the existing subscription in the creator portal before retrying. A renewal can retain the saved secret for the same webhook ID.
+
 examples:
   read:
     path: members.list
@@ -29,7 +32,7 @@ examples:
   write:
     path: webhooks.create
     title: Subscribe to campaign post notifications
-    args: {"campaignId":"12345","uri":"https://example.com/hooks/patreon","triggers":["posts:publish","posts:update","posts:delete"]}
+    args: {"campaignId":"12345","uri":"https://example.com/hooks/patreon?tenantId=acme","triggers":["posts:publish","posts:update","posts:delete"]}
 apiExamples:
   identity.get:
     args: {"include":["memberships"],"fields":{"user":["full_name","is_creator"],"member":["patron_status"]}}
@@ -54,7 +57,7 @@ apiExamples:
   webhooks.list:
     args: {}
   webhooks.create:
-    args: {"campaignId":"12345","uri":"https://example.com/hooks/patreon","triggers":["posts:publish","posts:update","posts:delete"]}
+    args: {"campaignId":"12345","uri":"https://example.com/hooks/patreon?tenantId=acme","triggers":["posts:publish","posts:update","posts:delete"]}
   webhooks.update:
     args: {"webhookId":"3955","paused":false}
   webhooks.delete:

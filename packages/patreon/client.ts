@@ -34,6 +34,7 @@ async function retryDelay(response: Response) {
 	}
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 async function json(response: Response, limit: number): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) throw new Error('Missing Patreon response');

@@ -40,6 +40,7 @@ function header(headers: Headers, name: string) {
 	return values.length === 1 && typeof value === 'string' ? value : undefined;
 }
 
+// Webhook bodies are untrusted until the event parser has checked their shape.
 function parse(body: unknown) {
 	try {
 		return event.safeParse(typeof body === 'string' ? JSON.parse(body) : body)

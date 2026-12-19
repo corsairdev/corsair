@@ -15,7 +15,7 @@ pnpm add @corsair-dev/patreon
 | `campaigns.get` | `patreon.api.campaigns.get` | `read` | Read a campaign by ID and request its related resources. |
 | `campaigns.list` | `patreon.api.campaigns.list` | `read` | List campaigns owned by this account, with optional tiers, benefits and goals. |
 | `identity.get` | `patreon.api.identity.get` | `read` | Read the signed-in user, optionally including memberships, entitled tiers and their campaign. |
-| `lives.create` | `patreon.api.lives.create` | `destructive` | Schedule or start a livestream. Requires early access and w:campaigns.lives. |
+| `lives.create` | `patreon.api.lives.create` | `destructive` | Set scheduled_for for pre_live and omit it for live. Requires early access and w:campaigns.lives. |
 | `lives.get` | `patreon.api.lives.get` | `read` | Read a livestream without streaming credentials. Requires early access and campaigns.lives. |
 | `lives.update` | `patreon.api.lives.update` | `destructive` | Start a scheduled livestream or end an active one. Requires early access and w:campaigns.lives. |
 | `members.get` | `patreon.api.members.get` | `read` | Read one membership by member ID, which differs from a user ID. |

@@ -18,6 +18,8 @@ When automatic subscriptions are enabled, Corsair registers all nine v2 triggers
 
 Preserve the original request body and both `X-Patreon-Event` and `X-Patreon-Signature` headers. Patreon signs the body with HMAC-MD5. Its signature has no timestamp and leaves the event header unsigned. Treat events as change notifications, handle retries idempotently and confirm current state before granting or removing access. Handlers return only the resource type, resource ID and campaign reference. The raw delivery can contain private details. Avoid logging it.
 
+If Patreon omits a signing secret during setup, check the existing subscription in the creator portal before retrying. A renewal can retain the saved secret for the same webhook ID.
+
 **What you get:**
 
 - 14 typed API operations
@@ -146,7 +148,7 @@ await tenant.patreon.api.members.list({
 const tenant = corsair.withTenant('acme');
 await tenant.patreon.api.webhooks.create({
 	campaignId: '12345',
-	uri: 'https://example.com/hooks/patreon',
+	uri: 'https://example.com/hooks/patreon?tenantId=acme',
 	triggers: ['posts:publish', 'posts:update', 'posts:delete'],
 });
 ```

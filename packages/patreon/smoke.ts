@@ -113,10 +113,12 @@ async function matchingIds(key: string, target: string) {
 // response was lost, so cleanup works even if subscribe itself failed.
 export async function lifecycle(key: string, oauth: boolean, base: string) {
 	const parsed = receiverUrl.safeParse(base);
-	if (!parsed.success || new URL(parsed.data).search)
-		throw new Error('Use an HTTPS receiver without a query');
-	const target =
-		parsed.data.replace(/\/$/, '') + '/corsair-test-' + randomUUID();
+	if (!parsed.success || /[?#]/.test(parsed.data))
+		throw new Error('Use an HTTPS receiver without a query or fragment');
+	const receiver = new URL(parsed.data);
+	receiver.pathname =
+		receiver.pathname.replace(/\/$/, '') + '/corsair-test-' + randomUUID();
+	const target = receiver.href;
 	const { account, cleanup } = await openAccount(key, oauth);
 	try {
 		const campaigns = await account.api.campaigns.list({
@@ -135,8 +137,10 @@ export async function lifecycle(key: string, oauth: boolean, base: string) {
 		if ((await matchingIds(key, target)).size !== 0)
 			throw new Error('Test receiver is already in use');
 		const request = { target, secret: '', resource: '' };
+		let createdId: string | undefined;
 		try {
 			const created = await handle.subscribe(request);
+			createdId = created.vendorId;
 			if (
 				!created.secret ||
 				!(await matchingIds(key, target)).has(created.vendorId)
@@ -153,7 +157,10 @@ export async function lifecycle(key: string, oauth: boolean, base: string) {
 			)
 				throw new Error('Patreon changed the test subscription during renewal');
 		} finally {
-			for (const vendorId of await matchingIds(key, target))
+			// A list outage must not prevent cleanup of a confirmed creation.
+			// Scan by unique URL only when the creation response was lost.
+			const ids = createdId ? [createdId] : await matchingIds(key, target);
+			for (const vendorId of ids)
 				await handle.unsubscribe({ vendorId, resource: '' });
 			if ((await matchingIds(key, target)).size)
 				throw new Error('Patreon test subscription remains registered');
