@@ -1,0 +1,408 @@
+---
+title: "Dromo API reference"
+sidebarTitle: "API"
+description: "API reference for the Dromo plugin in Corsair: every `dromo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Imports
+
+### create
+
+`imports.create`
+
+Create a Dromo headless import
+
+**Risk:** `write`
+
+```ts
+await corsair.dromo.api.imports.create({ schema_id: '94187d21-9820-420f-b08c-a80cbbf52604', original_filename: 'data.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema_id` | `string` | Yes | — |
+| `original_filename` | `string` | No | — |
+| `initial_data` | `Record<string, any>[]` | No | — |
+
+POST /headless/imports/ with a schema id and a filename or initial data. Returns the import id, status, and upload URL.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | No | — |
+| `upload` | `string` | No | — |
+
+
+
+---
+
+### upload
+
+`imports.upload`
+
+Upload a file to a Dromo headless import
+
+**Risk:** `write`
+
+```ts
+await corsair.dromo.api.imports.upload({ upload_url: 'https://dromo-headless-imports-prod.s3.us-west-2.amazonaws.com/test-key', content_base64: 'ZGF0YQ==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_url` | `string` | Yes | — |
+| `content_base64` | `string` | Yes | — |
+
+PUT the file bytes to the upload URL returned by imports.create. The license key is not sent to that URL.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## Schemas
+
+### create
+
+`schemas.create`
+
+Create a Dromo import schema
+
+**Risk:** `write`
+
+```ts
+await corsair.dromo.api.schemas.create({
+	name: 'Contacts',
+	fields: [{ key: 'first_name', type: 'string', label: 'First Name' }],
+	settings: { importIdentifier: 'contacts' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `settings` | `object` | Yes | — |
+
+POST /schemas/ with a name, fields, and settings. Returns the created schema.
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  type: string,
+  label: string
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  importIdentifier?: string,
+  invalidDataBehavior?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  type: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`schemas.delete`
+
+Delete a Dromo import schema
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.schemas.delete({ id: '66d6300d-1414-4655-83b4-8c80fc527315' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+DELETE /schemas/&#123;id&#125;/. Returns ok when the schema is deleted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`schemas.get`
+
+Get a Dromo import schema
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.schemas.get({ id: '66d6300d-1414-4655-83b4-8c80fc527315' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+GET /schemas/&#123;id&#125;/. Returns the schema id, name, and fields.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  type: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`schemas.list`
+
+List Dromo import schemas
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.schemas.list({});
+```
+
+**Input:** _empty object_
+
+GET /schemas/. Returns schema ids, names, and fields.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schemas full type">
+
+```text
+{
+  id: string,
+  name: string,
+  fields: {
+    key: string,
+    type: string,
+    label: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`schemas.update`
+
+Replace a Dromo import schema
+
+**Risk:** `write`
+
+```ts
+await corsair.dromo.api.schemas.update({
+	id: '66d6300d-1414-4655-83b4-8c80fc527315',
+	name: 'Contacts',
+	fields: [{ key: 'first_name', type: 'string', label: 'First Name' }],
+	settings: { importIdentifier: 'contacts' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `settings` | `object` | Yes | — |
+
+PUT /schemas/&#123;id&#125;/ with a name, fields, and settings. Returns the updated schema.
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  type: string,
+  label: string
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  importIdentifier?: string,
+  invalidDataBehavior?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  type: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Uploads
+
+### list
+
+`uploads.list`
+
+List Dromo uploads
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.uploads.list({ start: 0, end: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `number` | No | — |
+| `end` | `number` | No | — |
+
+GET /uploads/. Optional start and end. Returns upload ids, filenames, and statuses. User emails are left out.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="uploads full type">
+
+```text
+{
+  id: string,
+  filename?: string,
+  status?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

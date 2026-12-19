@@ -444,6 +444,7 @@ export const BaseProviders = [
 	'dreamstudio',
 	'dribbble',
 	'dripcel',
+	'dromo',
 	'dropbox',
 	'dropboxsign',
 	'dropcontact',
@@ -2059,6 +2060,7 @@ export const ProviderDisplayNames = {
 	dreamstudio: 'DreamStudio',
 	dribbble: 'Dribbble',
 	dripcel: 'Dripcel',
+	dromo: 'Dromo',
 	dropbox: 'Dropbox',
 	dropboxsign: 'Dropbox Sign',
 	dropcontact: 'Dropcontact',
@@ -3681,6 +3683,7 @@ export type AllProviders =
 	| 'dreamstudio'
 	| 'dribbble'
 	| 'dripcel'
+	| 'dromo'
 	| 'dropbox'
 	| 'dropboxsign'
 	| 'dropcontact'

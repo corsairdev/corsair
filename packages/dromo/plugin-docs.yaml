@@ -1,0 +1,46 @@
+displayName: Dromo
+description: Call the official Dromo API for import schemas, uploads, and headless imports.
+notes:
+  - Official reference at https://developer.dromo.io/api-reference.
+  - The key is a Dromo backend license key, sent as X-Dromo-License-Key.
+apiNotes:
+  schemas.list: GET /schemas/. Returns schema ids, names, and fields.
+  schemas.get: GET /schemas/{id}/. Returns the schema id, name, and fields.
+  schemas.create: POST /schemas/ with a name, fields, and settings. Returns the created schema.
+  schemas.update: PUT /schemas/{id}/ with a name, fields, and settings. Returns the updated schema.
+  schemas.delete: DELETE /schemas/{id}/. Returns ok when the schema is deleted.
+  uploads.list: GET /uploads/. Optional start and end. Returns upload ids, filenames, and statuses. User emails are left out.
+  imports.create: POST /headless/imports/ with a schema id and a filename or initial data. Returns the import id, status, and upload URL.
+  imports.upload: PUT the file bytes to the upload URL returned by imports.create. The license key is not sent to that URL.
+apiExamples:
+  schemas.list: {}
+  schemas.get:
+    id: 66d6300d-1414-4655-83b4-8c80fc527315
+  schemas.create:
+    name: Contacts
+    fields:
+      - key: first_name
+        type: string
+        label: First Name
+    settings:
+      importIdentifier: contacts
+  schemas.update:
+    id: 66d6300d-1414-4655-83b4-8c80fc527315
+    name: Contacts
+    fields:
+      - key: first_name
+        type: string
+        label: First Name
+    settings:
+      importIdentifier: contacts
+  schemas.delete:
+    id: 66d6300d-1414-4655-83b4-8c80fc527315
+  uploads.list:
+    start: 0
+    end: 20
+  imports.create:
+    schema_id: 94187d21-9820-420f-b08c-a80cbbf52604
+    original_filename: data.csv
+  imports.upload:
+    upload_url: https://dromo-headless-imports-prod.s3.us-west-2.amazonaws.com/test-key
+    content_base64: ZGF0YQ==
