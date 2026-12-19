@@ -1,0 +1,139 @@
+---
+title: "Open-Meteo plugin"
+sidebarTitle: "Overview"
+description: "Read commercial Open-Meteo forecasts, historical weather, air quality, marine and river data, climate projections, geocoding and elevation."
+---
+
+Use **Open-Meteo** through Corsair: one client, typed API calls.
+
+Use an [Open-Meteo commercial API key](https://open-meteo.com/en/pricing). This plugin calls only the customer servers with your key. The free API is restricted to non-commercial use. The connection check requests one terrain elevation. Requests count toward your plan. Large date ranges, multiple models and many variables can count as multiple calls.
+
+Standard plans cover forecast, air quality, marine, flood, elevation and geocoding. Historical weather, ensemble and climate data require Professional or Enterprise. Use `places.search` to find coordinates. Pass a single latitude and longitude to weather operations and parallel arrays to `elevation.get`. Select variable names from the [forecast docs](https://open-meteo.com/en/docs) or the relevant model page. Supply one or more output intervals such as current, hourly or daily. The provider returns units for each interval. Timestamps default to ISO 8601. The timezone option accepts auto or an IANA zone. For a large date range, split requests to stay under the 16 MiB cap.
+
+Credit [Open-Meteo and the original providers](https://open-meteo.com/en/licence) and identify modifications. Depending on the data used, this includes GeoNames for places, Copernicus for elevation and GloFAS, CAMS ENSEMBLE for air quality, CMIP6 for climate and the selected weather and marine model providers. Review the [terms](https://open-meteo.com/en/terms) and the individual dataset citation requirements.
+
+**What you get:**
+
+- 10 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/openmeteo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/openmeteo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/openmeteo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/openmeteo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { openmeteo } from '@corsair-dev/openmeteo';
+
+export const corsair = createCorsair({
+	plugins: [
+		openmeteo({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Open-Meteo API key before the first call: `pnpm corsair setup --plugin=openmeteo --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+openmeteo({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'openmeteo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get current weather, 15-minute intervals, hourly forecasts and daily aggregates with selectable units**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openmeteo.api.weather.forecast({
+	latitude: 52.52,
+	longitude: 13.41,
+	forecast_days: 1,
+	current: ['temperature_2m', 'wind_speed_10m'],
+});
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/openmeteo/api) reference._
+
+
+See the full list on the [API](/plugins/openmeteo/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/openmeteo/api">
+    Every `openmeteo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
