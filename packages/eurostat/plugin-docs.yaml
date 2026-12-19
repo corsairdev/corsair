@@ -1,0 +1,30 @@
+displayName: Eurostat
+domain: ec.europa.eu
+category: data
+description: "Discover Eurostat datasets and SDMX dimensions, look up code lists and read European statistics as JSON-stat or individual observations."
+overviewNote: |
+  Use `eurostat()` without credentials. Find a table or dataset in `datasets.search`, then look up its dataflow and dimensions with `datasets.get` and `structures.get`. Use a dimension's codelist and version for `codelists.get`. SDMX descriptions may contain markup. Treat them as text.
+
+  The [Statistics API](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-getting-started/api) accepts dimension codes as keys in filters. Supply a single value or an array to repeat a filter. Use time in filters for specific periods or use sinceTimePeriod and untilTimePeriod for a range. Use lastTimePeriod alone for recent data. A geo filter conflicts with geoLevel.
+
+  `data.get` returns JSON-stat 2.0. `observations.list` decodes populated cells with their original dimension codes and flags, skipping missing values. Each page refetches the filtered data. Catalogue and code list paging is also local. Pass nextOffset as offset until null. To avoid large or asynchronous responses, filter first. The plugin caps each decoded response at 16 MiB and does not poll asynchronous jobs.
+
+  Acknowledge Eurostat and follow the [reuse policy](https://ec.europa.eu/eurostat/help/copyright-notice), including the exceptions for specific datasets.
+examples:
+  read:
+    path: data.get
+    title: "Get a filtered JSON-stat dataset with dimensions, category labels, sparse values, flags and metadata"
+    args: {"dataset": "DEMO_R_D3DENS", "filters": {"geo": "EU27_2020", "time": "2022"}}
+apiExamples:
+  data.get:
+    args: {"dataset": "DEMO_R_D3DENS", "filters": {"geo": "EU27_2020", "time": "2022"}}
+  observations.list:
+    args: {"dataset": "DEMO_R_D3DENS", "filters": {"geo": "EU27_2020", "time": "2022"}, "limit": 5}
+  datasets.search:
+    args: {"query": "demo_r_d3dens", "limit": 10}
+  datasets.get:
+    args: {"id": "DEMO_R_D3DENS"}
+  structures.get:
+    args: {"id": "DEMO_R_D3DENS"}
+  codelists.get:
+    args: {"id": "FREQ", "query": "Annual"}
