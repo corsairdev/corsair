@@ -1,0 +1,159 @@
+displayName: MusicBrainz
+domain: musicbrainz.org
+category: data
+description: "Search music metadata, match recordings and works, browse credits and manage your collections, ratings and tag votes."
+
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: MusicBrainz OAuth 2 access token, needed_for: account verification and private collections or submissions }
+  check:
+    op: account.me
+overviewNote: |
+  Use `musicbrainz()` without credentials for public JSON data from the [MusicBrainz Web Service v2](https://musicbrainz.org/doc/MusicBrainz_API). The module serializes requests and waits at least one second between starts, including calls from separate clients. Coordinate rate limiting across workers or servers that share your application or public IP. Follow the [rate limit rules](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting). Non-commercial use is free. Commercial operators should arrange appropriate [access with MetaBrainz](https://metabrainz.org/supporters/account-type).
+
+  Start with a search using a title, name or [Lucene field query](https://musicbrainz.org/doc/MusicBrainz_API/Search). Look up the resulting MusicBrainz ID with `get`. A recording identifies audio, a release identifies a specific edition, and a release group brings editions together. Supply `inc` to include relationships, aliases or credits allowed by that resource. Linked entities in a lookup are limited to 25.
+
+  To see more, use `browse` with the related entity’s type and MBID. Read search totals from `count` and browse totals from the entity-specific count field, such as `release-count`. Advance `offset` by the number of returned records. A release page may contain fewer records than requested due to MusicBrainz’s track limit. Stop at the total or an empty page.
+
+  Use `codes` for ISRC, ISWC or disc IDs. URL lookups pass the resource as data to MusicBrainz. The client never visits those URLs.
+
+  Supply a user [OAuth 2 access token](https://musicbrainz.org/doc/Development/OAuth2) as `key` for authenticated actions. Request the `profile` scope for the connection check and add only the scopes needed for your use case. Use `collection` for private collection reads and membership changes, `rating` for personal ratings and `tag` for tag votes. Tokens expire according to `expires_in` (typically one hour). Your application must refresh or replace the access token. Public operations stay anonymous.
+
+  Pass the editor name from `account.me` (`result.sub`) to `collections.listMine`. Use `collections.getPrivate` to identify the collection type and `collections.listEntries` to page through members. Use `release-group` for a release group. An empty page can omit the member array. Collections must already exist and membership changes require owner or collaborator access.
+
+  Every [submission](https://musicbrainz.org/doc/MusicBrainz_API#Submitting_data) needs your application's name and version as `client`, such as `ExamplePlayer-1.0`. Replace all sample values before use. Add or remove up to 400 MBIDs of the same type per request. The server acknowledges the request without reporting individual changes. Verify membership after an uncertain result. The plugin sends each submission once.
+
+  Set a rating from 1 to 100 or use `ratings.clear` to remove it. Tag votes affect shared counts. Use explicit upvotes or downvotes and withdraw only the votes you intend to remove. The plugin builds XML from validated values and requests JSON responses. It does not submit catalog edits.
+examples:
+  read:
+    path: artists.get
+    title: "Look up an artist by MusicBrainz ID"
+    args: {"mbid": "5b11f4ce-a62d-471e-81fc-a69a8278c7da"}
+  write:
+    path: collections.add
+    title: "Add releases to an existing collection"
+    args: {"client": "example.app-0.4.7", "collection": "f4784850-3844-11e0-9e42-0800200c9a66", "entity": "release", "mbids": ["455641ea-fff4-49f6-8fb4-49f961d8f1ad", "c410a773-c6eb-4bc0-9df8-042fe6645c63"]}
+apiExamples:
+  account.me:
+    args: {}
+  collections.listMine:
+    args: {"editor": "rob", "limit": 10, "offset": 0}
+  collections.forEntity:
+    args: {"entity": "release", "mbid": "455641ea-fff4-49f6-8fb4-49f961d8f1ad", "limit": 10}
+  collections.getPrivate:
+    args: {"mbid": "f4784850-3844-11e0-9e42-0800200c9a66"}
+  collections.listEntries:
+    args: {"collection": "f4784850-3844-11e0-9e42-0800200c9a66", "entity": "release", "limit": 1, "offset": 0}
+  collections.add:
+    args: {"client": "example.app-0.4.7", "collection": "f4784850-3844-11e0-9e42-0800200c9a66", "entity": "release", "mbids": ["455641ea-fff4-49f6-8fb4-49f961d8f1ad", "c410a773-c6eb-4bc0-9df8-042fe6645c63"]}
+  collections.remove:
+    args: {"client": "example.app-0.4.7", "collection": "f4784850-3844-11e0-9e42-0800200c9a66", "entity": "release-group", "mbids": ["455641ea-fff4-49f6-8fb4-49f961d8f1ad"]}
+  ratings.get:
+    args: {"entity": "artist", "mbid": "455641ea-fff4-49f6-8fb4-49f961d8f1ad"}
+  ratings.set:
+    args: {"client": "example.app-0.4.7", "entity": "artist", "mbid": "455641ea-fff4-49f6-8fb4-49f961d8f1ad", "rating": 100}
+  ratings.clear:
+    args: {"client": "example.app-0.4.7", "entity": "recording", "mbid": "c410a773-c6eb-4bc0-9df8-042fe6645c63"}
+  tags.get:
+    args: {"entity": "recording", "mbid": "047ea202-b98d-46ae-97f7-0180a20ee5cf"}
+  tags.vote:
+    args: {"client": "example.app-0.4.7", "entity": "recording", "mbid": "047ea202-b98d-46ae-97f7-0180a20ee5cf", "votes": [{"name": "noise", "vote": "upvote"}, {"name": "pop", "vote": "downvote"}]}
+  tags.withdraw:
+    args: {"client": "example.app-0.4.7", "entity": "recording", "mbid": "047ea202-b98d-46ae-97f7-0180a20ee5cf", "tags": ["rock"]}
+  areas.get:
+    args: {"mbid": "45f07934-675a-46d6-a577-6f8637a411b1"}
+  areas.search:
+    args: {"query": "Île-de-France", "limit": 2, "offset": 0}
+  areas.browse:
+    args: {"by": "collection", "mbid": "d56ce1c3-f145-4c63-a37a-f82631200cc4", "limit": 2, "offset": 0}
+  artists.get:
+    args: {"mbid": "5b11f4ce-a62d-471e-81fc-a69a8278c7da"}
+  artists.search:
+    args: {"query": "Fred", "limit": 2, "offset": 0}
+  artists.browse:
+    args: {"by": "recording", "mbid": "b9ad642e-b012-41c7-b72a-42cf4911f9ff", "limit": 2, "offset": 0}
+  events.get:
+    args: {"mbid": "fe39727a-3d21-4066-9345-3970cbd6cca4"}
+  events.search:
+    args: {"query": "Dominique A at Le Lieu Unique, April 2012", "limit": 2, "offset": 0}
+  events.browse:
+    args: {"by": "artist", "mbid": "5b11f4ce-a62d-471e-81fc-a69a8278c7da", "limit": 2, "offset": 0}
+  genres.get:
+    args: {"mbid": "f66d7266-eb3d-4ef3-b4d8-b7cd992f918b"}
+  instruments.get:
+    args: {"mbid": "dd430e7f-36ba-49a5-825b-80a525e69190"}
+  instruments.search:
+    args: {"query": "nose flute", "limit": 2, "offset": 0}
+  instruments.browse:
+    args: {"by": "collection", "mbid": "d56ce1c3-f145-4c63-a37a-f82631200cc4", "limit": 2, "offset": 0}
+  labels.get:
+    args: {"mbid": "46f0f4cd-8aab-4b33-b698-f459faf64190"}
+  labels.search:
+    args: {"query": "Devil's Records", "limit": 2, "offset": 0}
+  labels.browse:
+    args: {"by": "area", "mbid": "45f07934-675a-46d6-a577-6f8637a411b1", "limit": 2, "offset": 0}
+  places.get:
+    args: {"mbid": "478558f9-a951-4067-ad91-e83f6ba63e74"}
+  places.search:
+    args: {"query": "Chipping Norton Recording Studios", "limit": 2, "offset": 0}
+  places.browse:
+    args: {"by": "area", "mbid": "45f07934-675a-46d6-a577-6f8637a411b1", "limit": 2, "offset": 0}
+  recordings.get:
+    args: {"mbid": "b9ad642e-b012-41c7-b72a-42cf4911f9ff"}
+  recordings.search:
+    args: {"query": "Blow Your Mind (Mwah)", "limit": 2, "offset": 0}
+  recordings.browse:
+    args: {"by": "artist", "mbid": "5b11f4ce-a62d-471e-81fc-a69a8278c7da", "limit": 2, "offset": 0}
+  releases.get:
+    args: {"mbid": "59211ea4-ffd2-4ad9-9a4e-941d3148024a"}
+  releases.search:
+    args: {"query": "Fred Schneider & The Shake Society", "limit": 2, "offset": 0}
+  releases.browse:
+    args: {"by": "artist", "mbid": "5b11f4ce-a62d-471e-81fc-a69a8278c7da", "limit": 2, "offset": 0}
+  releaseGroups.get:
+    args: {"mbid": "c9fdb94c-4975-4ed6-a96f-ef6d80bb7738"}
+  releaseGroups.search:
+    args: {"query": "Main Tenance", "limit": 2, "offset": 0}
+  releaseGroups.browse:
+    args: {"by": "artist", "mbid": "5b11f4ce-a62d-471e-81fc-a69a8278c7da", "limit": 2, "offset": 0}
+  series.get:
+    args: {"mbid": "dab51ad0-48ba-4ff3-aa77-8b13bf5f40d9"}
+  series.search:
+    args: {"query": "Studio Brussel: De Maxx", "limit": 2, "offset": 0}
+  series.browse:
+    args: {"by": "collection", "mbid": "d56ce1c3-f145-4c63-a37a-f82631200cc4", "limit": 2, "offset": 0}
+  works.get:
+    args: {"mbid": "b1df2cf3-69a9-3bc0-be44-f71e79b27a22"}
+  works.search:
+    args: {"query": "Frozen Fred", "limit": 2, "offset": 0}
+  works.browse:
+    args: {"by": "artist", "mbid": "5b11f4ce-a62d-471e-81fc-a69a8278c7da", "limit": 2, "offset": 0}
+  urls.get:
+    args: {"mbid": "46d8f693-52e4-4d03-936f-7ca8459019a7"}
+  urls.search:
+    args: {"query": "musicbrainz", "limit": 2, "offset": 0}
+  annotations.search:
+    args: {"query": "Pieds nus sur la braise", "limit": 2, "offset": 0}
+  cdStubs.search:
+    args: {"query": "Stupid Doo Doo Dumb", "limit": 2, "offset": 0}
+  tags.search:
+    args: {"query": "shoegaze", "limit": 2, "offset": 0}
+  collections.get:
+    args: {"mbid": "d56ce1c3-f145-4c63-a37a-f82631200cc4"}
+  collections.browse:
+    args: {"by": "artist", "mbid": "5b11f4ce-a62d-471e-81fc-a69a8278c7da", "limit": 2, "offset": 0}
+  collections.byEditor:
+    args: {"editor": "rob", "limit": 2}
+  genres.list:
+    args: {"limit": 2}
+  urls.byResource:
+    args: {"resource": "https://www.nin.com/"}
+  urls.lookupMany:
+    args: {"resource": ["https://www.madonna.com/", "https://www.ladygaga.com/"]}
+  codes.isrc:
+    args: {"isrc": "JPB600760301"}
+  codes.iswc:
+    args: {"iswc": "T-101.690.320-9"}
+  codes.disc:
+    args: {"discId": "I5l9cCSFccLKFEKS.7wqSZAorPU-"}
