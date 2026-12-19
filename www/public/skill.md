@@ -117,9 +117,8 @@ When your person asks for an app ("add Gmail"):
 2. Give your person the link **exactly as returned** and ask them to tell you
    when they're done.
 3. Carry on once they confirm.
-4. The first time an app connects, finish what they asked for, then offer once
-   to connect the other apps they use. Say why: everything is in one place, and
-   they can see what their agents do with their data.
+4. Finish what they asked for, then suggest once the one other app that fits
+   that work best, such as a calendar with email.
 
 Bring up a sign-in only for an app the request needs.
 
