@@ -18,6 +18,7 @@ type Endpoint<K extends WorldBankOperation> = CorsairEndpoint<
 >;
 function operation<K extends WorldBankOperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (args: WorldBankEndpointInputs[K]) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (_ctx, args) => {
@@ -28,6 +29,7 @@ function operation<K extends WorldBankOperation>(
 		const output = WorldBankEndpointOutputSchemas[id].safeParse(data);
 		if (!output.success)
 			throw new Error('Unexpected response for WorldBank ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as WorldBankEndpointOutputs[K];
 	};
 }
@@ -53,6 +55,7 @@ async function readPage(path: string, query: Query) {
 	// Provider errors can arrive as a single-element message array with HTTP 200.
 	if (!Array.isArray(data) || data.length !== 2)
 		throw new Error('Unexpected World Bank page');
+	// The API may return null or an error envelope instead of rows. Check each part independently.
 	const [pagination, rows]: unknown[] = data;
 	const empty =
 		rows === null &&

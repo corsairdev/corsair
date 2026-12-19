@@ -30,7 +30,7 @@ pnpm add @corsair-dev/worldbank
 
 ## Auth
 
-Authentication depends on how you configure the plugin factory. See the full reference for supported methods.
+Public access. No credentials or tenant connection are required.
 
 ## Webhooks
 

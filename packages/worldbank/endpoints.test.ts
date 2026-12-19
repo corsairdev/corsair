@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { WorldBankOperation } from './index';
@@ -251,13 +253,22 @@ const cases: {
 		result: meta,
 	},
 ];
-function request(id: WorldBankOperation, input: object) {
-	const [group, method] = id.split('.');
-	const methods = api as unknown as Record<
-		string,
-		Record<string, (input: object) => Promise<unknown>>
-	>;
-	return methods[group!]![method!]!(input);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function request(id: WorldBankOperation, input: object): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(input);
 }
 function mock() {
 	return jest
@@ -328,13 +339,13 @@ it.each([302, 401, 404, 429, 503])(
 			new Response('private message', {
 				status,
 				statusText: 'private',
-				headers: { 'Retry-After': '4', location: 'https://example.org' },
+				headers: { 'Retry-After': '120', location: 'https://example.org' },
 			}),
 		);
 		const c = cases[0]!;
 		const error = await request(c.id, c.args).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
-		expect(error).toMatchObject({ status, retryAfter: 4000 });
+		expect(error).toMatchObject({ status, retryAfter: 120000 });
 		expect(JSON.stringify(error) + String(error)).not.toMatch(
 			/private|fixture-only|latitude|apikey|example.org/,
 		);
@@ -400,4 +411,26 @@ it('only maps null rows to an empty page when total is zero and rejects HTTP 200
 	await expect(api.countries.list({})).rejects.toThrow(
 		'Unexpected World Bank page',
 	);
+});
+
+it('addresses scoped metadata by concept, metatype and escaped query', async () => {
+	const f = mock()
+		.mockResolvedValueOnce(Response.json(metaTypes))
+		.mockResolvedValueOnce(Response.json(meta))
+		.mockResolvedValueOnce(Response.json(meta));
+	const scope = { source: 2, concept: 'series' };
+	await api.metadata.types(scope);
+	await api.metadata.get({
+		...scope,
+		variables: ['SP.POP.TOTL'],
+		metatype: 'Aggregationmethod',
+	});
+	await api.metadata.search({ ...scope, query: 'solid fuel' });
+	expect(
+		f.mock.calls.map(([target]) => new URL(String(target)).pathname),
+	).toEqual([
+		'/v2/sources/2/concepts/series/metatypes',
+		'/v2/sources/2/series/SP.POP.TOTL/metatypes/Aggregationmethod/metadata',
+		'/v2/sources/2/concepts/series/search/solid%20fuel',
+	]);
 });
