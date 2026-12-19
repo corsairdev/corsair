@@ -1,4 +1,5 @@
-import { createHmac, randomBytes } from 'node:crypto';
+import type { KeyObject } from 'node:crypto';
+import { createSecretKey } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
@@ -134,29 +135,42 @@ async function exchange({ clientId, secret, integration }: Credentials) {
 }
 // ServiceTitan issues short-lived client credentials grants without refresh tokens.
 export function tokenCache() {
-	// Use a per-instance key so a cache entry cannot be correlated across clients.
-	const cacheKey = randomBytes(32);
-	const pending = new Map<string, Promise<z.infer<typeof grant>>>();
+	// Index only by the non-secret account identity. Native key objects let us
+	// detect rotation without embedding a credential or its digest in a Map key.
+	type Entry = {
+		secret: KeyObject;
+		app: KeyObject;
+		task: Promise<z.infer<typeof grant>>;
+	};
+	const pending = new Map<string, Entry>();
 	return async (
 		credentials: Credentials,
 		tenantId: string,
 		refused?: string,
 	) => {
-		const id = createHmac('sha256', cacheKey)
-			.update(JSON.stringify([tenantId, credentials]))
-			.digest('hex');
+		const id = JSON.stringify([
+			tenantId,
+			credentials.tenant,
+			credentials.integration,
+			credentials.clientId,
+		]);
+		const secret = createSecretKey(Buffer.from(credentials.secret));
+		const app = createSecretKey(Buffer.from(credentials.appKey));
+		const matches = (entry: Entry) =>
+			entry.secret.equals(secret) && entry.app.equals(app);
 		const existing = pending.get(id);
-		if (existing) {
-			const value = (await existing).access_token;
+		if (existing && matches(existing)) {
+			const value = (await existing.task).access_token;
 			if (value !== refused) return value;
 			const renewed = pending.get(id);
-			if (renewed && renewed !== existing) return (await renewed).access_token;
+			if (renewed && renewed !== existing && matches(renewed))
+				return (await renewed.task).access_token;
 		}
 		const start = Date.now();
 		const task = exchange(credentials);
-		pending.set(id, task);
+		pending.set(id, { secret, app, task });
 		const discard = () => {
-			if (pending.get(id) === task) pending.delete(id);
+			if (pending.get(id)?.task === task) pending.delete(id);
 		};
 		try {
 			const data = await task;

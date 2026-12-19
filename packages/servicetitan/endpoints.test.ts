@@ -1067,7 +1067,16 @@ it('isolates cached grants by tenant, credential rotation and plugin instance', 
 		expect(await token({ ...settings, secret: 'rotated' }, 'alpha')).toBe(
 			'sample-3',
 		);
-		expect(await tokenCache()(settings, 'alpha')).toBe('sample-4');
+		expect(
+			await token(
+				{ ...settings, secret: 'rotated', appKey: 'next-app' },
+				'alpha',
+			),
+		).toBe('sample-4');
+		expect(await token({ ...settings, integration: false }, 'alpha')).toBe(
+			'sample-5',
+		);
+		expect(await tokenCache()(settings, 'alpha')).toBe('sample-6');
 	} finally {
 		spy.mockRestore();
 	}
