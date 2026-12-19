@@ -9,6 +9,7 @@ export type Request = {
 	path: string;
 	query?: Query;
 	waitSeconds?: number;
+	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	form?: Record<string, unknown>;
 	json?: object;
 	binary?: boolean;
@@ -23,6 +24,7 @@ function retryAfter(response: Response) {
 	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	credential: string,
 	request: Request,
@@ -106,6 +108,7 @@ export async function send(
 		}
 	}
 	try {
+		// Keep the decoded value untrusted until its schema succeeds.
 		return (await response.json()) as unknown;
 	} catch {
 		throw new Error('Expected JSON from Unstructured.');

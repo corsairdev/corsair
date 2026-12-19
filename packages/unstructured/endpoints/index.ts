@@ -164,30 +164,28 @@ export const unstructuredEndpoints = {
 	},
 	extractions: { fromParse: operations['extractions.fromParse'].endpoint },
 };
-type OperationId = keyof typeof operations;
-function selectOperations<T>(
-	select: (entry: (typeof operations)[OperationId]) => T,
-): Record<OperationId, T> {
-	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, select(op)]),
-	) as Record<OperationId, T>;
-}
-export const unstructuredEndpointSchemas = selectOperations(
-	({ input, output }) => ({
-		input,
-		output,
-	}),
-);
-export const unstructuredEndpointMeta = selectOperations(
-	({ riskLevel, description }) => ({
-		riskLevel,
-		description,
-	}),
-);
+type Operation = typeof operations;
+type Field = keyof Operation[keyof Operation];
 
-export const unstructuredEndpointInputSchemas = selectOperations(
-	({ input }) => input,
-);
-export const unstructuredEndpointOutputSchemas = selectOperations(
-	({ output }) => output,
-);
+// Object.entries erases the link between a route and its own schemas. Each
+// projection below copies the named fields from that same route, so the
+// result can retain the per-route types without widening them to a union.
+function project<K extends Field, L extends Field>(first: K, second: L) {
+	return Object.fromEntries(
+		Object.entries(operations).map(([name, op]) => [
+			name,
+			{ [first]: op[first], [second]: op[second] },
+		]),
+	) as { [Id in keyof Operation]: Pick<Operation[Id], K | L> };
+}
+function schemas<K extends 'input' | 'output'>(field: K) {
+	// Only the selected field is extracted. Object.fromEntries loses its key-specific type.
+	return Object.fromEntries(
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as { [Id in keyof Operation]: Operation[Id][K] };
+}
+
+export const unstructuredEndpointSchemas = project('input', 'output');
+export const unstructuredEndpointMeta = project('riskLevel', 'description');
+export const unstructuredEndpointInputSchemas = schemas('input');
+export const unstructuredEndpointOutputSchemas = schemas('output');
