@@ -83,21 +83,38 @@ export async function send(
 	try {
 		const text = await response.text();
 		if (method === 'DELETE') throw new Error();
-		// Entry metadata and download responses can include links granting access.
+		// EntryOutput.Entry owns workflow role links and numbered document
+		// links. Field names in the rest of the entry come from the form.
+		const isImport = /\/import-(entries|status)(?:\/|$)/.test(path);
+		const isFile = path === 'files' || /\/(files|documents)\//.test(path);
+		// A JSON reviver sees arbitrary values before the endpoint validates them.
 		return JSON.parse(text, (field, value: unknown) => {
 			if (
-				/^(access_token|authorization|api_key|refresh_token|ImportLink|ErrorMessage)$/i.test(
-					field,
-				)
+				/^(access_token|authorization|api_key|refresh_token)$/i.test(field) ||
+				(isImport && /^(ImportLink|ErrorMessage)$/i.test(field))
 			)
 				return undefined;
+			if (value && typeof value === 'object' && !Array.isArray(value)) {
+				if (field === 'Entry') {
+					for (const name of Object.keys(value))
+						if (/(?:Link$|^Document\d+$)/i.test(name))
+							Reflect.deleteProperty(value, name);
+				}
+				if (
+					(isFile && field === '') ||
+					(Object.hasOwn(value, 'Id') &&
+						Object.hasOwn(value, 'Name') &&
+						(Object.hasOwn(value, 'Size') ||
+							Object.hasOwn(value, 'ContentType')))
+				)
+					Reflect.deleteProperty(value, 'File');
+			}
 			if (typeof value === 'string') {
 				if (value === key || (key.length >= 8 && value.includes(key)))
 					return undefined;
 				if (
 					/^https?:\/\//i.test(value) &&
-					(/[?&](access_token|token|key|sig|signature)=/i.test(value) ||
-						/^(file|document\d+|.*Link)$/i.test(field))
+					/[?&](access_token|token|key|sig|signature)=/i.test(value)
 				)
 					return undefined;
 			}

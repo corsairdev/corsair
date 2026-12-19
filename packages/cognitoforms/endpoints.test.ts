@@ -287,3 +287,63 @@ it('isolates stored tenant keys and the default fallback', async () => {
 		cleanup();
 	}
 });
+
+it('keeps customer links in entries and OData while omitting role, document and tokenized URLs', async () => {
+	const publicUrl = 'https://example.org/info';
+	const record = {
+		Id: entryId,
+		WebsiteLink: publicUrl,
+		Section: { ProfileLink: publicUrl },
+		Entry: { Status: 'Submitted' },
+	};
+	const wire = {
+		...record,
+		Entry: {
+			...record.Entry,
+			AdminLink: publicUrl,
+			ReviewerLink: publicUrl,
+			CustomRoleLink: publicUrl,
+			Document2: publicUrl,
+		},
+		AttachmentLink: publicUrl + '?sig=private',
+		echo: key,
+	};
+	const next =
+		'https://www.cognitoforms.com/api/odata/Forms(1)/Views(2)/Entries?skip=3';
+	mock()
+		.mockImplementation(async () => Response.json(wire))
+		.mockResolvedValueOnce(
+			Response.json({ value: [wire], '@odata.nextLink': next }),
+		);
+	await expect(
+		api.odata.listEntries({ formId: 1, viewId: 2 }),
+	).resolves.toEqual({ value: [record], '@odata.nextLink': next });
+	await expect(
+		api.odata.getEntry({ formId: 1, viewId: 2, entryId: 42 }),
+	).resolves.toEqual(record);
+	await expect(api.entries.get(ref)).resolves.toEqual(record);
+	await expect(api.entries.create({ formId, data })).resolves.toEqual(record);
+	await expect(api.entries.update({ ...ref, data })).resolves.toEqual(record);
+});
+it('removes provider file and import URLs without bearer parameters', async () => {
+	mock()
+		.mockResolvedValueOnce(
+			Response.json({
+				...examples['files.get'],
+				File: 'https://example.org/file',
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				...report,
+				ImportLink: 'https://example.org/import',
+				ErrorMessage: 'private',
+			}),
+		);
+	await expect(api.files.get({ ...ref, fileId })).resolves.toEqual(
+		examples['files.get'],
+	);
+	await expect(
+		api.imports.get({ formId, importId: report.Id }),
+	).resolves.toEqual(report);
+});
