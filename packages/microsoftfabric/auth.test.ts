@@ -1,5 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
-import { microsoftfabric } from './index';
+import { FABRIC_SCOPES, microsoftfabric } from './index';
 
 const HUB = {
 	apiUrl: 'https://hub.test',
@@ -99,4 +99,13 @@ describe('microsoftfabric one-click sign-in', () => {
 		ctx.stored.refresh = '';
 		await expect(keyFor(plugin, ctx)).rejects.toBeInstanceOf(AuthMissingError);
 	});
+});
+
+// Entra answers AADSTS650053 to a scope it doesn't have, and refuses the whole sign-in.
+it('asks for no scope Entra does not have', () => {
+	const asked = microsoftfabric().oauthConfig?.scopes ?? [];
+	expect(asked).toEqual(['offline_access', ...FABRIC_SCOPES]);
+	for (const missing of ['Domain.Read.All', 'Tag.Read.All']) {
+		expect(asked).not.toContain(`https://api.fabric.microsoft.com/${missing}`);
+	}
 });
