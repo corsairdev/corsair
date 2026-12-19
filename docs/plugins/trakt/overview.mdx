@@ -1,0 +1,158 @@
+---
+title: "Trakt plugin"
+sidebarTitle: "Overview"
+description: "Discover movies, series and people. Manage Trakt watchlists, ratings, viewing history, collections and personal lists."
+---
+
+Use **Trakt** through Corsair: one client, typed API calls.
+
+Register an application in the [Trakt developer portal](https://developer.trakt.tv/). Supply the client ID as the API key for public catalog calls. For personal data and changes select `oauth_2`, store the client ID and client secret on your server and save the registered redirect URL. Trakt uses PKCE, a separate authorization host and single-use refresh tokens. Corsair stores the replacement token after each refresh. A self-hosted client can instead pair the same client ID with an already authorized user token using `accessToken`. Replace that token yourself on expiry.
+
+Look up titles with `search.text` or `search.byId`. Use the returned Trakt ID or slug for summaries. Set `extended` to `full` for details. When pagination headers are available, advance `page` up to `pageCount` and keep the same `limit`. Episode lookups without a next or previous episode return a status marker of 204.
+
+Check `sync.activities` before requesting changes. Batch writes report missing entries in `result.not_found`. Inspect that field before considering a change complete. Removing history by title can remove multiple plays. Use individual history IDs to target specific plays. The API has no documented signed webhooks.
+
+Follow the [API use policy](https://developer.trakt.tv/docs/api-use-policy). Use personal data only as authorized. Avoid bulk harvesting, cache displayed images, respect endpoint restrictions and display attribution as required. Some operations can require access beyond the standard tier.
+
+**What you get:**
+
+- 96 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/trakt better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/trakt better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/trakt better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/trakt better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { trakt } from '@corsair-dev/trakt';
+
+export const corsair = createCorsair({
+	plugins: [
+		trakt({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Trakt OAuth app.
+
+```ts
+trakt({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="API Key">
+
+Store the Trakt API key before the first call: `pnpm corsair setup --plugin=trakt --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+trakt({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'trakt',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Look up a movie by slug**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.trakt.api.movies.get({ id: 'tron-legacy-2010' });
+```
+
+
+**Save a movie to your watchlist**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.trakt.api.sync.addWatchlist({
+	data: {
+		movies: [{
+			ids: { trakt: 1 },
+		}],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/trakt/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/trakt/api">
+    Every `trakt.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

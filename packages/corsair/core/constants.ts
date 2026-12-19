@@ -1460,6 +1460,7 @@ export const BaseProviders = [
 	'toneden',
 	'tpscheck',
 	'trackingmore',
+	'trakt',
 	'transloadit',
 	'trello',
 	'tremendous',
@@ -3075,6 +3076,7 @@ export const ProviderDisplayNames = {
 	toneden: 'ToneDen',
 	tpscheck: 'TPSCheck',
 	trackingmore: 'TrackingMore',
+	trakt: 'Trakt',
 	transloadit: 'Transloadit',
 	trello: 'Trello',
 	tremendous: 'Tremendous',
@@ -4697,6 +4699,7 @@ export type AllProviders =
 	| 'toneden'
 	| 'tpscheck'
 	| 'trackingmore'
+	| 'trakt'
 	| 'transloadit'
 	| 'trello'
 	| 'tremendous'
