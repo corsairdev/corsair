@@ -1,0 +1,120 @@
+---
+title: "MusicBrainz plugin"
+sidebarTitle: "Overview"
+description: "Search music metadata, match recordings and works by standard identifiers and browse related artists, releases, credits and public collections."
+---
+
+Use **MusicBrainz** through Corsair: one client, typed API calls.
+
+Use `musicbrainz()` without credentials for public JSON data from the [MusicBrainz Web Service v2](https://musicbrainz.org/doc/MusicBrainz_API). The module serializes requests and waits at least one second between starts, including calls from separate clients. Coordinate rate limiting across workers or servers that share your application or public IP. Follow the [rate limit rules](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting). Non-commercial use is free. Commercial operators should arrange appropriate [access with MetaBrainz](https://metabrainz.org/supporters/account-type).
+
+Start with a search using a title, name or [Lucene field query](https://musicbrainz.org/doc/MusicBrainz_API/Search). Look up the resulting MusicBrainz ID with `get`. A recording identifies audio, a release identifies a specific edition, and a release group brings editions together. Supply `inc` to include relationships, aliases or credits allowed by that resource. Linked entities in a lookup are limited to 25.
+
+To see more, use `browse` with the related entity’s type and MBID. Read search totals from `count` and browse totals from the entity-specific count field, such as `release-count`. Advance `offset` by the number of returned records. A release page may contain fewer records than requested due to MusicBrainz’s track limit. Stop at the total or an empty page.
+
+Use `codes` for ISRC, ISWC or disc IDs. URL lookups pass the resource as data to MusicBrainz. The client never visits those URLs. The scope is public catalog data. Authenticated submissions, private collections, data replication and change feeds are excluded.
+
+**What you get:**
+
+- 48 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/musicbrainz better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/musicbrainz better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/musicbrainz better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/musicbrainz better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { musicbrainz } from '@corsair-dev/musicbrainz';
+
+export const corsair = createCorsair({
+	plugins: [
+		musicbrainz(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `musicbrainz({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'musicbrainz',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Look up an artist by MusicBrainz ID**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.musicbrainz.api.artists.get({ mbid: '5b11f4ce-a62d-471e-81fc-a69a8278c7da' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/musicbrainz/api) reference._
+
+
+See the full list on the [API](/plugins/musicbrainz/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/musicbrainz/api">
+    Every `musicbrainz.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
