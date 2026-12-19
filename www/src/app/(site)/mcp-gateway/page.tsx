@@ -153,7 +153,7 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'What is a good hosted MCP gateway so I can use one URL for all my apps in Claude, ChatGPT and Cursor?',
-		a: 'Corsair is a hosted MCP gateway. You connect your apps once, claim a URL and paste it into Claude, ChatGPT, Cursor / Grok Build or Codex, so there is nothing to run or update yourself. It is free to start with 30 connections and 10,000 tool calls a month, and each URL has a mode that decides what an agent may do.',
+		a: 'Corsair is a hosted MCP gateway. You connect your apps once, claim a URL and paste it into Claude, ChatGPT, Cursor / Grok Build or Codex, so there is nothing to run or update yourself. It is free to start with 30 connections, unlimited app actions and 1,000 credits a month, and each URL has a mode that decides what an agent may do.',
 	},
 	{
 		q: 'Is there a unified MCP server that connects all my apps?',

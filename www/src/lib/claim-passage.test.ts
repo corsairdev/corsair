@@ -70,6 +70,7 @@ describe('start', () => {
 			apps: [],
 			clients: ['claude'],
 			skill: '',
+			plan: '',
 		});
 	});
 });
@@ -310,6 +311,33 @@ describe('save and restore', () => {
 	});
 });
 
+describe('a paid plan from the pricing page', () => {
+	it('stays in the address through every step, a refresh and Back', () => {
+		const p = restore('?plan=team-year', null, CHROME);
+		assert.equal(p.plan, 'team-year');
+		assert.equal(save(p).search, '?plan=team-year');
+		const picked = { ...claimed(), plan: p.plan };
+		const { search, saved } = save({ ...picked, step: 'pick' });
+		assert.equal(search, '?step=pick&plan=team-year');
+		assert.deepEqual(restore(search, saved, CHROME), {
+			...picked,
+			step: 'pick',
+		});
+	});
+
+	it('is not remembered for a later visit that picked Free', () => {
+		const { saved } = save({ ...claimed(), plan: 'team' });
+		assert.equal(restore('', saved, CHROME).plan, '');
+		assert.doesNotMatch(saved, /team/);
+	});
+
+	it('ignores a plan nobody sells', () => {
+		for (const bad of ['free', 'enterprise', 'TEAM', 'team%20']) {
+			assert.equal(restore(`?plan=${bad}`, null, CHROME).plan, '');
+		}
+	});
+});
+
 describe('a link prefills the passage', () => {
 	it("reads apps, handle and client, dropping what Corsair doesn't know", () => {
 		assert.deepEqual(
@@ -358,6 +386,7 @@ describe('a link prefills the passage', () => {
 			apps: [],
 			clients: ['claude'],
 			skill: '',
+			plan: '',
 		});
 		const p = restore(
 			'?apps=gmail,slack&handle=acme&client=cursor&step=review',
@@ -371,6 +400,7 @@ describe('a link prefills the passage', () => {
 			apps: ['gmail', 'slack'],
 			clients: ['cursor'],
 			skill: '',
+			plan: '',
 		});
 	});
 

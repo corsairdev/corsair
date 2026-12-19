@@ -30,6 +30,23 @@ describe('buildHubUrl', () => {
 		);
 	});
 
+	it('carries a paid plan to Hub, and drops one nobody sells', () => {
+		const draft = { handle: 'ada', apps: ['gmail'], clients: ['claude'] };
+		const to = (plan?: string) =>
+			redirectOf(buildHubUrl({ ...draft, plan }, HUB));
+		assert.equal(to('team-year').searchParams.get('plan'), 'team-year');
+		assert.equal(to('gold').searchParams.has('plan'), false);
+		assert.equal(
+			buildHubUrl({ ...draft, plan: '' }, HUB),
+			buildHubUrl(draft, HUB),
+		);
+		// Someone who has an MCP URL already signs in with it too.
+		const back = redirectOf(
+			hubSignInUrl(HUB, { handle: '', apps: [], clients: [], plan: 'pro' }),
+		);
+		assert.equal(back.pathname + back.search, '/me?plan=pro');
+	});
+
 	it('goes to hub.corsair.dev by default', () => {
 		assert.match(
 			buildHubUrl({ handle: 'yuv', apps: [], clients: ['claude'] }),

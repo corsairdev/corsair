@@ -140,14 +140,15 @@ export function hubMeSignInUrl(): string {
 	return `${APP_URL}/login?${params.toString()}`;
 }
 
-/** "Set up" links that start the claim with apps (and a skill) already picked. */
+/** Links that start the claim with apps, a skill or a paid plan (lib/claim-plan.ts) already picked. */
 export function claimHref(
-	opts: { apps?: readonly string[]; skill?: string } = {},
+	opts: { apps?: readonly string[]; skill?: string; plan?: string } = {},
 ): string {
 	const apps = normalizePluginIds(opts.apps ?? []);
 	const params = new URLSearchParams();
 	if (apps) params.set('apps', apps);
 	if (opts.skill) params.set('skill', opts.skill);
+	if (opts.plan) params.set('plan', opts.plan);
 	const query = params.toString();
 	return query ? `${CLAIM_HREF}?${query}` : CLAIM_HREF;
 }

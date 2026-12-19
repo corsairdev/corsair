@@ -7,6 +7,8 @@ import { CLAIM_CLIENTS } from './claim-clients';
 import type { NameProblem } from './claim-handle';
 import { handleProblem, linkProblem, tidyTyped } from './claim-handle';
 import { DEFAULT_LINK } from './claim-hub-url';
+import type { ClaimPlan } from './claim-plan';
+import { claimPlan } from './claim-plan';
 import type { LugHandleAnswer } from './lug-handle';
 
 export const STEPS = ['claim', 'pick', 'review'] as const;
@@ -21,6 +23,8 @@ export type Passage = {
 	clients: string[];
 	/** A starter skill the visitor came to set up; Hub sets it up once its apps are connected. Empty when none. */
 	skill: string;
+	/** The paid plan they came for. Only ever from the address, so a visit without one is on Free. */
+	plan: ClaimPlan | '';
 };
 
 export type PassageEvent =
@@ -74,6 +78,7 @@ export function start(ua: string): Passage {
 		apps: [],
 		clients: [guessClient(ua)],
 		skill: '',
+		plan: '',
 	};
 }
 
@@ -169,11 +174,15 @@ export function advance(
 	}
 }
 
-/** `search` goes in the URL so Back works, empty on the name step; `saved` goes in sessionStorage so refresh keeps the draft. */
+/** `search` goes in the URL so Back works: the step (none on the name step) and the plan. `saved` goes in sessionStorage so refresh keeps the draft. */
 export function save(p: Passage): { search: string; saved: string } {
-	const { step, ...draft } = p;
+	const { step, plan, ...draft } = p;
+	const query = [
+		...(step === 'claim' ? [] : [`step=${step}`]),
+		...(plan ? [`plan=${plan}`] : []),
+	].join('&');
 	return {
-		search: step === 'claim' ? '' : `?step=${step}`,
+		search: query && `?${query}`,
 		saved: JSON.stringify(draft),
 	};
 }
@@ -226,7 +235,7 @@ export function prefill(
 	};
 }
 
-type Draft = Omit<Passage, 'step'>;
+type Draft = Omit<Passage, 'step' | 'plan'>;
 
 function readDraft(
 	saved: string | null,
@@ -278,6 +287,7 @@ export function restore(
 			fromLink.clients ??
 			(draft?.clients.length ? draft.clients : [guessClient(ua)]),
 		skill: freshPick ? fromLink.skill : (draft?.skill ?? ''),
+		plan: claimPlan(new URLSearchParams(search).get('plan')),
 	};
 	if (!p.handle) return p;
 	// A name in the link was typed on the homepage, which checked it: apps next.
