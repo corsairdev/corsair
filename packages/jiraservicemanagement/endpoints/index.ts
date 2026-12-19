@@ -6,6 +6,11 @@ import type { JiraServiceManagementContext } from '../index';
 
 const text = z.string().trim().min(1);
 const segment = z.string().regex(/^[A-Za-z0-9_-]+$/);
+const deskIdentifier = z
+	.string()
+	.regex(
+		/^(?:(?:projectKey:)?[A-Za-z0-9_-]+|(?:projectId|serviceDeskId):\d+)$/,
+	);
 // Organization property keys may be namespaced (e.g. organization.attributes).
 // Accept a single segment only, including when the URL is normalized.
 const propertyKey = z.string().regex(/^(?!\.{1,2}$)[A-Za-z0-9_.:-]+$/);
@@ -84,6 +89,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	input: I,
 	output: O,
 	description: string,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (auth: RequestAuth, args: z.output<I>) => Promise<unknown>,
 	riskLevel: 'read' | 'write' | 'destructive' = 'read',
 ) {
@@ -133,7 +139,7 @@ const operations = {
 		'read',
 	),
 	'desks.get': operation(
-		z.strictObject({ serviceDeskId: segment }),
+		z.strictObject({ serviceDeskId: deskIdentifier }),
 		desk,
 		'Get service desk by id. Requires read:servicedesk-request.',
 		(key, { serviceDeskId }) => call(key, `/servicedesk/${serviceDeskId}`),
@@ -141,7 +147,7 @@ const operations = {
 	),
 	'customers.list': operation(
 		z.strictObject({
-			serviceDeskId: segment,
+			serviceDeskId: deskIdentifier,
 			query: text.optional(),
 			start: z.int().nonnegative().optional(),
 			limit: z.int().positive().optional(),
@@ -165,7 +171,7 @@ const operations = {
 	),
 	'customers.invite': operation(
 		z.strictObject({
-			serviceDeskId: segment,
+			serviceDeskId: deskIdentifier,
 			strictConflictStatusCode: z.boolean().optional(),
 			body: customer,
 		}),
@@ -180,7 +186,7 @@ const operations = {
 		'destructive',
 	),
 	'customers.remove': operation(
-		z.strictObject({ serviceDeskId: segment, body: accounts }),
+		z.strictObject({ serviceDeskId: deskIdentifier, body: accounts }),
 		z.object({ status: z.literal(204) }),
 		'Remove customers. Requires manage:servicedesk-customer.',
 		(key, { serviceDeskId, body }) =>
@@ -192,7 +198,7 @@ const operations = {
 		'destructive',
 	),
 	'customers.add': operation(
-		z.strictObject({ serviceDeskId: segment, body: accounts }),
+		z.strictObject({ serviceDeskId: deskIdentifier, body: accounts }),
 		z.object({ status: z.literal(204) }),
 		'Add customers. Requires manage:servicedesk-customer.',
 		(key, { serviceDeskId, body }) =>
@@ -205,7 +211,7 @@ const operations = {
 	),
 	'queues.list': operation(
 		z.strictObject({
-			serviceDeskId: segment,
+			serviceDeskId: deskIdentifier,
 			includeCount: z.boolean().optional(),
 			start: z.int().nonnegative().optional(),
 			limit: z.int().positive().optional(),
@@ -218,7 +224,7 @@ const operations = {
 	),
 	'queues.get': operation(
 		z.strictObject({
-			serviceDeskId: segment,
+			serviceDeskId: deskIdentifier,
 			queueId: id,
 			includeCount: z.boolean().optional(),
 		}),
@@ -230,7 +236,7 @@ const operations = {
 	),
 	'queues.issues': operation(
 		z.strictObject({
-			serviceDeskId: segment,
+			serviceDeskId: deskIdentifier,
 			queueId: id,
 			start: z.int().nonnegative().optional(),
 			limit: z.int().positive().optional(),
@@ -239,6 +245,7 @@ const operations = {
 			z.looseObject({
 				id,
 				key: text,
+				// Each Jira site defines its own issue fields and their nested values.
 				fields: z.record(z.string(), z.unknown()).nullish(),
 			}),
 		),
@@ -251,7 +258,7 @@ const operations = {
 	),
 	'requestTypes.list': operation(
 		z.strictObject({
-			serviceDeskId: segment,
+			serviceDeskId: deskIdentifier,
 			groupId: z.int().positive().optional(),
 			expand: z.array(text).min(1).optional(),
 			searchQuery: text.optional(),
@@ -283,7 +290,7 @@ const operations = {
 	),
 	'requestTypes.get': operation(
 		z.strictObject({
-			serviceDeskId: segment,
+			serviceDeskId: deskIdentifier,
 			requestTypeId: id,
 			expand: z.array(text).min(1).optional(),
 		}),
@@ -297,7 +304,7 @@ const operations = {
 	),
 	'requestTypes.groups': operation(
 		z.strictObject({
-			serviceDeskId: segment,
+			serviceDeskId: deskIdentifier,
 			start: z.int().nonnegative().optional(),
 			limit: z.int().positive().optional(),
 		}),
@@ -309,7 +316,7 @@ const operations = {
 	),
 	'requestTypes.fields': operation(
 		z.strictObject({
-			serviceDeskId: segment,
+			serviceDeskId: deskIdentifier,
 			requestTypeId: id,
 			expand: z.array(text).min(1).optional(),
 		}),
@@ -669,7 +676,7 @@ const operations = {
 	),
 	'desks.organizations': operation(
 		z.strictObject({
-			serviceDeskId: segment,
+			serviceDeskId: deskIdentifier,
 			start: z.int().nonnegative().optional(),
 			limit: z.int().positive().optional(),
 			accountId: text.optional(),
@@ -743,7 +750,7 @@ const operations = {
 	),
 	'desks.removeOrganization': operation(
 		z.strictObject({
-			serviceDeskId: segment,
+			serviceDeskId: deskIdentifier,
 			body: z.strictObject({ organizationId: z.int().positive() }),
 		}),
 		z.object({ status: z.literal(204) }),
@@ -758,7 +765,7 @@ const operations = {
 	),
 	'desks.addOrganization': operation(
 		z.strictObject({
-			serviceDeskId: segment,
+			serviceDeskId: deskIdentifier,
 			body: z.strictObject({ organizationId: z.int().positive() }),
 		}),
 		z.object({ status: z.literal(204) }),
@@ -905,6 +912,8 @@ function project<K extends keyof Operations[OperationId]>(field: K) {
 	};
 }
 // Preserve each ID's exact input/output pair after Object.fromEntries widens the keys.
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const jiraservicemanagementEndpointSchemas = Object.fromEntries(
 	Object.entries(operations).map(([name, { input, output }]) => [
 		name,

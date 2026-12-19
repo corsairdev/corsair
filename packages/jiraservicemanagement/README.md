@@ -70,7 +70,7 @@ pnpm add @corsair-dev/jiraservicemanagement
 
 ## Auth
 
-Auth: OAuth 2.0. Corsair prompts your tenant for credentials on first use.
+Connect through Atlassian OAuth 2.0 and select the Jira Cloud site for the account.
 
 ## Webhooks
 

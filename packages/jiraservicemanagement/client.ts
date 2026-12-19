@@ -4,6 +4,7 @@ import { z } from 'zod';
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export type Options = {
 	method?: Method;
+	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	query?: Record<string, unknown>;
 	body?: unknown;
 	emptyStatus?: number;
@@ -16,6 +17,7 @@ function retryDelay(response: Response) {
 		: Date.parse(after) - Date.now();
 	if (Number.isFinite(wait)) return Math.max(0, wait);
 }
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 async function json(response: Response, limit: number): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) throw new Error('Missing Jira Service Management response');
@@ -75,6 +77,7 @@ async function send(
 }
 
 // Each operation validates its own JSON shape after the common HTTP checks.
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 async function decode(
 	response: Response,
 	method: Method,
@@ -147,6 +150,7 @@ export async function call(
 			method,
 			{
 				Authorization: 'Bearer ' + accessToken,
+				...(discovery ? {} : { 'X-ExperimentalApi': 'opt-in' }),
 				...(payload !== undefined
 					? { 'Content-Type': 'application/json' }
 					: {}),

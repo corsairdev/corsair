@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
@@ -681,6 +683,9 @@ it.each(Object.keys(cases) as Name[])(
 		});
 		const headers = new Headers(init?.headers);
 		expect(headers.get('authorization')).toBe('Bearer first');
+		expect(headers.get('X-ExperimentalApi')).toBe(
+			name === 'sites.list' ? null : 'opt-in',
+		);
 		for (const [k, v] of Object.entries(c.headers))
 			expect(headers.get(k)).toBe(v);
 		const params = new URLSearchParams();
@@ -944,4 +949,36 @@ it('does not treat a transport rejection as a Jira HTTP refusal', async () => {
 	expect(failure).toMatchObject({ status: 401, retryAfter: 7000 });
 	expect(String(failure) + JSON.stringify(failure)).not.toContain('private');
 	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+it.each(['ABC', 'projectKey:ABC', 'projectId:10012', 'serviceDeskId:15'])(
+	'addresses a desk by %s',
+	async (serviceDeskId) => {
+		const wire = mock().mockResolvedValueOnce(
+			Response.json(replies['customers.list']),
+		);
+		await api.customers.list({ serviceDeskId });
+		expect(
+			new URL(String(wire.mock.calls[0]?.[0])).pathname.endsWith(
+				'/servicedesk/' + serviceDeskId + '/customer',
+			),
+		).toBe(true);
+	},
+);
+it('keeps prefixed identifiers specific to service desk paths', () => {
+	for (const serviceDeskId of [
+		'projectId:ABC',
+		'foo:15',
+		'projectKey:../ABC',
+		'projectKey:ABC/XYZ',
+	]) {
+		expect(
+			contracts['desks.get'].input.safeParse({ serviceDeskId }).success,
+		).toBe(false);
+	}
+	expect(
+		contracts['requests.get'].input.safeParse({
+			issueIdOrKey: 'projectKey:ABC',
+		}).success,
+	).toBe(false);
 });
