@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	waveEndpointMeta as generatedEndpointMeta,
@@ -26,7 +27,7 @@ import { WaveSchema } from './schema';
 import { waveTenantMatch, waveWebhookSchemas, waveWebhooks } from './webhooks';
 
 export type WavePluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** Wave Full Access Token for personal or test use. */
 	key?: string;
 	/** Same registered redirect URI used at authorization time. */
@@ -47,6 +48,9 @@ export const waveAuthConfig = {
 	oauth_2: {
 		account: ['webhook_business_id'],
 		integration: ['webhook_secret'],
+	},
+	managed: {
+		account: ['webhook_business_id'],
 	},
 } as const satisfies PluginAuthConfig;
 
@@ -92,12 +96,14 @@ const waveScopes = [
 	'vendor:read',
 	'product:read',
 	'product:write',
-	'tax:read',
-	'tax:write',
+	'sales_tax:read',
+	'sales_tax:write',
 	'invoice:read',
 	'invoice:write',
+	'invoice:send',
 	'estimate:read',
 	'estimate:write',
+	'estimate:send',
 	'transaction:write',
 	'checkout:read',
 ];
@@ -189,6 +195,15 @@ export function wave<const T extends WavePluginOptions>(
 				return (
 					integration || (useOptions ? options.webhookSecret : undefined) || ''
 				);
+			}
+			// Core may omit the auth type without storage. Managed always needs Hub,
+			// and options.key is a Full Access Token that never stands in for it.
+			if (
+				ctx.authType === 'managed' ||
+				(ctx.authType === undefined && options.authType === 'managed')
+			) {
+				if (!ctx.keys) throw new AuthMissingError('wave', 'managed');
+				return resolveManagedAccessToken(ctx, 'wave');
 			}
 			if (ctx.authType === 'oauth_2') {
 				const storedToken = await tryGetStoredKey(() =>

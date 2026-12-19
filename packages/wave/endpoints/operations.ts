@@ -1,4 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { makeWaveRequest } from '../client';
 import documents from '../graphql-operations.json';
 import type { WaveContext } from '../index';
@@ -78,7 +79,24 @@ export function createWaveOperation<Id extends WaveOperationId>(
 				`Invalid Wave input for ${id}: ${describeIssues(id, parsed.error.issues, 'input', 5)}`,
 			);
 		}
-		const received = await makeWaveRequest(ctx.key, id, parsed.data);
+		const received = await makeWaveRequest(ctx.key, id, parsed.data).catch(
+			async (error) => {
+				// Every refresh ends the previous access token, so one that looks
+				// fresh may be dead. Core retries reads; a mutation Wave refused
+				// with 401 never ran, so it is sent once more with a new token.
+				const refresh = (
+					ctx as WaveContext & { _refreshAuth?: () => Promise<string> }
+				)._refreshAuth;
+				if (
+					!documents[id].mutation ||
+					!(error instanceof ApiError) ||
+					error.status !== 401 ||
+					!refresh
+				)
+					throw error;
+				return makeWaveRequest(await refresh(), id, parsed.data);
+			},
+		);
 		const result = getWaveOutputSchema(id).safeParse(received.body);
 		if (result.success) return result.data as WaveOperationOutputs[Id];
 		if (documents[id].mutation && received.body !== undefined) {
