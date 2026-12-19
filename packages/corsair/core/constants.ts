@@ -342,6 +342,7 @@ export const BaseProviders = [
 	'cosmic',
 	'countdownapi',
 	'craftmypdf',
+	'cratesio',
 	'crawl4ai',
 	'crawlbase',
 	'creatomate',
@@ -1957,6 +1958,7 @@ export const ProviderDisplayNames = {
 	cosmic: 'Cosmic',
 	countdownapi: 'Countdown API',
 	craftmypdf: 'CraftMyPDF',
+	cratesio: 'crates.io',
 	crawl4ai: 'Crawl4AI',
 	crawlbase: 'Crawlbase',
 	creatomate: 'Creatomate',
@@ -3579,6 +3581,7 @@ export type AllProviders =
 	| 'cosmic'
 	| 'countdownapi'
 	| 'craftmypdf'
+	| 'cratesio'
 	| 'crawl4ai'
 	| 'crawlbase'
 	| 'creatomate'

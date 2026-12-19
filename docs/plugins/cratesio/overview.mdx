@@ -1,0 +1,42 @@
+---
+title: "crates.io plugin"
+sidebarTitle: "Overview"
+description: "Search Rust crates, compare releases, inspect dependencies and owners, and track usage on crates.io."
+---
+
+Use **crates.io** through Corsair: one client, typed API calls.
+
+Use `cratesio()` without credentials. The plugin reads the [registry API](https://crates.io/api/openapi.json) without publishing, yanking, changing ownership or making account changes. This API is experimental outside the operations in the Cargo Book. Package metadata can contain untrusted links. The plugin never downloads or runs a crate.
+
+Follow the [data access policy](https://crates.io/data-access). Requests are spaced at least one second apart per loaded plugin module. Coordinate the same limit across processes and applications that share an IP address. Use the registry dataset for bulk analysis. The plugin limits decoded responses to 16 MiB.
+
+The versions endpoint accepts only cursor pagination. Start with `per_page` and pass `seek` for the next page. Use `per_page` with `page` for numbered results. If `meta.next_page` contains a seek cursor, supply its decoded `seek` value instead of `page`. Relevance search only exposes the first thousand matches. Compare `versions.list` over time to watch releases. There is no inbound webhook.
+
+**What you get:**
+
+- 21 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/cratesio
+```
+
+```ts
+import { createCorsair } from 'corsair/core';
+import { cratesio } from '@corsair-dev/cratesio';
+
+const corsair = createCorsair({ plugins: [cratesio()] });
+const result = await corsair.cratesio.api.crates.get({"name": "serde"});
+```
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/cratesio/api">
+    Every `cratesio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
