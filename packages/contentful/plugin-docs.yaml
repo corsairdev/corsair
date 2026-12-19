@@ -1,0 +1,138 @@
+displayName: Contentful
+domain: contentful.com
+category: developer
+description: "Read published content through Contentful REST Delivery and manage entries, assets, content types, tags and signed webhooks through the Management API."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: "Management token, or Delivery token with a delivery space ID" }
+    delivery_token: { needed_for: "Delivery alongside a Management token", label: "Delivery token" }
+    delivery_space_id: { needed_for: "Delivery-only accounts", label: "Delivery-only space ID" }
+    region: { optional: true, label: "Data residency (us or eu)", example: us }
+  check:
+    op: connection.check
+    args: {}
+overviewNote: |
+  Contentful REST uses separate [Management and Delivery tokens](https://www.contentful.com/developers/docs/references/authentication/). For editing, set `key` to a Management token. Add `deliveryToken` to read published content from the CDN. For a Delivery-only account, set `key` to the Delivery token and `deliverySpaceId` to its space ID. Leave `deliveryToken` blank in that mode. The connection check reads the Management user or the delivery space. For EU data residency, set `region` to `eu`.
+
+  For a public integration, register a [Contentful OAuth application](https://www.contentful.com/developers/docs/extensibility/oauth/). Use `contentfulAuthorizationUrl` for consent. Request `content_management_read` or `content_management_manage`. Contentful returns the token in the HTTPS redirect fragment. Validate the returned state in your application and save the access token as the account's `api_key`. Reauthorize on expiry or revocation.
+
+  Use `delivery.entries` for published content and `entries.list` for localized drafts and published versions. Set `environmentId` to `master` or your environment ID. List requests use `skip` and `limit`. For field queries, specify `content_type` and pass filters such as `{"fields.title[match]":"Guide"}`. Sync with `initial: true`, then extract only `sync_token` from the returned page or delta URL. Never follow returned URLs with credentials.
+
+  For changes, fetch the current `sys.version` and submit it as `version`. Updates replace whole documents. Include all applicable locales and metadata to avoid losing translations or tags. After processing an asset, poll `assets.get` for the file URL before publishing it.
+
+  Enable [request verification](https://www.contentful.com/developers/docs/extensibility/webhooks/request-verification/) in the space before creating a subscription. The signing secret applies to the whole space. Store it as `webhook_signature` for the account or `webhookSecret` on the default connection. For direct SDK delivery, configure `webhookUrl` with the exact public HTTPS address and query string. Use POST and the untransformed payload. Forward the raw body and all signed headers including the topic and timestamp. The verifier rejects requests more than one minute from the receiver clock. Deduplicate retries by event and resource version.
+examples:
+  read:
+    path: connection.check
+    title: "Verify the management user or the selected delivery space."
+    args: {}
+  write:
+    path: entries.create
+    title: "Create a draft entry with an automatically generated ID."
+    args: {"spaceId":"demo","environmentId":"master","body":{"fields":{"title":{"en-US":"Field guide"}}},"contentType":"article"}
+apiExamples:
+  connection.check:
+    args: {}
+  spaces.list:
+    args: {"limit":10,"skip":0}
+  spaces.get:
+    args: {"spaceId":"demo"}
+  delivery.space:
+    args: {"spaceId":"demo"}
+  environments.list:
+    args: {"spaceId":"demo","limit":10,"skip":0}
+  environments.get:
+    args: {"spaceId":"demo","environmentId":"master"}
+  organizations.list:
+    args: {"limit":10,"skip":0}
+  entries.list:
+    args: {"spaceId":"demo","environmentId":"master","limit":10,"skip":0}
+  entries.get:
+    args: {"spaceId":"demo","environmentId":"master","entryId":"sample"}
+  delivery.entries:
+    args: {"spaceId":"demo","environmentId":"master","skip":0,"limit":10,"content_type":"article","locale":"en-US","include":2,"filters":{"fields.title[match]":"Guide"}}
+  delivery.entry:
+    args: {"spaceId":"demo","environmentId":"master","entryId":"sample","locale":"en-US"}
+  entries.create:
+    args: {"spaceId":"demo","environmentId":"master","body":{"fields":{"title":{"en-US":"Field guide"}}},"contentType":"article"}
+  entries.update:
+    args: {"spaceId":"demo","environmentId":"master","entryId":"sample","body":{"fields":{"title":{"en-US":"Field guide"}}},"version":3}
+  entries.publish:
+    args: {"spaceId":"demo","environmentId":"master","entryId":"sample","version":3}
+  entries.unpublish:
+    args: {"spaceId":"demo","environmentId":"master","entryId":"sample","version":3}
+  entries.archive:
+    args: {"spaceId":"demo","environmentId":"master","entryId":"sample","version":3}
+  entries.unarchive:
+    args: {"spaceId":"demo","environmentId":"master","entryId":"sample","version":3}
+  entries.delete:
+    args: {"spaceId":"demo","environmentId":"master","entryId":"sample","version":3}
+  assets.list:
+    args: {"spaceId":"demo","environmentId":"master","limit":10,"skip":0}
+  assets.get:
+    args: {"spaceId":"demo","environmentId":"master","assetId":"sample"}
+  delivery.assets:
+    args: {"spaceId":"demo","environmentId":"master","skip":0,"limit":10}
+  delivery.asset:
+    args: {"spaceId":"demo","environmentId":"master","assetId":"sample","locale":"en-US"}
+  assets.create:
+    args: {"spaceId":"demo","environmentId":"master","body":{"fields":{"title":{"en-US":"Guide"},"file":{"en-US":{"fileName":"guide.pdf","contentType":"application/pdf","uploadFrom":{"sys":{"type":"Link","linkType":"Upload","id":"upload-id"}}}}}}}
+  assets.update:
+    args: {"spaceId":"demo","environmentId":"master","assetId":"sample","body":{"fields":{"title":{"en-US":"Guide"},"file":{"en-US":{"fileName":"guide.pdf","contentType":"application/pdf","uploadFrom":{"sys":{"type":"Link","linkType":"Upload","id":"upload-id"}}}}}},"version":3}
+  assets.publish:
+    args: {"spaceId":"demo","environmentId":"master","assetId":"sample","version":3}
+  assets.unpublish:
+    args: {"spaceId":"demo","environmentId":"master","assetId":"sample","version":3}
+  assets.archive:
+    args: {"spaceId":"demo","environmentId":"master","assetId":"sample","version":3}
+  assets.unarchive:
+    args: {"spaceId":"demo","environmentId":"master","assetId":"sample","version":3}
+  assets.delete:
+    args: {"spaceId":"demo","environmentId":"master","assetId":"sample","version":3}
+  contentTypes.list:
+    args: {"spaceId":"demo","environmentId":"master","limit":10,"skip":0}
+  contentTypes.get:
+    args: {"spaceId":"demo","environmentId":"master","contentTypeId":"sample"}
+  delivery.contentTypes:
+    args: {"spaceId":"demo","environmentId":"master","skip":0,"limit":10}
+  delivery.contentType:
+    args: {"spaceId":"demo","environmentId":"master","contentTypeId":"sample"}
+  contentTypes.create:
+    args: {"spaceId":"demo","environmentId":"master","body":{"name":"Article","displayField":"title","fields":[{"id":"title","name":"Title","type":"Symbol","required":true}]}}
+  contentTypes.update:
+    args: {"spaceId":"demo","environmentId":"master","contentTypeId":"sample","body":{"name":"Article","displayField":"title","fields":[{"id":"title","name":"Title","type":"Symbol","required":true}]},"version":3}
+  contentTypes.activate:
+    args: {"spaceId":"demo","environmentId":"master","contentTypeId":"sample","version":3}
+  contentTypes.deactivate:
+    args: {"spaceId":"demo","environmentId":"master","contentTypeId":"sample","version":3}
+  contentTypes.delete:
+    args: {"spaceId":"demo","environmentId":"master","contentTypeId":"sample","version":3}
+  locales.list:
+    args: {"spaceId":"demo","environmentId":"master","limit":10,"skip":0}
+  locales.get:
+    args: {"spaceId":"demo","environmentId":"master","localeId":"sample"}
+  delivery.locales:
+    args: {"spaceId":"demo","environmentId":"master","skip":0,"limit":10}
+  tags.list:
+    args: {"spaceId":"demo","environmentId":"master","limit":10,"skip":0}
+  tags.get:
+    args: {"spaceId":"demo","environmentId":"master","tagId":"sample"}
+  tags.delete:
+    args: {"spaceId":"demo","environmentId":"master","tagId":"sample","version":3}
+  assets.process:
+    args: {"spaceId":"demo","environmentId":"master","assetId":"sample","locale":"en-US","version":3}
+  tags.create:
+    args: {"spaceId":"demo","environmentId":"master","tagId":"sample","body":{"name":"News"},"visibility":"private"}
+  delivery.sync:
+    args: {"spaceId":"demo","environmentId":"master","initial":true,"limit":20}
+  webhooks.list:
+    args: {"spaceId":"demo","limit":10,"skip":0}
+  webhooks.get:
+    args: {"spaceId":"demo","webhookId":"sample"}
+  webhooks.create:
+    args: {"spaceId":"demo","body":{"name":"Publish events","url":"https://example.org/hooks/contentful","active":true,"topics":["Entry.publish"]}}
+  webhooks.replace:
+    args: {"spaceId":"demo","webhookId":"sample","body":{"name":"Publish events","url":"https://example.org/hooks/contentful","active":true,"topics":["Entry.publish"]},"version":3}
+  webhooks.delete:
+    args: {"spaceId":"demo","webhookId":"sample","version":3}
