@@ -80,6 +80,7 @@ async function body(response: Response, limit: number) {
 	}
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function json(path: string): Promise<unknown> {
 	const response = await request(path, 'application/json');
 	const data = await body(response, maxJSON);

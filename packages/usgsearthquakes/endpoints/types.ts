@@ -157,6 +157,7 @@ const products = z.record(
 			updateTime: num,
 			status: text,
 			preferredWeight: num.optional(),
+			// Product properties vary with the contributing agency and seismic product type.
 			properties: z.record(text, z.unknown()).optional(),
 			contents: z.union([z.record(text, content), z.tuple([])]).optional(),
 		}),
