@@ -1,0 +1,145 @@
+---
+title: "Cognito Forms plugin"
+sidebarTitle: "Overview"
+description: "Manage forms and entries, read grid views, import spreadsheets, and retrieve files and generated documents."
+---
+
+Use **Cognito Forms** through Corsair: one client, typed API calls.
+
+Create an integration in your organization's [API settings](https://www.cognitoforms.com/support/475/data-integration/cognito-forms-api) and grant access to the relevant forms. Pro, Team and Enterprise plans include API requests. [Usage limits and overages](https://www.cognitoforms.com/support/477/faq/how-am-i-billed-for-integration-usage) apply, including to the forms.list connection check. Grant Form:Read for that check. The SDK sends the key only as a bearer header.
+
+Use forms.schema with input set to true before creating or editing an entry. Supply the form's JSON field names in data. Updating an array replaces the entire array. Entry actions can trigger workflows. Read the [REST reference](https://www.cognitoforms.com/support/476/data-integration/cognito-forms-api/rest-api-reference) for the scopes of each operation. To list entries, pass a numeric form and grid view ID to odata.listEntries. Both Form:Read and Entry:Read are required. The [OData service](https://www.cognitoforms.com/support/496/data-integration/cognito-forms-api/odata-reference) documents count and ID selection, without paging parameters.
+
+Pass base64 file data and a filename for uploads and imports. Attach uploaded file IDs within 48 hours. SyncEntries imports can delete existing entries. Downloads return Content and file metadata. The SDK omits tokenized links and private workflow links. JSON webhooks do not specify a signed delivery format.
+
+**What you get:**
+
+- 16 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/cognitoforms better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/cognitoforms better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/cognitoforms better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/cognitoforms better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { cognitoforms } from '@corsair-dev/cognitoforms';
+
+export const corsair = createCorsair({
+	plugins: [
+		cognitoforms({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Cognito Forms API key before the first call: `pnpm corsair setup --plugin=cognitoforms --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+cognitoforms({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'cognitoforms',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List registration IDs**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.cognitoforms.api.odata.listEntries({
+	formId: 1,
+	viewId: 1,
+	count: true,
+	select: 'Id',
+});
+```
+
+
+**Create a registration**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.cognitoforms.api.entries.create({
+	formId: '1',
+	data: { TextboxField: 'Workshop' },
+});
+```
+
+
+See the full list on the [API](/plugins/cognitoforms/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/cognitoforms/api">
+    Every `cognitoforms.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
