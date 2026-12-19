@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
@@ -131,13 +131,15 @@ async function exchange({ clientId, secret, integration }: Credentials) {
 }
 // ServiceTitan issues short-lived client credentials grants without refresh tokens.
 export function tokenCache() {
+	// Use a per-instance key so a cache entry cannot be correlated across clients.
+	const cacheKey = randomBytes(32);
 	const pending = new Map<string, Promise<z.infer<typeof grant>>>();
 	return async (
 		credentials: Credentials,
 		tenantId: string,
 		refused?: string,
 	) => {
-		const id = createHash('sha256')
+		const id = createHmac('sha256', cacheKey)
 			.update(JSON.stringify([tenantId, credentials]))
 			.digest('hex');
 		const existing = pending.get(id);

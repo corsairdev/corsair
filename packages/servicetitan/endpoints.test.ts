@@ -1040,3 +1040,32 @@ it('uses stored fields ahead of defaults only on the selected account', async ()
 		cleanup();
 	}
 });
+
+it('isolates cached grants by tenant, credential rotation and plugin instance', async () => {
+	const { tokenCache } = await import('./client');
+	const token = tokenCache();
+	const settings = {
+		clientId: 'client',
+		secret: 'demo',
+		appKey: 'app',
+		tenant: '42',
+		integration: true,
+	};
+	let count = 0;
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json({ expires_in: 3600, access_token: 'sample-' + ++count }),
+		);
+	try {
+		expect(await token(settings, 'alpha')).toBe('sample-1');
+		expect(await token(settings, 'alpha')).toBe('sample-1');
+		expect(await token(settings, 'beta')).toBe('sample-2');
+		expect(await token({ ...settings, secret: 'rotated' }, 'alpha')).toBe(
+			'sample-3',
+		);
+		expect(await tokenCache()(settings, 'alpha')).toBe('sample-4');
+	} finally {
+		spy.mockRestore();
+	}
+});
