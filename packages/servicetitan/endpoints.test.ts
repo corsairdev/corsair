@@ -26,12 +26,14 @@ const mock = () =>
 		);
 
 type Name = keyof typeof contracts;
+// Fixtures vary by endpoint. The individual schemas below check their input and response shapes.
 const examples = (
 	require('./plugin-docs.yaml') as {
 		apiExamples: Record<Name, { args: unknown }>;
 	}
 ).apiExamples;
 const replies = require('./responses.json') as Record<Name, unknown>;
+// This table mixes unrelated operations whose bodies and return types have no common shape.
 const cases: Record<
 	Name,
 	{
@@ -922,6 +924,7 @@ it('keeps status and retry delay without returning vendor errors or following re
 		);
 		const failed = await cases['customerNotes.create']
 			.invoke()
+			// A rejected promise may carry a non-Error value.
 			.catch((e: unknown) => e);
 		expect(failed).toBeInstanceOf(ApiError);
 		expect(failed).toMatchObject({ status, retryAfter: 4000 });
@@ -1067,5 +1070,28 @@ it('isolates cached grants by tenant, credential rotation and plugin instance', 
 		expect(await tokenCache()(settings, 'alpha')).toBe('sample-4');
 	} finally {
 		spy.mockRestore();
+	}
+});
+
+it('passes a listed CRM contact ID into get without treating it as a number', async () => {
+	const contact = { id: 'crm:01-A' };
+	const wire = mock()
+		.mockResolvedValueOnce(
+			Response.json({ page: 1, pageSize: 1, hasMore: false, data: [contact] }),
+		)
+		.mockResolvedValueOnce(Response.json(contact));
+	const list = await api.contacts.list({ page: 1 });
+	expect(await api.contacts.get({ id: list.data[0]!.id })).toEqual(contact);
+	expect(String(wire.mock.calls.at(-1)?.[0])).toContain('/contacts/crm%3A01-A');
+	for (const value of ['.', '..', '../foo', '?name=abc', '%2f'])
+		expect(
+			contracts['contacts.get'].input.safeParse({ id: value }).success,
+		).toBe(false);
+});
+it('keeps typed postal and coordinate fields for customers and locations', () => {
+	for (const op of ['customers.get', 'locations.get'] as const) {
+		const record = contracts[op].output.parse(replies[op]);
+		expect(record.address?.street).toBe('string');
+		expect(record.address?.longitude).toBe(0);
 	}
 });

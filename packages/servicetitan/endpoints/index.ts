@@ -43,7 +43,22 @@ function page<T extends z.ZodType>(item: T) {
 		totalCount: number.nullish(),
 	});
 }
+// Returned addresses include nullable geocoordinates and partial entries.
+const addressResult = z.looseObject({
+	street: z.string().nullish(),
+	unit: z.string().nullish(),
+	city: z.string().nullish(),
+	state: z.string().nullish(),
+	zip: z.string().nullish(),
+	country: z.string().nullish(),
+	latitude: number.nullish(),
+	longitude: number.nullish(),
+});
 const customersItem = z.looseObject({
+	// The official response example uses an empty object in place of the customer category.
+	type: z.union([z.string(), z.strictObject({})]).nullish(),
+	address: addressResult.nullish(),
+	tagTypeIds: z.array(number).nullish(),
 	id: number,
 	active: z.boolean().nullish(),
 	name: z.string().nullish(),
@@ -62,6 +77,8 @@ const customersItem = z.looseObject({
 	invoiceSignaturesRequired: z.boolean().nullish(),
 });
 const locationsItem = z.looseObject({
+	address: addressResult.nullish(),
+	tagTypeIds: z.array(number).nullish(),
 	id: number,
 	customerId: number.nullish(),
 	active: z.boolean().nullish(),
@@ -122,8 +139,14 @@ const leadsItem = z.looseObject({
 	leadCountry: z.string().nullish(),
 	captureSource: z.string().nullish(),
 });
+// The CRM API returns opaque string IDs. Keep existing numeric inputs valid.
+const contactId = z
+	.string()
+	.min(1)
+	.max(256)
+	.regex(/^(?!\.{1,2}$)[^/\\?#%\x00-\x1f]+$/);
 const contactsItem = z.looseObject({
-	id: z.string(),
+	id: contactId,
 	referenceId: z.string().nullish(),
 	name: z.string().nullish(),
 	title: z.string().nullish(),
@@ -607,6 +630,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	input: I,
 	output: O,
 	description: string,
+	// Responses stay untrusted until the operation-specific output schema validates them.
 	run: (key: string, args: z.output<I>) => Promise<unknown>,
 	riskLevel: 'read' | 'write' | 'destructive' = 'read',
 ) {
@@ -782,10 +806,14 @@ const operations = {
 		'read',
 	),
 	'contacts.get': operation(
-		z.strictObject({ id: id }),
+		z.strictObject({ id: z.union([contactId, id]) }),
 		contactsItem,
 		'Get one contact by ID. Requires tn.crm.contacts:r.',
-		(key, { id }) => call(key, `crm/v2/tenant/{tenant}/contacts/${id}`),
+		(key, { id }) =>
+			call(
+				key,
+				`crm/v2/tenant/{tenant}/contacts/${encodeURIComponent(String(id))}`,
+			),
 		'read',
 	),
 	'jobs.list': operation(

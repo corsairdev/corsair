@@ -3,6 +3,7 @@ import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+// Each endpoint validates its own payload. The shared transport only serializes those different shapes.
 export type Options = {
 	method?: Method;
 	query?: Record<string, unknown>;
@@ -17,6 +18,7 @@ function retryDelay(response: Response) {
 		: Date.parse(after) - Date.now();
 	if (Number.isFinite(wait)) return Math.max(0, wait);
 }
+// The transport cannot know the provider response shape until the grant or endpoint schema parses it.
 async function json(response: Response, limit: number): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) throw new Error('Missing ServiceTitan response');
@@ -35,6 +37,7 @@ async function json(response: Response, limit: number): Promise<unknown> {
 	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
+// The transport cannot know the provider response shape until the grant or endpoint schema parses it.
 async function send(
 	url: URL,
 	method: Method,
@@ -169,6 +172,7 @@ export function tokenCache() {
 	};
 }
 
+// The transport cannot know the provider response shape until the grant or endpoint schema parses it.
 export async function call(
 	key: string,
 	path: string,
