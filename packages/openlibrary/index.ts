@@ -150,6 +150,8 @@ type Schemas = {
 		output: (typeof OpenLibraryEndpointOutputSchemas)[K];
 	};
 };
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const openlibraryEndpointSchemas = Object.fromEntries(
 	(Object.keys(OpenLibraryEndpointInputSchemas) as OpenLibraryOperation[]).map(
 		(id) => [
@@ -230,10 +232,11 @@ export function openlibrary<const T extends OpenLibraryPluginOptions>(
 				stored(() => ctx.keys?.get_api_key?.()),
 				stored(() => ctx.keys?.get_api_secret?.()),
 			]);
-			return JSON.stringify({
-				access: access ?? (fallback ? options.key : undefined),
-				secret: secret ?? (fallback ? options.apiSecret : undefined),
-			});
+			return JSON.stringify(
+				fallback && access == null && secret == null
+					? { access: options.key, secret: options.apiSecret }
+					: { access, secret },
+			);
 		},
 	};
 }

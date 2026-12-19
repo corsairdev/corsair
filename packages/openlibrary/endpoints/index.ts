@@ -21,6 +21,7 @@ function operation<K extends OpenLibraryOperation>(
 	run: (
 		args: OpenLibraryEndpointInputs[K],
 		ctx: OpenLibraryContext,
+		// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (ctx, args) => {
@@ -31,6 +32,7 @@ function operation<K extends OpenLibraryOperation>(
 		const output = OpenLibraryEndpointOutputSchemas[id].safeParse(data);
 		if (!output.success)
 			throw new Error('Unexpected response for OpenLibrary ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as OpenLibraryEndpointOutputs[K];
 	};
 }
@@ -170,7 +172,7 @@ export const openlibraryEndpoints = {
 			get('/people/' + a.username + '/books/' + a.shelf + '.json', {
 				q: a.query,
 				limit: a.limit,
-				offset: a.offset,
+				page: a.page,
 			}),
 		),
 	},

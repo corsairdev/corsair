@@ -131,6 +131,7 @@ export async function get(path: string, query: Query = {}) {
 }
 function parse(data: string) {
 	try {
+		// Keep the decoded value untrusted until its schema succeeds.
 		return JSON.parse(data) as unknown;
 	} catch {
 		throw new Error('Invalid JSON from Open Library');
@@ -143,6 +144,7 @@ async function login(key: string | undefined) {
 	let payload: { access: string; secret: string };
 	try {
 		const value = JSON.parse(key ?? '') as {
+			// Stored credentials are serialized externally. Validate the decoded fields before using them.
 			access?: unknown;
 			secret?: unknown;
 		};

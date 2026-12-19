@@ -42,7 +42,7 @@ pnpm add @corsair-dev/openlibrary
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Public reads are anonymous. Account checks and personal list changes require both the Internet Archive S3 access key and secret for your linked account.
 
 ## Webhooks
 

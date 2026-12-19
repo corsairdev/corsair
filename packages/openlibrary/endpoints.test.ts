@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { OpenLibraryOperation } from './index';
@@ -467,13 +469,22 @@ const cases: {
 		],
 	},
 ];
-function request(id: OpenLibraryOperation, input: object) {
-	const [group, method] = id.split('.');
-	const methods = api as unknown as Record<
-		string,
-		Record<string, (input: object) => Promise<unknown>>
-	>;
-	return methods[group!]![method!]!(input);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function request(id: OpenLibraryOperation, input: object): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(input);
 }
 function mock() {
 	return jest
@@ -731,10 +742,68 @@ it('rejects missing, malformed or cross-account sessions before any list write',
 	).toBe(true);
 	expect(f).toHaveBeenCalledTimes(3);
 });
+it('sends a one-based reading log page and a trimmed query', async () => {
+	const reply = {
+		page: 2,
+		numFound: 2,
+		reading_log_entries: [
+			{ work: { key: '/works/OL1W', title: null, edition_key: null } },
+		],
+	};
+	const f = mock().mockResolvedValueOnce(Response.json(reply));
+	await expect(
+		api.readingLog.get({
+			username: 'mekBot',
+			shelf: 'want-to-read',
+			query: ' fox ',
+			page: 2,
+			limit: 1,
+		}),
+	).resolves.toEqual(reply);
+	expect(f.mock.calls[0]?.[0]).toBe(
+		'https://openlibrary.org/people/mekBot/books/want-to-read.json?q=fox&limit=1&page=2',
+	);
+});
+it.each([
+	{ query: ' ab  ' },
+	{ query: 'x'.repeat(101) },
+	{ page: 0 },
+	{ offset: 1 },
+])('rejects invalid reading log parameters %p', async (params) => {
+	const f = mock();
+	await expect(
+		api.readingLog.get({
+			username: 'mekBot',
+			shelf: 'want-to-read',
+			...params,
+		}),
+	).rejects.toThrow();
+	expect(f).not.toHaveBeenCalled();
+});
+
 it('validates owner and catalog paths, disjoint seed sets, dates and credentials before login', async () => {
 	const f = mock();
 	const target = { username: 'sample_reader', listId: 'OL97L' };
 	await expect(api.lists.updateSeeds(target)).rejects.toThrow();
+	for (const add of [
+		'/subjects/science,fiction',
+		'/subjects/science__fiction',
+	]) {
+		await expect(
+			api.lists.updateSeeds({
+				...target,
+				add: [add],
+				remove: ['/subjects/science_fiction'],
+			}),
+		).rejects.toThrow();
+	}
+	expect(
+		openlibraryEndpointSchemas['lists.updateSeeds'].input.safeParse({
+			...target,
+			add: ['/subjects/science fiction'],
+			remove: ['/subjects/science_fiction'],
+		}).success,
+	).toBe(true);
 	await expect(
 		api.lists.updateSeeds({
 			...target,
@@ -753,12 +822,16 @@ it('validates owner and catalog paths, disjoint seed sets, dates and credentials
 	await expect(anon.lists.delete(target)).rejects.toThrow();
 	expect(f).not.toHaveBeenCalled();
 });
-it('uses a stored access key with a default secret only for the implicit default account', async () => {
+it('never pairs a stored access key with a default secret', async () => {
 	const builder = plugin.keyBuilder!;
 	type Ctx = Parameters<typeof builder>[0];
 	const resolved = (overrides: object) =>
 		builder(
 			{
+				// The key builder only reads the credential getters below. The test omits the
+				// account manager's persistence methods because it has no backing database.
+				options: plugin.options,
+				authType: 'api_key',
 				tenantId: 'default',
 				hasExplicitAccount: false,
 				meteredOperationId: 'lists.create',
@@ -767,11 +840,11 @@ it('uses a stored access key with a default secret only for the implicit default
 					get_api_secret: async () => null,
 				},
 				...overrides,
-			} as unknown as Ctx,
+			} as Ctx,
 			'endpoint',
 		);
 	await expect(resolved({})).resolves.toBe(
-		JSON.stringify({ access: 'stored', secret: 'mock-secret' }),
+		JSON.stringify({ access: 'stored', secret: null }),
 	);
 	for (const args of [
 		{ tenantId: 'other' },

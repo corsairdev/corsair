@@ -25,3 +25,51 @@ it('serializes concurrent requests and honors backoff after a failure', async ()
 		jest.useRealTimers();
 	}
 });
+
+it('fails queued reads without sending when login sets a long cooldown', async () => {
+	jest.useFakeTimers({ now: Date.now() + 60_000 });
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '120' } }),
+		);
+	try {
+		const { checkAccount, get } = await import('./client');
+		const login = checkAccount(
+			JSON.stringify({ access: 'fixture', secret: 'fixture' }),
+		);
+		const read = get('/works/OL1W.json');
+		await expect(login).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 120000,
+		});
+		await expect(read).rejects.toThrow(/queue deadline/);
+		await jest.advanceTimersByTimeAsync(120_000);
+		expect(fetcher).toHaveBeenCalledTimes(1);
+		fetcher.mockResolvedValueOnce(Response.json({ title: 'Example' }));
+		await expect(get('/works/OL1W.json')).resolves.toEqual({
+			title: 'Example',
+		});
+	} finally {
+		fetcher.mockRestore();
+		jest.useRealTimers();
+	}
+});
+
+it('expires behind an active request and never starts the expired work', async () => {
+	jest.useFakeTimers({ now: Date.now() + 240_000 });
+	try {
+		const work = jest.fn(async () => 1);
+		const first = scheduled(
+			() => new Promise<void>((resolve) => setTimeout(resolve, 31_000)),
+		);
+		const expired = expect(scheduled(work)).rejects.toThrow(/queue deadline/);
+		await jest.advanceTimersByTimeAsync(30_000);
+		await expired;
+		await jest.advanceTimersByTimeAsync(5000);
+		await first;
+		expect(work).not.toHaveBeenCalled();
+	} finally {
+		jest.useRealTimers();
+	}
+});

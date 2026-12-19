@@ -3,6 +3,7 @@ domain: openlibrary.org
 category: education
 description: "Find books, authors and editions, explore trending works, reading logs and catalog changes, and manage personal lists on Open Library."
 recommendedAuth: api_key
+readmeAuthLine: "Public reads are anonymous. Account checks and personal list changes require both the Internet Archive S3 access key and secret for your linked account."
 connect:
   fields:
     api_key: {label: Internet Archive S3 access key, required: true}
@@ -12,15 +13,18 @@ connect:
 overviewNote: |
   Use `openlibrary()` for human-initiated book discovery. Public reads need no key. Follow [Open Library’s usage guidelines](https://openlibrary.org/developers/api), register your application as requested there, and cache results where possible. Use their monthly data dumps for bulk needs. Avoid automated harvesting, high-volume backends and repeated single-book requests.
 
-  For [personal lists](https://openlibrary.org/dev/docs/api/lists), use the Internet Archive S3 access and secret keys for your linked account. These credentials can grant broader Internet Archive access. Keep them in trusted server-side storage. Configure `openlibrary({ key: process.env.OPENLIBRARY_ACCESS, apiSecret: process.env.OPENLIBRARY_SECRET })` for one account. The [programmatic login](https://openlibrary.org/dev/docs/restful_api) exchanges the pair for a temporary session per operation. Only the session goes to the list endpoint. The plugin never saves it or accepts browser cookies. `account.check` returns your linked username.
+  For [personal lists](https://openlibrary.org/dev/docs/api/lists), use the Internet Archive S3 access and secret keys for your linked account. These credentials can grant broader Internet Archive access. Keep them in trusted server-side storage. Configure `openlibrary({ key: process.env.OPENLIBRARY_ACCESS, apiSecret: process.env.OPENLIBRARY_SECRET })` only for the default tenant without an explicit account. For named tenants or selected accounts, store both `api_key` and `api_secret` on the connection. The [programmatic login](https://openlibrary.org/dev/docs/restful_api) exchanges the pair for a temporary session per operation. Only the session goes to the list endpoint. The plugin never saves it or accepts browser cookies. `account.check` returns your linked username.
 
-  Creating a list, changing its entries and deleting it affect your public profile. Supply the exact username from `account.check`. Changes require destructive permissions and are never retried. If a call times out, check your current lists before repeating it. Use `lists.byUser` and `lists.get` to find the correct list. Omit the username to read a community list. Seeds are catalog paths such as `/works/OL45804W` or `/subjects/science_fiction`.
+  Creating a list, changing its entries and deleting it affect your public profile. Supply the exact username from `account.check`. Changes are classified as destructive. Configure `permissions: { mode: "readonly" }` to block changes. The default transport sends a mutation once. If a call times out, check your current lists before repeating it. Use `lists.byUser` and `lists.get` to find the correct list. Omit the username to read a community list. Seeds are catalog paths such as `/works/OL45804W` or `/subjects/science_fiction`.
 
   Start with works.search or authors.search. Pass bare OL identifiers from result keys, removing any /works/, /books/ or /authors/ prefix. A work groups editions. Editions carry ISBNs and publisher details. Use limit and a zero-based offset to page through lists.
 
-  Use `works.search` to resolve ISBN, OCLC or LCCN identifiers. Use `works.trending` with one-based pages. For `changes.recent`, supply an optional year, month or date such as `2010-08-31`. It excludes raw edit details and IP addresses. The [reading log](https://openlibrary.org/dev/docs/api/mybooks) shows only public shelves.
+  Use `works.search` to resolve ISBN, OCLC or LCCN identifiers. Use one-based pages with `works.trending` and `readingLog.get`. A reading log search needs 3 to 100 characters. Omit the query to read the entire shelf one page at a time. For `changes.recent`, supply an optional year, month or date such as `2010-08-31`. It excludes raw edit details and IP addresses. The [reading log](https://openlibrary.org/dev/docs/api/mybooks) shows only public shelves.
 
-  Calls are serialized locally with at least one second between requests. Coordinate request limits if you use several processes. The plugin follows only a single ISBN redirect to an Open Library edition JSON record.
+  Calls are serialized locally with at least one second between requests. Each request can wait up to 30 seconds in the queue before it fails without being sent. Coordinate request limits if you use several processes. The plugin follows only a single ISBN redirect to an Open Library edition JSON record.
+
+  Store the access key and secret together on the same account. Pause changes while replacing either field.
+
 examples:
   read:
     path: works.get

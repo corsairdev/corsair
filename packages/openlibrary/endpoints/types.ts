@@ -283,6 +283,12 @@ const seedKey = text
 	.describe(
 		'Catalog path such as /works/OL45804W, /books/OL7353617M, /authors/OL23919A or /subjects/science_fiction.',
 	);
+// Match Open Library's subject_key_to_seed. Spaces and case remain significant.
+function seedIdentity(key: string) {
+	return key.startsWith('/subjects/')
+		? key.replaceAll(',', '_').replaceAll('__', '_')
+		: key;
+}
 const seeds = z
 	.array(seedKey)
 	.max(100)
@@ -347,8 +353,13 @@ export const OpenLibraryEndpointInputSchemas = {
 	'readingLog.get': z.strictObject({
 		username,
 		shelf: z.enum(['want-to-read', 'currently-reading', 'already-read']),
-		query: term.optional(),
-		...page,
+		query: z.string().trim().min(3).max(100).optional(),
+		limit: page.limit,
+		page: z
+			.int()
+			.positive()
+			.optional()
+			.describe('One-based shelf page. Defaults to 1.'),
 	}),
 	'changes.recent': recent,
 	'account.check': z.strictObject({}),
@@ -361,11 +372,11 @@ export const OpenLibraryEndpointInputSchemas = {
 	}),
 	'lists.updateSeeds': personalList
 		.extend({ add: seeds.optional(), remove: seeds.optional() })
-		.refine(
-			(a) =>
-				Boolean(a.add?.length || a.remove?.length) &&
-				!a.add?.some((k) => a.remove?.includes(k)),
-		),
+		.refine(({ add, remove }) => {
+			if (!add?.length && !remove?.length) return false;
+			const removed = new Set(remove?.map(seedIdentity));
+			return !add?.some((key) => removed.has(seedIdentity(key)));
+		}),
 	'lists.delete': personalList,
 } as const;
 export const OpenLibraryEndpointOutputSchemas = {
@@ -439,7 +450,7 @@ export const OpenLibraryEndpointOutputSchemas = {
 			z.object({
 				work: z.object({
 					key: text,
-					title: z.string(),
+					title: z.string().nullable(),
 					author_names: strings,
 					author_keys: strings,
 					first_publish_year: number.nullish(),
