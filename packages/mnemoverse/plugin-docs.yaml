@@ -1,0 +1,44 @@
+displayName: Mnemoverse
+description: Long-term memory for AI agents with Mnemoverse - store memories one at a time or in batches, search them by meaning, list the newest first, rate what a search returned, and count what is stored.
+category: ai
+domain: mnemoverse.com
+recommendedAuth: api_key
+overviewNote: |
+  Create a key in the Mnemoverse console (console.mnemoverse.com, API Keys). Keys start with `mk_live_`, and every call acts on the memory of the key's organization. Before you write:
+
+  - **A write can be refused without an error.** `memory.write` answers with `stored: false` when the new memory is too close to one already stored in the same domain. On accounts that refuse only exact copies, the answer has `reason: "exact_duplicate"` and the stored copy's ID in `duplicate_of`. Nothing is written in either case. To correct a stored memory, find it with `memory.read` and write again with `supersedes: [<its atom_id>]`.
+  - **Corrections keep history.** A superseded memory is not deleted. It gains `superseded_by` and stays readable by ID, and searches still return it unless the organization turned on "Hide replaced memories" in the console. `supersedes` works on single writes only: a batch item that carries it fails the whole batch with 422.
+  - **Domains.** Every memory sits in a domain such as `general`, `user:alice` or `project:billing`. `memory.read` and `memory.recent` without `domain` cover all of the organization's own domains. A shared room is addressed as `xroom:<room_id>`.
+  - **Batches.** `memory.writeBatch` takes 1 to 500 items. With `idempotency_key`, a retry under the same key within 24 hours gets the first answer back instead of writing the batch twice. The plugin retries a batch after a server error only when the key is set.
+  - **Limits.** The Free plan allows 60 requests a minute and 1,000 a day; reads, writes and feedback count together, and the day starts again at 00:00 UTC. The plugin retries the per-minute 429 up to three times, waiting as Retry-After says. It does not retry a spent daily quota or a write refused by the plan's atom limit. `memory.stats` does not count against the daily quota, so it also works as a key check.
+  - **Paging.** `memory.recent` lists newest first. Pass `next_cursor` back as `cursor` until it comes back `null`.
+examples:
+  read:
+    path: memory.read
+    title: Search what the agent remembers
+    args:
+      query: How do we deploy the billing service?
+      domain: project:billing
+      top_k: 5
+  write:
+    path: memory.write
+    title: Remember a decision
+    args:
+      content: Billing deploys go out on Tuesdays, after the 10:00 UTC freeze lifts.
+      concepts:
+        - billing
+        - deploys
+      domain: project:billing
+apiExamples:
+  memory.write:
+    call: "{ content: 'Billing deploys go out on Tuesdays, after the 10:00 UTC freeze lifts.', concepts: ['billing', 'deploys'], domain: 'project:billing' }"
+  memory.writeBatch:
+    call: "{ items: [{ content: 'The staging database is reset every Sunday.', domain: 'project:billing' }, { content: 'Invoices are issued in EUR.', domain: 'project:billing' }], idempotency_key: 'import-2026-12-10-001' }"
+  memory.read:
+    call: "{ query: 'How do we deploy the billing service?', domain: 'project:billing', top_k: 5 }"
+  memory.recent:
+    call: "{ domain: 'project:billing', limit: 20 }"
+  memory.feedback:
+    call: "{ atom_ids: ['3f2b8c1e-5d4a-4e6b-9c7d-1a2b3c4d5e6f'], outcome: 1, query_concepts: ['billing', 'deploys'] }"
+  memory.stats:
+    call: "{}"
