@@ -111,3 +111,26 @@ if (!enabled)
 		expect(typeof data.read_only).toBe('boolean');
 	});
 });
+
+const token = process.env.CRATESIO_API_TOKEN;
+const invitee = Number(process.env.CRATESIO_INVITEE_ID);
+if (!token || !invitee)
+	process.stderr.write(
+		'Skipping authenticated read. Set CRATESIO_API_TOKEN and CRATESIO_INVITEE_ID.\n',
+	);
+(token && invitee ? it : it.skip)(
+	'validates the current account with a scoped invitation read',
+	async () => {
+		const {
+			cratesio: { api },
+		} = createCorsair({
+			plugins: [cratesio({ key: token, permissions: { mode: 'readonly' } })],
+		});
+		const result = await api.invitations.received({
+			invitee_id: invitee,
+			per_page: 1,
+		});
+		expect(result.crate_owner_invitations.length).toBeLessThanOrEqual(1);
+	},
+	30000,
+);

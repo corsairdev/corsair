@@ -1,4 +1,5 @@
 import { setTimeout as pause } from 'node:timers/promises';
+import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 
 const base = 'https://crates.io';
@@ -30,10 +31,17 @@ export async function request(
 	path: string,
 	query: Query = {},
 	host: Host = base,
-	method = 'GET',
+	method: 'GET' | 'PUT' | 'DELETE' | 'PATCH' = 'GET',
+	auth?: { key: string; body?: object },
 ): Promise<unknown> {
 	const url = new URL(host + path);
-	if (url.protocol !== 'https:' || url.origin !== host || !hosts.includes(host))
+	if (
+		url.protocol !== 'https:' ||
+		url.origin !== host ||
+		url.username ||
+		url.password ||
+		!hosts.some((allowedOrigin) => allowedOrigin === url.origin)
+	)
 		throw new Error('Invalid crates.io API location');
 	for (const [k, raw] of Object.entries(query)) {
 		if (raw === undefined) continue;
@@ -44,7 +52,13 @@ export async function request(
 		Accept: 'application/json',
 		'User-Agent': 'Corsair-CratesIO/0.1.0 (+https://corsair.dev)',
 	};
+	if (auth) {
+		if (!auth.key) throw new AuthMissingError('cratesio', 'api_key');
+		headers.Authorization = auth.key;
+		if (auth.body) headers['Content-Type'] = 'application/json';
+	}
 	const init: RequestInit = {
+		body: auth?.body ? JSON.stringify(auth.body) : undefined,
 		method,
 		headers,
 		redirect: 'manual',
@@ -68,7 +82,7 @@ export async function request(
 					? 'Rate limit reached'
 					: 'Request failed';
 		throw new ApiError(
-			{ url: host, method: 'GET' },
+			{ url: host, method },
 			{ url: host, status, ok: false, statusText: reason, body: undefined },
 			'crates.io ' + status + ' ' + reason,
 			{ retryAfter: retryDelay(response.headers.get('retry-after')) },

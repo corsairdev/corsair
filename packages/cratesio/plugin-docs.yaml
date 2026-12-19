@@ -1,9 +1,19 @@
 displayName: "crates.io"
 domain: crates.io
 category: developer
-description: "Search Rust crates, compare releases, inspect dependencies and owners, and track usage on crates.io."
+description: "Search Rust crates, inspect dependencies, manage release availability, owners and invitations and track usage on crates.io."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: crates.io API token, needed_for: release yanking and owner or invitation management }
+  check:
+    none: Authenticated invitation reads require a specific crate name or your numeric user ID and the corresponding token scope.
 overviewNote: |
-  Use `cratesio()` without credentials. The plugin reads the [registry API](https://crates.io/api/openapi.json) without publishing, yanking, changing ownership or making account changes. This API is experimental outside the operations in the Cargo Book. Package metadata can contain untrusted links. The plugin never downloads or runs a crate.
+  Public queries stay anonymous. For [release and ownership changes](https://doc.rust-lang.org/cargo/reference/registry-web-api.html) pass a [scoped token](https://crates.io/settings/tokens) as the API key. Restrict it to your crates. Use the yank scope for release availability, change-owners for ownership changes and crate-owner-invitations for incoming invitations. Invitations require scoped tokens. Verify access with invitations.received using your numeric invitee ID or invitations.forCrate for a crate you own. Follow the pagination parameters from meta.next_page without requesting arbitrary URLs.
+
+  Invitations can notify users and grant publishing rights. Yanking changes future dependency selection. Confirm the outcome before repeating any request.
+
+  Use `cratesio()` without credentials for public [registry API](https://crates.io/api/openapi.json) data. This API is experimental outside the operations in the Cargo Book. Package metadata can contain untrusted links. The plugin never downloads or runs a crate.
 
   Follow the [data access policy](https://crates.io/data-access). Requests are spaced at least one second apart per loaded plugin module. Coordinate the same limit across processes and applications that share an IP address. Use the registry dataset for bulk analysis. The plugin limits decoded responses to 16 MiB.
 
@@ -13,7 +23,29 @@ examples:
     path: crates.get
     title: "Inspect a crate, its default version, keywords and categories. Select full for the complete release history."
     args: {"name": "serde"}
+  write:
+    path: versions.unyank
+    title: "Restore a yanked version to dependency resolution."
+    args: {"name": "example", "version": "1.0.0"}
 apiExamples:
+  invitations.revoke:
+    args: {"id": 7}
+  invitations.decline:
+    args: {"id": 7}
+  invitations.accept:
+    args: {"id": 7}
+  invitations.received:
+    args: {"invitee_id": 2}
+  invitations.forCrate:
+    args: {"crate_name": "example"}
+  owners.remove:
+    args: {"name": "example", "owners": ["example-user"]}
+  owners.add:
+    args: {"name": "example", "owners": ["example-user"]}
+  versions.unyank:
+    args: {"name": "example", "version": "1.0.0"}
+  versions.yank:
+    args: {"name": "example", "version": "1.0.0"}
   crates.get:
     args: {"name": "serde"}
   crates.search:

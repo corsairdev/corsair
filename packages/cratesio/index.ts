@@ -3,10 +3,14 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
+	KeyBuilderContext,
+	PickAuth,
+	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { cratesioEndpoints } from './endpoints';
 import type { CratesIOOperation } from './endpoints/types';
 import {
@@ -23,14 +27,21 @@ export type {
 	CratesIOOperation,
 } from './endpoints/types';
 
+export const cratesioAuthConfig = {
+	api_key: {},
+} as const satisfies PluginAuthConfig;
 export type CratesIOPluginOptions = {
+	authType?: PickAuth<'api_key'>;
+	key?: string;
 	hooks?: CratesIOPlugin<CratesIOPluginOptions>['hooks'];
 	permissions?: PluginPermissionsConfig<typeof cratesioEndpoints>;
 	errorHandlers?: CorsairErrorHandler;
 };
 export type CratesIOContext = CorsairPluginContext<
 	typeof CratesIOSchema,
-	CratesIOPluginOptions
+	CratesIOPluginOptions,
+	undefined,
+	typeof cratesioAuthConfig
 >;
 export type CratesIOBoundEndpoints = BindEndpoints<typeof cratesioEndpoints>;
 export type CratesIOPlugin<T extends CratesIOPluginOptions> = CorsairPlugin<
@@ -39,10 +50,49 @@ export type CratesIOPlugin<T extends CratesIOPluginOptions> = CorsairPlugin<
 	typeof cratesioEndpoints,
 	{},
 	T,
-	undefined
+	'api_key',
+	typeof cratesioAuthConfig
 >;
 
 const meta = {
+	'invitations.revoke': {
+		riskLevel: 'destructive',
+		description: 'Withdraw a pending invitation as a crate owner.',
+	},
+	'invitations.decline': {
+		riskLevel: 'destructive',
+		description: 'Decline a pending ownership invitation.',
+	},
+	'invitations.accept': {
+		riskLevel: 'destructive',
+		description: 'Accept a pending invitation to become a crate owner.',
+	},
+	'invitations.received': {
+		riskLevel: 'read',
+		description:
+			'List pending invitations for your numeric crates.io account ID.',
+	},
+	'invitations.forCrate': {
+		riskLevel: 'read',
+		description: 'List pending invitations for a crate you own.',
+	},
+	'owners.remove': {
+		riskLevel: 'destructive',
+		description: 'Revoke ownership from users or teams.',
+	},
+	'owners.add': {
+		riskLevel: 'destructive',
+		description: 'Invite users or add teams as crate owners.',
+	},
+	'versions.unyank': {
+		riskLevel: 'destructive',
+		description: 'Restore a yanked version to dependency resolution.',
+	},
+	'versions.yank': {
+		riskLevel: 'destructive',
+		description:
+			'Yank a version from new dependency resolution without removing its archive.',
+	},
 	'crates.get': {
 		riskLevel: 'read',
 		description:
@@ -160,12 +210,39 @@ export const cratesioEndpointSchemas = Object.fromEntries(
 ) as Schemas satisfies RequiredPluginEndpointSchemas<typeof cratesioEndpoints>;
 
 export function cratesio<const T extends CratesIOPluginOptions>(
-	options: CratesIOPluginOptions & T = {} as CratesIOPluginOptions & T,
+	incoming: CratesIOPluginOptions & T = {} as CratesIOPluginOptions & T,
 ): CratesIOPlugin<T> {
+	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
 		id: 'cratesio',
+		authConfig: cratesioAuthConfig,
+		keyBuilder: async (
+			ctx: KeyBuilderContext<CratesIOPluginOptions, typeof cratesioAuthConfig>,
+			source,
+		) => {
+			if (source !== 'endpoint') return '';
+			let saved: string | null | undefined;
+			try {
+				saved = await ctx.keys?.get_api_key?.();
+			} catch (error) {
+				if (!(error instanceof Error && /no dek found/i.test(error.message)))
+					throw error;
+			}
+			// Older SDKs cannot confirm that an unnamed account wasn't selected.
+			const key =
+				saved ??
+				(ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false
+					? options.key
+					: undefined);
+			if (key == null) return '';
+			if (!key || !/^[!-~]+$/.test(key))
+				throw new AuthMissingError('cratesio', 'api_key');
+			return key;
+		},
 		schema: CratesIOSchema,
 		options,
 		hooks: options.hooks,

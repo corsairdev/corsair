@@ -715,6 +715,296 @@ await corsair.cratesio.api.downloads.version({ name: 'serde', version: '1.0.0' }
 
 ---
 
+## Invitations
+
+### accept
+
+`invitations.accept`
+
+Accept a pending invitation to become a crate owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.invitations.accept({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crate_owner_invitation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="crate_owner_invitation full type">
+
+```text
+{
+  id: number,
+  state: accepted,
+  invitee_id: number,
+  inviter_id: number,
+  crate_id: number,
+  crate_name: string,
+  created_at: string,
+  expires_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### decline
+
+`invitations.decline`
+
+Decline a pending ownership invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.invitations.decline({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crate_owner_invitation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="crate_owner_invitation full type">
+
+```text
+{
+  id: number,
+  state: declined,
+  invitee_id: number,
+  inviter_id: number,
+  crate_id: number,
+  crate_name: string,
+  created_at: string,
+  expires_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### forCrate
+
+`invitations.forCrate`
+
+List pending invitations for a crate you own.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.invitations.forCrate({ crate_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crate_name` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `seek` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crate_owner_invitations` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="crate_owner_invitations full type">
+
+```text
+{
+  id: number,
+  state: pending | accepted | declined | revoked,
+  invitee_id: number,
+  inviter_id: number,
+  crate_id: number,
+  crate_name: string,
+  created_at: string,
+  expires_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_page: string | null
+}
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id: number,
+  login: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### received
+
+`invitations.received`
+
+List pending invitations for your numeric crates.io account ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.invitations.received({ invitee_id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitee_id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `seek` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crate_owner_invitations` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="crate_owner_invitations full type">
+
+```text
+{
+  id: number,
+  state: pending | accepted | declined | revoked,
+  invitee_id: number,
+  inviter_id: number,
+  crate_id: number,
+  crate_name: string,
+  created_at: string,
+  expires_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_page: string | null
+}
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id: number,
+  login: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### revoke
+
+`invitations.revoke`
+
+Withdraw a pending invitation as a crate owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.invitations.revoke({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crate_owner_invitation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="crate_owner_invitation full type">
+
+```text
+{
+  id: number,
+  state: revoked,
+  invitee_id: number,
+  inviter_id: number,
+  crate_id: number,
+  crate_name: string,
+  created_at: string,
+  expires_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Keywords
 
 ### get
@@ -821,6 +1111,41 @@ await corsair.cratesio.api.keywords.list({ page: 1, per_page: 3 });
 
 ## Owners
 
+### add
+
+`owners.add`
+
+Invite users or add teams as crate owners.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.owners.add({
+	name: 'example',
+	owners: ['example-user'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `owners` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `msg` | `string` | Yes | — |
+
+
+
+---
+
 ### list
 
 `owners.list`
@@ -864,6 +1189,41 @@ await corsair.cratesio.api.owners.list({ name: 'serde' });
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### remove
+
+`owners.remove`
+
+Revoke ownership from users or teams.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.owners.remove({
+	name: 'example',
+	owners: ['example-user'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `owners` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `msg` | `string` | Yes | — |
 
 
 
@@ -1489,6 +1849,68 @@ await corsair.cratesio.api.versions.list({ name: 'serde', tracks: true, per_page
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### unyank
+
+`versions.unyank`
+
+Restore a yanked version to dependency resolution.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.versions.unyank({ name: 'example', version: '1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### yank
+
+`versions.yank`
+
+Yank a version from new dependency resolution without removing its archive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.versions.yank({ name: 'example', version: '1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
 
 
 

@@ -5,36 +5,8 @@ Search Rust crates, compare releases, inspect dependencies and owners, and track
 ## Install
 
 ```bash
-pnpm add corsair @corsair-dev/cratesio
+pnpm add @corsair-dev/cratesio
 ```
-
-```ts
-import { createCorsair } from 'corsair/core';
-import { cratesio } from '@corsair-dev/cratesio';
-
-const corsair = createCorsair({ plugins: [cratesio()] });
-const result = await corsair.cratesio.api.crates.get({"name": "serde"});
-```
-
-Use `cratesio()` without credentials. The plugin reads the [registry API](https://crates.io/api/openapi.json) without publishing, yanking, changing ownership or making account changes. This API is experimental outside the operations in the Cargo Book. Package metadata can contain untrusted links. The plugin never downloads or runs a crate.
-
-Follow the [data access policy](https://crates.io/data-access). Requests are spaced at least one second apart per loaded plugin module. Coordinate the same limit across processes and applications that share an IP address. Use the registry dataset for bulk analysis. The plugin limits decoded responses to 16 MiB.
-
-Use `per_page` with `page` for numbered results. If `meta.next_page` contains a seek cursor, supply its decoded `seek` value instead of `page`. Relevance search only exposes the first thousand matches. Compare `versions.list` over time to watch releases. There is no inbound webhook.
-
-```ts
-import { createCorsair } from 'corsair/core';
-import { cratesio } from '@corsair-dev/cratesio';
-
-const corsair = createCorsair({ plugins: [cratesio()] });
-const result = await corsair.cratesio.api.crates.get({"name": "serde"});
-```
-
-Use `cratesio()` without credentials. The plugin reads the [registry API](https://crates.io/api/openapi.json) without publishing, yanking, changing ownership or making account changes. This API is experimental outside the operations in the Cargo Book. Package metadata can contain untrusted links. The plugin never downloads or runs a crate.
-
-Follow the [data access policy](https://crates.io/data-access). Requests are spaced at least one second apart per loaded plugin module. Coordinate the same limit across processes and applications that share an IP address. Use the registry dataset for bulk analysis. The plugin limits decoded responses to 16 MiB.
-
-The versions endpoint accepts only cursor pagination. Start with `per_page` and pass `seek` for the next page. Use `per_page` with `page` for numbered results. If `meta.next_page` contains a seek cursor, supply its decoded `seek` value instead of `page`. Relevance search only exposes the first thousand matches. Compare `versions.list` over time to watch releases. There is no inbound webhook.
 
 ## Endpoints
 
@@ -49,9 +21,16 @@ The versions endpoint accepts only cursor pagination. Start with `per_page` and 
 | `dependencies.reverse` | `cratesio.api.dependencies.reverse` | `read` | Page through crates depending on a crate, with details of the matching releases. |
 | `downloads.crate` | `cratesio.api.downloads.crate` | `read` | See daily downloads by release plus grouped downloads for other versions over the last 90 days. |
 | `downloads.version` | `cratesio.api.downloads.version` | `read` | Read the download history for one release, optionally ending before an ISO date. |
+| `invitations.accept` | `cratesio.api.invitations.accept` | `destructive` | Accept a pending invitation to become a crate owner. |
+| `invitations.decline` | `cratesio.api.invitations.decline` | `destructive` | Decline a pending ownership invitation. |
+| `invitations.forCrate` | `cratesio.api.invitations.forCrate` | `read` | List pending invitations for a crate you own. |
+| `invitations.received` | `cratesio.api.invitations.received` | `read` | List pending invitations for your numeric crates.io account ID. |
+| `invitations.revoke` | `cratesio.api.invitations.revoke` | `destructive` | Withdraw a pending invitation as a crate owner. |
 | `keywords.get` | `cratesio.api.keywords.get` | `read` | Get a keyword by keyword with its current crate count. |
 | `keywords.list` | `cratesio.api.keywords.list` | `read` | Browse keywords alphabetically or by crate count. |
+| `owners.add` | `cratesio.api.owners.add` | `destructive` | Invite users or add teams as crate owners. |
 | `owners.list` | `cratesio.api.owners.list` | `read` | List users and teams that own a crate. |
+| `owners.remove` | `cratesio.api.owners.remove` | `destructive` | Revoke ownership from users or teams. |
 | `owners.teams` | `cratesio.api.owners.teams` | `read` | List teams that own a crate. |
 | `owners.users` | `cratesio.api.owners.users` | `read` | List individual users that own a crate. |
 | `registry.status` | `cratesio.api.registry.status` | `read` | Check the registry read-only flag and maintenance banner. |
@@ -61,22 +40,16 @@ The versions endpoint accepts only cursor pagination. Start with `per_page` and 
 | `users.stats` | `cratesio.api.users.stats` | `read` | Get aggregate download counts for a numeric crates.io user ID. |
 | `versions.get` | `cratesio.api.versions.get` | `read` | Read one release including its checksum, features, Rust version, license and yank status. |
 | `versions.list` | `cratesio.api.versions.list` | `read` | Page through releases by date or semantic version and optionally include release track counts. |
+| `versions.unyank` | `cratesio.api.versions.unyank` | `destructive` | Restore a yanked version to dependency resolution. |
+| `versions.yank` | `cratesio.api.versions.yank` | `destructive` | Yank a version from new dependency resolution without removing its archive. |
 
 ## Auth
 
-All operations read public metadata without credentials.
+Auth: API key. Corsair prompts your tenant for credentials on first use.
 
 ## Webhooks
 
 No webhooks.
-
-## Testing
-
-Run `pnpm --filter @corsair-dev/cratesio test --maxWorkers=1` in a Corsair checkout. Set `CRATESIO_LIVE=1` to include read-only registry calls.
-
-## Testing
-
-Run `pnpm --filter @corsair-dev/cratesio test --maxWorkers=1` in a Corsair checkout. Set `CRATESIO_LIVE=1` to include read-only registry calls.
 
 ## Reference
 

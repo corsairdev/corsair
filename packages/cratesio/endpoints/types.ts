@@ -147,7 +147,55 @@ const dependency = z.object({
 const point = z.object({ date: text, downloads: count });
 const series = point.extend({ version: count });
 
+const ok = z.object({ ok: z.literal(true) });
+const ownersInput = z.strictObject({
+	name,
+	owners: z
+		.array(
+			text
+				.trim()
+				.min(1)
+				.max(255)
+				.regex(/^[A-Za-z0-9_:.-]+$/),
+		)
+		.min(1)
+		.max(20),
+});
+const invitation = z.object({
+	id: positive,
+	state: z.enum(['pending', 'accepted', 'declined', 'revoked']),
+	invitee_id: positive,
+	inviter_id: positive,
+	crate_id: positive,
+	crate_name: text,
+	created_at: text,
+	expires_at: text,
+});
+const invitations = z.object({
+	crate_owner_invitations: z.array(invitation),
+	meta: z.object({ next_page: z.string().nullable() }),
+	users: z.array(z.object({ id: positive, login: text })),
+});
+const invitePage = {
+	page: positive.optional(),
+	per_page: positive.max(100).optional(),
+	seek: text.max(512).optional(),
+};
+
 export const CratesIOEndpointInputSchemas = {
+	'invitations.revoke': z.strictObject({ id: positive }),
+	'invitations.decline': z.strictObject({ id: positive }),
+	'invitations.accept': z.strictObject({ id: positive }),
+	'invitations.received': z
+		.strictObject({ invitee_id: positive, ...invitePage })
+		.refine(oneCursor),
+	'invitations.forCrate': z
+		.strictObject({ crate_name: name, ...invitePage })
+		.refine(oneCursor),
+	'owners.remove': ownersInput,
+	'owners.add': ownersInput,
+	'versions.unyank': byVersion.strict(),
+	'versions.yank': byVersion.strict(),
 	'crates.get': byName.extend({ full: z.boolean().optional() }),
 	'crates.search': search,
 	'versions.list': z
@@ -184,6 +232,21 @@ export const CratesIOEndpointInputSchemas = {
 	'registry.status': empty,
 } as const;
 export const CratesIOEndpointOutputSchemas = {
+	'invitations.revoke': z.object({
+		crate_owner_invitation: invitation.extend({ state: z.literal('revoked') }),
+	}),
+	'invitations.decline': z.object({
+		crate_owner_invitation: invitation.extend({ state: z.literal('declined') }),
+	}),
+	'invitations.accept': z.object({
+		crate_owner_invitation: invitation.extend({ state: z.literal('accepted') }),
+	}),
+	'invitations.received': invitations,
+	'invitations.forCrate': invitations,
+	'owners.remove': ok.extend({ msg: z.string() }),
+	'owners.add': ok.extend({ msg: z.string() }),
+	'versions.unyank': ok,
+	'versions.yank': ok,
 	'crates.get': z.object({
 		crate,
 		versions: z.array(version).nullish(),

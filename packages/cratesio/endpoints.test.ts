@@ -432,15 +432,28 @@ function mock() {
 afterEach(() => jest.restoreAllMocks());
 it('covers the entire registry and every documented input', () => {
 	const names = Object.keys(cratesioEndpointSchemas).sort();
-	expect(plugin.keyBuilder).toBeUndefined();
-	expect(examples.map((a) => a.id).sort()).toEqual(names);
+	expect(plugin.keyBuilder).toBeDefined();
+	const authenticated = [
+		'versions.yank',
+		'versions.unyank',
+		'owners.add',
+		'owners.remove',
+		'invitations.received',
+		'invitations.forCrate',
+		'invitations.accept',
+		'invitations.decline',
+		'invitations.revoke',
+	];
+	expect([...examples.map((a) => a.id), ...authenticated].sort()).toEqual(
+		names,
+	);
 	const docs = require('./plugin-docs.yaml') as {
 		apiExamples: Record<CratesIOOperation, { args: object }>;
 	};
 	expect(Object.keys(docs.apiExamples).sort()).toEqual(names);
-	for (const a of examples)
+	for (const id of names as CratesIOOperation[])
 		expect(
-			cratesioEndpointSchemas[a.id].input.safeParse(docs.apiExamples[a.id].args)
+			cratesioEndpointSchemas[id].input.safeParse(docs.apiExamples[id].args)
 				.success,
 		).toBe(true);
 });
@@ -530,4 +543,19 @@ it('encodes repeated IDs and cursor query parameters independently', async () =>
 	expect(f.mock.calls[0]?.[0]).toBe(
 		'https://crates.io/api/v1/crates?seek=a%2Bb%3D&ids%5B%5D=a&ids%5B%5D=b',
 	);
+});
+
+it('rejects an unexpected registry origin before connecting', async () => {
+	const { get } = await import('./client');
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('should not reach transport'));
+	try {
+		await expect(
+			get('/catalog', {}, 'https://example.invalid' as never),
+		).rejects.toThrow(/Invalid/);
+		expect(fetch).not.toHaveBeenCalled();
+	} finally {
+		fetch.mockRestore();
+	}
 });
