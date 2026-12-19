@@ -110,12 +110,17 @@ export function whatconverts<const T extends WhatConvertsPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const token =
-				(await stored(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
-			const secret =
-				(await stored(() => ctx.keys?.get_api_secret?.())) ??
-				(fallback ? options.secret : undefined);
+			// A saved connection and the factory defaults may identify different accounts.
+			// Never complete a partial saved connection with fields from the other source.
+			const saved = await Promise.all([
+				stored(() => ctx.keys?.get_api_key?.()),
+				stored(() => ctx.keys?.get_api_secret?.()),
+			]);
+			const [token, secret] =
+				fallback && saved.every((field) => field == null)
+					? ([options.key, options.secret] as const)
+					: saved;
+
 			if (
 				!token ||
 				!/^[!-9;-~]+$/.test(token) ||

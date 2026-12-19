@@ -2,7 +2,7 @@ import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { whatconverts } from './index';
 
-it('resolves each field independently only on the implicit default account', async () => {
+it('uses a complete credential pair from the same account', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db, 'whatconverts');
@@ -28,6 +28,11 @@ it('resolves each field independently only on the implicit default account', asy
 		const primary = app.withTenant('default').whatconverts;
 		await primary.keys.issue_new_dek();
 		await primary.keys.set_api_key('stored-token');
+		await expect(primary.api.leads.list({})).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+		expect(wire).not.toHaveBeenCalled();
+		await primary.keys.set_api_secret('stored-secret');
 		await primary.api.leads.list({});
 		const north = app.withTenant('north').whatconverts;
 		await north.keys.issue_new_dek();
@@ -47,7 +52,7 @@ it('resolves each field independently only on the implicit default account', asy
 				new Headers(init?.headers).get('authorization'),
 			),
 		).toEqual(
-			['stored-token:default-secret', 'north-token:north-secret'].map(
+			['stored-token:stored-secret', 'north-token:north-secret'].map(
 				(v) => 'Basic ' + Buffer.from(v).toString('base64'),
 			),
 		);

@@ -39,7 +39,7 @@ pnpm add @corsair-dev/whatconverts
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store the API token and its matching secret together for each account.
 
 ## Webhooks
 

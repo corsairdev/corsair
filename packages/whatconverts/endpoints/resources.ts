@@ -40,15 +40,19 @@ const user = z.object({
 				account_name: text,
 				role_id: num.nullish(),
 				role_name: text,
-				chats: flag,
-				emails: flag,
-				events: flag,
-				other: flag,
-				phone_calls: flag,
-				text_messages: flag,
-				transactions: flag,
-				web_forms: flag,
-				reports: flag,
+				notifications: z
+					.object({
+						chats: flag,
+						emails: flag,
+						events: flag,
+						other: flag,
+						phone_calls: flag,
+						text_messages: flag,
+						transactions: flag,
+						web_forms: flag,
+						reports: flag,
+					})
+					.nullish(),
 			}),
 		)
 		.nullish(),
@@ -106,6 +110,7 @@ const attribution = {
 	fbclid: text,
 };
 const metadata = z
+	// Custom lead data varies by account and may be encoded as a map or list.
 	.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
 	.nullish();
 const journey = z.object({

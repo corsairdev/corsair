@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { whatconvertsEndpointSchemas as schemas, whatconverts } from './index';
@@ -19,17 +21,22 @@ const wire = require('./wire-cases.json') as Record<
 	}
 >;
 const ids = Object.keys(schemas) as Id[];
-function invoke(id: Id, args: unknown) {
-	const [group, name] = id.split('.');
-	if (!group || !name) throw new Error('Missing operation');
-	const run = (
-		api as unknown as Record<
-			string,
-			Record<string, (input: unknown) => Promise<unknown>>
-		>
-	)[group]?.[name];
-	if (!run) throw new Error('Unbound operation');
-	return run(args);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function invoke(id: Id, args: unknown): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 it('covers every operation with a documented invocation and fixture', () => {
 	for (const set of [wire, replies, docs.apiExamples, plugin.endpointMeta])
@@ -114,4 +121,27 @@ it('rejects malformed success, transport errors and invalid JSON without leaking
 		);
 		expect(fetcher).toHaveBeenCalledTimes(i);
 	}
+});
+
+it('retains per-account notification preferences separately from new account defaults', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(replies['users.get']));
+	const result = await api.users.get({ user_id: 5411295 });
+	if (!('users' in result))
+		throw new Error('Expected a paginated user response');
+	expect(result.users[0]?.accounts?.[0]).toEqual({
+		account_id: 83490437,
+		account_name: 'WhatConverts',
+		notifications: {
+			reports: true,
+			phone_calls: false,
+			transactions: false,
+			events: false,
+			chats: false,
+			emails: false,
+			other: false,
+			text_messages: false,
+		},
+	});
 });
