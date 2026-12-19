@@ -1,3 +1,5 @@
+import { parseTokenResponse } from './exchange';
+
 // Generic OAuth refresh_token exchange for connections whose client_secret is
 // held locally (inline / no-Hub). Data-driven by the plugin's oauthConfig so a
 // single implementation covers every provider that speaks standard OAuth 2.0,
@@ -176,24 +178,28 @@ export async function refreshOAuthTokensLocal(
 		);
 	}
 
-	const json = JSON.parse(await bounded(response.text())) as Record<
-		string,
-		unknown
-	>;
-	if (typeof json.access_token !== 'string' || json.access_token.length === 0) {
+	const parsed = parseTokenResponse(await bounded(response.text()));
+	if (
+		!parsed ||
+		typeof parsed.access_token !== 'string' ||
+		parsed.access_token.length === 0
+	) {
 		throw new Error('OAuth token refresh returned no access_token');
 	}
 
 	return {
-		access_token: json.access_token,
-		...(typeof json.refresh_token === 'string' && json.refresh_token.length > 0
-			? { refresh_token: json.refresh_token }
+		access_token: parsed.access_token,
+		...(typeof parsed.refresh_token === 'string' &&
+		parsed.refresh_token.length > 0
+			? { refresh_token: parsed.refresh_token }
 			: {}),
-		...(typeof json.expires_in === 'number'
-			? { expires_in: json.expires_in }
+		...(typeof parsed.expires_in === 'number' &&
+		Number.isFinite(parsed.expires_in) &&
+		parsed.expires_in > 0
+			? { expires_in: parsed.expires_in }
 			: {}),
-		...(typeof json.scope === 'string' && json.scope.length > 0
-			? { scope: json.scope }
+		...(typeof parsed.scope === 'string' && parsed.scope.length > 0
+			? { scope: parsed.scope }
 			: {}),
 	};
 }
