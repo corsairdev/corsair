@@ -1,7 +1,7 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomUUID } from 'node:crypto';
-import { lookup } from 'node:dns';
 import { EventEmitter } from 'node:events';
-import { request } from 'node:https';
 import { Readable } from 'node:stream';
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
@@ -20,8 +20,9 @@ const plugin = gravityforms({ key, consumerSecret, siteUrl });
 const {
 	gravityforms: { api },
 } = createCorsair({ plugins: [plugin] });
-const mock = request as unknown as jest.Mock;
-const resolve = lookup as unknown as jest.Mock;
+// The factories above supply plain Jest functions, independent of Node's overloaded signatures.
+const mock = jest.requireMock<{ request: jest.Mock }>('node:https').request;
+const resolve = jest.requireMock<{ lookup: jest.Mock }>('node:dns').lookup;
 const body = jest.fn();
 function respond(data: unknown, status = 200) {
 	mock.mockImplementationOnce(
@@ -401,7 +402,7 @@ it('rejects invalid replies without leaking contents or replaying a write', asyn
 	);
 	expect(mock).toHaveBeenCalledTimes(2);
 });
-it('uses per-field fallback exclusively for the unselected default account', async () => {
+it('rejects partial site credentials before sending any request', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db, 'gravityforms');
@@ -414,7 +415,16 @@ it('uses per-field fallback exclusively for the unselected default account', asy
 		const account = client.withTenant('default').gravityforms;
 		const stored = randomUUID();
 		await account.keys.issue_new_dek();
+		await account.keys.set_site_url(siteUrl);
+		await expect(account.api.forms.list({})).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
 		await account.keys.set_api_key(stored);
+		await expect(account.api.forms.list({})).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+		expect(mock).not.toHaveBeenCalled();
+		await account.keys.set_consumer_secret(consumerSecret);
 		respond([]);
 		await account.api.forms.list({});
 		expect(

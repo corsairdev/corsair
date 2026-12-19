@@ -94,11 +94,10 @@ export function gravityforms<const T extends GravityFormsPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			const useOptions =
+			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			async function field(
 				read: () => Promise<string | null | undefined> | undefined,
-				fallback?: string,
 			) {
 				let stored: string | null | undefined;
 				try {
@@ -107,13 +106,20 @@ export function gravityforms<const T extends GravityFormsPluginOptions>(
 					if (!(error instanceof Error && /no dek found/i.test(error.message)))
 						throw error;
 				}
-				return stored ?? (useOptions ? fallback : undefined);
+				return stored;
 			}
-			const [key, secret, site] = await Promise.all([
-				field(() => ctx.keys?.get_api_key?.(), options.key),
-				field(() => ctx.keys?.get_consumer_secret?.(), options.consumerSecret),
-				field(() => ctx.keys?.get_site_url?.(), options.siteUrl),
+			// A saved connection and the factory defaults may identify different accounts.
+			// Never complete a partial saved connection with fields from the other source.
+			const saved = await Promise.all([
+				field(() => ctx.keys?.get_api_key?.()),
+				field(() => ctx.keys?.get_consumer_secret?.()),
+				field(() => ctx.keys?.get_site_url?.()),
 			]);
+			const [key, secret, site] =
+				fallback && saved.every((field) => field == null)
+					? ([options.key, options.consumerSecret, options.siteUrl] as const)
+					: saved;
+
 			if (
 				!key ||
 				!secret ||

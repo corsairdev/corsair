@@ -36,7 +36,7 @@ pnpm add @corsair-dev/gravityforms
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Configure the WordPress site URL, consumer key and consumer secret together.
 
 ## Webhooks
 

@@ -68,6 +68,7 @@ export const filters = z.union([
 	z.record(z.string(), z.union([filter, z.array(filter)])),
 ]);
 const counts = z.union([
+	// Field values vary by form and add-on, and empty maps may arrive as arrays.
 	z.record(z.string(), z.unknown()),
 	z.array(z.unknown()),
 ]);
@@ -201,7 +202,10 @@ export const feedRecord = z.object({
 	meta: z
 		.union([
 			z.object({ feedName: z.string().nullish() }),
-			z.array(z.unknown()).length(0),
+			// Field values vary by form and add-on, and empty maps may arrive as arrays.
+			z
+				.array(z.unknown())
+				.length(0),
 		])
 		.nullish(),
 });

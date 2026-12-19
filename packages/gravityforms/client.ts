@@ -154,6 +154,7 @@ function exchange(
 	);
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	connection: string,
 	{ method, path, body, query, validation }: Request,
@@ -179,6 +180,7 @@ export async function send(
 	let result: unknown;
 	if (text) {
 		try {
+			// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 			result = JSON.parse(text, (field, v: unknown) => {
 				if (
 					/^(?:authorization|consumer_?(?:key|secret)|api_?key|password|resume_token|access_token|refresh_token|requestHeaders|requestURL)$/i.test(
