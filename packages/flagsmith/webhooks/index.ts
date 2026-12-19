@@ -50,8 +50,21 @@ const audit = z.object({
 const identity = z.object({
 	identity: z.string(),
 	flags: z.array(z.object({ enabled: z.boolean() })),
+	// The webhook can include arbitrary project-defined trait values and segment rules.
 	traits: z.array(z.unknown()),
 	segments: z.array(z.unknown()),
+});
+const auditPayload = audit
+	.omit({ related_object_type: true })
+	.extend({ kind: audit.shape.related_object_type });
+const counts = z.object({
+	kind: z.literal('EVALUATED'),
+	flagCount: z.int().nonnegative(),
+	enabledCount: z.int().nonnegative(),
+});
+const envelope = z.object({
+	event_type: z.literal('AUDIT_LOG_CREATED'),
+	data: audit,
 });
 const eventSchema = z.union([
 	audit.transform(({ related_object_type: kind, ...data }) => ({
@@ -65,10 +78,16 @@ const eventSchema = z.union([
 	})),
 ]);
 
+// Webhook bodies are untrusted until the event parser has checked their shape.
 function parse(body: unknown) {
 	try {
+		const value = typeof body === 'string' ? JSON.parse(body) : body;
+		// Older audit deliveries and identity integrations send the data directly.
+		// An envelope must name the audit event before we accept its contents.
 		const parsed = eventSchema.safeParse(
-			typeof body === 'string' ? JSON.parse(body) : body,
+			value && typeof value === 'object' && Object.hasOwn(value, 'event_type')
+				? envelope.parse(value).data
+				: value,
 		);
 		return parsed.success ? parsed.data : undefined;
 	} catch {
@@ -110,9 +129,10 @@ export const webhookContract: PluginWebhookContract = {
 	subscribe,
 	unsubscribe,
 };
+type Payload = z.output<typeof eventSchema>;
 function receive(
 	event: Event,
-): CorsairWebhook<FlagsmithContext, unknown, z.output<typeof eventSchema>> {
+): CorsairWebhook<FlagsmithContext, Payload, Payload> {
 	return {
 		match: (request) => parse(request.body)?.kind === event,
 		handler: async (ctx, request) => {
@@ -149,15 +169,21 @@ export const webhooks = {
 	identities: { evaluated: receive('EVALUATED') },
 };
 export const webhookSchemas = Object.fromEntries(
-	Object.entries(events).map(([event, path]) => [
-		path,
-		{
-			payload: eventSchema,
-			response: eventSchema,
-			description:
-				'Flagsmith ' + event + ' notification with sensitive fields omitted.',
-		},
-	]),
+	Object.entries(events).map(([event, path]) => {
+		const schema =
+			event === 'EVALUATED'
+				? counts
+				: auditPayload.extend({ kind: z.literal(event) });
+		return [
+			path,
+			{
+				payload: schema,
+				response: schema,
+				description:
+					'Flagsmith ' + event + ' notification with sensitive fields omitted.',
+			},
+		];
+	}),
 );
 // Core runs before hooks ahead of the handler. Do not let a forged delivery
 // invoke user code or skip the handler's rejection.

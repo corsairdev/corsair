@@ -72,8 +72,15 @@ export async function subscribe(
 		throw new Error('Flagsmith organisation changed');
 	// A renewal can rotate both the callback URL and signing secret. Patch
 	// the known receiver even when another hook already uses the new URL.
-	const existing =
-		prior?.id ?? (await findByTarget(ctx, organisation_pk, target));
+	const existing = prior?.id;
+	// A matching URL can belong to a manually managed audit subscription.
+	if (
+		existing === undefined &&
+		(await findByTarget(ctx, organisation_pk, target)) !== undefined
+	)
+		throw new Error(
+			'An existing Flagsmith receiver uses this URL. Verify ownership before registering.',
+		);
 	const body = { url: target, enabled: true, secret };
 	const made = record.safeParse(
 		existing === undefined

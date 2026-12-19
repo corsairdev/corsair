@@ -24,7 +24,7 @@ export const routes = {
 	'environments.list': {
 		method: 'GET',
 		path: '/api/v1/environments/',
-		description: 'List environments.',
+		description: 'List environments in a project.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -63,10 +63,10 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'environments.permissions': {
+	'environments.permissionDefinitions': {
 		method: 'GET',
-		path: '/api/v1/environments/{environmentKey}/my-permissions/',
-		description: 'Permissions for environments.',
+		path: '/api/v1/environments/permissions/',
+		description: 'List available environment permission definitions.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -616,10 +616,10 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'projects.permissions': {
+	'projects.permissionDefinitions': {
 		method: 'GET',
-		path: '/api/v1/projects/{id}/my-permissions/',
-		description: 'Permissions for projects.',
+		path: '/api/v1/projects/permissions/',
+		description: 'List available project permission definitions.',
 		riskLevel: 'read',
 		empty: false,
 	},

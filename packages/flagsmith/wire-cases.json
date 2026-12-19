@@ -62,7 +62,8 @@
     "path": "/api/v1/environments/",
     "method": "GET",
     "args": {
-      "page": 1
+      "page": 1,
+      "project": 1
     },
     "status": 200,
     "response": {
@@ -145,18 +146,18 @@
     "risk": "destructive"
   },
   {
-    "id": "environments.permissions",
-    "path": "/api/v1/environments/weekly/my-permissions/",
+    "id": "environments.permissionDefinitions",
+    "path": "/api/v1/environments/permissions/",
     "method": "GET",
-    "args": {
-      "environmentKey": "weekly"
-    },
+    "args": {},
     "status": 200,
-    "response": {
-      "admin": true,
-      "permissions": [],
-      "tag_based_permissions": []
-    },
+    "response": [
+      {
+        "key": "VIEW_ENVIRONMENT",
+        "description": "View",
+        "supports_tag": false
+      }
+    ],
     "risk": "read"
   },
   {
@@ -428,12 +429,19 @@
     "method": "GET",
     "args": {
       "environmentKey": "weekly",
-      "page": 1
+      "page": 1,
+      "feature_name": "beta"
     },
     "status": 200,
     "response": {
       "count": 1,
-      "results": []
+      "results": [
+        {
+          "feature": 1,
+          "enabled": true,
+          "identity": null
+        }
+      ]
     },
     "risk": "read"
   },
@@ -524,7 +532,16 @@
     "status": 200,
     "response": {
       "count": 1,
-      "results": []
+      "results": [
+        {
+          "feature": 1,
+          "enabled": true,
+          "identity": {
+            "id": 4,
+            "identifier": "sample"
+          }
+        }
+      ]
     },
     "risk": "read"
   },
@@ -600,9 +617,23 @@
       "identity_pk": "1"
     },
     "status": 200,
-    "response": {
-      "feature": 1
-    },
+    "response": [
+      {
+        "feature": {
+          "id": 1,
+          "name": "beta",
+          "type": "STANDARD"
+        },
+        "enabled": true,
+        "feature_state_value": "enabled",
+        "overridden_by": "SEGMENT",
+        "segment": {
+          "id": 9,
+          "name": "Test"
+        },
+        "multivariate_feature_state_values": []
+      }
+    ],
     "risk": "read"
   },
   {
@@ -661,7 +692,15 @@
     },
     "status": 200,
     "response": {
-      "id": 1
+      "count": 1,
+      "previous": null,
+      "next": null,
+      "results": [
+        {
+          "id": 1,
+          "title": "Change"
+        }
+      ]
     },
     "risk": "read"
   },
@@ -737,10 +776,10 @@
   },
   {
     "id": "versionStates.list",
-    "path": "/api/v1/environments/1/features/1/versions/1/featurestates/",
+    "path": "/api/v1/environments/1/features/1/versions/612f5150-0652-4036-af81-ce72e5a17c10/featurestates/",
     "method": "GET",
     "args": {
-      "environment_feature_version_pk": "1",
+      "environment_feature_version_pk": "612f5150-0652-4036-af81-ce72e5a17c10",
       "environment_pk": 1,
       "feature_pk": 1
     },
@@ -750,10 +789,10 @@
   },
   {
     "id": "versionStates.create",
-    "path": "/api/v1/environments/1/features/1/versions/1/featurestates/",
+    "path": "/api/v1/environments/1/features/1/versions/612f5150-0652-4036-af81-ce72e5a17c10/featurestates/",
     "method": "POST",
     "args": {
-      "environment_feature_version_pk": "1",
+      "environment_feature_version_pk": "612f5150-0652-4036-af81-ce72e5a17c10",
       "environment_pk": 1,
       "feature_pk": 1,
       "body": {
@@ -772,10 +811,10 @@
   },
   {
     "id": "versionStates.update",
-    "path": "/api/v1/environments/1/features/1/versions/1/featurestates/1/",
+    "path": "/api/v1/environments/1/features/1/versions/612f5150-0652-4036-af81-ce72e5a17c10/featurestates/1/",
     "method": "PATCH",
     "args": {
-      "environment_feature_version_pk": "1",
+      "environment_feature_version_pk": "612f5150-0652-4036-af81-ce72e5a17c10",
       "environment_pk": 1,
       "feature_pk": 1,
       "id": 1,
@@ -791,10 +830,10 @@
   },
   {
     "id": "versionStates.remove",
-    "path": "/api/v1/environments/1/features/1/versions/1/featurestates/1/",
+    "path": "/api/v1/environments/1/features/1/versions/612f5150-0652-4036-af81-ce72e5a17c10/featurestates/1/",
     "method": "DELETE",
     "args": {
-      "environment_feature_version_pk": "1",
+      "environment_feature_version_pk": "612f5150-0652-4036-af81-ce72e5a17c10",
       "environment_pk": 1,
       "feature_pk": 1,
       "id": 1
@@ -1130,15 +1169,17 @@
       "organisation_pk": 1
     },
     "status": 200,
-    "response": {
-      "day": "weekly",
-      "environment_document": 1,
-      "environment_id": 1,
-      "flags": 1,
-      "identities": 1,
-      "project_id": 1,
-      "traits": 1
-    },
+    "response": [
+      {
+        "day": "weekly",
+        "environment_document": 1,
+        "environment_id": 1,
+        "flags": 1,
+        "identities": 1,
+        "project_id": 1,
+        "traits": 1
+      }
+    ],
     "risk": "read"
   },
   {
@@ -1217,9 +1258,13 @@
       "id": 1
     },
     "status": 200,
-    "response": {
-      "name": "News"
-    },
+    "response": [
+      {
+        "id": 2,
+        "name": "News",
+        "organisation": 1
+      }
+    ],
     "risk": "read"
   },
   {
@@ -1308,25 +1353,28 @@
       "id": 1
     },
     "status": 200,
-    "response": {
-      "name": "News",
-      "organisation": 1
-    },
+    "response": [
+      {
+        "id": 3,
+        "name": "Staging",
+        "project": 1
+      }
+    ],
     "risk": "read"
   },
   {
-    "id": "projects.permissions",
-    "path": "/api/v1/projects/1/my-permissions/",
+    "id": "projects.permissionDefinitions",
+    "path": "/api/v1/projects/permissions/",
     "method": "GET",
-    "args": {
-      "id": 1
-    },
+    "args": {},
     "status": 200,
-    "response": {
-      "admin": true,
-      "permissions": [],
-      "tag_based_permissions": []
-    },
+    "response": [
+      {
+        "key": "VIEW_PROJECT",
+        "description": "View",
+        "supports_tag": false
+      }
+    ],
     "risk": "read"
   },
   {
@@ -1681,13 +1729,15 @@
       "project_pk": 1
     },
     "status": 200,
-    "response": {
-      "count": 1,
-      "day": "weekly",
-      "labels": {
-        "client_application_name": "weekly"
+    "response": [
+      {
+        "count": 1,
+        "day": "weekly",
+        "labels": {
+          "client_application_name": "weekly"
+        }
       }
-    },
+    ],
     "risk": "read"
   },
   {
@@ -1842,9 +1892,11 @@
       "project_pk": 1
     },
     "status": 200,
-    "response": {
-      "feature": 1
-    },
+    "response": [
+      {
+        "feature": 1
+      }
+    ],
     "risk": "read"
   },
   {

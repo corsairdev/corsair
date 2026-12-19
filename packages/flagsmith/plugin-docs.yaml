@@ -2,6 +2,7 @@ displayName: Flagsmith
 domain: flagsmith.com
 description: "Manage feature flags, projects, environments, segments, targeting rules and signed change notifications."
 category: developer
+readmeAuthLine: "Store a Flagsmith API key for each tenant or account before its first call."
 recommendedAuth: api_key
 connect:
   fields:
@@ -9,11 +10,14 @@ connect:
   check:
     op: organisations.list
 overviewNote: |
-  Use a Management API token from your organisation settings. This is separate from the environment key used in a flag evaluation SDK. The connection checks `organisations.list`. Use a least-privilege token with access to the projects you intend to manage. Use `page` on paginated lists. An environment reference in a route must identify the relevant environment. Changing flags and targeting can affect production immediately.
+  Use a Management API token from your organisation settings. This is separate from the environment key used in a flag evaluation SDK. The connection checks `organisations.list`. Use a least-privilege token with access to the projects you intend to manage. Use `page` on paginated lists. Supply a project ID for `environments.list`. The permission definition lists describe available permissions. Flagsmith reserves the current user's permissions for user sessions. An environment reference in a route must identify the relevant environment. Changing flags and targeting can affect production immediately.
 
   Hub can register a signed audit receiver for a token scoped to exactly one organisation. To receive identity evaluations, configure the webhook integration for the chosen environment manually. Set a strong signing secret and store it as `webhook_signature` or use `webhookSecret` for the default tenant. Signed requests carry no independent replay timestamp. Deduplicate before taking action. Audit events omit author and log contents. Identity events contain counts only. See [audit webhooks](https://docs.flagsmith.com/administration-and-security/governance-and-compliance/audit-logs) and [identity webhooks](https://docs.flagsmith.com/third-party-integrations/webhook).
 
   See the [Flagsmith API reference](https://api.flagsmith.com/api/v1/swagger.json).
+
+  Save the returned receiver ID for renewal. Initial setup stops if a webhook already uses the requested URL.
+
 examples:
   read:
     path: organisations.list
@@ -27,7 +31,7 @@ apiExamples:
   versions.get:
     args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
   environments.list:
-    args: {"page":1}
+    args: {"project":1,"page":1}
   environments.create:
     args: {"body":{"name":"News","project":1}}
   environments.get:
@@ -38,8 +42,8 @@ apiExamples:
     args: {"environmentKey":"weekly"}
   environments.clone:
     args: {"environmentKey":"weekly","body":{"name":"News"}}
-  environments.permissions:
-    args: {"environmentKey":"weekly"}
+  environments.permissionDefinitions:
+    args: {}
   environments.traitKeys:
     args: {"environmentKey":"weekly"}
   cohorts.list:
@@ -117,13 +121,13 @@ apiExamples:
   versions.create:
     args: {"environment_pk":1,"feature_pk":1,"body":{}}
   versionStates.list:
-    args: {"environment_feature_version_pk":"1","environment_pk":1,"feature_pk":1}
+    args: {"environment_feature_version_pk":"612f5150-0652-4036-af81-ce72e5a17c10","environment_pk":1,"feature_pk":1}
   versionStates.create:
-    args: {"environment_feature_version_pk":"1","environment_pk":1,"feature_pk":1,"body":{"feature_state_value":{"type":"int"}}}
+    args: {"environment_feature_version_pk":"612f5150-0652-4036-af81-ce72e5a17c10","environment_pk":1,"feature_pk":1,"body":{"feature_state_value":{"type":"int"}}}
   versionStates.update:
-    args: {"environment_feature_version_pk":"1","environment_pk":1,"feature_pk":1,"id":1,"body":{}}
+    args: {"environment_feature_version_pk":"612f5150-0652-4036-af81-ce72e5a17c10","environment_pk":1,"feature_pk":1,"id":1,"body":{}}
   versionStates.remove:
-    args: {"environment_feature_version_pk":"1","environment_pk":1,"feature_pk":1,"id":1}
+    args: {"environment_feature_version_pk":"612f5150-0652-4036-af81-ce72e5a17c10","environment_pk":1,"feature_pk":1,"id":1}
   versions.remove:
     args: {"environment_pk":1,"feature_pk":1,"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
   versions.publish:
@@ -196,8 +200,8 @@ apiExamples:
     args: {"id":1}
   projects.environments:
     args: {"id":1}
-  projects.permissions:
-    args: {"id":1}
+  projects.permissionDefinitions:
+    args: {}
   changes.list:
     args: {"page":1,"page_size":1,"project_pk":"1"}
   changes.create:

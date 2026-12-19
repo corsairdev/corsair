@@ -1,9 +1,12 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta, endpointSchemas } from './endpoints';
+import { routes } from './endpoints/routes';
 import { flagsmith } from './index';
 
 type Id = keyof typeof endpointMeta;
@@ -26,13 +29,22 @@ const plugin = flagsmith({
 	permissions: { mode: 'open' },
 });
 const api = createCorsair({ plugins: [plugin] }).flagsmith.api;
-type Methods = Record<
-	string,
-	Record<string, (args: object) => Promise<unknown>>
->;
-function call(id: Id, args: object) {
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function call(id: Id, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
-	return (api as unknown as Methods)[group!]![action!]!(args);
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 const mock = jest
 	.spyOn(globalThis, 'fetch')
@@ -62,8 +74,7 @@ it.each(cases)(
 			if (
 				name === 'body' ||
 				value == null ||
-				(!url.searchParams.has(name) &&
-					!['page', 'limit', 'pageSize', 'page_size'].includes(name))
+				routes[c.id].path.includes('{' + name + '}')
 			)
 				continue;
 			expect(url.searchParams.getAll(name)).toEqual(
@@ -129,11 +140,11 @@ it.each([301, 401, 403, 429, 500])(
 	async (status) => {
 		const c = cases.find((x) => x.risk === 'destructive')!;
 		mock.mockResolvedValueOnce(
-			new Response(key, { status, headers: { 'Retry-After': '7' } }),
+			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
 		const error = await call(c.id, c.args).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
-		expect(error).toMatchObject({ status, retryAfter: 7000 });
+		expect(error).toMatchObject({ status, retryAfter: 120000 });
 		expect(JSON.stringify(error)).not.toContain(key);
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
@@ -177,4 +188,62 @@ it('drops webhook URLs, secrets and environment credentials from read output', a
 	);
 	const value = await call('environments.list', { project: 5, page: 1 });
 	expect(JSON.stringify(value)).not.toContain(key);
+});
+
+it('requires a project and a version UUID before transport', async () => {
+	await expect(call('environments.list', { page: 1 })).rejects.toThrow(
+		'Invalid',
+	);
+	await expect(
+		call('versionStates.list', {
+			environment_pk: 1,
+			feature_pk: 2,
+			environment_feature_version_pk: '1',
+		}),
+	).rejects.toThrow('Invalid');
+	expect(mock).not.toHaveBeenCalled();
+});
+it.each([
+	'overrides.all',
+	'organisations.projects',
+	'projects.environments',
+	'organisations.usage',
+	'features.evaluations',
+	'segments.features',
+	'environments.permissionDefinitions',
+	'projects.permissionDefinitions',
+] as const)('retains populated and empty %s lists', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	for (const rows of [c.response, []]) {
+		mock.mockResolvedValueOnce(Response.json(rows));
+		await expect(call(id, c.args)).resolves.toEqual(rows);
+	}
+});
+it('validates environment pages, identity overrides and evaluated features separately', () => {
+	const page = {
+		count: 1,
+		next: null,
+		previous: null,
+		results: [{ feature: 1, identity: null }],
+	};
+	expect(endpointSchemas['environmentFlags.list'].output.parse(page)).toEqual(
+		page,
+	);
+	expect(endpointSchemas['overrides.list'].output.safeParse(page).success).toBe(
+		false,
+	);
+	expect(
+		endpointSchemas['overrides.all'].output.safeParse([{ feature: 1 }]).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['environments.changes'].output.safeParse({
+			count: 0,
+			results: [],
+			next: null,
+			previous: null,
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['environments.changes'].output.safeParse({ id: 1 }).success,
+	).toBe(false);
 });

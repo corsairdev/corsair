@@ -39,9 +39,9 @@ pnpm add @corsair-dev/flagsmith
 | `environments.clone` | `flagsmith.api.environments.clone` | `destructive` | Clone for environments. |
 | `environments.create` | `flagsmith.api.environments.create` | `destructive` | Create one environment. |
 | `environments.get` | `flagsmith.api.environments.get` | `read` | Retrieve one environment. |
-| `environments.list` | `flagsmith.api.environments.list` | `read` | List environments. |
+| `environments.list` | `flagsmith.api.environments.list` | `read` | List environments in a project. |
 | `environments.metrics` | `flagsmith.api.environments.metrics` | `read` | Metrics for environments. |
-| `environments.permissions` | `flagsmith.api.environments.permissions` | `read` | Permissions for environments. |
+| `environments.permissionDefinitions` | `flagsmith.api.environments.permissionDefinitions` | `read` | List available environment permission definitions. |
 | `environments.remove` | `flagsmith.api.environments.remove` | `destructive` | Remove one environment. |
 | `environments.traitKeys` | `flagsmith.api.environments.traitKeys` | `read` | Trait keys for environments. |
 | `environments.update` | `flagsmith.api.environments.update` | `destructive` | Update one environment. |
@@ -113,7 +113,7 @@ pnpm add @corsair-dev/flagsmith
 | `projects.environments` | `flagsmith.api.projects.environments` | `read` | Environments for projects. |
 | `projects.get` | `flagsmith.api.projects.get` | `read` | Retrieve one project. |
 | `projects.list` | `flagsmith.api.projects.list` | `read` | List projects. |
-| `projects.permissions` | `flagsmith.api.projects.permissions` | `read` | Permissions for projects. |
+| `projects.permissionDefinitions` | `flagsmith.api.projects.permissionDefinitions` | `read` | List available project permission definitions. |
 | `projects.remove` | `flagsmith.api.projects.remove` | `destructive` | Remove one project. |
 | `projects.update` | `flagsmith.api.projects.update` | `write` | Update one project. |
 | `roles.get` | `flagsmith.api.roles.get` | `read` | Retrieve one role. |
@@ -147,7 +147,7 @@ pnpm add @corsair-dev/flagsmith
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store a Flagsmith API key for each tenant or account before its first call.
 
 ## Webhooks
 

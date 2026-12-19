@@ -244,14 +244,10 @@ const inCloneEnvironment = z.strictObject({
 	name: z.string().max(2000),
 	clone_feature_states_async: z.boolean().optional(),
 });
-const outTagBasedPermission = z.looseObject({
-	permissions: z.array(z.string()),
-	tags: z.array(numeric),
-});
-const outUserObjectPermissions = z.looseObject({
-	permissions: z.array(z.string()).nullish(),
-	admin: z.boolean().nullish(),
-	tag_based_permissions: z.array(outTagBasedPermission).nullish(),
+const permissionDefinition = z.object({
+	key: z.string(),
+	description: z.string(),
+	supports_tag: z.boolean().nullish(),
 });
 const outTraitKeys = z.looseObject({ keys: z.array(z.string()) });
 const outSourceTypeEnum = z.string();
@@ -529,6 +525,26 @@ const outFeatureStateSerializerWithIdentity = z.looseObject({
 	feature_segment: numeric.nullable().nullish(),
 	change_request: numeric.nullable().nullish(),
 	environment_feature_version: z.string().nullable().nullish(),
+});
+const evaluatedValue = z.union([z.string(), z.number(), z.boolean()]);
+// IdentityAllFeatureStatesSerializer returns the evaluated result, including
+// the feature and optional winning segment, rather than a stored override.
+const evaluatedState = z.object({
+	feature: z.object({ id: numeric, name: z.string(), type: z.string() }),
+	enabled: z.boolean(),
+	feature_state_value: evaluatedValue.nullish(),
+	overridden_by: z.enum(['SEGMENT', 'IDENTITY']).nullish(),
+	segment: z.object({ id: numeric, name: z.string() }).nullish(),
+	multivariate_feature_state_values: z
+		.array(
+			z.object({
+				multivariate_feature_option: z.object({
+					value: evaluatedValue.nullable(),
+				}),
+				percentage_allocation: numeric,
+			}),
+		)
+		.nullish(),
 });
 const outPaginatedFeatureStateSerializerWithIdentityList = z.looseObject({
 	count: numeric,
@@ -1730,7 +1746,7 @@ export const flagsmithEndpointInputSchemas = {
 	'versions.get': z.strictObject({ id: pathId }),
 	'environments.list': z.strictObject({
 		page: z.number().int().optional(),
-		project: z.number().int().optional(),
+		project: z.number().int(),
 	}),
 	'environments.create': z.strictObject({ body: inCreateEnvironment }),
 	'environments.get': z.strictObject({ environmentKey: pathId }),
@@ -1743,7 +1759,9 @@ export const flagsmithEndpointInputSchemas = {
 		environmentKey: pathId,
 		body: inCloneEnvironment,
 	}),
-	'environments.permissions': z.strictObject({ environmentKey: pathId }),
+	'environments.permissionDefinitions': z.strictObject({
+		page: z.int().positive().optional(),
+	}),
 	'environments.traitKeys': z.strictObject({ environmentKey: pathId }),
 	'cohorts.list': z.strictObject({ environmentKey: pathId }),
 	'cohorts.create': z.strictObject({ environmentKey: pathId, body: inCohort }),
@@ -1918,25 +1936,25 @@ export const flagsmithEndpointInputSchemas = {
 		body: inEnvironmentFeatureVersionCreate,
 	}),
 	'versionStates.list': z.strictObject({
-		environment_feature_version_pk: pathId,
+		environment_feature_version_pk: z.uuid(),
 		environment_pk: z.number().int(),
 		feature_pk: z.number().int(),
 	}),
 	'versionStates.create': z.strictObject({
-		environment_feature_version_pk: pathId,
+		environment_feature_version_pk: z.uuid(),
 		environment_pk: z.number().int(),
 		feature_pk: z.number().int(),
 		body: inCustomEnvironmentFeatureVersionFeatureState,
 	}),
 	'versionStates.update': z.strictObject({
-		environment_feature_version_pk: pathId,
+		environment_feature_version_pk: z.uuid(),
 		environment_pk: z.number().int(),
 		feature_pk: z.number().int(),
 		id: z.number().int(),
 		body: inPatchedCustomEnvironmentFeatureVersionFeatureState,
 	}),
 	'versionStates.remove': z.strictObject({
-		environment_feature_version_pk: pathId,
+		environment_feature_version_pk: z.uuid(),
 		environment_pk: z.number().int(),
 		feature_pk: z.number().int(),
 		id: z.number().int(),
@@ -2041,7 +2059,7 @@ export const flagsmithEndpointInputSchemas = {
 	}),
 	'projects.remove': z.strictObject({ id: z.number().int() }),
 	'projects.environments': z.strictObject({ id: z.number().int() }),
-	'projects.permissions': z.strictObject({ id: z.number().int() }),
+	'projects.permissionDefinitions': z.strictObject({}),
 	'changes.list': z.strictObject({
 		committed: z.boolean().nullable().optional(),
 		page: z.number().int().optional(),
@@ -2259,7 +2277,16 @@ export const flagsmithEndpointOutputSchemas = {
 	'environments.update': outUpdateEnvironment,
 	'environments.remove': z.null(),
 	'environments.clone': outCloneEnvironment,
-	'environments.permissions': outUserObjectPermissions,
+	// The live view returns an array. Swagger also describes a paginated form.
+	'environments.permissionDefinitions': z.union([
+		z.array(permissionDefinition),
+		z.object({
+			count: numeric,
+			next: z.string().nullish(),
+			previous: z.string().nullish(),
+			results: z.array(permissionDefinition),
+		}),
+	]),
 	'environments.traitKeys': outTraitKeys,
 	'cohorts.list': z.array(outCohort),
 	'cohorts.create': outCohort,
@@ -2277,7 +2304,14 @@ export const flagsmithEndpointOutputSchemas = {
 	'features.dependencies': outDependencyList,
 	'features.dependents': outDependencyList,
 	'environmentFlags.createOverride': outCustomCreateSegmentOverrideFeatureState,
-	'environmentFlags.list': outPaginatedFeatureStateSerializerWithIdentityList,
+	'environmentFlags.list':
+		outPaginatedFeatureStateSerializerWithIdentityList.extend({
+			results: z.array(
+				outFeatureStateSerializerWithIdentity.extend({
+					identity: outIdentity.nullable(),
+				}),
+			),
+		}),
 	'environmentFlags.create': outFeatureStateSerializerBasic,
 	'environmentFlags.get': outFeatureStateSerializerBasic,
 	'environmentFlags.update': outFeatureStateSerializerCreate,
@@ -2288,11 +2322,16 @@ export const flagsmithEndpointOutputSchemas = {
 	'overrides.get': outFeatureStateSerializerBasic,
 	'overrides.update': outFeatureStateSerializerCreate,
 	'overrides.remove': z.null(),
-	'overrides.all': outFeatureStateSerializerCreate,
+	'overrides.all': z.array(evaluatedState),
 	'traits.list': outPaginatedTraitList,
 	'traits.get': outTrait,
 	'identities.get': outIdentity,
-	'environments.changes': outChangeRequestList,
+	'environments.changes': z.looseObject({
+		count: numeric,
+		next: z.string().nullish(),
+		previous: z.string().nullish(),
+		results: z.array(outChangeRequestList),
+	}),
 	'environments.metrics': outPaginatedEnvironmentMetricsList,
 	'environmentHooks.list': z.array(outWebhook),
 	'environmentHooks.remove': z.null(),
@@ -2325,21 +2364,21 @@ export const flagsmithEndpointOutputSchemas = {
 	'metadataFields.get': outMetaDataModelField,
 	'roles.list': outPaginatedRoleList,
 	'roles.get': outRole,
-	'organisations.usage': outUsageData,
+	'organisations.usage': z.array(outUsageData),
 	'organisations.totalUsage': outUsageTotalCount,
 	'auditHooks.list': outPaginatedOrganisationWebhookList,
 	'auditHooks.get': outOrganisationWebhook,
 	'auditHooks.remove': z.null(),
 	'organisations.get': outOrganisationSerializerFull,
-	'organisations.projects': outOrganisationSerializerFull,
+	'organisations.projects': z.array(outProjectList),
 	'organisations.byUuid': outOrganisationSerializerFull,
 	'projects.list': z.array(outProjectList),
 	'projects.create': outProjectCreate,
 	'projects.get': outProjectRetrieve,
 	'projects.update': outProjectUpdate,
 	'projects.remove': z.null(),
-	'projects.environments': outProjectList,
-	'projects.permissions': outUserObjectPermissions,
+	'projects.environments': z.array(outEnvironmentSerializerLight),
+	'projects.permissionDefinitions': z.array(permissionDefinition),
 	'changes.list': outPaginatedProjectChangeRequestListList,
 	'changes.create': outProjectChangeRequest,
 	'changes.get': outProjectChangeRequestRetrieve,
@@ -2362,7 +2401,7 @@ export const flagsmithEndpointOutputSchemas = {
 	'features.get': outListFeature,
 	'features.update': outUpdateFeature,
 	'features.remove': z.null(),
-	'features.evaluations': outFeatureEvaluationData,
+	'features.evaluations': z.array(outFeatureEvaluationData),
 	'projectMetadata.list': outPaginatedMetadataFieldList,
 	'projectMetadata.get': outMetadataField,
 	'pipelines.list': outPaginatedReleasePipelineList,
@@ -2372,7 +2411,7 @@ export const flagsmithEndpointOutputSchemas = {
 	'segments.get': outSegment,
 	'segments.update': outSegment,
 	'segments.remove': z.null(),
-	'segments.features': outSegmentAssociatedFeatureState,
+	'segments.features': z.array(outSegmentAssociatedFeatureState),
 	'segments.clone': outSegment,
 	'segments.members': outSegmentMembersResponse,
 	'tags.list': outPaginatedTagList,

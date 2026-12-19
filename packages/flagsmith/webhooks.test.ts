@@ -2,14 +2,14 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { flagsmith } from './index';
-import { events, webhooks } from './webhooks';
+import { events, webhookSchemas, webhooks } from './webhooks';
 
 const secret = randomBytes(32).toString('hex');
 const plugin = flagsmith({ webhookSecret: secret });
 const client = createCorsair({ plugins: [plugin] });
 const contract = plugin.webhookContract!;
-function delivery(event: string) {
-	const rawBody = JSON.stringify(
+function delivery(event: string, eventType?: string) {
+	const data =
 		event === 'EVALUATED'
 			? {
 					identity: 'private@example.org',
@@ -26,7 +26,9 @@ function delivery(event: string) {
 					related_object_id: 6,
 					related_object_uuid: null,
 					related_object_type: event,
-				},
+				};
+	const rawBody = JSON.stringify(
+		eventType ? { event_type: eventType, data } : data,
 	);
 	const headers = {
 		['x-flagsmith-signature']:
@@ -153,7 +155,7 @@ it('reconciles a signed organisation audit receiver without exposing its secret'
 		fetch.mockRestore();
 	}
 });
-it('searches paginated hooks by URL only when there is no current receiver', async () => {
+it('refuses to adopt a matching URL on a later page without the receiver ID', async () => {
 	const ctx = { key: 'mock-key' };
 	const target = 'https://example.org/audit';
 	const item = { id: 8, url: target };
@@ -162,22 +164,17 @@ it('searches paginated hooks by URL only when there is no current receiver', asy
 		.mockRejectedValue(new Error('unexpected'))
 		.mockResolvedValueOnce(Response.json({ count: 1, results: [{ id: 5 }] }))
 		.mockResolvedValueOnce(Response.json({ results: [], next: 'more' }))
-		.mockResolvedValueOnce(Response.json({ results: [item], next: null }))
-		.mockResolvedValueOnce(Response.json(item));
+		.mockResolvedValueOnce(Response.json({ results: [item], next: null }));
 	try {
 		await expect(
 			contract.subscribe!(ctx, { target, secret, resource: '' }),
-		).resolves.toEqual({ vendorId: '5:8' });
+		).rejects.toThrow(/existing Flagsmith receiver/);
 		expect(fetch.mock.calls.map(([, init]) => init?.method)).toEqual([
 			'GET',
 			'GET',
 			'GET',
-			'PATCH',
 		]);
 		expect(fetch.mock.calls[2]?.[0]).toContain('page=2');
-		expect(fetch.mock.calls[3]?.[0]).toBe(
-			'https://api.flagsmith.com/api/v1/organisations/5/webhooks/8/',
-		);
 	} finally {
 		fetch.mockRestore();
 	}
@@ -213,4 +210,59 @@ it('never creates a replacement for a mismatched organisation or failed renewal'
 	} finally {
 		fetch.mockRestore();
 	}
+});
+
+it.each([
+	['FEATURE', 'audit.feature'],
+	['EVALUATED', 'identities.evaluated'],
+])(
+	'publishes the redacted %s shape that application hooks receive',
+	async (kind, action) => {
+		const req = delivery(
+			kind,
+			kind === 'FEATURE' ? 'AUDIT_LOG_CREATED' : undefined,
+		);
+		const before = jest.fn((ctx, args) => ({ ctx, args }));
+		const after = jest.fn();
+		const app = createCorsair({
+			plugins: [
+				flagsmith({
+					webhookSecret: secret,
+					webhookHooks: {
+						audit: { feature: { before, after } },
+						identities: { evaluated: { before, after } },
+					},
+				}),
+			],
+		});
+		expect(await contract.verify(req, secret)).toBe(true);
+		expect(contract.eventName(req)).toBe(action);
+		expect(await processWebhook(app, req.headers, req.rawBody)).toMatchObject({
+			action,
+			response: { success: true },
+		});
+		const expected =
+			kind === 'FEATURE'
+				? {
+						kind,
+						created_date: '2020-02-23T17:30:57.006318Z',
+						project: { id: 6 },
+						related_object_id: 6,
+						related_object_uuid: null,
+					}
+				: { kind, flagCount: 1, enabledCount: 0 };
+		const schema = webhookSchemas[action!]!;
+		expect(before.mock.calls[0]?.[1].payload).toEqual(expected);
+		expect(after.mock.calls[0]?.[1].data).toEqual(expected);
+		expect(schema.payload.parse(expected)).toEqual(expected);
+		expect(schema.response.parse(expected)).toEqual(expected);
+		expect(schema.payload.safeParse(JSON.parse(req.rawBody)).success).toBe(
+			false,
+		);
+	},
+);
+it('rejects an unknown envelope even if it carries a valid audit row', async () => {
+	const req = delivery('FEATURE', 'FLAG_UPDATED');
+	expect(contract.eventName(req)).toBeNull();
+	expect(await contract.verify(req, secret)).toBe(false);
 });

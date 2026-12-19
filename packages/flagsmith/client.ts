@@ -52,6 +52,7 @@ async function read(response: Response) {
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
 	/^(?:api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|webhook_url|secret_key|environment_api_key|server_key|token_key)$/i;
+// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
@@ -61,9 +62,11 @@ function scrub(value: unknown): unknown {
 			.map(([k, x]) => [k, scrub(x)]),
 	);
 }
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	key: string,
 	id: keyof typeof routes,
+	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	args: Record<string, unknown>,
 ): Promise<unknown> {
 	const route = routes[id];

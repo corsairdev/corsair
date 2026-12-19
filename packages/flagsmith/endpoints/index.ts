@@ -19,6 +19,7 @@ function operation<K extends Id>(
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
 		if (!input.success) throw new Error('Invalid Flagsmith ' + id + ' input');
+		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
@@ -28,6 +29,7 @@ function operation<K extends Id>(
 					' response.' +
 					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
 			);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as Output<K>;
 	};
 }
@@ -60,7 +62,7 @@ export const endpoints = {
 		update: operation('environments.update'),
 		remove: operation('environments.remove'),
 		clone: operation('environments.clone'),
-		permissions: operation('environments.permissions'),
+		permissionDefinitions: operation('environments.permissionDefinitions'),
 		traitKeys: operation('environments.traitKeys'),
 		changes: operation('environments.changes'),
 		metrics: operation('environments.metrics'),
@@ -178,7 +180,7 @@ export const endpoints = {
 		update: operation('projects.update'),
 		remove: operation('projects.remove'),
 		environments: operation('projects.environments'),
-		permissions: operation('projects.permissions'),
+		permissionDefinitions: operation('projects.permissionDefinitions'),
 		byUuid: operation('projects.byUuid'),
 	},
 	changes: {

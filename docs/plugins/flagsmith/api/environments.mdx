@@ -99,18 +99,32 @@ await corsair.flagsmith.api.environments.changes({ environmentKey: 'weekly', pag
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-| `title` | `string \| null` | No | — |
-| `description` | `string \| null \| null` | No | — |
-| `user` | `number \| string \| null \| null` | No | — |
-| `committed_at` | `string \| null \| null` | No | — |
-| `committed_by` | `number \| string \| null \| null` | No | — |
-| `deleted_at` | `string \| null \| null` | No | — |
-| `live_from` | `string \| null \| null` | No | — |
-| `environment_feature_versions` | `string[] \| null` | No | — |
-| `ignore_conflicts` | `boolean \| null` | No | — |
+| `count` | `number \| string` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: number | string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  user?: number | string | null | null,
+  committed_at?: string | null | null,
+  committed_by?: number | string | null | null,
+  deleted_at?: string | null | null,
+  live_from?: string | null | null,
+  environment_feature_versions?: string[] | null,
+  ignore_conflicts?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -313,12 +327,12 @@ await corsair.flagsmith.api.environments.get({ environmentKey: 'weekly' });
 
 `environments.list`
 
-List environments.
+List environments in a project.
 
 **Risk:** `read`
 
 ```ts
-await corsair.flagsmith.api.environments.list({ page: 1 });
+await corsair.flagsmith.api.environments.list({ project: 1, page: 1 });
 ```
 
 **Input**
@@ -326,7 +340,7 @@ await corsair.flagsmith.api.environments.list({ page: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `page` | `number` | No | — |
-| `project` | `number` | No | — |
+| `project` | `number` | Yes | — |
 
 
 
@@ -425,46 +439,49 @@ await corsair.flagsmith.api.environments.metrics({ environmentKey: 'weekly', pag
 
 ---
 
-## permissions
+## permissionDefinitions
 
-`environments.permissions`
+`environments.permissionDefinitions`
 
-Permissions for environments.
+List available environment permission definitions.
 
 **Risk:** `read`
 
 ```ts
-await corsair.flagsmith.api.environments.permissions({ environmentKey: 'weekly' });
+await corsair.flagsmith.api.environments.permissionDefinitions({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `environmentKey` | `string` | Yes | — |
+| `page` | `number` | No | — |
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `permissions` | `string[] \| null` | No | — |
-| `admin` | `boolean \| null` | No | — |
-| `tag_based_permissions` | `object[] \| null` | No | — |
+**Output:** `object[] \| object`
 
 <AccordionGroup>
-<Accordion title="tag_based_permissions full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  permissions: string[],
-  tags: (number | string)[]
-}[] | null
+  key: string,
+  description: string,
+  supports_tag?: boolean | null
+}[] | {
+  count: number | string,
+  next?: string | null,
+  previous?: string | null,
+  results: {
+    key: string,
+    description: string,
+    supports_tag?: boolean | null
+  }[]
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
