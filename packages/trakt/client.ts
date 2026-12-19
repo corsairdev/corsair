@@ -51,6 +51,27 @@ function pagination(headers: Headers) {
 	return values;
 }
 
+// Never include a malformed hook override (which may be a token) in parse errors.
+function credentials(key: string) {
+	let value: unknown;
+	try {
+		value = JSON.parse(key);
+	} catch {
+		throw new AuthMissingError('trakt', 'api_key');
+	}
+	if (
+		!value ||
+		typeof value !== 'object' ||
+		!('client' in value) ||
+		typeof value.client !== 'string' ||
+		!/^[!-~]+$/.test(value.client)
+	)
+		throw new AuthMissingError('trakt', 'api_key');
+	const token = 'token' in value ? value.token : undefined;
+	if (token != null && (typeof token !== 'string' || !/^[!-~]+$/.test(token)))
+		throw new AuthMissingError('trakt', 'user_token');
+	return { client: value.client, token };
+}
 export async function request(key: string, options: Request): Promise<unknown> {
 	const { method = 'GET', path, query, body } = options;
 	const url = new URL('https://api.trakt.tv/' + path);
@@ -59,10 +80,7 @@ export async function request(key: string, options: Request): Promise<unknown> {
 		Accept: 'application/json',
 	};
 	if (!key) throw new AuthMissingError('trakt', 'api_key');
-	const { client, token } = JSON.parse(key) as {
-		client: string;
-		token?: string;
-	};
+	const { client, token } = credentials(key);
 	if (!token && (options.auth || method !== 'GET'))
 		throw new AuthMissingError('trakt', 'oauth_2');
 	headers['trakt-api-version'] = '2';

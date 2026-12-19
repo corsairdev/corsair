@@ -21,14 +21,17 @@ import { TraktSchema } from './schema';
 
 export const traktAuthConfig = {
 	api_key: { account: ['user_token'] as const },
-	oauth_2: {},
+	oauth_2: { account: ['app_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 const tokenUrl = 'https://auth.trakt.tv/oauth/token';
 export type TraktPluginOptions = {
 	authType?: PickAuth<'api_key' | 'oauth_2'>;
-	key?: string /** Optional authorized user token for the same client ID in API key mode. */;
-	accessToken?: string /** Registered OAuth redirect URI for inline refresh. */;
+	/** Client ID used for the trakt-api-key header. */
+	key?: string;
+	/** Optional authorized user token for the same client ID in API key mode. */
+	accessToken?: string;
+	/** Registered OAuth redirect URI for inline refresh. */
 	oauthRedirectUri?: string;
 	hooks?: TraktPlugin<TraktPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -108,7 +111,11 @@ export function trakt<const T extends TraktPluginOptions>(
 			if (ctx.authType === 'oauth_2') {
 				if (!ctx.keys) throw new AuthMissingError('trakt', 'oauth_2');
 				const credentials = await ctx.keys.get_integration_credentials();
-				client = credentials.client_id ?? (fallback ? options.key : undefined);
+				// Hub sends the application ID with the account token. Its client secret stays on Hub.
+				client =
+					credentials.client_id ??
+					(await ctx.keys.get_app_id?.()) ??
+					(fallback ? options.key : undefined);
 				if (!client || !/^[!-~]+$/.test(client))
 					throw new AuthMissingError('trakt', 'client_id');
 				const redirect =

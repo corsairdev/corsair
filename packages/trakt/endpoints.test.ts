@@ -1,6 +1,8 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { processManagedOAuthDelivery } from 'corsair/hub';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { request } from './client';
 import { trakt, traktEndpointSchemas } from './index';
 
 const plugin = trakt({ key: 'provided', accessToken: 'test-user' });
@@ -231,4 +233,82 @@ it('refreshes once via auth.trakt.tv after 401 and persists the rotated token', 
 	} finally {
 		cleanup();
 	}
+});
+
+it('reads the application ID delivered with a Hub OAuth account and keeps it after refresh', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'trakt', 'north');
+		const provider = trakt({ authType: 'oauth_2', key: 'for-default-only' });
+		const app = createCorsair({
+			plugins: [provider],
+			database: db,
+			kek: Buffer.alloc(32, 6).toString('base64'),
+			multiTenancy: true,
+			hub: {
+				projectApiKey: 'test-project',
+				signingSecret: 'test-signature',
+				apiUrl: 'https://hub.example.test',
+			},
+		});
+		await app.keys.trakt.issue_new_dek();
+		const account = app.withTenant('north').trakt;
+		await account.keys.issue_new_dek();
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (url) => {
+				const target = new URL(String(url));
+				if (target.origin === 'https://hub.example.test') {
+					if (target.pathname.endsWith('/oauth/refresh'))
+						return Response.json({
+							access_token: 'new-session',
+							refresh_token: 'rotated',
+							expires_in: 3600,
+						});
+					return Response.json({ ok: true });
+				}
+				if (target.origin === 'https://api.trakt.tv')
+					return Response.json(cases['users.me'].fixture);
+				throw new Error('Unexpected origin');
+			});
+		await processManagedOAuthDelivery(app, {
+			plugin: 'trakt',
+			tenantId: 'north',
+			authType: 'oauth_2',
+			accessToken: 'delivered',
+			refreshToken: 'old',
+			expiresIn: 3600,
+			providerData: { app_id: 'client-for-north' },
+		});
+		expect(await account.keys.get_app_id()).toBe('client-for-north');
+		await account.api.users.me({});
+		await account.keys.set_expires_at('1');
+		await account.api.users.me({});
+		const calls = wire.mock.calls.filter(
+			([url]) => String(url) === 'https://api.trakt.tv/users/settings',
+		);
+		expect(
+			calls.map(([, init]) => new Headers(init?.headers).get('trakt-api-key')),
+		).toEqual(['client-for-north', 'client-for-north']);
+		expect(
+			calls.map(([, init]) => new Headers(init?.headers).get('authorization')),
+		).toEqual(['Bearer delivered', 'Bearer new-session']);
+		expect(await account.keys.get_refresh_token()).toBe('rotated');
+		await account.keys.set_app_id(null);
+		await expect(account.api.users.me({})).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+	} finally {
+		cleanup();
+	}
+});
+
+it('reports malformed credential overrides without echoing their contents', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	const error = await request('private-token-value', {
+		path: 'users/settings',
+	}).catch((err: unknown) => err);
+	expect(error).toBeInstanceOf(AuthMissingError);
+	expect(String(error)).not.toContain('private-token-value');
+	expect(wire).not.toHaveBeenCalled();
 });
