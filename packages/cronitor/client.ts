@@ -52,14 +52,56 @@ async function read(response: Response) {
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
 	/^(?:api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|request|auth|http_headers|ping_url|ping_message|telemetry_key|webhook|webhooks|assertions|client_key|key_secret|ping_body|dsn|ingest_url|ingest_key|public_report_key|snippet|destination|latest_invocations|mcp|badges|ping_message|error|ip_allowlist|message|msg|traceback|stacktrace|payload|notify_url|auth_secret|ip|host|client|attributes|note|metadata|notify)$/i;
-function scrub(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(scrub);
+// Metric responses contain dictionaries keyed by user-chosen monitor,
+// environment and metric names. The endpoint schema validates their leaves
+// as numbers, nulls or arrays of metric names. Other objects are metadata.
+type Scope =
+	| 'metadata'
+	| 'series'
+	| 'labels'
+	| 'page'
+	| 'monitor'
+	| 'events'
+	| 'event';
+function childScope(parent: Scope, field: string): Scope {
+	if (parent === 'series' && (field === 'monitors' || field === 'metric_names'))
+		return 'labels';
+	if (parent === 'labels') return 'labels';
+	if (parent === 'page' && field === 'monitors') return 'monitor';
+	if (parent === 'monitor' && field === 'latest_events') return 'events';
+	if (parent === 'events' || (parent === 'monitor' && field === 'latest_event'))
+		return 'event';
+	if (parent === 'event' && field === 'metrics') return 'labels';
+	return 'metadata';
+}
+// Raw JSON has no trusted shape before per-operation Zod validation.
+function scrub(value: unknown, scope: Scope): unknown {
+	if (Array.isArray(value)) return value.map((item) => scrub(item, scope));
 	if (!value || typeof value !== 'object') return value;
+	const dictionary = scope === 'labels' || scope === 'events';
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([k]) => !privateField.test(k))
-			.map(([k, x]) => [k, scrub(x)]),
+			.filter(([field]) =>
+				dictionary
+					? !/^(?:__proto__|constructor|prototype)$/i.test(field)
+					: !privateField.test(field),
+			)
+			.map(([field, child]) => [field, scrub(child, childScope(scope, field))]),
 	);
+}
+function responseScope(id: keyof typeof routes): Scope {
+	switch (id) {
+		case 'metrics.series':
+		case 'metrics.aggregates':
+			return 'series';
+		case 'monitors.list':
+			return 'page';
+		case 'monitors.get':
+		case 'monitors.create':
+			return 'monitor';
+		default:
+			return 'metadata';
+	}
 }
 export async function send(
 	key: string,
@@ -145,7 +187,7 @@ export async function send(
 		const text = await read(response);
 		// Only the private registration handler can receive the one-time secret.
 		if (id === 'subscription.create') return JSON.parse(text);
-		return scrub(JSON.parse(text));
+		return scrub(JSON.parse(text), responseScope(id));
 	} catch {
 		return undefined;
 	}

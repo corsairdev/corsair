@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta, endpointSchemas } from './endpoints';
+import { routes } from './endpoints/routes';
 import { cronitor } from './index';
 
 type Id = keyof typeof endpointMeta;
@@ -60,8 +61,7 @@ it.each(cases)(
 			if (
 				name === 'body' ||
 				value == null ||
-				(!url.searchParams.has(name) &&
-					!['page', 'limit', 'pageSize', 'page_size'].includes(name))
+				routes[c.id].path.includes('{' + name + '}')
 			)
 				continue;
 			expect(url.searchParams.getAll(name)).toEqual(
@@ -212,4 +212,74 @@ it('requires configured webhook labels on notification lists', async () => {
 		}),
 	).rejects.toThrow('Invalid');
 	expect(mock).not.toHaveBeenCalled();
+});
+
+it('keeps monitor and dimension names in metrics, aggregates and name discovery', async () => {
+	const series = {
+		monitors: {
+			error: { client: [{ stamp: 1640995200, run_count: 0, fail_count: 1 }] },
+		},
+	};
+	const aggregate = {
+		monitors: { message: { host: { run_count: 0, uptime: null } } },
+	};
+	const discovery = {
+		metric_names: { client: { error: ['notify', 'message'] } },
+	};
+	for (const sample of [series, aggregate, discovery])
+		mock.mockResolvedValueOnce(
+			Response.json({
+				...sample,
+				authorization: key,
+				request: { headers: { authorization: key } },
+			}),
+		);
+	await expect(
+		api.metrics.series({
+			monitor: ['error'],
+			field: ['run_count', 'fail_count'],
+		}),
+	).resolves.toEqual(series);
+	await expect(
+		api.metrics.aggregates({
+			monitor: ['message'],
+			field: ['run_count', 'uptime'],
+		}),
+	).resolves.toEqual(aggregate);
+	await expect(
+		api.metrics.series({ monitor: ['client'], metricNames: true }),
+	).resolves.toEqual(discovery);
+});
+it('keeps custom metric zeros and environment names but excludes event metadata', async () => {
+	const event = {
+		stamp: 1640995200,
+		metrics: { error: 0, client: 7, notify: 1 },
+	};
+	const wire = { ...event, client: key, msg: key, host: key, ip: key };
+	const monitor = {
+		key: 'job',
+		latest_event: wire,
+		latest_events: { error: wire },
+		request: { headers: { authorization: key } },
+	};
+	const expected = {
+		key: 'job',
+		latest_event: event,
+		latest_events: { error: event },
+	};
+	mock
+		.mockResolvedValueOnce(Response.json(monitor))
+		.mockResolvedValueOnce(Response.json({ monitors: [monitor] }));
+	await expect(api.monitors.get({ code: 'job' })).resolves.toEqual(expected);
+	await expect(api.monitors.list({})).resolves.toEqual({
+		monitors: [expected],
+	});
+});
+it('rejects malformed numeric values even when a monitor name matches a redacted metadata field', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ monitors: { error: { host: { run_count: key } } } }),
+	);
+	await expect(
+		api.metrics.aggregates({ field: ['run_count'] }),
+	).rejects.toThrow('Invalid');
 });
