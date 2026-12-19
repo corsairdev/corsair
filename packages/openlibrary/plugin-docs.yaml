@@ -1,0 +1,42 @@
+displayName: Open Library
+domain: openlibrary.org
+category: education
+description: "Search Open Library for books and authors, compare editions, resolve ISBNs, and check subjects, ratings and reading activity."
+overviewNote: |
+  Use openlibrary() for human-initiated book discovery. No key is needed. Follow [Open Library’s usage guidelines](https://openlibrary.org/developers/api), register your application as requested there, and cache results where possible. Use their monthly data dumps for bulk needs. Avoid automated harvesting, high-volume backends and repeated single-book requests.
+
+  Start with works.search or authors.search. Pass bare OL identifiers from result keys, removing any /works/, /books/ or /authors/ prefix. A work groups editions. Editions carry ISBNs and publisher details. Use limit and a zero-based offset to page through lists.
+
+  Calls are serialized locally. Coordinate request limits if you use several processes. The plugin follows only a single ISBN redirect to an Open Library edition JSON record.
+examples:
+  read:
+    path: works.get
+    title: "Read the shared title, description, author references and subjects for a work."
+    args: {"workId":"OL45804W"}
+apiExamples:
+  works.get:
+    args: {"workId":"OL45804W"}
+  works.search:
+    args: {"title":"Fantastic Mr Fox","fields":["author_name","first_publish_year"],"limit":1}
+  works.editions:
+    args: {"workId":"OL45804W","limit":1,"offset":0}
+  works.ratings:
+    args: {"workId":"OL18020194W"}
+  works.bookshelves:
+    args: {"workId":"OL18020194W"}
+  editions.get:
+    args: {"editionId":"OL7353617M"}
+  editions.byIsbn:
+    args: {"isbn":"978-0-14-032872-1"}
+  authors.search:
+    args: {"query":"j k rowling","limit":1}
+  authors.get:
+    args: {"authorId":"OL23919A"}
+  authors.works:
+    args: {"authorId":"OL23919A","limit":1}
+  subjects.get:
+    args: {"subject":"love","limit":1}
+apiNotes:
+  works.search: "See [Search API](https://openlibrary.org/dev/docs/api/search) for field queries. Limit the response to the fields you need."
+  subjects.get: "The [Subjects API](https://openlibrary.org/dev/docs/api/subjects) is experimental. Spaces in subject names become underscores."
+  works.ratings: "A work without any ratings may have a null average."

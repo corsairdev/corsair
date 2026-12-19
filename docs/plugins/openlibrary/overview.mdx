@@ -1,0 +1,118 @@
+---
+title: "Open Library plugin"
+sidebarTitle: "Overview"
+description: "Search Open Library for books and authors, compare editions, resolve ISBNs, and check subjects, ratings and reading activity."
+---
+
+Use **Open Library** through Corsair: one client, typed API calls.
+
+Use openlibrary() for human-initiated book discovery. No key is needed. Follow [Open Library’s usage guidelines](https://openlibrary.org/developers/api), register your application as requested there, and cache results where possible. Use their monthly data dumps for bulk needs. Avoid automated harvesting, high-volume backends and repeated single-book requests.
+
+Start with works.search or authors.search. Pass bare OL identifiers from result keys, removing any /works/, /books/ or /authors/ prefix. A work groups editions. Editions carry ISBNs and publisher details. Use limit and a zero-based offset to page through lists.
+
+Calls are serialized locally. Coordinate request limits if you use several processes. The plugin follows only a single ISBN redirect to an Open Library edition JSON record.
+
+**What you get:**
+
+- 11 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/openlibrary better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/openlibrary better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/openlibrary better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/openlibrary better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { openlibrary } from '@corsair-dev/openlibrary';
+
+export const corsair = createCorsair({
+	plugins: [
+		openlibrary(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `openlibrary({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'openlibrary',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the shared title, description, author references and subjects for a work.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openlibrary.api.works.get({ workId: 'OL45804W' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/openlibrary/api) reference._
+
+
+See the full list on the [API](/plugins/openlibrary/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/openlibrary/api">
+    Every `openlibrary.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
