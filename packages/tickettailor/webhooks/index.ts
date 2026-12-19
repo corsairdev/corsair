@@ -37,6 +37,7 @@ const eventSchema = z.object({
 	payload: z.object({ id: reference }),
 });
 
+// Webhook bodies are untrusted until the event parser has checked their shape.
 function parse(body: unknown) {
 	try {
 		const parsed = eventSchema.safeParse(
@@ -101,6 +102,7 @@ export const webhookContract: PluginWebhookContract = {
 
 function receive(
 	event: Event,
+	// Webhook bodies are untrusted until the event parser has checked their shape.
 ): CorsairWebhook<TicketTailorContext, unknown, z.output<typeof eventSchema>> {
 	return {
 		// Hub retries omit signature headers. The plugin-level matcher checks

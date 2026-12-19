@@ -1,23 +1,30 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import type { z } from 'zod';
 import { endpointMeta, endpoints } from './endpoints';
-import type { tickettailorEndpointInputSchemas as inputs } from './index';
-import { tickettailor } from './index';
+import {
+	tickettailorEndpointInputSchemas as inputs,
+	tickettailor,
+} from './index';
 
 type Fixture = {
-	id: keyof typeof inputs;
-	method: string;
-	path: string;
-	risk: string;
-	args: object;
-	query: Record<string, string>;
-	form: [string, string][] | null;
-	output: string;
-};
+	[K in keyof typeof inputs]: {
+		id: K;
+		method: string;
+		path: string;
+		risk: string;
+		args: z.input<(typeof inputs)[K]>;
+		query: Record<string, string>;
+		form: [string, string][] | null;
+		output: string;
+	};
+}[keyof typeof inputs];
 const cases: Fixture[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
 );
@@ -38,13 +45,22 @@ afterEach(() =>
 );
 afterAll(() => mock.mockRestore());
 
-type Call = (ctx: { key: string }, input: object) => Promise<unknown>;
-function call(id: Fixture['id'], args: object) {
-	const [group, method] = id.split('.');
-	const fn = (endpoints as unknown as Record<string, Record<string, Call>>)[
-		group!
-	]![method!]!;
-	return fn({ key }, args);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function call(id: Fixture['id'], args: object): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(endpoints, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(endpoints, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method({ key }, args);
 }
 const reply = (data: unknown, status = 200) =>
 	new Response(JSON.stringify(data), { status });
@@ -60,6 +76,7 @@ it('covers every documented endpoint and role', () => {
 it.each(cases)(
 	'$id validates the reference response and wire format',
 	async (c) => {
+		expect(inputs[c.id].safeParse(c.args).success).toBe(true);
 		const example = examples[c.output];
 		mock.mockResolvedValueOnce(
 			reply(example, c.id.endsWith('.create') ? 201 : 200),

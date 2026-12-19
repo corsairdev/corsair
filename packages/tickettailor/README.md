@@ -100,7 +100,7 @@ pnpm add @corsair-dev/tickettailor
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store a Ticket Tailor API key for each tenant or account before its first call.
 
 ## Webhooks
 

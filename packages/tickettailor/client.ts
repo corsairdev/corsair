@@ -26,6 +26,7 @@ function append(form: URLSearchParams, name: string, value: unknown): void {
 	}
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 async function decode(response: Response): Promise<unknown> {
 	if (!response.body) return;
 	const reader = response.body.getReader();
@@ -46,6 +47,7 @@ async function decode(response: Response): Promise<unknown> {
 		// Drop these fields at every depth, including undocumented expansions.
 		return JSON.parse(
 			Buffer.concat(parts).toString('utf8'),
+			// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 			(field, value: unknown) =>
 				/^(?:access_code|api_key|secret|webhook_secret|authorization|__proto__|prototype|constructor)$/i.test(
 					field,
@@ -63,6 +65,7 @@ export async function send(
 	id: string,
 	method: Method,
 	template: string,
+	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	args: Record<string, unknown>,
 ): Promise<unknown> {
 	const publicPing = id === 'account.ping';

@@ -916,6 +916,7 @@ export const responseOrderV2 = z.looseObject({
 		.array(
 			z.looseObject({
 				key: z.string().nullish(),
+				// Answers can be scalars or compound values according to the ticket question.
 				value: z.unknown().nullish(),
 			}),
 		)
