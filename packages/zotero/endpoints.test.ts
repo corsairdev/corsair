@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
@@ -46,15 +48,22 @@ type Wire = {
 const cases = require('./wire.json') as Record<Operation, Wire>;
 
 // Keep the wire fixtures independent of the plugin route builder.
-function invoke(name: Operation, args: object) {
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function invoke(name: Operation, args: object): Promise<unknown> {
 	const [group, action] = name.split('.');
-	const tree = api as unknown as Record<
-		string,
-		Record<string, (args: object) => Promise<unknown>>
-	>;
-	const fn = group && action && tree[group]?.[action];
-	if (!fn) throw new Error('Missing fixture endpoint');
-	return fn(args);
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 it('exercises every operation and example', () => {
 	expect(Object.keys(cases).sort()).toEqual(

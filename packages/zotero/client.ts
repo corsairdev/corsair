@@ -55,6 +55,7 @@ const errors: Record<number, string> = {
 	429: 'Zotero request limit reached.',
 };
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function request(key: string, options: Request): Promise<unknown> {
 	const {
 		method = 'GET',
@@ -159,6 +160,7 @@ export async function request(key: string, options: Request): Promise<unknown> {
 		if (format === 'keys')
 			return { ...meta, result: raw.trim() ? raw.trim().split(/\s+/) : [] };
 		if (format === 'text') return { ...meta, result: raw };
+		// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 		const result: unknown = JSON.parse(raw);
 		return { ...meta, result };
 	} catch (error) {

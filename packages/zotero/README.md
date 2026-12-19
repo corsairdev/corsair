@@ -78,7 +78,7 @@ pnpm add @corsair-dev/zotero
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Public libraries can be read anonymously. Use a scoped API key for private libraries and changes. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 
