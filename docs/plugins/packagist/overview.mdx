@@ -1,0 +1,44 @@
+---
+title: "Packagist plugin"
+sidebarTitle: "Overview"
+description: "Discover Composer packages, expand release manifests, study dependents and downloads, and follow metadata changes on Packagist.org."
+---
+
+Use **Packagist** through Corsair: one client, typed API calls.
+
+Use `packagist()` without credentials. This integration reads the [public API](https://packagist.org/apidoc). It does not trigger repository updates, manage maintainers, install packages or run scripts. The package list requires a vendor or type filter to avoid a full registry scan.
+
+For a single release, call `versions.get` with its exact version including any leading v. The versions operations use Composer 2 metadata. They reconstruct inherited fields, honor the deletion marker and allow switching to development branches. Each page fetches the metadata file for one package. Package descriptions and URLs are supplied by third parties. The plugin caps decoded data at 16 MiB.
+
+Use `packages.dependents` with `order_by: "none"` to walk all results. Pass the returned `next` URL unchanged with the same package and omit the other filters. The downloads ordering stops at 500 entries. For search or popular packages, increase `page` while a next link is present.
+
+For polling, save the result of `changes.start` and send its timestamp to `changes.list`. Store the new timestamp after processing the actions. A `resync` action indicates a stale cursor. Revalidate your cached packages before resuming. Stagger scheduled jobs, poll at least daily and stay below ten concurrent requests. No inbound webhook is required.
+
+**What you get:**
+
+- 12 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/packagist
+```
+
+```ts
+import { createCorsair } from 'corsair/core';
+import { packagist } from '@corsair-dev/packagist';
+
+const corsair = createCorsair({ plugins: [packagist()] });
+const result = await corsair.packagist.api.packages.get({"name": "monolog/monolog"});
+```
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/packagist/api">
+    Every `packagist.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
