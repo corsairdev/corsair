@@ -100,6 +100,66 @@ it.each(ids)('validates and runs %s through createCorsair', async (id) => {
 	);
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+it('requests standard fields with Messenger eligibility, filters the current page and keeps safe cursors', async () => {
+	const eligible = {
+		id: '10',
+		name: 'Newsletter',
+		status: 'ACTIVE',
+		created_time: '2026-01-01T00:00:00Z',
+		leads_count: 2,
+		is_eligible_for_in_thread_forms: true,
+	};
+	const cursors = { before: 'first', after: 'last' };
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			data: [
+				{ ...eligible, access_token: 'omitted' },
+				{ id: '11', is_eligible_for_in_thread_forms: false },
+				{ id: '12', is_eligible_for_in_thread_forms: null },
+				{ id: '13', name: 'Unknown' },
+			],
+			paging: {
+				cursors,
+				next: 'https://graph.facebook.com/?access_token=omitted',
+			},
+		}),
+	);
+	const page = await api.forms.list({
+		pageId: '15',
+		eligibleForMessenger: true,
+		after: 'start',
+		limit: 4,
+	});
+	expect(page).toEqual({ data: [eligible], paging: { cursors } });
+	expect(fetch).toHaveBeenCalledTimes(1);
+	const url = new URL(String(fetch.mock.calls[0]?.[0]));
+	expect(Object.fromEntries(url.searchParams)).toEqual({
+		after: 'start',
+		limit: '4',
+		fields:
+			'id,name,status,created_time,leads_count,is_eligible_for_in_thread_forms',
+	});
+});
+it('retains the ID-only eligible results documented by Meta and leaves unfiltered pages unchanged', async () => {
+	const ids = [{ id: '10' }, { id: '11' }];
+	const forms = [
+		{ id: '10', name: 'General', is_eligible_for_in_thread_forms: false },
+	];
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: ids }))
+		.mockResolvedValueOnce(Response.json({ data: forms }));
+	await expect(
+		api.forms.list({ pageId: '15', eligibleForMessenger: true }),
+	).resolves.toEqual({ data: ids });
+	await expect(
+		api.forms.list({ pageId: '15', eligibleForMessenger: false }),
+	).resolves.toEqual({ data: forms });
+	const url = new URL(String(fetch.mock.calls[1]?.[0]));
+	expect(url.searchParams.get('fields')).toBe(
+		'id,name,status,created_time,leads_count',
+	);
+});
 const change = ids.find((id) => wire[id].method === 'POST')!;
 it.each([302, 401, 403, 429, 500, 503])(
 	'preserves status %i and Retry-After, removes echoed data and never repeats a write',

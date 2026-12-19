@@ -6,6 +6,7 @@ import * as r from './resources';
 import { id, pagination } from './resources';
 
 const selection = { pageId: id };
+const formFields = 'id,name,status,created_time,leads_count';
 const formId = { ...selection, formId: id };
 const leadId = { ...selection, leadId: id };
 const text = z.string().trim().min(1);
@@ -268,12 +269,27 @@ const operations = {
 					query: {
 						...query,
 						fields: eligibleForMessenger
-							? 'id,is_eligible_for_in_thread_forms'
-							: 'id,name,status,created_time,leads_count',
+							? formFields + ',is_eligible_for_in_thread_forms'
+							: formFields,
 					},
 				}),
 			),
 		'read',
+		(result, { eligibleForMessenger }) => {
+			// Meta's Messenger example returns an already-filtered page of
+			// IDs alone. For full records, require explicit eligibility.
+			if (
+				!eligibleForMessenger ||
+				result.data.every((form) => Object.keys(form).length === 1)
+			)
+				return result;
+			return {
+				...result,
+				data: result.data.filter(
+					(form) => form.is_eligible_for_in_thread_forms === true,
+				),
+			};
+		},
 	),
 	'forms.get': operation(
 		z.strictObject(formId),
