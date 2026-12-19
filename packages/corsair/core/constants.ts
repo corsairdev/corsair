@@ -835,6 +835,7 @@ export const BaseProviders = [
 	'letta',
 	'lever',
 	'lexoffice',
+	'lichess',
 	'lightspeedretail',
 	'linear',
 	'linguapop',
@@ -2450,6 +2451,7 @@ export const ProviderDisplayNames = {
 	letta: 'Letta',
 	lever: 'Lever',
 	lexoffice: 'Lexoffice',
+	lichess: 'Lichess',
 	lightspeedretail: 'Lightspeed Retail',
 	linear: 'Linear',
 	linguapop: 'Linguapop',
@@ -4072,6 +4074,7 @@ export type AllProviders =
 	| 'letta'
 	| 'lever'
 	| 'lexoffice'
+	| 'lichess'
 	| 'lightspeedretail'
 	| 'linear'
 	| 'linguapop'
