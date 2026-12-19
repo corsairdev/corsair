@@ -1,0 +1,64 @@
+displayName: Healthchecks.io
+description: "Monitor scheduled jobs, report job runs, inspect ping logs and status changes, and manage checks and notification assignments."
+domain: healthchecks.io
+category: developer
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true }
+  check:
+    op: checks.list
+overviewNote: |
+  Create a project API key in **Settings → API Access** at [Healthchecks.io](https://healthchecks.io/). Use the read-only key for checks, status changes and badges. Use the read-write key for changes, integration lists, ping history or reporting a job run. The connect form checks either key by listing its checks. A project ping key is a different credential.
+
+  The [Management API v3](https://healthchecks.io/docs/api/) returns a unique_key for a read-only connection and a UUID for a read-write connection. Use the identifier from the same connection. Keep UUIDs private because anyone with a UUID can ping that check. For scheduled checks set schedule and tz. For interval checks set timeout in seconds. Both use grace in seconds. To filter by several tags pass an array in tag.
+
+  Use pings.start and pings.success with the same run ID (rid) to measure duration. The [Pinging API](https://healthchecks.io/docs/http_api/) accepts up to five pings a minute for each check. These operations first confirm the UUID against the connected project and then send the signal without the API key. Signals can trigger real alerts. Avoid secrets in diagnostic text. Slug URLs with a separate ping key and automatic provisioning are outside this connection.
+
+  To attach notifications, use integrations.list and pass comma-separated IDs in channels. An asterisk selects all integrations. Healthchecks.io custom webhooks are configured in its dashboard and have no standard signed delivery format.
+examples:
+  read:
+    path: checks.list
+    title: Find production backup checks
+    args: { tag: [production, backup] }
+  write:
+    path: checks.create
+    title: Monitor an hourly job
+    args: { name: Hourly backup, slug: hourly-backup, timeout: 3600, grace: 600 }
+apiExamples:
+  checks.list:
+    args: { tag: [production, backup], slug: db-backup }
+  checks.get:
+    args: { id: "803f680d-e89b-492b-82ef-2be7b774a92d" }
+  checks.create:
+    args: { name: Daily backup, slug: db-backup, schedule: "0 6 * * *", tz: UTC, grace: 600, unique: [slug] }
+  checks.update:
+    args: { uuid: "803f680d-e89b-492b-82ef-2be7b774a92d", tags: "production backup", grace: 900 }
+  checks.pause:
+    args: { uuid: "803f680d-e89b-492b-82ef-2be7b774a92d" }
+  checks.resume:
+    args: { uuid: "803f680d-e89b-492b-82ef-2be7b774a92d" }
+  checks.delete:
+    args: { uuid: "803f680d-e89b-492b-82ef-2be7b774a92d" }
+  pings.list:
+    args: { uuid: "803f680d-e89b-492b-82ef-2be7b774a92d" }
+  pings.getBody:
+    args: { uuid: "803f680d-e89b-492b-82ef-2be7b774a92d", n: 3 }
+  pings.start:
+    args: { uuid: "803f680d-e89b-492b-82ef-2be7b774a92d", rid: "123e4567-e89b-12d3-a456-426614174000" }
+  pings.success:
+    args: { uuid: "803f680d-e89b-492b-82ef-2be7b774a92d", rid: "123e4567-e89b-12d3-a456-426614174000" }
+  pings.failure:
+    args: { uuid: "803f680d-e89b-492b-82ef-2be7b774a92d", body: "Backup failed" }
+  pings.log:
+    args: { uuid: "803f680d-e89b-492b-82ef-2be7b774a92d", body: "Copy complete" }
+  pings.exit:
+    args: { uuid: "803f680d-e89b-492b-82ef-2be7b774a92d", exitStatus: 0 }
+  flips.list:
+    args: { id: "803f680d-e89b-492b-82ef-2be7b774a92d", seconds: 86400 }
+  integrations.list:
+    args: {}
+  badges.list:
+    args: {}
+  service.status:
+    args: {}

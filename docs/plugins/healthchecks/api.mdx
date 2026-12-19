@@ -1,0 +1,845 @@
+---
+title: "Healthchecks.io API reference"
+sidebarTitle: "API"
+description: "API reference for Healthchecks.io: every `healthchecks.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Badges
+
+### list
+
+`badges.list`
+
+Get two-state and three-state badge URLs for each tag and the entire project
+
+**Risk:** `read`
+
+```ts
+await corsair.healthchecks.api.badges.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `badges` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="badges full type">
+
+```text
+Record<string, {
+  svg: string,
+  svg3: string,
+  json: string,
+  json3: string,
+  shields: string,
+  shields3: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Checks
+
+### create
+
+`checks.create`
+
+Create a check, or update one matching the unique fields
+
+**Risk:** `write`
+
+```ts
+await corsair.healthchecks.api.checks.create({
+	name: 'Daily backup',
+	slug: 'db-backup',
+	schedule: '0 6 * * *',
+	tz: 'UTC',
+	grace: 600,
+	unique: ['slug'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `desc` | `string` | No | — |
+| `timeout` | `number` | No | — |
+| `grace` | `number` | No | — |
+| `schedule` | `string` | No | — |
+| `tz` | `string` | No | — |
+| `manual_resume` | `boolean` | No | — |
+| `methods` | `"" \| POST` | No | — |
+| `channels` | `string` | No | — |
+| `start_kw` | `string` | No | — |
+| `success_kw` | `string` | No | — |
+| `failure_kw` | `string` | No | — |
+| `filter_subject` | `boolean` | No | — |
+| `filter_body` | `boolean` | No | — |
+| `filter_http_body` | `boolean` | No | — |
+| `filter_default_fail` | `boolean` | No | — |
+| `unique` | `(name \| slug \| tags \| timeout \| grace)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `tags` | `string` | Yes | — |
+| `desc` | `string` | Yes | — |
+| `grace` | `number` | Yes | — |
+| `n_pings` | `number` | Yes | — |
+| `status` | `new \| up \| down \| grace \| paused` | Yes | — |
+| `started` | `boolean` | Yes | — |
+| `last_ping` | `string \| null` | Yes | — |
+| `next_ping` | `string \| null` | Yes | — |
+| `manual_resume` | `boolean` | Yes | — |
+| `methods` | `string` | Yes | — |
+| `start_kw` | `string` | Yes | — |
+| `success_kw` | `string` | Yes | — |
+| `failure_kw` | `string` | Yes | — |
+| `filter_subject` | `boolean` | Yes | — |
+| `filter_body` | `boolean` | Yes | — |
+| `filter_http_body` | `boolean` | Yes | — |
+| `filter_default_fail` | `boolean` | Yes | — |
+| `badge_url` | `string \| null` | No | — |
+| `uuid` | `string` | No | — |
+| `unique_key` | `string` | No | — |
+| `channels` | `string` | No | — |
+| `timeout` | `number` | No | — |
+| `schedule` | `string` | No | — |
+| `tz` | `string` | No | — |
+
+
+
+---
+
+### delete
+
+`checks.delete`
+
+Permanently delete a check and its history
+
+**Risk:** `destructive`
+
+```ts
+await corsair.healthchecks.api.checks.delete({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `tags` | `string` | Yes | — |
+| `desc` | `string` | Yes | — |
+| `grace` | `number` | Yes | — |
+| `n_pings` | `number` | Yes | — |
+| `status` | `new \| up \| down \| grace \| paused` | Yes | — |
+| `started` | `boolean` | Yes | — |
+| `last_ping` | `string \| null` | Yes | — |
+| `next_ping` | `string \| null` | Yes | — |
+| `manual_resume` | `boolean` | Yes | — |
+| `methods` | `string` | Yes | — |
+| `start_kw` | `string` | Yes | — |
+| `success_kw` | `string` | Yes | — |
+| `failure_kw` | `string` | Yes | — |
+| `filter_subject` | `boolean` | Yes | — |
+| `filter_body` | `boolean` | Yes | — |
+| `filter_http_body` | `boolean` | Yes | — |
+| `filter_default_fail` | `boolean` | Yes | — |
+| `badge_url` | `string \| null` | No | — |
+| `uuid` | `string` | No | — |
+| `unique_key` | `string` | No | — |
+| `channels` | `string` | No | — |
+| `timeout` | `number` | No | — |
+| `schedule` | `string` | No | — |
+| `tz` | `string` | No | — |
+
+
+
+---
+
+### get
+
+`checks.get`
+
+Get a check by UUID or read-only unique key
+
+**Risk:** `read`
+
+```ts
+await corsair.healthchecks.api.checks.get({ id: '803f680d-e89b-492b-82ef-2be7b774a92d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `tags` | `string` | Yes | — |
+| `desc` | `string` | Yes | — |
+| `grace` | `number` | Yes | — |
+| `n_pings` | `number` | Yes | — |
+| `status` | `new \| up \| down \| grace \| paused` | Yes | — |
+| `started` | `boolean` | Yes | — |
+| `last_ping` | `string \| null` | Yes | — |
+| `next_ping` | `string \| null` | Yes | — |
+| `manual_resume` | `boolean` | Yes | — |
+| `methods` | `string` | Yes | — |
+| `start_kw` | `string` | Yes | — |
+| `success_kw` | `string` | Yes | — |
+| `failure_kw` | `string` | Yes | — |
+| `filter_subject` | `boolean` | Yes | — |
+| `filter_body` | `boolean` | Yes | — |
+| `filter_http_body` | `boolean` | Yes | — |
+| `filter_default_fail` | `boolean` | Yes | — |
+| `badge_url` | `string \| null` | No | — |
+| `uuid` | `string` | No | — |
+| `unique_key` | `string` | No | — |
+| `channels` | `string` | No | — |
+| `timeout` | `number` | No | — |
+| `schedule` | `string` | No | — |
+| `tz` | `string` | No | — |
+
+
+
+---
+
+### list
+
+`checks.list`
+
+List checks, optionally filtering by slug or multiple tags
+
+**Risk:** `read`
+
+```ts
+await corsair.healthchecks.api.checks.list({
+	tag: ['production', 'backup'],
+	slug: 'db-backup',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | No | — |
+| `tag` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+{
+  name: string,
+  slug: string,
+  tags: string,
+  desc: string,
+  grace: number,
+  n_pings: number,
+  status: new | up | down | grace | paused,
+  started: boolean,
+  last_ping: string | null,
+  next_ping: string | null,
+  manual_resume: boolean,
+  methods: string,
+  start_kw: string,
+  success_kw: string,
+  failure_kw: string,
+  filter_subject: boolean,
+  filter_body: boolean,
+  filter_http_body: boolean,
+  filter_default_fail: boolean,
+  badge_url?: string | null,
+  uuid?: string,
+  unique_key?: string,
+  channels?: string,
+  timeout?: number,
+  schedule?: string,
+  tz?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### pause
+
+`checks.pause`
+
+Pause monitoring and alerts for a check
+
+**Risk:** `write`
+
+```ts
+await corsair.healthchecks.api.checks.pause({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `tags` | `string` | Yes | — |
+| `desc` | `string` | Yes | — |
+| `grace` | `number` | Yes | — |
+| `n_pings` | `number` | Yes | — |
+| `status` | `new \| up \| down \| grace \| paused` | Yes | — |
+| `started` | `boolean` | Yes | — |
+| `last_ping` | `string \| null` | Yes | — |
+| `next_ping` | `string \| null` | Yes | — |
+| `manual_resume` | `boolean` | Yes | — |
+| `methods` | `string` | Yes | — |
+| `start_kw` | `string` | Yes | — |
+| `success_kw` | `string` | Yes | — |
+| `failure_kw` | `string` | Yes | — |
+| `filter_subject` | `boolean` | Yes | — |
+| `filter_body` | `boolean` | Yes | — |
+| `filter_http_body` | `boolean` | Yes | — |
+| `filter_default_fail` | `boolean` | Yes | — |
+| `badge_url` | `string \| null` | No | — |
+| `uuid` | `string` | No | — |
+| `unique_key` | `string` | No | — |
+| `channels` | `string` | No | — |
+| `timeout` | `number` | No | — |
+| `schedule` | `string` | No | — |
+| `tz` | `string` | No | — |
+
+
+
+---
+
+### resume
+
+`checks.resume`
+
+Restart a paused check in the new state
+
+**Risk:** `write`
+
+```ts
+await corsair.healthchecks.api.checks.resume({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `tags` | `string` | Yes | — |
+| `desc` | `string` | Yes | — |
+| `grace` | `number` | Yes | — |
+| `n_pings` | `number` | Yes | — |
+| `status` | `new \| up \| down \| grace \| paused` | Yes | — |
+| `started` | `boolean` | Yes | — |
+| `last_ping` | `string \| null` | Yes | — |
+| `next_ping` | `string \| null` | Yes | — |
+| `manual_resume` | `boolean` | Yes | — |
+| `methods` | `string` | Yes | — |
+| `start_kw` | `string` | Yes | — |
+| `success_kw` | `string` | Yes | — |
+| `failure_kw` | `string` | Yes | — |
+| `filter_subject` | `boolean` | Yes | — |
+| `filter_body` | `boolean` | Yes | — |
+| `filter_http_body` | `boolean` | Yes | — |
+| `filter_default_fail` | `boolean` | Yes | — |
+| `badge_url` | `string \| null` | No | — |
+| `uuid` | `string` | No | — |
+| `unique_key` | `string` | No | — |
+| `channels` | `string` | No | — |
+| `timeout` | `number` | No | — |
+| `schedule` | `string` | No | — |
+| `tz` | `string` | No | — |
+
+
+
+---
+
+### update
+
+`checks.update`
+
+Change a check’s schedule, notifications or ping rules
+
+**Risk:** `write`
+
+```ts
+await corsair.healthchecks.api.checks.update({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d', tags: 'production backup', grace: 900 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `desc` | `string` | No | — |
+| `timeout` | `number` | No | — |
+| `grace` | `number` | No | — |
+| `schedule` | `string` | No | — |
+| `tz` | `string` | No | — |
+| `manual_resume` | `boolean` | No | — |
+| `methods` | `"" \| POST` | No | — |
+| `channels` | `string` | No | — |
+| `start_kw` | `string` | No | — |
+| `success_kw` | `string` | No | — |
+| `failure_kw` | `string` | No | — |
+| `filter_subject` | `boolean` | No | — |
+| `filter_body` | `boolean` | No | — |
+| `filter_http_body` | `boolean` | No | — |
+| `filter_default_fail` | `boolean` | No | — |
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `tags` | `string` | Yes | — |
+| `desc` | `string` | Yes | — |
+| `grace` | `number` | Yes | — |
+| `n_pings` | `number` | Yes | — |
+| `status` | `new \| up \| down \| grace \| paused` | Yes | — |
+| `started` | `boolean` | Yes | — |
+| `last_ping` | `string \| null` | Yes | — |
+| `next_ping` | `string \| null` | Yes | — |
+| `manual_resume` | `boolean` | Yes | — |
+| `methods` | `string` | Yes | — |
+| `start_kw` | `string` | Yes | — |
+| `success_kw` | `string` | Yes | — |
+| `failure_kw` | `string` | Yes | — |
+| `filter_subject` | `boolean` | Yes | — |
+| `filter_body` | `boolean` | Yes | — |
+| `filter_http_body` | `boolean` | Yes | — |
+| `filter_default_fail` | `boolean` | Yes | — |
+| `badge_url` | `string \| null` | No | — |
+| `uuid` | `string` | No | — |
+| `unique_key` | `string` | No | — |
+| `channels` | `string` | No | — |
+| `timeout` | `number` | No | — |
+| `schedule` | `string` | No | — |
+| `tz` | `string` | No | — |
+
+
+
+---
+
+## Flips
+
+### list
+
+`flips.list`
+
+List up and down transitions by age or Unix time range
+
+**Risk:** `read`
+
+```ts
+await corsair.healthchecks.api.flips.list({ id: '803f680d-e89b-492b-82ef-2be7b774a92d', seconds: 86400 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| string` | Yes | — |
+| `seconds` | `number` | No | — |
+| `start` | `number` | No | — |
+| `end` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flips` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="flips full type">
+
+```text
+{
+  timestamp: string,
+  up: 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Integrations
+
+### list
+
+`integrations.list`
+
+List notification channels that can be assigned to checks
+
+**Risk:** `read`
+
+```ts
+await corsair.healthchecks.api.integrations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  id: string,
+  name: string,
+  kind: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pings
+
+### exit
+
+`pings.exit`
+
+Report a script exit code from 0 to 255
+
+**Risk:** `destructive`
+
+```ts
+await corsair.healthchecks.api.pings.exit({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d', exitStatus: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `rid` | `string` | No | — |
+| `body` | `string` | No | — |
+| `exitStatus` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `OK` | Yes | — |
+
+
+
+---
+
+### failure
+
+`pings.failure`
+
+Report a failed run, which can notify subscribers
+
+**Risk:** `destructive`
+
+```ts
+await corsair.healthchecks.api.pings.failure({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d', body: 'Backup failed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `rid` | `string` | No | — |
+| `body` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `OK` | Yes | — |
+
+
+
+---
+
+### getBody
+
+`pings.getBody`
+
+Read the verbatim diagnostic text recorded for a ping
+
+**Risk:** `read`
+
+```ts
+await corsair.healthchecks.api.pings.getBody({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d', n: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `n` | `number` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+### list
+
+`pings.list`
+
+List recent pings, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.healthchecks.api.pings.list({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pings` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pings full type">
+
+```text
+{
+  type: string,
+  date: string,
+  n: number,
+  scheme: string,
+  remote_addr?: string | null,
+  method?: string | null,
+  ua?: string | null,
+  rid?: string | null,
+  duration?: number | null,
+  body_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### log
+
+`pings.log`
+
+Append a diagnostic log entry without changing check status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.healthchecks.api.pings.log({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d', body: 'Copy complete' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `rid` | `string` | No | — |
+| `body` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `OK` | Yes | — |
+
+
+
+---
+
+### start
+
+`pings.start`
+
+Report the start of a job run
+
+**Risk:** `destructive`
+
+```ts
+await corsair.healthchecks.api.pings.start({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d', rid: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `rid` | `string` | No | — |
+| `body` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `OK` | Yes | — |
+
+
+
+---
+
+### success
+
+`pings.success`
+
+Report successful completion of a job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.healthchecks.api.pings.success({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d', rid: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `rid` | `string` | No | — |
+| `body` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `OK` | Yes | — |
+
+
+
+---
+
+## Service
+
+### status
+
+`service.status`
+
+Check Healthchecks.io database connectivity
+
+**Risk:** `read`
+
+```ts
+await corsair.healthchecks.api.service.status({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `OK`
+
+
+---
