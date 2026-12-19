@@ -1,0 +1,259 @@
+---
+title: "Jira Service Management API: Requests"
+sidebarTitle: "Requests"
+description: "Jira Service Management API reference for Requests: 4 `jiraservicemanagement.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jira Service Management API reference](/plugins/jiraservicemanagement/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`requests.create`
+
+Create customer request. Requires write:servicedesk-request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiraservicemanagement.api.requests.create({
+	body: {
+		serviceDeskId: '12',
+		requestTypeId: '8',
+		requestFieldValues: { summary: 'Replace a keyboard' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  serviceDeskId: string,
+  requestTypeId: string,
+  requestFieldValues: Record<string, JsonValue>,
+  requestParticipants?: string[],
+  raiseOnBehalfOf?: string,
+  form?: {
+    answers: Record<string, JsonValue>
+  },
+  isAdfRequest?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `number \| string` | Yes | — |
+| `issueKey` | `string` | Yes | — |
+| `summary` | `string \| null` | No | — |
+| `requestTypeId` | `number \| string \| null` | No | — |
+| `serviceDeskId` | `number \| string \| null` | No | — |
+| `currentStatus` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currentStatus full type">
+
+```text
+{
+  status: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`requests.get`
+
+Get customer request by id or key. Requires read:servicedesk-request.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiraservicemanagement.api.requests.get({ issueIdOrKey: 'IT-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueIdOrKey` | `string` | Yes | — |
+| `expand` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `number \| string` | Yes | — |
+| `issueKey` | `string` | Yes | — |
+| `summary` | `string \| null` | No | — |
+| `requestTypeId` | `number \| string \| null` | No | — |
+| `serviceDeskId` | `number \| string \| null` | No | — |
+| `currentStatus` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currentStatus full type">
+
+```text
+{
+  status: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`requests.list`
+
+Get customer requests. Requires read:servicedesk-request.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiraservicemanagement.api.requests.list({ start: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchTerm` | `string` | No | — |
+| `requestOwnership` | `string[]` | No | — |
+| `requestStatus` | `string` | No | — |
+| `approvalStatus` | `string` | No | — |
+| `organizationId` | `number` | No | — |
+| `serviceDeskId` | `number` | No | — |
+| `serviceDeskIds` | `string[]` | No | — |
+| `requestTypeId` | `number` | No | — |
+| `expand` | `string[]` | No | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | Yes | — |
+| `isLastPage` | `boolean` | Yes | — |
+| `start` | `number \| string` | Yes | — |
+| `limit` | `number \| string` | Yes | — |
+| `size` | `number \| string` | Yes | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  issueId: number | string,
+  issueKey: string,
+  summary?: string | null,
+  requestTypeId?: number | string | null,
+  serviceDeskId?: number | string | null,
+  currentStatus?: {
+    status: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## statusHistory
+
+`requests.statusHistory`
+
+Get customer request status. Requires read:servicedesk-request.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiraservicemanagement.api.requests.statusHistory({ issueIdOrKey: 'IT-10', start: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueIdOrKey` | `string` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | Yes | — |
+| `isLastPage` | `boolean` | Yes | — |
+| `start` | `number \| string` | Yes | — |
+| `limit` | `number \| string` | Yes | — |
+| `size` | `number \| string` | Yes | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  status: string
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

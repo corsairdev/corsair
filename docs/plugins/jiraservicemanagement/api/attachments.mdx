@@ -1,0 +1,162 @@
+---
+title: "Jira Service Management API: Attachments"
+sidebarTitle: "Attachments"
+description: "Jira Service Management API reference for Attachments: 2 `jiraservicemanagement.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jira Service Management API reference](/plugins/jiraservicemanagement/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`attachments.add`
+
+Create comment with attachment. Requires write:servicedesk-request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiraservicemanagement.api.attachments.add({
+	issueIdOrKey: 'IT-10',
+	body: {
+		temporaryAttachmentIds: ['temp:10001'],
+		public: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueIdOrKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  temporaryAttachmentIds: string[],
+  public: boolean,
+  additionalComment?: {
+    body: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `object \| null` | No | — |
+| `attachments` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  id: number | string,
+  body?: string | null,
+  public?: boolean | null,
+  author?: {
+    accountId: string,
+    displayName?: string | null,
+    active?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  values: {
+    filename: string,
+    mimeType?: string | null,
+    size?: number | string | null
+  }[],
+  isLastPage: boolean,
+  start: number | string,
+  limit: number | string,
+  size: number | string,
+  _links?: {
+    next?: string | null,
+    prev?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+Get attachments for request. Requires read:servicedesk-request.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiraservicemanagement.api.attachments.list({ issueIdOrKey: 'IT-10', start: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueIdOrKey` | `string` | Yes | — |
+| `start` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | Yes | — |
+| `isLastPage` | `boolean` | Yes | — |
+| `start` | `number \| string` | Yes | — |
+| `limit` | `number \| string` | Yes | — |
+| `size` | `number \| string` | Yes | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  filename: string,
+  mimeType?: string | null,
+  size?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

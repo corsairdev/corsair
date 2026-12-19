@@ -769,6 +769,7 @@ export const BaseProviders = [
 	'jinko',
 	'jira',
 	'jiradatacenter',
+	'jiraservicemanagement',
 	'jobadder',
 	'jobber',
 	'jobdiva',
@@ -2384,6 +2385,7 @@ export const ProviderDisplayNames = {
 	jinko: 'Jinko',
 	jira: 'Jira',
 	jiradatacenter: 'Jira Data Center',
+	jiraservicemanagement: 'Jira Service Management',
 	jobadder: 'JobAdder',
 	jobber: 'Jobber',
 	jobdiva: 'JobDiva',
@@ -4006,6 +4008,7 @@ export type AllProviders =
 	| 'jinko'
 	| 'jira'
 	| 'jiradatacenter'
+	| 'jiraservicemanagement'
 	| 'jobadder'
 	| 'jobber'
 	| 'jobdiva'
