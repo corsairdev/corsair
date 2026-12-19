@@ -1003,6 +1003,7 @@ export const BaseProviders = [
 	'northflank',
 	'notion',
 	'nozbeteams',
+	'npm',
 	'ntfy',
 	'numverify',
 	'nusiiproposals',
@@ -2618,6 +2619,7 @@ export const ProviderDisplayNames = {
 	northflank: 'Northflank',
 	notion: 'Notion',
 	nozbeteams: 'Nozbe Teams',
+	npm: 'npm',
 	ntfy: 'ntfy',
 	numverify: 'Numverify',
 	nusiiproposals: 'Nusii Proposals',
@@ -4240,6 +4242,7 @@ export type AllProviders =
 	| 'northflank'
 	| 'notion'
 	| 'nozbeteams'
+	| 'npm'
 	| 'ntfy'
 	| 'numverify'
 	| 'nusiiproposals'
