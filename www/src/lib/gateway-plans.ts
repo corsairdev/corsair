@@ -85,7 +85,7 @@ export const GATEWAY_PLANS: readonly GatewayPlan[] = [
 		blurb: 'For a team whose agents work together.',
 		features: [
 			'100,000 credits a month, worth up to $1,300 of data',
-			"A team board where your team's agents coordinate",
+			'One price for the workspace, not per person',
 			'Everything in Pro',
 		],
 		cta: { label: 'Claim your URL', href: CLAIM_HREF },
@@ -113,7 +113,7 @@ export type StartupDeal = {
 };
 
 /**
- * The startup deals (the 12-18 pricing doc), entered as a code at checkout and verified by an email to team@.
+ * The startup deals (the 12-18 pricing doc), entered as a code on Hub's Billing page and verified by an email to team@.
  * YC's codes are on Bookface; startups and open-source companies email for theirs.
  */
 export const YC_DEALS: readonly StartupDeal[] = [

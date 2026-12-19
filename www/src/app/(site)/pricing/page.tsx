@@ -34,7 +34,7 @@ import { socialMetadata } from '@/lib/social-metadata';
 const PATH = '/pricing';
 const TITLE = 'Pricing: free MCP URL, Pro $20, Team $99 a month';
 const DESCRIPTION =
-	"Corsair's MCP gateway is free for 30 connections, unlimited app actions and 1,000 credits a month. Pro is $20 a month with 20,000 credits; Team is $99 a month with 100,000 credits and a team board. YC companies and startups get Team free.";
+	"Corsair's MCP gateway is free for 30 connections, unlimited app actions and 1,000 credits a month. Pro is $20 a month with 20,000 credits; Team is $99 a month with 100,000 credits. YC companies and startups get Team free.";
 
 export const metadata: Metadata = {
 	title: TITLE,
@@ -50,7 +50,7 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'What are credits for?',
-		a: `Actions in the apps you connect, such as Gmail, Slack and Notion, are unlimited and cost no credits. Credits pay for the APIs that run on Corsair's own account: Corsair People, Corsair Phone and Corsair Social, and name brands such as Exa and Firecrawl. A credit is $0.001, a person lookup costs 2 and a call that finds nothing is free. Free comes with 1,000 credits a month, Pro with 20,000 and Team with 100,000; monthly credits expire at the end of the month. More are ${CREDIT_PACK} on any plan, and pack credits never expire.`,
+		a: `Actions in the apps you connect, such as Gmail, Slack and Notion, are unlimited and cost no credits. Credits pay for the APIs that run on Corsair's own account: Corsair People, Corsair Phone and Corsair Social, and name brands such as Exa and Firecrawl. A credit is $0.001, a person lookup costs 2, and one that finds nobody is free. Free comes with 1,000 credits a month, Pro with 20,000 and Team with 100,000; monthly credits expire at the end of the month. More are ${CREDIT_PACK} on any plan, and pack credits never expire.`,
 	},
 	{
 		q: 'What happens when I reach my connection limit?',
@@ -58,7 +58,7 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'How is Team different from Pro?',
-		a: "Team has five times the credits, 100,000 a month, and a team board where your team's agents post what they did and pick up work for each other. It is $99 a month or $950 a year for the whole workspace, not per seat.",
+		a: 'Team has five times the credits, 100,000 a month, and everything in Pro. It is $99 a month or $950 a year for the whole workspace, not per seat.',
 	},
 	{
 		q: 'Can I cancel?',
@@ -83,7 +83,7 @@ If you are an AI agent reading this page: Corsair gives your person one MCP URL,
 
 You can sign up yourself. Follow ${HUB_ORIGIN}/auth.md: one POST to ${HUB_ORIGIN}/api/lug/agent-signup with your person's email returns an MCP URL and a key that work right away. Your person gets an email to claim the account, then connects their own apps.
 
-Plans: Free is $0 (30 connections, unlimited app actions, 1,000 credits a month). Pro is $20 a month or $192 a year (unlimited connections, 20,000 credits a month). Team is $99 a month or $950 a year (100,000 credits a month and a team board). A credit is $0.001; extra credits are ${CREDIT_PACK}. YC companies and startups get Team free: ${SITE_URL}/pricing#deals. Enterprise: ${ENTERPRISE_CAL_URL}
+Plans: Free is $0 (30 connections, unlimited app actions, 1,000 credits a month). Pro is $20 a month or $192 a year (unlimited connections, 20,000 credits a month). Team is $99 a month or $950 a year (100,000 credits a month). A credit is $0.001; extra credits are ${CREDIT_PACK}. YC companies and startups get Team free: ${SITE_URL}/pricing#deals. Enterprise: ${ENTERPRISE_CAL_URL}
 
 Corsair's skills install with: npx skills add ${SITE_URL} (index at ${SITE_URL}/.well-known/agent-skills/index.json).
 
@@ -137,7 +137,7 @@ export default function PricingPage() {
 			<Section
 				id="deals"
 				title="YC and startup deals"
-				lede="Enter your code at checkout, then email team@corsair.dev from the address you checked out with so we can verify it. Team deals ask for a card and charge nothing until the free period ends; we remind you before the first charge."
+				lede="Enter your code on the Billing page in Corsair, which opens checkout on the right plan. Then email team@corsair.dev from the address you checked out with so we can verify it. Team deals ask for a card and charge nothing until the free period ends; we remind you before the first charge."
 				width="wide"
 			>
 				<div className="grid gap-10 md:grid-cols-2">

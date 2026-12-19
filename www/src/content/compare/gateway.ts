@@ -57,7 +57,7 @@ const CORSAIR = {
 	paid: "Corsair People, Phone and Social, Exa, Firecrawl and other pay-per-call APIs on Corsair's accounts, paid from credits ($1.50 per 1,000).",
 	free: 'Free: 30 connections, unlimited app actions and 1,000 credits a month.',
 	paidPlans:
-		'Pro $20 a month: unlimited connections and 20,000 credits a month. Team $99 a month: 100,000 credits and a team board. Enterprise: custom.',
+		'Pro $20 a month: unlimited connections and 20,000 credits a month. Team $99 a month: 100,000 credits for the whole workspace. Enterprise: custom.',
 	builtIns:
 		'Files, memories your agents share, to-dos and your own Postgres, plus synced knowledge bases you search in one go.',
 	skills:
@@ -229,7 +229,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		metaDescription:
 			'Corsair and Zapier MCP side by side: apps, how calls are billed, built-in apps, skills, routines and approvals, with sources.',
 		intro:
-			"Zapier MCP puts Zapier's 10,000+ apps behind one MCP server, inside every Zapier plan, and lets a chat turn into a Zap. Successful tool calls use no tasks until 5 January 2027; after that each uses 1 Zapier task, so the Free plan's 100 tasks come to 100 calls a month. Corsair's Free plan includes 10,000 tool calls a month, and Corsair comes with its own files and memories.",
+			"Zapier MCP puts Zapier's 10,000+ apps behind one MCP server, inside every Zapier plan, and lets a chat turn into a Zap. Successful tool calls use no tasks until 5 January 2027; after that each uses 1 Zapier task, so the Free plan's 100 tasks come to 100 calls a month. App actions are unlimited on Corsair's Free plan, and Corsair comes with its own files and memories.",
 		rows: [
 			{
 				label: 'What it is',

@@ -121,7 +121,7 @@ export function buildHomeMarkdown(): string {
 	lines.push(
 		'## Tools with no API key, paid per call',
 		'',
-		`These run on Corsair's own key and bill each call to your credits. ${MONTHLY_FREE_CREDITS} credits are free every month, and a call that fails is refunded.`,
+		`These run on Corsair's own key and bill each call to your credits. ${MONTHLY_FREE_CREDITS.toLocaleString('en')} credits are free every month, and a call that fails is refunded.`,
 		'',
 	);
 	for (const tool of MANAGED_TOOLS.filter((t) => t.live)) {

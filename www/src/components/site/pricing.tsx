@@ -60,7 +60,7 @@ const PLANS: Plan[] = [
 		cta: { label: 'Claim your URL', href: '#claim' },
 		features: [
 			'100,000 credits a month',
-			"A team board where your team's agents coordinate",
+			'One price for the workspace, not per person',
 			'Everything in Pro',
 		],
 	},
