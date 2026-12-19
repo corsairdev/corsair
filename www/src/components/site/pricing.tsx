@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
-// Plans and features as on corsair.dev today. Yearly Pro is $192 a year ($16 a month, "Save 20%").
+// The plans in lib/gateway-plans.ts, shortened for the home page. Yearly Pro is $192 ($16 a month) and yearly Team
+// $950 ($79 a month), both "Save 20%".
 const CAL_URL = 'https://cal.com/dev-jain-ar3ec6/30min';
 
 type Plan = {
@@ -25,7 +26,11 @@ const PLANS: Plan[] = [
 		price: { monthly: '$0', yearly: '$0' },
 		blurb: 'For trying it with your own apps.',
 		cta: { label: 'Claim your URL', href: '#claim' },
-		features: ['30 connections', '10,000 tool calls a month'],
+		features: [
+			'30 connections',
+			'Unlimited app actions',
+			'1,000 credits a month',
+		],
 	},
 	{
 		name: 'Pro',
@@ -36,7 +41,7 @@ const PLANS: Plan[] = [
 		cta: { label: 'Claim your URL', href: '#claim' },
 		features: [
 			'Unlimited connections',
-			'100,000 tool calls a month',
+			'20,000 credits a month',
 			'Dedicated Slack support',
 			'Everything in Free',
 		],
@@ -47,14 +52,27 @@ const PLANS: Plan[] = [
 		lead: true,
 	},
 	{
+		name: 'Team',
+		price: { monthly: '$99', yearly: '$79' },
+		per: '/month',
+		note: { monthly: 'or $950 a year', yearly: 'billed $950 yearly' },
+		blurb: 'For a team whose agents work together.',
+		cta: { label: 'Claim your URL', href: '#claim' },
+		features: [
+			'100,000 credits a month',
+			"A team board where your team's agents coordinate",
+			'Everything in Pro',
+		],
+	},
+	{
 		name: 'Enterprise',
 		price: { monthly: 'Custom', yearly: 'Custom' },
 		blurb: 'For teams that need more seats and control.',
 		cta: { label: 'Contact us', href: CAL_URL, external: true },
 		features: [
-			'Custom seats',
+			'Custom seats and credits',
 			'Priority support with an SLA',
-			'Everything in Pro',
+			'Everything in Team',
 		],
 	},
 ];
@@ -138,6 +156,9 @@ export function Pricing() {
 			</ul>
 
 			<p className="pricing-foot">
+				YC companies and startups get Team free.{' '}
+				<Link href="/pricing#deals">See the deals</Link>
+				{' · '}
 				Building on the SDK?{' '}
 				<Link href="/developers">See Hub and SDK plans</Link>
 			</p>

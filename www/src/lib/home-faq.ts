@@ -69,7 +69,7 @@ export const FAQ_ITEMS = [
 		id: 'cost',
 		question: 'What does it cost?',
 		answer:
-			"It's free for 30 connections and 10,000 tool calls a month. Pro is $20 a month for unlimited connections and 100,000 tool calls, plus integration sharing and governance for teams.",
+			"It's free for 30 connections, unlimited app actions and 1,000 credits a month. Pro is $20 a month for unlimited connections and 20,000 credits, plus integration sharing and governance. Team is $99 a month for 100,000 credits and a team board for your agents. YC companies and startups get Team free.",
 		link: { href: '/#pricing', label: 'See the plans' },
 	},
 	{

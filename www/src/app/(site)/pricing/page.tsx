@@ -6,6 +6,7 @@ import {
 	EndCta,
 	Faq,
 	GatewayLayout,
+	H3,
 	JsonLd,
 	PageHero,
 	pageJsonLd,
@@ -14,7 +15,14 @@ import {
 	textLink,
 } from '@/components/gateway/gateway-ui';
 import { PlanGrid } from '@/components/gateway/plan-grid';
-import { DEALS_MAIL } from '@/lib/gateway-plans';
+import type { StartupDeal } from '@/lib/gateway-plans';
+import {
+	CREDIT_PACK,
+	DEALS_MAIL,
+	STARTUP_DEALS,
+	VALUE_NOTE,
+	YC_DEALS,
+} from '@/lib/gateway-plans';
 import {
 	APP_URL,
 	CLAIM_HREF,
@@ -24,9 +32,9 @@ import {
 import { socialMetadata } from '@/lib/social-metadata';
 
 const PATH = '/pricing';
-const TITLE = 'Pricing: free MCP URL, Pro $20 a month';
+const TITLE = 'Pricing: free MCP URL, Pro $20, Team $99 a month';
 const DESCRIPTION =
-	"Corsair's MCP gateway is free for 30 connections and 10,000 tool calls a month. Pro is $20 a month or $192 a year, with unlimited connections and 100,000 tool calls.";
+	"Corsair's MCP gateway is free for 30 connections, unlimited app actions and 1,000 credits a month. Pro is $20 a month with 20,000 credits; Team is $99 a month with 100,000 credits and a team board. YC companies and startups get Team free.";
 
 export const metadata: Metadata = {
 	title: TITLE,
@@ -42,19 +50,23 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'What are credits for?',
-		a: "Apps that run on Corsair's own account, such as Exa, Firecrawl and Reducto, cost credits per call, and so does the built-in AI. Free comes with 100 credits a month and Pro with 10,000. More are $5 per 1,000 on either plan.",
+		a: `Actions in the apps you connect, such as Gmail, Slack and Notion, are unlimited and cost no credits. Credits pay for the APIs that run on Corsair's own account: Corsair People, Corsair Phone and Corsair Social, and name brands such as Exa and Firecrawl. A credit is $0.001, a person lookup costs 2 and a call that finds nothing is free. Free comes with 1,000 credits a month, Pro with 20,000 and Team with 100,000; monthly credits expire at the end of the month. More are ${CREDIT_PACK} on any plan, and pack credits never expire.`,
 	},
 	{
 		q: 'What happens when I reach my connection limit?',
 		a: 'Free stops at 30. The accounts you already connected keep working, and connecting one more asks you to upgrade or disconnect another. Pro has no limit.',
 	},
 	{
-		q: 'Can I cancel Pro?',
-		a: 'Yes, from Billing in Corsair Hub. Pro stays on until the end of the month or year you paid for, then your account moves to Free.',
+		q: 'How is Team different from Pro?',
+		a: "Team has five times the credits, 100,000 a month, and a team board where your team's agents post what they did and pick up work for each other. It is $99 a month or $950 a year for the whole workspace, not per seat.",
 	},
 	{
-		q: 'Is there a YC or startup discount?',
-		a: 'Yes. YC Startup School founders and YC companies in the current batch or alumni get 50% off Pro for a year, billed monthly, plus a shared Slack channel with our team; use the code from the YC deals page. Startups under $2M in revenue get 50% off for up to 5 people. Email team@corsair.dev from your company address.',
+		q: 'Can I cancel?',
+		a: 'Yes, from Billing in Corsair Hub. Your plan stays on until the end of the month or year you paid for, then your account moves to Free.',
+	},
+	{
+		q: 'Is there a YC or startup deal?',
+		a: 'Yes. YC companies get Team free for up to 24 months, and YC programs and events get Pro free for up to 12; the codes are on the YC deals page on Bookface. Startups that raised under $5M and were founded under 2 years ago, and open-source companies, get Team free for 6 months: email team@corsair.dev for a code. After checkout, email team@corsair.dev from the address you checked out with so we can verify the deal. The deals are listed above.',
 	},
 	{
 		q: 'Is this the same account as the Corsair developer dashboard?',
@@ -71,7 +83,7 @@ If you are an AI agent reading this page: Corsair gives your person one MCP URL,
 
 You can sign up yourself. Follow ${HUB_ORIGIN}/auth.md: one POST to ${HUB_ORIGIN}/api/lug/agent-signup with your person's email returns an MCP URL and a key that work right away. Your person gets an email to claim the account, then connects their own apps.
 
-Plans: Free is $0 (30 connections, 10,000 tool calls and 100 credits a month). Pro is $20 a month or $192 a year (unlimited connections, 100,000 tool calls and 10,000 credits a month). Extra credits are $5 per 1,000. Enterprise: ${ENTERPRISE_CAL_URL}
+Plans: Free is $0 (30 connections, unlimited app actions, 1,000 credits a month). Pro is $20 a month or $192 a year (unlimited connections, 20,000 credits a month). Team is $99 a month or $950 a year (100,000 credits a month and a team board). A credit is $0.001; extra credits are ${CREDIT_PACK}. YC companies and startups get Team free: ${SITE_URL}/pricing#deals. Enterprise: ${ENTERPRISE_CAL_URL}
 
 Corsair's skills install with: npx skills add ${SITE_URL} (index at ${SITE_URL}/.well-known/agent-skills/index.json).
 
@@ -105,12 +117,11 @@ export default function PricingPage() {
 						</a>
 						.
 					</p>
+					<p>{VALUE_NOTE}</p>
 					<p>
-						YC Startup School, current batch and alumni: 50% off Pro for a year,
-						plus a shared Slack channel with our team. Startups under $2M in
-						revenue get 50% off for up to 5 people.{' '}
-						<a href={DEALS_MAIL} className={textLink}>
-							Email us
+						YC companies and startups get Team free for up to 24 months.{' '}
+						<a href="#deals" className={textLink}>
+							See the deals
 						</a>
 					</p>
 					<p>
@@ -122,6 +133,39 @@ export default function PricingPage() {
 					</p>
 				</div>
 			</PageHero>
+
+			<Section
+				id="deals"
+				title="YC and startup deals"
+				lede="Enter your code at checkout, then email team@corsair.dev from the address you checked out with so we can verify it. Team deals ask for a card and charge nothing until the free period ends; we remind you before the first charge."
+				width="wide"
+			>
+				<div className="grid gap-10 md:grid-cols-2">
+					<div>
+						<H3>YC</H3>
+						<Body className="mb-4 mt-1">
+							Codes are on the YC deals page on Bookface.
+						</Body>
+						<DealList deals={YC_DEALS} />
+					</div>
+					<div>
+						<H3>Startups and open source</H3>
+						<Body className="mb-4 mt-1">
+							<a href={DEALS_MAIL} className={textLink}>
+								Email team@corsair.dev
+							</a>{' '}
+							from your company address with your website, founding date and
+							total raised (a Crunchbase or AngelList link is enough), or your
+							public repo. We reply within one business day with your code.
+						</Body>
+						<DealList deals={STARTUP_DEALS} />
+					</div>
+				</div>
+				<Body className="mt-8">
+					One deal per company, or per person for events and programs. A later,
+					bigger deal upgrades your plan instead of stacking.
+				</Body>
+			</Section>
 
 			<Section id="questions" title="Questions">
 				<Faq items={FAQ} />
@@ -143,5 +187,20 @@ export default function PricingPage() {
 				]}
 			/>
 		</GatewayLayout>
+	);
+}
+
+function DealList({ deals }: { deals: readonly StartupDeal[] }) {
+	return (
+		<ul className="flex flex-col border-t border-border">
+			{deals.map((d) => (
+				<li key={d.who} className="border-b border-border py-4">
+					<p className="text-[15px] font-medium text-foreground">{d.who}</p>
+					<p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">
+						{d.deal}. After that: {d.after}.
+					</p>
+				</li>
+			))}
+		</ul>
 	);
 }

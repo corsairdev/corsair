@@ -54,10 +54,10 @@ const CORSAIR = {
 	connect:
 		"Paste the URL into any MCP client; it signs in with OAuth, or sends the path's key in a header. At most 11 tools however many apps are connected.",
 	apps: `${APP_COUNT} apps you sign in to, several accounts per app.`,
-	paid: "Exa, Firecrawl and other pay-per-call APIs on Corsair's accounts, paid from credits ($5 per 1,000).",
-	free: 'Free: 30 connections, 10,000 tool calls and 100 credits a month.',
+	paid: "Corsair People, Phone and Social, Exa, Firecrawl and other pay-per-call APIs on Corsair's accounts, paid from credits ($1.50 per 1,000).",
+	free: 'Free: 30 connections, unlimited app actions and 1,000 credits a month.',
 	paidPlans:
-		'Pro $20 a month: unlimited connections, 100,000 tool calls and 10,000 credits a month. Enterprise: custom.',
+		'Pro $20 a month: unlimited connections and 20,000 credits a month. Team $99 a month: 100,000 credits and a team board. Enterprise: custom.',
 	builtIns:
 		'Files, memories your agents share, to-dos and your own Postgres, plus synced knowledge bases you search in one go.',
 	skills:
@@ -249,7 +249,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'How calls are billed',
 				corsair:
-					'Each plan includes tool calls a month (10,000 on Free, 100,000 on Pro); Free has 30 connections and Pro unlimited. Credits pay only for pay-per-call APIs.',
+					'App actions are unlimited on every plan; Free has 30 connections and Pro unlimited. Credits pay only for pay-per-call APIs.',
 				them: 'Free until 5 January 2027. After that each successful tool call uses 1 task from the same pool as your Zaps. Failed calls use none.',
 			},
 			{
@@ -290,7 +290,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			'You need SOC 2 Type II, SAML SSO and SCIM today.',
 		],
 		pickCorsair: [
-			'Your agent makes a lot of calls: Corsair Free includes 10,000 tool calls a month, while Zapier Free has 100 tasks a month, 1 per call, from 5 January 2027.',
+			'Your agent makes a lot of calls: app actions are unlimited on Corsair Free, while Zapier Free has 100 tasks a month, 1 per call, from 5 January 2027.',
 			'You want files, memories and Postgres built in.',
 			'Deletes should wait for your approval by default, path by path.',
 			'You want your apps synced so one search covers all of them.',
@@ -302,7 +302,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			},
 			{
 				q: 'Does Corsair charge per call?',
-				a: "Not per call: each plan includes tool calls a month, 10,000 on Free and 100,000 on Pro. Free has 30 connections and Pro unlimited. Credits pay only for pay-per-call APIs such as Exa and Firecrawl that run on Corsair's accounts.",
+				a: "No: app actions are unlimited on every plan. Free has 30 connections and Pro unlimited. Credits pay only for pay-per-call APIs such as Exa and Firecrawl that run on Corsair's accounts.",
 			},
 		],
 		sources: [

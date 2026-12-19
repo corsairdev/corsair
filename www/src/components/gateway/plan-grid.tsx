@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { Billing } from '@/lib/gateway-plans';
 import { GATEWAY_PLANS, PRO_YEARLY_SAVING } from '@/lib/gateway-plans';
 
-/** The three plans with a Monthly / Yearly switch; only Pro has a yearly price. Monthly is what the server renders. */
+/** The four plans with a Monthly / Yearly switch; Pro and Team have yearly prices. Monthly is what the server renders. */
 export function PlanGrid() {
 	const [billing, setBilling] = useState<Billing>('month');
 	return (
@@ -37,7 +37,7 @@ export function PlanGrid() {
 				))}
 			</fieldset>
 
-			<div className="grid gap-4 md:grid-cols-3">
+			<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
 				{GATEWAY_PLANS.map((plan) => {
 					const yearly = billing === 'year' && plan.yearPrice;
 					const pro = plan.id === 'pro';
