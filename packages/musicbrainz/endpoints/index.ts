@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Request } from '../client';
 import { request } from '../client';
 import type { MusicBrainzContext } from '../index';
+import * as account from './account';
 import * as r from './resources';
 
 type Risk = 'read' | 'write' | 'destructive';
@@ -37,7 +38,9 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 		const result = output.safeParse(response);
 		if (!result.success)
 			throw new Error(
-				'Invalid MusicBrainz response. Check the requested resource and response format.',
+				riskLevel === 'read'
+					? 'Invalid MusicBrainz response. Check the requested resource and response format.'
+					: 'Invalid MusicBrainz response. Check the account before resubmitting.',
 			);
 		return result.data;
 	};
@@ -48,9 +51,7 @@ function segment(value: string | number) {
 	return encodeURIComponent(String(value));
 }
 
-const mbid = z
-	.string()
-	.regex(/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i);
+const { mbid } = account;
 const text = z.string().trim().min(1);
 const resource = z.httpUrl().refine((value) => {
 	const url = new URL(value);
@@ -121,6 +122,114 @@ function include<const T extends [string, ...string[]]>(fields: T) {
 }
 
 const operations = {
+	'account.me': operation(
+		z.strictObject({}),
+		account.profile,
+		'Verify the connected MusicBrainz editor.',
+		() => ({ path: 'oauth2/userinfo', authenticated: true }),
+	),
+	'collections.listMine': operation(
+		z.strictObject({ editor: text, ...page }),
+		account.collectionPage,
+		'List the connected editor’s collections including private collections and collaborations.',
+		(query) => ({
+			path: 'collection',
+			authenticated: true,
+			query: { ...query, inc: 'user-collections' },
+		}),
+	),
+	'collections.forEntity': operation(
+		z.strictObject({ entity: account.memberType, mbid, ...page }),
+		account.collectionPage,
+		'Find collections containing an entity, including accessible private collections.',
+		({ entity, mbid, ...query }) => ({
+			path: 'collection',
+			authenticated: true,
+			query: { ...query, [entity]: mbid, inc: 'user-collections' },
+		}),
+	),
+	'collections.getPrivate': operation(
+		z.strictObject({ mbid }),
+		account.summary,
+		'Look up a collection with the connected editor’s access.',
+		({ mbid }) => ({ path: 'collection/' + mbid, authenticated: true }),
+	),
+	'collections.listEntries': operation(
+		z.strictObject({ collection: mbid, entity: account.memberType, ...page }),
+		account.contents,
+		'Browse the members of an accessible collection by its entity type.',
+		({ collection, entity, ...query }) => ({
+			path: account.membersPath(collection, entity),
+			authenticated: true,
+			query,
+		}),
+	),
+	'collections.add': operation(
+		account.membership,
+		account.receipt,
+		'Add up to 400 entities to an existing collection.',
+		account.modifyMembership('PUT'),
+		'write',
+	),
+	'collections.remove': operation(
+		account.membership,
+		account.receipt,
+		'Remove up to 400 entities from an existing collection.',
+		account.modifyMembership('DELETE'),
+		'destructive',
+	),
+	'ratings.get': operation(
+		account.ratingId,
+		account.userRating,
+		'Read the connected editor’s rating for an entity.',
+		({ entity, mbid }) => ({
+			path: 'rating',
+			authenticated: true,
+			query: { entity, id: mbid },
+		}),
+	),
+	'ratings.set': operation(
+		account.setRating,
+		account.receipt,
+		'Set an editor rating from 1 to 100.',
+		(target) => account.submitRating(target, target.rating),
+		'write',
+	),
+	'ratings.clear': operation(
+		account.clearRating,
+		account.receipt,
+		'Remove the editor’s rating from an entity.',
+		(target) => account.submitRating(target, 0),
+		'destructive',
+	),
+	'tags.get': operation(
+		account.tagId,
+		account.userTags,
+		'Read the editor’s tag names for an entity.',
+		({ entity, mbid }) => ({
+			path: 'tag',
+			authenticated: true,
+			query: { entity, id: mbid },
+		}),
+	),
+	'tags.vote': operation(
+		account.vote,
+		account.receipt,
+		'Upvote or downvote specific tags without replacing other votes.',
+		(target) => account.submitTags(target, target.votes),
+		'write',
+	),
+	'tags.withdraw': operation(
+		account.withdraw,
+		account.receipt,
+		'Withdraw the editor’s votes for specific tags.',
+		(target) =>
+			account.submitTags(
+				target,
+				target.tags.map((name) => ({ name, vote: 'withdraw' })),
+			),
+		'destructive',
+	),
 	'areas.get': operation(
 		z.strictObject({
 			mbid,
@@ -817,8 +926,25 @@ export const musicbrainzEndpoints = {
 	},
 	annotations: { search: operations['annotations.search'].endpoint },
 	cdStubs: { search: operations['cdStubs.search'].endpoint },
-	tags: { search: operations['tags.search'].endpoint },
+	account: { me: operations['account.me'].endpoint },
+	ratings: {
+		get: operations['ratings.get'].endpoint,
+		set: operations['ratings.set'].endpoint,
+		clear: operations['ratings.clear'].endpoint,
+	},
+	tags: {
+		search: operations['tags.search'].endpoint,
+		get: operations['tags.get'].endpoint,
+		vote: operations['tags.vote'].endpoint,
+		withdraw: operations['tags.withdraw'].endpoint,
+	},
 	collections: {
+		listMine: operations['collections.listMine'].endpoint,
+		forEntity: operations['collections.forEntity'].endpoint,
+		getPrivate: operations['collections.getPrivate'].endpoint,
+		listEntries: operations['collections.listEntries'].endpoint,
+		add: operations['collections.add'].endpoint,
+		remove: operations['collections.remove'].endpoint,
 		get: operations['collections.get'].endpoint,
 		browse: operations['collections.browse'].endpoint,
 		byEditor: operations['collections.byEditor'].endpoint,

@@ -1,8 +1,14 @@
 displayName: MusicBrainz
 domain: musicbrainz.org
 category: data
-description: "Search music metadata, match recordings and works by standard identifiers and browse related artists, releases, credits and public collections."
+description: "Search music metadata, match recordings and works, browse credits and manage your collections, ratings and tag votes."
 
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: MusicBrainz OAuth 2 access token, needed_for: account verification and private collections or submissions }
+  check:
+    op: account.me
 overviewNote: |
   Use `musicbrainz()` without credentials for public JSON data from the [MusicBrainz Web Service v2](https://musicbrainz.org/doc/MusicBrainz_API). The module serializes requests and waits at least one second between starts, including calls from separate clients. Coordinate rate limiting across workers or servers that share your application or public IP. Follow the [rate limit rules](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting). Non-commercial use is free. Commercial operators should arrange appropriate [access with MetaBrainz](https://metabrainz.org/supporters/account-type).
 
@@ -10,13 +16,51 @@ overviewNote: |
 
   To see more, use `browse` with the related entity’s type and MBID. Read search totals from `count` and browse totals from the entity-specific count field, such as `release-count`. Advance `offset` by the number of returned records. A release page may contain fewer records than requested due to MusicBrainz’s track limit. Stop at the total or an empty page.
 
-  Use `codes` for ISRC, ISWC or disc IDs. URL lookups pass the resource as data to MusicBrainz. The client never visits those URLs. The scope is public catalog data. Authenticated submissions, private collections, data replication and change feeds are excluded.
+  Use `codes` for ISRC, ISWC or disc IDs. URL lookups pass the resource as data to MusicBrainz. The client never visits those URLs.
+
+  Supply a user [OAuth 2 access token](https://musicbrainz.org/doc/Development/OAuth2) as `key` for authenticated actions. Request the `profile` scope for the connection check and add only the scopes needed for your use case. Use `collection` for private collection reads and membership changes, `rating` for personal ratings and `tag` for tag votes. Tokens expire according to `expires_in` (typically one hour). Your application must refresh or replace the access token. Public operations stay anonymous.
+
+  Pass the editor name from `account.me` (`result.sub`) to `collections.listMine`. Use `collections.getPrivate` to identify the collection type and `collections.listEntries` to page through members. Use `release-group` for a release group. An empty page can omit the member array. Collections must already exist and membership changes require owner or collaborator access.
+
+  Every [submission](https://musicbrainz.org/doc/MusicBrainz_API#Submitting_data) needs your application's name and version as `client`, such as `ExamplePlayer-1.0`. Replace all sample values before use. Add or remove up to 400 MBIDs of the same type per request. The server acknowledges the request without reporting individual changes. Verify membership after an uncertain result. The plugin sends each submission once.
+
+  Set a rating from 1 to 100 or use `ratings.clear` to remove it. Tag votes affect shared counts. Use explicit upvotes or downvotes and withdraw only the votes you intend to remove. The plugin builds XML from validated values and requests JSON responses. It does not submit catalog edits.
 examples:
   read:
     path: artists.get
     title: "Look up an artist by MusicBrainz ID"
     args: {"mbid": "5b11f4ce-a62d-471e-81fc-a69a8278c7da"}
+  write:
+    path: collections.add
+    title: "Add releases to an existing collection"
+    args: {"client": "example.app-0.4.7", "collection": "f4784850-3844-11e0-9e42-0800200c9a66", "entity": "release", "mbids": ["455641ea-fff4-49f6-8fb4-49f961d8f1ad", "c410a773-c6eb-4bc0-9df8-042fe6645c63"]}
 apiExamples:
+  account.me:
+    args: {}
+  collections.listMine:
+    args: {"editor": "rob", "limit": 10, "offset": 0}
+  collections.forEntity:
+    args: {"entity": "release", "mbid": "455641ea-fff4-49f6-8fb4-49f961d8f1ad", "limit": 10}
+  collections.getPrivate:
+    args: {"mbid": "f4784850-3844-11e0-9e42-0800200c9a66"}
+  collections.listEntries:
+    args: {"collection": "f4784850-3844-11e0-9e42-0800200c9a66", "entity": "release", "limit": 1, "offset": 0}
+  collections.add:
+    args: {"client": "example.app-0.4.7", "collection": "f4784850-3844-11e0-9e42-0800200c9a66", "entity": "release", "mbids": ["455641ea-fff4-49f6-8fb4-49f961d8f1ad", "c410a773-c6eb-4bc0-9df8-042fe6645c63"]}
+  collections.remove:
+    args: {"client": "example.app-0.4.7", "collection": "f4784850-3844-11e0-9e42-0800200c9a66", "entity": "release-group", "mbids": ["455641ea-fff4-49f6-8fb4-49f961d8f1ad"]}
+  ratings.get:
+    args: {"entity": "artist", "mbid": "455641ea-fff4-49f6-8fb4-49f961d8f1ad"}
+  ratings.set:
+    args: {"client": "example.app-0.4.7", "entity": "artist", "mbid": "455641ea-fff4-49f6-8fb4-49f961d8f1ad", "rating": 100}
+  ratings.clear:
+    args: {"client": "example.app-0.4.7", "entity": "recording", "mbid": "c410a773-c6eb-4bc0-9df8-042fe6645c63"}
+  tags.get:
+    args: {"entity": "recording", "mbid": "047ea202-b98d-46ae-97f7-0180a20ee5cf"}
+  tags.vote:
+    args: {"client": "example.app-0.4.7", "entity": "recording", "mbid": "047ea202-b98d-46ae-97f7-0180a20ee5cf", "votes": [{"name": "noise", "vote": "upvote"}, {"name": "pop", "vote": "downvote"}]}
+  tags.withdraw:
+    args: {"client": "example.app-0.4.7", "entity": "recording", "mbid": "047ea202-b98d-46ae-97f7-0180a20ee5cf", "tags": ["rock"]}
   areas.get:
     args: {"mbid": "45f07934-675a-46d6-a577-6f8637a411b1"}
   areas.search:

@@ -1,13 +1,57 @@
 ---
 title: "MusicBrainz API: Tags"
 sidebarTitle: "Tags"
-description: "MusicBrainz API reference for Tags: 1 `musicbrainz.api.*` operation with input and output types."
+description: "MusicBrainz API reference for Tags: 4 `musicbrainz.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [MusicBrainz API reference](/plugins/musicbrainz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## get
+
+`tags.get`
+
+Read the editor’s tag names for an entity.
+
+**Risk:** `read`
+
+```ts
+await corsair.musicbrainz.api.tags.get({ entity: 'recording', mbid: '047ea202-b98d-46ae-97f7-0180a20ee5cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `area \| artist \| event \| instrument \| label \| place \| recording \| release \| release-group \| series \| work` | Yes | — |
+| `mbid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  user-tags: {
+    name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## search
 
@@ -49,6 +93,116 @@ await corsair.musicbrainz.api.tags.search({ query: 'shoegaze', limit: 2, offset:
     name: string,
     score?: number | string
   }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## vote
+
+`tags.vote`
+
+Upvote or downvote specific tags without replacing other votes.
+
+**Risk:** `write`
+
+```ts
+await corsair.musicbrainz.api.tags.vote({
+	client: 'example.app-0.4.7',
+	entity: 'recording',
+	mbid: '047ea202-b98d-46ae-97f7-0180a20ee5cf',
+	votes: [{ name: 'noise', vote: 'upvote' }, { name: 'pop', vote: 'downvote' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `area \| artist \| event \| instrument \| label \| place \| recording \| release \| release-group \| series \| work` | Yes | — |
+| `mbid` | `string` | Yes | — |
+| `client` | `string` | Yes | — |
+| `votes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="votes full type">
+
+```text
+{
+  name: string,
+  vote: upvote | downvote
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  message: OK
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## withdraw
+
+`tags.withdraw`
+
+Withdraw the editor’s votes for specific tags.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.musicbrainz.api.tags.withdraw({
+	client: 'example.app-0.4.7',
+	entity: 'recording',
+	mbid: '047ea202-b98d-46ae-97f7-0180a20ee5cf',
+	tags: ['rock'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `area \| artist \| event \| instrument \| label \| place \| recording \| release \| release-group \| series \| work` | Yes | — |
+| `mbid` | `string` | Yes | — |
+| `client` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  message: OK
 }
 ```
 </Accordion>

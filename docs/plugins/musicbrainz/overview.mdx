@@ -1,7 +1,7 @@
 ---
 title: "MusicBrainz plugin"
 sidebarTitle: "Overview"
-description: "Search music metadata, match recordings and works by standard identifiers and browse related artists, releases, credits and public collections."
+description: "Search music metadata, match recordings and works, browse credits and manage your collections, ratings and tag votes."
 ---
 
 Use **MusicBrainz** through Corsair: one client, typed API calls.
@@ -12,11 +12,19 @@ Start with a search using a title, name or [Lucene field query](https://musicbra
 
 To see more, use `browse` with the related entity’s type and MBID. Read search totals from `count` and browse totals from the entity-specific count field, such as `release-count`. Advance `offset` by the number of returned records. A release page may contain fewer records than requested due to MusicBrainz’s track limit. Stop at the total or an empty page.
 
-Use `codes` for ISRC, ISWC or disc IDs. URL lookups pass the resource as data to MusicBrainz. The client never visits those URLs. The scope is public catalog data. Authenticated submissions, private collections, data replication and change feeds are excluded.
+Use `codes` for ISRC, ISWC or disc IDs. URL lookups pass the resource as data to MusicBrainz. The client never visits those URLs.
+
+Supply a user [OAuth 2 access token](https://musicbrainz.org/doc/Development/OAuth2) as `key` for authenticated actions. Request the `profile` scope for the connection check and add only the scopes needed for your use case. Use `collection` for private collection reads and membership changes, `rating` for personal ratings and `tag` for tag votes. Tokens expire according to `expires_in` (typically one hour). Your application must refresh or replace the access token. Public operations stay anonymous.
+
+Pass the editor name from `account.me` (`result.sub`) to `collections.listMine`. Use `collections.getPrivate` to identify the collection type and `collections.listEntries` to page through members. Use `release-group` for a release group. An empty page can omit the member array. Collections must already exist and membership changes require owner or collaborator access.
+
+Every [submission](https://musicbrainz.org/doc/MusicBrainz_API#Submitting_data) needs your application's name and version as `client`, such as `ExamplePlayer-1.0`. Replace all sample values before use. Add or remove up to 400 MBIDs of the same type per request. The server acknowledges the request without reporting individual changes. Verify membership after an uncertain result. The plugin sends each submission once.
+
+Set a rating from 1 to 100 or use `ratings.clear` to remove it. Tag votes affect shared counts. Use explicit upvotes or downvotes and withdraw only the votes you intend to remove. The plugin builds XML from validated values and requests JSON responses. It does not submit catalog edits.
 
 **What you get:**
 
-- 48 typed API operations
+- 61 typed API operations
 
 ## Setup
 
@@ -52,7 +60,9 @@ import { musicbrainz } from '@corsair-dev/musicbrainz';
 
 export const corsair = createCorsair({
 	plugins: [
-		musicbrainz(),
+		musicbrainz({
+			authType: 'api_key',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -69,7 +79,21 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 </Step>
 
 <Step title="Choose authentication">
-Auth methods depend on how you configure `musicbrainz({ ... })` — check the plugin source `*PluginOptions` type.
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the MusicBrainz API key before the first call: `pnpm corsair setup --plugin=musicbrainz --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+musicbrainz({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
 
 </Step>
 
@@ -98,9 +122,17 @@ await tenant.musicbrainz.api.artists.get({ mbid: '5b11f4ce-a62d-471e-81fc-a69a82
 ```
 
 
-**Write**
+**Add releases to an existing collection**
 
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/musicbrainz/api) reference._
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.musicbrainz.api.collections.add({
+	client: 'example.app-0.4.7',
+	collection: 'f4784850-3844-11e0-9e42-0800200c9a66',
+	entity: 'release',
+	mbids: ['455641ea-fff4-49f6-8fb4-49f961d8f1ad', 'c410a773-c6eb-4bc0-9df8-042fe6645c63'],
+});
+```
 
 
 See the full list on the [API](/plugins/musicbrainz/api) page.

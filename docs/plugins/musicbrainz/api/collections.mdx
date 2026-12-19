@@ -1,13 +1,62 @@
 ---
 title: "MusicBrainz API: Collections"
 sidebarTitle: "Collections"
-description: "MusicBrainz API reference for Collections: 3 `musicbrainz.api.*` operations with input and output types."
+description: "MusicBrainz API reference for Collections: 9 `musicbrainz.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [MusicBrainz API reference](/plugins/musicbrainz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## add
+
+`collections.add`
+
+Add up to 400 entities to an existing collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.musicbrainz.api.collections.add({
+	client: 'example.app-0.4.7',
+	collection: 'f4784850-3844-11e0-9e42-0800200c9a66',
+	entity: 'release',
+	mbids: ['455641ea-fff4-49f6-8fb4-49f961d8f1ad', 'c410a773-c6eb-4bc0-9df8-042fe6645c63'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client` | `string` | Yes | — |
+| `collection` | `string` | Yes | — |
+| `entity` | `area \| artist \| event \| genre \| instrument \| label \| place \| recording \| release \| release-group \| series \| work` | Yes | — |
+| `mbids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  message: OK
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## browse
 
@@ -119,6 +168,70 @@ await corsair.musicbrainz.api.collections.byEditor({ editor: 'rob', limit: 2 });
 
 ---
 
+## forEntity
+
+`collections.forEntity`
+
+Find collections containing an entity, including accessible private collections.
+
+**Risk:** `read`
+
+```ts
+await corsair.musicbrainz.api.collections.forEntity({ entity: 'release', mbid: '455641ea-fff4-49f6-8fb4-49f961d8f1ad', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `area \| artist \| event \| genre \| instrument \| label \| place \| recording \| release \| release-group \| series \| work` | Yes | — |
+| `mbid` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  collection-count: number | string,
+  collection-offset: number | string,
+  collections: {
+    id: string,
+    name: string,
+    editor: string,
+    entity-type?: string,
+    type?: string | null,
+    release-count?: number | string,
+    area-count?: number | string,
+    artist-count?: number | string,
+    event-count?: number | string,
+    genre-count?: number | string,
+    instrument-count?: number | string,
+    label-count?: number | string,
+    place-count?: number | string,
+    recording-count?: number | string,
+    release-group-count?: number | string,
+    series-count?: number | string,
+    work-count?: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## get
 
 `collections.get`
@@ -156,6 +269,288 @@ await corsair.musicbrainz.api.collections.get({ mbid: 'd56ce1c3-f145-4c63-a37a-f
   entity-type?: string,
   type?: string | null,
   release-count?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrivate
+
+`collections.getPrivate`
+
+Look up a collection with the connected editor’s access.
+
+**Risk:** `read`
+
+```ts
+await corsair.musicbrainz.api.collections.getPrivate({ mbid: 'f4784850-3844-11e0-9e42-0800200c9a66' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mbid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  name: string,
+  editor: string,
+  entity-type?: string,
+  type?: string | null,
+  release-count?: number | string,
+  area-count?: number | string,
+  artist-count?: number | string,
+  event-count?: number | string,
+  genre-count?: number | string,
+  instrument-count?: number | string,
+  label-count?: number | string,
+  place-count?: number | string,
+  recording-count?: number | string,
+  release-group-count?: number | string,
+  series-count?: number | string,
+  work-count?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntries
+
+`collections.listEntries`
+
+Browse the members of an accessible collection by its entity type.
+
+**Risk:** `read`
+
+```ts
+await corsair.musicbrainz.api.collections.listEntries({
+	collection: 'f4784850-3844-11e0-9e42-0800200c9a66',
+	entity: 'release',
+	limit: 1,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | — |
+| `entity` | `area \| artist \| event \| genre \| instrument \| label \| place \| recording \| release \| release-group \| series \| work` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  name: string,
+  editor: string,
+  entity-type?: string,
+  type?: string | null,
+  release-count?: number | string,
+  area-count?: number | string,
+  artist-count?: number | string,
+  event-count?: number | string,
+  genre-count?: number | string,
+  instrument-count?: number | string,
+  label-count?: number | string,
+  place-count?: number | string,
+  recording-count?: number | string,
+  release-group-count?: number | string,
+  series-count?: number | string,
+  work-count?: number | string,
+  areas?: {
+    id: string,
+    name: string
+  }[],
+  artists?: {
+    id: string,
+    name: string
+  }[],
+  events?: {
+    id: string,
+    name: string
+  }[],
+  genres?: {
+    id: string,
+    name: string
+  }[],
+  instruments?: {
+    id: string,
+    name: string
+  }[],
+  labels?: {
+    id: string,
+    name: string
+  }[],
+  places?: {
+    id: string,
+    name: string
+  }[],
+  recordings?: {
+    id: string,
+    title: string
+  }[],
+  releases?: {
+    id: string,
+    title: string
+  }[],
+  release-groups?: {
+    id: string,
+    title: string
+  }[],
+  series?: {
+    id: string,
+    name: string
+  }[],
+  works?: {
+    id: string,
+    title: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMine
+
+`collections.listMine`
+
+List the connected editor’s collections including private collections and collaborations.
+
+**Risk:** `read`
+
+```ts
+await corsair.musicbrainz.api.collections.listMine({ editor: 'rob', limit: 10, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `editor` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  collection-count: number | string,
+  collection-offset: number | string,
+  collections: {
+    id: string,
+    name: string,
+    editor: string,
+    entity-type?: string,
+    type?: string | null,
+    release-count?: number | string,
+    area-count?: number | string,
+    artist-count?: number | string,
+    event-count?: number | string,
+    genre-count?: number | string,
+    instrument-count?: number | string,
+    label-count?: number | string,
+    place-count?: number | string,
+    recording-count?: number | string,
+    release-group-count?: number | string,
+    series-count?: number | string,
+    work-count?: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`collections.remove`
+
+Remove up to 400 entities from an existing collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.musicbrainz.api.collections.remove({
+	client: 'example.app-0.4.7',
+	collection: 'f4784850-3844-11e0-9e42-0800200c9a66',
+	entity: 'release-group',
+	mbids: ['455641ea-fff4-49f6-8fb4-49f961d8f1ad'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client` | `string` | Yes | — |
+| `collection` | `string` | Yes | — |
+| `entity` | `area \| artist \| event \| genre \| instrument \| label \| place \| recording \| release \| release-group \| series \| work` | Yes | — |
+| `mbids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  message: OK
 }
 ```
 </Accordion>

@@ -7,7 +7,9 @@ beforeEach(() => {
 	if (
 		basename(expect.getState().testPath) === 'api.test.ts' &&
 		(process.env.MUSICBRAINZ_PUBLIC_TESTS === '1' ||
-			process.env.MUSICBRAINZ_SEARCH_TESTS === '1')
+			process.env.MUSICBRAINZ_SEARCH_TESTS === '1' ||
+			(process.env.MUSICBRAINZ_AUTH_TESTS === '1' &&
+				process.env.MUSICBRAINZ_ACCESS_TOKEN))
 	)
 		return;
 	globalThis.fetch = async () => {

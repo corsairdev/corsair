@@ -1,8 +1,9 @@
-import { createCorsair } from 'corsair/core';
+import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { musicbrainz, musicbrainzEndpointSchemas } from './index';
 
-const plugin = musicbrainz();
+const key = 'fixture-access';
+const plugin = musicbrainz({ key, permissions: { mode: 'open' } });
 const api = createCorsair({ plugins: [plugin] }).musicbrainz.api;
 const docs = require('./plugin-docs.yaml') as {
 	apiExamples: Record<string, { args: unknown }>;
@@ -14,7 +15,8 @@ type Wire = {
 	path: string;
 	query: Record<string, string>;
 	fixture: unknown;
-	body?: object;
+	xml?: string;
+	authenticated?: boolean;
 	risk: string;
 
 	code: number;
@@ -43,8 +45,18 @@ it('exercises every operation and example', () => {
 	);
 });
 for (const name of Object.keys(cases) as Operation[]) {
-	const { method, path, query, fixture, args, body, risk, code, raw } =
-		cases[name];
+	const {
+		method,
+		path,
+		query,
+		fixture,
+		args,
+		xml,
+		authenticated,
+		risk,
+		code,
+		raw,
+	} = cases[name];
 	it(name + ' matches the HTTP contract and approval level', async () => {
 		const reply =
 			code === 204
@@ -71,23 +83,34 @@ for (const name of Object.keys(cases) as Operation[]) {
 		const [target, init] = wire.mock.calls[0]!;
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe(
-			'https://musicbrainz.org/ws/2/' + path,
+			name === 'account.me'
+				? 'https://musicbrainz.org/oauth2/userinfo'
+				: 'https://musicbrainz.org/ws/2/' + path,
 		);
 		expect(Object.fromEntries(url.searchParams)).toEqual(query);
 		expect(init?.method).toBe(method);
 		expect(init?.redirect).toBe('manual');
-		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			body,
-		);
+		expect(init?.credentials).toBe('omit');
+		expect(init?.body).toEqual(xml);
+		expect(String(target)).not.toContain(key);
 		const headers = new Headers(init?.headers);
-		expect(headers.has('authorization')).toBe(false);
+		expect(headers.get('authorization')).toBe(
+			authenticated ? 'Bearer ' + key : null,
+		);
+		expect(headers.get('accept')).toBe('application/json');
+		expect(headers.get('content-type')).toBe(
+			xml ? 'application/xml; charset=UTF-8' : null,
+		);
 		expect(headers.get('user-agent')).toContain('https://corsair.dev');
 	});
 	it(name + ' rejects a malformed response', async () => {
-		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(null));
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(null));
 		await expect(invoke(name, args)).rejects.toThrow(
 			/Invalid MusicBrainz response/,
 		);
+		expect(mock).toHaveBeenCalledTimes(1);
 	});
 }
 it.each([401, 403, 429, 503])(
@@ -179,3 +202,238 @@ for (const name of Object.keys(additional) as Operation[])
 			);
 		expect(result.success).toBe(true);
 	});
+
+const client = 'ExamplePlayer-1.0';
+const recording = {
+	mbid: '047ea202-b98d-46ae-97f7-0180a20ee5cf',
+	entity: 'recording' as const,
+};
+const membership = {
+	client,
+	collection: 'f4784850-3844-11e0-9e42-0800200c9a66',
+	entity: recording.entity,
+	mbids: [recording.mbid],
+};
+
+it('keeps anonymous reads available and rejects private access before fetching', async () => {
+	const anonymous = createCorsair({
+		plugins: [musicbrainz({ permissions: { mode: 'open' } })],
+	}).musicbrainz.api;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(cases['artists.get'].fixture));
+	await anonymous.artists.get({ mbid: '5b11f4ce-a62d-471e-81fc-a69a8278c7da' });
+	expect(
+		new Headers(wire.mock.calls[0]?.[1]?.headers).has('authorization'),
+	).toBe(false);
+	await expect(anonymous.account.me({})).rejects.toBeInstanceOf(
+		AuthMissingError,
+	);
+	await expect(anonymous.collections.add(membership)).rejects.toBeInstanceOf(
+		AuthMissingError,
+	);
+	await expect(anonymous.ratings.get(recording)).rejects.toBeInstanceOf(
+		AuthMissingError,
+	);
+	await expect(
+		anonymous.tags.withdraw({ ...recording, client, tags: ['pop'] }),
+	).rejects.toBeInstanceOf(AuthMissingError);
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+it('only uses the optional token for the confirmed unnamed default account', async () => {
+	const build = plugin.keyBuilder!;
+	const resolve = (
+		tenantId: string,
+		hasExplicitAccount?: boolean,
+		value?: string,
+	) =>
+		build(
+			{
+				tenantId,
+				hasExplicitAccount,
+				keys: { get_api_key: async () => value },
+			} as unknown as Parameters<typeof build>[0],
+			'endpoint',
+		);
+	await expect(resolve('default', false)).resolves.toBe(key);
+	await expect(resolve('default', true)).resolves.toBe('');
+	await expect(resolve('default')).resolves.toBe('');
+	await expect(resolve('other', false)).resolves.toBe('');
+	await expect(resolve('other', true, 'stored-token')).resolves.toBe(
+		'stored-token',
+	);
+	await expect(resolve('default', false, 'stored-token')).resolves.toBe(
+		'stored-token',
+	);
+	await expect(
+		resolve('default', false, 'token\r\nheader'),
+	).rejects.toBeInstanceOf(AuthMissingError);
+});
+
+it('does not pass email, token or additional profile fields through the connection check', async () => {
+	const profile = {
+		sub: 'rob',
+		profile: 'https://musicbrainz.org/user/rob',
+		metabrainz_user_id: '1',
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			...profile,
+			email: 'private@example.org',
+			access_token: key,
+			website: 'private',
+		}),
+	);
+	await expect(api.account.me({})).resolves.toEqual({ result: profile });
+});
+
+it('preserves nullable ratings, empty tag results and a page with no collection members', async () => {
+	const entry = {
+		id: membership.collection,
+		editor: 'rob',
+		name: 'Favorites',
+		'recording-count': 2,
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ 'user-rating': { value: null } }))
+		.mockResolvedValueOnce(Response.json({ 'user-tags': [] }))
+		.mockResolvedValueOnce(Response.json({ ...entry, description: 'private' }));
+	await expect(api.ratings.get(recording)).resolves.toEqual({
+		result: { 'user-rating': { value: null } },
+	});
+	await expect(api.tags.get(recording)).resolves.toEqual({
+		result: { 'user-tags': [] },
+	});
+	await expect(
+		api.collections.listEntries({
+			collection: membership.collection,
+			entity: 'recording',
+			offset: 2,
+		}),
+	).resolves.toEqual({ result: entry });
+});
+
+it('escapes tag text, preserves Unicode and supplies an explicit vote for every tag', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ message: 'OK' }));
+	await api.tags.vote({
+		...recording,
+		client,
+		votes: [
+			{ name: 'R&B 🎶', vote: 'upvote' },
+			{ name: '</name><user-tag>', vote: 'downvote' },
+		],
+	});
+	const body = String(wire.mock.calls[0]?.[1]?.body);
+	expect(body).toContain(
+		'<user-tag vote="upvote"><name>R&amp;B 🎶</name></user-tag>',
+	);
+	expect(body).toContain(
+		'<user-tag vote="downvote"><name>&lt;/name&gt;&lt;user-tag&gt;</name></user-tag>',
+	);
+	expect(body).not.toContain('<user-tag>');
+});
+
+it('rejects unsafe XML, invalid votes, ratings, client IDs, collection paths and oversized batches', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	const vote = (name: string) => ({ name, vote: 'upvote' as const });
+	for (const votes of [
+		[vote('')],
+		[vote('jazz, rock')],
+		[vote('rock\u0000pop')],
+		[vote('\ud800')],
+		[vote('Pop'), vote('pop')],
+		[],
+	]) {
+		await expect(
+			api.tags.vote({ ...recording, client, votes }),
+		).rejects.toThrow('Invalid MusicBrainz request');
+	}
+	for (const rating of [-1, 0, 1.5, 101]) {
+		await expect(
+			api.ratings.set({ ...recording, client, rating }),
+		).rejects.toThrow('Invalid MusicBrainz request');
+	}
+	for (const args of [
+		{ ...membership, client: 'player' },
+		{ ...membership, collection: '../collection' },
+		{ ...membership, mbids: [] },
+		{ ...membership, mbids: [recording.mbid, recording.mbid.toUpperCase()] },
+		{
+			...membership,
+			mbids: Array.from(
+				{ length: 401 },
+				(_, i) => '00000000-0000-0000-0000-' + String(i).padStart(12, '0'),
+			),
+		},
+	])
+		await expect(api.collections.add(args)).rejects.toThrow(
+			'Invalid MusicBrainz request',
+		);
+	expect(
+		musicbrainzEndpointSchemas['ratings.set'].input.safeParse({
+			...recording,
+			entity: 'release',
+			client,
+			rating: 70,
+		}).success,
+	).toBe(false);
+	expect(
+		musicbrainzEndpointSchemas['tags.vote'].input.safeParse({
+			...recording,
+			client,
+			votes: [{ name: 'rock' }],
+		}).success,
+	).toBe(false);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it.each([307, 401, 403, 429, 503])(
+	'keeps HTTP %i and Retry-After on authenticated writes without leaks or replay',
+	async (status) => {
+		const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response(key, {
+				status,
+				statusText: 'private',
+				headers: { 'Retry-After': '4' },
+			}),
+		);
+		const failure = await api.collections
+			.add(membership)
+			.catch((error: unknown) => error);
+		expect(failure).toBeInstanceOf(ApiError);
+		expect(failure).toMatchObject({ status, retryAfter: 4000 });
+		expect(JSON.stringify(failure)).not.toContain(key);
+		expect(String(failure)).not.toContain('private');
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);
+
+it('never replays a submission with a network error, malformed JSON or unrecognized receipt', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValueOnce(new Error(key))
+		.mockResolvedValueOnce(new Response(key))
+		.mockResolvedValueOnce(Response.json({ message: key }));
+	for (let count = 1; count <= 3; count++) {
+		await expect(
+			api.ratings.set({ ...recording, client, rating: 80 }),
+		).rejects.toThrow(
+			/^Invalid MusicBrainz response\. Check the account before resubmitting\.$/,
+		);
+		expect(wire).toHaveBeenCalledTimes(count);
+	}
+});
+
+it('denies authenticated writes and removals under readonly permissions', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	const readonly = createCorsair({
+		plugins: [musicbrainz({ key, permissions: { mode: 'readonly' } })],
+	}).musicbrainz.api;
+	await expect(readonly.collections.add(membership)).rejects.toThrow();
+	await expect(readonly.collections.remove(membership)).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
+});

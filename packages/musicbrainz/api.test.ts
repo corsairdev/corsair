@@ -83,3 +83,22 @@ if (!search)
 	},
 	90000,
 );
+
+const authenticated =
+	process.env.MUSICBRAINZ_AUTH_TESTS === '1' &&
+	process.env.MUSICBRAINZ_ACCESS_TOKEN;
+if (!authenticated)
+	process.stderr.write(
+		'Skipping MusicBrainz profile. Set MUSICBRAINZ_AUTH_TESTS=1 and MUSICBRAINZ_ACCESS_TOKEN with profile scope.\n',
+	);
+(authenticated ? it : it.skip)(
+	'verifies the connected MusicBrainz editor without returning profile data in assertions',
+	async () => {
+		const connected = createCorsair({
+			plugins: [musicbrainz({ key: process.env.MUSICBRAINZ_ACCESS_TOKEN })],
+		});
+		const { result } = await connected.musicbrainz.api.account.me({});
+		expect(result.sub.length > 0).toBe(true);
+	},
+	60000,
+);

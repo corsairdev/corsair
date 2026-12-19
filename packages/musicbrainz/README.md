@@ -1,6 +1,6 @@
 # @corsair-dev/musicbrainz
 
-Search music metadata, match recordings and works by standard identifiers and browse related artists, releases, credits and public collections.
+Search music metadata, match recordings and works, browse credits and manage your collections, ratings and tag votes.
 
 ## Install
 
@@ -12,6 +12,7 @@ pnpm add @corsair-dev/musicbrainz
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
+| `account.me` | `musicbrainz.api.account.me` | `read` | Verify the connected MusicBrainz editor. |
 | `annotations.search` | `musicbrainz.api.annotations.search` | `read` | Search annotations with a text or fielded Lucene query. |
 | `areas.browse` | `musicbrainz.api.areas.browse` | `read` | Browse areas linked to a single related entity. Choose its type in by and its ID in mbid. |
 | `areas.get` | `musicbrainz.api.areas.get` | `read` | Look up a area by MusicBrainz ID. |
@@ -23,9 +24,15 @@ pnpm add @corsair-dev/musicbrainz
 | `codes.disc` | `musicbrainz.api.codes.disc` | `read` | Match a MusicBrainz disc ID to releases. Exclude user-submitted CD stubs. |
 | `codes.isrc` | `musicbrainz.api.codes.isrc` | `read` | Find recordings by International Standard Recording Code. |
 | `codes.iswc` | `musicbrainz.api.codes.iswc` | `read` | Find works by International Standard Musical Work Code. |
+| `collections.add` | `musicbrainz.api.collections.add` | `write` | Add up to 400 entities to an existing collection. |
 | `collections.browse` | `musicbrainz.api.collections.browse` | `read` | Browse collections linked to a single related entity. Choose its type in by and its ID in mbid. |
 | `collections.byEditor` | `musicbrainz.api.collections.byEditor` | `read` | Find a MusicBrainz editor’s public collections. |
+| `collections.forEntity` | `musicbrainz.api.collections.forEntity` | `read` | Find collections containing an entity, including accessible private collections. |
 | `collections.get` | `musicbrainz.api.collections.get` | `read` | Look up a collection by MusicBrainz ID. |
+| `collections.getPrivate` | `musicbrainz.api.collections.getPrivate` | `read` | Look up a collection with the connected editor’s access. |
+| `collections.listEntries` | `musicbrainz.api.collections.listEntries` | `read` | Browse the members of an accessible collection by its entity type. |
+| `collections.listMine` | `musicbrainz.api.collections.listMine` | `read` | List the connected editor’s collections including private collections and collaborations. |
+| `collections.remove` | `musicbrainz.api.collections.remove` | `destructive` | Remove up to 400 entities from an existing collection. |
 | `events.browse` | `musicbrainz.api.events.browse` | `read` | Browse events linked to a single related entity. Choose its type in by and its ID in mbid. |
 | `events.get` | `musicbrainz.api.events.get` | `read` | Look up a event by MusicBrainz ID. |
 | `events.search` | `musicbrainz.api.events.search` | `read` | Search events with a text or fielded Lucene query. |
@@ -40,6 +47,9 @@ pnpm add @corsair-dev/musicbrainz
 | `places.browse` | `musicbrainz.api.places.browse` | `read` | Browse places linked to a single related entity. Choose its type in by and its ID in mbid. |
 | `places.get` | `musicbrainz.api.places.get` | `read` | Look up a place by MusicBrainz ID. |
 | `places.search` | `musicbrainz.api.places.search` | `read` | Search places with a text or fielded Lucene query. |
+| `ratings.clear` | `musicbrainz.api.ratings.clear` | `destructive` | Remove the editor’s rating from an entity. |
+| `ratings.get` | `musicbrainz.api.ratings.get` | `read` | Read the connected editor’s rating for an entity. |
+| `ratings.set` | `musicbrainz.api.ratings.set` | `write` | Set an editor rating from 1 to 100. |
 | `recordings.browse` | `musicbrainz.api.recordings.browse` | `read` | Browse recordings linked to a single related entity. Choose its type in by and its ID in mbid. |
 | `recordings.get` | `musicbrainz.api.recordings.get` | `read` | Look up a recording by MusicBrainz ID. |
 | `recordings.search` | `musicbrainz.api.recordings.search` | `read` | Search recordings with a text or fielded Lucene query. |
@@ -52,7 +62,10 @@ pnpm add @corsair-dev/musicbrainz
 | `series.browse` | `musicbrainz.api.series.browse` | `read` | Browse series linked to a single related entity. Choose its type in by and its ID in mbid. |
 | `series.get` | `musicbrainz.api.series.get` | `read` | Look up a series by MusicBrainz ID. |
 | `series.search` | `musicbrainz.api.series.search` | `read` | Search series with a text or fielded Lucene query. |
+| `tags.get` | `musicbrainz.api.tags.get` | `read` | Read the editor’s tag names for an entity. |
 | `tags.search` | `musicbrainz.api.tags.search` | `read` | Search tags with a text or fielded Lucene query. |
+| `tags.vote` | `musicbrainz.api.tags.vote` | `write` | Upvote or downvote specific tags without replacing other votes. |
+| `tags.withdraw` | `musicbrainz.api.tags.withdraw` | `destructive` | Withdraw the editor’s votes for specific tags. |
 | `urls.byResource` | `musicbrainz.api.urls.byResource` | `read` | Look up a public HTTP or HTTPS URL as a MusicBrainz entity. |
 | `urls.get` | `musicbrainz.api.urls.get` | `read` | Look up a url by MusicBrainz ID. |
 | `urls.lookupMany` | `musicbrainz.api.urls.lookupMany` | `read` | Resolve multiple resource URLs. Unknown URLs are omitted. |
@@ -63,7 +76,7 @@ pnpm add @corsair-dev/musicbrainz
 
 ## Auth
 
-Authentication depends on how you configure the plugin factory. See the full reference for supported methods.
+Auth: API key. Corsair prompts your tenant for credentials on first use.
 
 ## Webhooks
 
