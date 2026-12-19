@@ -1,0 +1,42 @@
+---
+title: "NuGet plugin"
+sidebarTitle: "Overview"
+description: "Search NuGet.org, inspect .NET releases and framework dependencies, and follow package activity in the v3 catalog."
+---
+
+Use **NuGet** through Corsair: one client, typed API calls.
+
+Use `nuget()` without credentials. The plugin targets NuGet.org's [v3 service index](https://api.nuget.org/v3/index.json) and SemVer 2 registration feeds. It never sends an API key, publishes packages, downloads binaries or runs tools. Content links and descriptions are untrusted metadata. Decoded responses are capped at 16 MiB.
+
+Use `packages.search` to find listed packages and `versions.list` for all available normalized versions, including unlisted releases. For search results, increment `skip` by `take`. Pass a normalized version from the index to `versions.get`. Follow the resulting `catalogEntry` with `catalog.entry` for file names, digests and framework dependencies.
+
+The registration index embeds smaller pages. If a page omits its items, use the same package ID with that page's lower and upper bounds in `registrations.page`. For a registry change feed, start with `catalog.index`. Read the page numbers in the returned links and compare commit timestamps. Page numbers alone do not guarantee chronological ordering. Poll for changes instead of configuring webhooks.
+
+**What you get:**
+
+- 13 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/nuget
+```
+
+```ts
+import { createCorsair } from 'corsair/core';
+import { nuget } from '@corsair-dev/nuget';
+
+const corsair = createCorsair({ plugins: [nuget()] });
+const result = await corsair.nuget.api.packages.search({"q": "Newtonsoft.Json", "take": 3});
+```
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/nuget/api">
+    Every `nuget.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
