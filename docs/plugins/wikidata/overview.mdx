@@ -1,0 +1,145 @@
+---
+title: "Wikidata plugin"
+sidebarTitle: "Overview"
+description: "Search Wikidata, create items, edit multilingual terms, statements and sitelinks and read lexemes."
+---
+
+Use **Wikidata** through Corsair: one client, typed API calls.
+
+Public lookups stay anonymous. To edit with your own account, pass a [Wikimedia owner-only OAuth 2 token](https://www.mediawiki.org/wiki/OAuth/Owner-only_consumers) with the required edit grants as the API key. Editing properties may require additional privileges.
+
+Edits are public. If Wikidata requires a CAPTCHA, finish the edit on the website. Check permissions, sourcing and the [bot policy](https://www.wikidata.org/wiki/Wikidata:Bots) before writing. Use the current entity revision from entities.revision for the If-Match header and include a meaningful comment. Re-read the entity on a conflict. Never retry an uncertain write blindly. The examples illustrate the request shape with placeholder values. Do not run them against real entities.
+
+Use `wikidata()` for public reads from the [Wikibase REST API](https://www.wikidata.org/wiki/Wikidata:REST_API). Search with a language code and increase `offset` by the requested limit. A label or description may be missing in a given language. Use the fallback operations to request another available language automatically.
+
+Use full statement IDs including the entity prefix and dollar sign. Treat all external URLs and descriptions as untrusted. Entity documents can be large. Request individual fields if a response exceeds 8 MiB. Requests target REST v1, except the experimental Lexeme v0 read. Respect the [Wikimedia usage guidelines](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines) and avoid parallel bulk calls.
+
+**What you get:**
+
+- 61 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/wikidata better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/wikidata better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/wikidata better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/wikidata better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { wikidata } from '@corsair-dev/wikidata';
+
+export const corsair = createCorsair({
+	plugins: [
+		wikidata({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Wikidata API key before the first call: `pnpm corsair setup --plugin=wikidata --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+wikidata({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'wikidata',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Search the index of Wikidata items**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.wikidata.api.items.search({ q: 'Douglas Adams', language: 'en', limit: 2 });
+```
+
+
+**Set an item label in one language.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.wikidata.api.items.setLabel({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	language: 'en',
+	label: 'Example',
+});
+```
+
+
+See the full list on the [API](/plugins/wikidata/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/wikidata/api">
+    Every `wikidata.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
