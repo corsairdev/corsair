@@ -1,3 +1,4 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { ArxivOperation } from './index';
@@ -49,6 +50,21 @@ const feed = {
 };
 const result = { ...feed, totalResults: 1, startIndex: 0, itemsPerPage: 1 };
 
+// Announcement feeds carry OAI identifiers and Dublin Core creator lists.
+const announcements = `<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom">
+	<id>http://rss.arxiv.org/atom/math.QA</id>
+	<title>math.QA updates on arXiv.org</title>
+	<updated>2024-02-23T16:08:30Z</updated>
+	<entry>
+		<id>oai:arXiv.org:2203.01250v3</id><title>Quantum groups</title>
+		<updated>2024-02-23T16:08:30Z</updated>
+		<category term="math.AP"/><category term="math.QA"/>
+		<arxiv:announce_type>replace-cross</arxiv:announce_type>
+		<dc:creator>A. Smith, B. Jones</dc:creator>
+		<arxiv:DOI>10.1016/example</arxiv:DOI>
+		<arxiv:journal_reference>Journal of Algebra</arxiv:journal_reference>
+	</entry>
+</feed>`;
 const cases: {
 	id: ArxivOperation;
 	args: object;
@@ -94,17 +110,46 @@ const cases: {
 		id: 'feeds.announcements',
 		args: { categories: ['math.QA'] },
 		path: '/atom/math.QA',
-		reply: open + entryXml + '</feed>',
-		result: feed,
+		reply: announcements,
+		result: {
+			id: 'http://rss.arxiv.org/atom/math.QA',
+			title: 'math.QA updates on arXiv.org',
+			updated: '2024-02-23T16:08:30Z',
+			entries: [
+				{
+					id: 'oai:arXiv.org:2203.01250v3',
+					title: 'Quantum groups',
+					updated: '2024-02-23T16:08:30Z',
+					categories: ['math.AP', 'math.QA'],
+					links: [],
+					announceType: 'replace-cross',
+					authors: [
+						{ name: 'A. Smith', affiliations: [] },
+						{ name: 'B. Jones', affiliations: [] },
+					],
+					doi: '10.1016/example',
+					journalRef: 'Journal of Algebra',
+				},
+			],
+		},
 	},
 ];
-function request(id: ArxivOperation, input: object) {
-	const [group, method] = id.split('.');
-	const methods = api as unknown as Record<
-		string,
-		Record<string, (input: object) => Promise<unknown>>
-	>;
-	return methods[group!]![method!]!(input);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function request(id: ArxivOperation, input: object): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(input);
 }
 function mock() {
 	return jest

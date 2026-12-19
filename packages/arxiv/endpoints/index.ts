@@ -19,6 +19,7 @@ type Endpoint<K extends ArxivOperation> = CorsairEndpoint<
 >;
 function operation<K extends ArxivOperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (args: ArxivEndpointInputs[K]) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (_ctx, args) => {
@@ -28,6 +29,7 @@ function operation<K extends ArxivOperation>(
 		const data = await run(input.data as ArxivEndpointInputs[K]);
 		const output = ArxivEndpointOutputSchemas[id].safeParse(data);
 		if (!output.success) throw new Error('Unexpected response for Arxiv ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as ArxivEndpointOutputs[K];
 	};
 }

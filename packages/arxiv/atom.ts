@@ -2,6 +2,7 @@ import { SaxesParser } from 'saxes';
 
 const atom = 'http://www.w3.org/2005/Atom';
 const arxiv = 'http://arxiv.org/schemas/atom';
+const dublinCore = 'http://purl.org/dc/elements/1.1/';
 const openSearch = 'http://a9.com/-/spec/opensearch/1.1/';
 type Field = { uri: string; local: string; value: string };
 type Person = { name?: string; affiliations: string[] };
@@ -30,7 +31,7 @@ type Feed = {
 	entries: Entry[];
 };
 
-// Parse only the documented Atom, OpenSearch and arXiv elements. Treat article
+// Parse only the documented Atom, Dublin Core, OpenSearch and arXiv elements. Treat article
 // text and external links as inert data. Prefixes can vary by feed.
 export function parseFeed(data: string): Feed {
 	const feed: Feed = { entries: [] };
@@ -115,10 +116,17 @@ export function parseFeed(data: string): Feed {
 				)
 					entry[local] = text;
 			}
+			// Announcement feeds list creators in a comma-separated Dublin Core field.
+			if (uri === dublinCore && local === 'creator') {
+				for (const name of text.split(',').map((part) => part.trim())) {
+					if (name) entry.authors.push({ name, affiliations: [] });
+				}
+			}
 			if (uri === arxiv) {
 				if (local === 'comment') entry.comment = text;
-				if (local === 'journal_ref') entry.journalRef = text;
-				if (local === 'doi') entry.doi = text;
+				if (local === 'journal_ref' || local === 'journal_reference')
+					entry.journalRef = text;
+				if (local === 'doi' || local === 'DOI') entry.doi = text;
 				if (local === 'announce_type') entry.announceType = text;
 			}
 		});
