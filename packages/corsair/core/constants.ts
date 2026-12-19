@@ -257,6 +257,7 @@ export const BaseProviders = [
 	'chatbotkit',
 	'chatfai',
 	'chatwork',
+	'checkly',
 	'checkoutcom',
 	'checkr',
 	'checkvist',
@@ -1872,6 +1873,7 @@ export const ProviderDisplayNames = {
 	chatbotkit: 'ChatBotKit',
 	chatfai: 'ChatFAI',
 	chatwork: 'Chatwork',
+	checkly: 'Checkly',
 	checkoutcom: 'Checkout.com',
 	checkr: 'Checkr',
 	checkvist: 'Checkvist',
@@ -3494,6 +3496,7 @@ export type AllProviders =
 	| 'chatbotkit'
 	| 'chatfai'
 	| 'chatwork'
+	| 'checkly'
 	| 'checkoutcom'
 	| 'checkr'
 	| 'checkvist'
