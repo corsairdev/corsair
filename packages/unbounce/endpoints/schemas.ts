@@ -53,6 +53,7 @@ const scalar = z.union([z.number(), z.string()]);
 const metadata = z.looseObject({
 	location: z.string().nullish(),
 	documentation: z.string().nullish(),
+	// Each resource defines different relationship keys and nested values.
 	related: z.record(z.string(), z.unknown()).nullish(),
 });
 const totals = metadata.extend({ count: scalar });

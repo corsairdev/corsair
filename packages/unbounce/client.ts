@@ -40,6 +40,7 @@ function stripPrivateMetadata(value: unknown): void {
 	}
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 async function exchange(
 	key: string,
 	{ method, path, query, body, ownerOnly, allowEmpty, collection }: Request,
@@ -126,6 +127,7 @@ async function exchange(
 
 // Unbounce documents both 401 and 403 for expired tokens. Handle them here
 // with the same one-read limit. Writes are never replayed.
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	key: string,
 	request: Request,

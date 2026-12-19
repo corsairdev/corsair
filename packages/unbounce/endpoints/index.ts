@@ -305,30 +305,28 @@ export const unbounceEndpoints = {
 		get: operations['users.get'].endpoint,
 	},
 };
-type OperationId = keyof typeof operations;
-function selectOperations<T>(
-	select: (entry: (typeof operations)[OperationId]) => T,
-): Record<OperationId, T> {
-	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, select(op)]),
-	) as Record<OperationId, T>;
-}
-export const unbounceEndpointSchemas = selectOperations(
-	({ input, output }) => ({
-		input,
-		output,
-	}),
-);
-export const unbounceEndpointMeta = selectOperations(
-	({ riskLevel, description }) => ({
-		riskLevel,
-		description,
-	}),
-);
+type Operation = typeof operations;
+type Field = keyof Operation[keyof Operation];
 
-export const unbounceEndpointInputSchemas = selectOperations(
-	({ input }) => input,
-);
-export const unbounceEndpointOutputSchemas = selectOperations(
-	({ output }) => output,
-);
+// Object.entries erases the link between a route and its own schemas. Each
+// projection below copies the named fields from that same route, so the
+// result can retain the per-route types without widening them to a union.
+function project<K extends Field, L extends Field>(first: K, second: L) {
+	return Object.fromEntries(
+		Object.entries(operations).map(([name, op]) => [
+			name,
+			{ [first]: op[first], [second]: op[second] },
+		]),
+	) as { [Id in keyof Operation]: Pick<Operation[Id], K | L> };
+}
+function schemas<K extends 'input' | 'output'>(field: K) {
+	// Only the selected field is extracted. Object.fromEntries loses its key-specific type.
+	return Object.fromEntries(
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as { [Id in keyof Operation]: Operation[Id][K] };
+}
+
+export const unbounceEndpointSchemas = project('input', 'output');
+export const unbounceEndpointMeta = project('riskLevel', 'description');
+export const unbounceEndpointInputSchemas = schemas('input');
+export const unbounceEndpointOutputSchemas = schemas('output');
