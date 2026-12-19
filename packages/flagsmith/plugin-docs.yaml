@@ -1,0 +1,286 @@
+displayName: Flagsmith
+domain: flagsmith.com
+description: "Manage feature flags, projects, environments, segments, targeting rules and signed change notifications."
+category: developer
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: Flagsmith API key }
+  check:
+    op: organisations.list
+overviewNote: |
+  Use a Management API token from your organisation settings. This is separate from the environment key used in a flag evaluation SDK. The connection checks `organisations.list`. Use a least-privilege token with access to the projects you intend to manage. Use `page` on paginated lists. An environment reference in a route must identify the relevant environment. Changing flags and targeting can affect production immediately.
+
+  Hub can register a signed audit receiver for a token scoped to exactly one organisation. To receive identity evaluations, configure the webhook integration for the chosen environment manually. Set a strong signing secret and store it as `webhook_signature` or use `webhookSecret` for the default tenant. Signed requests carry no independent replay timestamp. Deduplicate before taking action. Audit events omit author and log contents. Identity events contain counts only. See [audit webhooks](https://docs.flagsmith.com/administration-and-security/governance-and-compliance/audit-logs) and [identity webhooks](https://docs.flagsmith.com/third-party-integrations/webhook).
+
+  See the [Flagsmith API reference](https://api.flagsmith.com/api/v1/swagger.json).
+examples:
+  read:
+    path: organisations.list
+    title: "List organisations."
+    args: {"page":1}
+apiExamples:
+  audit.list:
+    args: {"page":1,"page_size":1}
+  audit.get:
+    args: {"id":1}
+  versions.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  environments.list:
+    args: {"page":1}
+  environments.create:
+    args: {"body":{"name":"News","project":1}}
+  environments.get:
+    args: {"environmentKey":"weekly"}
+  environments.update:
+    args: {"environmentKey":"weekly","body":{}}
+  environments.remove:
+    args: {"environmentKey":"weekly"}
+  environments.clone:
+    args: {"environmentKey":"weekly","body":{"name":"News"}}
+  environments.permissions:
+    args: {"environmentKey":"weekly"}
+  environments.traitKeys:
+    args: {"environmentKey":"weekly"}
+  cohorts.list:
+    args: {"environmentKey":"weekly"}
+  cohorts.create:
+    args: {"environmentKey":"weekly","body":{"name":"News"}}
+  cohorts.get:
+    args: {"cohort_id":1,"environmentKey":"weekly"}
+  cohorts.update:
+    args: {"cohort_id":1,"environmentKey":"weekly","body":{}}
+  experimentMetrics.list:
+    args: {"environmentKey":"weekly","page":1,"page_size":1}
+  experimentMetrics.get:
+    args: {"environmentKey":"weekly","id":1}
+  experiments.list:
+    args: {"environmentKey":"weekly","page":1,"page_size":1}
+  experimentTargets.list:
+    args: {"environmentKey":"weekly","experiment_experiment_id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  experimentTargets.get:
+    args: {"environmentKey":"weekly","experiment_experiment_id":"612f5150-0652-4036-af81-ce72e5a17c10","id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  experiments.get:
+    args: {"environmentKey":"weekly","experiment_id":1}
+  experiments.exposures:
+    args: {"environmentKey":"weekly","experiment_id":1}
+  experiments.results:
+    args: {"environmentKey":"weekly","experiment_id":1}
+  experiments.allResults:
+    args: {"environmentKey":"weekly","feature":"weekly"}
+  features.dependencies:
+    args: {"environmentKey":"weekly","feature_id":1}
+  features.dependents:
+    args: {"environmentKey":"weekly","feature_id":1}
+  environmentFlags.createOverride:
+    args: {"environmentKey":"weekly","feature_pk":1,"body":{"feature_state_value":{"type":"int"}}}
+  environmentFlags.list:
+    args: {"environmentKey":"weekly","page":1}
+  environmentFlags.create:
+    args: {"environmentKey":"weekly","body":{"feature":1}}
+  environmentFlags.get:
+    args: {"environmentKey":"weekly","id":1}
+  environmentFlags.update:
+    args: {"environmentKey":"weekly","id":1,"body":{"feature":1}}
+  environmentFlags.remove:
+    args: {"environmentKey":"weekly","id":1}
+  identities.list:
+    args: {"environmentKey":"weekly","page":1,"page_size":1}
+  overrides.list:
+    args: {"environmentKey":"weekly","identity_pk":"1","page":1}
+  overrides.create:
+    args: {"environmentKey":"weekly","identity_pk":"1","body":{"feature":1}}
+  overrides.get:
+    args: {"environmentKey":"weekly","id":1,"identity_pk":"1"}
+  overrides.update:
+    args: {"environmentKey":"weekly","id":1,"identity_pk":"1","body":{"feature":1}}
+  overrides.remove:
+    args: {"environmentKey":"weekly","id":1,"identity_pk":"1"}
+  overrides.all:
+    args: {"environmentKey":"weekly","identity_pk":"1"}
+  traits.list:
+    args: {"environmentKey":"weekly","identity_pk":1,"page":1}
+  traits.get:
+    args: {"environmentKey":"weekly","id":1,"identity_pk":1}
+  identities.get:
+    args: {"environmentKey":"weekly","id":1}
+  environments.changes:
+    args: {"environmentKey":"weekly","page":1,"page_size":1}
+  environments.metrics:
+    args: {"environmentKey":"weekly","page":1}
+  environmentHooks.list:
+    args: {"environmentKey":"weekly"}
+  environmentHooks.remove:
+    args: {"environmentKey":"weekly","id":1}
+  versions.list:
+    args: {"environment_pk":1,"feature_pk":1,"page":1,"page_size":1}
+  versions.create:
+    args: {"environment_pk":1,"feature_pk":1,"body":{}}
+  versionStates.list:
+    args: {"environment_feature_version_pk":"1","environment_pk":1,"feature_pk":1}
+  versionStates.create:
+    args: {"environment_feature_version_pk":"1","environment_pk":1,"feature_pk":1,"body":{"feature_state_value":{"type":"int"}}}
+  versionStates.update:
+    args: {"environment_feature_version_pk":"1","environment_pk":1,"feature_pk":1,"id":1,"body":{}}
+  versionStates.remove:
+    args: {"environment_feature_version_pk":"1","environment_pk":1,"feature_pk":1,"id":1}
+  versions.remove:
+    args: {"environment_pk":1,"feature_pk":1,"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  versions.publish:
+    args: {"environment_pk":1,"feature_pk":1,"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"live_from":"2026-01-01T00:00:00Z"}}
+  environments.byUuid:
+    args: {"uuid":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  featureSegments.list:
+    args: {"environment":1,"feature":1,"page":1}
+  featureSegments.create:
+    args: {"body":{"environment":1,"feature":1,"segment":1}}
+  featureSegments.get:
+    args: {"id":1}
+  featureSegments.remove:
+    args: {"id":1}
+  featureSegments.byUuid:
+    args: {"uuid":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  featureStates.list:
+    args: {"environment":1,"page":1}
+  featureStates.create:
+    args: {"body":{"environment":1,"feature":1}}
+  featureStates.update:
+    args: {"id":1,"body":{}}
+  featureStates.byUuid:
+    args: {"uuid":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  features.byUuid:
+    args: {"uuid":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  organisations.list:
+    args: {"page":1}
+  organisations.usageNotifications:
+    args: {"organisation_pk":1,"page":1}
+  groups.list:
+    args: {"organisation_pk":1,"page":1}
+  groups.get:
+    args: {"id":1,"organisation_pk":1}
+  groups.summaries:
+    args: {"organisation_pk":1}
+  metadataFields.list:
+    args: {"organisation_pk":"1","page":1}
+  metadataFields.get:
+    args: {"id":1,"organisation_pk":"1"}
+  roles.list:
+    args: {"organisation_pk":"1","page":1}
+  roles.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","organisation_pk":"1"}
+  organisations.usage:
+    args: {"organisation_pk":1}
+  organisations.totalUsage:
+    args: {"organisation_pk":1}
+  auditHooks.list:
+    args: {"organisation_pk":1,"page":1}
+  auditHooks.get:
+    args: {"id":1,"organisation_pk":1}
+  auditHooks.remove:
+    args: {"id":1,"organisation_pk":1}
+  organisations.get:
+    args: {"id":1}
+  organisations.projects:
+    args: {"id":1}
+  organisations.byUuid:
+    args: {"uuid":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  projects.list:
+    args: {}
+  projects.create:
+    args: {"body":{"name":"News","organisation":1}}
+  projects.get:
+    args: {"id":1}
+  projects.update:
+    args: {"id":1,"body":{}}
+  projects.remove:
+    args: {"id":1}
+  projects.environments:
+    args: {"id":1}
+  projects.permissions:
+    args: {"id":1}
+  changes.list:
+    args: {"page":1,"page_size":1,"project_pk":"1"}
+  changes.create:
+    args: {"project_pk":"1","body":{"segments":[{"name":"News","rules":[{"type":"ALL"}]}],"title":"News"}}
+  changes.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","project_pk":"1"}
+  changes.update:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","project_pk":"1","body":{}}
+  changes.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","project_pk":"1"}
+  features.exports:
+    args: {"page":1,"project_pk":1}
+  features.healthEvents:
+    args: {"project_pk":"1"}
+  features.healthProviders:
+    args: {"project_pk":1}
+  features.imports:
+    args: {"page":1,"project_pk":1}
+  features.list:
+    args: {"page":1,"page_size":1,"project_pk":1}
+  features.create:
+    args: {"project_pk":1,"body":{"name":"News"}}
+  features.codeReferences:
+    args: {"feature_pk":1,"project_pk":1}
+  externalResources.list:
+    args: {"feature_pk":1,"page":1,"project_pk":"1"}
+  externalResources.get:
+    args: {"feature_pk":1,"id":1,"project_pk":"1"}
+  multivariateOptions.list:
+    args: {"feature_pk":1,"page":1,"project_pk":"1"}
+  multivariateOptions.create:
+    args: {"feature_pk":1,"project_pk":"1","body":{"feature":1}}
+  multivariateOptions.get:
+    args: {"feature_pk":1,"id":1,"project_pk":"1"}
+  multivariateOptions.update:
+    args: {"feature_pk":1,"id":1,"project_pk":"1","body":{}}
+  multivariateOptions.remove:
+    args: {"feature_pk":1,"id":1,"project_pk":"1"}
+  features.get:
+    args: {"id":1,"project_pk":1}
+  features.update:
+    args: {"id":1,"project_pk":1,"body":{}}
+  features.remove:
+    args: {"id":1,"project_pk":1}
+  features.evaluations:
+    args: {"environment_id":1,"id":1,"project_pk":1}
+  projectMetadata.list:
+    args: {"page":1,"page_size":1,"project_pk":"1"}
+  projectMetadata.get:
+    args: {"id":1,"project_pk":"1"}
+  pipelines.list:
+    args: {"page":1,"page_size":1,"project_pk":"1"}
+  pipelines.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","project_pk":"1"}
+  segments.list:
+    args: {"page":1,"page_size":1,"project_pk":1}
+  segments.create:
+    args: {"project_pk":1,"body":{"name":"News","rules":[{"type":"ALL"}]}}
+  segments.get:
+    args: {"id":1,"project_pk":1}
+  segments.update:
+    args: {"id":1,"project_pk":1,"body":{}}
+  segments.remove:
+    args: {"id":1,"project_pk":1}
+  segments.features:
+    args: {"id":1,"project_pk":1}
+  segments.clone:
+    args: {"id":1,"project_pk":1,"body":{"name":"News"}}
+  segments.members:
+    args: {"environment":1,"id":1,"limit":1,"project_pk":1}
+  tags.list:
+    args: {"page":1,"project_pk":1}
+  tags.create:
+    args: {"project_pk":1,"body":{"label":"News"}}
+  tags.get:
+    args: {"id":1,"project_pk":1}
+  tags.update:
+    args: {"id":1,"project_pk":1,"body":{}}
+  tags.remove:
+    args: {"id":1,"project_pk":1}
+  tags.byUuid:
+    args: {"project_pk":1,"uuid":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  projects.byUuid:
+    args: {"uuid":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  segments.byUuid:
+    args: {"uuid":"612f5150-0652-4036-af81-ce72e5a17c10"}

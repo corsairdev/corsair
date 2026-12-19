@@ -1,0 +1,908 @@
+---
+title: "Flagsmith webhooks"
+sidebarTitle: "Webhooks"
+description: "Flagsmith incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Flagsmith plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/flagsmith/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `audit`
+  - `changeRequest` (`audit.changeRequest`)
+  - `edgeIdentity` (`audit.edgeIdentity`)
+  - `environment` (`audit.environment`)
+  - `feature` (`audit.feature`)
+  - `featureHealth` (`audit.featureHealth`)
+  - `featureState` (`audit.featureState`)
+  - `importRequest` (`audit.importRequest`)
+  - `pipeline` (`audit.pipeline`)
+  - `segment` (`audit.segment`)
+  - `version` (`audit.version`)
+- `identities`
+  - `evaluated` (`identities.evaluated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Audit
+
+### Change Request
+
+`audit.changeRequest`
+
+Flagsmith CHANGE_REQUEST notification with sensitive fields omitted.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+flagsmith({
+    webhookHooks: {
+        audit: {
+            changeRequest: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Edge Identity
+
+`audit.edgeIdentity`
+
+Flagsmith EDGE_IDENTITY notification with sensitive fields omitted.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+flagsmith({
+    webhookHooks: {
+        audit: {
+            edgeIdentity: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Environment
+
+`audit.environment`
+
+Flagsmith ENVIRONMENT notification with sensitive fields omitted.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+flagsmith({
+    webhookHooks: {
+        audit: {
+            environment: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Feature
+
+`audit.feature`
+
+Flagsmith FEATURE notification with sensitive fields omitted.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+flagsmith({
+    webhookHooks: {
+        audit: {
+            feature: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Feature Health
+
+`audit.featureHealth`
+
+Flagsmith FEATURE_HEALTH notification with sensitive fields omitted.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+flagsmith({
+    webhookHooks: {
+        audit: {
+            featureHealth: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Feature State
+
+`audit.featureState`
+
+Flagsmith FEATURE_STATE notification with sensitive fields omitted.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+flagsmith({
+    webhookHooks: {
+        audit: {
+            featureState: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Import Request
+
+`audit.importRequest`
+
+Flagsmith IMPORT_REQUEST notification with sensitive fields omitted.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+flagsmith({
+    webhookHooks: {
+        audit: {
+            importRequest: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pipeline
+
+`audit.pipeline`
+
+Flagsmith RELEASE_PIPELINE notification with sensitive fields omitted.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+flagsmith({
+    webhookHooks: {
+        audit: {
+            pipeline: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Segment
+
+`audit.segment`
+
+Flagsmith SEGMENT notification with sensitive fields omitted.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+flagsmith({
+    webhookHooks: {
+        audit: {
+            segment: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Version
+
+`audit.version`
+
+Flagsmith EF_VERSION notification with sensitive fields omitted.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+flagsmith({
+    webhookHooks: {
+        audit: {
+            version: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Identities
+
+### Evaluated
+
+`identities.evaluated`
+
+Flagsmith EVALUATED notification with sensitive fields omitted.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  related_object_type: FEATURE | FEATURE_STATE | SEGMENT | ENVIRONMENT | CHANGE_REQUEST | EDGE_IDENTITY | IMPORT_REQUEST | EF_VERSION | FEATURE_HEALTH | RELEASE_PIPELINE,
+  created_date: string,
+  related_object_id?: number | string | null,
+  related_object_uuid?: number | string | null,
+  project?: {
+    id: number | string
+  } | null
+} | {
+  identity: string,
+  flags: {
+    enabled: boolean
+  }[],
+  traits: any[],
+  segments: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+flagsmith({
+    webhookHooks: {
+        identities: {
+            evaluated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

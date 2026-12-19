@@ -1,0 +1,611 @@
+---
+title: "Flagsmith API: Environments"
+sidebarTitle: "Environments"
+description: "Flagsmith API reference for Environments: 11 `flagsmith.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Flagsmith API reference](/plugins/flagsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## byUuid
+
+`environments.byUuid`
+
+Look up environments by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.environments.byUuid({ uuid: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null \| null` | No | — |
+| `project` | `number \| string` | Yes | — |
+| `minimum_change_request_approvals` | `number \| string \| null \| null` | No | — |
+| `allow_client_traits` | `boolean \| null` | No | — |
+| `banner_text` | `string \| null \| null` | No | — |
+| `banner_colour` | `string \| null \| null` | No | — |
+| `hide_disabled_flags` | `boolean \| null \| null` | No | — |
+| `use_mv_v2_evaluation` | `boolean \| null` | No | — |
+| `use_identity_composite_key_for_hashing` | `boolean \| null` | No | — |
+| `hide_sensitive_data` | `boolean \| null` | No | — |
+| `use_v2_feature_versioning` | `boolean \| null` | No | — |
+| `use_identity_overrides_in_local_eval` | `boolean \| null` | No | — |
+| `is_creating` | `boolean \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  id?: number | string | null,
+  model_field: number | string,
+  field_value: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changes
+
+`environments.changes`
+
+Changes for environments.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.environments.changes({ environmentKey: 'weekly', page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `committed` | `boolean \| null` | No | — |
+| `environmentKey` | `string` | Yes | — |
+| `feature_id` | `number` | No | — |
+| `live_from_after` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `search` | `string` | No | — |
+| `segment_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `user` | `number \| string \| null \| null` | No | — |
+| `committed_at` | `string \| null \| null` | No | — |
+| `committed_by` | `number \| string \| null \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `live_from` | `string \| null \| null` | No | — |
+| `environment_feature_versions` | `string[] \| null` | No | — |
+| `ignore_conflicts` | `boolean \| null` | No | — |
+
+
+
+---
+
+## clone
+
+`environments.clone`
+
+Clone for environments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flagsmith.api.environments.clone({
+	environmentKey: 'weekly',
+	body: { name: 'News' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  clone_feature_states_async?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `project` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`environments.create`
+
+Create one environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flagsmith.api.environments.create({
+	body: { name: 'News', project: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  project: number,
+  allow_client_traits?: boolean,
+  banner_text?: string | null,
+  banner_colour?: string | null,
+  hide_disabled_flags?: boolean | null,
+  use_identity_composite_key_for_hashing?: boolean,
+  hide_sensitive_data?: boolean,
+  use_identity_overrides_in_local_eval?: boolean,
+  metadata?: {
+    model_field: number,
+    field_value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null \| null` | No | — |
+| `project` | `number \| string` | Yes | — |
+| `minimum_change_request_approvals` | `number \| string \| null \| null` | No | — |
+| `allow_client_traits` | `boolean \| null` | No | — |
+| `banner_text` | `string \| null \| null` | No | — |
+| `banner_colour` | `string \| null \| null` | No | — |
+| `hide_disabled_flags` | `boolean \| null \| null` | No | — |
+| `use_mv_v2_evaluation` | `boolean \| null` | No | — |
+| `use_identity_composite_key_for_hashing` | `boolean \| null` | No | — |
+| `hide_sensitive_data` | `boolean \| null` | No | — |
+| `use_v2_feature_versioning` | `boolean \| null` | No | — |
+| `use_identity_overrides_in_local_eval` | `boolean \| null` | No | — |
+| `is_creating` | `boolean \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  id?: number | string | null,
+  model_field: number | string,
+  field_value: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`environments.get`
+
+Retrieve one environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.environments.get({ environmentKey: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null \| null` | No | — |
+| `project` | `number \| string \| null` | No | — |
+| `minimum_change_request_approvals` | `number \| string \| null \| null` | No | — |
+| `allow_client_traits` | `boolean \| null` | No | — |
+| `banner_text` | `string \| null \| null` | No | — |
+| `banner_colour` | `string \| null \| null` | No | — |
+| `hide_disabled_flags` | `boolean \| null \| null` | No | — |
+| `use_mv_v2_evaluation` | `boolean \| null` | No | — |
+| `use_identity_composite_key_for_hashing` | `boolean \| null` | No | — |
+| `hide_sensitive_data` | `boolean \| null` | No | — |
+| `use_v2_feature_versioning` | `boolean \| null` | No | — |
+| `use_identity_overrides_in_local_eval` | `boolean \| null` | No | — |
+| `is_creating` | `boolean \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `total_segment_overrides` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  id?: number | string | null,
+  model_field: number | string,
+  field_value: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+List environments.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.environments.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `project` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  uuid?: string | null,
+  name: string,
+  description?: string | null | null,
+  project: number | string,
+  minimum_change_request_approvals?: number | string | null | null,
+  allow_client_traits?: boolean | null,
+  banner_text?: string | null | null,
+  banner_colour?: string | null | null,
+  hide_disabled_flags?: boolean | null | null,
+  use_mv_v2_evaluation?: boolean | null,
+  use_identity_composite_key_for_hashing?: boolean | null,
+  hide_sensitive_data?: boolean | null,
+  use_v2_feature_versioning?: boolean | null,
+  use_identity_overrides_in_local_eval?: boolean | null,
+  is_creating?: boolean | null,
+  metadata?: {
+    id?: number | string | null,
+    model_field: number | string,
+    field_value: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics
+
+`environments.metrics`
+
+Metrics for environments.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.environments.metrics({ environmentKey: 'weekly', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  metrics: {
+    value?: number | string | null,
+    description?: string | null,
+    name: string,
+    entity?: string | null,
+    rank?: number | string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## permissions
+
+`environments.permissions`
+
+Permissions for environments.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.environments.permissions({ environmentKey: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `string[] \| null` | No | — |
+| `admin` | `boolean \| null` | No | — |
+| `tag_based_permissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tag_based_permissions full type">
+
+```text
+{
+  permissions: string[],
+  tags: (number | string)[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`environments.remove`
+
+Remove one environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flagsmith.api.environments.remove({ environmentKey: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## traitKeys
+
+`environments.traitKeys`
+
+Trait keys for environments.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.environments.traitKeys({ environmentKey: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `string[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`environments.update`
+
+Update one environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flagsmith.api.environments.update({
+	environmentKey: 'weekly',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  allow_client_traits?: boolean,
+  banner_text?: string | null,
+  banner_colour?: string | null,
+  hide_disabled_flags?: boolean | null,
+  use_identity_composite_key_for_hashing?: boolean,
+  hide_sensitive_data?: boolean,
+  use_identity_overrides_in_local_eval?: boolean,
+  metadata?: {
+    model_field: number,
+    field_value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null \| null` | No | — |
+| `project` | `number \| string \| null` | No | — |
+| `minimum_change_request_approvals` | `number \| string \| null \| null` | No | — |
+| `allow_client_traits` | `boolean \| null` | No | — |
+| `banner_text` | `string \| null \| null` | No | — |
+| `banner_colour` | `string \| null \| null` | No | — |
+| `hide_disabled_flags` | `boolean \| null \| null` | No | — |
+| `use_mv_v2_evaluation` | `boolean \| null` | No | — |
+| `use_identity_composite_key_for_hashing` | `boolean \| null` | No | — |
+| `hide_sensitive_data` | `boolean \| null` | No | — |
+| `use_v2_feature_versioning` | `boolean \| null` | No | — |
+| `use_identity_overrides_in_local_eval` | `boolean \| null` | No | — |
+| `is_creating` | `boolean \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  id?: number | string | null,
+  model_field: number | string,
+  field_value: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
