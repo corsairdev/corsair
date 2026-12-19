@@ -15,6 +15,7 @@ type Endpoint<K extends ROROperation> = CorsairEndpoint<
 >;
 function operation<K extends ROROperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (args: ROREndpointInputs[K]) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (_ctx, args) => {
@@ -24,6 +25,7 @@ function operation<K extends ROROperation>(
 		const data = await run(input.data as ROREndpointInputs[K]);
 		const output = ROREndpointOutputSchemas[id].safeParse(data);
 		if (!output.success) throw new Error('Unexpected response for ROR ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as ROREndpointOutputs[K];
 	};
 }
@@ -34,7 +36,7 @@ function bare(id: string) {
 // Standard search takes literal names or external IDs. Advanced queries keep their operators.
 function literal(value: string) {
 	return value.replace(
-		/&&|\|\||[+\-=><!(){}[\]^"~*?:\\/]/g,
+		/\b(?:AND|OR|NOT)\b|&&|\|\||[+\-=><!(){}[\]^"~*?:\\/]/g,
 		(term) => '\\' + term,
 	);
 }

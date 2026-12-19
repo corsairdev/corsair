@@ -1,3 +1,4 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { ROROperation } from './index';
@@ -136,13 +137,22 @@ const cases: {
 		result: matches,
 	},
 ];
-function request(id: ROROperation, input: object) {
-	const [group, method] = id.split('.');
-	const methods = api as unknown as Record<
-		string,
-		Record<string, (input: object) => Promise<unknown>>
-	>;
-	return methods[group!]![method!]!(input);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function request(id: ROROperation, input: object): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(input);
 }
 function mock() {
 	return jest
@@ -246,12 +256,14 @@ it('escapes operators in literal searches while leaving query syntax to the adva
 	const f = mock()
 		.mockResolvedValueOnce(Response.json(directory))
 		.mockResolvedValueOnce(Response.json(directory));
-	await api.organizations.search({ query: 'A+B: (Lab) & Co.' });
+	await api.organizations.search({
+		query: 'AND A+B: (Lab) OR NOT CANDY & Co.',
+	});
 	await api.organizations.advanced({
 		expression: 'names.lang:es AND _exists_:domains',
 	});
 	expect(new URL(String(f.mock.calls[0]?.[0])).searchParams.get('query')).toBe(
-		'A\\+B\\: \\(Lab\\) & Co.',
+		'\\AND A\\+B\\: \\(Lab\\) \\OR \\NOT CANDY & Co.',
 	);
 	expect(
 		new URL(String(f.mock.calls[1]?.[0])).searchParams.get('query.advanced'),

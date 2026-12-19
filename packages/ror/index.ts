@@ -74,6 +74,8 @@ type Schemas = {
 		output: (typeof ROREndpointOutputSchemas)[K];
 	};
 };
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const rorEndpointSchemas = Object.fromEntries(
 	(Object.keys(ROREndpointInputSchemas) as ROROperation[]).map((id) => [
 		id,

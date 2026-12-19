@@ -95,6 +95,7 @@ export async function get(path: string, query: Query = {}) {
 	const { data } = await scheduled(() => read(url));
 
 	try {
+		// Keep the decoded value untrusted until its schema succeeds.
 		return JSON.parse(data) as unknown;
 	} catch {
 		throw new Error('Invalid JSON from Research Organization Registry (ROR)');
