@@ -1,3 +1,4 @@
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import {
 	AuthMissingError,
 	createCorsair,

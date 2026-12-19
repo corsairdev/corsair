@@ -15,6 +15,7 @@ function retryAfter(response: Response) {
 	if (Number.isFinite(delay)) return Math.max(0, delay);
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 async function json(response: Response, empty?: boolean): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader && empty && [200, 204].includes(response.status))

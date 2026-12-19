@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import {
@@ -22,17 +24,22 @@ const wire = require('./wire-cases.json') as Record<
 	}
 >;
 const ids = Object.keys(schemas) as Id[];
-function invoke(id: Id, args: unknown) {
-	const [group, name] = id.split('.');
-	if (!group || !name) throw new Error('Missing operation');
-	const run = (
-		api as unknown as Record<
-			string,
-			Record<string, (input: unknown) => Promise<unknown>>
-		>
-	)[group]?.[name];
-	if (!run) throw new Error('Unbound operation');
-	return run(args);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function invoke(id: Id, args: unknown): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 it('covers every operation with a documented invocation and fixture', () => {
 	for (const set of [wire, replies, docs.apiExamples, plugin.endpointMeta])
@@ -132,4 +139,26 @@ it('returns both saved page settings on a list lookup', async () => {
 	await expect(api.lists.get({ listId: 'newsletter' })).resolves.toMatchObject(
 		settings,
 	);
+});
+
+it('clears a mobile number only on an explicit empty string and validates nonempty numbers', async () => {
+	const email = 'subscriber@example.com';
+	const args = { listId: 'newsletter', email };
+	const body = { EmailAddress: email, ConsentToTrack: 'No' as const };
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null))
+		.mockResolvedValueOnce(new Response(null));
+	await api.subscribers.update({
+		...args,
+		body: { ...body, MobileNumber: '' },
+	});
+	await api.subscribers.update({ ...args, body });
+	expect(
+		wire.mock.calls.map(([, init]) => JSON.parse(String(init?.body))),
+	).toEqual([{ ...body, MobileNumber: '' }, body]);
+	await expect(
+		api.subscribers.update({ ...args, body: { ...body, MobileNumber: '123' } }),
+	).rejects.toThrow(/Invalid Campaign Monitor request/);
+	expect(wire).toHaveBeenCalledTimes(2);
 });
