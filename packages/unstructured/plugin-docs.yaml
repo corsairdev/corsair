@@ -1,0 +1,46 @@
+displayName: Unstructured
+description: "Upload and retrieve documents, parse content, extract structured fields, and manage Transform jobs."
+domain: unstructured.io
+category: developer
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true }
+  check:
+    op: jobs.list
+overviewNote: |
+  Create a [Transform API key](https://transform.unstructured.io/api-keys) and use it for every step. The jobs list checks access without processing a document. Access is scoped by this key. Transform v2 does not document signed callbacks. Poll jobs.get with the returned id.
+
+  Use files.upload with a filename and base64 file bytes. Pass the returned file_id to documents.parse or documents.extract, or supply a completed parse_id to extractions.fromParse. Schema values are JSON objects. Set output to elements before requesting table_html or coordinates. Processing can incur charges. The default wait is zero seconds. A queued response means the work has already been accepted. Check job history before repeating an ambiguous request.
+
+  This integration uses the current [Transform API](https://docs.unstructured.io/transform/api-reference). It does not target legacy workflow connectors or stream partial results. Uploads and downloads are buffered in memory.
+examples:
+  read:
+    path: jobs.list
+    title: "List recent jobs by operation or status"
+    args: {"limit":3,"cursor":"page+/=","operation":"parse","status":"completed"}
+  write:
+    path: files.upload
+    title: "Upload a document for reuse in Transform"
+    args: {"filename":"invoice.txt","base64":"SW52b2ljZQ=="}
+apiExamples:
+  jobs.list:
+    args: {"limit":3,"cursor":"page+/=","operation":"parse","status":"completed"}
+  jobs.get:
+    args: {"jobId":"9eb6c914-02a5-4c5d-8490-a06476946a38","output":"elements","include":["coordinates","table_html"]}
+  jobs.cancel:
+    args: {"jobId":"9eb6c914-02a5-4c5d-8490-a06476946a38"}
+  jobs.delete:
+    args: {"jobId":"9eb6c914-02a5-4c5d-8490-a06476946a38"}
+  files.upload:
+    args: {"filename":"invoice.txt","base64":"SW52b2ljZQ=="}
+  files.get:
+    args: {"fileId":"invoice-9eb6c914.pdf"}
+  files.delete:
+    args: {"fileId":"invoice-9eb6c914.pdf"}
+  documents.parse:
+    args: {"file_id":"invoice-9eb6c914.pdf","output":"elements","include":["table_html"],"profile":"balanced"}
+  documents.extract:
+    args: {"file_id":"invoice-9eb6c914.pdf","schema":{"type":"object","properties":{"invoice_number":{"type":"string"}}}}
+  extractions.fromParse:
+    args: {"parse_id":"9eb6c914-02a5-4c5d-8490-a06476946a38","schema":{"type":"object","properties":{"invoice_number":{"type":"string"}}}}

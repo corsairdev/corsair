@@ -1,0 +1,142 @@
+---
+title: "Unstructured plugin"
+sidebarTitle: "Overview"
+description: "Upload and retrieve documents, parse content, extract structured fields, and manage Transform jobs."
+---
+
+Use **Unstructured** through Corsair: one client, typed API calls.
+
+Create a [Transform API key](https://transform.unstructured.io/api-keys) and use it for every step. The jobs list checks access without processing a document. Access is scoped by this key. Transform v2 does not document signed callbacks. Poll jobs.get with the returned id.
+
+Use files.upload with a filename and base64 file bytes. Pass the returned file_id to documents.parse or documents.extract, or supply a completed parse_id to extractions.fromParse. Schema values are JSON objects. Set output to elements before requesting table_html or coordinates. Processing can incur charges. The default wait is zero seconds. A queued response means the work has already been accepted. Check job history before repeating an ambiguous request.
+
+This integration uses the current [Transform API](https://docs.unstructured.io/transform/api-reference). It does not target legacy workflow connectors or stream partial results. Uploads and downloads are buffered in memory.
+
+**What you get:**
+
+- 10 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/unstructured better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/unstructured better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/unstructured better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/unstructured better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { unstructured } from '@corsair-dev/unstructured';
+
+export const corsair = createCorsair({
+	plugins: [
+		unstructured({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Unstructured API key before the first call: `pnpm corsair setup --plugin=unstructured --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+unstructured({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'unstructured',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List recent jobs by operation or status**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.unstructured.api.jobs.list({
+	limit: 3,
+	cursor: 'page+/=',
+	operation: 'parse',
+	status: 'completed',
+});
+```
+
+
+**Upload a document for reuse in Transform**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.unstructured.api.files.upload({ filename: 'invoice.txt', base64: 'SW52b2ljZQ==' });
+```
+
+
+See the full list on the [API](/plugins/unstructured/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/unstructured/api">
+    Every `unstructured.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
