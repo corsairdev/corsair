@@ -10,7 +10,11 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import {
+	AuthMissingError,
+	getOAuthAccessToken,
+	ReconnectRequiredError,
+} from 'corsair/core';
 import {
 	campaignmonitorEndpointMeta,
 	campaignmonitorEndpointSchemas,
@@ -140,8 +144,18 @@ export function campaignmonitor<const T extends CampaignMonitorPluginOptions>(
 			if (source !== 'endpoint') return '';
 			if (ctx.authType === 'oauth_2') {
 				if (!ctx.keys) throw new AuthMissingError('campaignmonitor', 'oauth_2');
+				// A refresh can reject with any provider or Hub error. Core needs
+				// Hub's scoped reconnect details, but not its free-form message.
 				const sanitize = (err: unknown): never => {
 					if (err instanceof AuthMissingError) throw err;
+					if (err instanceof ReconnectRequiredError) {
+						throw new ReconnectRequiredError({
+							connectUrl: err.connectUrl,
+							plugin: err.plugin,
+							tenantId: err.tenantId,
+							reason: err.reason,
+						});
+					}
 					throw new Error('Campaign Monitor OAuth refresh failed');
 				};
 				const token = await getOAuthAccessToken(ctx, {

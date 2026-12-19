@@ -1,4 +1,8 @@
-import { AuthMissingError, createCorsair } from 'corsair/core';
+import {
+	AuthMissingError,
+	createCorsair,
+	ReconnectRequiredError,
+} from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { campaignmonitor, campaignmonitorEndpointSchemas } from './index';
 
@@ -170,3 +174,84 @@ it('keeps recipient query strings, private preview links and vendor error text o
 		}),
 	).rejects.toThrow(/Invalid Campaign Monitor response/);
 });
+
+it.each([
+	{ forced: false, connectUrl: 'https://hub.example.org/connect/scoped' },
+	{ forced: true, connectUrl: 'https://hub.example.org/connect/scoped' },
+	{ forced: false, connectUrl: null },
+])(
+	'preserves scoped reconnect information during OAuth refresh (forced=$forced)',
+	async ({ forced, connectUrl }) => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			const tenantId = 'north';
+			const id = 'campaignmonitor';
+			await createIntegrationAndAccount(db, id, tenantId);
+			const plugin = campaignmonitor({ authType: 'oauth_2' });
+			const app = createCorsair({
+				plugins: [plugin],
+				database: db,
+				kek: Buffer.alloc(32, 2).toString('base64'),
+				multiTenancy: true,
+			});
+			await app.keys.campaignmonitor.issue_new_dek();
+			const { keys } = app.withTenant(tenantId).campaignmonitor;
+			await keys.issue_new_dek();
+			await keys.set_refresh_token('before');
+			if (forced) await keys.set_access_token('first');
+			const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+				Response.json(
+					{
+						errorType: 'reconnect_required',
+						error: 'private provider detail',
+						plugin: id,
+						tenantId,
+						connectUrl,
+						reason: 'revoked',
+					},
+					{ status: 401 },
+				),
+			);
+			const build = plugin.keyBuilder!;
+			const ctx: Parameters<typeof build>[0] & {
+				_refreshAuth?: () => Promise<string>;
+			} = {
+				authType: 'oauth_2',
+				tenantId,
+				keys,
+				options: { authType: 'oauth_2' },
+				hub: {
+					apiUrl: 'https://hub.example.org',
+					projectApiKey: 'fixture',
+					signingSecret: 'fixture',
+				},
+			};
+			const refresh = async () => {
+				const initial = await build(ctx, 'endpoint');
+				if (forced) {
+					expect(initial).toBe('first');
+					return ctx._refreshAuth!();
+				}
+				return initial;
+			};
+			const error = await refresh().catch((err: Error) => err);
+			expect(error).toBeInstanceOf(ReconnectRequiredError);
+			expect(error).toMatchObject({
+				plugin: id,
+				tenantId,
+				connectUrl,
+				reason: 'revoked',
+				message: 'Reconnect required',
+			});
+			expect(String(error) + JSON.stringify(error)).not.toContain(
+				'private provider detail',
+			);
+			expect(wire).toHaveBeenCalledTimes(1);
+			expect(wire.mock.calls[0]?.[0]).toBe(
+				'https://hub.example.org/oauth/refresh',
+			);
+		} finally {
+			cleanup();
+		}
+	},
+);

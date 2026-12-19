@@ -25,6 +25,8 @@ export const list = z.object({
 	Name: text,
 	Title: text,
 	UnsubscribeSetting: text,
+	UnsubscribePage: text,
+	ConfirmationSuccessPage: text,
 	ConfirmedOptIn: z.boolean().nullish(),
 	ListName: text,
 	SubscriberState: text,

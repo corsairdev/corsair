@@ -118,3 +118,18 @@ it('rejects malformed success, transport errors and invalid JSON without leaking
 		expect(fetcher).toHaveBeenCalledTimes(i);
 	}
 });
+
+it('returns both saved page settings on a list lookup', async () => {
+	const settings = {
+		UnsubscribePage: 'https://example.org/unsubscribed',
+		ConfirmationSuccessPage: 'https://example.org/confirmed',
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ ListID: 'newsletter', ...settings }),
+		);
+	await expect(api.lists.get({ listId: 'newsletter' })).resolves.toMatchObject(
+		settings,
+	);
+});
