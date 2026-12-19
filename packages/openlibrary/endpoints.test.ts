@@ -3,7 +3,16 @@ import { ApiError } from 'corsair/http';
 import type { OpenLibraryOperation } from './index';
 import { openlibrary, openlibraryEndpointSchemas } from './index';
 
-const plugin = openlibrary({ key: 'mock-access', apiSecret: 'mock-secret' });
+const plugin = openlibrary({
+	key: 'mock-access',
+	apiSecret: 'mock-secret',
+	errorHandlers: {
+		SERVER_ERROR: {
+			match: (_, ctx) => writes.some((c) => c.id === ctx.operation),
+			handler: async () => ({ maxRetries: 1 }),
+		},
+	},
+});
 const {
 	openlibrary: { api },
 } = createCorsair({ plugins: [plugin] });
@@ -631,6 +640,75 @@ it('account.check returns only the username even for a quoted server cookie', as
 		username: 'sample_reader',
 	});
 	expect(f).toHaveBeenCalledTimes(1);
+});
+it.each(writes)(
+	'$id rejects invalid success data and never replays a write',
+	async (c) => {
+		const f = mock()
+			.mockResolvedValueOnce(loggedIn())
+			.mockResolvedValueOnce(
+				Response.json({ key: '/people/other/lists/OL97L', token: 'private' }),
+			);
+		await expect(
+			request(c.id, {
+				username: 'sample_reader',
+				...(c.suffix ? { listId: 'OL97L' } : {}),
+				...c.payload,
+			}),
+		).rejects.toThrow('Unexpected Open Library list key');
+		expect(f).toHaveBeenCalledTimes(2);
+	},
+);
+it('handles documented legacy creation and seed acknowledgements without following links', async () => {
+	const f = mock()
+		.mockResolvedValueOnce(loggedIn())
+		.mockResolvedValueOnce(
+			new Response(null, {
+				status: 201,
+				headers: { location: '/people/sample_reader/lists/OL97L' },
+			}),
+		)
+		.mockResolvedValueOnce(loggedIn())
+		.mockResolvedValueOnce(Response.json({ ok: 'true' }));
+	await expect(
+		api.lists.create({ username: 'sample_reader', name: 'Books' }),
+	).resolves.toEqual({ key: '/people/sample_reader/lists/OL97L' });
+	await expect(
+		api.lists.updateSeeds({
+			username: 'sample_reader',
+			listId: 'OL97L',
+			add: ['/books/OL7353617M'],
+		}),
+	).resolves.toEqual({ ok: 'true' });
+	expect(f).toHaveBeenCalledTimes(4);
+});
+it('normalizes search ISBNs and restricts recent edits to record metadata', async () => {
+	const edit = {
+		id: '123',
+		kind: 'edit-book',
+		timestamp: '2010-08-31T19:54:34Z',
+		changes: [{ key: '/works/OL1W', revision: 1 }],
+	};
+	const f = mock()
+		.mockResolvedValueOnce(Response.json(results))
+		.mockResolvedValueOnce(
+			Response.json([
+				{
+					...edit,
+					ip: 'omitted',
+					comment: 'omitted',
+					data: { token: 'omitted' },
+				},
+			]),
+		);
+	await api.works.search({ isbn: '978-0-14-032872-1' });
+	await expect(
+		api.changes.recent({ date: '2010-08-31', kind: 'edit-book', offset: 3 }),
+	).resolves.toEqual([edit]);
+	expect(f.mock.calls.map(([url]) => url)).toEqual([
+		'https://openlibrary.org/search.json?isbn=9780140328721',
+		'https://openlibrary.org/recentchanges/2010/08/31/edit-book.json?offset=3',
+	]);
 });
 it('rejects missing, malformed or cross-account sessions before any list write', async () => {
 	const f = mock()

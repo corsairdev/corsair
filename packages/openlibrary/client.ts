@@ -149,8 +149,8 @@ async function login(key: string | undefined) {
 		if (
 			typeof value.access !== 'string' ||
 			typeof value.secret !== 'string' ||
-			!value.access ||
-			!value.secret
+			!/^[!-~]{1,4096}$/.test(value.access) ||
+			!/^[!-~]{1,4096}$/.test(value.secret)
 		)
 			throw new Error();
 		payload = { access: value.access, secret: value.secret };
@@ -228,11 +228,29 @@ export async function changeList(
 			const match =
 				target &&
 				target.origin === base &&
+				!target.username &&
+				!target.password &&
+				!target.search &&
+				!target.hash &&
 				/^\/(?:people|user)\/([^/]+)\/lists\/(OL\d+L)$/.exec(target.pathname);
 			if (!match || match[1] !== username)
 				throw new Error('Unexpected Open Library list location');
 			return { key: '/people/' + username + '/lists/' + match[2] };
 		}
-		return parse(await body(response, 1024 * 1024));
+		if (response.status !== 200) {
+			void response.body?.cancel().catch(() => {});
+			throw new Error('Unexpected Open Library list status');
+		}
+		const result = parse(await body(response, 1024 * 1024));
+		if (result && typeof result === 'object' && 'key' in result) {
+			const prefix = '/people/' + username + '/lists/';
+			if (
+				typeof result.key !== 'string' ||
+				!result.key.startsWith(prefix) ||
+				(suffix && result.key !== prefix + suffix.split('/')[1])
+			)
+				throw new Error('Unexpected Open Library list key');
+		}
+		return result;
 	});
 }
