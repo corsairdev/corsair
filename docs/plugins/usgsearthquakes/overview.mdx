@@ -1,0 +1,123 @@
+---
+title: "USGS Earthquakes plugin"
+sidebarTitle: "Overview"
+description: "Search the USGS earthquake catalog, count matching events, get event products and read real-time GeoJSON feeds."
+---
+
+Use **USGS Earthquakes** through Corsair: one client, typed API calls.
+
+Use `usgsearthquakes()` without credentials. For recurring displays, USGS recommends the [GeoJSON summary feeds](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php). Values can change as events are reviewed. Cite the U.S. Geological Survey and check credits for contributed material.
+
+For historical queries, use the [FDSN event service](https://earthquake.usgs.gov/fdsnws/event/1/). Dates and timestamps are UTC unless an offset is provided. Without time bounds the service searches the previous 30 days. `events.search` defaults to 100 results. The first offset is 1. To advance, add the number of features returned to the offset. Pin both dates when paging. Use `events.count` for a total, and narrow large queries to stay within the 16 MiB response cap.
+
+Supply latitude and longitude with either maxradius (degrees) or maxradiuskm (kilometers) for a circle. A bounding box can cross the date line. GeoJSON point coordinates are longitude, latitude and depth in kilometers. Times in event properties are Unix milliseconds. Pass a feature's id to `events.get` as eventid. The plugin never follows links to external products.
+
+**What you get:**
+
+- 7 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/usgsearthquakes better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/usgsearthquakes better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/usgsearthquakes better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/usgsearthquakes better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { usgsearthquakes } from '@corsair-dev/usgsearthquakes';
+
+export const corsair = createCorsair({
+	plugins: [
+		usgsearthquakes(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `usgsearthquakes({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'usgsearthquakes',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Search the earthquake catalog by time, area, magnitude, depth, intensity, contributor or product with one-based pagination**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.usgsearthquakes.api.events.search({
+	starttime: '2014-01-01',
+	endtime: '2014-01-02',
+	limit: 1,
+	offset: 1,
+});
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/usgsearthquakes/api) reference._
+
+
+See the full list on the [API](/plugins/usgsearthquakes/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/usgsearthquakes/api">
+    Every `usgsearthquakes.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
