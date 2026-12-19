@@ -1,0 +1,34 @@
+displayName: Research Organization Registry (ROR)
+domain: ror.org
+category: data
+description: "Resolve ROR IDs, search research organizations, match author affiliations, and track institutional relationships and registry changes."
+overviewNote: |
+  Use ror() with the [public ROR v2 API](https://ror.readme.io/docs/rest-api). No credentials are required. Search by organization name or external ID. For unstructured author affiliations use affiliations.match, which can return several candidates or none. Only a chosen flag set to true identifies ROR’s selection.
+
+  The API returns 20 records per page and allows pages 1 through 500. ROR defaults to active records. Set allStatus to include inactive and withdrawn records. To inspect a specific record regardless of status, use organizations.get. Use the [data dump](https://ror.readme.io/docs/data-dump) for complete exports.
+
+  Always coordinate rate limits across your processes. Monitor the [client identification policy](https://ror.readme.io/docs/client-id) for future changes.
+examples:
+  read:
+    path: organizations.get
+    title: "Retrieve an organization by ROR ID, including its names, external IDs, locations, status and relationships."
+    args: {"rorId":"https://ror.org/00b30xv10"}
+apiExamples:
+  organizations.get:
+    args: {"rorId":"https://ror.org/00b30xv10"}
+  organizations.list:
+    args: {"page":1}
+  organizations.search:
+    args: {"query":"University of Pennsylvania","countryCode":"US","type":"education"}
+  organizations.advanced:
+    args: {"expression":"domains:upenn.edu"}
+  organizations.related:
+    args: {"rorId":"02en5vm52","status":"inactive"}
+  organizations.changes:
+    args: {"from":"2024-12-01","until":"2024-12-31","allStatus":true}
+  affiliations.match:
+    args: {"affiliation":"University of Pennsylvania, Philadelphia, USA"}
+apiNotes:
+  organizations.search: "Literal queries escape reserved characters automatically. To use field syntax, choose organizations.advanced."
+  organizations.advanced: "See the [advanced query guide](https://ror.readme.io/docs/api-advanced-query) for field names and escaping. Supply an expression before URL encoding."
+  affiliations.match: "[Affiliation matches](https://ror.readme.io/docs/api-affiliation) are unpaginated. Review ambiguous matches manually."
