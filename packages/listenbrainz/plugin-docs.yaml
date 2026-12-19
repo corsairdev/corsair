@@ -1,0 +1,168 @@
+displayName: ListenBrainz
+domain: listenbrainz.org
+category: social
+description: "Explore listening history, charts, recording metadata and recommendations. Submit listens, manage playlists, follow listeners and record feedback."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: ListenBrainz user token, needed_for: authenticated reads and writes }
+  check:
+    op: account.verify
+overviewNote: |
+  Use a user token from [ListenBrainz settings](https://listenbrainz.org/settings/) to submit listens, give feedback or manage playlists. Track-name matching and connected services also need the user token. Many public reads work without a token. Use the MusicBrainz username for `user` and a MusicBrainz ID for `mbid`. ListenBrainz recording MSIDs identify submissions separately from recording MBIDs. Token verification checks the response’s validity flag and omits the token.
+
+  Read `listens.list` in descending time order. Pass the oldest returned Unix timestamp as `max_ts` for older listens or use `min_ts` alone to poll for new ones. Pass `count` and `offset` for charts and playlists. A status marker of 204 means no precomputed data was available. Monitor `remaining` and pause for `resetIn` seconds when the rate limit is exhausted.
+
+  Submit listens only after half the track or four minutes, whichever comes first. Use `listens.playing` for current playback. Playlist tracks use JSPF identifiers of the form `https://musicbrainz.org/recording/<MBID>`. Read the current playlist before deleting or moving positions.
+
+  The [ListenBrainz API](https://listenbrainz.readthedocs.io/en/latest/users/api/) uses user tokens. Poll public activity for changes. The plugin does not offer a webhook receiver or music-service account linking.
+examples:
+  read:
+    path: listens.list
+    title: "Read recently played tracks"
+    args: {"user": "rob", "count": 2}
+  write:
+    path: playlists.create
+    title: "Create an empty playlist"
+    args: {"data": {"playlist": {"title": "Favourites"}}}
+apiExamples:
+  account.verify:
+    args: {}
+  users.search:
+    args: {"search_term": "rob"}
+  listens.list:
+    args: {"user": "rob", "count": 2}
+  listens.count:
+    args: {"user": "rob"}
+  listens.playingNow:
+    args: {"user": "rob"}
+  listens.latestImport:
+    args: {"user_name": "rob"}
+  listens.updateImport:
+    args: {"data": {"ts": 1551212631}}
+  listens.submit:
+    args: {"data": {"listen_type": "single", "payload": [{"listened_at": 1551212631, "track_metadata": {"artist_name": "Rick Astley", "track_name": "Never Gonna Give You Up", "release_name": "Whenever You Need Somebody"}}]}}
+  listens.importListens:
+    args: {"data": {"listen_type": "import", "payload": [{"listened_at": 1551212631, "track_metadata": {"artist_name": "Rick Astley", "track_name": "Never Gonna Give You Up", "release_name": "Whenever You Need Somebody"}}]}}
+  listens.playing:
+    args: {"data": {"listen_type": "playing_now", "payload": [{"track_metadata": {"artist_name": "Rick Astley", "track_name": "Never Gonna Give You Up", "release_name": "Whenever You Need Somebody"}}]}}
+  listens.clearPlaying:
+    args: {}
+  listens.delete:
+    args: {"data": {"listened_at": 1551212631, "recording_msid": "8f3471b5-7e6a-48da-86a9-c1c07a0f47ae"}}
+  users.following:
+    args: {"user": "rob"}
+  users.followers:
+    args: {"user": "rob"}
+  users.follow:
+    args: {"user": "rob"}
+  users.unfollow:
+    args: {"user": "rob"}
+  users.similar:
+    args: {"user": "rob"}
+  users.compare:
+    args: {"user": "rob", "other": "alice"}
+  users.services:
+    args: {"user": "rob"}
+  playlists.list:
+    args: {"user": "rob", "count": 2, "offset": 0}
+  playlists.createdFor:
+    args: {"user": "rob", "count": 2, "offset": 0}
+  playlists.collaborations:
+    args: {"user": "rob", "count": 2, "offset": 0}
+  playlists.recommendations:
+    args: {"user": "rob"}
+  playlists.searchUser:
+    args: {"user": "rob", "count": 2, "offset": 0, "query": "jazz"}
+  playlists.search:
+    args: {"query": "jazz", "count": 2, "offset": 0}
+  playlists.get:
+    args: {"playlistId": "6735d96c-299f-4762-8ec5-05df1ff5ca4c"}
+  playlists.create:
+    args: {"data": {"playlist": {"title": "Favourites"}}}
+  playlists.copy:
+    args: {"playlistId": "6735d96c-299f-4762-8ec5-05df1ff5ca4c"}
+  playlists.append:
+    args: {"playlistId": "6735d96c-299f-4762-8ec5-05df1ff5ca4c", "data": {"playlist": {"track": [{"identifier": ["https://musicbrainz.org/recording/8f3471b5-7e6a-48da-86a9-c1c07a0f47ae"]}]}}}
+  playlists.insert:
+    args: {"playlistId": "6735d96c-299f-4762-8ec5-05df1ff5ca4c", "offset": 0, "data": {"playlist": {"track": [{"identifier": ["https://musicbrainz.org/recording/8f3471b5-7e6a-48da-86a9-c1c07a0f47ae"]}]}}}
+  playlists.move:
+    args: {"playlistId": "6735d96c-299f-4762-8ec5-05df1ff5ca4c", "data": {"mbid": "8f3471b5-7e6a-48da-86a9-c1c07a0f47ae", "from": 0, "to": 2, "count": 1}}
+  playlists.remove:
+    args: {"playlistId": "6735d96c-299f-4762-8ec5-05df1ff5ca4c", "data": {"index": 0, "count": 1}}
+  playlists.delete:
+    args: {"playlistId": "6735d96c-299f-4762-8ec5-05df1ff5ca4c"}
+  statistics.artists:
+    args: {"user": "rob", "range": "week", "count": 2, "offset": 0}
+  statistics.recordings:
+    args: {"user": "rob", "range": "week", "count": 2, "offset": 0}
+  statistics.releases:
+    args: {"user": "rob", "range": "week", "count": 2, "offset": 0}
+  statistics.releaseGroups:
+    args: {"user": "rob", "range": "week", "count": 2, "offset": 0}
+  statistics.activity:
+    args: {"user": "rob", "range": "week"}
+  statistics.eraActivity:
+    args: {"user": "rob", "range": "week"}
+  statistics.artistMap:
+    args: {"user": "rob", "range": "week"}
+  statistics.artistActivity:
+    args: {"user": "rob", "range": "week"}
+  statistics.evolution:
+    args: {"user": "rob", "range": "week"}
+  charts.artists:
+    args: {"range": "week", "count": 2, "offset": 0}
+  charts.recordings:
+    args: {"range": "week", "count": 2, "offset": 0}
+  charts.releases:
+    args: {"range": "week", "count": 2, "offset": 0}
+  charts.releaseGroups:
+    args: {"range": "week", "count": 2, "offset": 0}
+  charts.activity:
+    args: {"range": "week"}
+  charts.eraActivity:
+    args: {"range": "week"}
+  charts.artistMap:
+    args: {"range": "week"}
+  charts.artistActivity:
+    args: {"range": "week"}
+  charts.evolution:
+    args: {"range": "week"}
+  statistics.hourly:
+    args: {"user": "rob"}
+  statistics.artistListeners:
+    args: {"mbid": "a74b1b7f-71a5-4011-9441-dc7410c7388a", "range": "year"}
+  statistics.releaseGroupListeners:
+    args: {"mbid": "a74b1b7f-71a5-4011-9441-dc7410c7388a", "range": "year"}
+  feedback.user:
+    args: {"user": "rob", "count": 2, "offset": 0}
+  feedback.recording:
+    args: {"mbid": "8f3471b5-7e6a-48da-86a9-c1c07a0f47ae", "count": 2, "offset": 0}
+  feedback.submission:
+    args: {"msid": "8f3471b5-7e6a-48da-86a9-c1c07a0f47ae", "count": 2, "offset": 0}
+  feedback.forRecordings:
+    args: {"user": "rob", "recording_mbids": ["8f3471b5-7e6a-48da-86a9-c1c07a0f47ae"]}
+  feedback.submit:
+    args: {"data": {"recording_mbid": "8f3471b5-7e6a-48da-86a9-c1c07a0f47ae", "score": 1}}
+  recommendations.recordings:
+    args: {"user": "rob", "count": 2, "offset": 0}
+  recommendations.feedback:
+    args: {"user": "rob", "count": 2, "offset": 0}
+  popularity.artists:
+    args: {"data": {"artist_mbids": ["a74b1b7f-71a5-4011-9441-dc7410c7388a"]}}
+  popularity.recordings:
+    args: {"data": {"recording_mbids": ["8f3471b5-7e6a-48da-86a9-c1c07a0f47ae"]}}
+  popularity.releases:
+    args: {"data": {"release_mbids": ["8f3471b5-7e6a-48da-86a9-c1c07a0f47ae"]}}
+  popularity.releaseGroups:
+    args: {"data": {"release_group_mbids": ["8f3471b5-7e6a-48da-86a9-c1c07a0f47ae"]}}
+  popularity.topRecordings:
+    args: {"artistId": "a74b1b7f-71a5-4011-9441-dc7410c7388a"}
+  metadata.lookup:
+    args: {"artist_name": "Rick Astley", "recording_name": "Never Gonna Give You Up"}
+  metadata.artists:
+    args: {"artist_mbids": ["a74b1b7f-71a5-4011-9441-dc7410c7388a"]}
+  metadata.recordings:
+    args: {"recording_mbids": ["8f3471b5-7e6a-48da-86a9-c1c07a0f47ae"]}
+  metadata.releaseGroups:
+    args: {"release_group_mbids": ["8f3471b5-7e6a-48da-86a9-c1c07a0f47ae"]}
