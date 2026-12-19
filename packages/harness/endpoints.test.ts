@@ -4,7 +4,11 @@ import { operations } from './endpoints';
 import { harness, harnessEndpointSchemas } from './index';
 
 const key = 'fixture-key';
-const plugin = harness({ key, accountId: 'account-A' });
+const plugin = harness({
+	key,
+	accountId: 'account-A',
+	permissions: { mode: 'open' },
+});
 const {
 	harness: { api },
 } = createCorsair({ plugins: [plugin] });
@@ -21,12 +25,116 @@ type Case = {
 	method: string;
 	response: unknown;
 	expected?: unknown;
-	risk: string;
+	risk: 'read' | 'write' | 'destructive';
+	ifMatch?: string;
 	body?: object;
-	status?: number;
-	binary?: boolean;
-	form?: boolean;
 };
+const account = '?accountIdentifier=account-A';
+const orgQuery = account + '&orgIdentifier=default';
+const projectQuery = orgQuery + '&projectIdentifier=sdk';
+const scope = { orgIdentifier: 'default', projectIdentifier: 'sdk' };
+const success = (data: unknown) => ({ status: 'SUCCESS', data });
+const organization = { identifier: 'engineering', name: 'Engineering' };
+const organizationDetails = {
+	organization,
+	harnessManaged: false,
+	createdAt: '1700000000000',
+};
+const project = {
+	orgIdentifier: 'default',
+	identifier: 'sdk',
+	name: 'SDK',
+	modules: ['CI' as const],
+	color: '#0066FF',
+};
+const projectResult = success({ project, isFavorite: false });
+// Identity fields from Harness's ServiceRequest sample, without deployment YAML.
+const service = {
+	orgIdentifier: 'default',
+	projectIdentifier: 's',
+	name: 'serviceName',
+	identifier: 'serviceId',
+};
+const serviceResult = success({ service });
+const environment = {
+	...scope,
+	identifier: 'staging',
+	name: 'Staging',
+	type: 'PreProduction' as const,
+};
+const environmentResult = success({ environment });
+// Harness EnvironmentGroupRequest example, rendered as JSON-compatible YAML.
+const group = {
+	name: 'environmentGroup',
+	identifier: 'environmentGroupId',
+	description: '',
+	tags: {},
+	orgIdentifier: 'default',
+	projectIdentifier: 'projectIdentifier',
+	envIdentifiers: ['EnvironmentId1', 'EnvironmentId2'],
+};
+const groupBody = {
+	orgIdentifier: group.orgIdentifier,
+	projectIdentifier: group.projectIdentifier,
+	identifier: group.identifier,
+	yaml: JSON.stringify({
+		environmentGroup: {
+			orgIdentifier: group.orgIdentifier,
+			projectIdentifier: group.projectIdentifier,
+			identifier: group.identifier,
+			name: group.name,
+			description: '',
+			tags: {},
+			envIdentifiers: group.envIdentifiers,
+		},
+	}),
+};
+const groupSelector = {
+	orgIdentifier: group.orgIdentifier,
+	projectIdentifier: group.projectIdentifier,
+	envGroupIdentifier: group.identifier,
+};
+const groupQuery = orgQuery + '&projectIdentifier=projectIdentifier';
+const groupDetails = {
+	envGroup: {
+		...group,
+		yaml: 'private',
+		gitDetails: { private: true },
+		envResponse: [],
+	},
+};
+const groupSummary = {
+	envGroup: {
+		orgIdentifier: group.orgIdentifier,
+		projectIdentifier: group.projectIdentifier,
+		identifier: group.identifier,
+		name: group.name,
+		envIdentifiers: group.envIdentifiers,
+	},
+};
+const savedFilter = {
+	...scope,
+	identifier: 'ci',
+	name: 'CI builds',
+	filterVisibility: 'OnlyCreator' as const,
+	filterProperties: {
+		filterType: 'PipelineSetup' as const,
+		pipelineIdentifiers: ['unit_tests'],
+	},
+};
+const executionFilter = {
+	...scope,
+	identifier: 'failed',
+	name: 'Failed CI builds',
+	filterVisibility: 'EveryOne' as const,
+	filterProperties: {
+		filterType: 'PipelineExecution' as const,
+		pipelineIdentifiers: ['unit_tests'],
+		inputSetIdentifiers: ['fast'],
+		status: ['Failed' as const],
+	},
+};
+
 // Includes published response examples from the provider reference.
 const cases: Case[] = [
 	{
@@ -1070,6 +1178,284 @@ const cases: Case[] = [
 			],
 		},
 	},
+	{
+		id: 'organizations.list',
+		call: () =>
+			api.organizations.list({
+				identifiers: ['engineering', 'docs'],
+				pageSize: 20,
+				pageToken: 'A+/=',
+			}),
+		path:
+			'ng/api/organizations' +
+			account +
+			'&identifiers=engineering&identifiers=docs&pageSize=20&pageToken=A%2B%2F%3D',
+		method: 'GET',
+		risk: 'read',
+		response: success({
+			content: [organizationDetails],
+			pageToken: null,
+			totalItems: 1,
+		}),
+	},
+	{
+		id: 'organizations.get',
+		call: () => api.organizations.get({ identifier: 'engineering' }),
+		path: 'ng/api/organizations/engineering' + account,
+		method: 'GET',
+		risk: 'read',
+		response: success({
+			...organizationDetails,
+			organization: { ...organization, tags: { internal: 'private' } },
+		}),
+		expected: success(organizationDetails),
+	},
+	{
+		id: 'organizations.create',
+		call: () =>
+			api.organizations.create({ ...organization, description: 'SDK owners' }),
+		path: 'ng/api/organizations' + account,
+		method: 'POST',
+		risk: 'write',
+		body: { organization: { ...organization, description: 'SDK owners' } },
+		response: success(organizationDetails),
+	},
+	{
+		id: 'organizations.update',
+		call: () => api.organizations.update({ ...organization, ifMatch: '1' }),
+		path: 'ng/api/organizations/engineering' + account,
+		method: 'PUT',
+		risk: 'write',
+		body: { organization },
+		ifMatch: '1',
+		response: success(organizationDetails),
+	},
+	{
+		id: 'organizations.delete',
+		call: () =>
+			api.organizations.delete({ identifier: 'engineering', ifMatch: '2' }),
+		path: 'ng/api/organizations/engineering' + account,
+		method: 'DELETE',
+		risk: 'destructive',
+		ifMatch: '2',
+		response: success(true),
+	},
+	{
+		id: 'projects.create',
+		call: () => api.projects.create({ ...project, tags: { team: 'sdk' } }),
+		path: 'ng/api/projects' + orgQuery,
+		method: 'POST',
+		risk: 'write',
+		body: { project: { ...project, tags: { team: 'sdk' } } },
+		response: projectResult,
+	},
+	{
+		id: 'projects.update',
+		call: () => api.projects.update({ ...project, ifMatch: '"4"' }),
+		path: 'ng/api/projects/sdk' + orgQuery,
+		method: 'PUT',
+		risk: 'write',
+		body: { project },
+		ifMatch: '"4"',
+		response: projectResult,
+	},
+	{
+		id: 'projects.delete',
+		call: () =>
+			api.projects.delete({
+				orgIdentifier: 'default',
+				identifier: 'sdk',
+				ifMatch: '5',
+			}),
+		path: 'ng/api/projects/sdk' + orgQuery,
+		method: 'DELETE',
+		risk: 'destructive',
+		ifMatch: '5',
+		response: success(false),
+	},
+	{
+		id: 'services.create',
+		call: () => api.services.create({ ...service, tags: {} }),
+		path: 'ng/api/servicesV2' + account,
+		method: 'POST',
+		risk: 'write',
+		body: { ...service, tags: {} },
+		response: success({
+			service: { ...service, yaml: 'private' },
+			governanceMetadata: { internal: 'private' },
+		}),
+		expected: serviceResult,
+	},
+	{
+		id: 'services.update',
+		call: () => api.services.update({ ...service, ifMatch: '7' }),
+		path: 'ng/api/servicesV2' + account,
+		method: 'PUT',
+		risk: 'write',
+		body: service,
+		ifMatch: '7',
+		response: serviceResult,
+	},
+	{
+		id: 'services.upsert',
+		call: () => api.services.upsert(service),
+		path: 'ng/api/servicesV2/upsert' + account,
+		method: 'PUT',
+		risk: 'write',
+		body: service,
+		response: serviceResult,
+	},
+	{
+		id: 'services.delete',
+		call: () =>
+			api.services.delete({
+				...scope,
+				serviceIdentifier: 'web$api',
+				ifMatch: '8',
+			}),
+		path: 'ng/api/servicesV2/web%24api' + projectQuery,
+		method: 'DELETE',
+		risk: 'destructive',
+		ifMatch: '8',
+		response: success(true),
+	},
+	{
+		id: 'environments.create',
+		call: () => api.environments.create(environment),
+		path: 'ng/api/environmentsV2' + account,
+		method: 'POST',
+		risk: 'write',
+		body: environment,
+		response: environmentResult,
+	},
+	{
+		id: 'environments.update',
+		call: () => api.environments.update({ ...environment, ifMatch: '10' }),
+		path: 'ng/api/environmentsV2' + account,
+		method: 'PUT',
+		risk: 'write',
+		body: environment,
+		ifMatch: '10',
+		response: environmentResult,
+	},
+	{
+		id: 'environments.upsert',
+		call: () =>
+			api.environments.upsert({
+				...environment,
+				ifMatch: '11',
+				color: '#000000',
+			}),
+		path: 'ng/api/environmentsV2/upsert' + account,
+		method: 'PUT',
+		risk: 'write',
+		body: { ...environment, color: '#000000' },
+		ifMatch: '11',
+		response: success({
+			environment: { ...environment, yaml: 'private', color: '#000000' },
+		}),
+		expected: success({ environment: { ...environment, color: '#000000' } }),
+	},
+	{
+		id: 'environments.delete',
+		call: () =>
+			api.environments.delete({ ...scope, environmentIdentifier: 'staging' }),
+		path: 'ng/api/environmentsV2/staging' + projectQuery,
+		method: 'DELETE',
+		risk: 'destructive',
+		response: success(true),
+	},
+	{
+		id: 'environmentGroups.list',
+		call: () =>
+			api.environmentGroups.list({
+				orgIdentifier: 'default',
+				projectIdentifier: 'projectIdentifier',
+				page: 0,
+				size: 5,
+				envGroupIdentifiers: ['environmentGroupId'],
+			}),
+		path:
+			'ng/api/environmentGroup/list' +
+			groupQuery +
+			'&page=0&size=5&envGroupIdentifiers=environmentGroupId',
+		method: 'POST',
+		risk: 'read',
+		body: { filterType: 'EnvironmentGroup' },
+		response: success({ content: [groupDetails], pageIndex: 0, totalPages: 1 }),
+		expected: success({ content: [groupSummary], pageIndex: 0, totalPages: 1 }),
+	},
+	{
+		id: 'environmentGroups.get',
+		call: () =>
+			api.environmentGroups.get({ ...groupSelector, branch: 'release/v2' }),
+		path:
+			'ng/api/environmentGroup/environmentGroupId' +
+			groupQuery +
+			'&branch=release%2Fv2',
+		method: 'GET',
+		risk: 'read',
+		response: success(groupDetails),
+		expected: success(groupSummary),
+	},
+	{
+		id: 'environmentGroups.create',
+		call: () => api.environmentGroups.create(group),
+		path: 'ng/api/environmentGroup' + account,
+		method: 'POST',
+		risk: 'write',
+		body: groupBody,
+		response: success(groupDetails),
+		expected: success(groupSummary),
+	},
+	{
+		id: 'environmentGroups.update',
+		call: () => api.environmentGroups.update({ ...group, ifMatch: '12' }),
+		path: 'ng/api/environmentGroup/environmentGroupId' + account,
+		method: 'PUT',
+		risk: 'write',
+		body: groupBody,
+		ifMatch: '12',
+		response: success(groupDetails),
+		expected: success(groupSummary),
+	},
+	{
+		id: 'environmentGroups.delete',
+		call: () =>
+			api.environmentGroups.delete({ ...groupSelector, ifMatch: '13' }),
+		path: 'ng/api/environmentGroup/environmentGroupId' + groupQuery,
+		method: 'DELETE',
+		risk: 'destructive',
+		ifMatch: '13',
+		response: success({ deleted: true, identifier: 'environmentGroupId' }),
+	},
+	{
+		id: 'filters.create',
+		call: () => api.filters.create(savedFilter),
+		path: 'pipeline/api/filters' + account,
+		method: 'POST',
+		risk: 'write',
+		body: savedFilter,
+		response: success(savedFilter),
+	},
+	{
+		id: 'filters.update',
+		call: () => api.filters.update(executionFilter),
+		path: 'pipeline/api/filters' + account,
+		method: 'PUT',
+		risk: 'write',
+		body: executionFilter,
+		response: success(executionFilter),
+	},
+	{
+		id: 'filters.delete',
+		call: () =>
+			api.filters.delete({ ...scope, identifier: 'ci', type: 'PipelineSetup' }),
+		path: 'pipeline/api/filters/ci' + projectQuery + '&type=PipelineSetup',
+		method: 'DELETE',
+		risk: 'destructive',
+		response: success(true),
+	},
 ];
 it.each(cases)(
 	'$id sends authenticated requests and validates results',
@@ -1087,13 +1473,17 @@ it.each(cases)(
 		});
 		const headers = new Headers(init?.headers);
 		expect(headers.get('x-api-key')).toBe(key);
+		expect(headers.get('If-Match')).toBe(c.ifMatch ?? null);
+		expect(headers.get('Content-Type')).toBe(
+			c.body ? 'application/json' : null,
+		);
 		if (c.body) expect(JSON.parse(String(init?.body))).toEqual(c.body);
 		else expect(init?.body).toBeUndefined();
 		expect(operations[c.id].riskLevel).toBe(c.risk);
 	},
 );
 it('covers the complete endpoint map', () => {
-	expect([...cases.map((c) => c.id), ...[]].sort()).toEqual(
+	expect(cases.map((c) => c.id).sort()).toEqual(
 		Object.keys(harnessEndpointSchemas).sort(),
 	);
 });
@@ -1198,4 +1588,163 @@ it('requires a valid paired execution cursor', async () => {
 		}),
 	).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
+});
+
+it.each(cases.filter((c) => c.risk !== 'read'))(
+	'$id rejects malformed success data without replay or disclosure',
+	async (c) => {
+		const mock = wire().mockResolvedValueOnce(
+			Response.json(success({ error: key, project: { name: 'missing id' } })),
+		);
+		const failure = await c.call().catch((error: unknown) => error);
+		expect(failure).toBeInstanceOf(Error);
+		expect(String(failure)).toContain('Check the account before resubmitting');
+		expect(String(failure)).not.toContain(key);
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+
+it.each([307, 401, 403, 409, 412, 429, 503])(
+	'returns HTTP %i on writes and discards upstream error details without retrying',
+	async (status) => {
+		const mock = wire().mockResolvedValueOnce(
+			new Response(key, { status, headers: { 'Retry-After': '5' } }),
+		);
+		const failure = await api.services
+			.update(service)
+			.catch((error: unknown) => error);
+		expect(failure).toBeInstanceOf(ApiError);
+		expect(failure).toMatchObject({ status, retryAfter: 5000 });
+		expect(String(failure)).not.toContain(key);
+		expect(JSON.stringify(failure)).not.toContain(key);
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+
+it('warns on ambiguous network failures and invalid JSON without retrying', async () => {
+	const mock = wire()
+		.mockRejectedValueOnce(new Error(key))
+		.mockResolvedValueOnce(new Response(key));
+	await expect(api.projects.create(project)).rejects.toThrow(
+		/^Harness request failed\. Check the account before resubmitting\.$/,
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+	await expect(
+		api.projects.delete({ orgIdentifier: 'default', identifier: 'sdk' }),
+	).rejects.toThrow(
+		/^Expected JSON from Harness\. Check the account before resubmitting\.$/,
+	);
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+
+it('blocks writes and deletes before transport in readonly mode', async () => {
+	const mock = wire();
+	const readonly = createCorsair({
+		plugins: [
+			harness({
+				key,
+				accountId: 'account-A',
+				permissions: { mode: 'readonly' },
+			}),
+		],
+	}).harness.api;
+	await expect(readonly.projects.update(project)).rejects.toThrow();
+	await expect(
+		readonly.organizations.delete({ identifier: 'engineering' }),
+	).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('rejects account overrides, raw configurations and unsafe mutation arguments before transport', async () => {
+	const mock = wire();
+	const override = { ...project, accountIdentifier: 'other' };
+	const yaml = { ...service, yaml: 'private' };
+	const force = {
+		...scope,
+		environmentIdentifier: 'staging',
+		forceDelete: true,
+	};
+	const invalidFilter = {
+		...savedFilter,
+		filterProperties: {
+			...savedFilter.filterProperties,
+			status: ['Failed'],
+		},
+	};
+	await expect(api.projects.create(override)).rejects.toThrow(
+		/Invalid Harness input/,
+	);
+	await expect(api.services.update(yaml)).rejects.toThrow(
+		/Invalid Harness input/,
+	);
+	await expect(api.environments.delete(force)).rejects.toThrow(
+		/Invalid Harness input/,
+	);
+	await expect(api.filters.create(invalidFilter)).rejects.toThrow(
+		/Invalid Harness input/,
+	);
+	await expect(
+		api.services.create({ ...service, projectIdentifier: '' }),
+	).rejects.toThrow(/Invalid Harness input/);
+	await expect(
+		api.projects.update({ ...project, ifMatch: '1\r\nx-test: injected' }),
+	).rejects.toThrow(/Invalid Harness input/);
+	await expect(
+		api.projects.delete({ orgIdentifier: 'default', identifier: '..' }),
+	).rejects.toThrow(/Invalid Harness input/);
+	await expect(
+		api.organizations.create({ ...organization, name: '   ' }),
+	).rejects.toThrow(/Invalid Harness input/);
+	await expect(
+		api.environmentGroups.create({ ...group, envIdentifiers: ['a', 'a'] }),
+	).rejects.toThrow(/Invalid Harness input/);
+	await expect(
+		api.environmentGroups.update({ ...group, envIdentifiers: [] }),
+	).rejects.toThrow(/Invalid Harness input/);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('requires explicit scope, valid environment types, project modules and filter visibility', () => {
+	expect(
+		operations['services.delete'].input.safeParse({ serviceIdentifier: 'api' })
+			.success,
+	).toBe(false);
+	expect(
+		operations['projects.create'].input.safeParse({
+			name: 'Web',
+			identifier: 'web',
+		}).success,
+	).toBe(false);
+	expect(
+		operations['projects.update'].input.safeParse({
+			...project,
+			modules: ['invalid'],
+		}).success,
+	).toBe(false);
+	expect(
+		operations['environments.upsert'].input.safeParse({
+			...environment,
+			type: 'QA',
+		}).success,
+	).toBe(false);
+	expect(
+		operations['filters.create'].input.safeParse({
+			...savedFilter,
+			filterVisibility: undefined,
+		}).success,
+	).toBe(false);
+});
+
+it('documents a valid input for every registered operation', () => {
+	const docs = require('./plugin-docs.yaml') as {
+		apiExamples: Record<keyof typeof operations, { args: unknown }>;
+	};
+	expect(Object.keys(docs.apiExamples).sort()).toEqual(
+		Object.keys(operations).sort(),
+	);
+	for (const { id } of cases) {
+		expect(
+			operations[id].input.safeParse(docs.apiExamples[id].args).success,
+		).toBe(true);
+	}
 });

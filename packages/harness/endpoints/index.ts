@@ -22,7 +22,9 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			throw new Error(
 				'Invalid Harness input (' + parsed.error.issues[0]?.code + ')',
 			);
-		const result = output.safeParse(await send(ctx.key, wire(parsed.data)));
+		const result = output.safeParse(
+			await send(ctx.key, wire(parsed.data), riskLevel !== 'read'),
+		);
 		if (!result.success)
 			throw new Error(
 				'Unexpected Harness response. ' +
@@ -35,7 +37,74 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	return { endpoint, description, riskLevel, input, output };
 }
 
+// The API requires a YAML string. JSON is valid YAML and quotes all user
+// values, so group membership never accepts a free-form configuration.
+function environmentGroupBody({
+	color,
+	...group
+}: z.output<typeof s.environmentGroupCreate>) {
+	return {
+		orgIdentifier: group.orgIdentifier,
+		projectIdentifier: group.projectIdentifier,
+		identifier: group.identifier,
+		color,
+		yaml: JSON.stringify({ environmentGroup: group }),
+	};
+}
+
 export const operations = {
+	'organizations.list': operation(
+		'List organizations by identifier or search term',
+		'read',
+		s.organizations,
+		s.organizationPage,
+		(query) => ({ method: 'GET', path: 'ng/api/organizations', query }),
+	),
+	'organizations.get': operation(
+		'Read an organization and its Harness management status',
+		'read',
+		s.organizationId,
+		s.organizationResponse,
+		({ identifier }) => ({
+			method: 'GET',
+			path: 'ng/api/organizations/' + encodeURIComponent(identifier),
+		}),
+	),
+	'organizations.create': operation(
+		'Create an organization in the connected account',
+		'write',
+		s.organizationCreate,
+		s.organizationResponse,
+		(organization) => ({
+			method: 'POST',
+			path: 'ng/api/organizations',
+			body: { organization },
+		}),
+	),
+	'organizations.update': operation(
+		'Replace organization metadata',
+		'write',
+		s.organizationUpdate,
+		s.organizationResponse,
+		({ ifMatch, ...organization }) => ({
+			method: 'PUT',
+			path:
+				'ng/api/organizations/' + encodeURIComponent(organization.identifier),
+			body: { organization },
+			ifMatch,
+		}),
+	),
+	'organizations.delete': operation(
+		'Delete an organization from the connected account',
+		'destructive',
+		s.organizationDelete,
+		s.deleted,
+		({ identifier, ifMatch }) => ({
+			method: 'DELETE',
+			path: 'ng/api/organizations/' + encodeURIComponent(identifier),
+			ifMatch,
+		}),
+	),
 	'projects.list': operation(
 		'List accessible projects by organization or search term',
 		'read',
@@ -61,6 +130,43 @@ export const operations = {
 			query,
 		}),
 	),
+	'projects.create': operation(
+		'Create a project in an organization',
+		'write',
+		s.projectCreate,
+		s.projectResponse,
+		(project) => ({
+			method: 'POST',
+			path: 'ng/api/projects',
+			query: { orgIdentifier: project.orgIdentifier },
+			body: { project },
+		}),
+	),
+	'projects.update': operation(
+		'Replace project metadata and module selection',
+		'write',
+		s.projectUpdate,
+		s.projectResponse,
+		({ ifMatch, ...project }) => ({
+			method: 'PUT',
+			path: 'ng/api/projects/' + encodeURIComponent(project.identifier),
+			query: { orgIdentifier: project.orgIdentifier },
+			body: { project },
+			ifMatch,
+		}),
+	),
+	'projects.delete': operation(
+		'Delete a project from an organization',
+		'destructive',
+		s.projectDelete,
+		s.deleted,
+		({ identifier, ifMatch, ...query }) => ({
+			method: 'DELETE',
+			path: 'ng/api/projects/' + encodeURIComponent(identifier),
+			query,
+			ifMatch,
+		}),
+	),
 	'services.list': operation(
 		'List services at account, organization or project scope',
 		'read',
@@ -77,6 +183,49 @@ export const operations = {
 			method: 'GET',
 			path: 'ng/api/servicesV2/' + encodeURIComponent(serviceIdentifier),
 			query,
+		}),
+	),
+	'services.create': operation(
+		'Create a project service with inline metadata',
+		'write',
+		s.serviceCreate,
+		s.serviceResponse,
+		(body) => ({ method: 'POST', path: 'ng/api/servicesV2', body }),
+	),
+	'services.update': operation(
+		'Replace inline project service metadata',
+		'write',
+		s.serviceUpdate,
+		s.serviceResponse,
+		({ ifMatch, ...body }) => ({
+			method: 'PUT',
+			path: 'ng/api/servicesV2',
+			ifMatch,
+			body,
+		}),
+	),
+	'services.upsert': operation(
+		'Create or replace inline project service metadata',
+		'write',
+		s.serviceUpdate,
+		s.serviceResponse,
+		({ ifMatch, ...body }) => ({
+			method: 'PUT',
+			path: 'ng/api/servicesV2/upsert',
+			ifMatch,
+			body,
+		}),
+	),
+	'services.delete': operation(
+		'Delete a project service without force',
+		'destructive',
+		s.serviceDelete,
+		s.deleted,
+		({ serviceIdentifier, ifMatch, ...query }) => ({
+			method: 'DELETE',
+			path: 'ng/api/servicesV2/' + encodeURIComponent(serviceIdentifier),
+			query,
+			ifMatch,
 		}),
 	),
 	'pipelines.list': operation(
@@ -125,6 +274,108 @@ export const operations = {
 			query,
 		}),
 	),
+	'environments.create': operation(
+		'Create a project environment with inline metadata',
+		'write',
+		s.environmentCreate,
+		s.environmentResponse,
+		(body) => ({ method: 'POST', path: 'ng/api/environmentsV2', body }),
+	),
+	'environments.update': operation(
+		'Replace inline project environment metadata',
+		'write',
+		s.environmentUpdate,
+		s.environmentResponse,
+		({ ifMatch, ...body }) => ({
+			method: 'PUT',
+			path: 'ng/api/environmentsV2',
+			ifMatch,
+			body,
+		}),
+	),
+	'environments.upsert': operation(
+		'Create or replace inline project environment metadata',
+		'write',
+		s.environmentUpdate,
+		s.environmentResponse,
+		({ ifMatch, ...body }) => ({
+			method: 'PUT',
+			path: 'ng/api/environmentsV2/upsert',
+			ifMatch,
+			body,
+		}),
+	),
+	'environments.delete': operation(
+		'Delete a project environment without force',
+		'destructive',
+		s.environmentDelete,
+		s.deleted,
+		({ environmentIdentifier, ifMatch, ...query }) => ({
+			method: 'DELETE',
+			path:
+				'ng/api/environmentsV2/' + encodeURIComponent(environmentIdentifier),
+			query,
+			ifMatch,
+		}),
+	),
+	'environmentGroups.list': operation(
+		'List environment groups and their environment identifiers',
+		'read',
+		s.environmentGroups,
+		s.environmentGroupPage,
+		(query) => ({
+			method: 'POST',
+			path: 'ng/api/environmentGroup/list',
+			query,
+			body: { filterType: 'EnvironmentGroup' },
+		}),
+	),
+	'environmentGroups.get': operation(
+		'Read environment group membership',
+		'read',
+		s.environmentGroupId,
+		s.environmentGroupResponse,
+		({ envGroupIdentifier, ...query }) => ({
+			method: 'GET',
+			path: 'ng/api/environmentGroup/' + encodeURIComponent(envGroupIdentifier),
+			query,
+		}),
+	),
+	'environmentGroups.create': operation(
+		'Create an inline project environment group from environment identifiers',
+		'write',
+		s.environmentGroupCreate,
+		s.environmentGroupResponse,
+		(group) => ({
+			method: 'POST',
+			path: 'ng/api/environmentGroup',
+			body: environmentGroupBody(group),
+		}),
+	),
+	'environmentGroups.update': operation(
+		'Replace an inline project environment group and its full membership',
+		'write',
+		s.environmentGroupUpdate,
+		s.environmentGroupResponse,
+		({ ifMatch, ...group }) => ({
+			method: 'PUT',
+			path: 'ng/api/environmentGroup/' + encodeURIComponent(group.identifier),
+			body: environmentGroupBody(group),
+			ifMatch,
+		}),
+	),
+	'environmentGroups.delete': operation(
+		'Delete a project environment group without force',
+		'destructive',
+		s.environmentGroupDelete,
+		s.environmentGroupDeleted,
+		({ envGroupIdentifier, ifMatch, ...query }) => ({
+			method: 'DELETE',
+			path: 'ng/api/environmentGroup/' + encodeURIComponent(envGroupIdentifier),
+			query,
+			ifMatch,
+		}),
+	),
 	'pipelines.getDefinition': operation(
 		'Read definition modules, storage and execution mode',
 		'read',
@@ -152,6 +403,31 @@ export const operations = {
 		({ identifier, ...query }) => ({
 			method: 'GET',
 			path: 'pipeline/api/filters/' + encodeURIComponent(identifier) + '',
+			query,
+		}),
+	),
+	'filters.create': operation(
+		'Save a pipeline or execution filter with explicit visibility',
+		'write',
+		s.filterWrite,
+		s.filterResponse,
+		(body) => ({ method: 'POST', path: 'pipeline/api/filters', body }),
+	),
+	'filters.update': operation(
+		'Replace the selectors and visibility of a saved filter',
+		'write',
+		s.filterWrite,
+		s.filterResponse,
+		(body) => ({ method: 'PUT', path: 'pipeline/api/filters', body }),
+	),
+	'filters.delete': operation(
+		'Delete a saved pipeline or execution filter',
+		'destructive',
+		s.filterId,
+		s.deleted,
+		({ identifier, ...query }) => ({
+			method: 'DELETE',
+			path: 'pipeline/api/filters/' + encodeURIComponent(identifier),
 			query,
 		}),
 	),
@@ -305,14 +581,28 @@ export const operations = {
 	),
 };
 export const harnessEndpoints = {
+	organizations: {
+		list: operations['organizations.list'].endpoint,
+		get: operations['organizations.get'].endpoint,
+		create: operations['organizations.create'].endpoint,
+		update: operations['organizations.update'].endpoint,
+		delete: operations['organizations.delete'].endpoint,
+	},
 	projects: {
 		list: operations['projects.list'].endpoint,
 		byOrganization: operations['projects.byOrganization'].endpoint,
 		get: operations['projects.get'].endpoint,
+		create: operations['projects.create'].endpoint,
+		update: operations['projects.update'].endpoint,
+		delete: operations['projects.delete'].endpoint,
 	},
 	services: {
 		list: operations['services.list'].endpoint,
 		get: operations['services.get'].endpoint,
+		create: operations['services.create'].endpoint,
+		update: operations['services.update'].endpoint,
+		upsert: operations['services.upsert'].endpoint,
+		delete: operations['services.delete'].endpoint,
 	},
 	pipelines: {
 		list: operations['pipelines.list'].endpoint,
@@ -322,10 +612,24 @@ export const harnessEndpoints = {
 	environments: {
 		list: operations['environments.list'].endpoint,
 		get: operations['environments.get'].endpoint,
+		create: operations['environments.create'].endpoint,
+		update: operations['environments.update'].endpoint,
+		upsert: operations['environments.upsert'].endpoint,
+		delete: operations['environments.delete'].endpoint,
+	},
+	environmentGroups: {
+		list: operations['environmentGroups.list'].endpoint,
+		get: operations['environmentGroups.get'].endpoint,
+		create: operations['environmentGroups.create'].endpoint,
+		update: operations['environmentGroups.update'].endpoint,
+		delete: operations['environmentGroups.delete'].endpoint,
 	},
 	filters: {
 		list: operations['filters.list'].endpoint,
 		get: operations['filters.get'].endpoint,
+		create: operations['filters.create'].endpoint,
+		update: operations['filters.update'].endpoint,
+		delete: operations['filters.delete'].endpoint,
 	},
 	inputSets: {
 		list: operations['inputSets.list'].endpoint,

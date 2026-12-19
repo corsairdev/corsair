@@ -5,7 +5,8 @@ type Query = Record<
 	string | number | boolean | readonly string[] | undefined
 >;
 export type Request = {
-	method: 'GET' | 'POST';
+	method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+	ifMatch?: string;
 	path: string;
 	query?: Query;
 	body?: object;
@@ -22,6 +23,7 @@ function retryAfter(response: Response) {
 export async function send(
 	credential: string,
 	request: Request,
+	mutating: boolean,
 ): Promise<unknown> {
 	const { key, accountId } = JSON.parse(credential) as {
 		key: string;
@@ -38,6 +40,7 @@ export async function send(
 		'x-api-key': key,
 		Accept: 'application/json',
 	};
+	if (request.ifMatch !== undefined) headers['If-Match'] = request.ifMatch;
 	if (request.body) headers['Content-Type'] = 'application/json';
 	for (const [name, value] of Object.entries(request.query ?? {})) {
 		if (value === undefined) continue;
@@ -45,6 +48,9 @@ export async function send(
 			url.searchParams.append(name, String(item));
 	}
 	const { method } = request;
+	const verification = mutating
+		? ' Check the account before resubmitting.'
+		: '';
 
 	let response: Response;
 	try {
@@ -57,7 +63,7 @@ export async function send(
 			body: request.body ? JSON.stringify(request.body) : undefined,
 		});
 	} catch {
-		throw new Error('Harness request failed.');
+		throw new Error('Harness request failed.' + verification);
 	}
 	if (!response.ok) {
 		await response.body?.cancel().catch(() => {});
@@ -70,7 +76,10 @@ export async function send(
 				ok: false,
 				body: undefined,
 			},
-			'Harness request failed (' + response.status + ').',
+			'Harness request failed (' +
+				response.status +
+				').' +
+				(response.status >= 500 ? verification : ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
@@ -82,6 +91,6 @@ export async function send(
 	try {
 		return (await response.json()) as unknown;
 	} catch {
-		throw new Error('Expected JSON from Harness.');
+		throw new Error('Expected JSON from Harness.' + verification);
 	}
 }

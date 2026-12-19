@@ -8,7 +8,423 @@ description: "API reference for the Harness plugin in Corsair: every `harness.ap
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Environment Groups
+
+### create
+
+`environmentGroups.create`
+
+Create an inline project environment group from environment identifiers
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.environmentGroups.create({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	identifier: 'previews',
+	name: 'Preview environments',
+	envIdentifiers: ['staging', 'qa'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+| `color` | `string` | No | — |
+| `envIdentifiers` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  envGroup: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    color?: string | null,
+    deleted?: boolean | null,
+    envIdentifiers?: string[] | null
+  },
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`environmentGroups.delete`
+
+Delete a project environment group without force
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harness.api.environmentGroups.delete({ orgIdentifier: 'default', projectIdentifier: 'sdk', envGroupIdentifier: 'previews' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `envGroupIdentifier` | `string` | Yes | — |
+| `ifMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted: boolean,
+  identifier: string,
+  orgIdentifier?: string | null,
+  projectIdentifier?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`environmentGroups.get`
+
+Read environment group membership
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.environmentGroups.get({ orgIdentifier: 'default', projectIdentifier: 'sdk', envGroupIdentifier: 'previews' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | No | — |
+| `projectIdentifier` | `string` | No | — |
+| `envGroupIdentifier` | `string` | Yes | — |
+| `deleted` | `boolean` | No | — |
+| `branch` | `string` | No | — |
+| `repoIdentifier` | `string` | No | — |
+| `getDefaultFromOtherRepo` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  envGroup: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    color?: string | null,
+    deleted?: boolean | null,
+    envIdentifiers?: string[] | null
+  },
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`environmentGroups.list`
+
+List environment groups and their environment identifiers
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.environmentGroups.list({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	page: 0,
+	size: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | No | — |
+| `projectIdentifier` | `string` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `searchTerm` | `string` | No | — |
+| `branch` | `string` | No | — |
+| `repoIdentifier` | `string` | No | — |
+| `getDefaultFromOtherRepo` | `boolean` | No | — |
+| `envGroupIdentifiers` | `string[]` | No | — |
+| `filterIdentifier` | `string` | No | — |
+| `includeAllEnvGroupsAccessibleAtScope` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: {
+    envGroup: {
+      identifier: string,
+      name: string,
+      orgIdentifier?: string | null,
+      projectIdentifier?: string | null,
+      color?: string | null,
+      deleted?: boolean | null,
+      envIdentifiers?: string[] | null
+    },
+    createdAt?: number | string | null,
+    lastModifiedAt?: number | string | null
+  }[],
+  totalPages?: number | string | null,
+  totalItems?: number | string | null,
+  pageItemCount?: number | string | null,
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  pageToken?: string | null,
+  empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`environmentGroups.update`
+
+Replace an inline project environment group and its full membership
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.environmentGroups.update({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	identifier: 'previews',
+	name: 'Preview environments',
+	envIdentifiers: ['staging', 'qa', 'preview'],
+	ifMatch: '5',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+| `color` | `string` | No | — |
+| `envIdentifiers` | `string[]` | Yes | — |
+| `ifMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  envGroup: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    color?: string | null,
+    deleted?: boolean | null,
+    envIdentifiers?: string[] | null
+  },
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Environments
+
+### create
+
+`environments.create`
+
+Create a project environment with inline metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.environments.create({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	identifier: 'staging',
+	name: 'Staging',
+	type: 'PreProduction',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+| `type` | `PreProduction \| Production` | Yes | — |
+| `color` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  environment: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    type?: string | null,
+    color?: string | null,
+    deleted?: boolean | null
+  },
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`environments.delete`
+
+Delete a project environment without force
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harness.api.environments.delete({ orgIdentifier: 'default', projectIdentifier: 'sdk', environmentIdentifier: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `environmentIdentifier` | `string` | Yes | — |
+| `ifMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `boolean` | Yes | — |
+
+
+
+---
 
 ### get
 
@@ -128,6 +544,141 @@ await corsair.harness.api.environments.list({
   pageSize?: number | string | null,
   pageToken?: string | null,
   empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`environments.update`
+
+Replace inline project environment metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.environments.update({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	identifier: 'staging',
+	name: 'Staging',
+	type: 'PreProduction',
+	color: '#2288FF',
+	ifMatch: '4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+| `type` | `PreProduction \| Production` | Yes | — |
+| `color` | `string` | No | — |
+| `ifMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  environment: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    type?: string | null,
+    color?: string | null,
+    deleted?: boolean | null
+  },
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upsert
+
+`environments.upsert`
+
+Create or replace inline project environment metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.environments.upsert({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	identifier: 'staging',
+	name: 'Staging',
+	type: 'PreProduction',
+	tags: { team: 'sdk' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+| `type` | `PreProduction \| Production` | Yes | — |
+| `color` | `string` | No | — |
+| `ifMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  environment: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    type?: string | null,
+    color?: string | null,
+    deleted?: boolean | null
+  },
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
 }
 ```
 </Accordion>
@@ -598,6 +1149,146 @@ await corsair.harness.api.executions.retryInfo({ planExecutionId: 'build-2' });
 
 ## Filters
 
+### create
+
+`filters.create`
+
+Save a pipeline or execution filter with explicit visibility
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.filters.create({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	identifier: 'ci',
+	name: 'CI builds',
+	filterVisibility: 'OnlyCreator',
+	filterProperties: {
+		filterType: 'PipelineExecution',
+		pipelineIdentifiers: ['unit_tests'],
+		status: ['Failed'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `filterVisibility` | `OnlyCreator \| EveryOne` | Yes | — |
+| `filterProperties` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filterProperties full type">
+
+```text
+{
+  filterType: PipelineSetup,
+  pipelineIdentifiers?: string[],
+  tags?: Record<string, string>,
+  name?: string,
+  repoName?: string
+} | {
+  filterType: PipelineExecution,
+  pipelineIdentifiers?: string[],
+  tags?: Record<string, string>,
+  pipelineName?: string,
+  status?: (Running | Success | Failed | Errored | Aborted | Queued | Paused | Skipped | Expired | PassedWithWarning)[],
+  inputSetIdentifiers?: string[],
+  planExecutionIds?: string[],
+  timeRange?: {
+    timeRangeFilterType: LAST_7_DAYS | LAST_30_DAYS | THIS_MONTH | LAST_MONTH | THIS_YEAR | LAST_YEAR | LAST_3_MONTHS | LAST_6_MONTHS | LAST_12_MONTHS | THIS_QUARTER | LAST_QUARTER
+  } | {
+    startTime: number,
+    endTime: number
+  },
+  myDeployments?: boolean,
+  branchName?: string,
+  repo?: string,
+  executionModeFilter?: ROLLBACK | ALL | DEFAULT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier: string,
+  name: string,
+  orgIdentifier?: string | null,
+  projectIdentifier?: string | null,
+  filterVisibility?: string | null,
+  filterProperties: {
+    filterType: PipelineSetup | PipelineExecution,
+    pipelineIdentifiers?: string[] | null,
+    inputSetIdentifiers?: string[] | null,
+    status?: string[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`filters.delete`
+
+Delete a saved pipeline or execution filter
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harness.api.filters.delete({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	identifier: 'ci',
+	type: 'PipelineExecution',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `type` | `PipelineSetup \| PipelineExecution` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
 ### get
 
 `filters.get`
@@ -720,6 +1411,107 @@ await corsair.harness.api.filters.list({
   pageSize?: number | string | null,
   pageToken?: string | null,
   empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`filters.update`
+
+Replace the selectors and visibility of a saved filter
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.filters.update({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	identifier: 'ci',
+	name: 'CI builds',
+	filterVisibility: 'OnlyCreator',
+	filterProperties: {
+		filterType: 'PipelineExecution',
+		pipelineIdentifiers: ['unit_tests'],
+		status: ['Failed', 'Errored'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `filterVisibility` | `OnlyCreator \| EveryOne` | Yes | — |
+| `filterProperties` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filterProperties full type">
+
+```text
+{
+  filterType: PipelineSetup,
+  pipelineIdentifiers?: string[],
+  tags?: Record<string, string>,
+  name?: string,
+  repoName?: string
+} | {
+  filterType: PipelineExecution,
+  pipelineIdentifiers?: string[],
+  tags?: Record<string, string>,
+  pipelineName?: string,
+  status?: (Running | Success | Failed | Errored | Aborted | Queued | Paused | Skipped | Expired | PassedWithWarning)[],
+  inputSetIdentifiers?: string[],
+  planExecutionIds?: string[],
+  timeRange?: {
+    timeRangeFilterType: LAST_7_DAYS | LAST_30_DAYS | THIS_MONTH | LAST_MONTH | THIS_YEAR | LAST_YEAR | LAST_3_MONTHS | LAST_6_MONTHS | LAST_12_MONTHS | THIS_QUARTER | LAST_QUARTER
+  } | {
+    startTime: number,
+    endTime: number
+  },
+  myDeployments?: boolean,
+  branchName?: string,
+  repo?: string,
+  executionModeFilter?: ROLLBACK | ALL | DEFAULT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier: string,
+  name: string,
+  orgIdentifier?: string | null,
+  projectIdentifier?: string | null,
+  filterVisibility?: string | null,
+  filterProperties: {
+    filterType: PipelineSetup | PipelineExecution,
+    pipelineIdentifiers?: string[] | null,
+    inputSetIdentifiers?: string[] | null,
+    status?: string[] | null
+  }
 }
 ```
 </Accordion>
@@ -1007,6 +1799,252 @@ await corsair.harness.api.inputSets.listByPipelines({
 
 ---
 
+## Organizations
+
+### create
+
+`organizations.create`
+
+Create an organization in the connected account
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.organizations.create({ identifier: 'engineering', name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  organization: {
+    identifier: string,
+    name: string
+  },
+  harnessManaged?: boolean | null,
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`organizations.delete`
+
+Delete an organization from the connected account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harness.api.organizations.delete({ identifier: 'engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | — |
+| `ifMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`organizations.get`
+
+Read an organization and its Harness management status
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.organizations.get({ identifier: 'engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  organization: {
+    identifier: string,
+    name: string
+  },
+  harnessManaged?: boolean | null,
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`organizations.list`
+
+List organizations by identifier or search term
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.organizations.list({ searchTerm: 'Engineering', pageIndex: 0, pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifiers` | `string[]` | No | — |
+| `searchTerm` | `string` | No | — |
+| `pageIndex` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: {
+    organization: {
+      identifier: string,
+      name: string
+    },
+    harnessManaged?: boolean | null,
+    createdAt?: number | string | null,
+    lastModifiedAt?: number | string | null
+  }[],
+  totalPages?: number | string | null,
+  totalItems?: number | string | null,
+  pageItemCount?: number | string | null,
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  pageToken?: string | null,
+  empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`organizations.update`
+
+Replace organization metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.organizations.update({ identifier: 'engineering', name: 'Product Engineering', ifMatch: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+| `ifMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  organization: {
+    identifier: string,
+    name: string
+  },
+  harnessManaged?: boolean | null,
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Pipelines
 
 ### getDefinition
@@ -1280,6 +2318,101 @@ await corsair.harness.api.projects.byOrganization({
 
 ---
 
+### create
+
+`projects.create`
+
+Create a project in an organization
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.projects.create({
+	orgIdentifier: 'default',
+	identifier: 'sdk',
+	name: 'SDK',
+	modules: ['CI'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+| `color` | `string` | No | — |
+| `modules` | `(CD \| CI \| CV \| CF \| CE \| STO \| CHAOS \| AI_TEST_AUTOMATION \| SRM \| IACM \| CET \| IDP \| CODE \| SSCA \| AISRE \| CORE \| PMS \| TEMPLATESERVICE \| RMG \| GOVERNANCE \| PLATFORM \| SEI \| HAR \| DevopsEssentials \| FME \| DBOPS \| AI_AGENT_MLOPS \| AASP \| AARP \| AAST \| AISEC \| WAAP_APIPM \| WAAP_APIAAP \| WAAP_AD \| WAAP_AF)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  project: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    modules?: string[] | null,
+    color?: string | null
+  },
+  isFavorite?: boolean | null,
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`projects.delete`
+
+Delete a project from an organization
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harness.api.projects.delete({ orgIdentifier: 'default', identifier: 'sdk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `ifMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
 ### get
 
 `projects.get`
@@ -1403,7 +2536,168 @@ await corsair.harness.api.projects.list({
 
 ---
 
+### update
+
+`projects.update`
+
+Replace project metadata and module selection
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.projects.update({
+	orgIdentifier: 'default',
+	identifier: 'sdk',
+	name: 'SDK Tools',
+	modules: ['CI'],
+	color: '#0066FF',
+	ifMatch: '2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+| `color` | `string` | No | — |
+| `modules` | `(CD \| CI \| CV \| CF \| CE \| STO \| CHAOS \| AI_TEST_AUTOMATION \| SRM \| IACM \| CET \| IDP \| CODE \| SSCA \| AISRE \| CORE \| PMS \| TEMPLATESERVICE \| RMG \| GOVERNANCE \| PLATFORM \| SEI \| HAR \| DevopsEssentials \| FME \| DBOPS \| AI_AGENT_MLOPS \| AASP \| AARP \| AAST \| AISEC \| WAAP_APIPM \| WAAP_APIAAP \| WAAP_AD \| WAAP_AF)[]` | No | — |
+| `ifMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  project: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    modules?: string[] | null,
+    color?: string | null
+  },
+  isFavorite?: boolean | null,
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Services
+
+### create
+
+`services.create`
+
+Create a project service with inline metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.services.create({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	identifier: 'api',
+	name: 'API',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  service: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    type?: string | null,
+    deleted?: boolean | null,
+    storeType?: string | null
+  },
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`services.delete`
+
+Delete a project service without force
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harness.api.services.delete({ orgIdentifier: 'default', projectIdentifier: 'sdk', serviceIdentifier: 'api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `serviceIdentifier` | `string` | Yes | — |
+| `ifMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `boolean` | Yes | — |
+
+
+
+---
 
 ### get
 
@@ -1525,6 +2819,135 @@ await corsair.harness.api.services.list({
   pageSize?: number | string | null,
   pageToken?: string | null,
   empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`services.update`
+
+Replace inline project service metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.services.update({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	identifier: 'api',
+	name: 'Public API',
+	tags: { team: 'sdk' },
+	ifMatch: '3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+| `ifMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  service: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    type?: string | null,
+    deleted?: boolean | null,
+    storeType?: string | null
+  },
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upsert
+
+`services.upsert`
+
+Create or replace inline project service metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.harness.api.services.upsert({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	identifier: 'api',
+	name: 'API',
+	description: 'SDK API',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+| `ifMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  service: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    type?: string | null,
+    deleted?: boolean | null,
+    storeType?: string | null
+  },
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
 }
 ```
 </Accordion>

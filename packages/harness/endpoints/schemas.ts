@@ -3,7 +3,7 @@ import { z } from 'zod';
 const id = z
 	.string()
 	.min(1)
-	.regex(/^(?!\.{1,2}$)[A-Za-z0-9_.-]+$/);
+	.regex(/^(?!\.{1,2}$)[A-Za-z0-9_.$-]+$/);
 const text = z.string().min(1);
 const ids = z.array(id).min(1);
 const searchTerm = text.optional();
@@ -409,3 +409,204 @@ export const testPage = z.union([
 		content: z.array(testCase),
 	}),
 ]);
+
+// A resource write always identifies its parent explicitly. The account comes
+// from the bound credential, never from these request bodies.
+const ifMatch = z
+	.string()
+	.regex(/^(?:[A-Za-z0-9_.:-]+|"[A-Za-z0-9_.:-]+")$/)
+	.optional();
+const entityName = z.string().trim().min(1);
+const entityId = z.string().regex(/^[A-Za-z_][A-Za-z0-9_$]*$/);
+const tagMap = z.record(
+	z
+		.string()
+		.trim()
+		.min(1)
+		.refine((key) => !['__proto__', 'prototype', 'constructor'].includes(key)),
+	z.string(),
+);
+const metadata = {
+	identifier: entityId,
+	name: entityName,
+	description: z.string().max(1024).optional(),
+	tags: tagMap.optional(),
+};
+const color = text.optional();
+export const deleted = response(z.boolean());
+export const organizations = z.strictObject({
+	identifiers: ids.optional(),
+	searchTerm,
+	pageIndex: projectFilters.pageIndex,
+	pageSize: projectFilters.pageSize,
+	pageToken: projectFilters.pageToken,
+});
+export const organizationId = z.strictObject({ identifier: id });
+export const organizationCreate = z.strictObject(metadata);
+export const organizationUpdate = organizationCreate.extend({ ifMatch });
+export const organizationDelete = organizationId.extend({ ifMatch });
+const organization = z.object({
+	organization: z.object(info),
+	harnessManaged: z.boolean().nullish(),
+	...times,
+});
+export const organizationPage = page(organization);
+export const organizationResponse = response(organization);
+
+const projectModule = z.enum([
+	'CD',
+	'CI',
+	'CV',
+	'CF',
+	'CE',
+	'STO',
+	'CHAOS',
+	'AI_TEST_AUTOMATION',
+	'SRM',
+	'IACM',
+	'CET',
+	'IDP',
+	'CODE',
+	'SSCA',
+	'AISRE',
+	'CORE',
+	'PMS',
+	'TEMPLATESERVICE',
+	'RMG',
+	'GOVERNANCE',
+	'PLATFORM',
+	'SEI',
+	'HAR',
+	'DevopsEssentials',
+	'FME',
+	'DBOPS',
+	'AI_AGENT_MLOPS',
+	'AASP',
+	'AARP',
+	'AAST',
+	'AISEC',
+	'WAAP_APIPM',
+	'WAAP_APIAAP',
+	'WAAP_AD',
+	'WAAP_AF',
+]);
+export const projectCreate = z.strictObject({
+	orgIdentifier: id,
+	...metadata,
+	color,
+	modules: z.array(projectModule).max(1024).optional(),
+});
+export const projectUpdate = projectCreate.extend({ ifMatch });
+export const projectDelete = z.strictObject({
+	orgIdentifier: id,
+	identifier: id,
+	ifMatch,
+});
+
+export const serviceCreate = z.strictObject({ ...scopeInput, ...metadata });
+export const serviceUpdate = serviceCreate.extend({ ifMatch });
+export const serviceDelete = z.strictObject({
+	...scopeInput,
+	serviceIdentifier: id,
+	ifMatch,
+});
+export const environmentCreate = serviceCreate.extend({
+	type: z.enum(['PreProduction', 'Production']),
+	color,
+});
+export const environmentUpdate = environmentCreate.extend({ ifMatch });
+export const environmentDelete = z.strictObject({
+	...scopeInput,
+	environmentIdentifier: id,
+	ifMatch,
+});
+
+export const environmentGroups = z
+	.strictObject({
+		orgIdentifier,
+		projectIdentifier,
+		...pagination,
+		...branch,
+		envGroupIdentifiers: ids.optional(),
+		filterIdentifier: id.optional(),
+		includeAllEnvGroupsAccessibleAtScope: z.boolean().optional(),
+	})
+	.refine(hasScope);
+export const environmentGroupId = z
+	.strictObject({
+		orgIdentifier,
+		projectIdentifier,
+		envGroupIdentifier: id,
+		deleted: z.boolean().optional(),
+		...branch,
+	})
+	.refine(hasScope);
+export const environmentGroupCreate = z.strictObject({
+	...scopeInput,
+	...metadata,
+	identifier: z.string().regex(/^[a-zA-Z_][0-9a-zA-Z_]{0,127}$/),
+	color,
+	envIdentifiers: ids.refine(
+		(values) => new Set(values).size === values.length,
+	),
+});
+export const environmentGroupUpdate = environmentGroupCreate.extend({
+	ifMatch,
+});
+export const environmentGroupDelete = z.strictObject({
+	...scopeInput,
+	envGroupIdentifier: id,
+	ifMatch,
+});
+const environmentGroup = z.object({
+	envGroup: z.object({
+		...info,
+		...scope,
+		color: z.string().nullish(),
+		deleted: z.boolean().nullish(),
+		envIdentifiers: z.array(text).nullish(),
+	}),
+	...times,
+});
+export const environmentGroupPage = page(environmentGroup);
+export const environmentGroupResponse = response(environmentGroup);
+export const environmentGroupDeleted = response(
+	z.object({
+		deleted: z.boolean(),
+		identifier: text,
+		...scope,
+	}),
+);
+
+const selectors = {
+	pipelineIdentifiers: ids.optional(),
+	tags: tagMap.optional(),
+};
+export const filterWrite = z.strictObject({
+	...scopeInput,
+	identifier: entityId,
+	name: entityName,
+	// Harness defaults a missing visibility to EveryOne. Require an explicit choice.
+	filterVisibility: z.enum(['OnlyCreator', 'EveryOne']),
+	filterProperties: z.discriminatedUnion('filterType', [
+		z.strictObject({
+			filterType: z.literal('PipelineSetup'),
+			...selectors,
+			name: text.optional(),
+			repoName: text.optional(),
+		}),
+		z.strictObject({
+			filterType: z.literal('PipelineExecution'),
+			...selectors,
+			pipelineName: text.optional(),
+			status: states,
+			inputSetIdentifiers: ids.optional(),
+			planExecutionIds: ids.optional(),
+			timeRange,
+			myDeployments: z.boolean().optional(),
+			branchName: text.optional(),
+			repo: text.optional(),
+			executionModeFilter: z.enum(['ROLLBACK', 'ALL', 'DEFAULT']).optional(),
+		}),
+	]),
+});

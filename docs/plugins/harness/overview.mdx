@@ -1,14 +1,22 @@
 ---
 title: "Harness plugin"
 sidebarTitle: "Overview"
-description: "Read project, service, environment and pipeline metadata, browse input sets and execution history, and inspect CI test results."
+description: "Manage organizations, projects, services, environments, environment groups and saved filters. Browse pipeline metadata, input sets, execution history and CI test results."
 ---
 
 Use **Harness** through Corsair: one client, typed API calls.
 
 Create a [Harness API key token](https://developer.harness.io/api-reference/readme) for an identity with project view access, plus service and pipeline view permissions as needed. Provide the token as key and the account identifier from the dashboard URL as accountId. The connect check lists projects. Only the hosted app.harness.io gateway is used.
 
-Supply orgIdentifier and projectIdentifier for project resources. Project pages support pageIndex, pageSize and pageToken. Service and pipeline pages use page and size. Page indexes start at zero. Pipeline, input-set and execution searches use read-only POST filters. For execution outlines pass lastSeenExecutionId and lastSeenStartTime together to continue. Use the filter identifier returned by filters.list to select a saved pipeline or execution filter.
+Use [organizations.list](https://developer.harness.io/api-reference/platform-apis/core-platform/organization) to find the orgIdentifier for [project operations](https://developer.harness.io/api-reference/platform-apis/core-platform/project). Organization and project pages support pageIndex, pageSize and pageToken. Service, environment, environment group and pipeline pages use page and size. Page indexes start at zero. Pipeline, input-set and execution searches use read-only POST filters. For execution outlines pass lastSeenExecutionId and lastSeenStartTime together to continue. Use the filter identifier returned by filters.list to select a saved pipeline or execution filter.
+
+Grant the identity Create, Edit or Delete access to each resource it needs to change. Organization changes apply to the connected account. Project writes require an explicit orgIdentifier, including for the default organization. Supply both orgIdentifier and projectIdentifier for writes to project resources.
+
+For [services](https://developer.harness.io/api-reference/platform-apis/core-platform/services) and [environments](https://developer.harness.io/api-reference/platform-apis/core-platform/environments), use these actions for inline resources managed with metadata alone. The plugin cannot round-trip custom YAML or Git configuration. Treat update and upsert as replacements and include all metadata you want to keep. Upsert creates a missing resource. Updating an [environment group](https://developer.harness.io/api-reference/platform-apis/core-platform/environment-group) replaces its full list of environment identifiers.
+
+Where supported, pass the resource version as ifMatch to guard against concurrent changes. Deletes are destructive and never request force deletion. Check the returned boolean, or data.deleted for an environment group. If a write times out or the result is unclear, read the resource before trying again. The plugin does not retry writes.
+
+For [saved filters](https://developer.harness.io/api-reference/software-delivery-agent-apis/pipelines/filter), choose OnlyCreator for a private filter or EveryOne for a shared filter. PipelineSetup selects pipelines and PipelineExecution selects execution history.
 
 Results use an explicit metadata allowlist. YAML, custom tags, connector details, runtime variables, execution graphs and arbitrary metadata are omitted. No deployments, triggers, IAM changes, secret APIs or webhook callbacks are included.
 
@@ -16,7 +24,7 @@ Definition reads return selected structural attributes only. Use view permission
 
 **What you get:**
 
-- 23 typed API operations
+- 47 typed API operations
 
 ## Setup
 
@@ -119,9 +127,17 @@ await tenant.harness.api.projects.list({
 ```
 
 
-**Write**
+**Create a project in the default organization**
 
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/harness/api) reference._
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.harness.api.projects.create({
+	orgIdentifier: 'default',
+	identifier: 'sdk',
+	name: 'SDK',
+	modules: ['CI'],
+});
+```
 
 
 See the full list on the [API](/plugins/harness/api) page.
