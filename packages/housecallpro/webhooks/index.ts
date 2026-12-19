@@ -78,6 +78,7 @@ function header(headers: Headers, name: string) {
 	return values.length === 1 && typeof value === 'string' ? value : undefined;
 }
 
+// Webhook bodies are untrusted until the event parser has checked their shape.
 function parse(body: unknown) {
 	try {
 		return event.safeParse(typeof body === 'string' ? JSON.parse(body) : body)
@@ -159,6 +160,23 @@ function receiver(name: Trigger): Receiver {
 					statusCode: 400,
 					error: 'Invalid HousecallPro event',
 				};
+			// A partner may share a signing key across companies. Resolve the expected
+			// company using the selected account's tenant, never the incoming payload.
+			if (request.hubVerified !== true) {
+				const binding = ctx.options.webhookCompanyId;
+				const tenant = ctx.tenantId ?? 'default';
+				const expected =
+					typeof binding === 'function' ? binding(tenant) : binding;
+				if (
+					(tenant !== 'default' && typeof binding !== 'function') ||
+					(binding !== undefined && expected !== data.company_id)
+				)
+					return {
+						success: false,
+						statusCode: 401,
+						error: 'HousecallPro company mismatch',
+					};
+			}
 			return { success: true, data, statusCode: 200 };
 		},
 	};

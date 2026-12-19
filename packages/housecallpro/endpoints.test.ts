@@ -1,6 +1,9 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { call } from './client';
 import {
 	housecallproEndpointSchemas as contracts,
 	housecallpro,
@@ -787,49 +790,133 @@ it('does not reuse the default token across tenants or selected accounts', async
 	).rejects.toThrow();
 	expect(wire).not.toHaveBeenCalled();
 });
-it('refreshes partner OAuth grants without switching to token authentication', async () => {
-	const { db, cleanup } = createTestDatabase();
-	try {
-		await createIntegrationAndAccount(db, 'housecallpro', 'north');
-		const app = createCorsair({
-			plugins: [housecallpro({ authType: 'oauth_2', key: 'personal' })],
-			database: db,
-			kek: Buffer.alloc(32, 4).toString('base64'),
-			multiTenancy: true,
-		});
-		const account = app.withTenant('north').housecallpro;
-		await app.keys.housecallpro.issue_new_dek();
-		await app.keys.housecallpro.set_client_id('test-client');
-		await app.keys.housecallpro.set_client_secret('test-secret');
-		await app.keys.housecallpro.set_redirect_url('https://example.org/oauth');
-		await account.keys.issue_new_dek();
-		await account.keys.set_access_token('first');
-		await account.keys.set_refresh_token('refresh');
-		const wire = mock()
-			.mockResolvedValueOnce(Response.json({}, { status: 401 }))
-			.mockResolvedValueOnce(
-				Response.json({
-					access_token: 'second',
-					refresh_token: 'rotated',
-					expires_in: 3600,
-				}),
-			)
-			.mockResolvedValueOnce(Response.json(replies['company.get']));
-		await account.api.company.get({});
-		expect(wire.mock.calls[1]?.[0]).toBe(
-			'https://api.housecallpro.com/oauth/token',
-		);
-		expect(JSON.parse(String(wire.mock.calls[1]?.[1]?.body))).toMatchObject({
-			grant_type: 'refresh_token',
-			redirect_uri: 'https://example.org/oauth',
-		});
+it.each(['company.get', 'tags.create'] as const)(
+	'refreshes partner OAuth grants once for %s without switching to token authentication',
+	async (name) => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'housecallpro', 'north');
+			const app = createCorsair({
+				plugins: [housecallpro({ authType: 'oauth_2', key: 'personal' })],
+				database: db,
+				kek: Buffer.alloc(32, 4).toString('base64'),
+				multiTenancy: true,
+			});
+			const account = app.withTenant('north').housecallpro;
+			await app.keys.housecallpro.issue_new_dek();
+			await app.keys.housecallpro.set_client_id('test-client');
+			await app.keys.housecallpro.set_client_secret('test-secret');
+			await app.keys.housecallpro.set_redirect_url('https://example.org/oauth');
+			await account.keys.issue_new_dek();
+			await account.keys.set_access_token('first');
+			await account.keys.set_refresh_token('refresh');
+			const wire = mock()
+				.mockResolvedValueOnce(Response.json({}, { status: 401 }))
+				.mockResolvedValueOnce(
+					Response.json({
+						access_token: 'second',
+						refresh_token: 'rotated',
+						expires_in: 3600,
+					}),
+				)
+				.mockResolvedValueOnce(
+					Response.json(replies[name], { status: cases[name].status }),
+				);
+			if (name === 'company.get') await account.api.company.get({});
+			else await account.api.tags.create({ body: { name: 'Referral' } });
+			expect(wire.mock.calls[0]?.[0]).toBe(cases[name].path);
+			expect(wire.mock.calls[2]?.[0]).toBe(cases[name].path);
+			expect(wire.mock.calls[2]?.[1]?.body).toEqual(
+				wire.mock.calls[0]?.[1]?.body,
+			);
+			expect(wire.mock.calls[1]?.[0]).toBe(
+				'https://api.housecallpro.com/oauth/token',
+			);
+			expect(JSON.parse(String(wire.mock.calls[1]?.[1]?.body))).toMatchObject({
+				grant_type: 'refresh_token',
+				redirect_uri: 'https://example.org/oauth',
+			});
+			expect(
+				wire.mock.calls.map(([, init]) =>
+					new Headers(init?.headers).get('authorization'),
+				),
+			).toEqual(['Bearer first', null, 'Bearer second']);
+			expect(await account.keys.get_refresh_token()).toBe('rotated');
+		} finally {
+			cleanup();
+		}
+	},
+);
+
+it('preserves job and estimate customers, work status and invoice balances', async () => {
+	mock()
+		.mockResolvedValueOnce(Response.json(replies['jobs.get']))
+		.mockResolvedValueOnce(Response.json(replies['estimates.get']))
+		.mockResolvedValueOnce(Response.json(replies['invoices.get']));
+	await expect(api.jobs.get({ id: 'ref_123' })).resolves.toMatchObject({
+		work_status: 'scheduled',
+		total_amount: 12500,
+		customer: { id: 'cus_123', first_name: 'Casey', last_name: 'Lee' },
+	});
+	await expect(
+		api.estimates.get({ estimate_id: 'ref_123' }),
+	).resolves.toMatchObject({
+		estimate_number: 'E-214',
+		work_status: 'needs scheduling',
+		customer: { id: 'cus_456', first_name: 'Sam', last_name: null },
+	});
+	await expect(api.invoices.get({ uuid: 'ref_123' })).resolves.toMatchObject({
+		status: 'sent',
+		amount: 12500,
+		due_amount: 7500,
+	});
+});
+it.each([
+	'appointments.create',
+	'appointments.update',
+	'jobs.schedule',
+] as const)(
+	'validates %s independently of the local DST transition',
+	(name) => {
+		const check = (start_time: string, end_time: string) => {
+			const args =
+				name === 'jobs.schedule'
+					? { notify: false, notify_pro: false }
+					: { dispatched_employees_ids: ['emp_1'] };
+			return contracts[name].input.safeParse({
+				job_id: 'ref_123',
+				...(name === 'appointments.update'
+					? { appointment_id: 'ref_123' }
+					: {}),
+				body: { ...args, start_time, end_time },
+			}).success;
+		};
+		expect(check('2030-03-10T02:30:00', '2030-03-10T03:00:00')).toBe(true);
+		expect(check('2030-03-10T02:30:00', '2030-03-10T03:00:00Z')).toBe(true);
 		expect(
-			wire.mock.calls.map(([, init]) =>
-				new Headers(init?.headers).get('authorization'),
-			),
-		).toEqual(['Bearer first', null, 'Bearer second']);
-		expect(await account.keys.get_refresh_token()).toBe('rotated');
-	} finally {
-		cleanup();
-	}
+			check('2030-03-10T02:30:00-05:00', '2030-03-10T03:00:00-04:00'),
+		).toBe(false);
+		expect(check('2030-03-10T03:00:00', '2030-03-10T03:00:00')).toBe(false);
+	},
+);
+
+it('stops on a second OAuth refusal and never refreshes a write after an ambiguous failure', async () => {
+	const auth = {
+		key: 'Bearer first',
+		_refreshAuth: jest.fn().mockResolvedValue('Bearer second'),
+	};
+	const write = () =>
+		call(auth, '/tags', { method: 'POST', body: { name: 'Referral' } });
+	const wire = mock()
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockRejectedValueOnce(new Error('offline'))
+		.mockResolvedValueOnce(new Response(null, { status: 503 }))
+		.mockResolvedValueOnce(new Response('not JSON'));
+	await expect(write()).rejects.toMatchObject({ status: 401 });
+	await expect(write()).rejects.toThrow(/response/);
+	await expect(write()).rejects.toMatchObject({ status: 503 });
+	await expect(write()).rejects.toThrow(/response/);
+	expect(auth._refreshAuth).toHaveBeenCalledTimes(1);
+	expect(wire).toHaveBeenCalledTimes(5);
 });

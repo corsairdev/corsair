@@ -1,9 +1,9 @@
 import { ApiError } from 'corsair/http';
-import { z } from 'zod';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export type Options = {
 	method?: Method;
+	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	query?: Record<string, unknown>;
 	body?: unknown;
 	emptyStatus?: number;
@@ -16,6 +16,7 @@ function retryDelay(response: Response) {
 		: Date.parse(after) - Date.now();
 	if (Number.isFinite(wait)) return Math.max(0, wait);
 }
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 async function json(response: Response, limit: number): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) throw new Error('Missing Housecall Pro response');
@@ -39,10 +40,9 @@ async function send(
 	method: Method,
 	headers: Record<string, string>,
 	body?: string,
-	emptyStatus?: number,
-): Promise<unknown> {
+): Promise<Response> {
 	try {
-		const response = await fetch(url.toString(), {
+		return await fetch(url.toString(), {
 			method,
 			headers: { Accept: 'application/json', ...headers },
 			redirect: 'manual',
@@ -50,6 +50,20 @@ async function send(
 			signal: AbortSignal.timeout(30000),
 			body,
 		});
+	} catch (error) {
+		if (error instanceof ApiError) throw error;
+		throw new Error(
+			'Housecall Pro did not return a valid response. Check the account before resubmitting a change.',
+		);
+	}
+}
+
+async function decode(
+	response: Response,
+	method: Method,
+	emptyStatus?: number,
+): Promise<unknown> {
+	try {
 		if (!response.ok) {
 			const wait = retryDelay(response);
 			if (!response.bodyUsed) await response.body?.cancel().catch(() => {});
@@ -81,8 +95,14 @@ async function send(
 	}
 }
 
+export type RequestAuth = {
+	key: string;
+	_refreshAuth?: () => Promise<string>;
+};
+
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function call(
-	key: string,
+	{ key, _refreshAuth }: RequestAuth,
 	path: string,
 	options: Options = {},
 ): Promise<unknown> {
@@ -90,7 +110,6 @@ export async function call(
 
 	if (!/^(Token|Bearer) [!-~]+$/.test(key))
 		throw new Error('Invalid Housecall Pro credentials');
-	const authorization = key;
 	const url = new URL('https://api.housecallpro.com' + path);
 
 	for (const [name, value] of Object.entries(query ?? {})) {
@@ -100,14 +119,31 @@ export async function call(
 				url.searchParams.append(name + '[]', String(entry));
 		} else url.searchParams.set(name, String(value));
 	}
-	return send(
-		url,
-		method,
-		{
-			Authorization: authorization,
-			...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-		},
-		body === undefined ? undefined : JSON.stringify(body),
-		emptyStatus,
-	);
+	const payload = body === undefined ? undefined : JSON.stringify(body);
+	const submit = (authorization: string) =>
+		send(
+			url,
+			method,
+			{
+				Authorization: authorization,
+				...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+			},
+			payload,
+		);
+	let response = await submit(key);
+	// Core refreshes reads. Only a refused HTTP request can be resubmitted
+	// here, never an exception, timeout or malformed success response.
+	if (
+		method !== 'GET' &&
+		response.status === 401 &&
+		key.startsWith('Bearer ') &&
+		_refreshAuth
+	) {
+		await response.body?.cancel().catch(() => {});
+		const fresh = await _refreshAuth();
+		if (!/^Bearer [!-~]+$/.test(fresh))
+			throw new Error('Invalid Housecall Pro credentials');
+		response = await submit(fresh);
+	}
+	return decode(response, method, emptyStatus);
 }

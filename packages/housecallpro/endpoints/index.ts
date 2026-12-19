@@ -1,5 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
+import type { RequestAuth } from '../client';
 import { call } from '../client';
 import type { HousecallProContext } from '../index';
 
@@ -83,6 +84,11 @@ const appointment = record.extend({
 	end_time: z.string().nullish(),
 	arrival_window_minutes: number.nullish(),
 });
+// Housecall Pro's Schedule schema expresses offsetless dates in UTC.
+// Keep explicit offsets intact and send the original values to the API.
+function scheduleTime(value: string) {
+	return Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : value + 'Z');
+}
 const appointmentInput = z
 	.strictObject({
 		start_time: dateTime,
@@ -90,7 +96,7 @@ const appointmentInput = z
 		arrival_window_minutes: z.int().nonnegative().optional(),
 		dispatched_employees_ids: z.array(id),
 	})
-	.refine((v) => Date.parse(v.start_time) < Date.parse(v.end_time));
+	.refine((v) => scheduleTime(v.start_time) < scheduleTime(v.end_time));
 const dispatch = z.array(z.strictObject({ employee_id: id })).min(1);
 const catalog = z.looseObject({ uuid: text, name: z.string().nullish() });
 const page = {
@@ -106,7 +112,8 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	input: I,
 	output: O,
 	description: string,
-	run: (key: string, args: z.output<I>) => Promise<unknown>,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
+	run: (auth: RequestAuth, args: z.output<I>) => Promise<unknown>,
 	riskLevel: 'read' | 'write' | 'destructive' = 'read',
 ) {
 	const endpoint: CorsairEndpoint<
@@ -119,7 +126,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			throw new Error(
 				'Invalid Housecall Pro request. Check the operation parameters.',
 			);
-		const result = output.safeParse(await run(ctx.key, parsed.data));
+		const result = output.safeParse(await run(ctx, parsed.data));
 		if (!result.success)
 			throw new Error(
 				'Invalid Housecall Pro response. Check the account before resubmitting a change.',
@@ -875,7 +882,7 @@ const operations = {
 					notify_pro: z.boolean(),
 					dispatched_employees: dispatch.optional(),
 				})
-				.refine((v) => Date.parse(v.start_time) < Date.parse(v.end_time)),
+				.refine((v) => scheduleTime(v.start_time) < scheduleTime(v.end_time)),
 		}),
 		z.looseObject({
 			start_time: text,
@@ -1032,6 +1039,8 @@ function project<K extends keyof Operations[OperationId]>(field: K) {
 	};
 }
 // Preserve each ID's exact input/output pair after Object.fromEntries widens the keys.
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const housecallproEndpointSchemas = Object.fromEntries(
 	Object.entries(operations).map(([name, { input, output }]) => [
 		name,

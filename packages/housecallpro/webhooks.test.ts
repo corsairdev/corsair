@@ -124,3 +124,32 @@ it('rejects even a valid digest for an old timestamp', async () => {
 	};
 	expect(await contract.verify(r, secret)).toBe(false);
 });
+
+it('does not run hooks for a valid signature belonging to another company', async () => {
+	const request = signed('job.created');
+	const before = jest.fn((ctx, args) => ({ ctx, args }));
+	const after = jest.fn();
+	const company = jest.fn((_tenant: string) => 'org_2');
+	const app = createCorsair({
+		plugins: [
+			housecallpro({
+				webhookSecret: secret,
+				webhookCompanyId: company,
+				webhookHooks: { jobs: { created: { before, after } } },
+			}),
+		],
+	});
+	const result = await processWebhook(
+		app,
+		request.headers,
+		request.rawBody,
+		undefined,
+		{ plugin: 'housecallpro' },
+	);
+	expect(result).toMatchObject({
+		response: { success: false, statusCode: 401 },
+	});
+	expect(company).toHaveBeenCalledWith('default');
+	expect(before).not.toHaveBeenCalled();
+	expect(after).not.toHaveBeenCalled();
+});

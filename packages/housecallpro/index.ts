@@ -39,6 +39,8 @@ export type HousecallProPluginOptions = {
 	key?: string;
 	scopes?: readonly (typeof housecallproScopes)[number][];
 	webhookSecret?: string;
+	/** Expected signed company for direct webhook deliveries. Named tenants require a resolver. */
+	webhookCompanyId?: string | ((tenantId: string) => string | undefined);
 	webhookHooks?: HousecallProPlugin<HousecallProPluginOptions>['webhookHooks'];
 	hooks?: HousecallProPlugin<HousecallProPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
