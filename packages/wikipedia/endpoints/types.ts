@@ -70,7 +70,65 @@ const category = title
 	.regex(/^Category:.+/i)
 	.describe('Use the canonical Category: namespace prefix in any edition.');
 
+const summary = text.trim().min(1).max(400);
+const editFields = { title, lang, summary };
+const existing = {
+	...editFields,
+	baserevid: n
+		.positive()
+		.describe(
+			'Revision read before editing. The edit fails if it no longer matches.',
+		),
+};
+const content = text.min(1).max(500000);
+const editResult = z.object({
+	edit: z.object({
+		result: z.literal('Success'),
+		pageid: n.positive(),
+		title: text,
+		oldrevid: nz.optional(),
+		newrevid: n.positive().optional(),
+		nochange: z.boolean().optional(),
+	}),
+});
+const watchResult = z.object({
+	watch: z
+		.array(
+			z.object({
+				title: text,
+				ns: n,
+				watched: z.boolean().optional(),
+				unwatched: z.boolean().optional(),
+			}),
+		)
+		.min(1),
+});
+
 export const WikipediaEndpointInputSchemas = {
+	'editing.move': z.strictObject({
+		lang,
+		from: title,
+		to: title,
+		reason: summary,
+	}),
+	'watchlist.unwatch': z.strictObject({ title, lang }),
+	'watchlist.watch': z.strictObject({ title, lang }),
+	'editing.undo': z.strictObject({ ...existing, revision: n.positive() }),
+	'editing.replaceSection': z.strictObject({
+		...existing,
+		section: nz,
+		text: content,
+	}),
+	'editing.addSection': z.strictObject({
+		...existing,
+		heading: title,
+		text: content,
+	}),
+	'editing.prepend': z.strictObject({ ...existing, text: content }),
+	'editing.append': z.strictObject({ ...existing, text: content }),
+	'editing.replace': z.strictObject({ ...existing, text: content }),
+	'editing.create': z.strictObject({ ...editFields, text: content }),
+	'account.me': z.strictObject({ lang }),
 	'search.fullText': z.strictObject({
 		...common,
 		query: title,
@@ -126,6 +184,17 @@ export const WikipediaEndpointInputSchemas = {
 	'site.info': z.strictObject({ lang }),
 } as const;
 export const WikipediaEndpointOutputSchemas = {
+	'editing.move': z.object({ move: z.object({ from: text, to: text }) }),
+	'watchlist.unwatch': watchResult,
+	'watchlist.watch': watchResult,
+	'editing.undo': editResult,
+	'editing.replaceSection': editResult,
+	'editing.addSection': editResult,
+	'editing.prepend': editResult,
+	'editing.append': editResult,
+	'editing.replace': editResult,
+	'editing.create': editResult,
+	'account.me': z.object({ id: z.number().int().positive(), name: text }),
 	'search.fullText': query(
 		z.looseObject({
 			search: z.array(

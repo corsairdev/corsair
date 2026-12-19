@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { request } from '../client';
+import { change, me, request } from '../client';
 import type { WikipediaContext } from '../index';
 import type {
 	WikipediaEndpointInputs as Inputs,
@@ -18,12 +18,12 @@ type Endpoint<K extends WikipediaOperation> = CorsairEndpoint<
 >;
 function operation<K extends WikipediaOperation>(
 	id: K,
-	run: (input: Inputs[K]) => Promise<unknown>,
+	run: (input: Inputs[K], key: string) => Promise<unknown>,
 ): Endpoint<K> {
-	return async (_ctx, args) => {
+	return async (ctx, args) => {
 		const parsed = inputs[id].safeParse(args);
 		if (!parsed.success) throw new Error('Invalid Wikipedia input for ' + id);
-		const response = await run(parsed.data as Inputs[K]);
+		const response = await run(parsed.data as Inputs[K], ctx.key);
 		const result = outputs[id].safeParse(response);
 		if (!result.success)
 			throw new Error('Unexpected Wikipedia response for ' + id);
@@ -32,6 +32,99 @@ function operation<K extends WikipediaOperation>(
 }
 
 export const wikipediaEndpoints = {
+	watchlist: {
+		watch: operation('watchlist.watch', (a, k) =>
+			change(k, a.lang, { action: 'watch', titles: a.title }),
+		),
+		unwatch: operation('watchlist.unwatch', (a, k) =>
+			change(k, a.lang, { action: 'watch', titles: a.title, unwatch: 1 }),
+		),
+	},
+	editing: {
+		create: operation('editing.create', (a, k) =>
+			change(k, a.lang, {
+				action: 'edit',
+				title: a.title,
+				summary: a.summary,
+				text: a.text,
+				createonly: 1,
+			}),
+		),
+		replace: operation('editing.replace', (a, k) =>
+			change(k, a.lang, {
+				action: 'edit',
+				title: a.title,
+				summary: a.summary,
+				text: a.text,
+				nocreate: 1,
+				baserevid: a.baserevid,
+			}),
+		),
+		append: operation('editing.append', (a, k) =>
+			change(k, a.lang, {
+				action: 'edit',
+				title: a.title,
+				summary: a.summary,
+				appendtext: a.text,
+				nocreate: 1,
+				baserevid: a.baserevid,
+			}),
+		),
+		prepend: operation('editing.prepend', (a, k) =>
+			change(k, a.lang, {
+				action: 'edit',
+				title: a.title,
+				summary: a.summary,
+				prependtext: a.text,
+				nocreate: 1,
+				baserevid: a.baserevid,
+			}),
+		),
+		addSection: operation('editing.addSection', (a, k) =>
+			change(k, a.lang, {
+				action: 'edit',
+				title: a.title,
+				summary: a.summary,
+				section: 'new',
+				sectiontitle: a.heading,
+				text: a.text,
+				nocreate: 1,
+				baserevid: a.baserevid,
+			}),
+		),
+		replaceSection: operation('editing.replaceSection', (a, k) =>
+			change(k, a.lang, {
+				action: 'edit',
+				title: a.title,
+				summary: a.summary,
+				section: a.section,
+				text: a.text,
+				nocreate: 1,
+				baserevid: a.baserevid,
+			}),
+		),
+		undo: operation('editing.undo', (a, k) =>
+			change(k, a.lang, {
+				action: 'edit',
+				title: a.title,
+				summary: a.summary,
+				undo: a.revision,
+				nocreate: 1,
+				baserevid: a.baserevid,
+			}),
+		),
+		move: operation('editing.move', (a, k) =>
+			change(k, a.lang, {
+				action: 'move',
+				from: a.from,
+				to: a.to,
+				reason: a.reason,
+			}),
+		),
+	},
+	account: {
+		me: operation('account.me', (a, k) => me(k, a.lang)),
+	},
 	search: {
 		fullText: operation('search.fullText', (a) =>
 			request(

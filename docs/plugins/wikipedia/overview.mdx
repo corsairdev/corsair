@@ -1,18 +1,22 @@
 ---
 title: "Wikipedia plugin"
 sidebarTitle: "Overview"
-description: "Search Wikipedia editions, read articles, inspect revision history and explore links, categories and media."
+description: "Search Wikipedia, inspect articles and revisions, edit pages and sections, move pages and manage your watchlist."
 ---
 
 Use **Wikipedia** through Corsair: one client, typed API calls.
 
+Keep public reads anonymous. For a single account supply a [Wikimedia owner-only OAuth 2 access token](https://www.mediawiki.org/wiki/OAuth/Owner-only_consumers) as the API key. Choose grants for editing, creating, moving pages or updating your watchlist as needed. The connection check verifies your identity on English Wikipedia. Your rights can differ across editions.
+
+Obtain the current revision before [editing](https://www.mediawiki.org/wiki/API:Edit). Edits are public and require an edit summary. The client fetches a fresh token on the selected edition and sends the change once. Check history before retrying an uncertain result. Follow each edition’s editing and bot policies. Do not use the example page as a live target.
+
 Use `wikipedia()` for public reads. Set `lang` to an edition code such as `fr`. The default is English. Supply the entire top-level `continue` object as `cursor` with the original filters until no continuation remains. History windows run from the newer start to the older end in UTC. Missing pages may have a `missing` flag.
 
-The [MediaWiki Action API](https://www.mediawiki.org/wiki/API:Query) returns untrusted wiki text and HTML. Sanitize content before display, attribute the article and contributors, and follow the [Wikimedia usage policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines). Avoid parallel requests and cache responses. This plugin performs no edits, does not fetch linked resources and needs no publishing credentials.
+The [MediaWiki Action API](https://www.mediawiki.org/wiki/API:Query) returns untrusted wiki text and HTML. Sanitize content before display, attribute the article and contributors, and follow the [Wikimedia usage policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines). Avoid parallel requests and cache responses. The plugin never fetches links embedded in page content.
 
 **What you get:**
 
-- 27 typed API operations
+- 38 typed API operations
 
 ## Setup
 
@@ -48,7 +52,9 @@ import { wikipedia } from '@corsair-dev/wikipedia';
 
 export const corsair = createCorsair({
 	plugins: [
-		wikipedia(),
+		wikipedia({
+			authType: 'api_key',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -65,7 +71,21 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 </Step>
 
 <Step title="Choose authentication">
-Auth methods depend on how you configure `wikipedia({ ... })` — check the plugin source `*PluginOptions` type.
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Wikipedia API key before the first call: `pnpm corsair setup --plugin=wikipedia --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+wikipedia({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
 
 </Step>
 
@@ -94,9 +114,12 @@ await tenant.wikipedia.api.search.fullText({ query: 'lunar orbit', limit: 2 });
 ```
 
 
-**Write**
+**Add a page to your watchlist.**
 
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/wikipedia/api) reference._
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.wikipedia.api.watchlist.watch({ title: 'User:Example/sandbox', lang: 'fr' });
+```
 
 
 See the full list on the [API](/plugins/wikipedia/api) page.

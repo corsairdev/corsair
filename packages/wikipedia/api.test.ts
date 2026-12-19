@@ -158,3 +158,23 @@ if (!live)
 		expect(data).toBeDefined();
 	}, 30000);
 });
+
+const accessToken = process.env.WIKIPEDIA_ACCESS_TOKEN;
+if (!accessToken)
+	process.stderr.write(
+		'Skipping authenticated Wikipedia read. Set WIKIPEDIA_ACCESS_TOKEN to run.\n',
+	);
+(accessToken ? it : it.skip)(
+	'checks the connected Wikipedia account without writing',
+	async () => {
+		const {
+			wikipedia: { api },
+		} = createCorsair({
+			plugins: [
+				wikipedia({ key: accessToken, permissions: { mode: 'readonly' } }),
+			],
+		});
+		expect((await api.account.me({})).id).toBeGreaterThan(0);
+	},
+	30000,
+);

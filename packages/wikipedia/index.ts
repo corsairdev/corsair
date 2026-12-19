@@ -3,10 +3,14 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
+	KeyBuilderContext,
+	PickAuth,
+	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { wikipediaEndpoints } from './endpoints';
 import type { WikipediaOperation } from './endpoints/types';
 import {
@@ -23,14 +27,21 @@ export type {
 	WikipediaOperation,
 } from './endpoints/types';
 
+export const wikipediaAuthConfig = {
+	api_key: {},
+} as const satisfies PluginAuthConfig;
 export type WikipediaPluginOptions = {
+	authType?: PickAuth<'api_key'>;
+	key?: string;
 	hooks?: WikipediaPlugin<WikipediaPluginOptions>['hooks'];
 	permissions?: PluginPermissionsConfig<typeof wikipediaEndpoints>;
 	errorHandlers?: CorsairErrorHandler;
 };
 export type WikipediaContext = CorsairPluginContext<
 	typeof WikipediaSchema,
-	WikipediaPluginOptions
+	WikipediaPluginOptions,
+	undefined,
+	typeof wikipediaAuthConfig
 >;
 export type WikipediaBoundEndpoints = BindEndpoints<typeof wikipediaEndpoints>;
 export type WikipediaPlugin<T extends WikipediaPluginOptions> = CorsairPlugin<
@@ -39,12 +50,57 @@ export type WikipediaPlugin<T extends WikipediaPluginOptions> = CorsairPlugin<
 	typeof wikipediaEndpoints,
 	{},
 	T,
-	undefined
+	'api_key',
+	typeof wikipediaAuthConfig
 >;
 
 const read = (description: string) =>
 	({ riskLevel: 'read', description }) as const;
 const meta = {
+	'editing.move': {
+		riskLevel: 'destructive',
+		description: 'Rename a page, leaving the default redirect.',
+	},
+	'watchlist.unwatch': {
+		riskLevel: 'destructive',
+		description: 'Remove a page from your watchlist.',
+	},
+	'watchlist.watch': {
+		riskLevel: 'write',
+		description: 'Add a page to your watchlist.',
+	},
+	'editing.undo': {
+		riskLevel: 'destructive',
+		description: 'Undo a revision on an existing page.',
+	},
+	'editing.replaceSection': {
+		riskLevel: 'destructive',
+		description: 'Replace a numbered section of an existing page.',
+	},
+	'editing.addSection': {
+		riskLevel: 'destructive',
+		description: 'Add a titled section to an existing page.',
+	},
+	'editing.prepend': {
+		riskLevel: 'destructive',
+		description: 'Prepend text to an existing page at a known revision.',
+	},
+	'editing.append': {
+		riskLevel: 'destructive',
+		description: 'Append text to an existing page at a known revision.',
+	},
+	'editing.replace': {
+		riskLevel: 'destructive',
+		description: 'Replace the text of an existing page at a known revision.',
+	},
+	'editing.create': {
+		riskLevel: 'destructive',
+		description: 'Create a new page only if the title is unused.',
+	},
+	'account.me': {
+		riskLevel: 'read',
+		description: 'Verify the authenticated Wikimedia account.',
+	},
 	'search.fullText': read(
 		'Find matching Wikipedia pages. Snippets may contain HTML.',
 	),
@@ -123,12 +179,42 @@ export const wikipediaEndpointSchemas = Object.fromEntries(
 ) as Schemas satisfies RequiredPluginEndpointSchemas<typeof wikipediaEndpoints>;
 
 export function wikipedia<const T extends WikipediaPluginOptions>(
-	options: WikipediaPluginOptions & T = {} as WikipediaPluginOptions & T,
+	incoming: WikipediaPluginOptions & T = {} as WikipediaPluginOptions & T,
 ): WikipediaPlugin<T> {
+	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
 		id: 'wikipedia',
+		authConfig: wikipediaAuthConfig,
+		keyBuilder: async (
+			ctx: KeyBuilderContext<
+				WikipediaPluginOptions,
+				typeof wikipediaAuthConfig
+			>,
+			source,
+		) => {
+			if (source !== 'endpoint') return '';
+			let saved: string | null | undefined;
+			try {
+				saved = await ctx.keys?.get_api_key?.();
+			} catch (error) {
+				if (!(error instanceof Error && /no dek found/i.test(error.message)))
+					throw error;
+			}
+			// Older SDKs cannot confirm that an unnamed account wasn't selected.
+			const key =
+				saved ??
+				(ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false
+					? options.key
+					: undefined);
+			if (key == null) return '';
+			if (!key || !/^[!-~]+$/.test(key))
+				throw new AuthMissingError('wikipedia', 'api_key');
+			return key;
+		},
 		schema: WikipediaSchema,
 		options,
 		hooks: options.hooks,

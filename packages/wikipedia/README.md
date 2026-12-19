@@ -12,10 +12,19 @@ pnpm add @corsair-dev/wikipedia
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
+| `account.me` | `wikipedia.api.account.me` | `read` | Verify the authenticated Wikimedia account. |
 | `activity.changes` | `wikipedia.api.activity.changes` | `read` | Inspect recent edits, new pages and log events. |
 | `activity.logs` | `wikipedia.api.activity.logs` | `read` | Inspect recent public page log entries, optionally for one title. |
 | `categories.info` | `wikipedia.api.categories.info` | `read` | Read page, subcategory and file counts in a category. |
 | `categories.members` | `wikipedia.api.categories.members` | `read` | Browse pages, files or subcategories in a category. |
+| `editing.addSection` | `wikipedia.api.editing.addSection` | `destructive` | Add a titled section to an existing page. |
+| `editing.append` | `wikipedia.api.editing.append` | `destructive` | Append text to an existing page at a known revision. |
+| `editing.create` | `wikipedia.api.editing.create` | `destructive` | Create a new page only if the title is unused. |
+| `editing.move` | `wikipedia.api.editing.move` | `destructive` | Rename a page, leaving the default redirect. |
+| `editing.prepend` | `wikipedia.api.editing.prepend` | `destructive` | Prepend text to an existing page at a known revision. |
+| `editing.replace` | `wikipedia.api.editing.replace` | `destructive` | Replace the text of an existing page at a known revision. |
+| `editing.replaceSection` | `wikipedia.api.editing.replaceSection` | `destructive` | Replace a numbered section of an existing page. |
+| `editing.undo` | `wikipedia.api.editing.undo` | `destructive` | Undo a revision on an existing page. |
 | `pages.backlinks` | `wikipedia.api.pages.backlinks` | `read` | Find pages linking to an article. |
 | `pages.categories` | `wikipedia.api.pages.categories` | `read` | List categories attached to a page. |
 | `pages.coordinates` | `wikipedia.api.pages.coordinates` | `read` | Get the primary geographic coordinates of an article. |
@@ -39,10 +48,12 @@ pnpm add @corsair-dev/wikipedia
 | `search.nearby` | `wikipedia.api.search.nearby` | `read` | Find articles near a latitude and longitude. Radius is in metres. |
 | `search.prefix` | `wikipedia.api.search.prefix` | `read` | Find titles beginning with a phrase in a namespace. |
 | `site.info` | `wikipedia.api.site.info` | `read` | Get edition metadata, namespace names and article counts. |
+| `watchlist.unwatch` | `wikipedia.api.watchlist.unwatch` | `destructive` | Remove a page from your watchlist. |
+| `watchlist.watch` | `wikipedia.api.watchlist.watch` | `write` | Add a page to your watchlist. |
 
 ## Auth
 
-Authentication depends on how you configure the plugin factory. See the full reference for supported methods.
+Auth: API key. Corsair prompts your tenant for credentials on first use.
 
 ## Webhooks
 

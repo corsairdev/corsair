@@ -1,17 +1,53 @@
 displayName: Wikipedia
 domain: wikipedia.org
 category: data
-description: "Search Wikipedia editions, read articles, inspect revision history and explore links, categories and media."
+description: "Search Wikipedia, inspect articles and revisions, edit pages and sections, move pages and manage your watchlist."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: Wikimedia OAuth 2 access token, needed_for: account verification and editing or watching pages }
+  check:
+    op: account.me
 overviewNote: |
+  Keep public reads anonymous. For a single account supply a [Wikimedia owner-only OAuth 2 access token](https://www.mediawiki.org/wiki/OAuth/Owner-only_consumers) as the API key. Choose grants for editing, creating, moving pages or updating your watchlist as needed. The connection check verifies your identity on English Wikipedia. Your rights can differ across editions.
+
+  Obtain the current revision before [editing](https://www.mediawiki.org/wiki/API:Edit). Edits are public and require an edit summary. The client fetches a fresh token on the selected edition and sends the change once. Check history before retrying an uncertain result. Follow each edition’s editing and bot policies. Do not use the example page as a live target.
+
   Use `wikipedia()` for public reads. Set `lang` to an edition code such as `fr`. The default is English. Supply the entire top-level `continue` object as `cursor` with the original filters until no continuation remains. History windows run from the newer start to the older end in UTC. Missing pages may have a `missing` flag.
 
-  The [MediaWiki Action API](https://www.mediawiki.org/wiki/API:Query) returns untrusted wiki text and HTML. Sanitize content before display, attribute the article and contributors, and follow the [Wikimedia usage policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines). Avoid parallel requests and cache responses. This plugin performs no edits, does not fetch linked resources and needs no publishing credentials.
+  The [MediaWiki Action API](https://www.mediawiki.org/wiki/API:Query) returns untrusted wiki text and HTML. Sanitize content before display, attribute the article and contributors, and follow the [Wikimedia usage policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines). Avoid parallel requests and cache responses. The plugin never fetches links embedded in page content.
 examples:
   read:
     path: search.fullText
     title: "Find matching Wikipedia pages"
     args: {"query": "lunar orbit", "limit": 2}
+  write:
+    path: watchlist.watch
+    title: "Add a page to your watchlist."
+    args: {"title": "User:Example/sandbox", "lang": "fr"}
 apiExamples:
+  editing.move:
+    args: {"lang": "fr", "from": "User:Example/sandbox", "to": "User:Example/sandbox2", "reason": "Rename sandbox"}
+  watchlist.unwatch:
+    args: {"title": "User:Example/sandbox", "lang": "fr"}
+  watchlist.watch:
+    args: {"title": "User:Example/sandbox", "lang": "fr"}
+  editing.undo:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "revision": 122, "baserevid": 123}
+  editing.replaceSection:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "text": "Revised", "section": 1, "baserevid": 123}
+  editing.addSection:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "text": "Body", "heading": "Notes", "baserevid": 123}
+  editing.prepend:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "text": "Intro", "baserevid": 123}
+  editing.append:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "text": "Extra", "baserevid": 123}
+  editing.replace:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "text": "Updated", "baserevid": 123}
+  editing.create:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "text": "Example"}
+  account.me:
+    args: {}
   search.fullText:
     args: {"query": "lunar orbit", "limit": 2}
   search.prefix:

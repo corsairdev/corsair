@@ -8,6 +8,39 @@ description: "API reference for the Wikipedia plugin in Corsair: every `wikipedi
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Account
+
+### me
+
+`account.me`
+
+Verify the authenticated Wikimedia account.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.account.me({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
 ## Activity
 
 ### changes
@@ -229,6 +262,452 @@ await corsair.wikipedia.api.categories.members({ title: 'Category:Physics', limi
     title: string,
     pageid: number
   }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Editing
+
+### addSection
+
+`editing.addSection`
+
+Add a titled section to an existing page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.addSection({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	text: 'Body',
+	heading: 'Notes',
+	baserevid: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `baserevid` | `number` | Yes | Revision read before editing. The edit fails if it no longer matches. |
+| `heading` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### append
+
+`editing.append`
+
+Append text to an existing page at a known revision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.append({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	text: 'Extra',
+	baserevid: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `baserevid` | `number` | Yes | Revision read before editing. The edit fails if it no longer matches. |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`editing.create`
+
+Create a new page only if the title is unused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.create({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	text: 'Example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`editing.move`
+
+Rename a page, leaving the default redirect.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.move({
+	lang: 'fr',
+	from: 'User:Example/sandbox',
+	to: 'User:Example/sandbox2',
+	reason: 'Rename sandbox',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `reason` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `move` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="move full type">
+
+```text
+{
+  from: string,
+  to: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### prepend
+
+`editing.prepend`
+
+Prepend text to an existing page at a known revision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.prepend({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	text: 'Intro',
+	baserevid: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `baserevid` | `number` | Yes | Revision read before editing. The edit fails if it no longer matches. |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replace
+
+`editing.replace`
+
+Replace the text of an existing page at a known revision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.replace({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	text: 'Updated',
+	baserevid: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `baserevid` | `number` | Yes | Revision read before editing. The edit fails if it no longer matches. |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replaceSection
+
+`editing.replaceSection`
+
+Replace a numbered section of an existing page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.replaceSection({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	text: 'Revised',
+	section: 1,
+	baserevid: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `baserevid` | `number` | Yes | Revision read before editing. The edit fails if it no longer matches. |
+| `section` | `number` | Yes | — |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### undo
+
+`editing.undo`
+
+Undo a revision on an existing page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.undo({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	revision: 122,
+	baserevid: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `baserevid` | `number` | Yes | Revision read before editing. The edit fails if it no longer matches. |
+| `revision` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
 }
 ```
 </Accordion>
@@ -1677,6 +2156,98 @@ await corsair.wikipedia.api.site.info({ lang: 'de' });
     name: string
   }>
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Watchlist
+
+### unwatch
+
+`watchlist.unwatch`
+
+Remove a page from your watchlist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.watchlist.unwatch({ title: 'User:Example/sandbox', lang: 'fr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="watch full type">
+
+```text
+{
+  title: string,
+  ns: number,
+  watched?: boolean,
+  unwatched?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### watch
+
+`watchlist.watch`
+
+Add a page to your watchlist.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikipedia.api.watchlist.watch({ title: 'User:Example/sandbox', lang: 'fr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="watch full type">
+
+```text
+{
+  title: string,
+  ns: number,
+  watched?: boolean,
+  unwatched?: boolean
+}[]
 ```
 </Accordion>
 </AccordionGroup>
