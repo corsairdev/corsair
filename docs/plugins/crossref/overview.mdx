@@ -1,0 +1,116 @@
+---
+title: "Crossref plugin"
+sidebarTitle: "Overview"
+description: "Look up scholarly works and DOI agencies, search journals, members and funders, and explore publication types, licenses and prefixes."
+---
+
+Use **Crossref** through Corsair: one client, typed API calls.
+
+Use `crossref()` for public [Crossref metadata](https://www.crossref.org/documentation/retrieve-metadata/rest-api/). No key is needed. Send a bare DOI to works.get. Check works.agency before requesting a DOI issued outside Crossref. Text and links come from depositors. Abstracts may be subject to copyright.
+
+Search within a journal, member, funder, prefix or type using its works operation. Combine query fields with a [filter expression](https://www.crossref.org/documentation/retrieve-metadata/rest-api/rest-api-filters/). Use rows of zero for counts. For deep paging start with cursor set to * and reuse message.next-cursor with the same query until fewer than the requested number of rows arrive. Cursors expire. Coordinate the [public rate limit](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/) across processes.
+
+**What you get:**
+
+- 18 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/crossref better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/crossref better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/crossref better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/crossref better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { crossref } from '@corsair-dev/crossref';
+
+export const corsair = createCorsair({
+	plugins: [
+		crossref(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `crossref({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'crossref',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Look up a DOI for its publication dates, titles, contributors, references, licenses and citation counts.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.crossref.api.works.get({ doi: '10.1038/nature12373' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/crossref/api) reference._
+
+
+See the full list on the [API](/plugins/crossref/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/crossref/api">
+    Every `crossref.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

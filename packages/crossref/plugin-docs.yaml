@@ -1,0 +1,53 @@
+displayName: Crossref
+domain: crossref.org
+category: data
+description: "Look up scholarly works and DOI agencies, search journals, members and funders, and explore publication types, licenses and prefixes."
+overviewNote: |
+  Use `crossref()` for public [Crossref metadata](https://www.crossref.org/documentation/retrieve-metadata/rest-api/). No key is needed. Send a bare DOI to works.get. Check works.agency before requesting a DOI issued outside Crossref. Text and links come from depositors. Abstracts may be subject to copyright.
+
+  Search within a journal, member, funder, prefix or type using its works operation. Combine query fields with a [filter expression](https://www.crossref.org/documentation/retrieve-metadata/rest-api/rest-api-filters/). Use rows of zero for counts. For deep paging start with cursor set to * and reuse message.next-cursor with the same query until fewer than the requested number of rows arrive. Cursors expire. Coordinate the [public rate limit](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/) across processes.
+examples:
+  read:
+    path: works.get
+    title: "Look up a DOI for its publication dates, titles, contributors, references, licenses and citation counts."
+    args: {"doi":"10.1038/nature12373"}
+apiExamples:
+  works.get:
+    args: {"doi":"10.1038/nature12373"}
+  works.agency:
+    args: {"doi":"10.1038/nature12373"}
+  works.search:
+    args: {"rows":1,"cursor":"*","filter":"type:journal-article","title":"thermometry"}
+  journals.get:
+    args: {"issn":"0028-0836"}
+  journals.works:
+    args: {"issn":"0028-0836","rows":1}
+  journals.search:
+    args: {"rows":1,"query":"Nature"}
+  members.get:
+    args: {"memberId":120}
+  members.works:
+    args: {"memberId":120,"rows":1}
+  members.search:
+    args: {"rows":1,"query":"Oxford"}
+  funders.get:
+    args: {"funderId":"100000001"}
+  funders.works:
+    args: {"funderId":"100000001","rows":1}
+  funders.search:
+    args: {"rows":1,"query":"National Science Foundation"}
+  prefixes.get:
+    args: {"prefix":"10.1038"}
+  prefixes.works:
+    args: {"prefix":"10.1038","rows":1}
+  types.get:
+    args: {"typeId":"journal-article"}
+  types.works:
+    args: {"typeId":"journal-article","rows":1}
+  types.list:
+    args: {"rows":1}
+  licenses.list:
+    args: {"rows":1}
+apiNotes:
+  works.search: "Set bibliographic to a full citation to find potential DOI matches. Check the top results before treating a match as definitive."
+  funders.get: "Use the numeric part after the slash in a 10.13039 funder DOI."
