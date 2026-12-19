@@ -11,6 +11,7 @@ import type { RubyGemsContext, RubyGemsPluginOptions } from '../index';
 
 const pushed = z.object({ name: gemName, version });
 type Push = z.output<typeof pushed>;
+// Webhook bodies are untrusted until the event parser has checked their shape.
 function parse(raw: unknown): Push | undefined {
 	try {
 		const result = pushed.safeParse(

@@ -39,7 +39,7 @@ pnpm add @corsair-dev/rubygems
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Public reads are anonymous. Configure a RubyGems API key to manage gems and subscriptions. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 

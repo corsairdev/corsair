@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -96,7 +98,10 @@ const responses: Record<Case['id'], unknown> = {
 	'downloads.top': {
 		gems: [[{ number: '1.6.2', full_name: 'jmespath-1.6.2' }, 648386198]],
 	},
-	'owners.list': [{ ...owner, role: 'owner' }],
+	'owners.list': [
+		{ ...owner, role: 'owner' },
+		{ id: 3, handle: null, role: 'owner' },
+	],
 	'owners.gems': [gem],
 	'profiles.get': owner,
 	'activity.latest': [gem],
@@ -130,14 +135,28 @@ const reply = (body: unknown, status = 200) =>
 	new Response(typeof body === 'string' ? body : JSON.stringify(body), {
 		status,
 	});
-type Call = (ctx: { key: string }, args: object) => Promise<unknown>;
-function call(id: Case['id'], args: object) {
-	const [g, a] = id.split('.');
-	const fn = (endpoints as unknown as Record<string, Record<string, Call>>)[
-		g!
-	]![a!]!;
-	return fn({ key }, args);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function call(id: Case['id'], args: object): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(endpoints, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(endpoints, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method({ key }, args);
 }
+it('accepts a profile without a public handle', async () => {
+	const profile = { id: 3, handle: null };
+	mock.mockResolvedValueOnce(reply(profile));
+	await expect(call('profiles.get', { handle: '3' })).resolves.toEqual(profile);
+});
 it('has a wire case for every endpoint', () => {
 	expect(cases).toHaveLength(24);
 	expect(cases.map((c) => c.id).sort()).toEqual(

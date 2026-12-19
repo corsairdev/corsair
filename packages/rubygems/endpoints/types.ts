@@ -135,11 +135,12 @@ const versionInfo = z.object({ ...artifact, ...versionFields });
 const releaseInfo = gemDetails.extend(versionFields);
 const user = z.object({
 	id: z.int().positive(),
-	handle: z.string().min(1),
+	handle: z.string().min(1).nullable(),
 	email: text,
 });
 const names = z.array(z.string().min(1));
 const gems = z.array(gemDetails);
+// RubyGems returns arbitrary gem-specific metadata under these keys.
 const jsonObject = z.record(z.string(), z.unknown());
 const hooks = z.record(
 	z.string().min(1),

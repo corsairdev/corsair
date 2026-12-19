@@ -33,9 +33,11 @@ async function read(response: Response) {
 	}
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 function decode(
 	id: keyof typeof routes,
 	body: string,
+	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	args: Record<string, unknown>,
 ): unknown {
 	if (routes[id].method === 'GET') return JSON.parse(body);

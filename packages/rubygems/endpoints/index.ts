@@ -28,6 +28,7 @@ function operation<K extends Id>(
 					' response.' +
 					(method === 'GET' ? '' : ' Check the outcome before retrying.'),
 			);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as Output<K>;
 	};
 }
