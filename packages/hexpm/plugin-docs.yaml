@@ -1,41 +1,74 @@
 displayName: "Hex.pm"
 domain: hex.pm
 category: developer
-description: "Explore Erlang, Elixir and Gleam packages on Hex.pm, inspect releases, downloads and ownership, and read repository, team and staging details."
+description: "Explore Erlang, Elixir and Gleam packages on Hex.pm, inspect releases and downloads, manage retirements and owners, and administer organization membership."
 recommendedAuth: api_key
 connect:
   fields:
     api_key:
       label: Hex.pm personal API key
-      needed_for: account details, private repositories, organization membership and staged releases
+      needed_for: all changes, account details, private repository metadata, organizations and staged releases
   check:
     op: account.me
 overviewNote: |
-  Start with `hexpm()` for public metadata. For private repositories, account data and organization membership, use a [personal API key](https://hex.pm/docs/keys) with only `api:read`. Set `hexpm({ key: process.env.HEXPM_API_KEY })` for a single account. The connection check calls `account.me`. Organization keys and interactive device OAuth are outside this connection flow.
+  Start with `hexpm()` for public metadata. For a single account, configure `hexpm({ key: process.env.HEXPM_API_KEY })` with a [personal API key](https://hex.pm/docs/keys). Give it `api:read` for the connection check (`account.me`), private package metadata and account or organization details. This connection flow supports personal keys only.
 
-  Package calls use the public registry by default. Set `repository` to a private organization's repository name to send the resolved key with those requests. Repository discovery includes the public repository and any accessible private repositories when a key is present. Organization SSO can restrict the repositories visible to a key.
+  Add only the permissions you need. Use `publish:name` for release changes, `owners:name` for ownership, or `members` for membership. For private packages, qualify the name as in `publish:acme/sample`. Hex requires package ownership for release changes, full ownership for managing owners and organization administrator access for managing members. Use usernames for owners and members. The plugin accepts no email addresses for these actions.
+
+  Corsair classifies every change as destructive. Set `permissions: { mode: "readonly" }` to block changes. Most successful changes return `{ status: 204 }`. Invitations return their expiration and requested role. Role changes return the updated member. After a timeout, check the current state before repeating any change. The plugin does not retry writes.
+
+  Package calls use the public registry by default. Set `repository` to the organization's repository name for private packages. The plugin sends the resolved key for all changes and private reads. Repository discovery includes the public repository and any accessible private repositories when a key is present. Organization SSO can restrict the repositories visible to a key.
 
   Search accepts field filters such as `name:phoenix*` and `description:web`. Start package and audit lists at page 1. They return up to 100 entries per page. Use `releases.list` to page within one package. For download history, pass `downloads: "month"` or `"day"` to `releases.get` with optional date bounds.
 
-  The [Hex API](https://hexpm.github.io/hexpm/) limits anonymous reads to 100 per minute per IP and authenticated reads to 500 per minute per user or organization. Decoded responses are capped at 16 MiB. Audit views return action names only. The plugin omits email addresses, approval checksums and raw audit payloads. It never publishes, retrieves package binaries, changes membership or approves a staged release. Poll for release changes. There is no webhook receiver.
+  The [Hex API](https://hexpm.github.io/hexpm/) allows 100 anonymous requests per minute per IP and 500 authenticated requests per minute per user or organization. Decoded responses are capped at 16 MiB. Audit views return action names only. The plugin omits email addresses, approval checksums and raw audit payloads. It does not publish, retrieve binaries, approve staged releases, transfer ownership or change billing or keys. Poll for release changes. There is no webhook receiver.
 examples:
   read:
     path: packages.get
-    title: "Read one package with its latest release, owners, licenses, download totals and retired versions."
+    title: "Read one package with its latest release, owners, licenses, advisories, download totals and retired versions."
     args: {"name": "phoenix"}
+apiNotes:
+  packages.retireAll: |
+    Existing retirements keep their messages by default. Set `replace` to `true` to overwrite them. Undo retirement one release at a time with `releases.unretire`.
+  releases.retire: |
+    The notice replaces any prior retirement for this version. An optional message must be 3 to 140 characters. Clients warn about the release and can still install it.
+  releases.revert: |
+    This deletes the release and can delete the entire package if it has only one release. Public releases can be reverted within an hour of publication or a day of package creation. Private releases have no such time limit. Hex blocks API keys from reverting releases when staged publishing applies.
+  releases.deleteDocs: |
+    Hex blocks API keys from deleting documentation when staged publishing applies. A successful response can also mean there was no documentation.
+  owners.set: |
+    Choose `maintainer` to allow publishing or `full` to also allow ownership changes. For a private package the user must belong to the organization. This call cannot transfer sole ownership.
+  organizations.inviteMember: |
+    Sends a real invitation. The user must accept before becoming a member. Hex limits repeat invitations from the same organization to once every 24 hours.
+  organizations.removeMember: |
+    This also removes ownership of the organization's packages. Hex returns success if the user was already absent.
 apiExamples:
   packages.get:
     args: {"name": "phoenix"}
   packages.list:
     args: {"search": "name:phoenix*", "per_page": 3, "page": 1}
+  packages.retireAll:
+    args: {"name": "sample", "repository": "acme", "reason": "renamed", "message": "Renamed to sample_core", "replace": false}
   releases.get:
     args: {"name": "phoenix", "version": "1.7.0", "downloads": "month", "downloads_after": "2025-01-01", "downloads_before": "2025-04-01"}
   releases.list:
     args: {"name": "phoenix", "limit": 3, "hasDocs": true}
+  releases.retire:
+    args: {"name": "sample", "version": "1.0.0", "reason": "invalid", "message": "Please upgrade to 1.0.1"}
+  releases.unretire:
+    args: {"name": "sample", "version": "1.0.0"}
+  releases.revert:
+    args: {"name": "sample", "repository": "acme", "version": "1.0.0"}
+  releases.deleteDocs:
+    args: {"name": "sample", "repository": "acme", "version": "1.0.0"}
   owners.list:
     args: {"name": "phoenix"}
   owners.get:
     args: {"name": "phoenix", "username": "chrismccord"}
+  owners.set:
+    args: {"name": "sample", "username": "sample_user", "level": "maintainer"}
+  owners.remove:
+    args: {"name": "sample", "username": "sample_user"}
   packages.audit:
     args: {"name": "phoenix", "page": 1}
   users.get:
@@ -56,6 +89,12 @@ apiExamples:
     args: {"organization": "acme"}
   organizations.member:
     args: {"organization": "acme", "username": "chrismccord"}
+  organizations.inviteMember:
+    args: {"organization": "acme", "username": "sample_user", "role": "read"}
+  organizations.updateMember:
+    args: {"organization": "acme", "username": "sample_user", "role": "write"}
+  organizations.removeMember:
+    args: {"organization": "acme", "username": "sample_user"}
   organizations.audit:
     args: {"organization": "acme", "page": 1}
   staging.release:

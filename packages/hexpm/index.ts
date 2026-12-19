@@ -60,22 +60,47 @@ const meta = {
 	'packages.get': {
 		riskLevel: 'read',
 		description:
-			'Read one package with its latest release, owners, licenses, download totals and retired versions.',
+			'Read one package with its latest release, owners, licenses, advisories, download totals and retired versions.',
 	},
 	'packages.list': {
 		riskLevel: 'read',
 		description:
 			'Browse packages by name, search filter, download count or date. Select a repository to narrow the results.',
 	},
+	'packages.retireAll': {
+		riskLevel: 'destructive',
+		description:
+			'Retire every release of a package. Set replace to true to overwrite previous retirement notices.',
+	},
 	'releases.get': {
 		riskLevel: 'read',
 		description:
-			'Inspect a release checksum, dependencies, build tools, retirement status and aggregate or time-series downloads.',
+			'Inspect a release checksum, dependencies, build tools, retirement status, advisories and download history.',
 	},
 	'releases.list': {
 		riskLevel: 'read',
 		description:
 			'Page through the releases of one package. Filter for documentation or retired versions before paging.',
+	},
+	'releases.retire': {
+		riskLevel: 'destructive',
+		description:
+			'Set or replace a retirement notice for one version. Clients can still fetch it and will see a warning.',
+	},
+	'releases.unretire': {
+		riskLevel: 'destructive',
+		description:
+			'Remove a retirement notice, including its reason and message, from one version.',
+	},
+	'releases.revert': {
+		riskLevel: 'destructive',
+		description:
+			'Delete a published release. Reverting the only release also deletes the package.',
+	},
+	'releases.deleteDocs': {
+		riskLevel: 'destructive',
+		description:
+			'Delete the published documentation for one version and keep the release.',
 	},
 	'owners.list': {
 		riskLevel: 'read',
@@ -84,6 +109,15 @@ const meta = {
 	'owners.get': {
 		riskLevel: 'read',
 		description: 'Check the ownership level of a named user for a package.',
+	},
+	'owners.set': {
+		riskLevel: 'destructive',
+		description:
+			'Add a package owner or change their access. Both levels can publish. Full owners can manage other owners.',
+	},
+	'owners.remove': {
+		riskLevel: 'destructive',
+		description: 'Revoke package ownership for a named user or organization.',
 	},
 	'packages.audit': {
 		riskLevel: 'read',
@@ -130,6 +164,21 @@ const meta = {
 	'organizations.member': {
 		riskLevel: 'read',
 		description: 'Read one organization member and their role.',
+	},
+	'organizations.inviteMember': {
+		riskLevel: 'destructive',
+		description:
+			'Send an invitation to a Hex.pm user and return its role and expiration. Membership starts when they accept.',
+	},
+	'organizations.updateMember': {
+		riskLevel: 'destructive',
+		description:
+			'Change an existing member’s organization role to read, write or admin.',
+	},
+	'organizations.removeMember': {
+		riskLevel: 'destructive',
+		description:
+			'Remove a member from the organization and revoke their ownership of its packages.',
 	},
 	'organizations.audit': {
 		riskLevel: 'read',
@@ -198,7 +247,17 @@ export function hexpm<const T extends HexPMPluginOptions>(
 		endpointSchemas: hexpmEndpointSchemas,
 		endpointMeta: meta,
 		errorHandlers: {
-			...caller,
+			// The registry may have applied a change before the response failed.
+			// Match writes before any configured retry policy, including root handlers.
+			HEXPM_MUTATION: {
+				match: (_, context) =>
+					meta[context.operation as HexPMOperation]?.riskLevel ===
+					'destructive',
+				handler: DEFAULT.handler,
+			},
+			...Object.fromEntries(
+				Object.entries(caller).filter(([id]) => id !== 'HEXPM_MUTATION'),
+			),
 			...Object.fromEntries(
 				Object.entries(specific).filter(([id]) => !Object.hasOwn(caller, id)),
 			),

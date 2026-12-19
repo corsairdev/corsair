@@ -1,12 +1,17 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { get } from '../client';
+import type { Query } from '../client';
+import { get, write } from '../client';
 import type { HexPMContext } from '../index';
 import type {
 	HexPMEndpointInputs,
 	HexPMEndpointOutputs,
 	HexPMOperation,
 } from './types';
-import { HexPMEndpointInputSchemas, HexPMEndpointOutputSchemas } from './types';
+import {
+	HexPMEndpointInputSchemas,
+	HexPMEndpointOutputSchemas,
+	releaseIndex,
+} from './types';
 
 type Endpoint<K extends HexPMOperation> = CorsairEndpoint<
 	HexPMContext,
@@ -28,55 +33,57 @@ function operation<K extends HexPMOperation>(
 	};
 }
 
-import { request } from '../client';
-import { releaseIndex } from './types';
-
-type Query = Record<string, string | number | undefined>;
 const orgPath = (a: { organization: string }) => '/orgs/' + a.organization;
 const basePath = (repo?: string) => (repo ? '/repos/' + repo : '');
+const packagePath = (a: HexPMEndpointInputs['packages.get']) =>
+	basePath(a.repository) + '/packages/' + a.name;
+const releasePath = (a: HexPMEndpointInputs['releases.get']) =>
+	packagePath(a) + '/releases/' + encodeURIComponent(a.version);
+const ownerPath = (a: HexPMEndpointInputs['owners.get']) =>
+	packagePath(a) + '/owners/' + a.username;
+const memberPath = (a: HexPMEndpointInputs['organizations.member']) =>
+	orgPath(a) + '/members/' + a.username;
 const personal = (ctx: HexPMContext, path: string, q?: Query) =>
-	request('/api' + path, q, undefined, 'GET', ctx.key || '');
+	get(path, q, ctx.key || '');
 function read(
 	repo: string | undefined,
 	ctx: HexPMContext,
 	path: string,
 	q?: Query,
 ) {
-	const route = basePath(repo) + path;
-	return repo && repo !== 'hexpm'
-		? personal(ctx, route, q)
-		: get('/api' + route, q);
-}
-function packageGet(
-	a: { name: string; repository?: string },
-	ctx: HexPMContext,
-	suffix = '',
-	q?: Query,
-) {
-	return read(a.repository, ctx, '/packages/' + a.name + suffix, q);
+	return repo && repo !== 'hexpm' ? personal(ctx, path, q) : get(path, q);
 }
 
 export const hexpmEndpoints = {
 	packages: {
-		get: operation('packages.get', (a, ctx) => packageGet(a, ctx)),
+		get: operation('packages.get', (a, ctx) =>
+			read(a.repository, ctx, packagePath(a)),
+		),
 		list: operation('packages.list', ({ repository, ...q }, ctx) =>
-			read(repository, ctx, '/packages', q),
+			read(repository, ctx, basePath(repository) + '/packages', q),
 		),
 		audit: operation('packages.audit', (a, ctx) =>
-			packageGet(a, ctx, '/audit-logs', { page: a.page }),
+			read(a.repository, ctx, packagePath(a) + '/audit-logs', { page: a.page }),
+		),
+		retireAll: operation('packages.retireAll', (a, ctx) =>
+			write(packagePath(a) + '/retire', ctx.key, {
+				method: 'POST',
+				body: { reason: a.reason, message: a.message, replace: a.replace },
+			}),
 		),
 	},
 	releases: {
-		get: operation('releases.get', ({ name, repository, version, ...q }, ctx) =>
-			packageGet(
-				{ name, repository },
-				ctx,
-				'/releases/' + encodeURIComponent(version),
-				q,
-			),
+		get: operation('releases.get', (a, ctx) =>
+			read(a.repository, ctx, releasePath(a), {
+				downloads: a.downloads,
+				downloads_after: a.downloads_after,
+				downloads_before: a.downloads_before,
+			}),
 		),
 		list: operation('releases.list', async (a, ctx) => {
-			const parsed = releaseIndex.safeParse(await packageGet(a, ctx));
+			const parsed = releaseIndex.safeParse(
+				await read(a.repository, ctx, packagePath(a)),
+			);
 			if (!parsed.success) throw new Error('Invalid Hex.pm release list');
 			const { releases, retirements } = parsed.data;
 			const rows = releases.filter(
@@ -95,21 +102,46 @@ export const hexpmEndpoints = {
 				nextOffset: end < rows.length ? end : null,
 			};
 		}),
+		retire: operation('releases.retire', (a, ctx) =>
+			write(releasePath(a) + '/retire', ctx.key, {
+				method: 'POST',
+				body: { reason: a.reason, message: a.message },
+			}),
+		),
+		unretire: operation('releases.unretire', (a, ctx) =>
+			write(releasePath(a) + '/retire', ctx.key, { method: 'DELETE' }),
+		),
+		revert: operation('releases.revert', (a, ctx) =>
+			write(releasePath(a), ctx.key, { method: 'DELETE' }),
+		),
+		deleteDocs: operation('releases.deleteDocs', (a, ctx) =>
+			write(releasePath(a) + '/docs', ctx.key, { method: 'DELETE' }),
+		),
 	},
 	owners: {
-		list: operation('owners.list', (a, ctx) => packageGet(a, ctx, '/owners')),
+		list: operation('owners.list', (a, ctx) =>
+			read(a.repository, ctx, packagePath(a) + '/owners'),
+		),
 		get: operation('owners.get', (a, ctx) =>
-			packageGet(a, ctx, '/owners/' + a.username),
+			read(a.repository, ctx, ownerPath(a)),
+		),
+		set: operation('owners.set', (a, ctx) =>
+			write(ownerPath(a), ctx.key, { method: 'PUT', body: { level: a.level } }),
+		),
+		remove: operation('owners.remove', (a, ctx) =>
+			write(ownerPath(a), ctx.key, { method: 'DELETE' }),
 		),
 	},
 	users: {
-		get: operation('users.get', (a) => get('/api/users/' + a.username)),
+		get: operation('users.get', (a) => get('/users/' + a.username)),
 	},
 	repositories: {
 		list: operation('repositories.list', (_, ctx) =>
-			ctx.key ? personal(ctx, '/repos') : get('/api/repos'),
+			ctx.key ? personal(ctx, '/repos') : get('/repos'),
 		),
-		get: operation('repositories.get', (a, ctx) => read(a.repository, ctx, '')),
+		get: operation('repositories.get', (a, ctx) =>
+			read(a.repository, ctx, basePath(a.repository)),
+		),
 	},
 	account: {
 		me: operation('account.me', (_, ctx) => personal(ctx, '/users/me')),
@@ -124,7 +156,24 @@ export const hexpmEndpoints = {
 			personal(ctx, orgPath(a) + '/members'),
 		),
 		member: operation('organizations.member', (a, ctx) =>
-			personal(ctx, orgPath(a) + '/members/' + a.username),
+			personal(ctx, memberPath(a)),
+		),
+		inviteMember: operation('organizations.inviteMember', (a, ctx) =>
+			write(orgPath(a) + '/members', ctx.key, {
+				method: 'POST',
+				status: 202,
+				body: { name: a.username, role: a.role },
+			}),
+		),
+		updateMember: operation('organizations.updateMember', (a, ctx) =>
+			write(memberPath(a), ctx.key, {
+				method: 'POST',
+				status: 200,
+				body: { role: a.role },
+			}),
+		),
+		removeMember: operation('organizations.removeMember', (a, ctx) =>
+			write(memberPath(a), ctx.key, { method: 'DELETE' }),
 		),
 		audit: operation('organizations.audit', (a, ctx) =>
 			personal(ctx, orgPath(a) + '/audit-logs', { page: a.page }),
@@ -132,26 +181,10 @@ export const hexpmEndpoints = {
 	},
 	staging: {
 		release: operation('staging.release', (a, ctx) =>
-			personal(
-				ctx,
-				basePath(a.repository) +
-					'/packages/' +
-					a.name +
-					'/releases/' +
-					encodeURIComponent(a.version) +
-					'/staged',
-			),
+			personal(ctx, releasePath(a) + '/staged'),
 		),
 		docs: operation('staging.docs', (a, ctx) =>
-			personal(
-				ctx,
-				basePath(a.repository) +
-					'/packages/' +
-					a.name +
-					'/releases/' +
-					encodeURIComponent(a.version) +
-					'/docs/staged',
-			),
+			personal(ctx, releasePath(a) + '/docs/staged'),
 		),
 	},
 } as const;

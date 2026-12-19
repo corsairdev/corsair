@@ -2,12 +2,14 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 
 const base = 'https://hex.pm';
-const hosts = [base] as const;
-type Host = (typeof hosts)[number];
-type Query = Record<
-	string,
-	string | number | boolean | undefined | readonly string[]
->;
+export type Query = Record<string, string | number | undefined>;
+type Mutation =
+	| { method: 'DELETE'; body?: never; status?: never }
+	| {
+			method: 'POST' | 'PUT';
+			body: Record<string, string | boolean | undefined>;
+			status?: 200 | 202;
+	  };
 function retryDelay(value: string | null) {
 	if (!value) return undefined;
 	const ms = /^\d+$/.test(value)
@@ -15,29 +17,35 @@ function retryDelay(value: string | null) {
 		: Date.parse(value) - Date.now();
 	return Number.isSafeInteger(ms) ? Math.max(ms, 0) : undefined;
 }
-export async function get(path: string, query?: Query, host: Host = base) {
-	return request(path, query, host);
+export function get(path: string, query?: Query, key?: string) {
+	return request(path, { method: 'GET', query }, key);
 }
-export async function request(
+export function write(
 	path: string,
-	query: Query = {},
-	host: Host = base,
-	method = 'GET',
+	key: string | undefined,
+	mutation: Mutation,
+) {
+	return request(path, mutation, key);
+}
+async function request(
+	path: string,
+	options: { method: 'GET'; query?: Query } | Mutation,
 	key?: string,
 ): Promise<unknown> {
-	const url = new URL(host + path);
-	if (url.protocol !== 'https:' || url.origin !== host || !hosts.includes(host))
+	const { method } = options;
+	const url = new URL(base + '/api' + path);
+	if (url.origin !== base || !url.pathname.startsWith('/api/'))
 		throw new Error('Invalid Hex.pm API location');
-	for (const [k, raw] of Object.entries(query)) {
-		if (raw === undefined) continue;
-		for (const v of Array.isArray(raw) ? raw : [raw])
-			url.searchParams.append(k, String(v));
+	if (method === 'GET') {
+		for (const [k, value] of Object.entries(options.query ?? {})) {
+			if (value !== undefined) url.searchParams.set(k, String(value));
+		}
 	}
 	const headers: Record<string, string> = {
 		Accept: 'application/json',
 		'User-Agent': 'Corsair-HexPM/0.1.0 (+https://corsair.dev)',
 	};
-	if (key !== undefined) {
+	if (key !== undefined || method !== 'GET') {
 		if (!key) throw new AuthMissingError('hexpm', 'api_key');
 		headers.Authorization = key;
 	}
@@ -48,6 +56,10 @@ export async function request(
 		credentials: 'omit',
 		signal: AbortSignal.timeout(30000),
 	};
+	if (method !== 'GET' && options.body) {
+		headers['Content-Type'] = 'application/json';
+		init.body = JSON.stringify(options.body);
+	}
 
 	let response: Response;
 	try {
@@ -65,12 +77,20 @@ export async function request(
 					? 'Rate limit reached'
 					: 'Request failed';
 		throw new ApiError(
-			{ url: host, method: 'GET' },
-			{ url: host, status, ok: false, statusText: reason, body: undefined },
+			{ url: base, method },
+			{ url: base, status, ok: false, statusText: reason, body: undefined },
 			'Hex.pm ' + status + ' ' + reason,
 			{ retryAfter: retryDelay(response.headers.get('retry-after')) },
 		);
 	}
+	// Most mutations return only HTTP 204. Never infer success from an
+	// empty response where Hex requires a JSON object, or vice versa.
+	const status = method === 'GET' ? 200 : (options.status ?? 204);
+	if (response.status !== status) {
+		void response.body?.cancel().catch(() => {});
+		throw new Error('Unexpected Hex.pm success status');
+	}
+	if (status === 204) return { status: response.status };
 	// Count decoded bytes as registries may compress large metadata responses.
 	const reader = response.body?.getReader();
 	if (!reader) throw new Error('Missing Hex.pm response');

@@ -8,9 +8,9 @@ const plugin = hexpm({ key: 'fixture' });
 const {
 	hexpm: { api },
 } = createCorsair({ plugins: [plugin] });
-function run(id: HexPMOperation, args: object) {
+function run(id: HexPMOperation, args: object, client = api) {
 	const [group, fn] = id.split('.');
-	const methods = api as unknown as Record<
+	const methods = client as unknown as Record<
 		string,
 		Record<string, (input: object) => Promise<unknown>>
 	>;
@@ -20,18 +20,40 @@ type Example = {
 	[K in HexPMOperation]: {
 		id: K;
 		args: HexPMEndpointInputs[K];
-		method: string;
+		method: 'GET' | 'DELETE' | 'POST' | 'PUT';
 		url: string;
-		reply: unknown;
+		body?: object;
+		status?: 200 | 202 | 204;
+		reply?: unknown;
 		expected?: unknown;
 		auth: boolean;
 	};
 }[HexPMOperation];
+const invitation = {
+	username: 'ericmj',
+	role: 'read',
+	url: 'https://hex.pm/api/users/ericmj',
+	expires_at: '2026-12-25T12:00:00Z',
+};
+const advisory = {
+	id: 'GHSA-xxxx-xxxx-xxxx',
+	aliases: [],
+	summary: 'Upgrade to a supported release',
+	affected: ['< 1.8.0'],
+	published_at: '2026-01-01T00:00:00Z',
+	modified_at: '2026-01-01T00:00:00Z',
+	withdrawn_at: null,
+	cvss_rating: null,
+	cvss_score: null,
+	api_url: 'https://api.osv.dev/v1/vulns/GHSA-xxxx-xxxx-xxxx',
+	html_url: 'https://osv.dev/vulnerability/GHSA-xxxx-xxxx-xxxx',
+};
 const examples: Example[] = [
 	{
 		url: 'https://hex.pm/api/packages/phoenix',
 		reply: {
 			name: 'phoenix',
+			security_advisories: [advisory],
 			repository: 'hexpm',
 			latest_version: '1.7.0',
 			meta: { description: 'Web framework', licenses: ['MIT'], links: {} },
@@ -94,7 +116,14 @@ const examples: Example[] = [
 			has_docs: true,
 			inserted_at: '2023-02-24T10:00:00Z',
 			checksum: 'checksum',
-			meta: { app: 'phoenix', elixir: '~> 1.11', build_tools: ['mix'] },
+			security_advisories: [advisory],
+			meta: {
+				app: 'phoenix',
+				elixir: '~> 1.11',
+				build_tools: ['mix'],
+				source_url_pattern:
+					'https://github.com/phoenixframework/phoenix/blob/v1.7.0/%{path}',
+			},
 			requirements: {
 				castore: { app: 'castore', optional: false, requirement: '>= 0.0.0' },
 			},
@@ -371,7 +400,117 @@ const examples: Example[] = [
 			checksum: 'checksum',
 		},
 	},
+	// Request examples from the Hex API's RetireAllReleases, RetireRelease
+	// and OwnerAdd schemas. These operations return an empty HTTP 204.
+	{
+		id: 'packages.retireAll',
+		args: {
+			name: 'sample',
+			repository: 'acme',
+			reason: 'renamed',
+			message: 'Renamed to plug_cowboy',
+		},
+		method: 'POST',
+		url: 'https://hex.pm/api/repos/acme/packages/sample/retire',
+		body: { reason: 'renamed', message: 'Renamed to plug_cowboy' },
+		status: 204,
+		auth: true,
+	},
+	{
+		id: 'releases.retire',
+		args: {
+			name: 'sample',
+			version: '1.0.0-rc.1+dev',
+			reason: 'deprecated',
+			message: 'This package has been deprecated in favor of ecto.',
+		},
+		method: 'POST',
+		url: 'https://hex.pm/api/packages/sample/releases/1.0.0-rc.1%2Bdev/retire',
+		body: {
+			reason: 'deprecated',
+			message: 'This package has been deprecated in favor of ecto.',
+		},
+		status: 204,
+		auth: true,
+	},
+	{
+		id: 'releases.unretire',
+		args: { name: 'sample', repository: 'acme', version: '1.0.0' },
+		method: 'DELETE',
+		url: 'https://hex.pm/api/repos/acme/packages/sample/releases/1.0.0/retire',
+		status: 204,
+		auth: true,
+	},
+	{
+		id: 'releases.revert',
+		args: { name: 'sample', version: '1.0.0' },
+		method: 'DELETE',
+		url: 'https://hex.pm/api/packages/sample/releases/1.0.0',
+		status: 204,
+		auth: true,
+	},
+	{
+		id: 'releases.deleteDocs',
+		args: { name: 'sample', repository: 'acme', version: '1.0.0' },
+		method: 'DELETE',
+		url: 'https://hex.pm/api/repos/acme/packages/sample/releases/1.0.0/docs',
+		status: 204,
+		auth: true,
+	},
+	{
+		id: 'owners.set',
+		args: { name: 'sample', username: 'ericmj', level: 'maintainer' },
+		method: 'PUT',
+		url: 'https://hex.pm/api/packages/sample/owners/ericmj',
+		body: { level: 'maintainer' },
+		status: 204,
+		auth: true,
+	},
+	{
+		id: 'owners.remove',
+		args: { name: 'sample', repository: 'acme', username: 'ericmj' },
+		method: 'DELETE',
+		url: 'https://hex.pm/api/repos/acme/packages/sample/owners/ericmj',
+		status: 204,
+		auth: true,
+	},
+	{
+		id: 'organizations.inviteMember',
+		args: { organization: 'acme', username: 'ericmj', role: 'read' },
+		method: 'POST',
+		url: 'https://hex.pm/api/orgs/acme/members',
+		body: { name: 'ericmj', role: 'read' },
+		status: 202,
+		reply: { ...invitation, email: 'omitted', token: 'omitted' },
+		expected: invitation,
+		auth: true,
+	},
+	{
+		id: 'organizations.updateMember',
+		args: { organization: 'acme', username: 'ericmj', role: 'write' },
+		method: 'POST',
+		url: 'https://hex.pm/api/orgs/acme/members/ericmj',
+		body: { role: 'write' },
+		status: 200,
+		reply: {
+			username: 'ericmj',
+			url: invitation.url,
+			role: 'write',
+			email: 'omitted',
+		},
+		expected: { username: 'ericmj', url: invitation.url, role: 'write' },
+		auth: true,
+	},
+	{
+		id: 'organizations.removeMember',
+		args: { organization: 'acme', username: 'ericmj' },
+		method: 'DELETE',
+		url: 'https://hex.pm/api/orgs/acme/members/ericmj',
+		status: 204,
+		auth: true,
+	},
 ];
+const mutations = examples.filter((c) => c.method !== 'GET');
 function mock() {
 	return jest
 		.spyOn(globalThis, 'fetch')
@@ -395,8 +534,14 @@ it('covers the entire registry and every documented input', () => {
 it.each(examples)(
 	'$id uses the correct route and validates registry metadata',
 	async (c) => {
-		const f = mock().mockResolvedValueOnce(Response.json(c.reply));
-		await expect(run(c.id, c.args)).resolves.toEqual(c.expected ?? c.reply);
+		const f = mock().mockResolvedValueOnce(
+			c.status === 204
+				? new Response(null, { status: 204 })
+				: Response.json(c.reply, { status: c.status ?? 200 }),
+		);
+		await expect(run(c.id, c.args)).resolves.toEqual(
+			c.status === 204 ? { status: 204 } : (c.expected ?? c.reply),
+		);
 		expect(f).toHaveBeenCalledTimes(1);
 		const [url, init] = f.mock.calls[0]!;
 		expect(url).toBe(c.url);
@@ -406,14 +551,166 @@ it.each(examples)(
 			credentials: 'omit',
 		});
 		const headers = new Headers(init?.headers);
+		expect(headers.get('Content-Type')).toBe(
+			c.body ? 'application/json' : null,
+		);
+		expect(init?.body).toBe(JSON.stringify(c.body));
 		expect(headers.get('Authorization')).toBe(c.auth ? 'fixture' : null);
 		expect(headers.get('User-Agent')).toContain('Corsair-');
 	},
 );
 it.each(examples)('$id rejects malformed success data', async (c) => {
-	const f = mock().mockResolvedValueOnce(Response.json(null));
+	const f = mock().mockResolvedValueOnce(
+		Response.json(null, {
+			status: c.status === 202 ? 202 : 200,
+		}),
+	);
 	await expect(run(c.id, c.args)).rejects.toThrow();
 	expect(f).toHaveBeenCalledTimes(1);
+});
+it.each(mutations)('$id requires a key and destructive access', async (c) => {
+	jest.spyOn(console, 'log').mockImplementation(() => {});
+	const f = mock();
+	const anonymous = createCorsair({ plugins: [hexpm()] }).hexpm.api;
+	const readonly = createCorsair({
+		plugins: [hexpm({ key: 'fixture', permissions: { mode: 'readonly' } })],
+	}).hexpm.api;
+	expect(plugin.endpointMeta?.[c.id]?.riskLevel).toBe('destructive');
+	await expect(run(c.id, c.args, anonymous)).rejects.toThrow();
+	await expect(run(c.id, c.args, readonly)).rejects.toThrow(
+		/blocked|forbidden/,
+	);
+	expect(f).not.toHaveBeenCalled();
+});
+it('rejects unexpected member URLs without exposing the link', async () => {
+	const f = mock().mockResolvedValueOnce(
+		Response.json(
+			{
+				...invitation,
+				url: invitation.url + '?token=omitted',
+			},
+			{ status: 202 },
+		),
+	);
+	await expect(
+		api.organizations.inviteMember({
+			organization: 'acme',
+			username: 'ericmj',
+			role: 'read',
+		}),
+	).rejects.toThrow(
+		/^Unexpected response for HexPM organizations.inviteMember$/,
+	);
+	expect(f).toHaveBeenCalledTimes(1);
+});
+it.each(mutations)(
+	'$id never replays an ambiguous server failure',
+	async (c) => {
+		const retry = {
+			match: () => true,
+			handler: async () => ({ maxRetries: 1 }),
+		};
+		const configured = createCorsair({
+			plugins: [
+				hexpm({ key: 'fixture', errorHandlers: { SERVER_ERROR: retry } }),
+			],
+			errorHandlers: { NETWORK_ERROR: retry },
+		}).hexpm.api;
+		const f = mock().mockResolvedValueOnce(
+			new Response('fixture / private data', {
+				status: 503,
+				headers: { 'Retry-After': '3' },
+			}),
+		);
+		const failure = await run(c.id, c.args, configured).catch(
+			(e: unknown) => e,
+		);
+		expect(failure).toBeInstanceOf(ApiError);
+		expect(failure).toMatchObject({
+			status: 503,
+			request: { method: c.method, url: 'https://hex.pm' },
+			retryAfter: 3000,
+		});
+		expect(JSON.stringify(failure) + String(failure)).not.toMatch(
+			/fixture|private data|ericmj|acme/,
+		);
+		expect(f).toHaveBeenCalledTimes(1);
+	},
+);
+it('does not retry an invitation after a transport failure, redirect or rate limit', async () => {
+	const f = mock()
+		.mockRejectedValueOnce(new Error('fixture'))
+		.mockResolvedValueOnce(
+			new Response(null, {
+				status: 307,
+				headers: { location: 'https://example.org' },
+			}),
+		)
+		.mockResolvedValueOnce(new Response('fixture', { status: 429 }));
+	const invite = () =>
+		api.organizations.inviteMember({
+			organization: 'acme',
+			username: 'user',
+			role: 'read',
+		});
+	await expect(invite()).rejects.toThrow('Could not reach Hex.pm');
+	await expect(invite()).rejects.toMatchObject({ status: 307 });
+	await expect(invite()).rejects.toMatchObject({ status: 429 });
+	expect(f).toHaveBeenCalledTimes(3);
+});
+it('rejects changes with ambiguous targets, missing levels or invalid fields', async () => {
+	const f = mock();
+	const target = { name: 'sample', version: '1.0.0' };
+	const user = { username: 'user', name: 'sample' };
+	const org = { organization: 'acme', username: 'user' };
+	await expect(
+		run('packages.retireAll', { ...target, reason: 'other' }),
+	).rejects.toThrow();
+	await expect(
+		run('releases.retire', { ...target, reason: 'broken' }),
+	).rejects.toThrow();
+	await expect(
+		run('releases.retire', {
+			...target,
+			reason: 'invalid',
+			message: 'a'.repeat(141),
+		}),
+	).rejects.toThrow();
+	await expect(
+		run('releases.unretire', { ...target, repository: 'a/../b' }),
+	).rejects.toThrow();
+	await expect(
+		run('releases.revert', { ...target, version: '1.0.0/docs' }),
+	).rejects.toThrow();
+	await expect(
+		run('releases.deleteDocs', { ...target, version: '1' }),
+	).rejects.toThrow();
+	await expect(run('owners.set', user)).rejects.toThrow();
+	await expect(
+		run('owners.set', { ...user, level: 'full', transfer: true }),
+	).rejects.toThrow();
+	await expect(
+		run('owners.remove', { ...user, username: 'a%2Fb' }),
+	).rejects.toThrow();
+	await expect(
+		run('organizations.inviteMember', { ...org, role: 'owner' }),
+	).rejects.toThrow();
+	await expect(run('organizations.updateMember', org)).rejects.toThrow();
+	await expect(
+		run('organizations.removeMember', { ...org, organization: '..' }),
+	).rejects.toThrow();
+	expect(f).not.toHaveBeenCalled();
+});
+it('sends replace only when requested and keeps paths out of the body', async () => {
+	const f = mock().mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await api.packages.retireAll({
+		name: 'sample',
+		reason: 'other',
+		replace: true,
+	});
+	expect(f.mock.calls[0]?.[1]?.body).toBe(
+		JSON.stringify({ reason: 'other', replace: true }),
+	);
 });
 it('rejects unsafe inputs before opening a request', async () => {
 	const f = mock();

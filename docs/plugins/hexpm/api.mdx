@@ -174,6 +174,43 @@ await corsair.hexpm.api.organizations.get({ organization: 'acme' });
 
 ---
 
+### inviteMember
+
+`organizations.inviteMember`
+
+Send an invitation to a Hex.pm user and return its role and expiration. Membership starts when they accept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hexpm.api.organizations.inviteMember({ organization: 'acme', username: 'sample_user', role: 'read' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `username` | `string` | Yes | — |
+| `role` | `read \| write \| admin` | Yes | — |
+
+Sends a real invitation. The user must accept before becoming a member. Hex limits repeat invitations from the same organization to once every 24 hours.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `role` | `read \| write \| admin` | Yes | — |
+| `expires_at` | `string` | Yes | — |
+
+
+
+---
+
 ### list
 
 `organizations.list`
@@ -286,6 +323,76 @@ await corsair.hexpm.api.organizations.members({ organization: 'acme' });
 
 ---
 
+### removeMember
+
+`organizations.removeMember`
+
+Remove a member from the organization and revoke their ownership of its packages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hexpm.api.organizations.removeMember({ organization: 'acme', username: 'sample_user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `username` | `string` | Yes | — |
+
+This also removes ownership of the organization's packages. Hex returns success if the user was already absent.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### updateMember
+
+`organizations.updateMember`
+
+Change an existing member’s organization role to read, write or admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hexpm.api.organizations.updateMember({ organization: 'acme', username: 'sample_user', role: 'write' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `username` | `string` | Yes | — |
+| `role` | `read \| write \| admin` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `full_name` | `string \| null` | No | — |
+| `inserted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `role` | `read \| write \| admin` | Yes | — |
+
+
+
+---
+
 ## Owners
 
 ### get
@@ -367,6 +474,73 @@ await corsair.hexpm.api.owners.list({ name: 'phoenix' });
 
 ---
 
+### remove
+
+`owners.remove`
+
+Revoke package ownership for a named user or organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hexpm.api.owners.remove({ name: 'sample', username: 'sample_user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### set
+
+`owners.set`
+
+Add a package owner or change their access. Both levels can publish. Full owners can manage other owners.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hexpm.api.owners.set({ name: 'sample', username: 'sample_user', level: 'maintainer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+| `username` | `string` | Yes | — |
+| `level` | `full \| maintainer` | Yes | — |
+
+Choose `maintainer` to allow publishing or `full` to also allow ownership changes. For a private package the user must belong to the organization. This call cannot transfer sole ownership.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
 ## Packages
 
 ### audit
@@ -411,7 +585,7 @@ await corsair.hexpm.api.packages.audit({ name: 'phoenix', page: 1 });
 
 `packages.get`
 
-Read one package with its latest release, owners, licenses, download totals and retired versions.
+Read one package with its latest release, owners, licenses, advisories, download totals and retired versions.
 
 **Risk:** `read`
 
@@ -446,6 +620,7 @@ await corsair.hexpm.api.packages.get({ name: 'phoenix' });
 | `latest_stable_version` | `string \| null` | No | — |
 | `configs` | `Record<string, string> \| null` | No | — |
 | `owners` | `object[] \| null` | No | — |
+| `security_advisories` | `object[] \| null` | No | — |
 | `meta` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -481,6 +656,25 @@ Record<string, {
   full_name?: string | null,
   inserted_at?: string | null,
   updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="security_advisories full type">
+
+```text
+{
+  id: string,
+  summary: string,
+  aliases: string[],
+  affected: string[],
+  published_at: string,
+  modified_at: string,
+  withdrawn_at?: string | null,
+  cvss_score?: number | null,
+  cvss_rating?: string | null,
+  api_url: string,
+  html_url: string
 }[] | null
 ```
 </Accordion>
@@ -562,6 +756,19 @@ await corsair.hexpm.api.packages.list({ search: 'name:phoenix*', per_page: 3, pa
     inserted_at?: string | null,
     updated_at?: string | null
   }[] | null,
+  security_advisories?: {
+    id: string,
+    summary: string,
+    aliases: string[],
+    affected: string[],
+    published_at: string,
+    modified_at: string,
+    withdrawn_at?: string | null,
+    cvss_score?: number | null,
+    cvss_rating?: string | null,
+    api_url: string,
+    html_url: string
+  }[] | null,
   meta: {
     description?: string | null,
     licenses?: string[],
@@ -576,13 +783,89 @@ await corsair.hexpm.api.packages.list({ search: 'name:phoenix*', per_page: 3, pa
 
 ---
 
+### retireAll
+
+`packages.retireAll`
+
+Retire every release of a package. Set replace to true to overwrite previous retirement notices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hexpm.api.packages.retireAll({
+	name: 'sample',
+	repository: 'acme',
+	reason: 'renamed',
+	message: 'Renamed to sample_core',
+	replace: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+| `reason` | `other \| invalid \| security \| deprecated \| renamed` | Yes | — |
+| `message` | `string` | No | — |
+| `replace` | `boolean` | No | — |
+
+Existing retirements keep their messages by default. Set `replace` to `true` to overwrite them. Undo retirement one release at a time with `releases.unretire`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
 ## Releases
+
+### deleteDocs
+
+`releases.deleteDocs`
+
+Delete the published documentation for one version and keep the release.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hexpm.api.releases.deleteDocs({ name: 'sample', repository: 'acme', version: '1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+| `version` | `string` | Yes | — |
+
+Hex blocks API keys from deleting documentation when staged publishing applies. A successful response can also mean there was no documentation.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
 
 ### get
 
 `releases.get`
 
-Inspect a release checksum, dependencies, build tools, retirement status and aggregate or time-series downloads.
+Inspect a release checksum, dependencies, build tools, retirement status, advisories and download history.
 
 **Risk:** `read`
 
@@ -625,6 +908,7 @@ await corsair.hexpm.api.releases.get({
 | `configs` | `Record<string, string> \| null` | No | — |
 | `publisher` | `object \| null` | No | — |
 | `retirement` | `object \| null` | No | — |
+| `security_advisories` | `object[] \| null` | No | — |
 | `requirements` | `object` | Yes | — |
 | `downloads` | `number \| [string, number][] \| null` | Yes | — |
 | `meta` | `object` | Yes | — |
@@ -653,6 +937,25 @@ await corsair.hexpm.api.releases.get({
 ```
 </Accordion>
 
+<Accordion title="security_advisories full type">
+
+```text
+{
+  id: string,
+  summary: string,
+  aliases: string[],
+  affected: string[],
+  published_at: string,
+  modified_at: string,
+  withdrawn_at?: string | null,
+  cvss_score?: number | null,
+  cvss_rating?: string | null,
+  api_url: string,
+  html_url: string
+}[] | null
+```
+</Accordion>
+
 <Accordion title="requirements full type">
 
 ```text
@@ -674,7 +977,8 @@ Record<string, {
   elixir?: string | null,
   source_directory?: string | null,
   source_ref?: string | null,
-  source_url?: string | null
+  source_url?: string | null,
+  source_url_pattern?: string | null
 }
 ```
 </Accordion>
@@ -735,6 +1039,113 @@ await corsair.hexpm.api.releases.list({ name: 'phoenix', limit: 3, hasDocs: true
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### retire
+
+`releases.retire`
+
+Set or replace a retirement notice for one version. Clients can still fetch it and will see a warning.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hexpm.api.releases.retire({
+	name: 'sample',
+	version: '1.0.0',
+	reason: 'invalid',
+	message: 'Please upgrade to 1.0.1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+| `version` | `string` | Yes | — |
+| `reason` | `other \| invalid \| security \| deprecated \| renamed` | Yes | — |
+| `message` | `string` | No | — |
+
+The notice replaces any prior retirement for this version. An optional message must be 3 to 140 characters. Clients warn about the release and can still install it.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### revert
+
+`releases.revert`
+
+Delete a published release. Reverting the only release also deletes the package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hexpm.api.releases.revert({ name: 'sample', repository: 'acme', version: '1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+| `version` | `string` | Yes | — |
+
+This deletes the release and can delete the entire package if it has only one release. Public releases can be reverted within an hour of publication or a day of package creation. Private releases have no such time limit. Hex blocks API keys from reverting releases when staged publishing applies.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### unretire
+
+`releases.unretire`
+
+Remove a retirement notice, including its reason and message, from one version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hexpm.api.releases.unretire({ name: 'sample', version: '1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
 
 
 

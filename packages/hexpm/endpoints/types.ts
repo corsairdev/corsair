@@ -14,6 +14,24 @@ const byOrg = z.object({ organization: identifier });
 const versionInput = byName.extend({
 	version: text.max(200).regex(/^[0-9][a-zA-Z0-9.+-]*$/),
 });
+const releaseTarget = byName
+	.extend({
+		version: text
+			.max(200)
+			.regex(
+				/^\d+\.\d+\.\d+(?:-[\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*)?(?:\+[\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*)?$/,
+			),
+	})
+	.strict();
+const retirementFields = {
+	reason: z.enum(['other', 'invalid', 'security', 'deprecated', 'renamed']),
+	message: z.string().trim().min(3).max(140).optional(),
+};
+const ownerTarget = byName.extend({ username: login }).strict();
+const memberTarget = byOrg.extend({ username: login }).strict();
+const role = z.enum(['read', 'write', 'admin']);
+const memberWithRole = memberTarget.extend({ role });
+const noContent = z.object({ status: z.literal(204) });
 const releaseInput = versionInput
 	.extend({
 		downloads: z.enum(['day', 'month', 'all']).optional(),
@@ -46,6 +64,16 @@ const profile = person.extend({
 	),
 });
 const member = person.extend({ role: text });
+// A member link points at a public Hex user, never an invitation token.
+const userUrl = text.regex(
+	/^https:\/\/hex\.pm\/api\/users\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/,
+);
+const invitation = z.object({
+	username: login,
+	url: userUrl,
+	role,
+	expires_at: z.iso.datetime({ offset: true }),
+});
 const owner = person.extend({ level: text });
 const actions = z.array(z.object({ action: text }));
 const stats = z.record(z.string(), count);
@@ -62,6 +90,23 @@ export const releaseIndex = z.object({
 	retirements: z.record(text, retirement).nullish(),
 });
 const configs = z.record(z.string(), z.string());
+const advisories = z
+	.array(
+		z.object({
+			id: text,
+			summary: z.string(),
+			aliases: z.array(z.string()),
+			affected: z.array(z.string()),
+			published_at: text,
+			modified_at: text,
+			withdrawn_at: optional,
+			cvss_score: z.number().nullish(),
+			cvss_rating: optional,
+			api_url: text,
+			html_url: text,
+		}),
+	)
+	.nullish();
 const pkg = releaseIndex.partial().extend({
 	name: text,
 	repository: text,
@@ -74,6 +119,7 @@ const pkg = releaseIndex.partial().extend({
 	latest_stable_version: optional,
 	configs: configs.nullish(),
 	owners: z.array(person).nullish(),
+	security_advisories: advisories,
 	meta: z.object({
 		description: optional,
 		licenses: z.array(z.string()).optional(),
@@ -99,6 +145,7 @@ const release = z.object({
 	configs: configs.nullish(),
 	publisher: person.nullish(),
 	retirement: retirement.nullish(),
+	security_advisories: advisories,
 	requirements: z.record(text, requirement),
 	downloads: z.union([count, z.array(z.tuple([text, count]))]).nullable(),
 	meta: z.object({
@@ -108,6 +155,7 @@ const release = z.object({
 		source_directory: optional,
 		source_ref: optional,
 		source_url: optional,
+		source_url_pattern: optional,
 	}),
 });
 const staged = z.object({
@@ -139,6 +187,12 @@ export const HexPMEndpointInputSchemas = {
 		per_page: positive.max(100).optional(),
 		page,
 	}),
+	'packages.retireAll': byName
+		.extend({
+			...retirementFields,
+			replace: z.boolean().optional(),
+		})
+		.strict(),
 	'releases.get': releaseInput,
 	'releases.list': byName.extend({
 		offset: count.optional(),
@@ -146,8 +200,14 @@ export const HexPMEndpointInputSchemas = {
 		hasDocs: z.boolean().optional(),
 		retired: z.boolean().optional(),
 	}),
+	'releases.retire': releaseTarget.extend(retirementFields),
+	'releases.unretire': releaseTarget,
+	'releases.revert': releaseTarget,
+	'releases.deleteDocs': releaseTarget,
 	'owners.list': byName,
 	'owners.get': byName.extend({ username: login }),
+	'owners.set': ownerTarget.extend({ level: z.enum(['full', 'maintainer']) }),
+	'owners.remove': ownerTarget,
 	'packages.audit': byName.extend({ page }),
 	'users.get': z.object({
 		username: login.refine((x) => x.toLowerCase() !== 'me'),
@@ -160,6 +220,9 @@ export const HexPMEndpointInputSchemas = {
 	'organizations.get': byOrg,
 	'organizations.members': byOrg,
 	'organizations.member': byOrg.extend({ username: login }),
+	'organizations.inviteMember': memberWithRole,
+	'organizations.updateMember': memberWithRole,
+	'organizations.removeMember': memberTarget,
 	'organizations.audit': byOrg.extend({ page }),
 	'staging.release': versionInput,
 	'staging.docs': versionInput,
@@ -167,14 +230,21 @@ export const HexPMEndpointInputSchemas = {
 export const HexPMEndpointOutputSchemas = {
 	'packages.get': pkg,
 	'packages.list': z.array(pkg),
+	'packages.retireAll': noContent,
 	'releases.get': release,
 	'releases.list': z.object({
 		releases: z.array(minimal.extend({ retirement: retirement.nullable() })),
 		total: count,
 		nextOffset: count.nullable(),
 	}),
+	'releases.retire': noContent,
+	'releases.unretire': noContent,
+	'releases.revert': noContent,
+	'releases.deleteDocs': noContent,
 	'owners.list': z.array(owner),
 	'owners.get': owner,
+	'owners.set': noContent,
+	'owners.remove': noContent,
 	'packages.audit': actions,
 	'users.get': profile,
 	'repositories.list': z.array(repo),
@@ -187,6 +257,13 @@ export const HexPMEndpointOutputSchemas = {
 	'organizations.get': organization,
 	'organizations.members': z.array(member),
 	'organizations.member': member,
+	'organizations.inviteMember': invitation,
+	'organizations.updateMember': member.extend({
+		username: login,
+		url: userUrl,
+		role,
+	}),
+	'organizations.removeMember': noContent,
 	'organizations.audit': actions,
 	'staging.release': staged,
 	'staging.docs': staged,
