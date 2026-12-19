@@ -25,9 +25,9 @@ import {
 } from '@/lib/gateway-plans';
 import {
 	APP_URL,
-	CLAIM_HREF,
 	ENTERPRISE_CAL_URL,
 	HUB_ME_BILLING_URL,
+	hubMeSignInUrl,
 } from '@/lib/site-links';
 import { socialMetadata } from '@/lib/social-metadata';
 
@@ -183,7 +183,7 @@ export default function PricingPage() {
 			<EndCta
 				title="Claim your MCP URL. It's free."
 				ctas={[
-					{ label: 'Claim your URL', href: CLAIM_HREF },
+					{ label: 'Claim your URL', href: hubMeSignInUrl() },
 					{ label: 'See the skills', href: '/skills' },
 				]}
 			/>

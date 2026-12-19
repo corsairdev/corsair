@@ -140,15 +140,30 @@ export function hubMeSignInUrl(): string {
 	return `${APP_URL}/login?${params.toString()}`;
 }
 
-/** Links that start the claim with apps, a skill or a paid plan (lib/claim-plan.ts) already picked. */
+/** A paid plan on the pricing page; `-year` is its yearly price. */
+export type PaidPlan = 'pro' | 'team' | 'pro-year' | 'team-year';
+
+/**
+ * The pricing page's buttons: Hub's sign-in, for a new account or an old one,
+ * which then opens the plan's checkout (hub apps/app/src/lib/plan-pick.ts reads
+ * the same values) and goes on to setup.
+ */
+export function hubPlanUrl(plan: PaidPlan): string {
+	const params = new URLSearchParams({
+		mode: 'lug',
+		redirect: `/me?${new URLSearchParams({ plan })}`,
+	});
+	return `${APP_URL}/login?${params.toString()}`;
+}
+
+/** "Set up" links that start the claim with apps (and a skill) already picked. */
 export function claimHref(
-	opts: { apps?: readonly string[]; skill?: string; plan?: string } = {},
+	opts: { apps?: readonly string[]; skill?: string } = {},
 ): string {
 	const apps = normalizePluginIds(opts.apps ?? []);
 	const params = new URLSearchParams();
 	if (apps) params.set('apps', apps);
 	if (opts.skill) params.set('skill', opts.skill);
-	if (opts.plan) params.set('plan', opts.plan);
 	const query = params.toString();
 	return query ? `${CLAIM_HREF}?${query}` : CLAIM_HREF;
 }

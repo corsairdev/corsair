@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { claimHref } from '@/lib/site-links';
+import { hubPlanUrl } from '@/lib/site-links';
 
 // The plans in lib/gateway-plans.ts, shortened for the home page. Yearly Pro is $192 ($16 a month) and yearly Team
 // $950 ($79 a month), both "Save 20%".
@@ -42,8 +42,8 @@ const PLANS: Plan[] = [
 		blurb: 'For agents that work every day.',
 		cta: {
 			label: 'Get Pro',
-			href: claimHref({ plan: 'pro' }),
-			yearHref: claimHref({ plan: 'pro-year' }),
+			href: hubPlanUrl('pro'),
+			yearHref: hubPlanUrl('pro-year'),
 		},
 		features: [
 			'Unlimited connections',
@@ -65,8 +65,8 @@ const PLANS: Plan[] = [
 		blurb: 'For a team whose agents work together.',
 		cta: {
 			label: 'Get Team',
-			href: claimHref({ plan: 'team' }),
-			yearHref: claimHref({ plan: 'team-year' }),
+			href: hubPlanUrl('team'),
+			yearHref: hubPlanUrl('team-year'),
 		},
 		features: [
 			'100,000 credits a month',
