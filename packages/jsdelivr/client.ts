@@ -17,11 +17,12 @@ function retryDelay(value: string | null) {
 export async function get(path: string, query?: Query, host: Host = base) {
 	return request(path, query, host);
 }
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function request(
 	path: string,
 	query: Query = {},
 	host: Host = base,
-	method = 'GET',
+	method: 'GET' = 'GET',
 ): Promise<unknown> {
 	const url = new URL(host + path);
 	if (
@@ -65,7 +66,7 @@ export async function request(
 					? 'Rate limit reached'
 					: 'Request failed';
 		throw new ApiError(
-			{ url: host, method: 'GET' },
+			{ url: host, method },
 			{ url: host, status, ok: false, statusText: reason, body: undefined },
 			'jsDelivr ' + status + ' ' + reason,
 			{ retryAfter: retryDelay(response.headers.get('retry-after')) },

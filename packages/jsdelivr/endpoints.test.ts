@@ -1,3 +1,4 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
@@ -10,13 +11,22 @@ const plugin = jsdelivr();
 const {
 	jsdelivr: { api },
 } = createCorsair({ plugins: [plugin] });
-function run(id: JsDelivrOperation, args: object) {
-	const [group, fn] = id.split('.');
-	const methods = api as unknown as Record<
-		string,
-		Record<string, (input: object) => Promise<unknown>>
-	>;
-	return methods[group!]![fn!]!(args);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function run(id: JsDelivrOperation, args: object): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 type Example = {
 	[K in JsDelivrOperation]: {
@@ -1261,7 +1271,7 @@ it.each([302, 404, 429, 503])(
 			new Response('PRIVATE DATA', {
 				status,
 				headers: {
-					'retry-after': '7',
+					'retry-after': '120',
 					location: 'https://example.org/redirect',
 				},
 			}),
@@ -1270,7 +1280,7 @@ it.each([302, 404, 429, 503])(
 			(e: unknown) => e,
 		);
 		expect(err).toBeInstanceOf(ApiError);
-		expect(err).toMatchObject({ status, retryAfter: 7000 });
+		expect(err).toMatchObject({ status, retryAfter: 120000 });
 		expect(String(err) + JSON.stringify(err)).not.toContain('PRIVATE DATA');
 		expect(f).toHaveBeenCalledTimes(1);
 		if (status === 429) {
