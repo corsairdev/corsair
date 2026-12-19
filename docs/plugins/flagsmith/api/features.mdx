@@ -1,0 +1,1108 @@
+---
+title: "Flagsmith API: Features"
+sidebarTitle: "Features"
+description: "Flagsmith API reference for Features: 14 `flagsmith.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Flagsmith API reference](/plugins/flagsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## byUuid
+
+`features.byUuid`
+
+Look up features by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.features.byUuid({ uuid: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `type` | `string \| string \| null` | No | — |
+| `default_enabled` | `boolean \| null` | No | — |
+| `initial_value` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `tags` | `(number \| string)[] \| null` | No | — |
+| `multivariate_options` | `object[] \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `owners` | `(number \| string)[] \| null` | No | — |
+| `group_owners` | `(number \| string)[] \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `project` | `number \| string \| null` | No | — |
+| `environment_feature_state` | `object \| null` | No | — |
+| `segment_feature_state` | `object \| null` | No | — |
+| `num_segment_overrides` | `number \| string \| null` | No | — |
+| `num_identity_overrides` | `number \| string \| null \| null` | No | — |
+| `is_num_identity_overrides_complete` | `boolean \| null` | No | — |
+| `is_server_key_only` | `boolean \| null` | No | — |
+| `last_modified_in_any_environment` | `string \| null \| null` | No | — |
+| `last_modified_in_current_environment` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="multivariate_options full type">
+
+```text
+{
+  id: number | string,
+  uuid?: string | null,
+  type?: string | string | null | null,
+  integer_value?: number | string | null | null,
+  string_value?: string | null | null,
+  boolean_value?: boolean | null | null,
+  default_percentage_allocation?: number | string | null,
+  key?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="environment_feature_state full type">
+
+```text
+{
+  id: number | string,
+  feature_state_value?: string | number | string | boolean | null | null,
+  environment?: number | string | null | null,
+  identity?: number | string | null | null,
+  feature_segment?: number | string | null | null,
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="segment_feature_state full type">
+
+```text
+{
+  id: number | string,
+  feature_state_value?: string | number | string | boolean | null | null,
+  environment?: number | string | null | null,
+  identity?: number | string | null | null,
+  feature_segment?: number | string | null | null,
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## codeReferences
+
+`features.codeReferences`
+
+Code references for features.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.features.codeReferences({ feature_pk: 1, project_pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature_pk` | `number` | Yes | — |
+| `project_pk` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository_url` | `string \| null` | No | — |
+| `vcs_provider` | `string \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+| `last_successful_repository_scanned_at` | `string \| null` | No | — |
+| `last_feature_found_at` | `string \| null \| null` | No | — |
+| `code_references` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="code_references full type">
+
+```text
+{
+  file_path?: string | null,
+  line_number?: number | string | null,
+  scanned_at?: string | null,
+  vcs_provider?: string | null,
+  repository_url?: string | null,
+  revision?: string | null,
+  permalink?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`features.create`
+
+Create one feature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flagsmith.api.features.create({
+	project_pk: 1,
+	body: { name: 'News' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_pk` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type?: STANDARD | MULTIVARIATE | "",
+  default_enabled?: boolean,
+  initial_value?: string | null,
+  description?: string | null,
+  tags?: number[],
+  multivariate_options?: {
+    type?: int | unicode | bool | "" | null,
+    integer_value?: number | null,
+    string_value?: string | null,
+    boolean_value?: boolean | null,
+    default_percentage_allocation?: number
+  }[],
+  is_archived?: boolean,
+  owners?: number[],
+  group_owners?: number[],
+  is_server_key_only?: boolean,
+  metadata?: {
+    model_field: number,
+    field_value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `type` | `string \| string \| null` | No | — |
+| `default_enabled` | `boolean \| null` | No | — |
+| `initial_value` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `tags` | `(number \| string)[] \| null` | No | — |
+| `multivariate_options` | `object[] \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `owners` | `(number \| string)[] \| null` | No | — |
+| `group_owners` | `(number \| string)[] \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `project` | `number \| string \| null` | No | — |
+| `environment_feature_state` | `object \| null` | No | — |
+| `segment_feature_state` | `object \| null` | No | — |
+| `num_segment_overrides` | `number \| string \| null` | No | — |
+| `num_identity_overrides` | `number \| string \| null \| null` | No | — |
+| `is_num_identity_overrides_complete` | `boolean \| null` | No | — |
+| `is_server_key_only` | `boolean \| null` | No | — |
+| `last_modified_in_any_environment` | `string \| null \| null` | No | — |
+| `last_modified_in_current_environment` | `string \| null \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `code_references_counts` | `object[] \| null` | No | — |
+| `lifecycle_stage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="multivariate_options full type">
+
+```text
+{
+  id: number | string,
+  uuid?: string | null,
+  type?: string | string | null | null,
+  integer_value?: number | string | null | null,
+  string_value?: string | null | null,
+  boolean_value?: boolean | null | null,
+  default_percentage_allocation?: number | string | null,
+  key?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="environment_feature_state full type">
+
+```text
+{
+  id: number | string,
+  feature_state_value?: string | number | string | boolean | null | null,
+  environment?: number | string | null | null,
+  identity?: number | string | null | null,
+  feature_segment?: number | string | null | null,
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="segment_feature_state full type">
+
+```text
+{
+  id: number | string,
+  feature_state_value?: string | number | string | boolean | null | null,
+  environment?: number | string | null | null,
+  identity?: number | string | null | null,
+  feature_segment?: number | string | null | null,
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  id?: number | string | null,
+  model_field: number | string,
+  field_value: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="code_references_counts full type">
+
+```text
+{
+  repository_url?: string | null,
+  count: number | string,
+  last_successful_repository_scanned_at?: string | null,
+  last_feature_found_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dependencies
+
+`features.dependencies`
+
+Dependencies for features.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.features.dependencies({ environmentKey: 'weekly', feature_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+| `feature_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  feature?: {
+    id: number | string,
+    name: string
+  } | null,
+  prerequisite?: {
+    id: number | string,
+    name: string
+  } | null,
+  segment?: {
+    id: number | string,
+    name: string,
+    rules?: {
+      type: string,
+      conditions: {
+        property?: string | null | null,
+        operator?: string | null,
+        value?: string | null | null,
+        description?: string | null | null
+      }[],
+      rules?: JsonValue[] | null
+    }[] | null,
+    condition_json_path?: string | null,
+    is_system?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dependents
+
+`features.dependents`
+
+Dependents for features.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.features.dependents({ environmentKey: 'weekly', feature_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+| `feature_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  feature?: {
+    id: number | string,
+    name: string
+  } | null,
+  prerequisite?: {
+    id: number | string,
+    name: string
+  } | null,
+  segment?: {
+    id: number | string,
+    name: string,
+    rules?: {
+      type: string,
+      conditions: {
+        property?: string | null | null,
+        operator?: string | null,
+        value?: string | null | null,
+        description?: string | null | null
+      }[],
+      rules?: JsonValue[] | null
+    }[] | null,
+    condition_json_path?: string | null,
+    is_system?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## evaluations
+
+`features.evaluations`
+
+Evaluations for features.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.features.evaluations({ environment_id: 1, id: 1, project_pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_application_name` | `string \| null` | No | — |
+| `client_application_version` | `string \| null` | No | — |
+| `environment_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `period` | `number` | No | — |
+| `project_pk` | `number` | Yes | — |
+| `user_agent` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `day` | `string \| null` | No | — |
+| `count` | `number \| string` | Yes | — |
+| `labels` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  client_application_name?: string | null | null,
+  client_application_version?: string | null | null,
+  user_agent?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exports
+
+`features.exports`
+
+Exports for features.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.features.exports({ page: 1, project_pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `project_pk` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null,
+  environment_id?: number | string | null,
+  status?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`features.get`
+
+Retrieve one feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.features.get({ id: 1, project_pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `project_pk` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `type` | `string \| string \| null` | No | — |
+| `default_enabled` | `boolean \| null` | No | — |
+| `initial_value` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `tags` | `(number \| string)[] \| null` | No | — |
+| `multivariate_options` | `object[] \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `owners` | `(number \| string)[] \| null` | No | — |
+| `group_owners` | `(number \| string)[] \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `project` | `number \| string \| null` | No | — |
+| `environment_feature_state` | `object \| null` | No | — |
+| `segment_feature_state` | `object \| null` | No | — |
+| `num_segment_overrides` | `number \| string \| null` | No | — |
+| `num_identity_overrides` | `number \| string \| null \| null` | No | — |
+| `is_num_identity_overrides_complete` | `boolean \| null` | No | — |
+| `is_server_key_only` | `boolean \| null` | No | — |
+| `last_modified_in_any_environment` | `string \| null \| null` | No | — |
+| `last_modified_in_current_environment` | `string \| null \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `code_references_counts` | `object[] \| null` | No | — |
+| `lifecycle_stage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="multivariate_options full type">
+
+```text
+{
+  id: number | string,
+  uuid?: string | null,
+  type?: string | string | null | null,
+  integer_value?: number | string | null | null,
+  string_value?: string | null | null,
+  boolean_value?: boolean | null | null,
+  default_percentage_allocation?: number | string | null,
+  key?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="environment_feature_state full type">
+
+```text
+{
+  id: number | string,
+  feature_state_value?: string | number | string | boolean | null | null,
+  environment?: number | string | null | null,
+  identity?: number | string | null | null,
+  feature_segment?: number | string | null | null,
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="segment_feature_state full type">
+
+```text
+{
+  id: number | string,
+  feature_state_value?: string | number | string | boolean | null | null,
+  environment?: number | string | null | null,
+  identity?: number | string | null | null,
+  feature_segment?: number | string | null | null,
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  id?: number | string | null,
+  model_field: number | string,
+  field_value: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="code_references_counts full type">
+
+```text
+{
+  repository_url?: string | null,
+  count: number | string,
+  last_successful_repository_scanned_at?: string | null,
+  last_feature_found_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## healthEvents
+
+`features.healthEvents`
+
+Health events for features.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.features.healthEvents({ project_pk: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_pk` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  environment?: number | string | null | null,
+  feature?: number | string | null,
+  provider_name?: string | null | null,
+  reason: {
+    text_blocks: {
+      text: string,
+      title?: string | null
+    }[],
+    url_blocks: {
+      url: string,
+      title?: string | null
+    }[]
+  } | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## healthProviders
+
+`features.healthProviders`
+
+Health providers for features.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.features.healthProviders({ project_pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_pk` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_by?: string | null,
+  name: string,
+  project: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## imports
+
+`features.imports`
+
+Imports for features.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.features.imports({ page: 1, project_pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `project_pk` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  environment_id?: number | string | null,
+  strategy: string,
+  status?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`features.list`
+
+List features.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.features.list({ page: 1, page_size: 1, project_pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `number` | No | — |
+| `group_owners` | `string` | No | — |
+| `identity` | `string` | No | — |
+| `is_archived` | `boolean` | No | — |
+| `is_enabled` | `boolean \| null` | No | — |
+| `lifecycle_stage` | `new \| live \| stale \| permanent \| needs_monitoring \| to_remove` | No | — |
+| `owners` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `project_pk` | `number` | Yes | — |
+| `search` | `string` | No | — |
+| `segment` | `number` | No | — |
+| `sort_direction` | `ASC \| DESC` | No | — |
+| `sort_field` | `created_date \| name` | No | — |
+| `tag_strategy` | `UNION \| INTERSECTION` | No | — |
+| `tags` | `string` | No | — |
+| `type` | `STANDARD \| MULTIVARIATE` | No | — |
+| `value_search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  name: string,
+  type?: string | string | null,
+  default_enabled?: boolean | null,
+  initial_value?: string | null | null,
+  created_date?: string | null,
+  description?: string | null | null,
+  tags?: (number | string)[] | null,
+  multivariate_options?: {
+    id: number | string,
+    uuid?: string | null,
+    type?: string | string | null | null,
+    integer_value?: number | string | null | null,
+    string_value?: string | null | null,
+    boolean_value?: boolean | null | null,
+    default_percentage_allocation?: number | string | null,
+    key?: string | null | null
+  }[] | null,
+  is_archived?: boolean | null,
+  owners?: (number | string)[] | null,
+  group_owners?: (number | string)[] | null,
+  uuid?: string | null,
+  project?: number | string | null,
+  environment_feature_state?: {
+    id: number | string,
+    feature_state_value?: string | number | string | boolean | null | null,
+    environment?: number | string | null | null,
+    identity?: number | string | null | null,
+    feature_segment?: number | string | null | null,
+    enabled?: boolean | null
+  } | null | null,
+  segment_feature_state?: {
+    id: number | string,
+    feature_state_value?: string | number | string | boolean | null | null,
+    environment?: number | string | null | null,
+    identity?: number | string | null | null,
+    feature_segment?: number | string | null | null,
+    enabled?: boolean | null
+  } | null | null,
+  num_segment_overrides?: number | string | null,
+  num_identity_overrides?: number | string | null | null,
+  is_num_identity_overrides_complete?: boolean | null,
+  is_server_key_only?: boolean | null,
+  last_modified_in_any_environment?: string | null | null,
+  last_modified_in_current_environment?: string | null | null,
+  metadata?: {
+    id?: number | string | null,
+    model_field: number | string,
+    field_value: string
+  }[] | null,
+  code_references_counts?: {
+    repository_url?: string | null,
+    count: number | string,
+    last_successful_repository_scanned_at?: string | null,
+    last_feature_found_at?: string | null | null
+  }[] | null,
+  lifecycle_stage?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`features.remove`
+
+Remove one feature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flagsmith.api.features.remove({ id: 1, project_pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `project_pk` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`features.update`
+
+Update one feature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flagsmith.api.features.update({
+	id: 1,
+	project_pk: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `project_pk` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: STANDARD | MULTIVARIATE | "",
+  description?: string | null,
+  tags?: number[],
+  multivariate_options?: {
+    type?: int | unicode | bool | "" | null,
+    integer_value?: number | null,
+    string_value?: string | null,
+    boolean_value?: boolean | null,
+    default_percentage_allocation?: number
+  }[],
+  is_archived?: boolean,
+  is_server_key_only?: boolean,
+  metadata?: {
+    model_field: number,
+    field_value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| string \| null` | No | — |
+| `default_enabled` | `boolean \| null` | No | — |
+| `initial_value` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `tags` | `(number \| string)[] \| null` | No | — |
+| `multivariate_options` | `object[] \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `owners` | `(number \| string)[] \| null` | No | — |
+| `group_owners` | `(number \| string)[] \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `project` | `number \| string \| null` | No | — |
+| `environment_feature_state` | `object \| null` | No | — |
+| `segment_feature_state` | `object \| null` | No | — |
+| `num_segment_overrides` | `number \| string \| null` | No | — |
+| `num_identity_overrides` | `number \| string \| null \| null` | No | — |
+| `is_num_identity_overrides_complete` | `boolean \| null` | No | — |
+| `is_server_key_only` | `boolean \| null` | No | — |
+| `last_modified_in_any_environment` | `string \| null \| null` | No | — |
+| `last_modified_in_current_environment` | `string \| null \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `code_references_counts` | `object[] \| null` | No | — |
+| `lifecycle_stage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="multivariate_options full type">
+
+```text
+{
+  id: number | string,
+  uuid?: string | null,
+  type?: string | string | null | null,
+  integer_value?: number | string | null | null,
+  string_value?: string | null | null,
+  boolean_value?: boolean | null | null,
+  default_percentage_allocation?: number | string | null,
+  key?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="environment_feature_state full type">
+
+```text
+{
+  id: number | string,
+  feature_state_value?: string | number | string | boolean | null | null,
+  environment?: number | string | null | null,
+  identity?: number | string | null | null,
+  feature_segment?: number | string | null | null,
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="segment_feature_state full type">
+
+```text
+{
+  id: number | string,
+  feature_state_value?: string | number | string | boolean | null | null,
+  environment?: number | string | null | null,
+  identity?: number | string | null | null,
+  feature_segment?: number | string | null | null,
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  id?: number | string | null,
+  model_field: number | string,
+  field_value: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="code_references_counts full type">
+
+```text
+{
+  repository_url?: string | null,
+  count: number | string,
+  last_successful_repository_scanned_at?: string | null,
+  last_feature_found_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
