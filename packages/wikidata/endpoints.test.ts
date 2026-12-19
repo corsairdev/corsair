@@ -1,3 +1,4 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 import { createCorsair } from 'corsair/core';
 import { wikidata } from './index';
 
@@ -824,12 +825,12 @@ it('preserves throttling and strips provider details', async () => {
 	transport.mockResolvedValueOnce(
 		new Response('do not echo', {
 			status: 429,
-			headers: { 'Retry-After': '19' },
+			headers: { 'Retry-After': '120' },
 		}),
 	);
 	await expect(
 		api.items.search({ q: 'Douglas Adams', language: 'en', limit: 2 }),
-	).rejects.toMatchObject({ status: 429, retryAfter: 19000 });
+	).rejects.toMatchObject({ status: 429, retryAfter: 120000 });
 	expect(transport).toHaveBeenCalledTimes(1);
 });
 it('rejects unknown fields before dispatch', async () => {

@@ -18,15 +18,21 @@ type Endpoint<K extends WikidataOperation> = CorsairEndpoint<
 >;
 function operation<K extends WikidataOperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (input: Inputs[K], key: string) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (ctx, args) => {
 		const parsed = inputs[id].safeParse(args);
 		if (!parsed.success) throw new Error('Invalid Wikidata input for ' + id);
+		// Indexing by a generic ID widens the parsed value to the union of
+		// inputs. Validation above selected this operation's input schema.
 		const response = await run(parsed.data as Inputs[K], ctx.key);
 		const result = outputs[id].safeParse(response);
 		if (!result.success)
 			throw new Error('Unexpected Wikidata response for ' + id);
+		// The output union loses the same correlation even though the
+		// successful parse used outputs[id] for this exact operation.
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return result.data as Outputs[K];
 	};
 }

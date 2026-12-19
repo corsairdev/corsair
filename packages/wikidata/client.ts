@@ -8,6 +8,7 @@ function retryDelay(value: string | null) {
 	return Number.isSafeInteger(ms) ? Math.max(ms, 0) : undefined;
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 async function send(
 	url: URL,
 	init: RequestInit & {
@@ -87,6 +88,7 @@ async function send(
 			}
 			chunks.push(value);
 		}
+		// Keep the decoded value untrusted until its schema succeeds.
 		return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
 	} catch {
 		throw new Error('Invalid or oversized Wikidata response');
@@ -107,7 +109,8 @@ import { AuthMissingError } from 'corsair/core';
 import { z } from 'zod';
 
 function auth(key: string) {
-	if (!key) throw new AuthMissingError('wikidata', 'api_key');
+	if (!key || !/^[!-~]+$/.test(key))
+		throw new AuthMissingError('wikidata', 'api_key');
 	return { Authorization: 'Bearer ' + key };
 }
 export async function me(key: string) {
@@ -132,6 +135,7 @@ export function edit(
 	key: string,
 	path: string,
 	method: 'POST' | 'PUT' | 'DELETE' | 'PATCH',
+	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	body: unknown,
 	revision?: number,
 ) {

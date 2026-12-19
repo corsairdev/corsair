@@ -29,6 +29,7 @@ const link = z.looseObject({ title: text, badges: list, url: text.optional() });
 const links = z.record(text, link);
 const snak = z.looseObject({
 	property: z.looseObject({ id: property, data_type: text.optional() }),
+	// The property datatype determines the nested Wikibase value and reference structure.
 	value: z.looseObject({ type: text, content: z.unknown().optional() }),
 });
 const statement = snak.extend({

@@ -1,6 +1,6 @@
 # @corsair-dev/wikidata
 
-Search Wikidata and retrieve typed items, properties, statements, references, sitelinks and lexemes.
+Search Wikidata, create items, edit multilingual terms, statements and sitelinks and read lexemes.
 
 ## Install
 
@@ -76,7 +76,7 @@ pnpm add @corsair-dev/wikidata
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Public reads are anonymous. For account checks and edits, supply a Wikimedia OAuth 2 access token as the API key or connect the account through a configured Corsair Hub.
 
 ## Webhooks
 

@@ -1,4 +1,6 @@
-import { createCorsair } from 'corsair/core';
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// Credential tests supply partial account contexts to exercise missing getters and keys.
+import { AuthMissingError, createCorsair } from 'corsair/core';
 import { wikidata } from './index';
 
 const transport = jest.spyOn(globalThis, 'fetch');
@@ -829,6 +831,31 @@ it('never uses a constructor credential for another tenant or selected account',
 	).toBe('stored');
 });
 
+it('ignores a malformed token on public reads and rejects it before account checks and edits', async () => {
+	const client = createCorsair({ plugins: [wikidata({ key: key + ' ' })] })
+		.wikidata.api;
+	transport.mockResolvedValueOnce(
+		reply({ entities: { Q42: { lastrevid: 42 } } }),
+	);
+	await expect(client.entities.revision({ id: 'Q42' })).resolves.toEqual({
+		id: 'Q42',
+		revision: 42,
+	});
+	expect(
+		new Headers(transport.mock.calls[0]?.[1]?.headers).has('Authorization'),
+	).toBe(false);
+	await expect(client.account.me({})).rejects.toBeInstanceOf(AuthMissingError);
+	await expect(
+		client.items.setLabel({
+			id: 'Q42',
+			revision: 42,
+			comment: 'Update example',
+			language: 'en',
+			label: 'Example',
+		}),
+	).rejects.toBeInstanceOf(AuthMissingError);
+	expect(transport).toHaveBeenCalledTimes(1);
+});
 it('reads revision numbers without sending credentials', async () => {
 	transport.mockResolvedValueOnce(
 		reply({ entities: { Q42: { lastrevid: 1234 } } }),

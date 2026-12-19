@@ -10,7 +10,6 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
 import { wikidataEndpoints } from './endpoints';
 import type { WikidataOperation } from './endpoints/types';
 import {
@@ -270,6 +269,10 @@ type Schemas = {
 		output: (typeof WikidataEndpointOutputSchemas)[K];
 	};
 };
+// Object.keys and Object.fromEntries erase literal keys. Both schema maps
+// cover WikidataOperation, and this loop pairs each input with its own output.
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const wikidataEndpointSchemas = Object.fromEntries(
 	(Object.keys(WikidataEndpointInputSchemas) as WikidataOperation[]).map(
 		(id) => [
@@ -311,10 +314,8 @@ export function wikidata<const T extends WikidataPluginOptions>(
 				ctx.hasExplicitAccount === false
 					? options.key
 					: undefined);
-			if (key == null) return '';
-			if (!key || !/^[!-~]+$/.test(key))
-				throw new AuthMissingError('wikidata', 'api_key');
-			return key;
+			// Only authenticated requests use a token. Validate it in auth().
+			return key ?? '';
 		},
 		schema: WikidataSchema,
 		options,
