@@ -1,0 +1,495 @@
+---
+title: "Umami API: Funnels"
+sidebarTitle: "Funnels"
+description: "Umami API reference for Funnels: 7 `umami.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Umami API reference](/plugins/umami/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`funnels.create`
+
+Create website funnel.
+
+**Risk:** `write`
+
+```ts
+await corsair.umami.api.funnels.create({
+	websiteId: '612f5150-0652-4036-af81-ce72e5a17c10',
+	body: {
+		name: 'News',
+		parameters: {
+			steps: [{ type: 'path', value: 'weekly' }],
+			window: 1,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  name: string,
+  parameters: {
+    steps: {
+      filters?: {
+        operator: eq | neq | c | dnc,
+        property: string,
+        value: string
+      }[],
+      type: path | event,
+      value: string
+    }[],
+    window: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  websiteId?: string | null,
+  type?: string | null,
+  name: string,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  description?: string | null,
+  parameters?: JsonValue | null
+} | {
+  ok: true | {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`funnels.get`
+
+Get website funnel.
+
+**Risk:** `read`
+
+```ts
+await corsair.umami.api.funnels.get({ funnelId: '612f5150-0652-4036-af81-ce72e5a17c10', websiteId: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funnelId` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  websiteId?: string | null,
+  type?: string | null,
+  name: string,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  description?: string | null,
+  parameters?: JsonValue | null
+} | {
+  ok: true | {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`funnels.list`
+
+Get website funnels.
+
+**Risk:** `read`
+
+```ts
+await corsair.umami.api.funnels.list({ page: 1, pageSize: 1, websiteId: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxResults` | `number` | No | — |
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `search` | `string` | No | — |
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `isCapped` | `boolean \| null` | No | — |
+| `orderBy` | `string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pageSize` | `number \| string \| null` | No | — |
+| `search` | `string \| null` | No | — |
+| `sortDescending` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    createdAt?: string | null,
+    description?: string | null,
+    id: string,
+    name: string,
+    parameters?: string | number | string | JsonValue | Record<string, JsonValue> | {
+      length: number | string
+    } | null,
+    type: string,
+    updatedAt?: string | null,
+    userId?: string | null,
+    websiteId: string
+  }& {
+    website: {
+      domain: string,
+      userId: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`funnels.remove`
+
+Delete website funnel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.umami.api.funnels.remove({ funnelId: '612f5150-0652-4036-af81-ce72e5a17c10', websiteId: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funnelId` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true \| object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ok full type">
+
+```text
+true | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## savedStats
+
+`funnels.savedStats`
+
+Get website saved funnel stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.umami.api.funnels.savedStats({
+	endAt: 1767311999999,
+	startAt: 1767225600000,
+	funnelId: '612f5150-0652-4036-af81-ce72e5a17c10',
+	websiteId: '612f5150-0652-4036-af81-ce72e5a17c10',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser` | `string` | No | — |
+| `city` | `string` | No | — |
+| `cohort` | `string` | No | — |
+| `country` | `string` | No | — |
+| `device` | `string` | No | — |
+| `distinctId` | `string` | No | — |
+| `endAt` | `number` | Yes | — |
+| `event` | `string` | No | — |
+| `eventType` | `number` | No | — |
+| `excludeBounce` | `string` | No | — |
+| `hostname` | `string` | No | — |
+| `language` | `string` | No | — |
+| `match` | `all \| any` | No | — |
+| `os` | `string` | No | — |
+| `path` | `string` | No | — |
+| `query` | `string` | No | — |
+| `referrer` | `string` | No | — |
+| `region` | `string` | No | — |
+| `segment` | `string` | No | — |
+| `startAt` | `number` | Yes | — |
+| `tag` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `title` | `string` | No | — |
+| `unit` | `string` | No | — |
+| `utmCampaign` | `string` | No | — |
+| `utmContent` | `string` | No | — |
+| `utmMedium` | `string` | No | — |
+| `utmSource` | `string` | No | — |
+| `utmTerm` | `string` | No | — |
+| `funnelId` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  dropoff?: number | string | null,
+  dropped?: number | string | null,
+  filters?: {
+    operator?: string | null,
+    property?: string | null,
+    value?: string | null
+  }[] | null,
+  previous?: number | string | null,
+  remaining?: number | string | null,
+  type: string,
+  value?: string | null,
+  visitors: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stats
+
+`funnels.stats`
+
+Get website funnel stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.umami.api.funnels.stats({
+	endAt: 1767311999999,
+	startAt: 1767225600000,
+	steps: '[{"type":"path","value":"/"},{"type":"path","value":"/pricing"}]',
+	window: 3600,
+	websiteId: '612f5150-0652-4036-af81-ce72e5a17c10',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser` | `string` | No | — |
+| `city` | `string` | No | — |
+| `cohort` | `string` | No | — |
+| `country` | `string` | No | — |
+| `device` | `string` | No | — |
+| `distinctId` | `string` | No | — |
+| `endAt` | `number` | Yes | — |
+| `event` | `string` | No | — |
+| `eventType` | `number` | No | — |
+| `excludeBounce` | `string` | No | — |
+| `hostname` | `string` | No | — |
+| `language` | `string` | No | — |
+| `match` | `all \| any` | No | — |
+| `os` | `string` | No | — |
+| `path` | `string` | No | — |
+| `query` | `string` | No | — |
+| `referrer` | `string` | No | — |
+| `region` | `string` | No | — |
+| `segment` | `string` | No | — |
+| `startAt` | `number` | Yes | — |
+| `steps` | `string` | Yes | — |
+| `tag` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `title` | `string` | No | — |
+| `unit` | `string` | No | — |
+| `utmCampaign` | `string` | No | — |
+| `utmContent` | `string` | No | — |
+| `utmMedium` | `string` | No | — |
+| `utmSource` | `string` | No | — |
+| `utmTerm` | `string` | No | — |
+| `window` | `number` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  dropoff?: number | string | null,
+  dropped?: number | string | null,
+  filters?: {
+    operator?: string | null,
+    property?: string | null,
+    value?: string | null
+  }[] | null,
+  previous?: number | string | null,
+  remaining?: number | string | null,
+  type: string,
+  value?: string | null,
+  visitors: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`funnels.update`
+
+Update website funnel.
+
+**Risk:** `write`
+
+```ts
+await corsair.umami.api.funnels.update({
+	funnelId: '612f5150-0652-4036-af81-ce72e5a17c10',
+	websiteId: '612f5150-0652-4036-af81-ce72e5a17c10',
+	body: {
+		name: 'News',
+		parameters: {
+			steps: [{ type: 'path', value: 'weekly' }],
+			window: 1,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funnelId` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  name: string,
+  parameters: {
+    steps: {
+      filters?: {
+        operator: eq | neq | c | dnc,
+        property: string,
+        value: string
+      }[],
+      type: path | event,
+      value: string
+    }[],
+    window: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  websiteId?: string | null,
+  type?: string | null,
+  name: string,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  description?: string | null,
+  parameters?: JsonValue | null
+} | {
+  ok: true | {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
