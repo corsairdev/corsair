@@ -191,6 +191,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	input: I,
 	output: O,
 	description: string,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (key: string, args: z.output<I>) => Promise<unknown>,
 	riskLevel: 'read' | 'destructive',
 	project?: (result: z.output<O>, args: z.output<I>) => z.output<O>,
@@ -457,6 +458,8 @@ function project<K extends keyof Operations[OperationId]>(field: K) {
 	};
 }
 // Preserve each ID's exact input/output pair after Object.fromEntries widens the keys.
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const facebookleadadsEndpointSchemas = Object.fromEntries(
 	Object.entries(operations).map(([name, { input, output }]) => [
 		name,

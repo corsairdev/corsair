@@ -46,6 +46,7 @@ const event = z
 		),
 	);
 type Event = z.infer<typeof event>;
+// Webhook bodies are untrusted until the event parser has checked their shape.
 function decode(value: unknown): unknown {
 	if (typeof value !== 'string') return value;
 	try {

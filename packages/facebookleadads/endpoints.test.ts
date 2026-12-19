@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
@@ -23,7 +25,9 @@ const wire = require('./wire-cases.json') as Record<
 	}
 >;
 const ids = Object.keys(schemas) as Id[];
-async function invoke(id: Id, args: unknown) {
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+async function invoke(id: Id, args: unknown): Promise<unknown> {
 	if (id === 'pages.list' || id === 'permissions.list') {
 		const { db, cleanup } = createTestDatabase();
 		try {
@@ -35,6 +39,8 @@ async function invoke(id: Id, args: unknown) {
 			});
 			await app.facebookleadads.keys.issue_new_dek();
 			await app.facebookleadads.keys.set_access_token('fixture');
+			// Both discovery operations accept the same optional page limit.
+			// The fixture intentionally includes invalid input, so the bound endpoint must validate it.
 			const input = args as { limit?: number };
 			return await (id === 'pages.list'
 				? app.facebookleadads.api.pages.list(input)
@@ -44,16 +50,19 @@ async function invoke(id: Id, args: unknown) {
 		}
 	}
 
-	const [group, name] = id.split('.');
-	if (!group || !name) throw new Error('Missing operation');
-	const run = (
-		api as unknown as Record<
-			string,
-			Record<string, (input: unknown) => Promise<unknown>>
-		>
-	)[group]?.[name];
-	if (!run) throw new Error('Unbound operation');
-	return run(args);
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 it('covers every operation with a documented invocation and fixture', () => {
 	for (const set of [wire, replies, docs.apiExamples, plugin.endpointMeta])
