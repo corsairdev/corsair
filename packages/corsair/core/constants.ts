@@ -1156,6 +1156,7 @@ export const BaseProviders = [
 	'pushover',
 	'pushpaychms',
 	'pylon',
+	'pypi',
 	'qdrant',
 	'quaderno',
 	'qualtrics',
@@ -2771,6 +2772,7 @@ export const ProviderDisplayNames = {
 	pushover: 'Pushover',
 	pushpaychms: 'Pushpay ChMS',
 	pylon: 'Pylon',
+	pypi: 'PyPI',
 	qdrant: 'Qdrant',
 	quaderno: 'Quaderno',
 	qualtrics: 'Qualtrics',
@@ -4393,6 +4395,7 @@ export type AllProviders =
 	| 'pushover'
 	| 'pushpaychms'
 	| 'pylon'
+	| 'pypi'
 	| 'qdrant'
 	| 'quaderno'
 	| 'qualtrics'
