@@ -1,0 +1,1607 @@
+---
+title: "Harness API reference"
+sidebarTitle: "API"
+description: "API reference for the Harness plugin in Corsair: every `harness.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Environments
+
+### get
+
+`environments.get`
+
+Read an environment without its configuration
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.environments.get({ orgIdentifier: 'default', projectIdentifier: 'sdk', environmentIdentifier: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentIdentifier` | `string` | Yes | — |
+| `orgIdentifier` | `string` | No | — |
+| `projectIdentifier` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  environment: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    type?: string | null,
+    color?: string | null,
+    deleted?: boolean | null
+  },
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`environments.list`
+
+Find environment names and classifications
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.environments.list({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	page: 0,
+	size: 10,
+	envIdentifiers: ['staging'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | No | — |
+| `projectIdentifier` | `string` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `searchTerm` | `string` | No | — |
+| `envIdentifiers` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: {
+    environment: {
+      identifier: string,
+      name: string,
+      orgIdentifier?: string | null,
+      projectIdentifier?: string | null,
+      type?: string | null,
+      color?: string | null,
+      deleted?: boolean | null
+    },
+    createdAt?: number | string | null,
+    lastModifiedAt?: number | string | null
+  }[],
+  totalPages?: number | string | null,
+  totalItems?: number | string | null,
+  pageItemCount?: number | string | null,
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  pageToken?: string | null,
+  empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Executions
+
+### get
+
+`executions.get`
+
+Get timing, stage counts and status of a pipeline execution
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.executions.get({ orgIdentifier: 'default', projectIdentifier: 'sdk', planExecutionId: 'build-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planExecutionId` | `string` | Yes | — |
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pipelineExecutionSummary: {
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    startTs?: number | string | null,
+    endTs?: number | string | null,
+    status: string,
+    runSequence?: number | string | null,
+    pipelineIdentifier: string,
+    planExecutionId: string,
+    name?: string | null,
+    createdAt?: number | string | null,
+    modules?: string[] | null,
+    successfulStagesCount?: number | string | null,
+    failedStagesCount?: number | string | null,
+    totalStagesCount?: number | string | null,
+    runningStagesCount?: number | string | null,
+    inputSetIdentifiers?: string[] | null,
+    isRetriedExecution?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`executions.list`
+
+Search execution history by status, time and input set
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.executions.list({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	pipelineIdentifier: 'unit_tests',
+	page: 0,
+	size: 10,
+	status: ['Success'],
+	timeRange: { timeRangeFilterType: 'LAST_7_DAYS' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `branch` | `string` | No | — |
+| `repoIdentifier` | `string` | No | — |
+| `getDefaultFromOtherRepo` | `boolean` | No | — |
+| `pipelineIdentifier` | `string` | No | — |
+| `filterIdentifier` | `string` | No | — |
+| `timeRange` | `object` | No | — |
+| `status` | `(Running \| Success \| Failed \| Errored \| Aborted \| Queued \| Paused \| Skipped \| Expired \| PassedWithWarning)[]` | No | — |
+| `searchTerm` | `string` | No | — |
+| `sort` | `string[]` | No | — |
+| `inputSetIdentifiers` | `string[]` | No | — |
+| `planExecutionIds` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeRange full type">
+
+```text
+{
+  timeRangeFilterType: LAST_7_DAYS | LAST_30_DAYS | THIS_MONTH | LAST_MONTH | THIS_YEAR | LAST_YEAR | LAST_3_MONTHS | LAST_6_MONTHS | LAST_12_MONTHS | THIS_QUARTER | LAST_QUARTER
+} | {
+  startTime: number,
+  endTime: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: {
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    startTs?: number | string | null,
+    endTs?: number | string | null,
+    status: string,
+    runSequence?: number | string | null,
+    pipelineIdentifier: string,
+    planExecutionId: string,
+    name?: string | null,
+    createdAt?: number | string | null,
+    modules?: string[] | null,
+    successfulStagesCount?: number | string | null,
+    failedStagesCount?: number | string | null,
+    totalStagesCount?: number | string | null,
+    runningStagesCount?: number | string | null,
+    inputSetIdentifiers?: string[] | null,
+    isRetriedExecution?: boolean | null
+  }[],
+  totalPages?: number | string | null,
+  totalElements?: number | string | null,
+  numberOfElements?: number | string | null,
+  number?: number | string | null,
+  first?: boolean | null,
+  last?: boolean | null,
+  size?: number | string | null,
+  empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listIds
+
+`executions.listIds`
+
+Find build numbers, execution IDs and statuses
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.executions.listIds({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	pipelineIdentifier: 'unit_tests',
+	page: 0,
+	size: 10,
+	status: ['Success'],
+	timeRange: { timeRangeFilterType: 'LAST_7_DAYS' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `branch` | `string` | No | — |
+| `repoIdentifier` | `string` | No | — |
+| `getDefaultFromOtherRepo` | `boolean` | No | — |
+| `pipelineIdentifier` | `string` | No | — |
+| `filterIdentifier` | `string` | No | — |
+| `timeRange` | `object` | No | — |
+| `status` | `(Running \| Success \| Failed \| Errored \| Aborted \| Queued \| Paused \| Skipped \| Expired \| PassedWithWarning)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeRange full type">
+
+```text
+{
+  timeRangeFilterType: LAST_7_DAYS | LAST_30_DAYS | THIS_MONTH | LAST_MONTH | THIS_YEAR | LAST_YEAR | LAST_3_MONTHS | LAST_6_MONTHS | LAST_12_MONTHS | THIS_QUARTER | LAST_QUARTER
+} | {
+  startTime: number,
+  endTime: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: {
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    startTs?: number | string | null,
+    endTs?: number | string | null,
+    status: string,
+    runSequence?: number | string | null,
+    pipelineIdentifier: string,
+    planExecutionId: string,
+    name?: string | null,
+    createdAt?: number | string | null,
+    modules?: string[] | null,
+    successfulStagesCount?: number | string | null,
+    failedStagesCount?: number | string | null,
+    totalStagesCount?: number | string | null,
+    runningStagesCount?: number | string | null,
+    inputSetIdentifiers?: string[] | null,
+    isRetriedExecution?: boolean | null
+  }[],
+  totalPages?: number | string | null,
+  totalElements?: number | string | null,
+  numberOfElements?: number | string | null,
+  number?: number | string | null,
+  first?: boolean | null,
+  last?: boolean | null,
+  size?: number | string | null,
+  empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### outline
+
+`executions.outline`
+
+Read execution outlines with cursor pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.executions.outline({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	pipelineIdentifier: 'unit_tests',
+	size: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `pipelineIdentifier` | `string` | Yes | — |
+| `size` | `number` | No | — |
+| `lastSeenExecutionId` | `string` | No | — |
+| `lastSeenStartTime` | `number` | No | — |
+| `timeRange` | `object` | No | — |
+| `status` | `(Running \| Success \| Failed \| Errored \| Aborted \| Queued \| Paused \| Skipped \| Expired \| PassedWithWarning)[]` | No | — |
+| `planExecutionIds` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeRange full type">
+
+```text
+{
+  timeRangeFilterType: LAST_7_DAYS | LAST_30_DAYS | THIS_MONTH | LAST_MONTH | THIS_YEAR | LAST_YEAR | LAST_3_MONTHS | LAST_6_MONTHS | LAST_12_MONTHS | THIS_QUARTER | LAST_QUARTER
+} | {
+  startTime: number,
+  endTime: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: {
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    startTs?: number | string | null,
+    endTs?: number | string | null,
+    status: string,
+    runSequence?: number | string | null,
+    pipelineIdentifier: string,
+    planExecutionId: string,
+    name?: string | null,
+    createdAt?: number | string | null,
+    modules?: string[] | null,
+    successfulStagesCount?: number | string | null,
+    failedStagesCount?: number | string | null,
+    totalStagesCount?: number | string | null,
+    runningStagesCount?: number | string | null,
+    inputSetIdentifiers?: string[] | null,
+    isRetriedExecution?: boolean | null
+  }[],
+  currentSize?: number | string | null,
+  lastSeenExecutionId?: string | null,
+  lastSeenStartTime?: number | string | null,
+  hasMore?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### retryHistory
+
+`executions.retryHistory`
+
+Read past attempts and build numbers
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.executions.retryHistory({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	pipelineIdentifier: 'unit_tests',
+	planExecutionId: 'build-2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planExecutionId` | `string` | Yes | — |
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `pipelineIdentifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  latestExecutionId?: string | null,
+  executionInfos: {
+    startTs?: number | string | null,
+    endTs?: number | string | null,
+    status: string,
+    runSequence?: number | string | null,
+    uuid: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### retryInfo
+
+`executions.retryInfo`
+
+Check retry eligibility without retrying
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.executions.retryInfo({ planExecutionId: 'build-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planExecutionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  canRetry: boolean,
+  showRetryHistory?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Filters
+
+### get
+
+`filters.get`
+
+Inspect selected statuses and identifiers in a saved filter
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.filters.get({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	identifier: 'ci',
+	type: 'PipelineExecution',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `type` | `PipelineSetup \| PipelineExecution` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier: string,
+  name: string,
+  orgIdentifier?: string | null,
+  projectIdentifier?: string | null,
+  filterVisibility?: string | null,
+  filterProperties: {
+    filterType: PipelineSetup | PipelineExecution,
+    pipelineIdentifiers?: string[] | null,
+    inputSetIdentifiers?: string[] | null,
+    status?: string[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`filters.list`
+
+List saved pipeline or execution selectors
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.filters.list({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	type: 'PipelineExecution',
+	pageIndex: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `pageIndex` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `searchTerm` | `string` | No | — |
+| `type` | `PipelineSetup \| PipelineExecution` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    filterVisibility?: string | null,
+    filterProperties: {
+      filterType: PipelineSetup | PipelineExecution,
+      pipelineIdentifiers?: string[] | null,
+      inputSetIdentifiers?: string[] | null,
+      status?: string[] | null
+    }
+  }[],
+  totalPages?: number | string | null,
+  totalItems?: number | string | null,
+  pageItemCount?: number | string | null,
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  pageToken?: string | null,
+  empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Input Sets
+
+### get
+
+`inputSets.get`
+
+Read input set metadata without runtime values
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.inputSets.get({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	pipelineIdentifier: 'unit_tests',
+	inputSetIdentifier: 'fast',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `pipelineIdentifier` | `string` | Yes | — |
+| `inputSetIdentifier` | `string` | Yes | — |
+| `branch` | `string` | No | — |
+| `repoIdentifier` | `string` | No | — |
+| `getDefaultFromOtherRepo` | `boolean` | No | — |
+| `pipelineBranch` | `string` | No | — |
+| `pipelineRepoID` | `string` | No | — |
+| `loadFromFallbackBranch` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier: string,
+  name: string,
+  pipelineIdentifier?: string | null,
+  inputSetType?: string | null,
+  createdAt?: number | string | null,
+  lastUpdatedAt?: number | string | null,
+  isOutdated?: boolean | null,
+  inputSetReferences?: string[] | null,
+  isErrorResponse?: false | null,
+  errorResponse?: false | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getOverlay
+
+`inputSets.getOverlay`
+
+List input set references for an overlay
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.inputSets.getOverlay({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	pipelineIdentifier: 'unit_tests',
+	inputSetIdentifier: 'suite',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `pipelineIdentifier` | `string` | Yes | — |
+| `inputSetIdentifier` | `string` | Yes | — |
+| `branch` | `string` | No | — |
+| `repoIdentifier` | `string` | No | — |
+| `getDefaultFromOtherRepo` | `boolean` | No | — |
+| `pipelineBranch` | `string` | No | — |
+| `pipelineRepoID` | `string` | No | — |
+| `loadFromFallbackBranch` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier: string,
+  name: string,
+  pipelineIdentifier?: string | null,
+  inputSetType?: string | null,
+  createdAt?: number | string | null,
+  lastUpdatedAt?: number | string | null,
+  isOutdated?: boolean | null,
+  inputSetReferences?: string[] | null,
+  isErrorResponse?: false | null,
+  errorResponse?: false | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`inputSets.list`
+
+Page through input sets for a pipeline
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.inputSets.list({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	pipelineIdentifier: 'unit_tests',
+	pageSize: 10,
+	inputSetType: 'INPUT_SET',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `pipelineIdentifier` | `string` | Yes | — |
+| `pageIndex` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `searchTerm` | `string` | No | — |
+| `branch` | `string` | No | — |
+| `repoIdentifier` | `string` | No | — |
+| `getDefaultFromOtherRepo` | `boolean` | No | — |
+| `inputSetType` | `INPUT_SET \| OVERLAY_INPUT_SET \| ALL` | No | — |
+| `sortOrders` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: {
+    identifier: string,
+    name: string,
+    pipelineIdentifier?: string | null,
+    inputSetType?: string | null,
+    createdAt?: number | string | null,
+    lastUpdatedAt?: number | string | null,
+    isOutdated?: boolean | null,
+    inputSetReferences?: string[] | null,
+    isErrorResponse?: false | null,
+    errorResponse?: false | null
+  }[],
+  totalPages?: number | string | null,
+  totalItems?: number | string | null,
+  pageItemCount?: number | string | null,
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  pageToken?: string | null,
+  empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listByPipelines
+
+`inputSets.listByPipelines`
+
+Find regular input sets for multiple pipelines
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.inputSets.listByPipelines({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	pageIndex: 1,
+	pipelineIdentifiers: ['unit_tests', 'lint'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `pageIndex` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `searchTerm` | `string` | No | — |
+| `pipelineIdentifiers` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: {
+    identifier: string,
+    name: string,
+    pipelineIdentifier?: string | null,
+    inputSetType?: string | null,
+    createdAt?: number | string | null,
+    lastUpdatedAt?: number | string | null,
+    isOutdated?: boolean | null,
+    inputSetReferences?: string[] | null,
+    isErrorResponse?: false | null,
+    errorResponse?: false | null
+  }[],
+  totalPages?: number | string | null,
+  totalItems?: number | string | null,
+  pageItemCount?: number | string | null,
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  pageToken?: string | null,
+  empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pipelines
+
+### getDefinition
+
+`pipelines.getDefinition`
+
+Read definition modules, storage and execution mode
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.pipelines.getDefinition({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	pipelineIdentifier: 'unit_tests',
+	branch: 'main',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `pipelineIdentifier` | `string` | Yes | — |
+| `branch` | `string` | No | — |
+| `repoIdentifier` | `string` | No | — |
+| `getDefaultFromOtherRepo` | `boolean` | No | — |
+| `loadFromFallbackBranch` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  modules?: string[] | null,
+  storeType: string,
+  type?: string | null,
+  isInlineHCEntity?: boolean | null,
+  allowDynamicExecutions?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSummary
+
+`pipelines.getSummary`
+
+Read a pipeline summary and stage names
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.pipelines.getSummary({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	pipelineIdentifier: 'unit_tests',
+	branch: 'main',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineIdentifier` | `string` | Yes | — |
+| `orgIdentifier` | `string` | No | — |
+| `projectIdentifier` | `string` | No | — |
+| `branch` | `string` | No | — |
+| `repoIdentifier` | `string` | No | — |
+| `getDefaultFromOtherRepo` | `boolean` | No | — |
+| `loadFromFallbackBranch` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier: string,
+  name: string,
+  version?: number | string | null,
+  numOfStages?: number | string | null,
+  createdAt?: number | string | null,
+  lastUpdatedAt?: number | string | null,
+  modules?: string[] | null,
+  stageNames?: string[] | null,
+  storeType?: string | null,
+  isDraft?: boolean | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`pipelines.list`
+
+Find pipeline summaries in a project
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.pipelines.list({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	page: 0,
+	size: 20,
+	branch: 'release/v2',
+	pipelineIdentifiers: ['unit_tests'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | Yes | — |
+| `projectIdentifier` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `searchTerm` | `string` | No | — |
+| `branch` | `string` | No | — |
+| `repoIdentifier` | `string` | No | — |
+| `getDefaultFromOtherRepo` | `boolean` | No | — |
+| `getDistinctFromBranches` | `boolean` | No | — |
+| `filterIdentifier` | `string` | No | — |
+| `pipelineIdentifiers` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: {
+    identifier: string,
+    name: string,
+    version?: number | string | null,
+    numOfStages?: number | string | null,
+    createdAt?: number | string | null,
+    lastUpdatedAt?: number | string | null,
+    modules?: string[] | null,
+    stageNames?: string[] | null,
+    storeType?: string | null,
+    isDraft?: boolean | null,
+    type?: string | null
+  }[],
+  totalPages?: number | string | null,
+  totalElements?: number | string | null,
+  numberOfElements?: number | string | null,
+  number?: number | string | null,
+  first?: boolean | null,
+  last?: boolean | null,
+  size?: number | string | null,
+  empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### byOrganization
+
+`projects.byOrganization`
+
+List projects across selected organizations
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.projects.byOrganization({
+	orgIdentifiers: ['default', 'apps'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifiers` | `string[]` | Yes | — |
+| `identifiers` | `string[]` | No | — |
+| `searchTerm` | `string` | No | — |
+| `onlyFavorites` | `boolean` | No | — |
+| `pageIndex` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `withFavoritesInfo` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: {
+    project: {
+      identifier: string,
+      name: string,
+      orgIdentifier?: string | null,
+      modules?: string[] | null,
+      color?: string | null
+    },
+    isFavorite?: boolean | null,
+    createdAt?: number | string | null,
+    lastModifiedAt?: number | string | null
+  }[],
+  totalPages?: number | string | null,
+  totalItems?: number | string | null,
+  pageItemCount?: number | string | null,
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  pageToken?: string | null,
+  empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`projects.get`
+
+Read project metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.projects.get({ orgIdentifier: 'default', identifier: 'sdk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | — |
+| `orgIdentifier` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  project: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    modules?: string[] | null,
+    color?: string | null
+  },
+  isFavorite?: boolean | null,
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`projects.list`
+
+List accessible projects by organization or search term
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.projects.list({
+	orgIdentifier: 'default',
+	searchTerm: 'SDK & docs',
+	pageIndex: 0,
+	pageSize: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | No | — |
+| `identifiers` | `string[]` | No | — |
+| `searchTerm` | `string` | No | — |
+| `onlyFavorites` | `boolean` | No | — |
+| `pageIndex` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: {
+    project: {
+      identifier: string,
+      name: string,
+      orgIdentifier?: string | null,
+      modules?: string[] | null,
+      color?: string | null
+    },
+    isFavorite?: boolean | null,
+    createdAt?: number | string | null,
+    lastModifiedAt?: number | string | null
+  }[],
+  totalPages?: number | string | null,
+  totalItems?: number | string | null,
+  pageItemCount?: number | string | null,
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  pageToken?: string | null,
+  empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Services
+
+### get
+
+`services.get`
+
+Read service identity and modification dates
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.services.get({ orgIdentifier: 'default', projectIdentifier: 'sdk', serviceIdentifier: 'api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceIdentifier` | `string` | Yes | — |
+| `orgIdentifier` | `string` | No | — |
+| `projectIdentifier` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  service: {
+    identifier: string,
+    name: string,
+    orgIdentifier?: string | null,
+    projectIdentifier?: string | null,
+    type?: string | null,
+    deleted?: boolean | null,
+    storeType?: string | null
+  },
+  createdAt?: number | string | null,
+  lastModifiedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`services.list`
+
+List services at account, organization or project scope
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.services.list({
+	orgIdentifier: 'default',
+	projectIdentifier: 'sdk',
+	page: 0,
+	size: 10,
+	serviceIdentifiers: ['api', 'docs'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgIdentifier` | `string` | No | — |
+| `projectIdentifier` | `string` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `searchTerm` | `string` | No | — |
+| `serviceIdentifiers` | `string[]` | No | — |
+| `storeType` | `INLINE \| REMOTE \| INLINE_HC` | No | — |
+| `category` | `None \| AiService` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: {
+    service: {
+      identifier: string,
+      name: string,
+      orgIdentifier?: string | null,
+      projectIdentifier?: string | null,
+      type?: string | null,
+      deleted?: boolean | null,
+      storeType?: string | null
+    },
+    createdAt?: number | string | null,
+    lastModifiedAt?: number | string | null
+  }[],
+  totalPages?: number | string | null,
+  totalItems?: number | string | null,
+  pageItemCount?: number | string | null,
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  pageToken?: string | null,
+  empty?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tests
+
+### listCases
+
+`tests.listCases`
+
+Read test status, duration, flakiness and quarantine flags
+
+**Risk:** `read`
+
+```ts
+await corsair.harness.api.tests.listCases({
+	orgId: 'default',
+	projectId: 'sdk',
+	pipelineId: 'unit_tests',
+	buildId: 'build-2',
+	pageIndex: 0,
+	pageSize: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `pipelineId` | `string` | Yes | — |
+| `buildId` | `string` | Yes | — |
+| `stageId` | `string` | No | — |
+| `stepId` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageIndex` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: 204
+} | {
+  data: {
+    totalPages: number | string,
+    totalItems: number | string,
+    pageItemCount?: number | string | null,
+    pageSize?: number | string | null
+  },
+  content: {
+    name: string,
+    class_name?: string | null,
+    suite_name?: string | null,
+    file_name?: string | null,
+    result: {
+      status: string
+    },
+    duration_ms?: number | string | null,
+    flaky?: boolean | null,
+    quarantine?: boolean | null,
+    problematic?: boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

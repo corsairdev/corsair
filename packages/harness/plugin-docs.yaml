@@ -1,0 +1,71 @@
+displayName: Harness
+description: "Read project, service, environment and pipeline metadata, browse input sets and execution history, and inspect CI test results."
+domain: harness.io
+category: developer
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true }
+    account_id: { required: true }
+  check:
+    op: projects.list
+overviewNote: |
+  Create a [Harness API key token](https://developer.harness.io/api-reference/readme) for an identity with project view access, plus service and pipeline view permissions as needed. Provide the token as key and the account identifier from the dashboard URL as accountId. The connect check lists projects. Only the hosted app.harness.io gateway is used.
+
+  Supply orgIdentifier and projectIdentifier for project resources. Project pages support pageIndex, pageSize and pageToken. Service and pipeline pages use page and size. Page indexes start at zero. Pipeline, input-set and execution searches use read-only POST filters. For execution outlines pass lastSeenExecutionId and lastSeenStartTime together to continue. Use the filter identifier returned by filters.list to select a saved pipeline or execution filter.
+
+  Results use an explicit metadata allowlist. YAML, custom tags, connector details, runtime variables, execution graphs and arbitrary metadata are omitted. No deployments, triggers, IAM changes, secret APIs or webhook callbacks are included.
+
+  Definition reads return selected structural attributes only. Use view permissions on the relevant environments, pipelines, executions and input sets. Test Intelligence requires a personal access token with pipeline View permission and the API enabled for the account. Use the build ID for the execution. HTTP 204 means no cases were available when queried. Logs, failure text and artifacts are excluded.
+examples:
+  read:
+    path: projects.list
+    title: "List accessible projects by organization or search term"
+    args: {"orgIdentifier":"default","searchTerm":"SDK & docs","pageIndex":0,"pageSize":5}
+apiExamples:
+  projects.list:
+    args: {"orgIdentifier":"default","searchTerm":"SDK & docs","pageIndex":0,"pageSize":5}
+  projects.byOrganization:
+    args: {"orgIdentifiers":["default","apps"]}
+  projects.get:
+    args: {"orgIdentifier":"default","identifier":"sdk"}
+  services.list:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","page":0,"size":10,"serviceIdentifiers":["api","docs"]}
+  services.get:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","serviceIdentifier":"api"}
+  pipelines.list:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","page":0,"size":20,"branch":"release/v2","pipelineIdentifiers":["unit_tests"]}
+  pipelines.getSummary:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","branch":"main"}
+  environments.list:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","page":0,"size":10,"envIdentifiers":["staging"]}
+  environments.get:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","environmentIdentifier":"staging"}
+  pipelines.getDefinition:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","branch":"main"}
+  filters.list:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","type":"PipelineExecution","pageIndex":0}
+  filters.get:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","identifier":"ci","type":"PipelineExecution"}
+  inputSets.list:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","pageSize":10,"inputSetType":"INPUT_SET"}
+  inputSets.listByPipelines:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pageIndex":1,"pipelineIdentifiers":["unit_tests","lint"]}
+  inputSets.get:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","inputSetIdentifier":"fast"}
+  inputSets.getOverlay:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","inputSetIdentifier":"suite"}
+  executions.list:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","page":0,"size":10,"status":["Success"],"timeRange":{"timeRangeFilterType":"LAST_7_DAYS"}}
+  executions.listIds:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","page":0,"size":10,"status":["Success"],"timeRange":{"timeRangeFilterType":"LAST_7_DAYS"}}
+  executions.outline:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","size":5}
+  executions.get:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","planExecutionId":"build-2"}
+  executions.retryInfo:
+    args: {"planExecutionId":"build-2"}
+  executions.retryHistory:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","planExecutionId":"build-2"}
+  tests.listCases:
+    args: {"orgId":"default","projectId":"sdk","pipelineId":"unit_tests","buildId":"build-2","pageIndex":0,"pageSize":10}
