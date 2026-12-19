@@ -115,12 +115,29 @@ it('reconciles a signed organisation audit receiver without exposing its secret'
 			url: target,
 			secret,
 		});
+		const rotated = {
+			...request,
+			current: created,
+			target: 'https://example.org/new',
+			secret: randomBytes(24).toString('hex'),
+		};
 		fetch
 			.mockResolvedValueOnce(Response.json(org))
-			.mockResolvedValueOnce(Response.json({ results: [item], next: null }))
-			.mockResolvedValueOnce(Response.json(item));
-		await contract.subscribe!(ctx, { ...request, current: created });
-		expect(fetch.mock.calls[5]?.[1]?.method).toBe('PATCH');
+			.mockResolvedValueOnce(
+				Response.json({ ...item, url: rotated.target, secret: rotated.secret }),
+			);
+		await expect(contract.subscribe!(ctx, rotated)).resolves.toEqual(created);
+		expect(fetch).toHaveBeenCalledTimes(5);
+		const [url, init] = fetch.mock.calls[4]!;
+		expect(url).toBe(
+			'https://api.flagsmith.com/api/v1/organisations/5/webhooks/7/',
+		);
+		expect(init?.method).toBe('PATCH');
+		expect(JSON.parse(String(init?.body))).toEqual({
+			url: rotated.target,
+			enabled: true,
+			secret: rotated.secret,
+		});
 		fetch
 			.mockResolvedValueOnce(Response.json(org))
 			.mockResolvedValueOnce(new Response(null, { status: 404 }));
@@ -131,7 +148,68 @@ it('reconciles a signed organisation audit receiver without exposing its secret'
 		await expect(contract.subscribe!(ctx, request)).rejects.toThrow(
 			'exactly one',
 		);
-		expect(fetch).toHaveBeenCalledTimes(9);
+		expect(fetch).toHaveBeenCalledTimes(8);
+	} finally {
+		fetch.mockRestore();
+	}
+});
+it('searches paginated hooks by URL only when there is no current receiver', async () => {
+	const ctx = { key: 'mock-key' };
+	const target = 'https://example.org/audit';
+	const item = { id: 8, url: target };
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('unexpected'))
+		.mockResolvedValueOnce(Response.json({ count: 1, results: [{ id: 5 }] }))
+		.mockResolvedValueOnce(Response.json({ results: [], next: 'more' }))
+		.mockResolvedValueOnce(Response.json({ results: [item], next: null }))
+		.mockResolvedValueOnce(Response.json(item));
+	try {
+		await expect(
+			contract.subscribe!(ctx, { target, secret, resource: '' }),
+		).resolves.toEqual({ vendorId: '5:8' });
+		expect(fetch.mock.calls.map(([, init]) => init?.method)).toEqual([
+			'GET',
+			'GET',
+			'GET',
+			'PATCH',
+		]);
+		expect(fetch.mock.calls[2]?.[0]).toContain('page=2');
+		expect(fetch.mock.calls[3]?.[0]).toBe(
+			'https://api.flagsmith.com/api/v1/organisations/5/webhooks/8/',
+		);
+	} finally {
+		fetch.mockRestore();
+	}
+});
+it('never creates a replacement for a mismatched organisation or failed renewal', async () => {
+	const ctx = { key: 'mock-key' };
+	const target = 'https://example.org/audit';
+	const request = {
+		target,
+		secret,
+		resource: '',
+		current: { vendorId: '5:7' },
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('unexpected'))
+		.mockResolvedValueOnce(Response.json({ count: 1, results: [{ id: 6 }] }))
+		.mockResolvedValueOnce(Response.json({ count: 1, results: [{ id: 5 }] }))
+		.mockResolvedValueOnce(new Response('private', { status: 404 }));
+	try {
+		await expect(contract.subscribe!(ctx, request)).rejects.toThrow(
+			'organisation changed',
+		);
+		expect(fetch).toHaveBeenCalledTimes(1);
+		await expect(contract.subscribe!(ctx, request)).rejects.toMatchObject({
+			status: 404,
+		});
+		expect(fetch.mock.calls.map(([, init]) => init?.method)).toEqual([
+			'GET',
+			'GET',
+			'PATCH',
+		]);
 	} finally {
 		fetch.mockRestore();
 	}

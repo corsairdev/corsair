@@ -34,6 +34,22 @@ function unpack(code: string) {
 	if (!parts) throw new Error('Invalid Flagsmith webhook reference');
 	return { organisation_pk: parts[1]!, id: parts[2]! };
 }
+async function findByTarget(
+	ctx: Context,
+	organisation_pk: string | number,
+	target: string,
+) {
+	for (let page = 1; page <= 100; page++) {
+		const data = listing.safeParse(
+			await send(ctx.key, 'auditHooks.list', { organisation_pk, page }),
+		);
+		if (!data.success) throw new Error('Invalid audit webhook listing');
+		const match = data.data.results.find((x) => x.url === target);
+		if (match) return match.id;
+		if (!data.data.next) return undefined;
+	}
+	throw new Error('Incomplete audit webhook listing');
+}
 export async function subscribe(
 	ctx: Context,
 	request: WebhookSubscribeRequest,
@@ -54,20 +70,10 @@ export async function subscribe(
 	const prior = current ? unpack(current.vendorId) : undefined;
 	if (prior && prior.organisation_pk !== String(organisation_pk))
 		throw new Error('Flagsmith organisation changed');
-	let existing: string | number | undefined;
-	for (let page = 1; page <= 100; page++) {
-		const data = listing.safeParse(
-			await send(ctx.key, 'auditHooks.list', { organisation_pk, page }),
-		);
-		if (!data.success) throw new Error('Invalid audit webhook listing');
-		const match = data.data.results.find((x) => x.url === target);
-		if (match) {
-			existing = match.id;
-			break;
-		}
-		if (!data.data.next) break;
-		if (page === 100) throw new Error('Incomplete audit webhook listing');
-	}
+	// A renewal can rotate both the callback URL and signing secret. Patch
+	// the known receiver even when another hook already uses the new URL.
+	const existing =
+		prior?.id ?? (await findByTarget(ctx, organisation_pk, target));
 	const body = { url: target, enabled: true, secret };
 	const made = record.safeParse(
 		existing === undefined
