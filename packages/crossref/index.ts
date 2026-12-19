@@ -101,6 +101,8 @@ type Schemas = {
 		output: (typeof CrossrefEndpointOutputSchemas)[K];
 	};
 };
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const crossrefEndpointSchemas = Object.fromEntries(
 	(Object.keys(CrossrefEndpointInputSchemas) as CrossrefOperation[]).map(
 		(id) => [

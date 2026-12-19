@@ -1,3 +1,4 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { CrossrefOperation } from './index';
@@ -202,13 +203,22 @@ const cases: {
 		result: page('license', license),
 	},
 ];
-function request(id: CrossrefOperation, input: object) {
-	const [group, method] = id.split('.');
-	const methods = api as unknown as Record<
-		string,
-		Record<string, (input: object) => Promise<unknown>>
-	>;
-	return methods[group!]![method!]!(input);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function request(id: CrossrefOperation, input: object): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(input);
 }
 function mock() {
 	return jest

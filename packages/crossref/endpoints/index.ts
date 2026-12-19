@@ -18,6 +18,7 @@ type Endpoint<K extends CrossrefOperation> = CorsairEndpoint<
 >;
 function operation<K extends CrossrefOperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (args: CrossrefEndpointInputs[K]) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (_ctx, args) => {
@@ -28,6 +29,7 @@ function operation<K extends CrossrefOperation>(
 		const output = CrossrefEndpointOutputSchemas[id].safeParse(data);
 		if (!output.success)
 			throw new Error('Unexpected response for Crossref ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as CrossrefEndpointOutputs[K];
 	};
 }
