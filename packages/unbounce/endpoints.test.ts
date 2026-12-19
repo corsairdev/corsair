@@ -241,3 +241,42 @@ it('cannot fall back across accounts or tenants', async () => {
 		cleanup();
 	}
 });
+
+it('preserves submitted field names on single, listed and created leads while filtering credentials and cookies', async () => {
+	const form_data = {
+		webhook_url: ['https://example.org/inquiry'],
+		cookies: ['accepted'],
+		nested: { authorization: 'requested' },
+	};
+	const clean = {
+		id: leadId,
+		page_id: pageId,
+		form_data,
+		extra_data: { request_id: 'request' },
+	};
+	const wire = {
+		...clean,
+		form_data: { ...form_data, echo: key },
+		webhook_url: 'private',
+		extra_data: {
+			...clean.extra_data,
+			cookies: { session: key },
+			request_headers: { authorization: 'private' },
+		},
+	};
+	const metadata = { count: 1 };
+	mock()
+		.mockResolvedValueOnce(Response.json({ leads: [wire], metadata }))
+		.mockResolvedValueOnce(Response.json(wire))
+		.mockResolvedValueOnce(Response.json(wire))
+		.mockResolvedValueOnce(Response.json(wire));
+	await expect(api.leads.list({ pageId })).resolves.toEqual({
+		leads: [clean],
+		metadata,
+	});
+	await expect(api.leads.get({ leadId })).resolves.toEqual(clean);
+	await expect(api.leads.getForPage(pair)).resolves.toEqual(clean);
+	await expect(api.leads.create({ pageId, ...submission })).resolves.toEqual(
+		clean,
+	);
+});

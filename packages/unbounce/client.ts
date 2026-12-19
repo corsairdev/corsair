@@ -18,6 +18,28 @@ function retryAfter(response: Response) {
 		: Date.parse(value) - Date.now();
 	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
+// Unbounce defines form_data as a customer-owned field map. Apply metadata
+// exclusions elsewhere, including extra_data, even when a lead contains both.
+function stripPrivateMetadata(value: unknown): void {
+	// JSON values are untrusted until the per-operation output schema runs.
+	if (!value || typeof value !== 'object') return;
+	for (const [field, child] of Object.entries(value)) {
+		if (
+			field === 'form_data' &&
+			Object.hasOwn(value, 'id') &&
+			Object.hasOwn(value, 'page_id')
+		)
+			continue;
+		if (
+			/^(authorization|cookies?|api_?key|access_token|refresh_token|password|client_secret|request_headers|webhook_url)$/i.test(
+				field,
+			)
+		)
+			Reflect.deleteProperty(value, field);
+		else stripPrivateMetadata(child);
+	}
+}
+
 async function exchange(
 	key: string,
 	{ method, path, query, body, ownerOnly, allowEmpty, collection }: Request,
@@ -75,13 +97,9 @@ async function exchange(
 					Buffer.from(key.slice(6), 'base64').toString().slice(0, -1),
 				]
 			: [key];
-		const parsed: unknown = JSON.parse(content, (field, value: unknown) => {
-			if (
-				/^(authorization|cookies?|api_?key|access_token|refresh_token|password|client_secret|request_headers|webhook_url)$/i.test(
-					field,
-				)
-			)
-				return undefined;
+		// Filter credential echoes even in custom lead data. Parsed JSON has no
+		// guaranteed shape before validation by the operation's output schema.
+		const parsed: unknown = JSON.parse(content, (_field, value: unknown) => {
 			if (
 				typeof value === 'string' &&
 				sensitive.some(
@@ -97,6 +115,7 @@ async function exchange(
 			(collection && !query?.count && !Object.hasOwn(parsed, collection))
 		)
 			throw new Error();
+		stripPrivateMetadata(parsed);
 		return parsed;
 	} catch {
 		throw new Error(
