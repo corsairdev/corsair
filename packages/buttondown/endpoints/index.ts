@@ -53,7 +53,6 @@ export const endpoints = {
 		remove: operation('advertisingUnits.remove'),
 	},
 	advertisingSlots: {
-		list: operation('advertisingSlots.list'),
 		update: operation('advertisingSlots.update'),
 	},
 	attachments: {

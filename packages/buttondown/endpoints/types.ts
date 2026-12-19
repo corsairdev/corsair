@@ -89,12 +89,6 @@ const inAdvertisingUnitUpdateInput = z.strictObject({
 	max_characters: z.number().int().nullable().optional(),
 	submission_deadline_days: z.number().int().nullable().optional(),
 });
-const outAdvertisingSlotPage = z.looseObject({
-	results: z.array(outAdvertisingSlot),
-	next: z.string().nullable().nullish(),
-	previous: z.string().nullable().nullish(),
-	count: numeric,
-});
 const inAdvertisingSlotUpdateInput = z.strictObject({
 	content: z.string().nullable().optional(),
 	content_approved_at: z.string().nullable().optional(),
@@ -1523,9 +1517,6 @@ export const buttondownEndpointInputSchemas = {
 		body: inAdvertisingUnitUpdateInput,
 	}),
 	'advertisingUnits.remove': z.strictObject({ id: pathId }),
-	'advertisingSlots.list': z.strictObject({
-		page: z.number().int().optional(),
-	}),
 	'advertisingSlots.update': z.strictObject({
 		id: pathId,
 		body: inAdvertisingSlotUpdateInput,
@@ -1988,7 +1979,6 @@ export const buttondownEndpointOutputSchemas = {
 	'advertisingUnits.create': outAdvertisingUnit,
 	'advertisingUnits.update': outAdvertisingUnit,
 	'advertisingUnits.remove': z.null(),
-	'advertisingSlots.list': outAdvertisingSlotPage,
 	'advertisingSlots.update': outAdvertisingSlot,
 	'attachments.list': outAttachmentPage,
 	'attachments.get': outAttachment,

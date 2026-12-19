@@ -40,14 +40,6 @@ export const routes = {
 		empty: true,
 		auth: true,
 	},
-	'advertisingSlots.list': {
-		method: 'GET',
-		path: '/advertising_units/slots',
-		description: 'List Advertising Slots.',
-		riskLevel: 'read',
-		empty: false,
-		auth: true,
-	},
 	'advertisingSlots.update': {
 		method: 'PATCH',
 		path: '/advertising_units/slots/{id}',

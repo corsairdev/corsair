@@ -13,7 +13,6 @@ pnpm add @corsair-dev/buttondown
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `accounts.me` | `buttondown.api.accounts.me` | `read` | Get Account. |
-| `advertisingSlots.list` | `buttondown.api.advertisingSlots.list` | `read` | List Advertising Slots. |
 | `advertisingSlots.update` | `buttondown.api.advertisingSlots.update` | `destructive` | Update Advertising Slot. |
 | `advertisingUnits.create` | `buttondown.api.advertisingUnits.create` | `destructive` | Create Advertising Unit. |
 | `advertisingUnits.list` | `buttondown.api.advertisingUnits.list` | `read` | List Advertising Units. |
