@@ -2,6 +2,7 @@ displayName: Checkly
 domain: checklyhq.com
 description: "Inspect check health, analyse response times and manage incidents, maintenance and alert groups."
 category: developer
+readmeAuthLine: "Configure a Checkly API key and account ID together."
 recommendedAuth: api_key
 connect:
   fields:
@@ -12,9 +13,12 @@ connect:
 overviewNote: |
   Generate an API key under **User settings → API keys**. Copy your account ID from **Account settings → General**. The connection reads the current account. You can also call `accounts.list` using just the API key to find the ID. Each account operation uses the selected account. Supply page and limit filters as shown on the individual operation.
 
-  The integration excludes executable checks, triggers, private credentials and signed asset downloads. Checkly allows custom alert headers, but does not document a native signed callback contract. No unsigned webhook receiver is exposed.
+  Result details include API and URL status and timing, browser and multistep runtime metadata, and Playwright trace filenames. The integration excludes executable checks, triggers, private credentials and signed asset downloads. Checkly allows custom alert headers, but does not document a native signed callback contract. No unsigned webhook receiver is exposed.
 
   See the [Checkly API reference](https://api.checklyhq.com/openapi.json).
+
+  Configure the API key and account ID together. A partial saved connection cannot inherit either field from another account.
+
 examples:
   read:
     path: accounts.current
@@ -48,7 +52,8 @@ apiExamples:
   alertGroups.resolve:
     args: {"groupId":"612f5150-0652-4036-af81-ce72e5a17c10"}
   alertGroups.snooze:
-    args: {"groupId":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"until":"2026-01-01T00:00:00Z"}}
+    call: |
+      { groupId: '612f5150-0652-4036-af81-ce72e5a17c10', body: { until: new Date(Date.now() + 60 * 60 * 1000).toISOString() } }
   alertGroups.timeline:
     args: {"groupId":"612f5150-0652-4036-af81-ce72e5a17c10","limit":1}
   notifications.list:
@@ -166,7 +171,7 @@ apiExamples:
   overrides.list:
     args: {"scheduleId":"612f5150-0652-4036-af81-ce72e5a17c10","limit":1}
   onCall.shifts:
-    args: {"scheduleId":"612f5150-0652-4036-af81-ce72e5a17c10","from":"2026-01-01T00:00:00Z","until":"2026-01-01T00:00:00Z"}
+    args: {"scheduleId":"612f5150-0652-4036-af81-ce72e5a17c10","from":"2026-01-01T00:00:00Z","until":"2026-01-02T00:00:00Z"}
   privateLocations.list:
     args: {}
   privateLocations.get:

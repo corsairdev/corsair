@@ -155,7 +155,7 @@ pnpm add @corsair-dev/checkly
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Configure a Checkly API key and account ID together.
 
 ## Webhooks
 

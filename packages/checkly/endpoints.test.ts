@@ -1,11 +1,13 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { endpointMeta, endpointSchemas } from './endpoints';
-import { routes } from './endpoints/routes';
-import { checkly } from './index';
+import { endpointMeta, endpointSchemas } from './endpoints/index.js';
+import { routes } from './endpoints/routes.js';
+import { checkly } from './index.js';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
@@ -27,13 +29,22 @@ const plugin = checkly({
 	permissions: { mode: 'open' },
 });
 const api = createCorsair({ plugins: [plugin] }).checkly.api;
-type Methods = Record<
-	string,
-	Record<string, (args: object) => Promise<unknown>>
->;
-function call(id: Id, args: object) {
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function call(id: Id, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
-	return (api as unknown as Methods)[group!]![action!]!(args);
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 const mock = jest
 	.spyOn(globalThis, 'fetch')
@@ -103,9 +114,15 @@ it('limits each credential fallback to an implicit default account', async () =>
 	expect(await resolve(scope)).toBe(
 		JSON.stringify({ key, accountId: 'account-1' }),
 	);
-	expect(await resolve(scope, { get_api_key: async () => saved })).toBe(
-		JSON.stringify({ key: saved, accountId: 'account-1' }),
-	);
+	await expect(
+		resolve(scope, { get_api_key: async () => saved }),
+	).rejects.toThrow();
+	expect(
+		await resolve(scope, {
+			get_api_key: async () => saved,
+			get_account_id: async () => 'stored-account',
+		}),
+	).toBe(JSON.stringify({ key: saved, accountId: 'stored-account' }));
 	for (const s of [
 		{},
 		{ tenantId: 'default' },
@@ -114,9 +131,9 @@ it('limits each credential fallback to an implicit default account', async () =>
 	]) {
 		await expect(resolve(s)).rejects.toThrow();
 	}
-	expect(
-		await resolve(scope, { get_account_id: async () => 'stored-account' }),
-	).toBe(JSON.stringify({ key, accountId: 'stored-account' }));
+	await expect(
+		resolve(scope, { get_account_id: async () => 'stored-account' }),
+	).rejects.toThrow();
 	const onlyKey = checkly({ key });
 	expect(
 		await onlyKey.keyBuilder!(
@@ -149,11 +166,11 @@ it.each([301, 401, 403, 429, 500])(
 	async (status) => {
 		const c = cases.find((x) => x.risk === 'destructive')!;
 		mock.mockResolvedValueOnce(
-			new Response(key, { status, headers: { 'Retry-After': '7' } }),
+			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
 		const error = await call(c.id, c.args).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
-		expect(error).toMatchObject({ status, retryAfter: 7000 });
+		expect(error).toMatchObject({ status, retryAfter: 120000 });
 		expect(JSON.stringify(error)).not.toContain(key);
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
@@ -175,14 +192,17 @@ it('rejects a malformed envelope and omits nested credentials from results', asy
 	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
 });
 
-it('uses a saved key and options-only account on the wire and filters sensitive dashboard data', async () => {
+it('uses a saved key and its matching account on the wire and filters sensitive dashboard data', async () => {
 	const client = checkly({ accountId: 'account-2' });
 	const credential = await client.keyBuilder!(
 		{
 			tenantId: 'default',
 			hasExplicitAccount: false,
 			meteredOperationId: 'accounts.current',
-			keys: { get_api_key: async () => key, get_account_id: async () => null },
+			keys: {
+				get_api_key: async () => key,
+				get_account_id: async () => 'account-2',
+			},
 		} as never,
 		'endpoint',
 	);
@@ -193,7 +213,7 @@ it('uses a saved key and options-only account on the wire and filters sensitive 
 			keys: [{ rawKey: key }],
 		}),
 	);
-	const { send } = await import('./client');
+	const { send } = await import('./client.js');
 	expect(await send(String(credential), 'accounts.current', {})).toEqual({
 		id: 'account-2',
 	});
@@ -317,4 +337,156 @@ it('rejects malformed variant fields instead of falling through to another check
 		);
 	await expect(api.checks.list({})).rejects.toThrow('Invalid');
 	await expect(api.usage.summary({})).rejects.toThrow('Invalid');
+});
+
+it('serializes metrics and fields once while preserving repeated state filters', async () => {
+	const id = '612f5150-0652-4036-af81-ce72e5a17c10';
+	const projected = { length: 1, entries: [{ responseTime: 120 }] };
+	mock
+		.mockResolvedValueOnce(Response.json({ name: 'News' }))
+		.mockResolvedValueOnce(Response.json(projected))
+		.mockResolvedValueOnce(Response.json(projected))
+		.mockResolvedValueOnce(Response.json({ groups: [], length: 0 }));
+	await api.analytics.apiChecks({
+		id,
+		metrics: ['responseTime', 'availability'],
+	});
+	await api.checkResults.list({ checkId: id, fields: ['id', 'responseTime'] });
+	await expect(
+		api.checkResults.list({ checkId: id, fields: ['responseTime'] }),
+	).resolves.toEqual(projected);
+	await api.alertGroups.list({ state: ['FIRING', 'RESOLVED'] });
+	const queries = mock.mock.calls.map(
+		([target]) => new URL(String(target)).searchParams,
+	);
+	expect(queries[0]?.getAll('metrics')).toEqual(['responseTime,availability']);
+	expect(queries[1]?.getAll('fields')).toEqual(['id,responseTime']);
+	expect(queries[2]?.getAll('fields')).toEqual(['responseTime']);
+	expect(queries[3]?.getAll('state')).toEqual(['FIRING', 'RESOLVED']);
+});
+it('returns safe projected check metadata without raw requests, logs or asset links', async () => {
+	const checkId = 'sample';
+	const timingPhases = { total: 123 };
+	const details = {
+		apiCheckResult: { response: { status: 201, timingPhases } },
+		browserCheckResult: { runtimeVersion: '1.0', type: 'PLAYWRIGHT' },
+		multiStepCheckResult: { startTime: 1, endTime: 3 },
+		playwrightCheckResult: {
+			playwrightTraceFiles: [{ filename: 'trace.zip' }],
+		},
+		urlCheckResult: { statusCode: 200, timingPhases },
+	};
+	const entry = {
+		apiCheckResult: {
+			request: { headers: { authorization: key } },
+			response: {
+				...details.apiCheckResult.response,
+				body: key,
+				headers: { cookie: key },
+			},
+		},
+		browserCheckResult: { ...details.browserCheckResult, jobLog: [key] },
+		multiStepCheckResult: { ...details.multiStepCheckResult, errors: [key] },
+		playwrightCheckResult: {
+			playwrightTraceFiles: [{ filename: 'trace.zip', url: key }],
+		},
+		urlCheckResult: { ...details.urlCheckResult, requestError: key },
+	};
+	mock.mockResolvedValueOnce(Response.json({ length: 1, entries: [entry] }));
+	await expect(
+		api.checkResults.list({
+			checkId,
+			fields: [
+				'apiCheckResult',
+				'browserCheckResult',
+				'multiStepCheckResult',
+				'playwrightCheckResult',
+				'urlCheckResult',
+			],
+		}),
+	).resolves.toEqual({ length: 1, entries: [details] });
+});
+it('keeps nested timeline details, nullable objects and diagnostic values', async () => {
+	const id = 'sample';
+	const timeline = {
+		length: 2,
+		entries: [
+			{
+				id,
+				details: {
+					title: 'Ready',
+					count: 1,
+					changes: [true, null, { state: 'OPEN' }],
+				},
+			},
+			{ id: 'other', details: null },
+		],
+	};
+	const diagnostics = {
+		resultType: 'FINAL',
+		traceId: null,
+		tracerouteCheckResult: {
+			timingPhases: { total: 12 },
+			finalHopLatency: { median: 3 },
+		},
+		grpcCheckResult: { timingPhases: { total: 14 } },
+		agenticCheckResult: {
+			steps: [{ name: 'step', input: { retries: 1 } }],
+			errors: [{ code: 400 }],
+			artifactManifest: { size: 300 },
+		},
+	};
+	const rca = {
+		id,
+		rootCauseAnalyses: [
+			{ id, analysis: { category: 'timeout' }, userContext: ['retry', false] },
+		],
+	};
+	const session = {
+		id,
+		agenticCheckResult: {
+			errors: ['timeout', null, { code: 500 }],
+			artifactManifest: { size: 3 },
+			steps: [{ index: 2 }],
+		},
+	};
+	for (const data of [timeline, timeline, diagnostics, rca, session])
+		mock.mockResolvedValueOnce(Response.json(data));
+	await expect(api.alertGroups.timeline({ groupId: id })).resolves.toEqual(
+		timeline,
+	);
+	await expect(api.incidents.timeline({ incidentId: id })).resolves.toEqual(
+		timeline,
+	);
+	await expect(
+		api.checkResults.get({ checkId: id, checkResultId: id }),
+	).resolves.toEqual(diagnostics);
+	await expect(api.sessionErrors.get({ id })).resolves.toEqual(rca);
+	await expect(
+		api.testSessions.result({ testSessionId: id, testSessionResultId: id }),
+	).resolves.toEqual(session);
+});
+it('keeps public slugs only on the status page itself', async () => {
+	const page = { id: 'sample', name: 'News', url: 'news-status' };
+	const unsafe = { ...page, url: 'https://example.org/?token=' + key };
+	mock
+		.mockResolvedValueOnce(Response.json(page))
+		.mockResolvedValueOnce(
+			Response.json({ length: 2, entries: [page, unsafe] }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				entries: [{ id: 'a', details: { url: 'news-status' } }],
+			}),
+		);
+	await expect(
+		api.statusPages.get({ statusPageId: 'sample' }),
+	).resolves.toEqual(page);
+	await expect(api.statusPages.list({})).resolves.toEqual({
+		length: 2,
+		entries: [page, { id: 'sample', name: 'News' }],
+	});
+	await expect(
+		api.incidents.timeline({ incidentId: 'sample' }),
+	).resolves.toEqual({ entries: [{ id: 'a', details: {} }] });
 });

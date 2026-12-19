@@ -10,10 +10,12 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
+import { endpointMeta, endpointSchemas, endpoints } from './endpoints/index.js';
 
-import { errorHandlers } from './error-handlers';
+import { errorHandlers } from './error-handlers.js';
 import { ChecklySchema } from './schema';
+// Keep the explicit ESM path in the published declarations for NodeNext consumers.
+import type { ChecklyDatabaseSchema } from './schema/index.js';
 export const checklyAuthConfig = {
 	api_key: { account: ['account_id'] as const },
 } as const satisfies PluginAuthConfig;
@@ -30,7 +32,7 @@ export type ChecklyPluginOptions = {
 };
 
 export type ChecklyContext = CorsairPluginContext<
-	typeof ChecklySchema,
+	ChecklyDatabaseSchema,
 	ChecklyPluginOptions,
 	undefined,
 	typeof checklyAuthConfig
@@ -38,7 +40,7 @@ export type ChecklyContext = CorsairPluginContext<
 export type ChecklyBoundEndpoints = BindEndpoints<typeof endpoints>;
 export type ChecklyPlugin<T extends ChecklyPluginOptions> = CorsairPlugin<
 	'checkly',
-	typeof ChecklySchema,
+	ChecklyDatabaseSchema,
 	typeof endpoints,
 	Record<string, never>,
 	T,
@@ -50,7 +52,7 @@ export { endpointSchemas as checklyEndpointSchemas };
 export {
 	checklyEndpointInputSchemas,
 	checklyEndpointOutputSchemas,
-} from './endpoints/types';
+} from './endpoints/types.js';
 
 async function storedValue(
 	get: () => Promise<string | null | undefined> | undefined,
@@ -101,13 +103,17 @@ export function checkly<const T extends ChecklyPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key?.trim() : undefined);
+			// A saved connection and the factory defaults may identify different accounts.
+			// Never complete a partial saved connection with fields from the other source.
+			const saved = await Promise.all([
+				storedValue(() => ctx.keys?.get_api_key?.()),
+				storedValue(() => ctx.keys?.get_account_id?.()),
+			]);
+			const [key, accountId] =
+				fallback && saved.every((field) => field == null)
+					? ([options.key?.trim(), options.accountId?.trim()] as const)
+					: saved;
 			if (!key) throw new AuthMissingError('checkly', 'api_key');
-			const accountId =
-				(await storedValue(() => ctx.keys?.get_account_id?.())) ??
-				(fallback ? options.accountId?.trim() : undefined);
 			if (!accountId && ctx.meteredOperationId !== 'accounts.list')
 				throw new AuthMissingError('checkly', 'account_id');
 			return JSON.stringify({ key, accountId });

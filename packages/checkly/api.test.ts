@@ -1,5 +1,5 @@
 import { createCorsair } from 'corsair/core';
-import { checkly } from './index';
+import { checkly } from './index.js';
 
 const key = process.env.CHECKLY_API_KEY?.trim();
 const accountId = process.env.CHECKLY_ACCOUNT_ID?.trim();

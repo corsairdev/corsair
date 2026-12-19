@@ -264,7 +264,7 @@ const outAlertGroupTimelineEntry = z.object({
 	kind: z.string().nullish(),
 	actorUserId: z.string().nullable().nullish(),
 	occurredAt: z.string().nullish(),
-	details: z.record(z.string(), z.null()).nullable().nullish(),
+	details: z.record(z.string(), z.json()).nullable().nullish(),
 });
 const outAlertGroupTimelineEntryList = z.object({
 	entries: z.array(outAlertGroupTimelineEntry).nullish(),
@@ -1186,12 +1186,12 @@ const outAgenticSuggestion = z.object({
 const outAgenticStep = z.object({
 	type: z.string().nullish(),
 	name: z.string(),
-	input: z.record(z.string(), z.null()).nullish(),
+	input: z.record(z.string(), z.json()).nullish(),
 	output: z.string().nullish(),
 	timestamp: z.string().nullish(),
 	sequenceNumber: numeric.nullish(),
 });
-const outCheckResultFreeformObject = z.record(z.string(), z.null());
+const outCheckResultFreeformObject = z.record(z.string(), z.json());
 const outCheckResultAgentic = z
 	.object({
 		summary: z.string().nullable().nullish(),
@@ -1200,15 +1200,15 @@ const outCheckResultAgentic = z
 		suggestions: z.array(outAgenticSuggestion).nullable().nullish(),
 		steps: z.array(outAgenticStep).nullable().nullish(),
 		errors: z.array(outCheckResultFreeformObject).nullable().nullish(),
-		artifactManifest: z.record(z.string(), z.null()).nullable().nullish(),
+		artifactManifest: z.record(z.string(), z.json()).nullable().nullish(),
 	})
 	.nullable();
 const outCheckResultTraceroute = z
 	.object({
 		totalHops: numeric.nullish(),
 		destinationReached: z.boolean().nullish(),
-		finalHopLatency: z.record(z.string(), z.null()).nullable().nullish(),
-		timingPhases: z.record(z.string(), z.null()).nullable().nullish(),
+		finalHopLatency: z.record(z.string(), z.json()).nullable().nullish(),
+		timingPhases: z.record(z.string(), z.json()).nullable().nullish(),
 		requestError: z.string().nullable().nullish(),
 		assertions: z.array(outCheckResultFreeformObject).nullable().nullish(),
 	})
@@ -1216,7 +1216,7 @@ const outCheckResultTraceroute = z
 const outCheckResultGrpc = z
 	.object({
 		healthStatus: numeric.nullable().nullish(),
-		timingPhases: z.record(z.string(), z.null()).nullable().nullish(),
+		timingPhases: z.record(z.string(), z.json()).nullable().nullish(),
 		requestError: z.string().nullable().nullish(),
 		assertions: z.array(outCheckResultFreeformObject).nullable().nullish(),
 	})
@@ -1236,7 +1236,47 @@ const outCheckResultSsl = z
 		assertions: z.array(outCheckResultFreeformObject).nullable().nullish(),
 	})
 	.nullable();
+// Only expose documented status, timing and trace-file metadata. The wire
+// objects also contain request bodies, authentication, logs and signed URLs.
+const browserTiming = z.object({
+	startTime: numeric.nullish(),
+	endTime: numeric.nullish(),
+	runtimeVersion: z.string().nullish(),
+});
+const timingPhases = z.record(z.string(), numeric.nullable()).nullish();
+export const resultDetails = z.object({
+	apiCheckResult: z
+		.object({
+			response: z
+				.object({
+					status: numeric.nullish(),
+					timingPhases,
+				})
+				.nullish(),
+		})
+		.nullish(),
+	browserCheckResult: browserTiming
+		.extend({ type: z.string().nullish() })
+		.nullish(),
+	multiStepCheckResult: browserTiming.nullish(),
+	playwrightCheckResult: z
+		.object({
+			playwrightTraceFiles: z
+				.array(
+					z.object({
+						name: z.string().nullish(),
+						filename: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.nullish(),
+	urlCheckResult: z
+		.object({ statusCode: numeric.nullish(), timingPhases })
+		.nullish(),
+});
 const outCheckResult = z.object({
+	...resultDetails.shape,
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	checkId: z.string().nullish(),
@@ -2040,7 +2080,7 @@ const outResponseIncidentTimelineEntry = z.object({
 		.object({ id: z.string(), name: z.string().nullable() })
 		.nullable()
 		.nullish(),
-	details: z.record(z.string(), z.null()).nullable().nullish(),
+	details: z.record(z.string(), z.json()).nullable().nullish(),
 	occurredAt: z.string().nullish(),
 });
 const outResponseIncidentTimelineEntryList = z.object({
@@ -2198,11 +2238,11 @@ const outTestSessionErrorGroupPlaywrightMetadata = z.object({
 const outTestSessionErrorGroupRootCauseAnalysis = z.object({
 	id: z.string(),
 	created_at: z.string().nullish(),
-	analysis: z.null().nullish(),
+	analysis: z.json().nullish(),
 	provider: z.string().nullable().nullish(),
 	model: z.string().nullable().nullish(),
 	durationMs: numeric.nullable().nullish(),
-	userContext: z.null().nullish(),
+	userContext: z.json().nullish(),
 });
 const outTestSessionErrorGroup = z.object({
 	id: z.string(),
@@ -2328,11 +2368,11 @@ const outTestSessionAgenticResultDetails = z
 	.object({
 		summary: z.string().nullable().nullish(),
 		prompt: z.string().nullable().nullish(),
-		assertions: z.array(z.record(z.string(), z.null())).nullable().nullish(),
-		suggestions: z.array(z.record(z.string(), z.null())).nullable().nullish(),
-		steps: z.array(z.record(z.string(), z.null())).nullable().nullish(),
-		errors: z.array(z.null()).nullable().nullish(),
-		artifactManifest: z.record(z.string(), z.null()).nullable().nullish(),
+		assertions: z.array(z.record(z.string(), z.json())).nullable().nullish(),
+		suggestions: z.array(z.record(z.string(), z.json())).nullable().nullish(),
+		steps: z.array(z.record(z.string(), z.json())).nullable().nullish(),
+		errors: z.array(z.json()).nullable().nullish(),
+		artifactManifest: z.record(z.string(), z.json()).nullable().nullish(),
 		jobAssets: z.array(z.string()).nullable().nullish(),
 	})
 	.nullable();
@@ -2371,40 +2411,16 @@ const outCheckGroupCheckV2 = z.object({
 	checkType: outCheckType,
 });
 const outCheckGroupCheckListV2 = z.array(outCheckGroupCheckV2);
-const outCheckResultProjection = z.object({
-	id: z.string(),
-	name: z.string().nullish(),
-	checkId: z.string().nullish(),
-	hasFailures: z.boolean().nullish(),
-	hasErrors: z.boolean().nullish(),
-	isDegraded: z.boolean().nullable().nullish(),
-	isCancelled: z.boolean().nullish(),
-	overMaxResponseTime: z.boolean().nullable().nullish(),
-	runLocation: z.string().nullish(),
-	startedAt: z.string().nullable().nullish(),
-	stoppedAt: z.string().nullable().nullish(),
-	created_at: z.string().nullish(),
-	responseTime: numeric.nullish(),
-	responseTimeWithoutDns: numeric.nullable().nullish(),
-	agenticCheckResult: outCheckResultAgentic.nullish(),
-	tracerouteCheckResult: outCheckResultTraceroute.nullish(),
-	grpcCheckResult: outCheckResultGrpc.nullish(),
-	sslCheckResult: outCheckResultSsl.nullish(),
-	checkRunId: numeric.nullish(),
-	attempts: numeric.nullish(),
+// A field projection may consist of a single field and omit even the ID.
+// Keep createdAt alongside created_at if both are present in a response.
+const outCheckResultProjection = outCheckResult.extend({
 	resultType: z.string().nullish(),
-	sequenceId: z.string().nullable().nullish(),
-	traceId: z.string().nullable().nullish(),
-	errorGroupIds: z.array(z.string()).nullable().nullish(),
+	traceId: z.string().nullish(),
 	createdAt: z.string().nullish(),
 });
-const outCheckResultListEntry = z.union([
-	outCheckResult,
-	outCheckResultProjection,
-]);
 const outCheckResultListV2 = z.object({
 	length: numeric,
-	entries: z.array(outCheckResultListEntry).nullish(),
+	entries: z.array(outCheckResultProjection).nullish(),
 	nextId: z.string().nullable().nullish(),
 });
 const outCheckSessionsV2CheckResult = z.object({
@@ -2786,7 +2802,9 @@ const outStatusPageV3ThemeColors = z
 	})
 	.nullable();
 const outDefaultTheme = z.string();
+export const statusPageSlug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/);
 const outPublicStatusPageV3 = z.object({
+	url: statusPageSlug.nullish(),
 	name: z.string(),
 	description: z.string().nullable().nullish(),
 	customDomain: z.string().nullable().nullish(),
@@ -2839,7 +2857,7 @@ const inDefaultTheme = z.enum(['LIGHT', 'DARK', 'AUTO']);
 const inPublicStatusPageV3Mutation = z.strictObject({
 	name: z.string(),
 	description: z.string().max(500).nullable().optional(),
-	url: z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/),
+	url: statusPageSlug,
 	customDomain: z.string().nullable().optional(),
 	themeColors: inStatusPageV3ThemeColors.optional(),
 	logo: z.string().nullable().optional(),
