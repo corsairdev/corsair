@@ -33,6 +33,19 @@ function retryAfter(response: Response) {
 	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
 
+// Before validation a row may be any JSON value. Only a row's own Entry
+// metadata holds role and document links. Nested sections use custom names.
+function omitWorkflowLinks(row: unknown) {
+	if (!row || typeof row !== 'object' || !('Entry' in row)) return;
+	const metadata = row.Entry;
+	if (!metadata || typeof metadata !== 'object') return;
+	for (const name of Object.keys(metadata)) {
+		if (/(?:Link$|^Document\d+$)/i.test(name))
+			Reflect.deleteProperty(metadata, name);
+	}
+}
+
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	key: string,
 	{ path, method, query, body, upload }: Request,
@@ -83,29 +96,23 @@ export async function send(
 	try {
 		const text = await response.text();
 		if (method === 'DELETE') throw new Error();
-		// EntryOutput.Entry owns workflow role links and numbered document
-		// links. Field names in the rest of the entry come from the form.
 		const isImport = /\/import-(entries|status)(?:\/|$)/.test(path);
 		const isFile = path === 'files' || /\/(files|documents)\//.test(path);
 		// A JSON reviver sees arbitrary values before the endpoint validates them.
-		return JSON.parse(text, (field, value: unknown) => {
+		const data: unknown = JSON.parse(text, (field, value: unknown) => {
 			if (
 				/^(access_token|authorization|api_key|refresh_token)$/i.test(field) ||
 				(isImport && /^(ImportLink|ErrorMessage)$/i.test(field))
 			)
 				return undefined;
 			if (value && typeof value === 'object' && !Array.isArray(value)) {
-				if (field === 'Entry') {
-					for (const name of Object.keys(value))
-						if (/(?:Link$|^Document\d+$)/i.test(name))
-							Reflect.deleteProperty(value, name);
-				}
 				if (
-					(isFile && field === '') ||
-					(Object.hasOwn(value, 'Id') &&
-						Object.hasOwn(value, 'Name') &&
-						(Object.hasOwn(value, 'Size') ||
-							Object.hasOwn(value, 'ContentType')))
+					isFile &&
+					(field === '' ||
+						(Object.hasOwn(value, 'Id') &&
+							Object.hasOwn(value, 'Name') &&
+							(Object.hasOwn(value, 'Size') ||
+								Object.hasOwn(value, 'ContentType'))))
 				)
 					Reflect.deleteProperty(value, 'File');
 			}
@@ -120,6 +127,20 @@ export async function send(
 			}
 			return value;
 		});
+		if (path.startsWith('odata/') && path.endsWith('/Entries')) {
+			if (
+				data &&
+				typeof data === 'object' &&
+				'value' in data &&
+				Array.isArray(data.value)
+			)
+				data.value.forEach(omitWorkflowLinks);
+		} else if (
+			/^forms\/[^/]+\/entries(?:\/[^/]+)?$|\/Entries\(\d+\)$/.test(path)
+		) {
+			omitWorkflowLinks(data);
+		}
+		return data;
 	} catch {
 		throw new Error(
 			'Invalid Cognito Forms response. Check the current state before retrying.',

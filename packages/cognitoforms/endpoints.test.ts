@@ -1,10 +1,17 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomUUID } from 'node:crypto';
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { operations } from './endpoints';
 import { examples } from './examples';
-import { cognitoforms } from './index';
+import {
+	cognitoforms,
+	cognitoformsEndpointInputSchemas,
+	cognitoformsEndpointOutputSchemas,
+	cognitoformsEndpointSchemas,
+} from './index';
 
 const key = randomUUID();
 const plugin = cognitoforms({ key });
@@ -293,7 +300,8 @@ it('keeps customer links in entries and OData while omitting role, document and 
 	const record = {
 		Id: entryId,
 		WebsiteLink: publicUrl,
-		Section: { ProfileLink: publicUrl },
+		Section: { ProfileLink: publicUrl, Entry: { WebsiteLink: publicUrl } },
+		Inventory: { Id: 'sku', Name: 'part', Size: 'M', File: 'paper' },
 		Entry: { Status: 'Submitted' },
 	};
 	const wire = {
@@ -346,4 +354,31 @@ it('removes provider file and import URLs without bearer parameters', async () =
 	await expect(
 		api.imports.get({ formId, importId: report.Id }),
 	).resolves.toEqual(report);
+});
+
+it('keeps file and link definitions in the form schema', async () => {
+	const field = { type: 'string' };
+	const definition = {
+		properties: {
+			Id: field,
+			Name: field,
+			Size: field,
+			File: field,
+			Entry: { AdminLink: field },
+		},
+	};
+	mock().mockResolvedValueOnce(Response.json(definition));
+	await expect(api.forms.schema({ formId })).resolves.toEqual(definition);
+});
+it('retains the exact schema for each operation in all three maps', () => {
+	// These assignments also catch widening a schema to a union at compile time.
+	const create: (typeof operations)['entries.create']['input'] =
+		cognitoformsEndpointInputSchemas['entries.create'];
+	const remove: (typeof operations)['entries.delete']['output'] =
+		cognitoformsEndpointOutputSchemas['entries.delete'];
+	const pair: (typeof operations)['entries.create']['schemas'] =
+		cognitoformsEndpointSchemas['entries.create'];
+	expect(pair.input).toBe(create);
+	expect(create.safeParse({}).success).toBe(false);
+	expect(remove.parse(null)).toBeNull();
 });

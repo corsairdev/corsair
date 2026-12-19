@@ -18,6 +18,7 @@ export const schema = z
 		$schema: z.string().optional(),
 		title: z.string().optional(),
 		type: z.union([z.string(), z.array(z.string())]).optional(),
+		// Each form defines its own nested JSON Schema, including extension keywords.
 		properties: z.record(z.string(), z.unknown()).optional(),
 		required: z.array(z.string()).optional(),
 		definitions: z.record(z.string(), z.unknown()).optional(),

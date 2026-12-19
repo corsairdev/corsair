@@ -31,7 +31,7 @@ pnpm add @corsair-dev/cognitoforms
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store a Cognito Forms API key for each tenant or account before its first call.
 
 ## Webhooks
 

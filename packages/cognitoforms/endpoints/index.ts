@@ -51,7 +51,13 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			);
 		return result.data;
 	};
-	return { endpoint, description, riskLevel, input, output };
+	return {
+		endpoint,
+		meta: { description, riskLevel },
+		schemas: { input, output },
+		input,
+		output,
+	};
 }
 
 function get(path: string, query?: Request['query']): Request {
@@ -238,30 +244,17 @@ export const cognitoformsEndpoints = {
 		getEntry: operations['odata.getEntry'].endpoint,
 	},
 };
-type OperationId = keyof typeof operations;
-function selectOperations<T>(
-	select: (entry: (typeof operations)[OperationId]) => T,
-): Record<OperationId, T> {
+type Operations = typeof operations;
+function selectOperations<K extends keyof Operations[keyof Operations]>(
+	field: K,
+) {
+	// Object.fromEntries erases the key/value relationship. Every row retains
+	// its original operation name and the corresponding field from that row.
 	return Object.fromEntries(
-		Object.entries(operations).map(([name, op]) => [name, select(op)]),
-	) as Record<OperationId, T>;
+		Object.entries(operations).map(([name, op]) => [name, op[field]]),
+	) as { [Id in keyof Operations]: Operations[Id][K] };
 }
-export const cognitoformsEndpointSchemas = selectOperations(
-	({ input, output }) => ({
-		input,
-		output,
-	}),
-);
-export const cognitoformsEndpointMeta = selectOperations(
-	({ riskLevel, description }) => ({
-		riskLevel,
-		description,
-	}),
-);
-
-export const cognitoformsEndpointInputSchemas = selectOperations(
-	({ input }) => input,
-);
-export const cognitoformsEndpointOutputSchemas = selectOperations(
-	({ output }) => output,
-);
+export const cognitoformsEndpointSchemas = selectOperations('schemas');
+export const cognitoformsEndpointMeta = selectOperations('meta');
+export const cognitoformsEndpointInputSchemas = selectOperations('input');
+export const cognitoformsEndpointOutputSchemas = selectOperations('output');
