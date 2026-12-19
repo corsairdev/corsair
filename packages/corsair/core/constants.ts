@@ -1547,6 +1547,7 @@ export const BaseProviders = [
 	'webscraperio',
 	'webscrapingai',
 	'webvizio',
+	'whatconverts',
 	'whatsapp',
 	'whautomate',
 	'whoisfreaks',
@@ -3162,6 +3163,7 @@ export const ProviderDisplayNames = {
 	webscraperio: 'WebScraper.io',
 	webscrapingai: 'WebScraping.AI',
 	webvizio: 'Webvizio',
+	whatconverts: 'WhatConverts',
 	whatsapp: 'WhatsApp',
 	whautomate: 'Whautomate',
 	whoisfreaks: 'Whoisfreaks',
@@ -4784,6 +4786,7 @@ export type AllProviders =
 	| 'webscraperio'
 	| 'webscrapingai'
 	| 'webvizio'
+	| 'whatconverts'
 	| 'whatsapp'
 	| 'whautomate'
 	| 'whoisfreaks'
