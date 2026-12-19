@@ -59,7 +59,12 @@ export async function renewAccounts(input: {
 					get_expires_at: { value: async () => '0' },
 				});
 				await keyBuilder(
-					{ authType, keys: primingKeys, hub: internal.hub },
+					{
+						authType,
+						keys: primingKeys,
+						hub: internal.hub,
+						tenantId: row.tenantId,
+					},
 					'endpoint',
 				);
 			}
