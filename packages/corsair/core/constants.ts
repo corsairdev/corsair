@@ -372,6 +372,7 @@ export const BaseProviders = [
 	'databox',
 	'databricks',
 	'databuddy',
+	'datacite',
 	'datadog',
 	'dataforseo',
 	'datagma',
@@ -1987,6 +1988,7 @@ export const ProviderDisplayNames = {
 	databox: 'Databox',
 	databricks: 'Databricks',
 	databuddy: 'Databuddy',
+	datacite: 'DataCite',
 	datadog: 'Datadog',
 	dataforseo: 'DataForSEO',
 	datagma: 'Datagma',
@@ -3609,6 +3611,7 @@ export type AllProviders =
 	| 'databox'
 	| 'databricks'
 	| 'databuddy'
+	| 'datacite'
 	| 'datadog'
 	| 'dataforseo'
 	| 'datagma'
