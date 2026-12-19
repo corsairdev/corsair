@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	bingwebmasterEndpointSchemas,
 	bingwebmasterEndpointsNested,
@@ -24,7 +25,7 @@ import { errorHandlers } from './error-handlers';
 import { BingwebmasterSchema } from './schema';
 
 export type BingwebmasterPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/** Authorize a Bing Webmaster OAuth app for a verified website. */
 	key?: string;
 	hooks?: InternalBingwebmasterPlugin['hooks'];
@@ -32,9 +33,13 @@ export type BingwebmasterPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof bingwebmasterEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `Authorization` header. */
+/**
+ * A Bing Webmaster sign-in per connected account: through your own OAuth app
+ * (`oauth_2`) or Corsair's (`managed`).
+ */
 export const bingwebmasterAuthConfig = {
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type BingwebmasterContext = CorsairPluginContext<
@@ -134,6 +139,10 @@ export function bingwebmaster<const T extends BingwebmasterPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: BingwebmasterKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			// Before `key`: a one-click account never runs as the owner of a static token.
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'bingwebmaster');
+			}
 			if (ctx.tenantId === 'default' && options.key) return options.key;
 
 			if (!ctx.keys) throw new AuthMissingError('bingwebmaster', 'oauth_2');

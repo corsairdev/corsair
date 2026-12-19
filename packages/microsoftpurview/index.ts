@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	microsoftpurviewEndpointMeta as generatedEndpointMeta,
@@ -25,7 +26,7 @@ import { errorHandlers } from './error-handlers';
 import { MicrosoftPurviewSchema } from './schema';
 
 export type MicrosoftPurviewPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** An access token for Microsoft Graph. */
 	key?: string;
 	hooks?: InternalMicrosoftPurviewPlugin['hooks'];
@@ -33,10 +34,14 @@ export type MicrosoftPurviewPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof microsoftpurviewEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `Authorization` header. */
+/**
+ * A Microsoft Graph token per connected account: pasted (`api_key`), or from a
+ * sign-in through your own Entra app (`oauth_2`) or Corsair's (`managed`).
+ */
 export const microsoftpurviewAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type MicrosoftPurviewContext = CorsairPluginContext<
@@ -142,6 +147,9 @@ export function microsoftpurview<const T extends MicrosoftPurviewPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: MicrosoftPurviewKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'microsoftpurview');
+			}
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(
 					ctx as Parameters<typeof getOAuthAccessToken>[0],

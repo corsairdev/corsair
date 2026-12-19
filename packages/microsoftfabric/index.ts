@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	createFabricTokenResolver,
 	FABRIC_ADMIN_SCOPE,
@@ -32,7 +33,7 @@ import { errorHandlers } from './error-handlers';
 import { MicrosoftFabricSchema } from './schema';
 
 export type MicrosoftFabricPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/**
 	 * The default tenant's service principal (`api_key`): the Microsoft Entra
 	 * directory (tenant) id, the app's client id and a client secret. Left out,
@@ -58,13 +59,15 @@ export type MicrosoftFabricPluginOptions = {
 /**
  * `api_key` is service principal sign-in: an app registration whose client
  * secret is the stored `api_key`, with `directory_id` and `client_id`.
- * `oauth_2` is a user's delegated sign-in with Fabric's delegated scopes.
+ * `oauth_2` is a user's delegated sign-in with Fabric's delegated scopes, and
+ * `managed` is the same sign-in through Corsair's Microsoft app.
  */
 export const microsoftfabricAuthConfig = {
 	api_key: {
 		account: ['directory_id', 'client_id'] as const,
 	},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type MicrosoftFabricContext = CorsairPluginContext<
@@ -173,6 +176,10 @@ export function microsoftfabric<const T extends MicrosoftFabricPluginOptions>(
 			// its own stored values.
 			const tenant = ctx.tenantId ?? 'default';
 			const local = tenant === 'default' ? options : undefined;
+			// Before `key`: a one-click account never runs as the owner of a static token.
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'microsoftfabric');
+			}
 			if (local?.key) return local.key;
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
