@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { processManagedOAuthDelivery } from 'corsair/hub';
@@ -27,15 +29,22 @@ type Wire = {
 const cases = require('./wire.json') as Record<Operation, Wire>;
 
 // Keep the wire fixtures independent of the plugin route builder.
-function invoke(name: Operation, args: object) {
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function invoke(name: Operation, args: object): Promise<unknown> {
 	const [group, action] = name.split('.');
-	const tree = api as unknown as Record<
-		string,
-		Record<string, (args: object) => Promise<unknown>>
-	>;
-	const fn = group && action && tree[group]?.[action];
-	if (!fn) throw new Error('Missing fixture endpoint');
-	return fn(args);
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 it('exercises every operation and example', () => {
 	expect(Object.keys(cases).sort()).toEqual(
@@ -311,4 +320,37 @@ it('reports malformed credential overrides without echoing their contents', asyn
 	expect(error).toBeInstanceOf(AuthMissingError);
 	expect(String(error)).not.toContain('private-token-value');
 	expect(wire).not.toHaveBeenCalled();
+});
+
+it('preserves complete media metadata when updating a collection item', async () => {
+	const item = {
+		ids: { trakt: 1 },
+		collected_at: 'released',
+		media_type: 'bluray',
+		resolution: 'uhd_4k',
+		hdr: 'dolby_vision',
+		audio: 'dolby_atmos',
+		audio_channels: '7.1',
+		'3d': false,
+	} as const;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(cases['sync.addCollection'].fixture, { status: 201 }),
+		);
+	await api.sync.addCollection({ data: { movies: [item] } });
+	expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual({
+		movies: [item],
+	});
+	for (const invalid of [
+		{ hdr: 'none' },
+		{ audio_channels: 7.1 },
+		{ '3d': 'false' },
+	]) {
+		expect(
+			traktEndpointSchemas['sync.addCollection'].input.safeParse({
+				data: { movies: [{ ...item, ...invalid }] },
+			}).success,
+		).toBe(false);
+	}
 });

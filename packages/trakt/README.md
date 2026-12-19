@@ -85,7 +85,7 @@ pnpm add @corsair-dev/trakt
 | `shows.watched` | `trakt.api.shows.watched` | `read` | Rank shows by how often they are watched over a period. |
 | `shows.watchProgress` | `trakt.api.shows.watchProgress` | `read` | Get your watched progress by season. |
 | `sync.activities` | `trakt.api.sync.activities` | `read` | Get timestamps to detect activity since the last sync. |
-| `sync.addCollection` | `trakt.api.sync.addCollection` | `write` | Add entries to your collection. Inspect not_found before assuming success. |
+| `sync.addCollection` | `trakt.api.sync.addCollection` | `write` | Add entries to your collection. When updating metadata, include every value to keep because Trakt clears omitted fields. Inspect not_found before assuming success. |
 | `sync.addFavorites` | `trakt.api.sync.addFavorites` | `write` | Add entries to your favorites. Inspect not_found before assuming success. |
 | `sync.addHistory` | `trakt.api.sync.addHistory` | `destructive` | Add entries to your history. Inspect not_found before assuming success. |
 | `sync.addRatings` | `trakt.api.sync.addRatings` | `write` | Add entries to your ratings. Inspect not_found before assuming success. |

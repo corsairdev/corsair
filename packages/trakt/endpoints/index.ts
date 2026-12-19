@@ -110,7 +110,67 @@ const historyRemoval = z.union([
 ]);
 const collection = batch(
 	item.extend({
-		collected_at: time.optional(),
+		collected_at: z
+			.union([time, z.enum(['released', 'unknown', 'now'])])
+			.nullish(),
+		resolution: z
+			.enum([
+				'uhd_4k',
+				'hd_1080p',
+				'hd_1080i',
+				'hd_720p',
+				'sd_480p',
+				'sd_480i',
+				'sd_576p',
+				'sd_576i',
+			])
+			.nullish(),
+		hdr: z.enum(['dolby_vision', 'hdr10', 'hdr10_plus', 'hlg']).nullish(),
+		audio: z
+			.enum([
+				'lpcm',
+				'mp3',
+				'mp2',
+				'aac',
+				'ogg',
+				'ogg_opus',
+				'wma',
+				'flac',
+				'dts',
+				'dts_ma',
+				'dts_hr',
+				'dts_x',
+				'auro_3d',
+				'dolby_digital',
+				'dolby_digital_plus',
+				'dolby_digital_plus_atmos',
+				'dolby_atmos',
+				'dolby_truehd',
+				'dolby_prologic',
+			])
+			.nullish(),
+		audio_channels: z
+			.enum([
+				'1.0',
+				'2.0',
+				'2.1',
+				'3.0',
+				'3.1',
+				'4.0',
+				'4.1',
+				'5.0',
+				'5.1',
+				'5.1.2',
+				'5.1.4',
+				'6.1',
+				'7.1',
+				'7.1.2',
+				'7.1.4',
+				'9.1',
+				'10.1',
+			])
+			.nullish(),
+		'3d': z.boolean().nullish(),
 		media_type: z
 			.enum([
 				'digital',
@@ -122,7 +182,7 @@ const collection = batch(
 				'betamax',
 				'laserdisc',
 			])
-			.optional(),
+			.nullish(),
 	}),
 );
 const listBody = z.strictObject({
@@ -1136,7 +1196,7 @@ const operations = {
 	'sync.addCollection': operation(
 		z.strictObject({ data: collection }),
 		r.added,
-		'Add entries to your collection. Inspect not_found before assuming success.',
+		'Add entries to your collection. When updating metadata, include every value to keep because Trakt clears omitted fields. Inspect not_found before assuming success.',
 		({ data, ...query }) => ({
 			path: 'sync/collection',
 			query,
@@ -1440,6 +1500,8 @@ function project<K extends keyof Operations[OperationId]>(field: K) {
 	};
 }
 // Preserve each ID's exact input/output pair after Object.fromEntries widens the keys.
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const traktEndpointSchemas = Object.fromEntries(
 	Object.entries(operations).map(([name, { input, output }]) => [
 		name,

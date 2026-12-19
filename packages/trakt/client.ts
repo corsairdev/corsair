@@ -53,6 +53,7 @@ function pagination(headers: Headers) {
 
 // Never include a malformed hook override (which may be a token) in parse errors.
 function credentials(key: string) {
+	// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 	let value: unknown;
 	try {
 		value = JSON.parse(key);
