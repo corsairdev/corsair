@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
@@ -12,13 +14,22 @@ const plugin = packagist({ username, key });
 const {
 	packagist: { api },
 } = createCorsair({ plugins: [plugin] });
-function run(id: PackagistOperation, args: object) {
-	const [group, fn] = id.split('.');
-	const methods = api as unknown as Record<
-		string,
-		Record<string, (input: object) => Promise<unknown>>
-	>;
-	return methods[group!]![fn!]!(args);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function run(id: PackagistOperation, args: object): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 type Example = {
 	[K in PackagistOperation]: {
@@ -361,7 +372,7 @@ it.each([302, 404, 429, 503])(
 			new Response('PRIVATE DATA', {
 				status,
 				headers: {
-					'retry-after': '7',
+					'retry-after': '120',
 					location: 'https://example.org/redirect',
 				},
 			}),
@@ -370,7 +381,7 @@ it.each([302, 404, 429, 503])(
 			(e: unknown) => e,
 		);
 		expect(err).toBeInstanceOf(ApiError);
-		expect(err).toMatchObject({ status, retryAfter: 7000 });
+		expect(err).toMatchObject({ status, retryAfter: 120000 });
 		expect(String(err) + JSON.stringify(err)).not.toContain('PRIVATE DATA');
 		expect(f).toHaveBeenCalledTimes(1);
 		if (status === 429) {
@@ -576,10 +587,10 @@ it('keeps webhook, tenant and selected account credentials isolated', async () =
 	const saved = randomBytes(24).toString('hex');
 	await expect(
 		resolve(defaults, { get_api_key: async () => saved }),
-	).resolves.toBe(username + ':' + saved);
+	).rejects.toBeInstanceOf(AuthMissingError);
 	await expect(
 		resolve(defaults, { get_username: async () => 'saved' }),
-	).resolves.toBe('saved:' + key);
+	).rejects.toBeInstanceOf(AuthMissingError);
 	for (const scope of [
 		{},
 		{ tenantId: 'default' },
@@ -627,7 +638,7 @@ it('checks both fields before a mutation and never retries a transport failure',
 	);
 	expect(f).toHaveBeenCalledTimes(1);
 });
-it('uses a stored token and the configured username when that field alone is missing', async () => {
+it('rejects a partial stored pair without falling back to a different username', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db, 'packagist');
@@ -640,6 +651,11 @@ it('uses a stored token and the configured username when that field alone is mis
 		await account.keys.issue_new_dek();
 		await account.keys.set_api_key(saved);
 		const f = mock().mockResolvedValueOnce(Response.json(success));
+		await expect(
+			account.api.packages.create({ repository }),
+		).rejects.toBeInstanceOf(AuthMissingError);
+		expect(f).not.toHaveBeenCalled();
+		await account.keys.set_username(username);
 		await account.api.packages.create({ repository });
 		expect(
 			new Headers(f.mock.calls[0]?.[1]?.headers).get('Authorization'),

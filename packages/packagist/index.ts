@@ -146,6 +146,8 @@ type Schemas = {
 		output: (typeof PackagistEndpointOutputSchemas)[K];
 	};
 };
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const packagistEndpointSchemas = Object.fromEntries(
 	(Object.keys(PackagistEndpointInputSchemas) as PackagistOperation[]).map(
 		(id) => [
@@ -197,7 +199,10 @@ export function packagist<const T extends PackagistPluginOptions>(
 				stored(() => ctx.keys?.get_username?.()),
 			]);
 			const fallback =
-				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
+				storedKey == null &&
+				storedUser == null &&
+				ctx.tenantId === 'default' &&
+				ctx.hasExplicitAccount === false;
 			const key = storedKey ?? (fallback ? options.key : undefined);
 			const username = storedUser ?? (fallback ? options.username : undefined);
 			if (

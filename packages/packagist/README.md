@@ -33,7 +33,7 @@ pnpm add @corsair-dev/packagist
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Public reads are anonymous. Changes require a Packagist username and API token. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 

@@ -21,6 +21,7 @@ function operation<K extends PackagistOperation>(
 	run: (
 		args: PackagistEndpointInputs[K],
 		key: string | undefined,
+		// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (ctx, args) => {
@@ -31,6 +32,7 @@ function operation<K extends PackagistOperation>(
 		const output = PackagistEndpointOutputSchemas[id].safeParse(data);
 		if (!output.success)
 			throw new Error('Unexpected response for Packagist ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as PackagistEndpointOutputs[K];
 	};
 }
@@ -56,6 +58,7 @@ function continuation(name: string, link: string) {
 }
 const metadata = z.object({
 	minified: z.literal('composer/2.0').optional(),
+	// Composer metadata is sparse and inherits keys from preceding versions before validation.
 	packages: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
 });
 async function releases(

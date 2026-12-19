@@ -27,6 +27,7 @@ type Mutation = {
 export function mutate(path: string, mutation: Mutation) {
 	return request(path, {}, base, mutation);
 }
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 async function request(
 	path: string,
 	query: Query = {},
@@ -128,6 +129,7 @@ async function request(
 			if (size > 16 * 1024 * 1024) throw new Error();
 			result += decoder.decode(value, { stream: true });
 		}
+		// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 		const parsed: unknown = JSON.parse(result + decoder.decode());
 		if (
 			bootstrap &&
