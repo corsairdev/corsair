@@ -230,6 +230,7 @@ export const BaseProviders = [
 	'callpage',
 	'callrail',
 	'campaigncleaner',
+	'campaignmonitor',
 	'campayn',
 	'canny',
 	'canva',
@@ -1845,6 +1846,7 @@ export const ProviderDisplayNames = {
 	callpage: 'CallPage',
 	callrail: 'CallRail',
 	campaigncleaner: 'Campaign Cleaner',
+	campaignmonitor: 'Campaign Monitor',
 	campayn: 'Campayn',
 	canny: 'Canny',
 	canva: 'Canva',
@@ -3467,6 +3469,7 @@ export type AllProviders =
 	| 'callpage'
 	| 'callrail'
 	| 'campaigncleaner'
+	| 'campaignmonitor'
 	| 'campayn'
 	| 'canny'
 	| 'canva'
