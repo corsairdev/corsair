@@ -9,7 +9,7 @@ export const errorHandlers = {
 	},
 	AUTH_ERROR: {
 		match: (error: Error) =>
-			error instanceof ApiError && [401, 403].includes(error.status),
+			error instanceof ApiError && [401, 403, 406].includes(error.status),
 		handler: stop,
 	},
 	DEFAULT: { match: () => true, handler: stop },

@@ -1,3 +1,4 @@
+import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 
 const base = 'https://packagist.org';
@@ -17,14 +18,30 @@ function retryDelay(value: string | null) {
 export async function get(path: string, query?: Query, host: Host = base) {
 	return request(path, query, host);
 }
-export async function request(
+type Mutation = {
+	method: 'POST' | 'PUT' | 'DELETE';
+	key: string | undefined;
+	repository?: string;
+	noContent?: true;
+};
+export function mutate(path: string, mutation: Mutation) {
+	return request(path, {}, base, mutation);
+}
+async function request(
 	path: string,
 	query: Query = {},
 	host: Host = base,
-	method = 'GET',
+	mutation?: Mutation,
 ): Promise<unknown> {
+	const method = mutation?.method ?? 'GET';
 	const url = new URL(host + path);
-	if (url.protocol !== 'https:' || url.origin !== host || !hosts.includes(host))
+	if (
+		url.protocol !== 'https:' ||
+		url.origin !== host ||
+		url.username ||
+		url.password ||
+		!hosts.some((allowedOrigin) => allowedOrigin === url.origin)
+	)
 		throw new Error('Invalid Packagist API location');
 	for (const [k, raw] of Object.entries(query)) {
 		if (raw === undefined) continue;
@@ -43,6 +60,23 @@ export async function request(
 		credentials: 'omit',
 		signal: AbortSignal.timeout(30000),
 	};
+
+	if (mutation) {
+		if (
+			host !== base ||
+			!url.pathname.startsWith('/api/') ||
+			url.search ||
+			url.hash
+		)
+			throw new Error('Invalid Packagist mutation location');
+		if (!mutation.key || !/^[^:\s]+:[^:\s]+$/.test(mutation.key))
+			throw new AuthMissingError('packagist', 'api_key');
+		headers.Authorization = 'Bearer ' + mutation.key;
+		if (mutation.repository) {
+			headers['Content-Type'] = 'application/json';
+			init.body = JSON.stringify({ repository: mutation.repository });
+		}
+	}
 
 	let response: Response;
 	try {
@@ -63,7 +97,7 @@ export async function request(
 					? 'Rate limit reached'
 					: 'Request failed';
 		return new ApiError(
-			{ url: host, method: 'GET' },
+			{ url: host, method },
 			{ url: host, status, ok: false, statusText: reason, body: undefined },
 			'Packagist ' + status + ' ' + reason,
 			{ retryAfter: retryDelay(response.headers.get('retry-after')) },
@@ -72,6 +106,12 @@ export async function request(
 	if (!response.ok && !bootstrap) {
 		void response.body?.cancel().catch(() => {});
 		throw failure();
+	}
+	if (mutation?.noContent) {
+		void response.body?.cancel().catch(() => {});
+		if (response.status !== 204)
+			throw new Error('Unexpected Packagist deletion response');
+		return { status: response.status };
 	}
 	// Count decoded bytes as registries may compress large metadata responses.
 	const reader = response.body?.getReader();

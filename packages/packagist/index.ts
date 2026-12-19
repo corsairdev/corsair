@@ -3,13 +3,18 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
+	KeyBuilderContext,
+	PickAuth,
+	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { packagistEndpoints } from './endpoints';
 import type { PackagistOperation } from './endpoints/types';
 import {
+	mutationInputs,
 	PackagistEndpointInputSchemas,
 	PackagistEndpointOutputSchemas,
 } from './endpoints/types';
@@ -23,14 +28,24 @@ export type {
 	PackagistOperation,
 } from './endpoints/types';
 
+export const packagistAuthConfig = {
+	api_key: { account: ['username'] },
+} as const satisfies PluginAuthConfig;
+
 export type PackagistPluginOptions = {
+	authType?: PickAuth<'api_key'>;
+	/** Packagist profile token. Safe tokens can queue updates only. */
+	key?: string;
+	username?: string;
 	hooks?: PackagistPlugin<PackagistPluginOptions>['hooks'];
 	permissions?: PluginPermissionsConfig<typeof packagistEndpoints>;
 	errorHandlers?: CorsairErrorHandler;
 };
 export type PackagistContext = CorsairPluginContext<
 	typeof PackagistSchema,
-	PackagistPluginOptions
+	PackagistPluginOptions,
+	undefined,
+	typeof packagistAuthConfig
 >;
 export type PackagistBoundEndpoints = BindEndpoints<typeof packagistEndpoints>;
 export type PackagistPlugin<T extends PackagistPluginOptions> = CorsairPlugin<
@@ -39,10 +54,31 @@ export type PackagistPlugin<T extends PackagistPluginOptions> = CorsairPlugin<
 	typeof packagistEndpoints,
 	{},
 	T,
-	undefined
+	'api_key',
+	typeof packagistAuthConfig
 >;
 
+const destructive = (description: string) =>
+	({ riskLevel: 'destructive', description }) as const;
 const meta = {
+	'packages.create': destructive(
+		'Submit a public HTTPS repository to create a Packagist listing. Requires the main token.',
+	),
+	'packages.edit': destructive(
+		'Change the canonical source repository of a package you maintain. Requires the main token.',
+	),
+	'packages.update': destructive(
+		'Queue a repository refresh by repository or Packagist package URL. Accepts a safe or main token.',
+	),
+	'maintainers.add': destructive(
+		'Grant maintainer access and notify the new maintainer by email. Requires the main token.',
+	),
+	'maintainers.remove': destructive(
+		'Revoke maintainer access. Packagist emails the removed maintainer unless they remove themselves. Requires the main token.',
+	),
+	'versions.delete': destructive(
+		'Remove a tagged release from Composer metadata or delete a development version. Requires the main token.',
+	),
 	'packages.get': {
 		riskLevel: 'read',
 		description:
@@ -122,13 +158,58 @@ export const packagistEndpointSchemas = Object.fromEntries(
 	),
 ) as Schemas satisfies RequiredPluginEndpointSchemas<typeof packagistEndpoints>;
 
+async function stored(
+	get: () => Promise<string | null | undefined> | undefined,
+) {
+	try {
+		return await get();
+	} catch (error) {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw new Error('Could not read Packagist credentials');
+	}
+}
+
 export function packagist<const T extends PackagistPluginOptions>(
-	options: PackagistPluginOptions & T = {} as PackagistPluginOptions & T,
+	incoming: PackagistPluginOptions & T = {} as PackagistPluginOptions & T,
 ): PackagistPlugin<T> {
+	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
 		id: 'packagist',
+		authConfig: packagistAuthConfig,
+		keyBuilder: async (
+			ctx: KeyBuilderContext<
+				PackagistPluginOptions,
+				typeof packagistAuthConfig
+			>,
+			source,
+		) => {
+			if (
+				source !== 'endpoint' ||
+				(ctx.meteredOperationId &&
+					!Object.hasOwn(mutationInputs, ctx.meteredOperationId))
+			)
+				return '';
+			const [storedKey, storedUser] = await Promise.all([
+				stored(() => ctx.keys?.get_api_key?.()),
+				stored(() => ctx.keys?.get_username?.()),
+			]);
+			const fallback =
+				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
+			const key = storedKey ?? (fallback ? options.key : undefined);
+			const username = storedUser ?? (fallback ? options.username : undefined);
+			if (
+				!key ||
+				!username ||
+				![username, key].every(
+					(value) => /^[!-~]+$/.test(value) && !value.includes(':'),
+				)
+			)
+				throw new AuthMissingError('packagist', 'api_key');
+			return username + ':' + key;
+		},
 		schema: PackagistSchema,
 		options,
 		hooks: options.hooks,

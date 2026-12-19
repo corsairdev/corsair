@@ -79,7 +79,107 @@ await corsair.packagist.api.changes.start({});
 
 ---
 
+## Maintainers
+
+### add
+
+`maintainers.add`
+
+Grant maintainer access and notify the new maintainer by email. Requires the main token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.packagist.api.maintainers.add({ name: 'acme/library', username: 'acme-maintainer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `username` | `string` | Yes | — |
+
+Packagist emails a newly added maintainer. A package can have at most ten maintainers.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+
+
+
+---
+
+### remove
+
+`maintainers.remove`
+
+Revoke maintainer access. Packagist emails the removed maintainer unless they remove themselves. Requires the main token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.packagist.api.maintainers.remove({ name: 'acme/library', username: 'acme-maintainer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `username` | `string` | Yes | — |
+
+A package must retain at least one maintainer. Packagist sends a notification unless you remove yourself.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+
+
+
+---
+
 ## Packages
+
+### create
+
+`packages.create`
+
+Submit a public HTTPS repository to create a Packagist listing. Requires the main token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.packagist.api.packages.create({ repository: 'https://github.com/acme/library' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string` | Yes | Canonical HTTPS repository URL on GitHub, GitLab, Bitbucket, Codeberg, SourceHut or Gitee. |
+
+Packagist derives the package name from composer.json in your public repository.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+
+
+
+---
 
 ### dependents
 
@@ -180,6 +280,39 @@ Record<string, {
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### edit
+
+`packages.edit`
+
+Change the canonical source repository of a package you maintain. Requires the main token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.packagist.api.packages.edit({ name: 'acme/library', repository: 'https://gitlab.com/acme/library' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | Yes | Canonical HTTPS repository URL on GitHub, GitLab, Bitbucket, Codeberg, SourceHut or Gitee. |
+
+Changing the repository changes where Packagist looks for releases. Verify the destination before making the request.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
 
 
 
@@ -428,6 +561,40 @@ await corsair.packagist.api.packages.search({ q: 'monolog', page: 1, per_page: 5
 
 ---
 
+### update
+
+`packages.update`
+
+Queue a repository refresh by repository or Packagist package URL. Accepts a safe or main token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.packagist.api.packages.update({ repository: 'https://packagist.org/packages/acme/library' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string \| string` | Yes | — |
+
+A successful response confirms the refresh was queued. Check Packagist for the resulting releases.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `jobs` | `string[]` | Yes | — |
+| `type` | `string` | No | — |
+
+
+
+---
+
 ## Stats
 
 ### package
@@ -516,6 +683,39 @@ await corsair.packagist.api.stats.registry({});
 ---
 
 ## Versions
+
+### delete
+
+`versions.delete`
+
+Remove a tagged release from Composer metadata or delete a development version. Requires the main token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.packagist.api.versions.delete({ name: 'acme/library', version: 'dev-legacy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | Exact version as listed by Packagist, including a leading v or dev- when present. |
+
+Development versions can reappear if the branch still exists. Deleting a stable release removes it from Composer metadata and reserves its version number. Recovery is available from the package page.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
 
 ### get
 

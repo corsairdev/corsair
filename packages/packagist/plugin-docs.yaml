@@ -1,9 +1,22 @@
 displayName: "Packagist"
 domain: packagist.org
 category: developer
-description: "Discover Composer packages, expand release manifests, study dependents and downloads, and follow metadata changes on Packagist.org."
+description: "Search Composer packages, inspect releases and downloads, submit repositories, manage maintainers and refresh packages on Packagist.org."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: Packagist API token }
+    username: { required: true, label: Packagist username }
+  check:
+    none: "All documented reads are anonymous. Every authenticated operation changes registry data, sends a notification or queues work."
 overviewNote: |
-  Use `packagist()` without credentials. This integration reads the [public API](https://packagist.org/apidoc). It does not trigger repository updates, manage maintainers, install packages or run scripts. The package list requires a vendor or type filter to avoid a full registry scan.
+  Use `packagist()` for public reads. All reads are anonymous even with a token configured. Listing package names requires a vendor or type filter to avoid a full registry scan.
+
+  To manage a package, use `packagist({ username, key })` with your Packagist.org username and [profile token](https://packagist.org/profile/). Store `username` and `api_key` per account. The [API](https://packagist.org/apidoc) accepts the safe token for `packages.update` only. All other management operations require the main token. The plugin sends credentials only in the Authorization header.
+
+  `packages.edit` changes the source URL. `packages.update` queues a refresh and returns job IDs. Use canonical HTTPS project URLs on github.com, gitlab.com, bitbucket.org, codeberg.org, git.sr.ht or gitee.com. Omit credentials, port, trailing slash, query and fragment. Updates also accept Packagist package URLs. The plugin sends URLs as data and never opens repositories, installs packages or runs their scripts.
+
+  All six changes require destructive permissions. Requests are sent once. Check the package on Packagist.org before retrying an ambiguous failure.
 
   For a single release, call `versions.get` with its exact version including any leading v. The versions operations use Composer 2 metadata. They reconstruct inherited fields, honor the deletion marker and allow switching to development branches. Each page fetches the metadata file for one package. Package descriptions and URLs are supplied by third parties. The plugin caps decoded data at 16 MiB.
 
@@ -15,7 +28,23 @@ examples:
     path: packages.get
     title: "Inspect package metadata, maintainers, release manifests and usage statistics."
     args: {"name": "monolog/monolog"}
+  write:
+    path: packages.update
+    title: Request a metadata refresh for a package you maintain
+    args: {"repository":"https://packagist.org/packages/acme/library"}
 apiExamples:
+  packages.create:
+    args: {"repository":"https://github.com/acme/library"}
+  packages.edit:
+    args: {"name":"acme/library","repository":"https://gitlab.com/acme/library"}
+  packages.update:
+    args: {"repository":"https://packagist.org/packages/acme/library"}
+  maintainers.add:
+    args: {"name":"acme/library","username":"acme-maintainer"}
+  maintainers.remove:
+    args: {"name":"acme/library","username":"acme-maintainer"}
+  versions.delete:
+    args: {"name":"acme/library","version":"dev-legacy"}
   packages.get:
     args: {"name": "monolog/monolog"}
   packages.search:
@@ -40,3 +69,10 @@ apiExamples:
     args: {}
   changes.list:
     args: {"since": 16142636710498}
+apiNotes:
+  packages.create: "Packagist derives the package name from composer.json in your public repository."
+  packages.edit: "Changing the repository changes where Packagist looks for releases. Verify the destination before making the request."
+  packages.update: "A successful response confirms the refresh was queued. Check Packagist for the resulting releases."
+  maintainers.add: "Packagist emails a newly added maintainer. A package can have at most ten maintainers."
+  maintainers.remove: "A package must retain at least one maintainer. Packagist sends a notification unless you remove yourself."
+  versions.delete: "Development versions can reappear if the branch still exists. Deleting a stable release removes it from Composer metadata and reserves its version number. Recovery is available from the package page."

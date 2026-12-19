@@ -98,7 +98,79 @@ const details = z.object({
 	suggesters: count.optional(),
 });
 
+// Never fetch repository URLs in the plugin. Restrict indexing requests to
+// canonical project paths on public hosts, including nested GitLab groups.
+const repository = text
+	.max(2048)
+	.refine((value) => {
+		const parts = value.split('/');
+		const [scheme, separator, host, ...segments] = parts;
+		if (
+			scheme !== 'https:' ||
+			separator !== '' ||
+			!host ||
+			![
+				'github.com',
+				'gitlab.com',
+				'bitbucket.org',
+				'codeberg.org',
+				'git.sr.ht',
+				'gitee.com',
+			].some((allowed) => allowed === host)
+		)
+			return false;
+		if (segments.length < 2 || (host !== 'gitlab.com' && segments.length !== 2))
+			return false;
+		return segments.every(
+			(part) => /^[a-z0-9_~.-]+$/i.test(part) && part !== '.' && part !== '..',
+		);
+	})
+	.describe(
+		'Canonical HTTPS repository URL on GitHub, GitLab, Bitbucket, Codeberg, SourceHut or Gitee.',
+	);
+const updateUrl = z.union([
+	repository,
+	text
+		.max(350)
+		.regex(
+			/^https:\/\/packagist\.org\/(?!api\/)(?:packages\/)?[a-z0-9]+(?:[._-][a-z0-9]+)*\/[a-z0-9]+(?:[._-][a-z0-9]+)*$/i,
+		),
+]);
+const name = text
+	.max(300)
+	.regex(/^[a-z0-9]+(?:[._-][a-z0-9]+)*\/[a-z0-9]+(?:[._-][a-z0-9]+)*$/i);
+const maintainer = z.strictObject({
+	name,
+	username: text
+		.min(2)
+		.max(100)
+		.regex(/^[^\\/"\s\p{C}<>#\[\]?%]+$/u)
+		.refine((value) => value !== '..'),
+});
+const version = text
+	.max(256)
+	.refine((value) =>
+		value
+			.split('/')
+			.every(
+				(part) =>
+					/^[a-z0-9_+@.-]+$/i.test(part) && part !== '.' && part !== '..',
+			),
+	)
+	.describe(
+		'Exact version as listed by Packagist, including a leading v or dev- when present.',
+	);
+export const mutationInputs = {
+	'packages.create': z.strictObject({ repository }),
+	'packages.edit': z.strictObject({ name, repository }),
+	'packages.update': z.strictObject({ repository: updateUrl }),
+	'maintainers.add': maintainer,
+	'maintainers.remove': maintainer,
+	'versions.delete': z.strictObject({ name, version }),
+} as const;
+const success = z.object({ status: z.literal('success') });
 export const PackagistEndpointInputSchemas = {
+	...mutationInputs,
 	'packages.get': byName,
 	'packages.search': z
 		.object({
@@ -127,6 +199,15 @@ export const PackagistEndpointInputSchemas = {
 	'changes.list': z.object({ since: positive }),
 } as const;
 export const PackagistEndpointOutputSchemas = {
+	'packages.create': success,
+	'packages.edit': success,
+	'packages.update': success.extend({
+		jobs: z.array(text),
+		type: text.optional(),
+	}),
+	'maintainers.add': success,
+	'maintainers.remove': success,
+	'versions.delete': z.strictObject({ status: z.literal(204) }),
 	'packages.get': z.object({ package: details }),
 	'packages.search': z.object({
 		results: z.array(summary),

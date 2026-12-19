@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { get } from '../client';
+import { get, mutate } from '../client';
 import type { PackagistContext } from '../index';
 import type {
 	PackagistEndpointInputs,
@@ -18,13 +18,16 @@ type Endpoint<K extends PackagistOperation> = CorsairEndpoint<
 >;
 function operation<K extends PackagistOperation>(
 	id: K,
-	run: (args: PackagistEndpointInputs[K]) => Promise<unknown>,
+	run: (
+		args: PackagistEndpointInputs[K],
+		key: string | undefined,
+	) => Promise<unknown>,
 ): Endpoint<K> {
-	return async (_ctx, args) => {
+	return async (ctx, args) => {
 		const input = PackagistEndpointInputSchemas[id].safeParse(args);
 		if (!input.success) throw new Error('Invalid input for Packagist ' + id);
 		// Parsing through an indexed union loses the relationship to the operation ID.
-		const data = await run(input.data as PackagistEndpointInputs[K]);
+		const data = await run(input.data as PackagistEndpointInputs[K], ctx.key);
 		const output = PackagistEndpointOutputSchemas[id].safeParse(data);
 		if (!output.success)
 			throw new Error('Unexpected response for Packagist ' + id);
@@ -43,6 +46,9 @@ function continuation(name: string, link: string) {
 		parsed.password ||
 		parsed.hash ||
 		parsed.pathname !== packagePath(name) + '/dependents.json' ||
+		[...parsed.searchParams.keys()].some((field) =>
+			/^(?:username|apiToken)$/i.test(field),
+		) ||
 		!parsed.search
 	)
 		throw new Error('Invalid Packagist dependents cursor');
@@ -91,8 +97,30 @@ async function releases(
 	return { versions, total: rows.length };
 }
 
+const maintainerPath = ({
+	name,
+	username,
+}: PackagistEndpointInputs['maintainers.add']) =>
+	'/api' + packagePath(name) + '/maintainers/' + encodeURIComponent(username);
 export const packagistEndpoints = {
+	maintainers: {
+		add: operation('maintainers.add', (a, key) =>
+			mutate(maintainerPath(a), { method: 'PUT', key }),
+		),
+		remove: operation('maintainers.remove', (a, key) =>
+			mutate(maintainerPath(a), { method: 'DELETE', key }),
+		),
+	},
 	packages: {
+		create: operation('packages.create', ({ repository }, key) =>
+			mutate('/api/create-package', { method: 'POST', key, repository }),
+		),
+		edit: operation('packages.edit', ({ name, repository }, key) =>
+			mutate('/api' + packagePath(name), { method: 'PUT', key, repository }),
+		),
+		update: operation('packages.update', ({ repository }, key) =>
+			mutate('/api/update-package', { method: 'POST', key, repository }),
+		),
 		get: operation('packages.get', (a) => get(packagePath(a.name) + '.json')),
 		search: operation('packages.search', (a) => get('/search.json', a)),
 		popular: operation('packages.popular', (a) =>
@@ -121,6 +149,15 @@ export const packagistEndpoints = {
 		registry: operation('stats.registry', () => get('/statistics.json')),
 	},
 	versions: {
+		delete: operation('versions.delete', ({ name, version }, key) =>
+			mutate(
+				'/api' +
+					packagePath(name) +
+					'/versions/' +
+					version.split('/').map(encodeURIComponent).join('/'),
+				{ method: 'DELETE', key, noContent: true },
+			),
+		),
 		list: operation(
 			'versions.list',
 			async ({ name, dev, offset = 0, limit = 25 }) => {
