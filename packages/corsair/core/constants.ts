@@ -1499,6 +1499,7 @@ export const BaseProviders = [
 	'unkey',
 	'unleash',
 	'unsplash',
+	'unstructured',
 	'updownio',
 	'uploadcare',
 	'upstash',
@@ -3114,6 +3115,7 @@ export const ProviderDisplayNames = {
 	unkey: 'Unkey',
 	unleash: 'Unleash',
 	unsplash: 'Unsplash',
+	unstructured: 'Unstructured',
 	updownio: 'Updown.io',
 	uploadcare: 'Uploadcare',
 	upstash: 'Upstash',
@@ -4736,6 +4738,7 @@ export type AllProviders =
 	| 'unkey'
 	| 'unleash'
 	| 'unsplash'
+	| 'unstructured'
 	| 'updownio'
 	| 'uploadcare'
 	| 'upstash'
