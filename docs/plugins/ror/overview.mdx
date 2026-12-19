@@ -1,0 +1,118 @@
+---
+title: "Research Organization Registry (ROR) plugin"
+sidebarTitle: "Overview"
+description: "Resolve ROR IDs, search research organizations, match author affiliations, and track institutional relationships and registry changes."
+---
+
+Use **Research Organization Registry (ROR)** through Corsair: one client, typed API calls.
+
+Use ror() with the [public ROR v2 API](https://ror.readme.io/docs/rest-api). No credentials are required. Search by organization name or external ID. For unstructured author affiliations use affiliations.match, which can return several candidates or none. Only a chosen flag set to true identifies ROR’s selection.
+
+The API returns 20 records per page and allows pages 1 through 500. ROR defaults to active records. Set allStatus to include inactive and withdrawn records. To inspect a specific record regardless of status, use organizations.get. Use the [data dump](https://ror.readme.io/docs/data-dump) for complete exports.
+
+Always coordinate rate limits across your processes. Monitor the [client identification policy](https://ror.readme.io/docs/client-id) for future changes.
+
+**What you get:**
+
+- 7 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ror better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ror better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ror better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ror better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ror } from '@corsair-dev/ror';
+
+export const corsair = createCorsair({
+	plugins: [
+		ror(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `ror({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ror',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Retrieve an organization by ROR ID, including its names, external IDs, locations, status and relationships.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ror.api.organizations.get({ rorId: 'https://ror.org/00b30xv10' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/ror/api) reference._
+
+
+See the full list on the [API](/plugins/ror/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ror/api">
+    Every `ror.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
