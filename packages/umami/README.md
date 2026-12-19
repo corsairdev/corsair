@@ -117,7 +117,7 @@ pnpm add @corsair-dev/umami
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store an Umami API key for each tenant or account before its first call.
 
 ## Webhooks
 

@@ -1,34 +1,50 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import type { z } from 'zod';
 import { endpointMeta, endpointSchemas } from './endpoints';
+import { routes } from './endpoints/routes';
+import { umamiEndpointInputSchemas as inputs } from './endpoints/types';
 import { umami } from './index';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
-	id: Id;
-	args: Record<string, unknown>;
-	response: unknown;
-	path: string;
-	method: string;
-	status: number;
-	risk: string;
-};
+	[K in keyof typeof inputs]: {
+		id: K;
+		args: z.input<(typeof inputs)[K]>;
+		response: unknown;
+		path: string;
+		method: string;
+		status: number;
+		risk: string;
+	};
+}[keyof typeof inputs];
 const cases: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
 );
 const key = randomBytes(24).toString('hex');
 const plugin = umami({ key, permissions: { mode: 'open' } });
 const api = createCorsair({ plugins: [plugin] }).umami.api;
-type Methods = Record<
-	string,
-	Record<string, (args: object) => Promise<unknown>>
->;
-function call(id: Id, args: object) {
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function call(id: Id, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
-	return (api as unknown as Methods)[group!]![action!]!(args);
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 const mock = jest
 	.spyOn(globalThis, 'fetch')
@@ -47,6 +63,7 @@ it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
 		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		expect(inputs[c.id].safeParse(c.args).success).toBe(true);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
@@ -56,8 +73,7 @@ it.each(cases)(
 			if (
 				name === 'body' ||
 				value == null ||
-				(!url.searchParams.has(name) &&
-					!['page', 'limit', 'pageSize', 'page_size'].includes(name))
+				routes[c.id].path.includes('{' + name + '}')
 			)
 				continue;
 			expect(url.searchParams.getAll(name)).toEqual(
@@ -72,7 +88,7 @@ it.each(cases)(
 			credentials: 'omit',
 		});
 		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			c.args.body,
+			'body' in c.args ? c.args.body : undefined,
 		);
 		const h = new Headers(init?.headers);
 		expect(h.get('Authorization')).toBe('Bearer ' + key);
