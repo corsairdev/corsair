@@ -6,7 +6,8 @@ type Query = Record<
 	string | number | boolean | readonly string[] | undefined
 >;
 export type Request = {
-	method: 'GET' | 'POST';
+	method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+	body?: object;
 	path: string;
 	query?: Query;
 	tool?:
@@ -44,6 +45,7 @@ export async function send(
 			url.searchParams.append(name, String(item));
 	}
 	const { method } = request;
+	if (request.body) headers['Content-Type'] = 'application/json';
 	if (request.rpc) {
 		headers.Accept = 'application/json, text/event-stream';
 		headers['Content-Type'] = 'application/json';
@@ -58,7 +60,7 @@ export async function send(
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(30000),
-			body: request.rpc ? JSON.stringify(request.rpc) : undefined,
+			body: JSON.stringify(request.rpc ?? request.body),
 		});
 	} catch {
 		throw new Error('Greptile request failed.');
@@ -78,6 +80,7 @@ export async function send(
 			{ retryAfter: retryAfter(response) },
 		);
 	}
+	if (method === 'DELETE' && response.status === 204) return { deleted: true };
 	if (request.rpc) {
 		if (!('id' in request.rpc)) {
 			await response.body?.cancel().catch(() => {});

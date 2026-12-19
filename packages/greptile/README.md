@@ -1,6 +1,6 @@
 # @corsair-dev/greptile
 
-Check review status, connected repositories and review settings, and consult authorized repository documentation.
+Start and inspect code reviews, read findings, manage repository settings and custom rules, and consult authorized repository documentation.
 
 ## Install
 
@@ -20,9 +20,17 @@ pnpm add @corsair-dev/greptile
 | `namespaces.list` | `greptile.api.namespaces.list` | `read` | List organization, team and repository namespaces |
 | `repositories.get` | `greptile.api.repositories.get` | `read` | Get connected repository metadata |
 | `repositories.list` | `greptile.api.repositories.list` | `read` | Find connected repositories by name or remote |
+| `reviews.create` | `greptile.api.reviews.create` | `destructive` | Start a billable review of a pull request, two pushed commits or a diff. Posting on a pull request is opt-in. |
+| `reviews.findings` | `greptile.api.reviews.findings` | `read` | List findings by review, custom rule or repository and merge request. |
 | `reviews.get` | `greptile.api.reviews.get` | `read` | Check review progress and confidence without review content |
 | `reviews.list` | `greptile.api.reviews.list` | `read` | List recent review metadata for a repository or pull request |
 | `reviews.settings` | `greptile.api.reviews.settings` | `read` | Read effective review preferences for the organization or repository |
+| `reviews.updateSettings` | `greptile.api.reviews.updateSettings` | `destructive` | Change draft review, strictness and status checks for a specific repository. |
+| `rules.create` | `greptile.api.rules.create` | `destructive` | Create a rule in a namespace. New rules default to inactive until enabled. |
+| `rules.delete` | `greptile.api.rules.delete` | `destructive` | Permanently delete a custom review rule. |
+| `rules.get` | `greptile.api.rules.get` | `read` | Read the instructions and scope of a custom rule. |
+| `rules.list` | `greptile.api.rules.list` | `read` | List custom rules with namespace, origin and lifecycle filters. |
+| `rules.update` | `greptile.api.rules.update` | `destructive` | Change rule text, scope, namespace or status. |
 
 ## Auth
 

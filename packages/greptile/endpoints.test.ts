@@ -30,6 +30,153 @@ type Case = {
 // Includes published response examples from the provider reference.
 const cases: Case[] = [
 	{
+		id: 'rules.delete',
+		path: 'v1/custom-rules/rule',
+		method: 'DELETE',
+		risk: 'destructive',
+		response: { deleted: true },
+		call: () => api.rules.delete({ id: 'rule' }),
+	},
+	{
+		id: 'rules.update',
+		path: 'v1/custom-rules/rule',
+		method: 'PATCH',
+		risk: 'destructive',
+		response: {
+			id: 'rule',
+			organizationId: 'org',
+			body: 'Document changes to public interfaces.',
+			status: 'ACTIVE',
+			scopes: {},
+			greptileGenerated: false,
+			enforced: false,
+			createdAt: '2026-01-01',
+			updatedAt: '2026-01-01',
+			childCount: 0,
+		},
+		body: { status: 'ACTIVE' },
+		call: () => api.rules.update({ id: 'rule', status: 'ACTIVE' }),
+	},
+	{
+		id: 'rules.create',
+		path: 'v1/custom-rules',
+		method: 'POST',
+		risk: 'destructive',
+		response: {
+			id: 'rule',
+			organizationId: 'org',
+			body: 'Document changes to public interfaces.',
+			status: 'INACTIVE',
+			scopes: {},
+			greptileGenerated: false,
+			enforced: false,
+			createdAt: '2026-01-01',
+			updatedAt: '2026-01-01',
+			childCount: 0,
+		},
+		body: {
+			body: 'Document changes to public interfaces.',
+			namespaceId: 'ns',
+			status: 'INACTIVE',
+		},
+		call: () =>
+			api.rules.create({
+				body: 'Document changes to public interfaces.',
+				namespaceId: 'ns',
+			}),
+	},
+	{
+		id: 'rules.get',
+		path: 'v1/custom-rules/rule',
+		method: 'GET',
+		risk: 'read',
+		response: {
+			id: 'rule',
+			organizationId: 'org',
+			body: 'Document changes to public interfaces.',
+			status: 'INACTIVE',
+			scopes: {},
+			greptileGenerated: false,
+			enforced: false,
+			createdAt: '2026-01-01',
+			updatedAt: '2026-01-01',
+			childCount: 0,
+		},
+		call: () => api.rules.get({ id: 'rule' }),
+	},
+	{
+		id: 'rules.list',
+		path: 'v1/custom-rules?status=INACTIVE',
+		method: 'GET',
+		risk: 'read',
+		response: {
+			items: [
+				{
+					id: 'rule',
+					organizationId: 'org',
+					body: 'Document changes to public interfaces.',
+					status: 'INACTIVE',
+					scopes: {},
+					greptileGenerated: false,
+					enforced: false,
+					createdAt: '2026-01-01',
+					updatedAt: '2026-01-01',
+					childCount: 0,
+				},
+			],
+			nextCursor: null,
+		},
+		call: () => api.rules.list({ status: ['INACTIVE'] }),
+	},
+	{
+		id: 'reviews.updateSettings',
+		path: 'v1/review-settings?repositoryId=repo',
+		method: 'PATCH',
+		risk: 'destructive',
+		response: {
+			namespace: { id: 'ns', type: 'REPOSITORY', name: 'Project' },
+			settings: { enabled: true, reviewDrafts: false },
+		},
+		body: { reviewDrafts: false },
+		call: () =>
+			api.reviews.updateSettings({ repositoryId: 'repo', reviewDrafts: false }),
+	},
+	{
+		id: 'reviews.findings',
+		path: 'v1/findings?reviewId=rev',
+		method: 'GET',
+		risk: 'read',
+		response: { items: [], nextCursor: null },
+		call: () => api.reviews.findings({ reviewId: 'rev' }),
+	},
+	{
+		id: 'reviews.create',
+		path: 'v1/code-reviews',
+		method: 'POST',
+		risk: 'destructive',
+		response: {
+			id: 'rev',
+			organizationId: 'org',
+			repositoryId: 'repo',
+			status: 'PENDING',
+			changeType: 'MERGE_REQUEST',
+			createdAt: '2026-01-01',
+			updatedAt: '2026-01-01',
+		},
+		body: {
+			repositoryId: 'repo',
+			changeType: 'MERGE_REQUEST',
+			mergeRequestKey: '123',
+			post: false,
+		},
+		call: () =>
+			api.reviews.create({
+				repositoryId: 'repo',
+				changeType: 'MERGE_REQUEST',
+				mergeRequestKey: '123',
+			}),
+	},
+	{
 		id: 'account.whoami',
 		call: () => api.account.whoami({}),
 		response: {
@@ -374,7 +521,11 @@ const cases: Case[] = [
 it.each(cases)(
 	'$id sends authenticated requests and validates results',
 	async (c) => {
-		const mock = wire().mockResolvedValueOnce(Response.json(c.response));
+		const mock = wire().mockResolvedValueOnce(
+			c.method === 'DELETE'
+				? new Response(null, { status: 204 })
+				: Response.json(c.response),
+		);
 		const value = await c.call();
 		expect(value).toEqual(c.expected ?? c.response);
 		expect(mock).toHaveBeenCalledTimes(1);
@@ -387,7 +538,10 @@ it.each(cases)(
 		});
 		const headers = new Headers(init?.headers);
 		expect(headers.get('Authorization')).toBe('Bearer ' + key);
-		expect(init?.body).toBeUndefined();
+		if (c.body) {
+			expect(headers.get('content-type')).toBe('application/json');
+			expect(JSON.parse(String(init?.body))).toEqual(c.body);
+		} else expect(init?.body).toBeUndefined();
 		expect(operations[c.id].riskLevel).toBe(c.risk);
 	},
 );
@@ -616,4 +770,32 @@ it('sanitizes MCP tool errors', async () => {
 	await expect(api.knowledge.list({})).rejects.toThrow(
 		'Greptile knowledge query failed.',
 	);
+});
+
+it('rejects ambiguous or empty changes without dispatch', async () => {
+	const mock = wire();
+	await expect(api.rules.update({ id: 'rule' })).rejects.toThrow();
+	await expect(
+		api.reviews.updateSettings({ repositoryId: 'repo' }),
+	).rejects.toThrow();
+	await expect(
+		api.reviews.findings({ reviewId: 'rev', customRuleId: 'rule' }),
+	).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
+it('never replays a billable attempt after an ambiguous failure', async () => {
+	const mock = wire().mockResolvedValueOnce(
+		new Response('failed', { status: 502 }),
+	);
+	await expect(
+		api.reviews.create({
+			repositoryId: 'repo',
+			changeType: 'COMMITS',
+			sourceBranch: 'work',
+			targetBranch: 'main',
+			baseCommitKey: '0123456',
+			headCommitKey: 'abcdef0',
+		}),
+	).rejects.toMatchObject({ status: 502 });
+	expect(mock).toHaveBeenCalledTimes(1);
 });

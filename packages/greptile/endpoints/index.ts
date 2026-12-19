@@ -36,6 +36,77 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 }
 
 export const operations = {
+	'rules.delete': operation(
+		'Permanently delete a custom review rule.',
+		'destructive',
+		s.id,
+		z.object({ deleted: z.literal(true) }),
+		({ id }) => ({
+			method: 'DELETE',
+			path: 'v1/custom-rules/' + encodeURIComponent(id),
+		}),
+	),
+	'rules.update': operation(
+		'Change rule text, scope, namespace or status.',
+		'destructive',
+		s.updateRule,
+		s.rule,
+		({ id, ...body }) => ({
+			method: 'PATCH',
+			path: 'v1/custom-rules/' + encodeURIComponent(id),
+			body,
+		}),
+	),
+	'rules.create': operation(
+		'Create a rule in a namespace. New rules default to inactive until enabled.',
+		'destructive',
+		s.createRule,
+		s.rule,
+		(body) => ({ method: 'POST', path: 'v1/custom-rules', body }),
+	),
+	'rules.get': operation(
+		'Read the instructions and scope of a custom rule.',
+		'read',
+		s.id,
+		s.rule,
+		({ id }) => ({
+			method: 'GET',
+			path: 'v1/custom-rules/' + encodeURIComponent(id),
+		}),
+	),
+	'rules.list': operation(
+		'List custom rules with namespace, origin and lifecycle filters.',
+		'read',
+		s.listRules,
+		s.rulesPage,
+		(query) => ({ method: 'GET', path: 'v1/custom-rules', query }),
+	),
+	'reviews.updateSettings': operation(
+		'Change draft review, strictness and status checks for a specific repository.',
+		'destructive',
+		s.settingsUpdate,
+		s.settings,
+		({ repositoryId, ...body }) => ({
+			method: 'PATCH',
+			path: 'v1/review-settings',
+			query: { repositoryId },
+			body,
+		}),
+	),
+	'reviews.findings': operation(
+		'List findings by review, custom rule or repository and merge request.',
+		'read',
+		s.findings,
+		s.findingPage,
+		(query) => ({ method: 'GET', path: 'v1/findings', query }),
+	),
+	'reviews.create': operation(
+		'Start a billable review of a pull request, two pushed commits or a diff. Posting on a pull request is opt-in.',
+		'destructive',
+		s.createReview,
+		s.review,
+		(body) => ({ method: 'POST', path: 'v1/code-reviews', body }),
+	),
 	'account.whoami': operation(
 		'Check organization and role for the current API key',
 		'read',
@@ -141,6 +212,13 @@ export const operations = {
 	),
 };
 export const greptileEndpoints = {
+	rules: {
+		delete: operations['rules.delete'].endpoint,
+		update: operations['rules.update'].endpoint,
+		create: operations['rules.create'].endpoint,
+		get: operations['rules.get'].endpoint,
+		list: operations['rules.list'].endpoint,
+	},
 	account: { whoami: operations['account.whoami'].endpoint },
 	repositories: {
 		list: operations['repositories.list'].endpoint,
@@ -148,6 +226,9 @@ export const greptileEndpoints = {
 	},
 	namespaces: { list: operations['namespaces.list'].endpoint },
 	reviews: {
+		updateSettings: operations['reviews.updateSettings'].endpoint,
+		findings: operations['reviews.findings'].endpoint,
+		create: operations['reviews.create'].endpoint,
 		list: operations['reviews.list'].endpoint,
 		get: operations['reviews.get'].endpoint,
 		settings: operations['reviews.settings'].endpoint,

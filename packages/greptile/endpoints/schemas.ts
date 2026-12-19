@@ -170,3 +170,124 @@ export const answers = z.object({
 		}),
 	),
 });
+
+const commit = text.regex(/^[0-9a-f]{7,40}$/);
+const target = {
+	repositoryId: text,
+	tier: z.enum(['BASE', 'PLUS', 'APEX', 'AUTO']).optional(),
+	instructions: text.max(2000).optional(),
+};
+const branches = { sourceBranch: text.max(255), targetBranch: text.max(255) };
+export const createReview = z.discriminatedUnion('changeType', [
+	z.strictObject({
+		...target,
+		changeType: z.literal('MERGE_REQUEST'),
+		mergeRequestKey: text.max(255),
+		post: z.boolean().default(false),
+	}),
+	z.strictObject({
+		...target,
+		...branches,
+		changeType: z.literal('COMMITS'),
+		baseCommitKey: commit,
+		headCommitKey: commit,
+	}),
+	z.strictObject({
+		...target,
+		...branches,
+		changeType: z.literal('DIFF'),
+		commitKeys: z.array(commit).min(1).max(500),
+		diff: text.refine((v) => Buffer.byteLength(v) <= 3000000),
+	}),
+]);
+export const findings = z
+	.strictObject({
+		...page,
+		reviewId: text.optional(),
+		customRuleId: text.optional(),
+		repositoryId,
+		mergeRequestKey: text.max(255).optional(),
+	})
+	.refine(
+		(v) =>
+			Boolean(v.repositoryId) === Boolean(v.mergeRequestKey) &&
+			[v.reviewId, v.customRuleId, v.mergeRequestKey].filter(Boolean).length ===
+				1,
+	);
+export const findingPage = z.object({
+	items: z.array(
+		z.object({
+			id: text,
+			reviewId: text.nullable(),
+			filePath: z.string().nullable(),
+			lineStart: z.int().nullable(),
+			lineEnd: z.int().nullable(),
+			title: z.string().nullable(),
+			body: z.string(),
+			severity: z.enum(['P0', 'P1', 'P2']).nullable(),
+		}),
+	),
+	nextCursor: cursor,
+});
+export const settingsUpdate = z
+	.strictObject({
+		repositoryId: text,
+		reviewDrafts: z.boolean().nullish(),
+		strictness: z.int().min(1).max(3).nullish(),
+		statusCheck: z.boolean().nullish(),
+		requiredConfidenceScore: z.int().min(0).max(5).nullish(),
+	})
+	.refine((v) =>
+		Object.entries(v).some(
+			([key, value]) => key !== 'repositoryId' && value !== undefined,
+		),
+	);
+const lifecycle = z.enum(['ACTIVE', 'INACTIVE', 'SUGGESTED', 'IGNORED']);
+const ruleBody = z
+	.string()
+	.trim()
+	.min(1)
+	.refine((v) => Buffer.byteLength(v) <= 102400);
+const scopes = z
+	.record(z.string(), z.json())
+	.refine((v) => Buffer.byteLength(JSON.stringify(v)) <= 16384);
+export const createRule = z.strictObject({
+	body: ruleBody,
+	status: z.enum(['ACTIVE', 'INACTIVE', 'SUGGESTED']).default('INACTIVE'),
+	namespaceId: text.optional(),
+	scopes: scopes.optional(),
+});
+export const updateRule = id
+	.extend({
+		body: ruleBody.optional(),
+		status: z.enum(['ACTIVE', 'INACTIVE', 'IGNORED']).optional(),
+		namespaceId: text.nullish(),
+		scopes: scopes.optional(),
+	})
+	.refine((v) =>
+		Object.entries(v).some(
+			([key, value]) => key !== 'id' && value !== undefined,
+		),
+	);
+export const listRules = z.strictObject({
+	...page,
+	status: z.array(lifecycle).min(1).optional(),
+	type: z.enum(['CUSTOM_INSTRUCTION', 'PATTERN']).optional(),
+	greptileGenerated: z.boolean().optional(),
+	search: text.optional(),
+	namespaceId: text.optional(),
+	parentId: text.optional(),
+});
+export const rule = z.object({
+	id: text,
+	organizationId: text,
+	body: z.string().nullable(),
+	status: lifecycle,
+	scopes: z.record(z.string(), z.unknown()),
+	greptileGenerated: z.boolean(),
+	enforced: z.boolean(),
+	createdAt: text,
+	updatedAt: text,
+	childCount: z.int(),
+});
+export const rulesPage = z.object({ items: z.array(rule), nextCursor: cursor });

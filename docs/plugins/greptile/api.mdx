@@ -385,6 +385,144 @@ await corsair.greptile.api.repositories.list({ pageSize: 20, name: 'acme/api' })
 
 ## Reviews
 
+### create
+
+`reviews.create`
+
+Start a billable review of a pull request, two pushed commits or a diff. Posting on a pull request is opt-in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greptile.api.reviews.create({ repositoryId: 'repo', changeType: 'MERGE_REQUEST', mergeRequestKey: '123' });
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  repositoryId: string,
+  tier?: BASE | PLUS | APEX | AUTO,
+  instructions?: string,
+  changeType: MERGE_REQUEST,
+  mergeRequestKey: string,
+  post: boolean
+} | {
+  repositoryId: string,
+  tier?: BASE | PLUS | APEX | AUTO,
+  instructions?: string,
+  sourceBranch: string,
+  targetBranch: string,
+  changeType: COMMITS,
+  baseCommitKey: string,
+  headCommitKey: string
+} | {
+  repositoryId: string,
+  tier?: BASE | PLUS | APEX | AUTO,
+  instructions?: string,
+  sourceBranch: string,
+  targetBranch: string,
+  changeType: DIFF,
+  commitKeys: string[],
+  diff: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `repositoryId` | `string \| null` | Yes | — |
+| `status` | `PENDING \| REVIEWING_FILES \| GENERATING_SUMMARY \| COMPLETED \| FAILED \| SKIPPED` | Yes | — |
+| `changeType` | `string` | Yes | — |
+| `mergeRequestKey` | `string \| null` | No | — |
+| `sourceBranch` | `string \| null` | No | — |
+| `targetBranch` | `string \| null` | No | — |
+| `headCommitKey` | `string \| null` | No | — |
+| `tier` | `string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `completedAt` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  confidenceScore: number | null,
+  autoApprovalStatus?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### findings
+
+`reviews.findings`
+
+List findings by review, custom rule or repository and merge request.
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.reviews.findings({ reviewId: 'rev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `reviewId` | `string` | No | — |
+| `customRuleId` | `string` | No | — |
+| `repositoryId` | `string` | No | — |
+| `mergeRequestKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  reviewId: string | null,
+  filePath: string | null,
+  lineStart: number | null,
+  lineEnd: number | null,
+  title: string | null,
+  body: string,
+  severity: P0 | P1 | P2 | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### get
 
 `reviews.get`
@@ -559,6 +697,287 @@ await corsair.greptile.api.reviews.settings({ repositoryId: '104829' });
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### updateSettings
+
+`reviews.updateSettings`
+
+Change draft review, strictness and status checks for a specific repository.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greptile.api.reviews.updateSettings({ repositoryId: 'repo', reviewDrafts: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryId` | `string` | Yes | — |
+| `reviewDrafts` | `boolean \| null` | No | — |
+| `strictness` | `number \| null` | No | — |
+| `statusCheck` | `boolean \| null` | No | — |
+| `requiredConfidenceScore` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `object` | Yes | — |
+| `settings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="namespace full type">
+
+```text
+{
+  id: string,
+  type: ORGANIZATION | TEAM | REPOSITORY,
+  name: string,
+  parentId?: string | null,
+  repositoryId?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  enabled: boolean | null,
+  autoReview?: string[] | null,
+  reviewDrafts?: boolean | null,
+  defaultTier?: string | null,
+  strictness?: number | null,
+  statusCheck?: boolean | null,
+  requiredConfidenceScore?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Rules
+
+### create
+
+`rules.create`
+
+Create a rule in a namespace. New rules default to inactive until enabled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greptile.api.rules.create({ body: 'Document changes to public interfaces.', namespaceId: 'ns' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string` | Yes | — |
+| `status` | `ACTIVE \| INACTIVE \| SUGGESTED` | No | Defaults to "INACTIVE". |
+| `namespaceId` | `string` | No | — |
+| `scopes` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `body` | `string \| null` | Yes | — |
+| `status` | `ACTIVE \| INACTIVE \| SUGGESTED \| IGNORED` | Yes | — |
+| `scopes` | `Record<string, any>` | Yes | — |
+| `greptileGenerated` | `boolean` | Yes | — |
+| `enforced` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `childCount` | `number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`rules.delete`
+
+Permanently delete a custom review rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greptile.api.rules.delete({ id: 'rule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`rules.get`
+
+Read the instructions and scope of a custom rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.rules.get({ id: 'rule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `body` | `string \| null` | Yes | — |
+| `status` | `ACTIVE \| INACTIVE \| SUGGESTED \| IGNORED` | Yes | — |
+| `scopes` | `Record<string, any>` | Yes | — |
+| `greptileGenerated` | `boolean` | Yes | — |
+| `enforced` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `childCount` | `number` | Yes | — |
+
+
+
+---
+
+### list
+
+`rules.list`
+
+List custom rules with namespace, origin and lifecycle filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.rules.list({
+	status: ['INACTIVE'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `status` | `(ACTIVE \| INACTIVE \| SUGGESTED \| IGNORED)[]` | No | — |
+| `type` | `CUSTOM_INSTRUCTION \| PATTERN` | No | — |
+| `greptileGenerated` | `boolean` | No | — |
+| `search` | `string` | No | — |
+| `namespaceId` | `string` | No | — |
+| `parentId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  organizationId: string,
+  body: string | null,
+  status: ACTIVE | INACTIVE | SUGGESTED | IGNORED,
+  scopes: Record<string, any>,
+  greptileGenerated: boolean,
+  enforced: boolean,
+  createdAt: string,
+  updatedAt: string,
+  childCount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`rules.update`
+
+Change rule text, scope, namespace or status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greptile.api.rules.update({ id: 'rule', status: 'ACTIVE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `string` | No | — |
+| `status` | `ACTIVE \| INACTIVE \| IGNORED` | No | — |
+| `namespaceId` | `string \| null` | No | — |
+| `scopes` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `body` | `string \| null` | Yes | — |
+| `status` | `ACTIVE \| INACTIVE \| SUGGESTED \| IGNORED` | Yes | — |
+| `scopes` | `Record<string, any>` | Yes | — |
+| `greptileGenerated` | `boolean` | Yes | — |
+| `enforced` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `childCount` | `number` | Yes | — |
 
 
 
