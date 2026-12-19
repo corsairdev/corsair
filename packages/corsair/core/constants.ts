@@ -972,6 +972,7 @@ export const BaseProviders = [
 	'myemailverifier',
 	'myob',
 	'n8n',
+	'nagerdate',
 	'namely',
 	'namsor',
 	'nango',
@@ -2587,6 +2588,7 @@ export const ProviderDisplayNames = {
 	myemailverifier: 'MyEmailVerifier',
 	myob: 'MYOB',
 	n8n: 'n8n',
+	nagerdate: 'Nager.Date',
 	namely: 'Namely',
 	namsor: 'Namsor',
 	nango: 'Nango',
@@ -4209,6 +4211,7 @@ export type AllProviders =
 	| 'myemailverifier'
 	| 'myob'
 	| 'n8n'
+	| 'nagerdate'
 	| 'namely'
 	| 'namsor'
 	| 'nango'
