@@ -44,7 +44,12 @@ const pages = <T extends z.ZodRawShape>(shape: T) =>
 				z.union([
 					page.extend(shape),
 					page.extend({ missing: z.literal(true) }),
-					page.extend({ invalid: z.literal(true) }),
+					z.looseObject({
+						title: text,
+						invalid: z.literal(true),
+						ns: n.optional(),
+						invalidreason: text.optional(),
+					}),
 				]),
 			),
 		}),

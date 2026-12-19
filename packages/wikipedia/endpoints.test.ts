@@ -1,3 +1,4 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 import { createCorsair } from 'corsair/core';
 import { wikipedia } from './index';
 
@@ -137,6 +138,35 @@ it('pages.random', async () => {
 	);
 	transport.mockResolvedValueOnce(reply(null));
 	await expect(api.pages.random({ limit: 2 })).rejects.toThrow(/response/);
+});
+it('accepts invalid titles without a namespace while requiring it on other pages', async () => {
+	const invalid = {
+		query: {
+			pages: [{ title: '[', invalid: true, invalidreason: 'Invalid title' }],
+		},
+	};
+	transport
+		.mockResolvedValueOnce(reply(invalid))
+		.mockResolvedValueOnce(
+			reply({ query: { pages: [{ title: 'Moon', missing: true }] } }),
+		)
+		.mockResolvedValueOnce(
+			reply({
+				query: {
+					pages: [
+						{
+							title: 'Moon',
+							lastrevid: 1,
+							fullurl: 'https://en.wikipedia.org/wiki/Moon',
+							touched: '2026-01-01T00:00:00Z',
+						},
+					],
+				},
+			}),
+		);
+	await expect(api.pages.info({ title: '[' })).resolves.toEqual(invalid);
+	await expect(api.pages.info({ title: 'Moon' })).rejects.toThrow(/response/);
+	await expect(api.pages.info({ title: 'Moon' })).rejects.toThrow(/response/);
 });
 it('pages.info', async () => {
 	const body = {
@@ -794,12 +824,12 @@ it('preserves throttling and strips provider details', async () => {
 	transport.mockResolvedValueOnce(
 		new Response('do not echo', {
 			status: 429,
-			headers: { 'Retry-After': '19' },
+			headers: { 'Retry-After': '120' },
 		}),
 	);
 	await expect(
 		api.search.fullText({ query: 'lunar orbit', limit: 2 }),
-	).rejects.toMatchObject({ status: 429, retryAfter: 19000 });
+	).rejects.toMatchObject({ status: 429, retryAfter: 120000 });
 	expect(transport).toHaveBeenCalledTimes(1);
 });
 it('rejects unknown fields before dispatch', async () => {

@@ -10,7 +10,6 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
 import { wikipediaEndpoints } from './endpoints';
 import type { WikipediaOperation } from './endpoints/types';
 import {
@@ -166,6 +165,8 @@ type Schemas = {
 		output: (typeof WikipediaEndpointOutputSchemas)[K];
 	};
 };
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const wikipediaEndpointSchemas = Object.fromEntries(
 	(Object.keys(WikipediaEndpointInputSchemas) as WikipediaOperation[]).map(
 		(id) => [
@@ -210,10 +211,8 @@ export function wikipedia<const T extends WikipediaPluginOptions>(
 				ctx.hasExplicitAccount === false
 					? options.key
 					: undefined);
-			if (key == null) return '';
-			if (!key || !/^[!-~]+$/.test(key))
-				throw new AuthMissingError('wikipedia', 'api_key');
-			return key;
+			// Only authenticated requests use a token. Validate it in auth().
+			return key ?? '';
 		},
 		schema: WikipediaSchema,
 		options,

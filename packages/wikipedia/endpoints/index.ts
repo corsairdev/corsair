@@ -18,6 +18,7 @@ type Endpoint<K extends WikipediaOperation> = CorsairEndpoint<
 >;
 function operation<K extends WikipediaOperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (input: Inputs[K], key: string) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (ctx, args) => {
@@ -27,6 +28,7 @@ function operation<K extends WikipediaOperation>(
 		const result = outputs[id].safeParse(response);
 		if (!result.success)
 			throw new Error('Unexpected Wikipedia response for ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return result.data as Outputs[K];
 	};
 }

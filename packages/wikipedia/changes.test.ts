@@ -1,4 +1,6 @@
-import { createCorsair } from 'corsair/core';
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// Credential tests supply partial account contexts to exercise missing getters and keys.
+import { AuthMissingError, createCorsair } from 'corsair/core';
 import { wikipedia } from './index';
 
 const transport = jest.spyOn(globalThis, 'fetch');
@@ -100,6 +102,7 @@ it('editing.replace uses a scoped authenticated POST', async () => {
 	expect(body.get('action')).toBe('edit');
 	expect(body.get('assert')).toBe('user');
 	expect(body.get('nocreate')).toBe('1');
+	expect(body.get('baserevid')).toBe('123');
 	expect(body.get('text')).toBe('Updated');
 });
 
@@ -137,6 +140,7 @@ it('editing.append uses a scoped authenticated POST', async () => {
 	expect(body.get('action')).toBe('edit');
 	expect(body.get('assert')).toBe('user');
 	expect(body.get('nocreate')).toBe('1');
+	expect(body.get('baserevid')).toBe('123');
 	expect(body.get('appendtext')).toBe('Extra');
 });
 
@@ -174,6 +178,7 @@ it('editing.prepend uses a scoped authenticated POST', async () => {
 	expect(body.get('action')).toBe('edit');
 	expect(body.get('assert')).toBe('user');
 	expect(body.get('nocreate')).toBe('1');
+	expect(body.get('baserevid')).toBe('123');
 	expect(body.get('prependtext')).toBe('Intro');
 });
 
@@ -212,6 +217,7 @@ it('editing.addSection uses a scoped authenticated POST', async () => {
 	expect(body.get('action')).toBe('edit');
 	expect(body.get('assert')).toBe('user');
 	expect(body.get('nocreate')).toBe('1');
+	expect(body.get('baserevid')).toBe('123');
 	expect(body.get('section')).toBe('new');
 });
 
@@ -250,6 +256,7 @@ it('editing.replaceSection uses a scoped authenticated POST', async () => {
 	expect(body.get('action')).toBe('edit');
 	expect(body.get('assert')).toBe('user');
 	expect(body.get('nocreate')).toBe('1');
+	expect(body.get('baserevid')).toBe('123');
 	expect(body.get('section')).toBe('1');
 });
 
@@ -287,6 +294,7 @@ it('editing.undo uses a scoped authenticated POST', async () => {
 	expect(body.get('action')).toBe('edit');
 	expect(body.get('assert')).toBe('user');
 	expect(body.get('nocreate')).toBe('1');
+	expect(body.get('baserevid')).toBe('123');
 	expect(body.get('undo')).toBe('122');
 });
 
@@ -358,6 +366,19 @@ it('editing.move uses a scoped authenticated POST', async () => {
 	expect(new URLSearchParams(String(init?.body)).get('action')).toBe('move');
 });
 
+it('ignores invalid credentials for anonymous reads only', async () => {
+	const client = createCorsair({ plugins: [wikipedia({ key: key + ' ' })] })
+		.wikipedia.api;
+	transport.mockResolvedValueOnce(
+		reply({ query: { pages: [{ title: 'Moon', ns: 0, missing: true }] } }),
+	);
+	await client.pages.info({ title: 'Moon' });
+	expect(
+		new Headers(transport.mock.calls[0]?.[1]?.headers).has('Authorization'),
+	).toBe(false);
+	await expect(client.account.me({})).rejects.toBeInstanceOf(AuthMissingError);
+	expect(transport).toHaveBeenCalledTimes(1);
+});
 it('never tries an anonymous mutation', async () => {
 	await expect(
 		publicOnly.watchlist.watch({ title: 'User:Example/sandbox', lang: 'fr' }),
@@ -434,6 +455,7 @@ it('round-trips a short OAuth edit token from an authenticated session', async (
 	const [url, init] = transport.mock.calls[1]!;
 	const form = new URLSearchParams(String(init?.body));
 	expect(form.get('token')).toBe(token);
+	expect(form.get('baserevid')).toBe('1');
 	expect(form.get('assert')).toBe('user');
 	expect(String(url)).not.toContain('token');
 });

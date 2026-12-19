@@ -1,6 +1,6 @@
 # @corsair-dev/wikipedia
 
-Search Wikipedia editions, read articles, inspect revision history and explore links, categories and media.
+Search Wikipedia, inspect articles and revisions, edit pages and sections, move pages and manage your watchlist.
 
 ## Install
 
@@ -53,7 +53,7 @@ pnpm add @corsair-dev/wikipedia
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Public reads are anonymous. Supply a Wikimedia OAuth 2 access token for account verification, page changes and watchlist updates.
 
 ## Webhooks
 
