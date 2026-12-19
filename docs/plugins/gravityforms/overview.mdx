@@ -1,0 +1,144 @@
+---
+title: "Gravity Forms plugin"
+sidebarTitle: "Overview"
+description: "Permanently remove a feed from a form"
+---
+
+Use **Gravity Forms** through Corsair: one client, typed API calls.
+
+Enable REST API v2 in Forms → Settings → REST API on your WordPress site. Create a [key pair](https://docs.gravityforms.com/rest-api-v2-authentication/) for a user with gravityforms_edit_forms for the forms.list check. Enter the consumer key as api_key, its secret as consumer_secret and the public HTTPS WordPress site URL as site_url. A subdirectory such as https://example.org/blog is supported. Leave off /wp-json/gf/v2. The SDK uses Basic authentication over HTTPS and refuses redirects. Grant read/write access and the relevant WordPress capabilities for changes.
+
+The [REST v2 guide](https://docs.gravityforms.com/rest-api-v2/) distinguishes direct entry creation from form submission. Use entries.create to store field IDs without processing a submission. Use submissions.submit for JSON input names such as input_1 or input_4_3. This can send email, process payments or run add-ons. File uploads and resume tokens are outside this integration. Inspect is_valid and validation_messages.
+
+Use entries.list with paging.page_size and either current_page or offset. Search filters support mode any or all. Fetch a complete record before calling either replace operation, since omitted fields can be cleared. Deletion moves items to trash unless force is true. Feed summaries omit private add-on metadata. Use WordPress to configure feed destinations and headers. The Webhooks Add-On supports custom headers without a standard signed payload.
+
+**What you get:**
+
+- 21 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/gravityforms better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/gravityforms better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/gravityforms better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/gravityforms better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { gravityforms } from '@corsair-dev/gravityforms';
+
+export const corsair = createCorsair({
+	plugins: [
+		gravityforms({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Gravity Forms API key before the first call: `pnpm corsair setup --plugin=gravityforms --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+gravityforms({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'gravityforms',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read two form definitions**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gravityforms.api.forms.list({
+	include: [31, 32],
+});
+```
+
+
+**Create a single-field inquiry form**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gravityforms.api.forms.create({
+	form: {
+		title: 'Inquiry',
+		fields: [{ type: 'text', id: 1, label: 'Company' }],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/gravityforms/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/gravityforms/api">
+    Every `gravityforms.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
