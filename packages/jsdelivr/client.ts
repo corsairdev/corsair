@@ -24,7 +24,13 @@ export async function request(
 	method = 'GET',
 ): Promise<unknown> {
 	const url = new URL(host + path);
-	if (url.protocol !== 'https:' || url.origin !== host || !hosts.includes(host))
+	if (
+		url.protocol !== 'https:' ||
+		url.origin !== host ||
+		url.username ||
+		url.password ||
+		!hosts.some((allowedOrigin) => allowedOrigin === url.origin)
+	)
 		throw new Error('Invalid jsDelivr API location');
 	for (const [k, raw] of Object.entries(query)) {
 		if (raw === undefined) continue;

@@ -1685,3 +1685,18 @@ it('guards period and location filters before calling the provider', async () =>
 	await expect(api.github.get({ user: 'twbs', repo: '..' })).rejects.toThrow();
 	expect(f).not.toHaveBeenCalled();
 });
+
+it('rejects an unexpected registry origin before connecting', async () => {
+	const { get } = await import('./client');
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('should not reach transport'));
+	try {
+		await expect(
+			get('/catalog', {}, 'https://example.invalid' as never),
+		).rejects.toThrow(/Invalid/);
+		expect(fetch).not.toHaveBeenCalled();
+	} finally {
+		fetch.mockRestore();
+	}
+});
