@@ -1,0 +1,141 @@
+---
+title: "NuGet plugin"
+sidebarTitle: "Overview"
+description: "Search NuGet.org, inspect .NET releases and dependencies, follow catalog activity, and unlist or relist package versions."
+---
+
+Use **NuGet** through Corsair: one client, typed API calls.
+
+Use `nuget()` without credentials for all public reads. The plugin targets NuGet.org's [v3 service index](https://api.nuget.org/v3/index.json) and SemVer 2 registration feeds. It never uploads packages, downloads binaries or runs tools. Content links and descriptions are untrusted metadata. Decoded responses are capped at 16 MiB.
+
+To change listing status, create a [scoped NuGet.org API key](https://learn.microsoft.com/en-us/nuget/nuget-org/scoped-api-keys) with the **Unlist** permission for only the packages you manage. Set `nuget({ key: process.env.NUGET_API_KEY })` for the default account. Only `versions.unlist` and `versions.relist` send the key, using the `X-NuGet-ApiKey` header at the [NuGet.org PackagePublish resource](https://learn.microsoft.com/en-us/nuget/api/package-publish-resource). Public metadata cannot confirm this scope when connecting.
+
+Both actions are destructive and return the HTTP status. Use `permissions: { mode: "readonly" }` to block both. Supply an exact normalized version from `versions.list`. Search and registration updates may take time. The SDK does not retry changes. After a timeout, check `versions.get` and review its `listed` value before repeating the request.
+
+Use `packages.search` to find listed packages and `versions.list` for all available normalized versions, including unlisted releases. For search results, increment `skip` by `take`. Pass a normalized version from the index to `versions.get`. Follow the resulting `catalogEntry` with `catalog.entry` for file names, digests and framework dependencies.
+
+The registration index embeds smaller pages. If a page omits its items, use the same package ID with that page's lower and upper bounds in `registrations.page`. For a registry change feed, start with `catalog.index`. Read the page numbers in the returned links and compare commit timestamps. Page numbers alone do not guarantee chronological ordering. Poll for changes instead of configuring webhooks.
+
+**What you get:**
+
+- 15 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/nuget better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/nuget better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/nuget better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/nuget better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { nuget } from '@corsair-dev/nuget';
+
+export const corsair = createCorsair({
+	plugins: [
+		nuget({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the NuGet API key before the first call: `pnpm corsair setup --plugin=nuget --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+nuget({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'nuget',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Search listed NuGet packages by query, package type and prerelease status. Includes version downloads and ownership.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.nuget.api.packages.search({ q: 'Newtonsoft.Json', take: 3 });
+```
+
+
+**`versions.relist`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.nuget.api.versions.relist({ id: 'Contoso.Sample', version: '1.0.0' });
+```
+
+
+See the full list on the [API](/plugins/nuget/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/nuget/api">
+    Every `nuget.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

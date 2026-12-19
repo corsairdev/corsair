@@ -1004,6 +1004,7 @@ export const BaseProviders = [
 	'notion',
 	'nozbeteams',
 	'ntfy',
+	'nuget',
 	'numverify',
 	'nusiiproposals',
 	'nutrient',
@@ -2619,6 +2620,7 @@ export const ProviderDisplayNames = {
 	notion: 'Notion',
 	nozbeteams: 'Nozbe Teams',
 	ntfy: 'ntfy',
+	nuget: 'NuGet',
 	numverify: 'Numverify',
 	nusiiproposals: 'Nusii Proposals',
 	nutrient: 'Nutrient',
@@ -4241,6 +4243,7 @@ export type AllProviders =
 	| 'notion'
 	| 'nozbeteams'
 	| 'ntfy'
+	| 'nuget'
 	| 'numverify'
 	| 'nusiiproposals'
 	| 'nutrient'
