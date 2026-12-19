@@ -1,0 +1,330 @@
+---
+title: "Mastodon API: Filters"
+sidebarTitle: "Filters"
+description: "Mastodon API reference for Filters: 5 `mastodon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mastodon API reference](/plugins/mastodon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`filters.create`
+
+Create a content filter with contexts and keywords.
+
+**Risk:** `write`
+
+```ts
+await corsair.mastodon.api.filters.create({
+	data: {
+		title: 'Spoilers',
+		context: ['home'],
+		keywords_attributes: [{ keyword: 'spoiler' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title: string,
+  context: (home | notifications | public | thread | account)[],
+  filter_action?: warn | hide | blur,
+  expires_in?: number,
+  keywords_attributes?: {
+    id?: string,
+    keyword: string,
+    whole_word?: boolean,
+    _destroy?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `nextMaxId` | `string` | No | — |
+| `previousMinId` | `string` | No | — |
+| `previousSinceId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  title: string,
+  context: string[],
+  filter_action: string,
+  expires_at?: string | null,
+  keywords?: {
+    id: string,
+    keyword: string,
+    whole_word: boolean
+  }[],
+  statuses?: {
+    id: string,
+    status_id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`filters.delete`
+
+Delete a content filter.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mastodon.api.filters.delete({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `nextMaxId` | `string` | No | — |
+| `previousMinId` | `string` | No | — |
+| `previousSinceId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`filters.get`
+
+Read a filter with keywords and individual posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.mastodon.api.filters.get({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `nextMaxId` | `string` | No | — |
+| `previousMinId` | `string` | No | — |
+| `previousSinceId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  title: string,
+  context: string[],
+  filter_action: string,
+  expires_at?: string | null,
+  keywords?: {
+    id: string,
+    keyword: string,
+    whole_word: boolean
+  }[],
+  statuses?: {
+    id: string,
+    status_id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`filters.list`
+
+Read all active and expired filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.mastodon.api.filters.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `nextMaxId` | `string` | No | — |
+| `previousMinId` | `string` | No | — |
+| `previousSinceId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  title: string,
+  context: string[],
+  filter_action: string,
+  expires_at?: string | null,
+  keywords?: {
+    id: string,
+    keyword: string,
+    whole_word: boolean
+  }[],
+  statuses?: {
+    id: string,
+    status_id: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`filters.update`
+
+Update a content filter with contexts and keywords.
+
+**Risk:** `write`
+
+```ts
+await corsair.mastodon.api.filters.update({
+	id: '123',
+	data: {
+		title: 'Spoilers',
+		context: ['home'],
+		keywords_attributes: [{ keyword: 'spoiler' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title: string,
+  context: (home | notifications | public | thread | account)[],
+  filter_action?: warn | hide | blur,
+  expires_in?: number,
+  keywords_attributes?: {
+    id?: string,
+    keyword: string,
+    whole_word?: boolean,
+    _destroy?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `nextMaxId` | `string` | No | — |
+| `previousMinId` | `string` | No | — |
+| `previousSinceId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  title: string,
+  context: string[],
+  filter_action: string,
+  expires_at?: string | null,
+  keywords?: {
+    id: string,
+    keyword: string,
+    whole_word: boolean
+  }[],
+  statuses?: {
+    id: string,
+    status_id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
