@@ -1,0 +1,147 @@
+displayName: Cronitor
+domain: monitor.io
+description: "Inspect Monitor.io jobs and uptime, manage incidents, environments and notification lists, and verify signed alerts."
+category: developer
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: Cronitor API key }
+  check:
+    op: monitors.list
+overviewNote: |
+  Cronitor is now Monitor.io. Use a scoped API key with `monitor:read` to list monitors. The API version is pinned to 2025-11-28. Add the relevant write permissions only for the resources you plan to manage. Use page and pageSize for monitor lists. Pausing a monitor suppresses alerts.
+
+  Enable signing when adding a webhook in **Settings → Integrations**. Store the one-time secret in `webhook_signature` or set `webhookSecret` for the default tenant. Add the integration to the desired notification lists. Use a separate receiver URL per tenant. See [webhook verification](https://monitor.io/docs/webhook-signatures).
+  Hub can create a signed integration with `integration:read` and `integration:write`. Assign it to notification lists explicitly. Unsubscribe will not force-detach a destination in use. If setup was interrupted after the vendor created the integration, check its state before retrying because the secret appears only once. Monitor creation is limited to heartbeat and job monitors. Report subscriptions are read-only. Use integration labels for webhook destinations and notification list keys for monitor routing. Direct callback URLs are excluded from these operations.
+
+  See the [Cronitor API reference](https://monitor.io/api/openapi.json).
+examples:
+  read:
+    path: monitors.list
+    title: "List monitors."
+    args: {"page":1,"pageSize":1}
+apiExamples:
+  groups.list:
+    args: {"page":1,"pageSize":1}
+  groups.get:
+    args: {"key":"weekly"}
+  groups.create:
+    args: {"body":{"name":"News","key":"weekly"}}
+  groups.update:
+    args: {"key":"weekly","body":{"name":"News"}}
+  groups.remove:
+    args: {"key":"weekly"}
+  environments.list:
+    args: {"page":1,"pageSize":1}
+  environments.get:
+    args: {"key":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  environments.create:
+    args: {"body":{"name":"News","key":"weekly"}}
+  environments.update:
+    args: {"key":"weekly","body":{"name":"News"}}
+  environments.remove:
+    args: {"key":"weekly"}
+  notifications.list:
+    args: {"page":1,"pageSize":1}
+  notifications.get:
+    args: {"key":"weekly"}
+  notifications.create:
+    args: {"body":{"name":"News","key":"weekly","notifications":{"slack":["weekly"]}}}
+  notifications.update:
+    args: {"key":"weekly","body":{"name":"News"}}
+  notifications.remove:
+    args: {"key":"weekly"}
+  metrics.series:
+    args: {"monitor":["nightly-backup"],"field":["run_count","fail_count"],"time":"24h"}
+  metrics.aggregates:
+    args: {"monitor":["nightly-backup"],"field":["run_count","fail_count"],"time":"24h"}
+  integrations.list:
+    args: {"page":1,"pageSize":1}
+  integrations.services:
+    args: {}
+  errorApps.list:
+    args: {"page":1,"pageSize":1}
+  errorApps.get:
+    args: {"key":"weekly"}
+  errors.list:
+    args: {"page":1,"pageSize":1}
+  errors.get:
+    args: {"key":"weekly"}
+  errors.update:
+    args: {"key":"weekly","body":{"status":"open"}}
+  issues.list:
+    args: {"page":1,"pageSize":1}
+  issues.create:
+    args: {"body":{"name":"News"}}
+  issues.get:
+    args: {"key":"weekly"}
+  issues.replace:
+    args: {"key":"weekly","body":{"name":"News"}}
+  issues.remove:
+    args: {"key":"weekly"}
+  issues.bulk:
+    args: {"body":{"action":"assign_to","issues":["weekly"]}}
+  maintenance.list:
+    args: {"page":1,"pageSize":1}
+  maintenance.create:
+    args: {"body":{"end":"2026-01-01T00:00:00Z","name":"News","start":"2026-01-01T00:00:00Z"}}
+  maintenance.get:
+    args: {"key":"weekly"}
+  maintenance.update:
+    args: {"key":"weekly","body":{"name":"News"}}
+  maintenance.remove:
+    args: {"key":"weekly"}
+  monitors.list:
+    args: {"page":1,"pageSize":1}
+  monitors.create:
+    args: {"body":{"key":"weekly","name":"News","type":"heartbeat"}}
+  monitors.get:
+    args: {"code":"weekly"}
+  monitors.remove:
+    args: {"code":"weekly"}
+  monitors.pause:
+    args: {"code":"weekly"}
+  monitors.pauseFor:
+    args: {"code":"weekly","hours":"2"}
+  reports.list:
+    args: {"page":1,"pageSize":1}
+  reports.get:
+    args: {"key":"weekly"}
+  siteErrors.list:
+    args: {"page":1,"pageSize":1}
+  siteErrors.get:
+    args: {"key":"weekly"}
+  sites.list:
+    args: {"page":1,"pageSize":1}
+  sites.create:
+    args: {"body":{"name":"News"}}
+  sites.get:
+    args: {"key":"weekly"}
+  sites.replace:
+    args: {"key":"weekly","body":{"name":"News"}}
+  sites.remove:
+    args: {"key":"weekly"}
+  components.list:
+    args: {"page":1,"pageSize":1}
+  components.create:
+    args: {"body":{"name":"News"}}
+  components.get:
+    args: {"key":"weekly"}
+  components.replace:
+    args: {"key":"weekly","body":{"name":"News"}}
+  components.remove:
+    args: {"key":"weekly"}
+  statusPages.list:
+    args: {"page":1,"pageSize":1}
+  statusPages.create:
+    args: {"body":{"hosted_subdomain":"weekly","name":"News"}}
+  statusPages.get:
+    args: {"key":"weekly"}
+  statusPages.replace:
+    args: {"key":"weekly","body":{"hosted_subdomain":"weekly","name":"News"}}
+  statusPages.remove:
+    args: {"key":"weekly"}
+  groups.pause:
+    args: {"key":"weekly"}
+  groups.pauseFor:
+    args: {"key":"weekly","hours":"2"}
