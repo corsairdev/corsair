@@ -29,6 +29,7 @@ function retryAfter(response: Response) {
 	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	credential: string,
 	request: Request,
@@ -97,6 +98,7 @@ export async function send(
 		}
 	}
 	try {
+		// Keep the decoded value untrusted until its schema succeeds.
 		return (await response.json()) as unknown;
 	} catch {
 		throw new Error('Expected JSON from Greptile.');
@@ -106,8 +108,10 @@ export async function send(
 const envelope = z.object({
 	jsonrpc: z.literal('2.0'),
 	id: z.int(),
+	// Each MCP tool defines its own result keys. The tool-specific schema runs after unwrapping the envelope.
 	result: z.record(z.string(), z.unknown()),
 });
+// The JSON-RPC caller supplies the correlation ID. Compare it by identity without coercion.
 async function readRpc(response: Response, id: unknown) {
 	if (!response.headers.get('content-type')?.includes('text/event-stream')) {
 		const message = envelope.parse(await response.json());
@@ -203,6 +207,7 @@ async function knowledge(
 	const value = call.data.result;
 	if (value.structuredContent) return value.structuredContent;
 	try {
+		// Keep the decoded value untrusted until its schema succeeds.
 		return JSON.parse(value.content?.[0]?.text ?? '') as unknown;
 	} catch {
 		throw new Error('Invalid Greptile knowledge response.');

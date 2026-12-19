@@ -21,7 +21,7 @@ pnpm add @corsair-dev/greptile
 | `repositories.get` | `greptile.api.repositories.get` | `read` | Get connected repository metadata |
 | `repositories.list` | `greptile.api.repositories.list` | `read` | Find connected repositories by name or remote |
 | `reviews.create` | `greptile.api.reviews.create` | `destructive` | Start a billable review of a pull request, two pushed commits or a diff. Posting on a pull request is opt-in. |
-| `reviews.findings` | `greptile.api.reviews.findings` | `read` | List findings by review, custom rule or repository and merge request. |
+| `reviews.findings` | `greptile.api.reviews.findings` | `read` | Give a reviewId by itself, a customRuleId, or both repositoryId and mergeRequestKey. The last pair can also be restricted by customRuleId. |
 | `reviews.get` | `greptile.api.reviews.get` | `read` | Check review progress and confidence without review content |
 | `reviews.list` | `greptile.api.reviews.list` | `read` | List recent review metadata for a repository or pull request |
 | `reviews.settings` | `greptile.api.reviews.settings` | `read` | Read effective review preferences for the organization or repository |
@@ -34,7 +34,7 @@ pnpm add @corsair-dev/greptile
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store a Greptile API key for each tenant or account before its first call.
 
 ## Webhooks
 

@@ -80,6 +80,8 @@ await corsair.greptile.api.knowledge.documents({ namespaceId: 'owner/repo', offs
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `truncated` | `boolean` | No | — |
+| `truncationReason` | `string \| null` | No | — |
 | `total` | `number` | Yes | — |
 | `returned` | `number` | Yes | — |
 | `namespaceId` | `string` | Yes | — |
@@ -117,6 +119,8 @@ await corsair.greptile.api.knowledge.get({ namespaceId: 'owner/repo', path: 'doc
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `truncated` | `boolean` | No | — |
+| `truncationReason` | `string \| null` | No | — |
 | `untrustedContent` | `true` | Yes | — |
 | `notice` | `string` | Yes | — |
 | `document` | `object` | Yes | — |
@@ -167,6 +171,8 @@ await corsair.greptile.api.knowledge.list({ limit: 10, offset: 0 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `truncated` | `boolean` | No | — |
+| `truncationReason` | `string \| null` | No | — |
 | `total` | `number` | Yes | — |
 | `returned` | `number` | Yes | — |
 | `repositories` | `object[]` | Yes | — |
@@ -214,6 +220,11 @@ await corsair.greptile.api.knowledge.search({ namespaceId: 'owner/repo', query: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `truncated` | `boolean` | No | — |
+| `truncationReason` | `string \| null` | No | — |
+| `documentsFailed` | `number` | No | — |
+| `sectionsFailed` | `number` | No | — |
+| `contentTruncated` | `boolean` | No | — |
 | `untrustedContent` | `true` | Yes | — |
 | `notice` | `string` | Yes | — |
 | `total` | `number` | Yes | — |
@@ -473,7 +484,7 @@ await corsair.greptile.api.reviews.create({ repositoryId: 'repo', changeType: 'M
 
 `reviews.findings`
 
-List findings by review, custom rule or repository and merge request.
+Give a reviewId by itself, a customRuleId, or both repositoryId and mergeRequestKey. The last pair can also be restricted by customRuleId.
 
 **Risk:** `read`
 
@@ -491,6 +502,8 @@ await corsair.greptile.api.reviews.findings({ reviewId: 'rev' });
 | `customRuleId` | `string` | No | — |
 | `repositoryId` | `string` | No | — |
 | `mergeRequestKey` | `string` | No | — |
+
+Supply a reviewId alone, or provide both repositoryId and mergeRequestKey. You may filter the merge request by customRuleId. To list findings for a rule across merge requests, supply just customRuleId.
 
 
 
@@ -960,7 +973,7 @@ await corsair.greptile.api.rules.update({ id: 'rule', status: 'ACTIVE' });
 | `body` | `string` | No | — |
 | `status` | `ACTIVE \| INACTIVE \| IGNORED` | No | — |
 | `namespaceId` | `string \| null` | No | — |
-| `scopes` | `Record<string, JsonValue>` | No | — |
+| `scopes` | `Record<string, JsonValue> \| null` | No | — |
 
 
 

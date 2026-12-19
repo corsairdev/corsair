@@ -132,12 +132,18 @@ const counts = {
 };
 const identity = { namespaceId: text, repoName: text };
 const caution = { untrustedContent: z.literal(true), notice: text };
+const completeness = {
+	truncated: z.boolean().optional(),
+	truncationReason: z.string().nullish(),
+};
 export const bases = z.object({
+	...completeness,
 	...counts,
 	repositories: z.array(z.object(identity)),
 	contentGuidance: z.string().optional(),
 });
 export const contents = z.object({
+	...completeness,
 	...counts,
 	...identity,
 	indexPresent: z.boolean(),
@@ -145,6 +151,7 @@ export const contents = z.object({
 	contentGuidance: z.string().optional(),
 });
 export const document = z.object({
+	...completeness,
 	...caution,
 	document: z.object({
 		...identity,
@@ -156,6 +163,10 @@ export const document = z.object({
 	}),
 });
 export const answers = z.object({
+	...completeness,
+	documentsFailed: z.int().nonnegative().optional(),
+	sectionsFailed: z.int().nonnegative().optional(),
+	contentTruncated: z.boolean().optional(),
 	...caution,
 	...counts,
 	...identity,
@@ -211,8 +222,9 @@ export const findings = z
 	.refine(
 		(v) =>
 			Boolean(v.repositoryId) === Boolean(v.mergeRequestKey) &&
-			[v.reviewId, v.customRuleId, v.mergeRequestKey].filter(Boolean).length ===
-				1,
+			(v.reviewId
+				? !v.customRuleId && !v.mergeRequestKey
+				: !!(v.customRuleId || v.mergeRequestKey)),
 	);
 export const findingPage = z.object({
 	items: z.array(
@@ -262,7 +274,7 @@ export const updateRule = id
 		body: ruleBody.optional(),
 		status: z.enum(['ACTIVE', 'INACTIVE', 'IGNORED']).optional(),
 		namespaceId: text.nullish(),
-		scopes: scopes.optional(),
+		scopes: scopes.nullish(),
 	})
 	.refine((v) =>
 		Object.entries(v).some(
@@ -283,6 +295,7 @@ export const rule = z.object({
 	organizationId: text,
 	body: z.string().nullable(),
 	status: lifecycle,
+	// The API returns provider-specific scope maps whose keys vary by rule type.
 	scopes: z.record(z.string(), z.unknown()),
 	greptileGenerated: z.boolean(),
 	enforced: z.boolean(),

@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { operations } from './endpoints';
@@ -562,11 +564,11 @@ it.each([307, 401, 403, 404, 429, 500])(
 	'preserves HTTP %i and retry delay without leaks or replay',
 	async (status) => {
 		const mock = wire().mockResolvedValueOnce(
-			new Response(key, { status, headers: { 'Retry-After': '3' } }),
+			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
 		const failure: unknown = await cases[0]!.call().catch((e: unknown) => e);
 		expect(failure).toBeInstanceOf(ApiError);
-		expect(failure).toMatchObject({ status, retryAfter: 3000 });
+		expect(failure).toMatchObject({ status, retryAfter: 120000 });
 		expect(JSON.stringify(failure)).not.toContain(key);
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
@@ -596,12 +598,16 @@ function resolveKey(
 	hasExplicitAccount?: boolean,
 	saved?: string,
 ) {
+	// The builder only reads these getters. Other key-manager methods require
+	// a configured database and would make this isolation test depend on storage.
 	return build(
 		{
+			authType: 'api_key',
+			options: plugin.options,
 			tenantId,
 			hasExplicitAccount,
 			keys: { get_api_key: async () => saved },
-		} as unknown as Parameters<typeof build>[0],
+		} as Parameters<typeof build>[0],
 		'endpoint',
 	);
 }
@@ -798,4 +804,41 @@ it('never replays a billable attempt after an ambiguous failure', async () => {
 		}),
 	).rejects.toMatchObject({ status: 502 });
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('allows a rule to narrow one merge request and supports a null scope reset', () => {
+	const filter = operations['reviews.findings'].input;
+	const pair = {
+		repositoryId: 'repo',
+		mergeRequestKey: '1',
+		customRuleId: 'rule',
+	};
+	expect(filter.parse(pair)).toEqual(pair);
+	for (const data of [{}, { repositoryId: 'repo' }, { ...pair, reviewId: 'r' }])
+		expect(filter.safeParse(data).success).toBe(false);
+	expect(
+		operations['rules.update'].input.parse({ id: 'r', scopes: null }),
+	).toEqual({ id: 'r', scopes: null });
+});
+it('retains scan limits and incomplete knowledge results', () => {
+	const stats = {
+		truncated: true,
+		truncationReason: 'time_budget',
+		documentsFailed: 1,
+		sectionsFailed: 2,
+		contentTruncated: true,
+	};
+	const result = operations['knowledge.search'].output.parse({
+		...stats,
+		untrustedContent: true,
+		notice: 'untrusted',
+		total: 0,
+		returned: 0,
+		namespaceId: 'ns',
+		repoName: 'repo',
+		query: 'abc',
+		documentsScanned: 1,
+		results: [],
+	});
+	expect(result).toMatchObject(stats);
 });

@@ -4,7 +4,22 @@ import { ApiError } from 'corsair/http';
 export const errorHandlers = {
 	RATE_LIMIT: {
 		match: (error: Error) => error instanceof ApiError && error.status === 429,
-		handler: async () => ({ maxRetries: 0 }),
+		// This client uses fetch directly. Let the endpoint binder handle short
+		// throttles, and leave longer cooldowns and writes to the caller.
+		handler: async (error?: Error, context?: { operation: string }) => {
+			if (
+				!(error instanceof ApiError) ||
+				(error.request.method !== 'GET' &&
+					!context?.operation.startsWith('knowledge.')) ||
+				(error.retryAfter ?? 0) > 60_000
+			)
+				return { maxRetries: 0 };
+			return {
+				maxRetries: 3,
+				retryStrategy: 'exponential_backoff' as const,
+				headersRetryAfterMs: error.retryAfter,
+			};
+		},
 	},
 	AUTH: {
 		match: (error: Error) =>
