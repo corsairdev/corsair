@@ -57,6 +57,8 @@ export async function request(
 		headers.Authorization = auth.key;
 		if (auth.body) headers['Content-Type'] = 'application/json';
 	}
+	// Queue time is separate from the network timeout for each request.
+	await throttle();
 	const init: RequestInit = {
 		body: auth?.body ? JSON.stringify(auth.body) : undefined,
 		method,
@@ -65,7 +67,6 @@ export async function request(
 		credentials: 'omit',
 		signal: AbortSignal.timeout(30000),
 	};
-	await throttle();
 	let response: Response;
 	try {
 		response = await fetch(url.href, init);
