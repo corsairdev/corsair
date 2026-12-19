@@ -127,8 +127,7 @@ function authorNode(author: string) {
 
 /**
  * When a post last changed, for the sitemap's lastmod and JSON-LD dateModified:
- * its last edit, or its publish date when that is later (a post written before
- * the date it was scheduled for).
+ * its content update date, or its publish date when that is later or unset.
  */
 export function postLastModified(post: {
 	publishedAt: string;

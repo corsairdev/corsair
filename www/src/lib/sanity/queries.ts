@@ -18,21 +18,21 @@ export const postFields = /* groq */ `
 export const allPostsQuery = defineQuery(/* groq */ `
   *[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
     ${postMetaFields},
-    "updatedAt": _updatedAt
+    "updatedAt": contentUpdatedAt
   }
 `);
 
 export const allPostsWithBodyQuery = defineQuery(/* groq */ `
   *[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
     ${postFields},
-    "updatedAt": _updatedAt
+    "updatedAt": contentUpdatedAt
   }
 `);
 
 export const postBySlugQuery = defineQuery(/* groq */ `
   *[_type == "post" && slug.current == $slug][0] {
     ${postFields},
-    "updatedAt": _updatedAt,
+    "updatedAt": contentUpdatedAt,
     metaTitle,
     metaDescription,
     targetKeywords,

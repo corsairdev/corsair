@@ -15,7 +15,7 @@ export type BlogPostMeta = {
 	title: string;
 	description: string;
 	publishedAt: string;
-	/** Sanity `_updatedAt`: when the published post last changed. */
+	/** `contentUpdatedAt`: set by hand only when the content really changed. */
 	updatedAt?: string;
 	author: string;
 };

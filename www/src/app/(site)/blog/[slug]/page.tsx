@@ -23,6 +23,7 @@ import { blockText, blogOutline, readingMinutes } from '@/lib/blog-outline';
 import {
 	buildBlogPostJsonLd,
 	faqsVisibleInBody,
+	postLastModified,
 	serializeJsonLd,
 } from '@/lib/blog-seo';
 import { clampMetaDescription } from '@/lib/page-seo';
@@ -90,7 +91,7 @@ export async function generateMetadata({
 			type: 'article',
 			url: `/blog/${post.slug}`,
 			publishedTime: post.publishedAt,
-			modifiedTime: post.updatedAt,
+			modifiedTime: postLastModified(post),
 			authors: [post.author],
 			images: [{ url: image, width: 1200, height: 630 }],
 		},
@@ -132,10 +133,10 @@ export default async function BlogArticlePage({ params }: PageProps) {
 		(!post.body[0] ||
 			firstSentence(blockText(post.body[0])) !==
 				firstSentence(post.description));
+	const lastModified = postLastModified(post);
 	const updated =
-		post.updatedAt &&
-		formatPostDate(post.updatedAt) !== formatPostDate(post.publishedAt)
-			? post.updatedAt
+		formatPostDate(lastModified) !== formatPostDate(post.publishedAt)
+			? lastModified
 			: undefined;
 	const [more, apps] = await Promise.all([
 		getRelatedPosts(post.slug),

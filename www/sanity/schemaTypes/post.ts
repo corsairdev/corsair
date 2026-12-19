@@ -54,6 +54,14 @@ export const postType = defineType({
 			validation: (rule) => rule.required(),
 		}),
 		defineField({
+			name: 'contentUpdatedAt',
+			title: 'Content last updated',
+			type: 'datetime',
+			group: 'content',
+			description:
+				"Set only when the article's content changed in a meaningful way",
+		}),
+		defineField({
 			name: 'coverImage',
 			title: 'Cover image',
 			type: 'image',
