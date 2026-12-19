@@ -1,6 +1,6 @@
 # @corsair-dev/cratesio
 
-Search Rust crates, compare releases, inspect dependencies and owners, and track usage on crates.io.
+Search Rust crates, inspect dependencies, manage release availability, owners and invitations and track usage on crates.io.
 
 ## Install
 
@@ -45,7 +45,7 @@ pnpm add @corsair-dev/cratesio
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Public reads are anonymous. Release and ownership changes require a scoped crates.io token. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 

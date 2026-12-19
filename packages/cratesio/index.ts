@@ -197,6 +197,8 @@ type Schemas = {
 		output: (typeof CratesIOEndpointOutputSchemas)[K];
 	};
 };
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const cratesioEndpointSchemas = Object.fromEntries(
 	(Object.keys(CratesIOEndpointInputSchemas) as CratesIOOperation[]).map(
 		(id) => [
@@ -223,6 +225,19 @@ export function cratesio<const T extends CratesIOPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
+			// Public registry operations never send credentials or depend on their storage.
+			const op = ctx.meteredOperationId;
+			if (
+				op &&
+				!op.startsWith('invitations.') &&
+				![
+					'versions.yank',
+					'versions.unyank',
+					'owners.add',
+					'owners.remove',
+				].includes(op)
+			)
+				return '';
 			let saved: string | null | undefined;
 			try {
 				saved = await ctx.keys?.get_api_key?.();

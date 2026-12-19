@@ -18,6 +18,7 @@ type Endpoint<K extends CratesIOOperation> = CorsairEndpoint<
 >;
 function operation<K extends CratesIOOperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (args: CratesIOEndpointInputs[K], key: string) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (ctx, args) => {
@@ -28,6 +29,7 @@ function operation<K extends CratesIOOperation>(
 		const output = CratesIOEndpointOutputSchemas[id].safeParse(data);
 		if (!output.success)
 			throw new Error('Unexpected response for CratesIO ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as CratesIOEndpointOutputs[K];
 	};
 }

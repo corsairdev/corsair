@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// Credential tests supply partial account contexts to exercise missing getters and keys.
 jest.mock('node:timers/promises', () => ({ setTimeout: async () => {} }));
 
 import { createCorsair } from 'corsair/core';

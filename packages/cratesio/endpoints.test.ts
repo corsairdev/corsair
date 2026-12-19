@@ -1,3 +1,4 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
@@ -12,13 +13,22 @@ const plugin = cratesio();
 const {
 	cratesio: { api },
 } = createCorsair({ plugins: [plugin] });
-function run(id: CratesIOOperation, args: object) {
-	const [group, fn] = id.split('.');
-	const methods = api as unknown as Record<
-		string,
-		Record<string, (input: object) => Promise<unknown>>
-	>;
-	return methods[group!]![fn!]!(args);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function run(id: CratesIOOperation, args: object): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 type Example = {
 	[K in CratesIOOperation]: {
@@ -558,4 +568,19 @@ it('rejects an unexpected registry origin before connecting', async () => {
 	} finally {
 		fetch.mockRestore();
 	}
+});
+
+it('keeps anonymous reads independent of invalid stored credentials', async () => {
+	const invalid = createCorsair({
+		plugins: [cratesio({ key: 'malformed key' })],
+	}).cratesio.api;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ read_only: false, banner_message: null }),
+		);
+	await invalid.registry.status({});
+	expect(
+		new Headers(wire.mock.calls[0]?.[1]?.headers).has('Authorization'),
+	).toBe(false);
 });

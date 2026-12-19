@@ -27,6 +27,7 @@ function retryDelay(value: string | null) {
 export async function get(path: string, query?: Query, host: Host = base) {
 	return request(path, query, host);
 }
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function request(
 	path: string,
 	query: Query = {},
