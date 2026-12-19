@@ -1,0 +1,303 @@
+---
+title: "Xata API reference"
+sidebarTitle: "API"
+description: "API reference for the Xata plugin in Corsair: every `xata.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Catalog
+
+### extensions
+
+`catalog.extensions`
+
+List Xata extensions for an image
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.catalog.extensions({ organization_id: 'org_123', image: 'pg17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `image` | `string` | Yes | — |
+| `region` | `string` | No | — |
+
+GET /organizations/&#123;organizationID&#125;/extensions. Requires image. Returns extension names.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extensions` | `string[]` | Yes | — |
+
+
+
+---
+
+### images
+
+`catalog.images`
+
+List Xata database images
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.catalog.images({ organization_id: 'org_123', region: 'us-east-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `region` | `string` | No | — |
+
+GET /organizations/&#123;organizationID&#125;/images. Optional region. Returns image names.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `string[]` | Yes | — |
+
+
+
+---
+
+### instanceTypes
+
+`catalog.instanceTypes`
+
+List Xata instance types
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.catalog.instanceTypes({ organization_id: 'org_123', region: 'us-east-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `region` | `string` | Yes | — |
+
+GET /organizations/&#123;organizationID&#125;/instanceTypes. Requires region. Returns name and vCPU count.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_types` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instance_types full type">
+
+```text
+{
+  name: string,
+  vcpus: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### regions
+
+`catalog.regions`
+
+List Xata regions
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.catalog.regions({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+GET /organizations/&#123;organizationID&#125;/regions. Returns region ids.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regions` | `string[]` | Yes | — |
+
+
+
+---
+
+## Organizations
+
+### get
+
+`organizations.get`
+
+Get a Xata organization
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.organizations.get({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+GET /organizations/&#123;organizationID&#125;. Returns id and name.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+### keys
+
+`organizations.keys`
+
+List Xata organization API keys
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.organizations.keys({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+GET /organizations/&#123;organizationID&#125;/api-keys. Returns key ids and names. Previews are left out.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### limits
+
+`organizations.limits`
+
+Get Xata project resource limits
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.organizations.limits({ organization_id: 'org_123', project_id: 'proj_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+
+GET /organizations/&#123;organizationID&#125;/projects/&#123;projectID&#125;/limits. Returns branch and instance limits.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_branches` | `number` | Yes | — |
+| `max_instances` | `number` | Yes | — |
+
+
+
+---
+
+### update
+
+`organizations.update`
+
+Rename a Xata organization
+
+**Risk:** `write`
+
+```ts
+await corsair.xata.api.organizations.update({ organization_id: 'org_123', name: 'Acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+PUT /organizations/&#123;organizationID&#125; with the new name. Returns id and name.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
