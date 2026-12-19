@@ -1,0 +1,178 @@
+---
+title: "Patreon plugin"
+sidebarTitle: "Overview"
+description: "Read Patreon campaigns, members, pledges and posts. Manage livestreams and receive signed events for memberships, pledges and posts."
+---
+
+Use **Patreon** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Register a v2 client on [Patreon’s Clients & API Keys page](https://www.patreon.com/portal/registration/register-clients). For your own campaign, paste the **Creator’s Access Token** as your API key. Replace this token when it expires. For other creators, use `oauth_2` with your client ID, client secret and registered redirect URI. Corsair refreshes OAuth tokens automatically. Patreon requires a verified email for sign-in.
+
+Start with `campaigns.list` and use the campaign ID for `members.list` or `posts.list`. A member ID identifies one membership and differs from a user ID. To page through a list, pass `meta.pagination.cursors.next` as `cursor` until that value is absent or null. Use `count` for the page size, up to 1,000. Requests that include pledge history can return at most 500 members per page.
+
+Patreon returns only the fields you request. Each read has a default selection. Supply `fields` to replace it with a mapping from resource type to attribute names, or `fields: {}` for IDs and types alone. Use `include` for relationships such as `currently_entitled_tiers` and request their attributes under `fields.tier`. Related resources appear in `included`. See [the v2 resource reference](https://docs.patreon.com/#apiv2-resources) for field names. Members can hide their identity, so names and contact information can be null.
+
+The default OAuth scopes cover identity, memberships, campaigns, member details, posts and webhook management. Set the plugin’s `scopes` option to request a smaller set. For the three [early-access Live calls](https://docs.patreon.com/#post-api-oauth2-v2-lives), eligible clients can add `campaigns.lives` and `w:campaigns.lives`. Use `pre_live` with a scheduled time or `live` to start immediately. The plugin omits stream keys and RTMP URLs from results.
+
+When automatic subscriptions are enabled, Corsair registers all nine v2 triggers for an account with one campaign. A user token needs `campaigns` and `w:campaigns.webhook`, plus `campaigns.members` and `campaigns.posts` for the corresponding data. To configure delivery manually, use [the webhook portal](https://www.patreon.com/portal/registration/register-webhooks) or `webhooks.create`. Store the signing secret as `webhook_signature` on the account. Only creation can return this secret. Receiver URLs are omitted from results. For multiple tenants, give each tenant a separate URL with `?tenantId=` and a separate secret.
+
+Preserve the original request body and both `X-Patreon-Event` and `X-Patreon-Signature` headers. Patreon signs the body with HMAC-MD5. Its signature has no timestamp and leaves the event header unsigned. Treat events as change notifications, handle retries idempotently and confirm current state before granting or removing access. Handlers return only the resource type, resource ID and campaign reference. The raw delivery can contain private details. Avoid logging it.
+
+**What you get:**
+
+- 14 typed API operations
+- 9 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/patreon better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/patreon better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/patreon better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/patreon better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { patreon } from '@corsair-dev/patreon';
+
+export const corsair = createCorsair({
+	plugins: [
+		patreon({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Patreon API key before the first call: `pnpm corsair setup --plugin=patreon --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+patreon({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Patreon OAuth app.
+
+```ts
+patreon({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'patreon',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List members with their current tiers**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.patreon.api.members.list({
+	campaignId: '12345',
+	count: 50,
+	include: ['currently_entitled_tiers'],
+	fields: {
+		member: ['full_name', 'patron_status'],
+		tier: ['title', 'amount_cents'],
+	},
+});
+```
+
+
+**Subscribe to campaign post notifications**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.patreon.api.webhooks.create({
+	campaignId: '12345',
+	uri: 'https://example.com/hooks/patreon',
+	triggers: ['posts:publish', 'posts:update', 'posts:delete'],
+});
+```
+
+
+See the full list on the [API](/plugins/patreon/api) page.
+
+## Webhooks
+
+This plugin registers **9** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/patreon/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/patreon/api">
+    Every `patreon.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/patreon/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
