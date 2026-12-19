@@ -1,0 +1,835 @@
+import { AuthMissingError, createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import {
+	housecallproEndpointSchemas as contracts,
+	housecallpro,
+} from './index';
+
+const api = createCorsair({ plugins: [housecallpro({ key: 'fixture' })] })
+	.housecallpro.api;
+const mock = () => jest.spyOn(globalThis, 'fetch');
+
+type Name = keyof typeof contracts;
+const examples = (
+	require('./plugin-docs.yaml') as {
+		apiExamples: Record<Name, { args: unknown }>;
+	}
+).apiExamples;
+const replies = require('./responses.json') as Record<Name, unknown>;
+const cases: Record<
+	Name,
+	{
+		invoke: () => Promise<unknown>;
+		method: string;
+		path: string;
+		query: Record<string, string | string[]>;
+		body: unknown;
+		status: number;
+		headers: Record<string, string>;
+	}
+> = {
+	'company.get': {
+		invoke: () => api.company.get({}),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/company',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'company.availability': {
+		invoke: () => api.company.availability({}),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/company/schedule_availability',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'company.bookingWindows': {
+		invoke: () => api.company.bookingWindows({}),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/company/schedule_availability/booking_windows',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'customers.list': {
+		invoke: () => api.customers.list({ page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/customers',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'employees.list': {
+		invoke: () => api.employees.list({ page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/employees',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'jobs.list': {
+		invoke: () =>
+			api.jobs.list({ page: 1, page_size: 10, expand: ['appointments'] }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/jobs',
+		query: { page: '1', page_size: '10', 'expand[]': ['appointments'] },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'estimates.list': {
+		invoke: () => api.estimates.list({ page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/estimates',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'leads.list': {
+		invoke: () => api.leads.list({ page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/leads',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'invoices.list': {
+		invoke: () => api.invoices.list({ page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/invoices',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'events.list': {
+		invoke: () => api.events.list({ page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/events',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'tags.list': {
+		invoke: () => api.tags.list({ page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/tags',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'leadSources.list': {
+		invoke: () => api.leadSources.list({ page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/lead_sources',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'jobTypes.list': {
+		invoke: () => api.jobTypes.list({}),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/job_fields/job_types',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'serviceZones.list': {
+		invoke: () => api.serviceZones.list({ page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/service_zones',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'routes.list': {
+		invoke: () => api.routes.list({ page: 1, per_page: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/routes',
+		query: { page: '1', per_page: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'pipeline.list': {
+		invoke: () =>
+			api.pipeline.list({ resource_type: 'job', page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/pipeline/statuses',
+		query: { resource_type: 'job', page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'services.list': {
+		invoke: () => api.services.list({ page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/api/price_book/services',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'materials.list': {
+		invoke: () =>
+			api.materials.list({
+				material_category_uuid: 'cat_123',
+				page: 1,
+				page_size: 10,
+			}),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/api/price_book/materials',
+		query: { material_category_uuid: 'cat_123', page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'materialCategories.list': {
+		invoke: () => api.materialCategories.list({ page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/api/price_book/material_categories',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'leadItems.list': {
+		invoke: () =>
+			api.leadItems.list({ lead_id: 'ref_123', page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/leads/ref_123/line_items',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'estimateItems.list': {
+		invoke: () =>
+			api.estimateItems.list({
+				estimate_id: 'ref_123',
+				option_id: 'ref_123',
+				page: 1,
+				page_size: 10,
+			}),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/estimates/ref_123/options/ref_123/line_items',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'customers.get': {
+		invoke: () => api.customers.get({ customer_id: 'ref_123' }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/customers/ref_123',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'jobs.get': {
+		invoke: () => api.jobs.get({ id: 'ref_123' }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/jobs/ref_123',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'estimates.get': {
+		invoke: () => api.estimates.get({ estimate_id: 'ref_123' }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/estimates/ref_123',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'leads.get': {
+		invoke: () => api.leads.get({ id: 'ref_123' }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/leads/ref_123',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'events.get': {
+		invoke: () => api.events.get({ event_id: 'ref_123' }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/events/ref_123',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'invoices.get': {
+		invoke: () => api.invoices.get({ uuid: 'ref_123' }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/api/invoices/ref_123',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'addresses.get': {
+		invoke: () =>
+			api.addresses.get({ customer_id: 'ref_123', address_id: 'ref_123' }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/customers/ref_123/addresses/ref_123',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'addresses.list': {
+		invoke: () =>
+			api.addresses.list({ customer_id: 'ref_123', page: 1, page_size: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/customers/ref_123/addresses',
+		query: { page: '1', page_size: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'addresses.create': {
+		invoke: () =>
+			api.addresses.create({
+				customer_id: 'ref_123',
+				body: {
+					street: '1 Example Ave',
+					city: 'New York',
+					state: 'NY',
+					zip: '10001',
+					country: 'US',
+				},
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/customers/ref_123/addresses',
+		query: {},
+		body: {
+			street: '1 Example Ave',
+			city: 'New York',
+			state: 'NY',
+			zip: '10001',
+			country: 'US',
+		},
+		status: 200,
+		headers: {},
+	},
+	'customers.create': {
+		invoke: () =>
+			api.customers.create({
+				body: {
+					first_name: 'Example',
+					last_name: 'Customer',
+					notifications_enabled: false,
+				},
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/customers',
+		query: {},
+		body: {
+			first_name: 'Example',
+			last_name: 'Customer',
+			notifications_enabled: false,
+		},
+		status: 201,
+		headers: {},
+	},
+	'customers.update': {
+		invoke: () =>
+			api.customers.update({
+				customer_id: 'ref_123',
+				body: { company: 'Example' },
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/customers/ref_123',
+		query: {},
+		body: { company: 'Example' },
+		status: 200,
+		headers: {},
+	},
+	'tags.create': {
+		invoke: () => api.tags.create({ body: { name: 'Referral' } }),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/tags',
+		query: {},
+		body: { name: 'Referral' },
+		status: 201,
+		headers: {},
+	},
+	'tags.update': {
+		invoke: () =>
+			api.tags.update({ tag_id: 'ref_123', body: { name: 'Referral' } }),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/tags/ref_123',
+		query: {},
+		body: { name: 'Referral' },
+		status: 200,
+		headers: {},
+	},
+	'leadSources.create': {
+		invoke: () => api.leadSources.create({ body: { name: 'Referral' } }),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/lead_sources',
+		query: {},
+		body: { name: 'Referral' },
+		status: 201,
+		headers: {},
+	},
+	'leadSources.update': {
+		invoke: () =>
+			api.leadSources.update({
+				lead_source_id: 'ref_123',
+				body: { name: 'Referral' },
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/lead_sources/ref_123',
+		query: {},
+		body: { name: 'Referral' },
+		status: 200,
+		headers: {},
+	},
+	'jobTypes.create': {
+		invoke: () => api.jobTypes.create({ body: { name: 'Referral' } }),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/job_fields/job_types',
+		query: {},
+		body: { name: 'Referral' },
+		status: 200,
+		headers: {},
+	},
+	'jobTypes.update': {
+		invoke: () =>
+			api.jobTypes.update({
+				job_type_id: 'ref_123',
+				body: { name: 'Referral' },
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/job_fields/job_types/ref_123',
+		query: {},
+		body: { name: 'Referral' },
+		status: 200,
+		headers: {},
+	},
+	'jobs.invoices': {
+		invoke: () => api.jobs.invoices({ job_id: 'ref_123' }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/jobs/ref_123/invoices',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'appointments.list': {
+		invoke: () => api.appointments.list({ job_id: 'ref_123' }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/jobs/ref_123/appointments',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'jobItems.list': {
+		invoke: () => api.jobItems.list({ job_id: 'ref_123' }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/jobs/ref_123/line_items',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'jobs.create': {
+		invoke: () =>
+			api.jobs.create({
+				body: {
+					customer_id: 'cus_1',
+					address_id: 'adr_1',
+					notes: 'Inspect fan',
+				},
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/jobs',
+		query: {},
+		body: { customer_id: 'cus_1', address_id: 'adr_1', notes: 'Inspect fan' },
+		status: 201,
+		headers: {},
+	},
+	'leads.create': {
+		invoke: () =>
+			api.leads.create({
+				body: { customer_id: 'cus_1', note: 'Estimate requested' },
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/leads',
+		query: {},
+		body: { customer_id: 'cus_1', note: 'Estimate requested' },
+		status: 201,
+		headers: {},
+	},
+	'jobItems.create': {
+		invoke: () =>
+			api.jobItems.create({
+				job_id: 'ref_123',
+				body: { name: 'Inspection', quantity: 1, unit_price: 5000 },
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/jobs/ref_123/line_items',
+		query: {},
+		body: { name: 'Inspection', quantity: 1, unit_price: 5000 },
+		status: 201,
+		headers: {},
+	},
+	'jobNotes.create': {
+		invoke: () =>
+			api.jobNotes.create({
+				job_id: 'ref_123',
+				body: { content: 'Inspection' },
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/jobs/ref_123/notes',
+		query: {},
+		body: { content: 'Inspection' },
+		status: 201,
+		headers: {},
+	},
+	'jobNotes.delete': {
+		invoke: () =>
+			api.jobNotes.delete({ job_id: 'ref_123', note_id: 'ref_123' }),
+		method: 'DELETE',
+		path: 'https://api.housecallpro.com/jobs/ref_123/notes/ref_123',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'estimateNotes.create': {
+		invoke: () =>
+			api.estimateNotes.create({
+				estimate_id: 'ref_123',
+				option_id: 'ref_123',
+				body: { content: 'Inspection' },
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/estimates/ref_123/options/ref_123/notes',
+		query: {},
+		body: { content: 'Inspection' },
+		status: 201,
+		headers: {},
+	},
+	'estimateNotes.delete': {
+		invoke: () =>
+			api.estimateNotes.delete({
+				estimate_id: 'ref_123',
+				option_id: 'ref_123',
+				note_id: 'ref_123',
+			}),
+		method: 'DELETE',
+		path: 'https://api.housecallpro.com/estimates/ref_123/options/ref_123/notes/ref_123',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'jobTags.add': {
+		invoke: () =>
+			api.jobTags.add({ job_id: 'ref_123', body: { tag_id: 'tag_1' } }),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/jobs/ref_123/tags',
+		query: {},
+		body: { tag_id: 'tag_1' },
+		status: 201,
+		headers: {},
+	},
+	'jobTags.remove': {
+		invoke: () => api.jobTags.remove({ job_id: 'ref_123', tag_id: 'ref_123' }),
+		method: 'DELETE',
+		path: 'https://api.housecallpro.com/jobs/ref_123/tags/ref_123',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'appointments.create': {
+		invoke: () =>
+			api.appointments.create({
+				job_id: 'ref_123',
+				body: {
+					start_time: '2030-04-09T14:00:00Z',
+					end_time: '2030-04-09T15:00:00Z',
+					dispatched_employees_ids: ['emp_1'],
+				},
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/jobs/ref_123/appointments',
+		query: {},
+		body: {
+			start_time: '2030-04-09T14:00:00Z',
+			end_time: '2030-04-09T15:00:00Z',
+			dispatched_employees_ids: ['emp_1'],
+		},
+		status: 201,
+		headers: {},
+	},
+	'appointments.update': {
+		invoke: () =>
+			api.appointments.update({
+				job_id: 'ref_123',
+				appointment_id: 'ref_123',
+				body: {
+					start_time: '2030-04-09T14:00:00Z',
+					end_time: '2030-04-09T15:00:00Z',
+					dispatched_employees_ids: ['emp_1'],
+				},
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/jobs/ref_123/appointments/ref_123',
+		query: {},
+		body: {
+			start_time: '2030-04-09T14:00:00Z',
+			end_time: '2030-04-09T15:00:00Z',
+			dispatched_employees_ids: ['emp_1'],
+		},
+		status: 200,
+		headers: {},
+	},
+	'appointments.delete': {
+		invoke: () =>
+			api.appointments.delete({ job_id: 'ref_123', appointment_id: 'ref_123' }),
+		method: 'DELETE',
+		path: 'https://api.housecallpro.com/jobs/ref_123/appointments/ref_123',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'jobs.schedule': {
+		invoke: () =>
+			api.jobs.schedule({
+				job_id: 'ref_123',
+				body: {
+					start_time: '2030-04-09T14:00:00Z',
+					end_time: '2030-04-09T15:00:00Z',
+					notify: false,
+					notify_pro: false,
+				},
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/jobs/ref_123/schedule',
+		query: {},
+		body: {
+			start_time: '2030-04-09T14:00:00Z',
+			end_time: '2030-04-09T15:00:00Z',
+			notify: false,
+			notify_pro: false,
+		},
+		status: 200,
+		headers: {},
+	},
+	'jobs.unschedule': {
+		invoke: () => api.jobs.unschedule({ job_id: 'ref_123' }),
+		method: 'DELETE',
+		path: 'https://api.housecallpro.com/jobs/ref_123/schedule',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'jobs.dispatch': {
+		invoke: () =>
+			api.jobs.dispatch({
+				job_id: 'ref_123',
+				body: { dispatched_employees: [{ employee_id: 'emp_1' }] },
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/jobs/ref_123/dispatch',
+		query: {},
+		body: { dispatched_employees: [{ employee_id: 'emp_1' }] },
+		status: 200,
+		headers: {},
+	},
+	'webhooks.subscribe': {
+		invoke: () => api.webhooks.subscribe({}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/webhooks/subscription',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'webhooks.unsubscribe': {
+		invoke: () => api.webhooks.unsubscribe({}),
+		method: 'DELETE',
+		path: 'https://api.housecallpro.com/webhooks/subscription',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+};
+it.each(Object.keys(cases) as Name[])(
+	'checks %s through createCorsair',
+	async (name) => {
+		const c = cases[name];
+		expect(contracts[name].input.safeParse(examples[name].args).success).toBe(
+			true,
+		);
+		const value = replies[name];
+		const wire = mock().mockResolvedValueOnce(
+			value === null
+				? new Response(null, { status: c.status })
+				: Response.json(value, { status: c.status }),
+		);
+		const result = await c.invoke();
+		expect(result).toEqual(
+			contracts[name].output.parse(value ?? { status: c.status }),
+		);
+		const [target, init] = wire.mock.calls.at(-1) ?? [];
+		const url = new URL(String(target));
+		expect(url.origin + url.pathname).toBe(c.path);
+		expect(init).toMatchObject({
+			method: c.method,
+			redirect: 'manual',
+			credentials: 'omit',
+		});
+		const headers = new Headers(init?.headers);
+		expect(headers.get('authorization')).toBe('Token fixture');
+		for (const [k, v] of Object.entries(c.headers))
+			expect(headers.get(k)).toBe(v);
+		const params = new URLSearchParams();
+		for (const [k, v] of Object.entries(c.query))
+			for (const val of [v].flat()) params.append(k, val);
+		expect([...url.searchParams].sort()).toEqual([...params].sort());
+		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+			c.body,
+		);
+	},
+);
+it('keeps status and retry delay without returning vendor errors or following redirects', async () => {
+	const wire = mock();
+	for (const status of [429, 302, 500]) {
+		wire.mockResolvedValueOnce(
+			Response.json(
+				{ error: 'sensitive' },
+				{
+					status,
+					headers: { 'Retry-After': '4', location: 'https://example.org/' },
+				},
+			),
+		);
+		const failed = await cases['addresses.create']
+			.invoke()
+			.catch((e: unknown) => e);
+		expect(failed).toBeInstanceOf(ApiError);
+		expect(failed).toMatchObject({ status, retryAfter: 4000 });
+		expect(JSON.stringify(failed)).not.toContain('sensitive');
+	}
+	expect(
+		wire.mock.calls.filter(
+			([url]) => String(url) === cases['addresses.create'].path,
+		),
+	).toHaveLength(3);
+});
+it('rejects malformed results for every contract', () => {
+	for (const op of Object.values(contracts)) {
+		expect(op.output.safeParse({ invalid: true }).success).toBe(false);
+		expect(op.input.safeParse({ unexpected: true }).success).toBe(false);
+	}
+});
+it('sanitizes malformed JSON and transport failures', async () => {
+	mock()
+		.mockResolvedValueOnce(new Response('<sensitive>'))
+		.mockRejectedValueOnce(new Error('sensitive'))
+		.mockResolvedValueOnce(Response.json({ invalid: true }));
+	for (let i = 0; i < 3; i++)
+		await expect(cases['company.get'].invoke()).rejects.toThrow(/response/);
+});
+
+it('accepts the second no-pipeline example from the v1 specification', () => {
+	expect(
+		contracts['pipeline.list'].output.safeParse({
+			page: 1,
+			page_size: 10,
+			total_pages: 0,
+			total_items: 0,
+			statuses: [],
+		}).success,
+	).toBe(true);
+});
+it('does not reuse the default token across tenants or selected accounts', async () => {
+	const app = createCorsair({
+		plugins: [housecallpro({ key: 'personal' })],
+		multiTenancy: true,
+	});
+	const wire = mock();
+	await expect(
+		app.withTenant('other').housecallpro.api.company.get({}),
+	).rejects.toBeInstanceOf(AuthMissingError);
+	await expect(
+		app
+			.withTenant('default', { accounts: { housecallpro: 'another' } })
+			.housecallpro.api.company.get({}),
+	).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
+});
+it('refreshes partner OAuth grants without switching to token authentication', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'housecallpro', 'north');
+		const app = createCorsair({
+			plugins: [housecallpro({ authType: 'oauth_2', key: 'personal' })],
+			database: db,
+			kek: Buffer.alloc(32, 4).toString('base64'),
+			multiTenancy: true,
+		});
+		const account = app.withTenant('north').housecallpro;
+		await app.keys.housecallpro.issue_new_dek();
+		await app.keys.housecallpro.set_client_id('test-client');
+		await app.keys.housecallpro.set_client_secret('test-secret');
+		await app.keys.housecallpro.set_redirect_url('https://example.org/oauth');
+		await account.keys.issue_new_dek();
+		await account.keys.set_access_token('first');
+		await account.keys.set_refresh_token('refresh');
+		const wire = mock()
+			.mockResolvedValueOnce(Response.json({}, { status: 401 }))
+			.mockResolvedValueOnce(
+				Response.json({
+					access_token: 'second',
+					refresh_token: 'rotated',
+					expires_in: 3600,
+				}),
+			)
+			.mockResolvedValueOnce(Response.json(replies['company.get']));
+		await account.api.company.get({});
+		expect(wire.mock.calls[1]?.[0]).toBe(
+			'https://api.housecallpro.com/oauth/token',
+		);
+		expect(JSON.parse(String(wire.mock.calls[1]?.[1]?.body))).toMatchObject({
+			grant_type: 'refresh_token',
+			redirect_uri: 'https://example.org/oauth',
+		});
+		expect(
+			wire.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual(['Bearer first', null, 'Bearer second']);
+		expect(await account.keys.get_refresh_token()).toBe('rotated');
+	} finally {
+		cleanup();
+	}
+});
