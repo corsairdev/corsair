@@ -1,0 +1,153 @@
+---
+title: "Ticket Tailor plugin"
+sidebarTitle: "Overview"
+description: "Manage Ticket Tailor events, orders, tickets, check-ins, memberships, discounts and vouchers. Receive signed updates from the box office."
+---
+
+Use **Ticket Tailor** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In Ticket Tailor, open **Settings → API** in the box office you want to connect and create a key. Use the smallest set of roles you need. `account.getApiKey` checks the key and lists its roles. The public `account.ping` operation tests availability without sending your key. The `customer_data` role controls access to personal details.
+
+Use `events.list` for the box office calendar or `occurrences.list` for a single series. Pass the last ID as `starting_after` to move forward or the first as `ending_before` to move back. Pages hold up to 100 items. Date filters such as `start_at.gte` use Unix seconds. `ordersV2` includes transactions and payment plans. `orders` uses the v1 representation.
+
+Place fields for a change under `body`. The plugin encodes them as form data. Prices and fees use minor currency units. Issuing a ticket costs one credit even for a free event. Voiding a ticket is permanent and does not refund the order. File uploads for product images and membership photos are omitted. Protected access codes are removed from responses.
+
+In **Settings → API → Webhooks**, select each event and enter a tenant-specific HTTPS URL. Ticket Tailor registers webhooks in the dashboard. Save the signing secret as `webhook_signature` on that account, or use `webhookSecret` on the default tenant. Separate multiple secrets with commas. Supply the original request body to `processWebhook`. The plugin checks the signature and a five-minute clock tolerance. Use the delivery ID to detect retries. The handler returns only IDs, event type and creation time in its typed response. Keep the original body private. Fetch customer details separately with the corresponding read operation.
+
+See the [REST reference](https://developers.tickettailor.com/docs/api/ticket-tailor-api/) and [webhook settings](https://developers.tickettailor.com/docs/webhook/configuration/).
+
+**What you get:**
+
+- 85 typed API operations
+- 11 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/tickettailor better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/tickettailor better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/tickettailor better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/tickettailor better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { tickettailor } from '@corsair-dev/tickettailor';
+
+export const corsair = createCorsair({
+	plugins: [
+		tickettailor({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Ticket Tailor API key before the first call: `pnpm corsair setup --plugin=tickettailor --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+tickettailor({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'tickettailor',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List published events**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tickettailor.api.events.list({ limit: 5, status: 'published' });
+```
+
+
+**Create a draft event series**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tickettailor.api.eventSeries.create({
+	body: { name: 'Garden concert' },
+});
+```
+
+
+See the full list on the [API](/plugins/tickettailor/api) page.
+
+## Webhooks
+
+This plugin registers **11** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/tickettailor/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/tickettailor/api">
+    Every `tickettailor.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/tickettailor/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
