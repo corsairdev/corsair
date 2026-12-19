@@ -20,6 +20,7 @@ type Endpoint<K extends PyPIOperation> = CorsairEndpoint<
 >;
 function operation<K extends PyPIOperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (args: PyPIEndpointInputs[K]) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (_ctx, args) => {
@@ -29,6 +30,7 @@ function operation<K extends PyPIOperation>(
 		const data = await run(input.data as PyPIEndpointInputs[K]);
 		const output = PyPIEndpointOutputSchemas[id].safeParse(data);
 		if (!output.success) throw new Error('Unexpected response for PyPI ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as PyPIEndpointOutputs[K];
 	};
 }

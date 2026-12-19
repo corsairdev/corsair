@@ -171,6 +171,7 @@ const provenance = z.object({
 					repository: optional,
 					workflow: optional,
 					environment: optional,
+					// Attestation claims and transparency log entries depend on the publisher and log format.
 					claims: z.record(z.string(), z.unknown()).nullish(),
 				})
 				.passthrough(),

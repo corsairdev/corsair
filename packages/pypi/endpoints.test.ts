@@ -1,3 +1,4 @@
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { PyPIOperation } from './index';
@@ -90,14 +91,14 @@ const parsedFeed = {
 const simple = '/simple/demo-pkg/';
 const cases: {
 	id: PyPIOperation;
-	args: object;
+	invoke: () => Promise<object>;
 	path: string;
 	reply: object | string | null;
 	result: object;
 }[] = [
 	{
 		id: 'projects.get',
-		args: project,
+		invoke: () => api.projects.get(project),
 		path: '/pypi/demo-pkg/json',
 		reply: {
 			...metadata,
@@ -108,78 +109,76 @@ const cases: {
 	},
 	{
 		id: 'releases.get',
-		args: release,
+		invoke: () => api.releases.get(release),
 		path: '/pypi/demo-pkg/1!2.0%2Bbuild.3/json',
 		reply: metadata,
 		result: metadata,
 	},
 	{
 		id: 'releases.list',
-		args: { ...project, limit: 1 },
+		invoke: () => api.releases.list({ ...project, limit: 1 }),
 		path: simple,
 		reply: index,
 		result: { ...header, versions: ['1.0'], nextOffset: 1, total: 2 },
 	},
 	{
 		id: 'files.list',
-		args: { ...project, kind: 'wheel', limit: 1 },
+		invoke: () => api.files.list({ ...project, kind: 'wheel', limit: 1 }),
 		path: simple,
 		reply: index,
 		result: { ...header, files: [file], nextOffset: null, total: 1 },
 	},
 	{
 		id: 'files.get',
-		args: { ...project, filename },
+		invoke: () => api.files.get({ ...project, filename }),
 		path: simple,
 		reply: index,
 		result: file,
 	},
 	{
 		id: 'index.check',
-		args: project,
+		invoke: () => api.index.check(project),
 		path: simple,
 		reply: null,
 		result: { modified: true, serial: 102, etag: '"tag"' },
 	},
 	{
 		id: 'integrity.getProvenance',
-		args: { ...release, filename },
+		invoke: () => api.integrity.getProvenance({ ...release, filename }),
 		path: '/integrity/demo-pkg/1!2.0%2Bbuild.3/' + filename + '/provenance',
 		reply: provenance,
 		result: provenance,
 	},
-	{ id: 'stats.get', args: {}, path: '/stats/', reply: stats, result: stats },
+	{
+		id: 'stats.get',
+		invoke: () => api.stats.get({}),
+		path: '/stats/',
+		reply: stats,
+		result: stats,
+	},
 	{
 		id: 'feeds.newProjects',
-		args: {},
+		invoke: () => api.feeds.newProjects({}),
 		path: '/rss/packages.xml',
 		reply: rss,
 		result: parsedFeed,
 	},
 	{
 		id: 'feeds.latestReleases',
-		args: {},
+		invoke: () => api.feeds.latestReleases({}),
 		path: '/rss/updates.xml',
 		reply: rss,
 		result: parsedFeed,
 	},
 	{
 		id: 'feeds.projectReleases',
-		args: project,
+		invoke: () => api.feeds.projectReleases(project),
 		path: '/rss/project/demo-pkg/releases.xml',
 		reply: rss,
 		result: parsedFeed,
 	},
 ];
 
-function request(id: PyPIOperation, input: object) {
-	const [group, method] = id.split('.');
-	const methods = api as unknown as Record<
-		string,
-		Record<string, (input: object) => Promise<unknown>>
-	>;
-	return methods[group!]![method!]!(input);
-}
 function mock() {
 	return jest
 		.spyOn(globalThis, 'fetch')
@@ -215,7 +214,7 @@ it.each(cases)(
 					? new Response(c.reply)
 					: Response.json(c.reply);
 		const fetcher = mock().mockResolvedValueOnce(response);
-		await expect(request(c.id, c.args)).resolves.toEqual(c.result);
+		await expect(c.invoke()).resolves.toEqual(c.result);
 		expect(fetcher).toHaveBeenCalledTimes(1);
 		const [url, init] = fetcher.mock.calls[0]!;
 		expect(url).toBe('https://pypi.org' + c.path);
@@ -292,21 +291,33 @@ it('reads a project index without following the distribution or the publisher UR
 	expect(fetcher).toHaveBeenCalledTimes(1);
 });
 it.each([
-	['projects.get', { project: '..' }],
-	['projects.get', { project: '-' }],
-	['files.list', { project: '', offset: -1 }],
-	['files.list', { ...project, limit: 501 }],
-	['releases.get', { ...project, version: '../' }],
-	['integrity.getProvenance', { ...release, filename: '..%2fprivate' }],
-	['files.get', { ...project, filename: '../a.whl' }],
-	['index.check', { etag: '"a"\r\nx:y' }],
-	['index.check', { project: '../simple' }],
-	['feeds.newProjects', { project: 'unexpected' }],
-] as const)('rejects invalid %s input before transport', async (id, args) => {
-	const fetcher = mock();
-	await expect(request(id, args)).rejects.toThrow();
-	expect(fetcher).not.toHaveBeenCalled();
-});
+	['projects.get', () => api.projects.get({ project: '..' })],
+	['projects.get', () => api.projects.get({ project: '-' })],
+	['files.list', () => api.files.list({ project: '', offset: -1 })],
+	['files.list', () => api.files.list({ ...project, limit: 501 })],
+	['releases.get', () => api.releases.get({ ...project, version: '../' })],
+	[
+		'integrity.getProvenance',
+		() => api.integrity.getProvenance({ ...release, filename: '..%2fprivate' }),
+	],
+	['files.get', () => api.files.get({ ...project, filename: '../a.whl' })],
+	['index.check', () => api.index.check({ etag: '"a"\r\nx:y' })],
+	['index.check', () => api.index.check({ project: '../simple' })],
+	[
+		'feeds.newProjects',
+		() => {
+			// @ts-expect-error Check runtime validation when a JS caller supplies a stray key.
+			return api.feeds.newProjects({ project: 'unexpected' });
+		},
+	],
+] as const)(
+	'rejects invalid %s input before transport',
+	async (_id, invoke) => {
+		const fetcher = mock();
+		await expect(invoke()).rejects.toThrow();
+		expect(fetcher).not.toHaveBeenCalled();
+	},
+);
 
 it.each([302, 404, 429, 503])(
 	'preserves %i and retry information and hides raw response text',

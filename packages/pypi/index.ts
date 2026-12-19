@@ -86,6 +86,8 @@ type Schemas = {
 		output: (typeof PyPIEndpointOutputSchemas)[K];
 	};
 };
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const pypiEndpointSchemas = Object.fromEntries(
 	(Object.keys(PyPIEndpointInputSchemas) as PyPIOperation[]).map((id) => [
 		id,
