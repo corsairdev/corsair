@@ -36,7 +36,7 @@ pnpm add @corsair-dev/datacite
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Public reads are anonymous. For the Member API, configure a repository API key or a repository ID and password for the account, directly or through a configured Corsair Hub.
 
 ## Webhooks
 

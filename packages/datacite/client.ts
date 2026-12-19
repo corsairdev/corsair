@@ -131,6 +131,7 @@ async function send({ method, path, query, key, attributes }: Request) {
 	}
 	const data = await body(response, 16 * 1024 * 1024);
 	try {
+		// Keep the decoded value untrusted until its schema succeeds.
 		return JSON.parse(data) as unknown;
 	} catch {
 		throw new Error('Invalid JSON from DataCite');

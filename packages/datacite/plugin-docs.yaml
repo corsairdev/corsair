@@ -3,6 +3,7 @@ domain: datacite.org
 category: data
 description: "Search DataCite records, trace DOI history and repository prefixes, reserve drafts, update metadata and register or publish DOIs."
 recommendedAuth: api_key
+readmeAuthLine: "Public reads are anonymous. For the Member API, configure a repository API key or a repository ID and password for the account, directly or through a configured Corsair Hub."
 connect:
   fields:
     api_key: { label: Repository API key }
@@ -14,15 +15,18 @@ connect:
 overviewNote: |
   Use `datacite()` for [public searches](https://support.datacite.org/docs/api), DOI history and directory queries. These operations never send credentials, even with an account configured.
 
-  For the Member API use `datacite({ key })` with a [repository API key](https://support.datacite.org/docs/api-keys) or `datacite({ repositoryId, password })` with a repository login. Store either `api_key` or both `repository_id` and `password` for each connected account. The plugin uses HTTP Basic with DataCite's production services. Test accounts and test prefixes belong to a separate environment.
+  For the Member API use `datacite({ key })` with a [repository API key](https://support.datacite.org/docs/api-keys) or `datacite({ repositoryId, password })` with a repository login. These options apply only to the default tenant when no account is selected. For a named tenant or an explicit account, store either `api_key` or both `repository_id` and `password` for each connected account. The plugin uses HTTP Basic with DataCite's production services. Test accounts and test prefixes belong to a separate environment.
 
   [Reserve a draft](https://support.datacite.org/docs/api-create-dois) with `dois.createDraft` and either your assigned prefix or a full DOI. Use the returned `data.id` for subsequent calls. Use `dois.update` to supply creators, titles, publisher, publication year, resource type and a landing page. To register the name permanently choose `dois.register` for a non-findable record or `dois.publish` for public discovery. DataCite only allows draft deletion.
 
-  [PUT requests](https://support.datacite.org/reference/put_dois-id) can create a new record if the DOI is missing. Verify the name with `dois.getMember` before editing. After a timeout or ambiguous error, check that record or search the repository before retrying. The plugin sends each mutation once.
+  [PUT requests](https://support.datacite.org/reference/put_dois-id) can create a new record if the DOI is missing. Verify the name with `dois.getMember` before editing. After a timeout or ambiguous error, check that record or search the repository before retrying. By default, the plugin does not retry mutations. Avoid custom handlers that retry a mutation when its outcome is uncertain.
 
   DataCite uses JSON:API. Read data.attributes for a single resource and data plus meta.total for a list. For [numbered pages](https://support.datacite.org/docs/pagination), start at page 1. To go beyond 10,000 DOI records, use cursor "1" and extract the next page[cursor] value from links.next. Keep filters unchanged, omit page and sort, and stop when there is no next link. The plugin never requests a returned URL.
 
   Respect the [identified client quota](https://support.datacite.org/docs/rate-limit) across processes and prefer small pages for records with many contributors.
+
+  Use a credential manager or the Hub form to store the complete login. Avoid passing repository keys or passwords in shell arguments. Pause member calls while rotating credentials. A public DOI search does not verify the login.
+
 examples:
   read:
     path: dois.get
@@ -82,7 +86,7 @@ apiNotes:
   dois.activities: "Use the [provenance history](https://support.datacite.org/docs/tracking-provenance) to inspect metadata versions, changes and the responsible repository or member."
   dois.searchMember: "Use the draft, registered or findable state filter. Supply clientId to limit the search to a repository."
   dois.createDraft: "Omit metadata to reserve a name. Supply exactly one of doi and prefix. The examples use sample identifiers. Replace them with your own production values."
-  dois.create: "Creates a permanent DOI in one call. Set event to register for a resolving DOI with non-public metadata or publish to make the metadata findable."
+  dois.create: "Creates a permanent DOI in one call. Supply exactly one of doi and prefix. Set event to register for a resolving DOI with non-public metadata or publish to make the metadata findable."
   dois.update: "Each supplied property replaces its previous value. Send the full desired array or an empty array to clear an optional list. See the [update examples](https://support.datacite.org/docs/updating-metadata-with-the-rest-api)."
   dois.register: "The existing record must have complete metadata and a landing page. Supply any missing fields in metadata with this call."
   dois.publish: "Publishes a draft or makes a hidden registered DOI findable again. Include metadata to complete missing fields in the same request."

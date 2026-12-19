@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
@@ -298,14 +300,100 @@ it('keeps nested suffixes and URL delimiters in the path, never in the query', a
 	});
 	expect(fetcher.mock.calls[0]?.[0]).toBe(origin + path + '/abc%3F%23');
 });
+it('sends the funder scheme URI in the DOI metadata', async () => {
+	const fundingReferences = [
+		{
+			funderName: 'Example University',
+			funderIdentifier: 'https://ror.org/02en5vm52',
+			funderIdentifierType: 'ROR' as const,
+			schemeUri: 'https://ror.org/',
+		},
+	];
+	fetcher.mockResolvedValueOnce(Response.json({ data: draft }));
+	await api.dois.update({ doi, metadata: { fundingReferences } });
+	expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual({
+		data: { type: 'dois', attributes: { fundingReferences } },
+	});
+});
 it.each([
-	['dois.createDraft', {}],
-	['dois.createDraft', { prefix, doi }],
-	['dois.createDraft', { prefix, metadata: { event: 'publish' } }],
+	['dois.createDraft', () => api.dois.createDraft({})],
+	['dois.createDraft', () => api.dois.createDraft({ prefix, doi })],
+	['dois.create', () => api.dois.create({ event: 'publish', metadata })],
 	[
 		'dois.create',
-		{ prefix, event: 'publish', metadata: { ...metadata, creators: [] } },
+		() => api.dois.create({ prefix, doi, event: 'register', metadata }),
 	],
+	[
+		'dois.create',
+		() =>
+			api.dois.create({
+				prefix,
+				event: 'publish',
+				metadata: { ...metadata, creators: [] },
+			}),
+	],
+	['dois.getMember', () => api.dois.getMember({ doi: '10.1000/../abc' })],
+	[
+		'dois.searchMember',
+		() => api.dois.searchMember({ state: 'draft', page: 1, cursor: '1' }),
+	],
+	['dois.searchMember', () => api.dois.searchMember({ size: 0, cursor: '1' })],
+	['dois.update', () => api.dois.update({ doi, metadata: {} })],
+	[
+		'dois.update',
+		() =>
+			api.dois.update({
+				doi,
+				metadata: { url: 'https://person:pass@example.org' },
+			}),
+	],
+	[
+		'dois.update',
+		() => api.dois.update({ doi, metadata: { url: 'javascript:example' } }),
+	],
+	[
+		'dois.update',
+		() => api.dois.update({ doi, metadata: { titles: [{ title: '   ' }] } }),
+	],
+	[
+		'dois.update',
+		() =>
+			api.dois.update({
+				doi,
+				metadata: {
+					fundingReferences: [{ funderName: 'Fund', schemeUri: 'invalid' }],
+				},
+			}),
+	],
+	[
+		'dois.register',
+		() => api.dois.register({ doi, metadata: { publicationYear: 7 } }),
+	],
+	[
+		'dois.publish',
+		() =>
+			api.dois.publish({
+				doi,
+				metadata: {
+					geoLocations: [
+						{ geoLocationPoint: { pointLatitude: 130, pointLongitude: 0 } },
+					],
+				},
+			}),
+	],
+	[
+		'dois.deleteDraft',
+		() => api.dois.deleteDraft({ doi: '10.5438/%2e%2e/other' }),
+	],
+	['dois.deleteDraft', () => api.dois.deleteDraft({ doi: '10.5438//other' })],
+] as const)('rejects invalid %s input before sending', async (_id, run) => {
+	await expect(run()).rejects.toThrow(/Invalid input/);
+	expect(fetcher).not.toHaveBeenCalled();
+});
+// JavaScript callers can also supply fields or values excluded by the TypeScript API.
+// Exercise those cases directly against the same strict schemas used by the endpoints.
+it.each([
+	['dois.createDraft', { prefix, metadata: { event: 'publish' } }],
 	[
 		'dois.create',
 		{ prefix, event: 'publish', metadata: { ...metadata, url: undefined } },
@@ -318,43 +406,23 @@ it.each([
 			metadata: { ...metadata, types: { resourceTypeGeneral: 'MadeUp' } },
 		},
 	],
-	['dois.getMember', { doi: '10.1000/../abc' }],
 	['dois.searchMember', { state: 'private' }],
-	['dois.searchMember', { state: 'draft', page: 1, cursor: '1' }],
-	['dois.update', { doi, metadata: {} }],
 	[
 		'dois.update',
 		{ doi, metadata: { event: 'publish', url: 'https://example.org' } },
 	],
 	[
 		'dois.update',
-		{ doi, metadata: { url: 'https://person:pass@example.org' } },
-	],
-	['dois.update', { doi, metadata: { url: 'javascript:example' } }],
-	['dois.update', { doi, metadata: { titles: [{ title: '   ' }] } }],
-	['dois.register', { doi, metadata: { publicationYear: 7 } }],
-	[
-		'dois.publish',
 		{
 			doi,
 			metadata: {
-				geoLocations: [
-					{ geoLocationPoint: { pointLatitude: 130, pointLongitude: 0 } },
-				],
+				fundingReferences: [{ funderName: 'Fund', unsupported: true }],
 			},
 		},
 	],
 	['dois.hide', { doi, event: 'publish' }],
-	['dois.deleteDraft', { doi: '10.5438/%2e%2e/other' }],
-	['dois.deleteDraft', { doi: '10.5438//other' }],
-] as const)('rejects invalid %s input before sending', async (id, args) => {
-	const op = id.split('.')[1]!;
-	const run = api.dois as unknown as Record<
-		string,
-		(input: object) => Promise<unknown>
-	>;
-	await expect(run[op]!(args)).rejects.toThrow();
-	expect(fetcher).not.toHaveBeenCalled();
+] as const)('rejects unsupported fields and values in %s', (id, args) => {
+	expect(memberInputs[id].safeParse(args).success).toBe(false);
 });
 it('checks state, identifier and assigned prefix after mutation', async () => {
 	fetcher
@@ -416,7 +484,7 @@ it('keeps public calls anonymous and refuses member operations without a login',
 	).rejects.toBeInstanceOf(AuthMissingError);
 	expect(fetcher).toHaveBeenCalledTimes(1);
 });
-it('uses the stored repository ID and option password only on the unscoped default account', async () => {
+it('never combines a stored repository ID with the password of another repository', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db, 'datacite');
@@ -427,6 +495,11 @@ it('uses the stored repository ID and option password only on the unscoped defau
 		});
 		await account.keys.issue_new_dek();
 		await account.keys.set_repository_id(repositoryId);
+		await expect(account.api.account.check({})).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+		expect(fetcher).not.toHaveBeenCalled();
+		await account.keys.set_password(password);
 		fetcher.mockResolvedValueOnce(new Response(doi));
 		await account.api.account.check({});
 		expect(
@@ -436,7 +509,7 @@ it('uses the stored repository ID and option password only on the unscoped defau
 		cleanup();
 	}
 });
-it('isolates tenant and account secrets and honors stored values per field', async () => {
+it('isolates tenant and account secrets and rejects partial stored credentials', async () => {
 	const build = datacite({ key, repositoryId, password }).keyBuilder!;
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
 	const resolve = (ctx: object, keys: object = {}) =>
@@ -463,7 +536,7 @@ it('isolates tenant and account secrets and honors stored values per field', asy
 	}
 	await expect(
 		resolve(scope, { get_password: async () => saved }),
-	).resolves.toBe(basic(repositoryId + ':' + saved));
+	).rejects.toBeInstanceOf(AuthMissingError);
 	await expect(
 		resolve(scope, {
 			get_api_key: async () => {

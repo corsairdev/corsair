@@ -357,6 +357,7 @@ const optional = {
 			funderIdentifierType: z
 				.enum(['Crossref Funder ID', 'GRID', 'ISNI', 'ROR', 'Other'])
 				.optional(),
+			schemeUri,
 			awardNumber: text.optional(),
 			awardUri: url.optional(),
 			awardTitle: text.optional(),

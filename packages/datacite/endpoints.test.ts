@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { memberInputs } from './endpoints/types';
@@ -88,97 +90,97 @@ const activity = {
 };
 const cases: {
 	id: DataCiteOperation;
-	args: object;
+	run: () => Promise<object>;
 	path: string;
 	reply: object | string | null;
 	result: object;
 }[] = [
 	{
 		id: 'dois.activities',
-		args: { doi: '10.5438/jwvf-8a66', page: 1, size: 1 },
+		run: () =>
+			api.dois.activities({ doi: '10.5438/jwvf-8a66', page: 1, size: 1 }),
 		path: '/dois/10.5438/jwvf-8a66/activities?page%5Bnumber%5D=1&page%5Bsize%5D=1',
 		reply: page(activity),
 		result: page(activity),
 	},
 	{
 		id: 'dois.get',
-		args: { doi: '10.5438/0012', affiliation: true, publisher: true },
+		run: () =>
+			api.dois.get({ doi: '10.5438/0012', affiliation: true, publisher: true }),
 		path: '/dois/10.5438/0012?publisher=true&affiliation=true',
 		reply: { data: doi },
 		result: { data: doi },
 	},
 	{
 		id: 'dois.search',
-		args: { size: 1, query: 'climate', resourceTypeId: 'dataset', cursor: '1' },
+		run: () =>
+			api.dois.search({
+				size: 1,
+				query: 'climate',
+				resourceTypeId: 'dataset',
+				cursor: '1',
+			}),
 		path: '/dois?page%5Bsize%5D=1&page%5Bcursor%5D=1&query=climate&resource-type-id=dataset',
 		reply: page(doi),
 		result: page(doi),
 	},
 	{
 		id: 'clients.get',
-		args: { clientId: 'datacite.datacite' },
+		run: () => api.clients.get({ clientId: 'datacite.datacite' }),
 		path: '/clients/datacite.datacite',
 		reply: { data: client },
 		result: { data: client },
 	},
 	{
 		id: 'clients.search',
-		args: { size: 1, page: 1, query: 'DataCite' },
+		run: () => api.clients.search({ size: 1, page: 1, query: 'DataCite' }),
 		path: '/clients?page%5Bnumber%5D=1&page%5Bsize%5D=1&query=DataCite',
 		reply: page(client),
 		result: page(client),
 	},
 	{
 		id: 'prefixes.clients',
-		args: { size: 1, prefix: '10.5438' },
+		run: () => api.prefixes.clients({ size: 1, prefix: '10.5438' }),
 		path: '/client-prefixes?page%5Bsize%5D=1&prefix-id=10.5438',
 		reply: page(clientPrefix),
 		result: page(clientPrefix),
 	},
 	{
 		id: 'providers.get',
-		args: { providerId: 'datacite' },
+		run: () => api.providers.get({ providerId: 'datacite' }),
 		path: '/providers/datacite',
 		reply: { data: provider },
 		result: { data: provider },
 	},
 	{
 		id: 'providers.search',
-		args: { size: 1, page: 1, query: 'DataCite' },
+		run: () => api.providers.search({ size: 1, page: 1, query: 'DataCite' }),
 		path: '/providers?page%5Bnumber%5D=1&page%5Bsize%5D=1&query=DataCite',
 		reply: page(provider),
 		result: page(provider),
 	},
 	{
 		id: 'prefixes.providers',
-		args: { size: 1, prefix: '10.5438' },
+		run: () => api.prefixes.providers({ size: 1, prefix: '10.5438' }),
 		path: '/provider-prefixes?page%5Bsize%5D=1&prefix-id=10.5438',
 		reply: page(providerPrefix),
 		result: page(providerPrefix),
 	},
 	{
 		id: 'prefixes.get',
-		args: { prefix: '10.5438' },
+		run: () => api.prefixes.get({ prefix: '10.5438' }),
 		path: '/prefixes/10.5438',
 		reply: { data: prefix },
 		result: { data: prefix },
 	},
 	{
 		id: 'prefixes.list',
-		args: { size: 1, year: 2024 },
+		run: () => api.prefixes.list({ size: 1, year: 2024 }),
 		path: '/prefixes?page%5Bsize%5D=1&year=2024',
 		reply: page(prefix),
 		result: page(prefix),
 	},
 ];
-function request(id: DataCiteOperation, input: object) {
-	const [group, method] = id.split('.');
-	const methods = api as unknown as Record<
-		string,
-		Record<string, (input: object) => Promise<unknown>>
-	>;
-	return methods[group!]![method!]!(input);
-}
 function mock() {
 	return jest
 		.spyOn(globalThis, 'fetch')
@@ -210,7 +212,7 @@ it.each(cases)(
 				? new Response(c.reply)
 				: Response.json(c.reply);
 		const fetcher = mock().mockResolvedValueOnce(response);
-		await expect(request(c.id, c.args)).resolves.toEqual(c.result);
+		await expect(c.run()).resolves.toEqual(c.result);
 		expect(fetcher).toHaveBeenCalledTimes(1);
 		const [url, init] = fetcher.mock.calls[0]!;
 		expect(url).toBe('https://api.datacite.org' + c.path);
@@ -230,19 +232,20 @@ it.each(cases)(
 );
 it.each(cases)('$id rejects a malformed success envelope', async (c) => {
 	mock().mockResolvedValueOnce(Response.json({ errors: ['private data'] }));
-	await expect(request(c.id, c.args)).rejects.toThrow(/Unexpected|Invalid/);
+	await expect(c.run()).rejects.toThrow(/Unexpected|Invalid/);
 });
 it.each([
-	['dois.get', { doi: '10.5438/../x' }],
-	['dois.search', { page: 0 }],
-	['dois.search', { cursor: '1', sort: 'created' }],
-	['dois.search', { cursor: '1', page: 2 }],
-	['clients.get', { clientId: '../' }],
-	['providers.search', { size: 1001 }],
-	['prefixes.get', { prefix: '10.foo' }],
-] as const)('rejects invalid %s input before transport', async (id, args) => {
+	['dois.get', () => api.dois.get({ doi: '10.5438/../x' })],
+	['dois.search', () => api.dois.search({ page: 0 })],
+	['dois.search', () => api.dois.search({ cursor: '1', sort: 'created' })],
+	['dois.search', () => api.dois.search({ cursor: '1', page: 2 })],
+	['dois.search', () => api.dois.search({ cursor: '1', size: 0 })],
+	['clients.get', () => api.clients.get({ clientId: '../' })],
+	['providers.search', () => api.providers.search({ size: 1001 })],
+	['prefixes.get', () => api.prefixes.get({ prefix: '10.foo' })],
+] as const)('rejects invalid %s input before transport', async (_id, run) => {
 	const fetcher = mock();
-	await expect(request(id, args)).rejects.toThrow();
+	await expect(run()).rejects.toThrow(/Invalid input/);
 	expect(fetcher).not.toHaveBeenCalled();
 });
 it.each([302, 404, 429, 503])(
@@ -252,14 +255,12 @@ it.each([302, 404, 429, 503])(
 			new Response('secret response', {
 				status,
 				statusText: 'secret',
-				headers: { 'Retry-After': '4', location: 'https://example.org' },
+				headers: { 'Retry-After': '120', location: 'https://example.org' },
 			}),
 		);
-		const error = await request(cases[0]!.id, cases[0]!.args).catch(
-			(e: unknown) => e,
-		);
+		const error = await cases[0]!.run().catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
-		expect(error).toMatchObject({ status, retryAfter: 4000 });
+		expect(error).toMatchObject({ status, retryAfter: 120000 });
 		expect(JSON.stringify(error) + String(error)).not.toMatch(
 			/secret|10\.5438\/0012/,
 		);
@@ -268,7 +269,7 @@ it.each([302, 404, 429, 503])(
 );
 
 it('hides contents of network errors and invalid responses', async () => {
-	const first = () => request(cases[0]!.id, cases[0]!.args);
+	const first = () => cases[0]!.run();
 	mock()
 		.mockRejectedValueOnce(new Error('private input'))
 		.mockResolvedValueOnce(new Response('private body'))

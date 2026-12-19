@@ -134,6 +134,8 @@ type Schemas = {
 		output: (typeof DataCiteEndpointOutputSchemas)[K];
 	};
 };
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const dataciteEndpointSchemas = Object.fromEntries(
 	(Object.keys(DataCiteEndpointInputSchemas) as DataCiteOperation[]).map(
 		(id) => [
@@ -183,13 +185,12 @@ export function datacite<const T extends DataCitePluginOptions>(
 				saved(() => ctx.keys?.get_password?.()),
 			]);
 			const fallback =
-				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
+				ctx.tenantId === 'default' &&
+				ctx.hasExplicitAccount === false &&
+				storedId == null &&
+				storedPassword == null;
 			// Stored repository credentials take precedence over a default API key.
-			const key =
-				storedKey ??
-				(fallback && storedId == null && storedPassword == null
-					? options.key
-					: undefined);
+			const key = storedKey ?? (fallback ? options.key : undefined);
 			if (key != null) {
 				if (!key || /[:\s]/.test(key))
 					throw new AuthMissingError('datacite', 'api_key');

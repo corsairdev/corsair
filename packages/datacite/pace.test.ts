@@ -25,3 +25,35 @@ it('serializes concurrent requests and honors backoff after a failure', async ()
 		jest.useRealTimers();
 	}
 });
+
+it('retains long provider cooldowns without keeping an expired call alive', async () => {
+	jest.useFakeTimers({ now: Date.now() + 60_000 });
+	try {
+		const work = jest.fn(async () => 1);
+		defer(120_000);
+		await expect(scheduled(work)).rejects.toThrow(/queue deadline/);
+		await jest.advanceTimersByTimeAsync(120_000);
+		expect(work).not.toHaveBeenCalled();
+		await expect(scheduled(work)).resolves.toBe(1);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+
+it('expires behind an active request and never starts the expired work', async () => {
+	jest.useFakeTimers({ now: Date.now() + 240_000 });
+	try {
+		const work = jest.fn(async () => 1);
+		const first = scheduled(
+			() => new Promise<void>((resolve) => setTimeout(resolve, 31_000)),
+		);
+		const expired = expect(scheduled(work)).rejects.toThrow(/queue deadline/);
+		await jest.advanceTimersByTimeAsync(30_000);
+		await expired;
+		await jest.advanceTimersByTimeAsync(5000);
+		await first;
+		expect(work).not.toHaveBeenCalled();
+	} finally {
+		jest.useRealTimers();
+	}
+});

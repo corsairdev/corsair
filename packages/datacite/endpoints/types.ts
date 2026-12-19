@@ -76,7 +76,7 @@ const search = z
 			.max(4096)
 			.optional()
 			.describe(
-				'Use 1 to begin cursor paging. Read page[cursor] from links.next for later pages.',
+				'Use 1 to begin cursor paging. Omit page and sort. A cursor cannot be combined with size 0 (totals only). Read page[cursor] from links.next for later pages.',
 			),
 		sort: z
 			.enum([

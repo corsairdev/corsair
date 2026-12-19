@@ -20,6 +20,7 @@ type Endpoint<K extends DataCiteOperation> = CorsairEndpoint<
 >;
 function operation<K extends DataCiteOperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (args: DataCiteEndpointInputs[K], key: string) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (ctx, args) => {
@@ -51,6 +52,7 @@ function operation<K extends DataCiteOperation>(
 			)
 				throw new Error('Unexpected response for DataCite ' + id);
 		}
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as DataCiteEndpointOutputs[K];
 	};
 }
