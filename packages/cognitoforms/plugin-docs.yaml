@@ -1,0 +1,58 @@
+displayName: Cognito Forms
+description: "Retrieve one entry in a grid view with Entry:Read"
+domain: cognitoforms.com
+category: forms
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true }
+  check:
+    op: forms.list
+overviewNote: |
+  Create an integration in your organization's [API settings](https://www.cognitoforms.com/support/475/data-integration/cognito-forms-api) and grant access to the relevant forms. Pro, Team and Enterprise plans include API requests. [Usage limits and overages](https://www.cognitoforms.com/support/477/faq/how-am-i-billed-for-integration-usage) apply, including to the forms.list connection check. Grant Form:Read for that check. The SDK sends the key only as a bearer header.
+
+  Use forms.schema with input set to true before creating or editing an entry. Supply the form's JSON field names in data. Updating an array replaces the entire array. Entry actions can trigger workflows. Read the [REST reference](https://www.cognitoforms.com/support/476/data-integration/cognito-forms-api/rest-api-reference) for the scopes of each operation. To list entries, pass a numeric form and grid view ID to odata.listEntries. Both Form:Read and Entry:Read are required. The [OData service](https://www.cognitoforms.com/support/496/data-integration/cognito-forms-api/odata-reference) documents count and ID selection, without paging parameters.
+
+  Pass base64 file data and a filename for uploads and imports. Attach uploaded file IDs within 48 hours. SyncEntries imports can delete existing entries. Downloads return Content and file metadata. The SDK omits tokenized links and private workflow links. JSON webhooks do not specify a signed delivery format.
+examples:
+  read:
+    path: odata.listEntries
+    title: List registration IDs
+    args: {"formId": 1, "viewId": 1, "count": true, "select": "Id"}
+  write:
+    path: entries.create
+    title: Create a registration
+    args: {"formId": "1", "data": {"TextboxField": "Workshop"}}
+apiExamples:
+  forms.list:
+    args: {}
+  forms.schema:
+    args: {"formId": "1", "input": true, "includeLinks": false}
+  forms.setAvailability:
+    args: {"formId": "1", "Start": "2027-01-01T00:00:00Z", "End": "2027-02-01T00:00:00Z", "Message": "Registration closed"}
+  entries.get:
+    args: {"formId": "1", "entryId": "12"}
+  entries.create:
+    args: {"formId": "1", "data": {"TextboxField": "Workshop"}}
+  entries.update:
+    args: {"formId": "1", "entryId": "12", "data": {"TextboxField": "Training"}}
+  entries.delete:
+    args: {"formId": "1", "entryId": "12"}
+  files.get:
+    args: {"formId": "1", "entryId": "12", "fileId": "F-qvN$8d9elW8TG$skAIF29B"}
+  documents.get:
+    args: {"formId": "1", "entryId": "12", "templateId": 1}
+  files.upload:
+    args: {"file": {"filename": "rows.csv", "base64": "TmFtZQpBdmEK", "contentType": "text/csv"}}
+  imports.create:
+    args: {"formId": "1", "file": {"filename": "rows.csv", "base64": "TmFtZQpBdmEK", "contentType": "text/csv"}, "ImportMode": "CreateNew"}
+  imports.get:
+    args: {"formId": "1", "importId": "7"}
+  odata.listForms:
+    args: {"count": true}
+  odata.getForm:
+    args: {"formId": 1}
+  odata.listEntries:
+    args: {"formId": 1, "viewId": 1, "count": true, "select": "Id"}
+  odata.getEntry:
+    args: {"formId": 1, "viewId": 1, "entryId": 12}

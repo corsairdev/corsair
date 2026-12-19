@@ -1,0 +1,783 @@
+---
+title: "Cognito Forms API reference"
+sidebarTitle: "API"
+description: "API reference for Cognito Forms: every `cognitoforms.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Documents
+
+### get
+
+`documents.get`
+
+Retrieve a generated document as base64 with Entry:Read
+
+**Risk:** `read`
+
+```ts
+await corsair.cognitoforms.api.documents.get({ formId: '1', entryId: '12', templateId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `entryId` | `number \| string` | Yes | — |
+| `templateId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | — |
+| `Name` | `string` | Yes | — |
+| `ContentType` | `string \| null` | No | — |
+| `Size` | `number \| string \| null` | No | — |
+| `Content` | `string` | Yes | — |
+
+
+
+---
+
+## Entries
+
+### create
+
+`entries.create`
+
+Create an entry and optionally perform a workflow action with Entry:Read/Write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cognitoforms.api.entries.create({
+	formId: '1',
+	data: { TextboxField: 'Workshop' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Entry?: {
+    Action?: string,
+    Role?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | — |
+| `Entry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Entry full type">
+
+```text
+{
+  DateCreated?: string | null,
+  DateSubmitted?: string | null,
+  DateUpdated?: string | null,
+  Number?: number | string | null,
+  Timestamp?: string | null,
+  User?: {
+    Name?: string | null,
+    Email?: string | null
+  } | null,
+  Action?: string | null,
+  Role?: string | null,
+  Status?: string | null,
+  Order?: {
+    Id?: number | string | null,
+    AmountDue?: number | string | null,
+    AmountPaid?: number | string | null,
+    OrderAmount?: number | string | null,
+    PaymentStatus?: string | null,
+    PaymentMethod?: string | null,
+    Fees?: {
+      Amount?: number | string | null,
+      Name?: string | null,
+      Description?: string | null
+    }[] | null,
+    LineItems?: {
+      Amount?: number | string | null,
+      Name?: string | null,
+      Description?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`entries.delete`
+
+Delete an entry with Entry:Read/Write/Delete
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cognitoforms.api.entries.delete({ formId: '1', entryId: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `entryId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`entries.get`
+
+Retrieve an entry and its workflow metadata with Entry:Read
+
+**Risk:** `read`
+
+```ts
+await corsair.cognitoforms.api.entries.get({ formId: '1', entryId: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `entryId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | — |
+| `Entry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Entry full type">
+
+```text
+{
+  DateCreated?: string | null,
+  DateSubmitted?: string | null,
+  DateUpdated?: string | null,
+  Number?: number | string | null,
+  Timestamp?: string | null,
+  User?: {
+    Name?: string | null,
+    Email?: string | null
+  } | null,
+  Action?: string | null,
+  Role?: string | null,
+  Status?: string | null,
+  Order?: {
+    Id?: number | string | null,
+    AmountDue?: number | string | null,
+    AmountPaid?: number | string | null,
+    OrderAmount?: number | string | null,
+    PaymentStatus?: string | null,
+    PaymentMethod?: string | null,
+    Fees?: {
+      Amount?: number | string | null,
+      Name?: string | null,
+      Description?: string | null
+    }[] | null,
+    LineItems?: {
+      Amount?: number | string | null,
+      Name?: string | null,
+      Description?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`entries.update`
+
+Patch entry fields and optionally perform a workflow action with Entry:Read/Write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cognitoforms.api.entries.update({
+	formId: '1',
+	entryId: '12',
+	data: { TextboxField: 'Training' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `entryId` | `number \| string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Entry?: {
+    Action?: string,
+    Role?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | — |
+| `Entry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Entry full type">
+
+```text
+{
+  DateCreated?: string | null,
+  DateSubmitted?: string | null,
+  DateUpdated?: string | null,
+  Number?: number | string | null,
+  Timestamp?: string | null,
+  User?: {
+    Name?: string | null,
+    Email?: string | null
+  } | null,
+  Action?: string | null,
+  Role?: string | null,
+  Status?: string | null,
+  Order?: {
+    Id?: number | string | null,
+    AmountDue?: number | string | null,
+    AmountPaid?: number | string | null,
+    OrderAmount?: number | string | null,
+    PaymentStatus?: string | null,
+    PaymentMethod?: string | null,
+    Fees?: {
+      Amount?: number | string | null,
+      Name?: string | null,
+      Description?: string | null
+    }[] | null,
+    LineItems?: {
+      Amount?: number | string | null,
+      Name?: string | null,
+      Description?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### get
+
+`files.get`
+
+Download an entry attachment as base64 with Entry:Read
+
+**Risk:** `read`
+
+```ts
+await corsair.cognitoforms.api.files.get({ formId: '1', entryId: '12', fileId: 'F-qvN$8d9elW8TG$skAIF29B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `entryId` | `number \| string` | Yes | — |
+| `fileId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | — |
+| `Name` | `string` | Yes | — |
+| `ContentType` | `string \| null` | No | — |
+| `Size` | `number \| string \| null` | No | — |
+| `Content` | `string` | Yes | — |
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload a file for attachment within 48 hours with Entry:Read/Write
+
+**Risk:** `write`
+
+```ts
+await corsair.cognitoforms.api.files.upload({
+	file: { filename: 'rows.csv', base64: 'TmFtZQpBdmEK', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  filename: string,
+  base64: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | — |
+| `Name` | `string` | Yes | — |
+| `ContentType` | `string \| null` | No | — |
+| `Size` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Forms
+
+### list
+
+`forms.list`
+
+List accessible, unarchived forms with Form:Read
+
+**Risk:** `read`
+
+```ts
+await corsair.cognitoforms.api.forms.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id: number | string,
+  Name: string,
+  InternalName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### schema
+
+`forms.schema`
+
+Read the input or output JSON Schema with Form:Read
+
+**Risk:** `read`
+
+```ts
+await corsair.cognitoforms.api.forms.schema({ formId: '1', input: true, includeLinks: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `input` | `boolean` | No | — |
+| `includeLinks` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `$schema` | `string` | No | — |
+| `title` | `string` | No | — |
+| `type` | `string \| string[]` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `required` | `string[]` | No | — |
+| `definitions` | `Record<string, any>` | No | — |
+
+
+
+---
+
+### setAvailability
+
+`forms.setAvailability`
+
+Set public link start, end and unavailable text with Form:Read/Write
+
+**Risk:** `write`
+
+```ts
+await corsair.cognitoforms.api.forms.setAvailability({
+	formId: '1',
+	Start: '2027-01-01T00:00:00Z',
+	End: '2027-02-01T00:00:00Z',
+	Message: 'Registration closed',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `Start` | `string` | No | — |
+| `End` | `string` | No | — |
+| `Message` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AvailabilityStart` | `string \| null` | No | — |
+| `AvailabilityEnd` | `string \| null` | No | — |
+| `NotAvailableMessage` | `string \| null` | No | — |
+
+
+
+---
+
+## Imports
+
+### create
+
+`imports.create`
+
+Start a CSV or XLSX import with Form:Read and Entry:Read/Write/Delete. SyncEntries can delete unmatched entries
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cognitoforms.api.imports.create({
+	formId: '1',
+	file: { filename: 'rows.csv', base64: 'TmFtZQpBdmEK', contentType: 'text/csv' },
+	ImportMode: 'CreateNew',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `file` | `object` | Yes | — |
+| `ImportMode` | `CreateNew \| UpdateExisting \| SyncEntries` | Yes | — |
+| `Email` | `string` | No | — |
+| `MatchEntriesUsing` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  filename: string,
+  base64: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | — |
+| `Status` | `string` | Yes | — |
+| `SuccessfulEntries` | `number \| string \| null` | No | — |
+| `UnsuccessfulEntries` | `number \| string \| null` | No | — |
+| `TotalEntries` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`imports.get`
+
+Read an import status and entry counts with Form:Read
+
+**Risk:** `read`
+
+```ts
+await corsair.cognitoforms.api.imports.get({ formId: '1', importId: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `importId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | — |
+| `Status` | `string` | Yes | — |
+| `SuccessfulEntries` | `number \| string \| null` | No | — |
+| `UnsuccessfulEntries` | `number \| string \| null` | No | — |
+| `TotalEntries` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Odata
+
+### getEntry
+
+`odata.getEntry`
+
+Retrieve one entry in a grid view with Entry:Read
+
+**Risk:** `read`
+
+```ts
+await corsair.cognitoforms.api.odata.getEntry({ formId: 1, viewId: 1, entryId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number` | Yes | — |
+| `viewId` | `number` | Yes | — |
+| `entryId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | — |
+| `@odata.id` | `string` | No | — |
+
+
+
+---
+
+### getForm
+
+`odata.getForm`
+
+Read OData form details with Form:Read
+
+**Risk:** `read`
+
+```ts
+await corsair.cognitoforms.api.odata.getForm({ formId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | — |
+| `Name` | `string` | Yes | — |
+| `InternalName` | `string \| null` | No | — |
+
+
+
+---
+
+### listEntries
+
+`odata.listEntries`
+
+List entries or just IDs from a grid view with Form:Read and Entry:Read
+
+**Risk:** `read`
+
+```ts
+await corsair.cognitoforms.api.odata.listEntries({
+	formId: 1,
+	viewId: 1,
+	count: true,
+	select: 'Id',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number` | Yes | — |
+| `viewId` | `number` | Yes | — |
+| `count` | `boolean` | No | — |
+| `select` | `Id` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[]` | Yes | — |
+| `@odata.context` | `string` | No | — |
+| `@odata.count` | `number \| string` | No | — |
+| `@odata.nextLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Id: number | string,
+  @odata.id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForms
+
+`odata.listForms`
+
+List OData forms with optional count using Form:Read
+
+**Risk:** `read`
+
+```ts
+await corsair.cognitoforms.api.odata.listForms({ count: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[]` | Yes | — |
+| `@odata.context` | `string` | No | — |
+| `@odata.count` | `number \| string` | No | — |
+| `@odata.nextLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Id: number | string,
+  Name: string,
+  InternalName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

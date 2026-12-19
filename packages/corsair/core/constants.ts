@@ -303,6 +303,7 @@ export const BaseProviders = [
 	'codemagic',
 	'codereadr',
 	'cody',
+	'cognitoforms',
 	'cohere',
 	'coinbase',
 	'coingecko',
@@ -1918,6 +1919,7 @@ export const ProviderDisplayNames = {
 	codemagic: 'Codemagic',
 	codereadr: 'CodeREADr',
 	cody: 'Cody',
+	cognitoforms: 'Cognito Forms',
 	cohere: 'Cohere',
 	coinbase: 'Coinbase',
 	coingecko: 'CoinGecko',
@@ -3540,6 +3542,7 @@ export type AllProviders =
 	| 'codemagic'
 	| 'codereadr'
 	| 'cody'
+	| 'cognitoforms'
 	| 'cohere'
 	| 'coinbase'
 	| 'coingecko'
