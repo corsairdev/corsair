@@ -1,0 +1,70 @@
+displayName: Gravity Forms
+description: "Manage WordPress forms, entries, add-on feeds, notifications, and submissions with the Gravity Forms REST API v2."
+domain: gravityforms.com
+category: forms
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true }
+    consumer_secret: { required: true }
+    site_url: { required: true }
+  check:
+    op: forms.list
+overviewNote: |
+  Enable REST API v2 in Forms → Settings → REST API on your WordPress site. Create a [key pair](https://docs.gravityforms.com/rest-api-v2-authentication/) for a user with gravityforms_edit_forms for the forms.list check. Enter the consumer key as api_key, its secret as consumer_secret and the public HTTPS WordPress site URL as site_url. A subdirectory such as https://example.org/blog is supported. Leave off /wp-json/gf/v2. The SDK uses Basic authentication over HTTPS and refuses redirects. Grant read/write access and the relevant WordPress capabilities for changes.
+
+  The [REST v2 guide](https://docs.gravityforms.com/rest-api-v2/) distinguishes direct entry creation from form submission. Use entries.create to store field IDs without processing a submission. Use submissions.submit for JSON input names such as input_1 or input_4_3. This can send email, process payments or run add-ons. File uploads and resume tokens are outside this integration. Inspect is_valid and validation_messages.
+
+  Use entries.list with paging.page_size and either current_page or offset. Search filters support mode any or all. Fetch a complete record before calling either replace operation, since omitted fields can be cleared. Deletion moves items to trash unless force is true. Feed summaries omit private add-on metadata. Use WordPress to configure feed destinations and headers. The Webhooks Add-On supports custom headers without a standard signed payload.
+examples:
+  read:
+    path: forms.list
+    title: Read two form definitions
+    args: {"include": [31, 32]}
+  write:
+    path: forms.create
+    title: Create a single-field inquiry form
+    args: {"form": {"title": "Inquiry", "fields": [{"type": "text", "id": 1, "label": "Company"}]}}
+apiExamples:
+  forms.list:
+    args: {"include": [31, 32]}
+  forms.get:
+    args: {"formId": 31}
+  forms.create:
+    args: {"form": {"title": "Inquiry", "fields": [{"type": "text", "id": 1, "label": "Company"}]}}
+  forms.replace:
+    args: {"formId": 31, "form": {"title": "Inquiry", "fields": [{"type": "text", "id": 1, "label": "Company"}]}}
+  forms.delete:
+    args: {"formId": 31, "force": false}
+  forms.fieldFilters:
+    args: {"formId": 31, "adminLabels": true}
+  forms.results:
+    args: {"formId": 31, "search": {"status": "active"}}
+  entries.list:
+    args: {"formIds": [31, 32], "paging": {"page_size": 10, "current_page": 1}, "search": {"status": "active"}}
+  entries.listForForm:
+    args: {"formId": 31, "fields": ["1.3", "date_created"], "paging": {"page_size": 5, "offset": 0}}
+  entries.get:
+    args: {"entryId": 159}
+  entries.create:
+    args: {"formId": 31, "data": {"1": "Workshop"}}
+  entries.replace:
+    args: {"entryId": 159, "data": {"form_id": 31, "1": "Training"}}
+  entries.delete:
+    args: {"entryId": 159, "force": false}
+  entries.sendNotifications:
+    args: {"entryId": 159, "event": "form_submission", "notificationIds": ["64f23a145de7b"]}
+  submissions.validate:
+    args: {"formId": 31, "inputs": {"input_1": "Workshop"}}
+  submissions.submit:
+    args: {"formId": 31, "inputs": {"input_1": "Workshop"}}
+  feeds.list:
+    args: {"addon": "gravityformsmailchimp"}
+  feeds.listForForm:
+    args: {"formId": 31, "include": [39]}
+  feeds.get:
+    args: {"feedId": 39}
+  feeds.update:
+    args: {"feedId": 39, "is_active": false}
+  feeds.delete:
+    args: {"feedId": 39}
