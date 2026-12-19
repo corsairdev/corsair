@@ -1,0 +1,600 @@
+---
+title: "Openverse API reference"
+sidebarTitle: "API"
+description: "API reference for the Openverse plugin in Corsair: every `openverse.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### rateLimit
+
+`account.rateLimit`
+
+Check usage and verification status for an authenticated application.
+
+**Risk:** `read`
+
+```ts
+await corsair.openverse.api.account.rateLimit({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests_this_minute` | `number \| null` | Yes | — |
+| `requests_today` | `number \| null` | Yes | — |
+| `rate_limit_model` | `string` | Yes | — |
+| `verified` | `boolean` | Yes | — |
+
+
+
+---
+
+## Audio
+
+### get
+
+`audio.get`
+
+Read an Openverse audio record with attribution and license links.
+
+**Risk:** `read`
+
+```ts
+await corsair.openverse.api.audio.get({ id: '2c51e4eb-dbe7-468c-ba6c-d1c85a1b71ae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `url` | `string` | Yes | — |
+| `foreign_landing_url` | `string \| null` | No | — |
+| `license` | `string` | Yes | — |
+| `license_url` | `string \| null` | No | — |
+| `license_version` | `string \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `creator_url` | `string \| null` | No | — |
+| `attribution` | `string \| null` | No | — |
+| `source` | `string` | Yes | — |
+| `provider` | `string` | Yes | — |
+| `category` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `mature` | `boolean` | No | — |
+| `filesize` | `number \| null` | No | — |
+| `filetype` | `string \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `bit_rate` | `number \| null` | No | — |
+| `sample_rate` | `number \| null` | No | — |
+| `genres` | `string[] \| null` | No | — |
+| `waveform` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### related
+
+`audio.related`
+
+Find records related to a single audio identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.openverse.api.audio.related({ id: '2c51e4eb-dbe7-468c-ba6c-d1c85a1b71ae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result_count` | `number` | Yes | — |
+| `page_count` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `page_size` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url: string,
+  foreign_landing_url?: string | null,
+  license: string,
+  license_url?: string | null,
+  license_version?: string | null,
+  creator?: string | null,
+  creator_url?: string | null,
+  attribution?: string | null,
+  source: string,
+  provider: string,
+  category?: string | null,
+  tags?: {
+    name: string
+  }[] | null,
+  thumbnail?: string | null,
+  mature?: boolean,
+  filesize?: number | null,
+  filetype?: string | null,
+  duration?: number | null,
+  bit_rate?: number | null,
+  sample_rate?: number | null,
+  genres?: string[] | null,
+  waveform?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`audio.search`
+
+Search openly licensed audio by keyword, creator, license, source and format.
+
+**Risk:** `read`
+
+```ts
+await corsair.openverse.api.audio.search({ q: 'piano', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `title` | `string` | No | — |
+| `creator` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `license` | `string` | No | — |
+| `license_type` | `string` | No | — |
+| `filter_dead` | `boolean` | No | — |
+| `extension` | `string` | No | — |
+| `source` | `string` | No | — |
+| `excluded_source` | `string` | No | — |
+| `category` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `length` | `string` | No | — |
+| `peaks` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result_count` | `number` | Yes | — |
+| `page_count` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `page_size` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url: string,
+  foreign_landing_url?: string | null,
+  license: string,
+  license_url?: string | null,
+  license_version?: string | null,
+  creator?: string | null,
+  creator_url?: string | null,
+  attribution?: string | null,
+  source: string,
+  provider: string,
+  category?: string | null,
+  tags?: {
+    name: string
+  }[] | null,
+  thumbnail?: string | null,
+  mature?: boolean,
+  filesize?: number | null,
+  filetype?: string | null,
+  duration?: number | null,
+  bit_rate?: number | null,
+  sample_rate?: number | null,
+  genres?: string[] | null,
+  waveform?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sources
+
+`audio.sources`
+
+List audio sources and indexed media counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.openverse.api.audio.sources({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  source_name: string,
+  display_name: string,
+  source_url?: string | null,
+  logo_url?: string | null,
+  media_count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### waveform
+
+`audio.waveform`
+
+Read waveform peaks for a recording without downloading audio.
+
+**Risk:** `read`
+
+```ts
+await corsair.openverse.api.audio.waveform({ id: '2c51e4eb-dbe7-468c-ba6c-d1c85a1b71ae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `len` | `number` | Yes | — |
+| `points` | `number[]` | Yes | — |
+
+
+
+---
+
+## Images
+
+### get
+
+`images.get`
+
+Read an Openverse image record with attribution and license links.
+
+**Risk:** `read`
+
+```ts
+await corsair.openverse.api.images.get({ id: 'c9506407-6291-47b6-9faf-30906bd41a87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `url` | `string` | Yes | — |
+| `foreign_landing_url` | `string \| null` | No | — |
+| `license` | `string` | Yes | — |
+| `license_url` | `string \| null` | No | — |
+| `license_version` | `string \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `creator_url` | `string \| null` | No | — |
+| `attribution` | `string \| null` | No | — |
+| `source` | `string` | Yes | — |
+| `provider` | `string` | Yes | — |
+| `category` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `mature` | `boolean` | No | — |
+| `filesize` | `number \| null` | No | — |
+| `filetype` | `string \| null` | No | — |
+| `height` | `number \| null` | No | — |
+| `width` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### oembed
+
+`images.oembed`
+
+Read oEmbed attribution and dimensions for an Openverse image.
+
+**Risk:** `read`
+
+```ts
+await corsair.openverse.api.images.oembed({ id: 'c9506407-6291-47b6-9faf-30906bd41a87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `width` | `number \| null` | No | — |
+| `height` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `license_url` | `string \| null` | No | — |
+
+
+
+---
+
+### related
+
+`images.related`
+
+Find records related to a single image identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.openverse.api.images.related({ id: 'c9506407-6291-47b6-9faf-30906bd41a87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result_count` | `number` | Yes | — |
+| `page_count` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `page_size` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url: string,
+  foreign_landing_url?: string | null,
+  license: string,
+  license_url?: string | null,
+  license_version?: string | null,
+  creator?: string | null,
+  creator_url?: string | null,
+  attribution?: string | null,
+  source: string,
+  provider: string,
+  category?: string | null,
+  tags?: {
+    name: string
+  }[] | null,
+  thumbnail?: string | null,
+  mature?: boolean,
+  filesize?: number | null,
+  filetype?: string | null,
+  height?: number | null,
+  width?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`images.search`
+
+Search openly licensed images by keyword, creator, license, source and format.
+
+**Risk:** `read`
+
+```ts
+await corsair.openverse.api.images.search({ q: 'piano', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `title` | `string` | No | — |
+| `creator` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `license` | `string` | No | — |
+| `license_type` | `string` | No | — |
+| `filter_dead` | `boolean` | No | — |
+| `extension` | `string` | No | — |
+| `source` | `string` | No | — |
+| `excluded_source` | `string` | No | — |
+| `category` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `aspect_ratio` | `string` | No | — |
+| `size` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result_count` | `number` | Yes | — |
+| `page_count` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `page_size` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  url: string,
+  foreign_landing_url?: string | null,
+  license: string,
+  license_url?: string | null,
+  license_version?: string | null,
+  creator?: string | null,
+  creator_url?: string | null,
+  attribution?: string | null,
+  source: string,
+  provider: string,
+  category?: string | null,
+  tags?: {
+    name: string
+  }[] | null,
+  thumbnail?: string | null,
+  mature?: boolean,
+  filesize?: number | null,
+  filetype?: string | null,
+  height?: number | null,
+  width?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sources
+
+`images.sources`
+
+List image sources and indexed media counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.openverse.api.images.sources({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  source_name: string,
+  display_name: string,
+  source_url?: string | null,
+  logo_url?: string | null,
+  media_count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
