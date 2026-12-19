@@ -1,0 +1,160 @@
+---
+title: "Contentful plugin"
+sidebarTitle: "Overview"
+description: "Read published content through Contentful REST Delivery and manage entries, assets, content types, tags and signed webhooks through the Management API."
+---
+
+Use **Contentful** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Contentful REST uses separate [Management and Delivery tokens](https://www.contentful.com/developers/docs/references/authentication/). For editing, set `key` to a Management token. Add `deliveryToken` to read published content from the CDN. For a Delivery-only account, set `key` to the Delivery token and `deliverySpaceId` to its space ID. Leave `deliveryToken` blank in that mode. The connection check reads the Management user or the delivery space. For EU data residency, set `region` to `eu`.
+
+For a public integration, register a [Contentful OAuth application](https://www.contentful.com/developers/docs/extensibility/oauth/). Use `contentfulAuthorizationUrl` for consent. Request `content_management_read` or `content_management_manage`. Contentful returns the token in the HTTPS redirect fragment. Validate the returned state in your application and save the access token as the account's `api_key`. Reauthorize on expiry or revocation.
+
+Use `delivery.entries` for published content and `entries.list` for localized drafts and published versions. Set `environmentId` to `master` or your environment ID. List requests use `skip` and `limit`. For field queries, specify `content_type` and pass filters such as `{"fields.title[match]":"Guide"}`. Sync with `initial: true`, then extract only `sync_token` from the returned page or delta URL. Never follow returned URLs with credentials.
+
+For changes, fetch the current `sys.version` and submit it as `version`. Updates replace whole documents. Include all applicable locales and metadata to avoid losing translations or tags. After processing an asset, poll `assets.get` for the file URL before publishing it.
+
+Enable [request verification](https://www.contentful.com/developers/docs/extensibility/webhooks/request-verification/) in the space before creating a subscription. The signing secret applies to the whole space. Store it as `webhook_signature` for the account or `webhookSecret` on the default connection. For direct SDK delivery, configure `webhookUrl` with the exact public HTTPS address and query string. Use POST and the untransformed payload. Forward the raw body and all signed headers including the topic and timestamp. The verifier rejects requests more than one minute from the receiver clock. Deduplicate retries by event and resource version.
+
+**What you get:**
+
+- 52 typed API operations
+- 21 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/contentful better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/contentful better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/contentful better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/contentful better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { contentful } from '@corsair-dev/contentful';
+
+export const corsair = createCorsair({
+	plugins: [
+		contentful({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Contentful API key before the first call: `pnpm corsair setup --plugin=contentful --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+contentful({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'contentful',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Verify the management user or the selected delivery space.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.contentful.api.connection.check({});
+```
+
+
+**Create a draft entry with an automatically generated ID.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.contentful.api.entries.create({
+	spaceId: 'demo',
+	environmentId: 'master',
+	body: {
+		fields: {
+			title: { 'en-US': 'Field guide' },
+		},
+	},
+	contentType: 'article',
+});
+```
+
+
+See the full list on the [API](/plugins/contentful/api) page.
+
+## Webhooks
+
+This plugin registers **21** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/contentful/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/contentful/api">
+    Every `contentful.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/contentful/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
