@@ -140,8 +140,9 @@ export async function change(
 	const token = result.success
 		? result.data.query.tokens[type + 'token']
 		: null;
-	if (!token || token.length < 3)
-		throw new Error('Unable to obtain a Wikimedia edit token');
+	// MediaWiki may return its two-character token for OAuth sessions.
+	// Both requests require the authenticated user via assert=user.
+	if (!token) throw new Error('Unable to obtain a Wikimedia edit token');
 	const form = new URLSearchParams({
 		format: 'json',
 		formatversion: '2',

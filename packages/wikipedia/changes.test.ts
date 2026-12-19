@@ -416,3 +416,31 @@ it('rejects a failed edit even when the response is HTTP 200', async () => {
 	).rejects.toThrow('rejected');
 	expect(transport).toHaveBeenCalledTimes(2);
 });
+it('round-trips a short OAuth edit token from an authenticated session', async () => {
+	const token = '+\\';
+	transport
+		.mockResolvedValueOnce(reply({ query: { tokens: { csrftoken: token } } }))
+		.mockResolvedValueOnce(
+			reply({
+				edit: { result: 'Success', pageid: 1, title: 'Example', newrevid: 2 },
+			}),
+		);
+	await api.editing.replace({
+		title: 'Example',
+		summary: 'Update',
+		text: 'Updated',
+		baserevid: 1,
+	});
+	const [url, init] = transport.mock.calls[1]!;
+	const form = new URLSearchParams(String(init?.body));
+	expect(form.get('token')).toBe(token);
+	expect(form.get('assert')).toBe('user');
+	expect(String(url)).not.toContain('token');
+});
+it('does not submit a change if MediaWiki returns an empty token', async () => {
+	transport.mockResolvedValueOnce(
+		reply({ query: { tokens: { watchtoken: '' } } }),
+	);
+	await expect(api.watchlist.watch({ title: 'Example' })).rejects.toThrow();
+	expect(transport).toHaveBeenCalledTimes(1);
+});
