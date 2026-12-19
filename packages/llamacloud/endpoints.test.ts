@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { operations } from './endpoints';
@@ -956,12 +958,16 @@ function resolveKey(
 	hasExplicitAccount?: boolean,
 	saved?: string,
 ) {
+	// The builder only reads these getters. Other key-manager methods require
+	// a configured database and would make this isolation test depend on storage.
 	return build(
 		{
+			authType: 'api_key',
+			options: plugin.options,
 			tenantId,
 			hasExplicitAccount,
 			keys: { get_api_key: async () => saved, get_region: async () => null },
-		} as unknown as Parameters<typeof build>[0],
+		} as Parameters<typeof build>[0],
 		'endpoint',
 	);
 }

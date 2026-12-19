@@ -46,7 +46,7 @@ pnpm add @corsair-dev/llamacloud
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store a LlamaCloud API key for each tenant or account before its first call.
 
 ## Webhooks
 
