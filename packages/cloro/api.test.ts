@@ -195,36 +195,6 @@ describe('monitor.chatgpt', () => {
 	});
 });
 
-describe('monitor.perplexity', () => {
-	it('posts to /v1/monitor/perplexity', async () => {
-		const result = {
-			text: 'Stripe is a payments company.',
-			sources,
-			citationPills,
-			related_queries: ['stripe fees'],
-			search_model_queries: ['stripe company'],
-		};
-		respond(200, { success: true, result });
-
-		const ctx = createContext();
-
-		const response = await (Monitor.perplexity as AnyEndpoint)(ctx, {
-			prompt: 'What does Stripe do?',
-			country: 'US',
-			state: 'CA',
-		});
-
-		const { url, body } = lastCall();
-		expect(url.pathname).toBe('/v1/monitor/perplexity');
-		expect(body.state).toBe('CA');
-		expect(response).toEqual({ success: true, result });
-		expect(ctx.db.snapshots.upsertByEntityId).toHaveBeenCalledWith(
-			'perplexity:US:CA:What does Stripe do?',
-			expect.objectContaining({ country: 'US', area: 'CA' }),
-		);
-	});
-});
-
 describe('monitor.gemini', () => {
 	it('posts to /v1/monitor/gemini and parses shopping cards', async () => {
 		const result = {
@@ -248,25 +218,6 @@ describe('monitor.gemini', () => {
 		});
 
 		expect(lastCall().url.pathname).toBe('/v1/monitor/gemini');
-		expect(response).toEqual({ success: true, result });
-	});
-});
-
-describe('monitor.copilot', () => {
-	it('posts to /v1/monitor/copilot', async () => {
-		const result = {
-			text: 'Stripe is a fintech company.',
-			sources,
-			searchQueries: ['Stripe company overview'],
-		};
-		respond(200, { success: true, result });
-
-		const response = await (Monitor.copilot as AnyEndpoint)(createContext(), {
-			prompt: 'What does Stripe do?',
-			country: 'US',
-		});
-
-		expect(lastCall().url.pathname).toBe('/v1/monitor/copilot');
 		expect(response).toEqual({ success: true, result });
 	});
 });
@@ -470,6 +421,222 @@ describe('monitor.googleNews', () => {
 	});
 });
 
+describe('monitor.bingSearch', () => {
+	const result = {
+		organicResults: [
+			{
+				position: 1,
+				title: 'Stripe | Financial Infrastructure',
+				link: 'https://stripe.com/',
+				displayedLink: 'https://stripe.com',
+				snippet: 'Stripe powers online payment processing.',
+				page: 1,
+			},
+			{
+				position: 2,
+				title: 'Stripe, Inc. - Wikipedia',
+				link: 'https://en.wikipedia.org/wiki/Stripe,_Inc.',
+				displayedLink: 'https://en.wikipedia.org',
+				snippet: 'Stripe is a payments company.',
+				page: 1,
+			},
+		],
+		aioverview: {
+			text: 'Stripe is a payments platform.',
+			sources: [
+				{
+					position: 1,
+					label: 'Stripe',
+					url: 'https://stripe.com/',
+					description: null,
+				},
+			],
+			citationPills,
+		},
+		peopleAlsoAsk: [
+			{
+				question: 'Is Stripe free?',
+				type: 'LINK',
+				link: 'https://stripe.com/pricing',
+			},
+		],
+	};
+
+	it('posts to /v1/monitor/bing and saves the AI Overview and result links', async () => {
+		respond(200, { success: true, result }, { 'X-Credits-Charged': '5' });
+		const ctx = createContext();
+
+		const response = await (Monitor.bingSearch as AnyEndpoint)(ctx, {
+			query: 'stripe',
+			country: 'US',
+			pages: 2,
+			include: { aioverview: { markdown: true } },
+		});
+
+		const { url, body } = lastCall();
+		expect(url.href).toBe('https://api.cloro.dev/v1/monitor/bing');
+		expect(body).toEqual({
+			query: 'stripe',
+			country: 'US',
+			pages: 2,
+			include: { aioverview: { markdown: true } },
+		});
+		expect(response).toEqual({ success: true, result, creditsCharged: 5 });
+		expect(ctx.db.snapshots.upsertByEntityId).toHaveBeenCalledWith(
+			'bing:US:any:stripe',
+			expect.objectContaining({
+				engine: 'bing',
+				text: 'Stripe is a payments platform.',
+				sourceUrls: [
+					'https://stripe.com/',
+					'https://en.wikipedia.org/wiki/Stripe,_Inc.',
+				],
+			}),
+		);
+	});
+
+	it('accepts aioverview as a boolean', async () => {
+		respond(200, { success: true, result: { organicResults: [] } });
+
+		await (Monitor.bingSearch as AnyEndpoint)(createContext(), {
+			query: 'stripe',
+			country: 'GB',
+			include: { aioverview: true },
+		});
+
+		expect(lastCall().body.include).toEqual({ aioverview: true });
+	});
+
+	it('rejects a query over 3,500 characters before calling cloro', async () => {
+		await expect(
+			(Monitor.bingSearch as AnyEndpoint)(createContext(), {
+				query: 'a'.repeat(3501),
+				country: 'US',
+			}),
+		).rejects.toThrow();
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('rejects more than 10 pages', async () => {
+		await expect(
+			(Monitor.bingSearch as AnyEndpoint)(createContext(), {
+				query: 'stripe',
+				country: 'US',
+				pages: 11,
+			}),
+		).rejects.toThrow();
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+});
+
+describe('monitor.bingAiMode', () => {
+	it('posts to /v1/monitor/bing/aimode and parses places and ads', async () => {
+		const result = {
+			text: 'Stripe is a financial infrastructure platform.',
+			sources: [{ position: 1, label: 'Stripe', url: 'https://stripe.com/' }],
+			citationPills,
+			places: [
+				{
+					index: 0,
+					title: 'Stripe HQ',
+					placeId: 'YN123',
+					phone: '+1 888 926 2289',
+					details: [{ label: 'Address', value: '354 Oyster Point Blvd' }],
+				},
+			],
+			ads: [
+				{
+					position: 1,
+					type: 'RESULT',
+					title: 'Stripe Payments',
+					url: 'https://stripe.com/payments',
+					domain: 'stripe.com',
+				},
+			],
+		};
+		respond(200, { success: true, result });
+		const ctx = createContext();
+
+		const response = await (Monitor.bingAiMode as AnyEndpoint)(ctx, {
+			prompt: 'What does Stripe do?',
+			country: 'US',
+			state: 'CA',
+			include: { ads: true },
+		});
+
+		const { url, body } = lastCall();
+		expect(url.pathname).toBe('/v1/monitor/bing/aimode');
+		expect(body).toEqual({
+			prompt: 'What does Stripe do?',
+			country: 'US',
+			state: 'CA',
+			include: { ads: true },
+		});
+		expect(response).toEqual({ success: true, result });
+		expect(ctx.db.snapshots.upsertByEntityId).toHaveBeenCalledWith(
+			'bingAimode:US:CA:What does Stripe do?',
+			expect.objectContaining({
+				engine: 'bingAimode',
+				area: 'CA',
+				sourceUrls: ['https://stripe.com/'],
+			}),
+		);
+	});
+
+	it('requires country', async () => {
+		await expect(
+			(Monitor.bingAiMode as AnyEndpoint)(createContext(), {
+				prompt: 'What does Stripe do?',
+			}),
+		).rejects.toThrow();
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+});
+
+describe('monitor.metaAi', () => {
+	it('posts to /v1/monitor/meta-ai and parses search steps and places', async () => {
+		const result = {
+			text: 'Stripe is a payments company.',
+			sources: [{ position: 1, label: 'Stripe', url: 'https://stripe.com/' }],
+			citationPills: [
+				{
+					label: 'Stripe',
+					url: 'https://stripe.com/',
+					domain: 'stripe.com',
+					citationPillId: 1,
+				},
+			],
+			searchQueries: ['what does stripe do'],
+			searchSteps: ['Searching the web'],
+			searchedPages: [
+				{ position: 1, label: 'Stripe', url: 'https://stripe.com/' },
+			],
+			places: [{ position: 1, placeId: '1234', title: 'Stripe HQ' }],
+		};
+		respond(200, { success: true, result }, { 'X-Credits-Charged': '4' });
+		const ctx = createContext();
+
+		const response = await (Monitor.metaAi as AnyEndpoint)(ctx, {
+			prompt: 'What does Stripe do?',
+			country: 'US',
+			include: { markdown: true, placeDetails: true },
+		});
+
+		const { url, body } = lastCall();
+		expect(url.pathname).toBe('/v1/monitor/meta-ai');
+		expect(body.include).toEqual({ markdown: true, placeDetails: true });
+		expect(response).toEqual({ success: true, result, creditsCharged: 4 });
+		expect(ctx.db.snapshots.upsertByEntityId).toHaveBeenCalledWith(
+			'metaAi:US:any:What does Stripe do?',
+			expect.objectContaining({
+				engine: 'metaAi',
+				text: 'Stripe is a payments company.',
+				sourceUrls: ['https://stripe.com/'],
+			}),
+		);
+	});
+});
+
 describe('utility', () => {
 	it('countries passes the model filter', async () => {
 		respond(200, ['US', 'GB', 'DE']);
@@ -483,6 +650,21 @@ describe('utility', () => {
 		expect(url.pathname).toBe('/v1/countries');
 		expect(url.searchParams.get('model')).toBe('chatgpt');
 		expect(result).toEqual(['US', 'GB', 'DE']);
+	});
+
+	it('countries takes the Bing and Meta AI models and not the dropped ones', async () => {
+		respond(200, ['US']);
+
+		await (Utility.countries as AnyEndpoint)(createContext(), {
+			model: 'meta_ai',
+		});
+		expect(lastCall().url.searchParams.get('model')).toBe('meta_ai');
+
+		for (const model of ['perplexity', 'copilot']) {
+			await expect(
+				(Utility.countries as AnyEndpoint)(createContext(), { model }),
+			).rejects.toThrow();
+		}
 	});
 
 	it('states requires an uppercase country code', async () => {
@@ -673,11 +855,11 @@ describe('errors', () => {
 			success: false,
 			error: {
 				code: 'MODEL_UNAVAILABLE',
-				message: "We're currently unable to access Perplexity.",
+				message: "We're currently unable to access Meta AI.",
 			},
 		});
 
-		const error = (await (Monitor.perplexity as AnyEndpoint)(createContext(), {
+		const error = (await (Monitor.metaAi as AnyEndpoint)(createContext(), {
 			prompt: 'x',
 			country: 'US',
 		}).catch((e: Error) => e)) as CloroAPIError;

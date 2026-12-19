@@ -57,12 +57,13 @@ type CloroEndpoint<K extends keyof CloroEndpointOutputs> = CorsairEndpoint<
 
 export type CloroEndpoints = {
 	monitorChatgpt: CloroEndpoint<'monitorChatgpt'>;
-	monitorPerplexity: CloroEndpoint<'monitorPerplexity'>;
 	monitorGemini: CloroEndpoint<'monitorGemini'>;
-	monitorCopilot: CloroEndpoint<'monitorCopilot'>;
 	monitorGoogleAiMode: CloroEndpoint<'monitorGoogleAiMode'>;
 	monitorGoogleSearch: CloroEndpoint<'monitorGoogleSearch'>;
 	monitorGoogleNews: CloroEndpoint<'monitorGoogleNews'>;
+	monitorBingSearch: CloroEndpoint<'monitorBingSearch'>;
+	monitorBingAiMode: CloroEndpoint<'monitorBingAiMode'>;
+	monitorMetaAi: CloroEndpoint<'monitorMetaAi'>;
 	utilityCountries: CloroEndpoint<'utilityCountries'>;
 	utilityStates: CloroEndpoint<'utilityStates'>;
 	utilityCredits: CloroEndpoint<'utilityCredits'>;
@@ -71,12 +72,13 @@ export type CloroEndpoints = {
 const cloroEndpointsNested = {
 	monitor: {
 		chatgpt: Monitor.chatgpt,
-		perplexity: Monitor.perplexity,
 		gemini: Monitor.gemini,
-		copilot: Monitor.copilot,
 		googleAiMode: Monitor.googleAiMode,
 		googleSearch: Monitor.googleSearch,
 		googleNews: Monitor.googleNews,
+		bingSearch: Monitor.bingSearch,
+		bingAiMode: Monitor.bingAiMode,
+		metaAi: Monitor.metaAi,
 	},
 	utility: {
 		countries: Utility.countries,
@@ -90,17 +92,9 @@ export const cloroEndpointSchemas = {
 		input: CloroEndpointInputSchemas.monitorChatgpt,
 		output: CloroEndpointOutputSchemas.monitorChatgpt,
 	},
-	'monitor.perplexity': {
-		input: CloroEndpointInputSchemas.monitorPerplexity,
-		output: CloroEndpointOutputSchemas.monitorPerplexity,
-	},
 	'monitor.gemini': {
 		input: CloroEndpointInputSchemas.monitorGemini,
 		output: CloroEndpointOutputSchemas.monitorGemini,
-	},
-	'monitor.copilot': {
-		input: CloroEndpointInputSchemas.monitorCopilot,
-		output: CloroEndpointOutputSchemas.monitorCopilot,
 	},
 	'monitor.googleAiMode': {
 		input: CloroEndpointInputSchemas.monitorGoogleAiMode,
@@ -113,6 +107,18 @@ export const cloroEndpointSchemas = {
 	'monitor.googleNews': {
 		input: CloroEndpointInputSchemas.monitorGoogleNews,
 		output: CloroEndpointOutputSchemas.monitorGoogleNews,
+	},
+	'monitor.bingSearch': {
+		input: CloroEndpointInputSchemas.monitorBingSearch,
+		output: CloroEndpointOutputSchemas.monitorBingSearch,
+	},
+	'monitor.bingAiMode': {
+		input: CloroEndpointInputSchemas.monitorBingAiMode,
+		output: CloroEndpointOutputSchemas.monitorBingAiMode,
+	},
+	'monitor.metaAi': {
+		input: CloroEndpointInputSchemas.monitorMetaAi,
+		output: CloroEndpointOutputSchemas.monitorMetaAi,
 	},
 	'utility.countries': {
 		input: CloroEndpointInputSchemas.utilityCountries,
@@ -139,20 +145,10 @@ const cloroEndpointMeta = {
 		description:
 			'Ask ChatGPT a prompt as a user in a given country and get the structured answer, sources, and shopping cards',
 	},
-	'monitor.perplexity': {
-		riskLevel: 'write',
-		description:
-			'Ask Perplexity a prompt in a given country and get the structured answer and sources',
-	},
 	'monitor.gemini': {
 		riskLevel: 'write',
 		description:
 			'Ask Google Gemini a prompt in a given country and get the structured answer and sources',
-	},
-	'monitor.copilot': {
-		riskLevel: 'write',
-		description:
-			'Ask Microsoft Copilot a prompt in a given country and get the structured answer and sources',
 	},
 	'monitor.googleAiMode': {
 		riskLevel: 'write',
@@ -167,6 +163,21 @@ const cloroEndpointMeta = {
 	'monitor.googleNews': {
 		riskLevel: 'write',
 		description: 'Run a Google News search (1-10 pages) and get articles',
+	},
+	'monitor.bingSearch': {
+		riskLevel: 'write',
+		description:
+			'Run a Bing search (1-10 pages) and get organic results, ads, local results, and the AI Overview',
+	},
+	'monitor.bingAiMode': {
+		riskLevel: 'write',
+		description:
+			'Ask Bing AI Mode a prompt in a given country and get the structured answer, sources, places, and ads',
+	},
+	'monitor.metaAi': {
+		riskLevel: 'write',
+		description:
+			'Ask Meta AI a prompt in a given country and get the structured answer, sources, search queries, and places',
 	},
 	'utility.countries': {
 		riskLevel: 'read',
@@ -246,12 +257,14 @@ export function cloro<const T extends CloroPluginOptions>(
 }
 
 export type {
+	BingAiModeInput,
+	BingAiModeResponse,
+	BingSearchInput,
+	BingSearchResponse,
 	ChatgptInput,
 	ChatgptResponse,
 	CloroEndpointInputs,
 	CloroEndpointOutputs,
-	CopilotInput,
-	CopilotResponse,
 	CountriesInput,
 	CountriesResponse,
 	CreditsInput,
@@ -264,8 +277,8 @@ export type {
 	GoogleNewsResponse,
 	GoogleSearchInput,
 	GoogleSearchResponse,
-	PerplexityInput,
-	PerplexityResponse,
+	MetaAiInput,
+	MetaAiResponse,
 	StatesInput,
 	StatesResponse,
 } from './endpoints/types';

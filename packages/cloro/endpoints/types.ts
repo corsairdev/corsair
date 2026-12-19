@@ -24,13 +24,6 @@ const AnalyticsMetaSchema = z.object({
 	product_event_uuid: z.string().optional(),
 });
 
-const SourceSchema = z.object({
-	position: z.number().optional(),
-	url: z.string().optional(),
-	label: z.string().optional(),
-	description: z.string().optional(),
-});
-
 const CitationPillSchema = z.object({
 	label: z.string(),
 	citationPillId: z.number(),
@@ -44,12 +37,6 @@ const PriceSchema = z.object({
 	value: z.number().optional(),
 	currency: z.string().optional(),
 	raw: z.string().optional(),
-});
-
-const MoneySchema = z.object({
-	amount: z.number().optional(),
-	currency: z.string().optional(),
-	currencySymbol: z.string().optional(),
 });
 
 const GoogleSourceSchema = z.object({
@@ -390,46 +377,6 @@ const ChatgptAnswerSchema = z.object({
 		.optional(),
 });
 
-const MediaItemSchema = z.object({
-	title: z.string().optional(),
-	url: z.string().optional(),
-	thumbnail: z.string().optional(),
-	medium: z.string().optional(),
-	source: z.string().optional(),
-	image_width: z.number().optional(),
-	image_height: z.number().optional(),
-	thumbnail_width: z.number().optional(),
-	thumbnail_height: z.number().optional(),
-});
-
-const HotelItemSchema = z.object({
-	name: z.string().optional(),
-	url: z.string().optional(),
-	rating: z.number().optional(),
-	num_reviews: z.number().optional(),
-	address: z.array(z.string()).optional(),
-	phone: z.string().optional(),
-	description: z.string().optional(),
-	image_url: z.string().optional(),
-	images: z.array(z.string()).optional(),
-	lat: z.number().optional(),
-	lng: z.number().optional(),
-	price_level: z.string().optional(),
-	categories: z.array(z.string()).optional(),
-});
-
-const PlaceItemSchema = z.object({
-	name: z.string().optional(),
-	url: z.string().optional(),
-	rating: z.number().optional(),
-	address: z.array(z.string()).optional(),
-	lat: z.number().optional(),
-	lng: z.number().optional(),
-	categories: z.array(z.string()).optional(),
-	map_url: z.string().optional(),
-	images: z.array(z.string()).optional(),
-});
-
 const GooglePlaceSchema = z.object({
 	title: z.string(),
 	index: z.number(),
@@ -521,64 +468,6 @@ const ChatgptMonitorResultSchema = z.union([
 	z.array(ChatgptAnswerSchema),
 ]);
 
-const PerplexityMonitorResultSchema = z.object({
-	text: z.string().optional(),
-	html: z.string().optional(),
-	sources: z.array(SourceSchema).optional(),
-	citationPills: z.array(CitationPillSchema).optional(),
-	markdown: z.string().optional(),
-	related_queries: z.array(z.string()).optional(),
-	videos: z.array(MediaItemSchema).optional(),
-	images: z.array(MediaItemSchema).optional(),
-	hotels: z.array(HotelItemSchema).optional(),
-	places: z.array(PlaceItemSchema).optional(),
-	shopping_cards: z
-		.array(
-			z.object({
-				tags: z.array(z.string()).optional(),
-				products: z
-					.array(
-						z.object({
-							title: z.string().optional(),
-							id: z.string().optional(),
-							url: z.string().optional(),
-							price: z.string().optional(),
-							merchant: z.string().optional(),
-							available: z.boolean().optional(),
-							imageUrls: z.array(z.string()).optional(),
-							numReviews: z.number().optional(),
-							offers: z
-								.array(
-									z.object({
-										url: z.string().optional(),
-										price: z.string().optional(),
-										merchant_name: z.string().optional(),
-										product_name: z.string().optional(),
-										available: z.boolean().optional(),
-										price_details: z
-											.object({
-												display_price: z.string().optional(),
-											})
-											.optional(),
-										original_price: z.string().nullable().optional(),
-									}),
-								)
-								.optional(),
-							position: z.number().optional(),
-							rating: z.number().optional(),
-							original_price: z.string().nullable().optional(),
-							description: z.string().optional(),
-							variants: z.array(z.record(z.string(), z.unknown())).optional(),
-						}),
-					)
-					.optional(),
-			}),
-		)
-		.optional(),
-	search_model_queries: z.array(z.string()).optional(),
-	rawResponse: z.array(z.unknown()).optional(),
-});
-
 const GeminiMonitorResultSchema = z.object({
 	text: z.string().optional(),
 	markdown: z.string().optional(),
@@ -634,108 +523,6 @@ const GeminiMonitorResultSchema = z.object({
 			}),
 		)
 		.optional(),
-	rawResponse: z.array(z.unknown()).optional(),
-});
-
-const CopilotMonitorResultSchema = z.object({
-	text: z.string().optional(),
-	html: z.string().optional(),
-	sources: z.array(SourceSchema).optional(),
-	citationPills: z.array(CitationPillSchema).optional(),
-	shoppingCards: z
-		.array(
-			z.object({
-				type: z.string().optional(),
-				layout: z.string().optional(),
-				products: z
-					.array(
-						z.object({
-							product: z
-								.object({
-									id: z.string().optional(),
-									groupId: z.string().optional(),
-									brandGroupId: z.string().optional(),
-								})
-								.optional(),
-							position: z.number().optional(),
-							offerId: z.string().optional(),
-							url: z.string().optional(),
-							name: z.string().optional(),
-							description: z.string().optional(),
-							images: z.array(TitleUrlSchema).optional(),
-							specifications: z
-								.array(
-									z.object({
-										displayName: z.string().optional(),
-										values: z.array(z.string()).optional(),
-									}),
-								)
-								.optional(),
-							tags: z.array(z.string()).optional(),
-							price: MoneySchema.optional(),
-							discountPrice: MoneySchema.nullable().optional(),
-							seller: z.string().optional(),
-							sellerLogoUrl: z.string().optional(),
-							brandName: z.string().optional(),
-							rating: z
-								.object({
-									value: z.number().optional(),
-									count: z.number().optional(),
-									maxRating: z.number().nullable().optional(),
-								})
-								.optional(),
-							canTrackPrice: z.boolean().optional(),
-						}),
-					)
-					.optional(),
-			}),
-		)
-		.optional(),
-	map: z
-		.array(
-			z.object({
-				name: z.string().optional(),
-				position: z.number().optional(),
-				placeId: z.string().optional(),
-				location: z
-					.object({
-						address: z.string().optional(),
-						latitude: z.number().optional(),
-						longitude: z.number().optional(),
-					})
-					.optional(),
-				phoneNumber: z.string().optional(),
-				url: z.string().optional(),
-				reviews: z
-					.array(
-						z.object({
-							count: z.number().optional(),
-							rating: z.number().optional(),
-							providerName: z.string().optional(),
-							providerIconUrl: z.string().optional(),
-							url: z.string().optional(),
-						}),
-					)
-					.optional(),
-				photos: z
-					.array(
-						z.object({
-							url: z.string().optional(),
-							altText: z.string().optional(),
-							providerName: z.string().optional(),
-							providerUrl: z.string().optional(),
-						}),
-					)
-					.optional(),
-				openState: z.string().optional(),
-				category: z.string().optional(),
-				price: z.unknown().optional(),
-				layerLabel: z.string().optional(),
-			}),
-		)
-		.optional(),
-	searchQueries: z.array(z.string()).optional(),
-	markdown: z.string().optional(),
 	rawResponse: z.array(z.unknown()).optional(),
 });
 
@@ -1221,6 +1008,645 @@ const GoogleNewsMonitorResultSchema = z.object({
 	html: z.array(z.string()).optional(),
 });
 
+const BingSearchMonitorResultSchema = z.object({
+	organicResults: z.array(
+		z.object({
+			position: z.number(),
+			title: z.string(),
+			link: z.string(),
+			displayedLink: z.string(),
+			siteName: z.string().optional(),
+			snippet: z.string(),
+			date: z.string().optional(),
+			page: z.number(),
+		}),
+	),
+	ads: z
+		.array(
+			z.object({
+				position: z.number(),
+				blockPosition: z.string(),
+				type: z.string(),
+				title: z.string(),
+				url: z.string(),
+				page: z.number(),
+				displayedUrl: z.string().optional(),
+				domain: z.string().optional(),
+				description: z.string().optional(),
+				rating: z.number().optional(),
+				reviews: z.string().optional(),
+				sitelinks: z
+					.array(
+						z.object({
+							url: z.string(),
+							title: z.string().optional(),
+							description: z.string().optional(),
+						}),
+					)
+					.optional(),
+				price: z
+					.object({
+						value: z.number().optional(),
+						currency: z.string().optional(),
+						raw: z.string().optional(),
+					})
+					.optional(),
+				oldPrice: z
+					.object({
+						value: z.number().optional(),
+						currency: z.string().optional(),
+						raw: z.string().optional(),
+					})
+					.optional(),
+				store: z.string().optional(),
+				imageUrl: z.string().optional(),
+				category: z.string().optional(),
+			}),
+		)
+		.optional(),
+	aioverview: z
+		.object({
+			text: z.string(),
+			sources: z.array(
+				z.object({
+					position: z.number(),
+					label: z.string(),
+					url: z.string(),
+					description: z.string().nullable(),
+				}),
+			),
+			citationPills: z
+				.array(
+					z.object({
+						label: z.string(),
+						citationPillId: z.number(),
+						url: z.string(),
+						domain: z.string(),
+						position: z.number(),
+					}),
+				)
+				.optional(),
+			markdown: z.string().optional(),
+		})
+		.optional(),
+	relatedSearches: z
+		.array(
+			z.object({
+				query: z.string(),
+				link: z.string(),
+			}),
+		)
+		.optional(),
+	videos: z
+		.object({
+			items: z.array(
+				z.object({
+					position: z.number(),
+					title: z.string(),
+					link: z.string(),
+					platform: z.string().optional(),
+					channel: z.string().optional(),
+					date: z.string().optional(),
+					duration: z.string().optional(),
+				}),
+			),
+		})
+		.optional(),
+	topStories: z
+		.array(
+			z.object({
+				position: z.number(),
+				title: z.string(),
+				link: z.string(),
+				source: z.string(),
+				date: z.string(),
+				thumbnail: z.string().optional(),
+			}),
+		)
+		.optional(),
+	localResults: z
+		.array(
+			z.object({
+				position: z.number(),
+				title: z.string(),
+				placeId: z.string().optional(),
+				link: z.string().optional(),
+				rating: z.number().optional(),
+				ratingScale: z.number().optional(),
+				reviews: z.string().optional(),
+				type: z.string().optional(),
+				price: z.string().optional(),
+				address: z.string().optional(),
+				phone: z.string().optional(),
+				hours: z.string().optional(),
+				links: z
+					.object({
+						website: z.string().optional(),
+					})
+					.optional(),
+			}),
+		)
+		.optional(),
+	searchInformation: z
+		.object({
+			totalResults: z.number().optional(),
+			showingResultsFor: z.string().optional(),
+		})
+		.optional(),
+	financeQuote: z
+		.object({
+			name: z.string().optional(),
+			symbol: z.string().optional(),
+			exchange: z.string().optional(),
+			price: z.string(),
+			currency: z.string().optional(),
+			change: z.string().optional(),
+			changePercent: z.string().optional(),
+			timestamp: z.string().optional(),
+			keyStats: z
+				.array(
+					z.object({
+						key: z.string(),
+						value: z.string(),
+					}),
+				)
+				.optional(),
+		})
+		.optional(),
+	currencyConverter: z
+		.object({
+			from: z.object({
+				amount: z.number(),
+				currency: z.string(),
+				code: z.string(),
+			}),
+			to: z.object({
+				amount: z.number(),
+				currency: z.string(),
+				code: z.string(),
+			}),
+		})
+		.optional(),
+	peopleAlsoAsk: z
+		.array(
+			z.object({
+				question: z.string(),
+				type: z.string(),
+				link: z.string().optional(),
+			}),
+		)
+		.optional(),
+	weather: z
+		.object({
+			location: z.string().optional(),
+			unit: z.string().optional(),
+			current: z
+				.object({
+					time: z.string().optional(),
+					condition: z.string().optional(),
+					temperature: z.number().optional(),
+					high: z.number().optional(),
+					low: z.number().optional(),
+					humidity: z.string().optional(),
+					wind: z.string().optional(),
+				})
+				.optional(),
+			daily: z
+				.array(
+					z.object({
+						time: z.string().optional(),
+						condition: z.string().optional(),
+						high: z.number().optional(),
+						low: z.number().optional(),
+					}),
+				)
+				.optional(),
+		})
+		.optional(),
+	sportsResults: z
+		.object({
+			title: z.string().optional(),
+			subtitle: z.string().optional(),
+			standings: z
+				.array(
+					z.object({
+						columns: z.array(
+							z.object({
+								label: z.string(),
+							}),
+						),
+						group: z.string().optional(),
+						rows: z.array(
+							z.object({
+								rank: z.number().optional(),
+								name: z.string(),
+								team: z.string().optional(),
+								values: z.array(z.string().nullable()),
+								form: z.array(z.string()).optional(),
+							}),
+						),
+					}),
+				)
+				.optional(),
+			games: z
+				.array(
+					z.object({
+						teams: z.array(
+							z.object({
+								name: z.string(),
+								score: z.string().optional(),
+								sets: z
+									.array(
+										z.object({
+											games: z.string().optional(),
+											tiebreak: z.string().optional(),
+										}),
+									)
+									.optional(),
+								winner: z.boolean().optional(),
+							}),
+						),
+						status: z.string().optional(),
+						date: z.string().optional(),
+						round: z.string().optional(),
+					}),
+				)
+				.optional(),
+		})
+		.optional(),
+	entityList: z
+		.object({
+			title: z.string(),
+			description: z.string().optional(),
+			items: z.array(
+				z.object({
+					position: z.number(),
+					title: z.string(),
+					link: z.string(),
+					description: z.string().optional(),
+					thumbnail: z.string().optional(),
+				}),
+			),
+		})
+		.optional(),
+	knowledgeGraph: z
+		.object({
+			title: z.string(),
+			type: z.string().optional(),
+			description: z.string().optional(),
+			website: z.string().optional(),
+			source: z
+				.object({
+					name: z.string().optional(),
+					link: z.string().optional(),
+				})
+				.optional(),
+			attributes: z
+				.array(
+					z.object({
+						key: z.string(),
+						value: z.string(),
+					}),
+				)
+				.optional(),
+			webRatings: z
+				.array(
+					z.object({
+						platform: z.string(),
+						rating: z.string(),
+						link: z.string(),
+					}),
+				)
+				.optional(),
+			rating: z
+				.object({
+					rating: z.string().optional(),
+					count: z.string().optional(),
+				})
+				.optional(),
+		})
+		.optional(),
+	inlineImages: z
+		.object({
+			images: z.array(
+				z.object({
+					position: z.number(),
+					title: z.string(),
+					link: z.string(),
+					thumbnail: z.string().optional(),
+					expanded: z.boolean(),
+				}),
+			),
+		})
+		.optional(),
+	recipes: z
+		.array(
+			z.object({
+				position: z.number(),
+				title: z.string(),
+				link: z.string(),
+				source: z.string().optional(),
+				rating: z.number().optional(),
+				totalTime: z.string().optional(),
+				thumbnail: z.string().optional(),
+			}),
+		)
+		.optional(),
+	events: z
+		.object({
+			expanded: z.boolean(),
+			items: z.array(
+				z.object({
+					position: z.number(),
+					title: z.string(),
+					dateTime: z.string().optional(),
+					venue: z.string().optional(),
+					thumbnail: z.string().optional(),
+				}),
+			),
+		})
+		.optional(),
+	shortVideos: z
+		.object({
+			expanded: z.boolean(),
+			items: z.array(
+				z.object({
+					position: z.number(),
+					title: z.string(),
+					link: z.string(),
+					platform: z.string().optional(),
+					thumbnail: z.string().optional(),
+				}),
+			),
+		})
+		.optional(),
+	html: z.array(z.string()).optional(),
+});
+
+const BingAiModeMonitorResultSchema = z.object({
+	text: z.string(),
+	sources: z.array(
+		z.object({
+			position: z.number(),
+			label: z.string(),
+			url: z.string(),
+		}),
+	),
+	citationPills: z.array(
+		z.object({
+			position: z.number(),
+			label: z.string(),
+			url: z.string(),
+			domain: z.string(),
+			citationPillId: z.number(),
+		}),
+	),
+	places: z
+		.array(
+			z.object({
+				index: z.number(),
+				title: z.string(),
+				placeId: z.string().optional(),
+				link: z.string().optional(),
+				phone: z.string().optional(),
+				details: z.array(
+					z.object({
+						label: z.string(),
+						value: z.string(),
+					}),
+				),
+			}),
+		)
+		.optional(),
+	ads: z
+		.array(
+			z.object({
+				position: z.number(),
+				type: z.string(),
+				title: z.string(),
+				url: z.string(),
+				store: z.string().optional(),
+				category: z.string().optional(),
+				displayedUrl: z.string().optional(),
+				domain: z.string().optional(),
+				description: z.string().optional(),
+				imageUrl: z.string().optional(),
+				price: z
+					.object({
+						value: z.number().optional(),
+						currency: z.string().optional(),
+						raw: z.string().optional(),
+					})
+					.optional(),
+				oldPrice: z
+					.object({
+						value: z.number().optional(),
+						currency: z.string().optional(),
+						raw: z.string().optional(),
+					})
+					.optional(),
+				promoLabel: z.string().optional(),
+				rating: z.number().optional(),
+				reviews: z.string().optional(),
+				extensions: z.array(z.string()).optional(),
+				sitelinks: z
+					.array(
+						z.object({
+							url: z.string(),
+							title: z.string().optional(),
+						}),
+					)
+					.optional(),
+			}),
+		)
+		.optional(),
+	markdown: z.string().optional(),
+	html: z.string().optional(),
+});
+
+const MetaAiMonitorResultSchema = z.object({
+	text: z.string(),
+	sources: z.array(
+		z.object({
+			position: z.number(),
+			label: z.string(),
+			url: z.string(),
+		}),
+	),
+	citationPills: z.array(
+		z.object({
+			position: z.number().optional(),
+			label: z.string(),
+			url: z.string(),
+			domain: z.string(),
+			citationPillId: z.number(),
+		}),
+	),
+	markdown: z.string().optional(),
+	html: z.string().optional(),
+	searchQueries: z.array(z.string()).optional(),
+	mapSearchQueries: z.array(z.string()).optional(),
+	searchSteps: z.array(z.string()).optional(),
+	searchedPages: z
+		.array(
+			z.object({
+				position: z.number(),
+				label: z.string(),
+				url: z.string(),
+			}),
+		)
+		.optional(),
+	map: z
+		.array(
+			z.object({
+				position: z.number(),
+				placeId: z.string(),
+				title: z.string(),
+				itemType: z.string().optional(),
+				description: z.string().optional(),
+				rating: z.number().optional(),
+				gpsCoordinates: z
+					.object({
+						latitude: z.number().optional(),
+						longitude: z.number().optional(),
+					})
+					.optional(),
+				address: z
+					.object({
+						streetAddress: z.string().optional(),
+						street: z.string().optional(),
+						locality: z.string().optional(),
+						region: z.string().optional(),
+						postalCode: z.string().optional(),
+						country: z.string().optional(),
+					})
+					.optional(),
+			}),
+		)
+		.optional(),
+	places: z
+		.array(
+			z.object({
+				position: z.number(),
+				placeId: z.string(),
+				title: z.string(),
+			}),
+		)
+		.optional(),
+	socialEntities: z
+		.array(
+			z.object({
+				position: z.number(),
+				entityType: z.string(),
+				entityId: z.string(),
+				entityName: z.string(),
+				entityFullName: z.string().optional(),
+				entityUrl: z.string().optional(),
+				entityPictureUrl: z.string().optional(),
+				isVerified: z.boolean(),
+			}),
+		)
+		.optional(),
+	placeDetails: z
+		.array(
+			z.object({
+				position: z.number(),
+				placeId: z.string(),
+				title: z.string(),
+				categories: z.array(z.string()).optional(),
+				rating: z.number().optional(),
+				reviews: z.number().optional(),
+				priceLevel: z.string().optional(),
+				openingStatus: z.string().optional(),
+				permanentlyClosed: z.boolean(),
+				temporarilyClosed: z.boolean(),
+				openingHours: z
+					.array(
+						z.object({
+							day: z.string(),
+							opens: z.string().optional(),
+							closes: z.string().optional(),
+						}),
+					)
+					.optional(),
+				timeZone: z.string().optional(),
+				address: z
+					.object({
+						streetAddress: z.string().optional(),
+						locality: z.string().optional(),
+						region: z.string().optional(),
+						postalCode: z.string().optional(),
+					})
+					.optional(),
+				phone: z.string().optional(),
+				website: z.string().optional(),
+				links: z
+					.array(
+						z.object({
+							type: z.string(),
+							url: z.string(),
+						}),
+					)
+					.optional(),
+				photos: z.array(z.string()).optional(),
+				summary: z.string().optional(),
+				attributes: z.array(z.string()).optional(),
+				knownFor: z
+					.array(
+						z.object({
+							name: z.string(),
+							mentions: z.number().optional(),
+						}),
+					)
+					.optional(),
+				posts: z
+					.array(
+						z.object({
+							url: z.string(),
+							source: z.string().optional(),
+							text: z.string().optional(),
+							mediaType: z.string().optional(),
+							mediaUrl: z.string().optional(),
+							thumbnailUrl: z.string().optional(),
+							author: z.string().optional(),
+							authorPictureUrl: z.string().optional(),
+							reactions: z.number().optional(),
+						}),
+					)
+					.optional(),
+				quotes: z
+					.array(
+						z.object({
+							url: z.string(),
+							source: z.string().optional(),
+							text: z.string().optional(),
+							mediaType: z.string().optional(),
+							mediaUrl: z.string().optional(),
+							thumbnailUrl: z.string().optional(),
+							author: z.string().optional(),
+							authorPictureUrl: z.string().optional(),
+							reactions: z.number().optional(),
+						}),
+					)
+					.optional(),
+				events: z
+					.array(
+						z.object({
+							title: z.string(),
+							url: z.string().optional(),
+							locationName: z.string().optional(),
+							startTime: z.string().optional(),
+							endTime: z.string().optional(),
+							coverPhotoUrl: z.string().optional(),
+						}),
+					)
+					.optional(),
+			}),
+		)
+		.optional(),
+	rawResponse: z.array(z.unknown()).optional(),
+});
+
 const CountryCode = z
 	.string()
 	.regex(/^[A-Za-z]{2}$/, 'Expected an ISO 3166-1 alpha-2 code')
@@ -1291,16 +1717,65 @@ const ChatgptInputSchema = AssistantPromptInput.extend({
 	disableWebSearch: z.boolean().optional(),
 });
 
-const PerplexityInputSchema = AssistantPromptInput.extend({
-	include: z.object(RawEvents).optional(),
-});
-
 const GeminiInputSchema = AssistantPromptInput.extend({
 	include: z.object(RawEvents).optional(),
 });
 
-const CopilotInputSchema = AssistantPromptInput.extend({
-	include: z.object(RawEvents).optional(),
+const MetaAiInputSchema = AssistantPromptInput.extend({
+	include: z
+		.object({
+			...RawEvents,
+			placeDetails: z
+				.boolean()
+				.optional()
+				.describe('Details of each place in places and map (+2 credits)'),
+		})
+		.optional(),
+});
+
+// Bing puts the prompt or query in the page URL, so cloro caps it at 3,500
+// characters after URL encoding (fewer for non-Latin scripts) and answers a
+// longer one with a 400 before charging.
+const BingText = z.string().min(1).max(3500);
+
+const BingAiModeInputSchema = AssistantPromptInput.extend({
+	prompt: BingText.describe(
+		'Cannot contain "site:" or "url:", which Bing reads as search operators; a space before the colon avoids it',
+	),
+	include: z
+		.object({
+			...ResponseFormats,
+			ads: z
+				.boolean()
+				.optional()
+				.describe(
+					'Sponsored products and text ads above the answer (+1 credit)',
+				),
+		})
+		.optional(),
+});
+
+const BingSearchInputSchema = z.object({
+	query: BingText.describe('Cannot start with the "ip:" operator'),
+	country: CountryCode,
+	pages: Pages.describe(
+		'Results pages, 1-10 (+2 credits each after the first)',
+	),
+	first: z
+		.number()
+		.int()
+		.min(1)
+		.optional()
+		.describe("The result to start at, as in Bing's own first parameter"),
+	include: z
+		.object({
+			html: z.boolean().optional(),
+			aioverview: z
+				.union([z.boolean(), z.object({ markdown: z.boolean().optional() })])
+				.optional()
+				.describe("Bing's AI summary as result.aioverview (+2 credits)"),
+		})
+		.optional(),
 });
 
 const GoogleAiModeInputSchema = GoogleTargeting.extend({
@@ -1348,11 +1823,12 @@ const GoogleNewsInputSchema = GoogleTargeting.extend({
 const MonitorModel = z.enum([
 	'aimode',
 	'aioverview',
+	'bing',
+	'bing_aimode',
 	'chatgpt',
-	'copilot',
 	'gemini',
 	'google',
-	'perplexity',
+	'meta_ai',
 ]);
 
 const CountriesInputSchema = z.object({ model: MonitorModel.optional() });
@@ -1375,9 +1851,7 @@ function monitorResponse<T extends z.ZodType>(result: T) {
 }
 
 const ChatgptResponseSchema = monitorResponse(ChatgptMonitorResultSchema);
-const PerplexityResponseSchema = monitorResponse(PerplexityMonitorResultSchema);
 const GeminiResponseSchema = monitorResponse(GeminiMonitorResultSchema);
-const CopilotResponseSchema = monitorResponse(CopilotMonitorResultSchema);
 const GoogleAiModeResponseSchema = monitorResponse(
 	GoogleAiModeMonitorResultSchema,
 );
@@ -1385,6 +1859,9 @@ const GoogleSearchResponseSchema = monitorResponse(
 	GoogleSearchMonitorResultSchema,
 );
 const GoogleNewsResponseSchema = monitorResponse(GoogleNewsMonitorResultSchema);
+const BingSearchResponseSchema = monitorResponse(BingSearchMonitorResultSchema);
+const BingAiModeResponseSchema = monitorResponse(BingAiModeMonitorResultSchema);
+const MetaAiResponseSchema = monitorResponse(MetaAiMonitorResultSchema);
 
 const CountriesResponseSchema = z.array(z.string());
 
@@ -1400,18 +1877,20 @@ const CreditsResponseSchema = z.object({
 
 export type ChatgptInput = z.infer<typeof ChatgptInputSchema>;
 export type ChatgptResponse = z.infer<typeof ChatgptResponseSchema>;
-export type PerplexityInput = z.infer<typeof PerplexityInputSchema>;
-export type PerplexityResponse = z.infer<typeof PerplexityResponseSchema>;
 export type GeminiInput = z.infer<typeof GeminiInputSchema>;
 export type GeminiResponse = z.infer<typeof GeminiResponseSchema>;
-export type CopilotInput = z.infer<typeof CopilotInputSchema>;
-export type CopilotResponse = z.infer<typeof CopilotResponseSchema>;
 export type GoogleAiModeInput = z.infer<typeof GoogleAiModeInputSchema>;
 export type GoogleAiModeResponse = z.infer<typeof GoogleAiModeResponseSchema>;
 export type GoogleSearchInput = z.infer<typeof GoogleSearchInputSchema>;
 export type GoogleSearchResponse = z.infer<typeof GoogleSearchResponseSchema>;
 export type GoogleNewsInput = z.infer<typeof GoogleNewsInputSchema>;
 export type GoogleNewsResponse = z.infer<typeof GoogleNewsResponseSchema>;
+export type BingSearchInput = z.infer<typeof BingSearchInputSchema>;
+export type BingSearchResponse = z.infer<typeof BingSearchResponseSchema>;
+export type BingAiModeInput = z.infer<typeof BingAiModeInputSchema>;
+export type BingAiModeResponse = z.infer<typeof BingAiModeResponseSchema>;
+export type MetaAiInput = z.infer<typeof MetaAiInputSchema>;
+export type MetaAiResponse = z.infer<typeof MetaAiResponseSchema>;
 export type CountriesInput = z.infer<typeof CountriesInputSchema>;
 export type CountriesResponse = z.infer<typeof CountriesResponseSchema>;
 export type StatesInput = z.infer<typeof StatesInputSchema>;
@@ -1421,12 +1900,13 @@ export type CreditsResponse = z.infer<typeof CreditsResponseSchema>;
 
 export type CloroEndpointInputs = {
 	monitorChatgpt: ChatgptInput;
-	monitorPerplexity: PerplexityInput;
 	monitorGemini: GeminiInput;
-	monitorCopilot: CopilotInput;
 	monitorGoogleAiMode: GoogleAiModeInput;
 	monitorGoogleSearch: GoogleSearchInput;
 	monitorGoogleNews: GoogleNewsInput;
+	monitorBingSearch: BingSearchInput;
+	monitorBingAiMode: BingAiModeInput;
+	monitorMetaAi: MetaAiInput;
 	utilityCountries: CountriesInput;
 	utilityStates: StatesInput;
 	utilityCredits: CreditsInput;
@@ -1434,12 +1914,13 @@ export type CloroEndpointInputs = {
 
 export type CloroEndpointOutputs = {
 	monitorChatgpt: ChatgptResponse;
-	monitorPerplexity: PerplexityResponse;
 	monitorGemini: GeminiResponse;
-	monitorCopilot: CopilotResponse;
 	monitorGoogleAiMode: GoogleAiModeResponse;
 	monitorGoogleSearch: GoogleSearchResponse;
 	monitorGoogleNews: GoogleNewsResponse;
+	monitorBingSearch: BingSearchResponse;
+	monitorBingAiMode: BingAiModeResponse;
+	monitorMetaAi: MetaAiResponse;
 	utilityCountries: CountriesResponse;
 	utilityStates: StatesResponse;
 	utilityCredits: CreditsResponse;
@@ -1447,12 +1928,13 @@ export type CloroEndpointOutputs = {
 
 export const CloroEndpointInputSchemas = {
 	monitorChatgpt: ChatgptInputSchema,
-	monitorPerplexity: PerplexityInputSchema,
 	monitorGemini: GeminiInputSchema,
-	monitorCopilot: CopilotInputSchema,
 	monitorGoogleAiMode: GoogleAiModeInputSchema,
 	monitorGoogleSearch: GoogleSearchInputSchema,
 	monitorGoogleNews: GoogleNewsInputSchema,
+	monitorBingSearch: BingSearchInputSchema,
+	monitorBingAiMode: BingAiModeInputSchema,
+	monitorMetaAi: MetaAiInputSchema,
 	utilityCountries: CountriesInputSchema,
 	utilityStates: StatesInputSchema,
 	utilityCredits: CreditsInputSchema,
@@ -1460,12 +1942,13 @@ export const CloroEndpointInputSchemas = {
 
 export const CloroEndpointOutputSchemas = {
 	monitorChatgpt: ChatgptResponseSchema,
-	monitorPerplexity: PerplexityResponseSchema,
 	monitorGemini: GeminiResponseSchema,
-	monitorCopilot: CopilotResponseSchema,
 	monitorGoogleAiMode: GoogleAiModeResponseSchema,
 	monitorGoogleSearch: GoogleSearchResponseSchema,
 	monitorGoogleNews: GoogleNewsResponseSchema,
+	monitorBingSearch: BingSearchResponseSchema,
+	monitorBingAiMode: BingAiModeResponseSchema,
+	monitorMetaAi: MetaAiResponseSchema,
 	utilityCountries: CountriesResponseSchema,
 	utilityStates: StatesResponseSchema,
 	utilityCredits: CreditsResponseSchema,
