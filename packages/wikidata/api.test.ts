@@ -225,3 +225,23 @@ if (!live)
 		expect(data).toBeDefined();
 	}, 30000);
 });
+
+const accessToken = process.env.WIKIDATA_ACCESS_TOKEN;
+if (!accessToken)
+	process.stderr.write(
+		'Skipping authenticated Wikidata read. Set WIKIDATA_ACCESS_TOKEN to run.\n',
+	);
+(accessToken ? it : it.skip)(
+	'checks the connected Wikidata account without writing',
+	async () => {
+		const {
+			wikidata: { api },
+		} = createCorsair({
+			plugins: [
+				wikidata({ key: accessToken, permissions: { mode: 'readonly' } }),
+			],
+		});
+		expect((await api.account.me({})).id).toBeGreaterThan(0);
+	},
+	30000,
+);

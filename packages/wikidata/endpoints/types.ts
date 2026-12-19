@@ -45,7 +45,245 @@ const fields = {
 	statements: claims,
 };
 
+const comment = text.trim().min(1).max(400);
+const revision = z
+	.number()
+	.int()
+	.positive()
+	.describe('Expected current entity revision for the If-Match precondition.');
+const term = text.trim().min(1).max(1000);
+const inputSnak = z.strictObject({
+	property: z.strictObject({ id: property }),
+	value: z.union([
+		z.strictObject({ type: z.enum(['somevalue', 'novalue']) }),
+		z.strictObject({
+			type: z.literal('value'),
+			content: z.union([
+				z.string(),
+				z.number(),
+				z.record(z.string(), z.unknown()),
+			]),
+		}),
+	]),
+});
+const newStatement = inputSnak.extend({
+	rank: z.enum(['normal', 'preferred', 'deprecated']).optional(),
+	qualifiers: z.array(inputSnak).optional(),
+	references: z
+		.array(z.strictObject({ parts: z.array(inputSnak).min(1) }))
+		.optional(),
+});
+const sitelink = z.strictObject({
+	title: term,
+	badges: z.array(item).optional(),
+});
+const labels = z.record(language, term);
+const newItem = z.strictObject({
+	labels: labels.refine((v) => Object.keys(v).length > 0),
+	descriptions: labels.optional(),
+	aliases: z.record(language, z.array(term)).optional(),
+	sitelinks: z.record(site, sitelink).optional(),
+	statements: z.record(property, z.array(newStatement)).optional(),
+});
+const jsonPath = text.regex(/^\/(?:[^~]|~[01])*$/).max(512);
+const patch = z
+	.array(
+		z.discriminatedUnion('op', [
+			z.strictObject({
+				op: z.enum(['add', 'replace', 'test']),
+				path: jsonPath,
+				value: z.json(),
+			}),
+			z.strictObject({ op: z.literal('remove'), path: jsonPath }),
+			z.strictObject({
+				op: z.enum(['copy', 'move']),
+				from: jsonPath,
+				path: jsonPath,
+			}),
+		]),
+	)
+	.min(1)
+	.max(50);
+
 export const WikidataEndpointInputSchemas = {
+	'entities.revision': z.strictObject({ id: z.union([item, property]) }),
+	'properties.removeStatement': z
+		.strictObject({ id: property, comment, revision, statementId: sid })
+		.refine((a) => a.statementId.split('$')[0]?.toUpperCase() === a.id),
+	'properties.patchStatement': z
+		.strictObject({
+			id: property,
+			comment,
+			revision,
+			statementId: sid,
+			patch: patch,
+		})
+		.refine((a) => a.statementId.split('$')[0]?.toUpperCase() === a.id),
+	'properties.replaceStatement': z
+		.strictObject({
+			id: property,
+			comment,
+			revision,
+			statementId: sid,
+			statement: newStatement,
+		})
+		.refine((a) => a.statementId.split('$')[0]?.toUpperCase() === a.id),
+	'properties.addStatement': z.strictObject({
+		id: property,
+		comment,
+		revision,
+		statement: newStatement,
+	}),
+	'properties.patchAliases': z.strictObject({
+		id: property,
+		comment,
+		revision,
+		patch: patch,
+	}),
+	'properties.addAliases': z.strictObject({
+		id: property,
+		comment,
+		revision,
+		language: language,
+		aliases: z.array(term).min(1),
+	}),
+	'properties.patchDescriptions': z.strictObject({
+		id: property,
+		comment,
+		revision,
+		patch: patch,
+	}),
+	'properties.removeDescription': z.strictObject({
+		id: property,
+		comment,
+		revision,
+		language: language,
+	}),
+	'properties.setDescription': z.strictObject({
+		id: property,
+		comment,
+		revision,
+		language: language,
+		description: term,
+	}),
+	'properties.patchLabels': z.strictObject({
+		id: property,
+		comment,
+		revision,
+		patch: patch,
+	}),
+	'properties.removeLabel': z.strictObject({
+		id: property,
+		comment,
+		revision,
+		language: language,
+	}),
+	'properties.setLabel': z.strictObject({
+		id: property,
+		comment,
+		revision,
+		language: language,
+		label: term,
+	}),
+	'items.patchSitelinks': z.strictObject({
+		id: item,
+		comment,
+		revision,
+		patch: patch,
+	}),
+	'items.removeSitelink': z.strictObject({
+		id: item,
+		comment,
+		revision,
+		site: site,
+	}),
+	'items.setSitelink': z.strictObject({
+		id: item,
+		comment,
+		revision,
+		site: site,
+		sitelink: sitelink,
+	}),
+	'items.removeStatement': z
+		.strictObject({ id: item, comment, revision, statementId: sid })
+		.refine((a) => a.statementId.split('$')[0]?.toUpperCase() === a.id),
+	'items.patchStatement': z
+		.strictObject({
+			id: item,
+			comment,
+			revision,
+			statementId: sid,
+			patch: patch,
+		})
+		.refine((a) => a.statementId.split('$')[0]?.toUpperCase() === a.id),
+	'items.replaceStatement': z
+		.strictObject({
+			id: item,
+			comment,
+			revision,
+			statementId: sid,
+			statement: newStatement,
+		})
+		.refine((a) => a.statementId.split('$')[0]?.toUpperCase() === a.id),
+	'items.addStatement': z.strictObject({
+		id: item,
+		comment,
+		revision,
+		statement: newStatement,
+	}),
+	'items.patchAliases': z.strictObject({
+		id: item,
+		comment,
+		revision,
+		patch: patch,
+	}),
+	'items.addAliases': z.strictObject({
+		id: item,
+		comment,
+		revision,
+		language: language,
+		aliases: z.array(term).min(1),
+	}),
+	'items.patchDescriptions': z.strictObject({
+		id: item,
+		comment,
+		revision,
+		patch: patch,
+	}),
+	'items.removeDescription': z.strictObject({
+		id: item,
+		comment,
+		revision,
+		language: language,
+	}),
+	'items.setDescription': z.strictObject({
+		id: item,
+		comment,
+		revision,
+		language: language,
+		description: term,
+	}),
+	'items.patchLabels': z.strictObject({
+		id: item,
+		comment,
+		revision,
+		patch: patch,
+	}),
+	'items.removeLabel': z.strictObject({
+		id: item,
+		comment,
+		revision,
+		language: language,
+	}),
+	'items.setLabel': z.strictObject({
+		id: item,
+		comment,
+		revision,
+		language: language,
+		label: term,
+	}),
+	'items.create': z.strictObject({ item: newItem, comment }),
+	'account.me': z.strictObject({}),
 	'items.search': z.strictObject({
 		...searchParams,
 		limit: z.number().int().min(1).max(500).optional(),
@@ -103,6 +341,44 @@ export const WikidataEndpointInputSchemas = {
 	'lexemes.get': z.strictObject({ id: text.regex(/^L[1-9]\d{0,9}$/) }),
 } as const;
 export const WikidataEndpointOutputSchemas = {
+	'entities.revision': z.object({
+		id: z.union([item, property]),
+		revision: z.number().int().positive(),
+	}),
+	'properties.removeStatement': text,
+	'properties.patchStatement': statement,
+	'properties.replaceStatement': statement,
+	'properties.addStatement': statement,
+	'properties.patchAliases': names,
+	'properties.addAliases': list,
+	'properties.patchDescriptions': map,
+	'properties.removeDescription': text,
+	'properties.setDescription': text,
+	'properties.patchLabels': map,
+	'properties.removeLabel': text,
+	'properties.setLabel': text,
+	'items.patchSitelinks': links,
+	'items.removeSitelink': text,
+	'items.setSitelink': link,
+	'items.removeStatement': text,
+	'items.patchStatement': statement,
+	'items.replaceStatement': statement,
+	'items.addStatement': statement,
+	'items.patchAliases': names,
+	'items.addAliases': list,
+	'items.patchDescriptions': map,
+	'items.removeDescription': text,
+	'items.setDescription': text,
+	'items.patchLabels': map,
+	'items.removeLabel': text,
+	'items.setLabel': text,
+	'items.create': z.looseObject({
+		id: item,
+		type: z.literal('item'),
+		...fields,
+		sitelinks: links,
+	}),
+	'account.me': z.object({ id: z.number().int().positive(), name: text }),
 	'items.search': search,
 	'items.suggest': search,
 	'items.get': z.looseObject({

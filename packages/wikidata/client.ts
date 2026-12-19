@@ -8,9 +8,14 @@ function retryDelay(value: string | null) {
 	return Number.isSafeInteger(ms) ? Math.max(ms, 0) : undefined;
 }
 
-async function read(url: URL, init: RequestInit = {}): Promise<unknown> {
+async function send(
+	url: URL,
+	init: RequestInit & {
+		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
+	} = {},
+): Promise<unknown> {
 	const base = url.origin,
-		method = init.method === 'POST' ? 'POST' : 'GET';
+		method = init.method ?? 'GET';
 	let res: Response;
 	try {
 		res = await fetch(url.toString(), {
@@ -48,7 +53,7 @@ async function read(url: URL, init: RequestInit = {}): Promise<unknown> {
 			/^[a-z0-9-]{2,40}$/.test(next.pathname.slice(expected.length))
 		) {
 			void res.body?.cancel().catch(() => {});
-			return read(next);
+			return send(next);
 		}
 	}
 	const status = res.status;
@@ -95,5 +100,66 @@ export async function request(
 	const url = new URL('https://www.wikidata.org/w/rest.php/' + path);
 	for (const [k, v] of Object.entries(query))
 		if (v !== undefined) url.searchParams.set(k, String(v));
-	return read(url);
+	return send(url);
+}
+
+import { AuthMissingError } from 'corsair/core';
+import { z } from 'zod';
+
+function auth(key: string) {
+	if (!key) throw new AuthMissingError('wikidata', 'api_key');
+	return { Authorization: 'Bearer ' + key };
+}
+export async function me(key: string) {
+	const url = new URL(
+		'https://www.wikidata.org/w/api.php?action=query&meta=userinfo&assert=user&format=json&formatversion=2',
+	);
+	const user = z
+		.object({
+			query: z.object({
+				userinfo: z.object({
+					id: z.number().int().positive(),
+					name: z.string().min(1),
+				}),
+			}),
+		})
+		.safeParse(await send(url, { headers: auth(key) }));
+	if (!user.success) throw new Error('Could not verify the Wikimedia account');
+	return user.data.query.userinfo;
+}
+
+export function edit(
+	key: string,
+	path: string,
+	method: 'POST' | 'PUT' | 'DELETE' | 'PATCH',
+	body: unknown,
+	revision?: number,
+) {
+	const headers: Record<string, string> = {
+		...auth(key),
+		'Content-Type': 'application/json',
+	};
+	if (revision !== undefined) headers['If-Match'] = '"' + revision + '"';
+	return send(
+		new URL('https://www.wikidata.org/w/rest.php/wikibase/v1/' + path),
+		{ method, headers, body: JSON.stringify(body) },
+	);
+}
+
+export async function entityRevision(id: string) {
+	const url = new URL(
+		'https://www.wikidata.org/w/api.php?action=wbgetentities&props=info&format=json&ids=' +
+			id,
+	);
+	const r = z
+		.object({
+			entities: z.record(
+				z.string(),
+				z.object({ lastrevid: z.number().int().positive() }),
+			),
+		})
+		.safeParse(await send(url));
+	const revision = r.success ? r.data.entities[id]?.lastrevid : undefined;
+	if (!revision) throw new Error('No revision for this entity');
+	return { id, revision };
 }

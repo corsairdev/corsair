@@ -3,10 +3,14 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
+	KeyBuilderContext,
+	PickAuth,
+	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { wikidataEndpoints } from './endpoints';
 import type { WikidataOperation } from './endpoints/types';
 import {
@@ -23,14 +27,21 @@ export type {
 	WikidataOperation,
 } from './endpoints/types';
 
+export const wikidataAuthConfig = {
+	api_key: {},
+} as const satisfies PluginAuthConfig;
 export type WikidataPluginOptions = {
+	authType?: PickAuth<'api_key'>;
+	key?: string;
 	hooks?: WikidataPlugin<WikidataPluginOptions>['hooks'];
 	permissions?: PluginPermissionsConfig<typeof wikidataEndpoints>;
 	errorHandlers?: CorsairErrorHandler;
 };
 export type WikidataContext = CorsairPluginContext<
 	typeof WikidataSchema,
-	WikidataPluginOptions
+	WikidataPluginOptions,
+	undefined,
+	typeof wikidataAuthConfig
 >;
 export type WikidataBoundEndpoints = BindEndpoints<typeof wikidataEndpoints>;
 export type WikidataPlugin<T extends WikidataPluginOptions> = CorsairPlugin<
@@ -39,12 +50,137 @@ export type WikidataPlugin<T extends WikidataPluginOptions> = CorsairPlugin<
 	typeof wikidataEndpoints,
 	{},
 	T,
-	undefined
+	'api_key',
+	typeof wikidataAuthConfig
 >;
 
 const read = (description: string) =>
 	({ riskLevel: 'read', description }) as const;
 const meta = {
+	'entities.revision': read(
+		'Get the latest revision number of an item or property for a conditional edit.',
+	),
+	'properties.removeStatement': {
+		riskLevel: 'destructive',
+		description: 'Remove one property statement and its references.',
+	},
+	'properties.patchStatement': {
+		riskLevel: 'destructive',
+		description: 'Update part of an property statement with a JSON Patch.',
+	},
+	'properties.replaceStatement': {
+		riskLevel: 'destructive',
+		description: 'Replace one complete property statement.',
+	},
+	'properties.addStatement': {
+		riskLevel: 'destructive',
+		description:
+			'Attach a statement with optional qualifiers and references to the property.',
+	},
+	'properties.patchAliases': {
+		riskLevel: 'destructive',
+		description:
+			'Update or remove aliases across property languages with a JSON Patch.',
+	},
+	'properties.addAliases': {
+		riskLevel: 'destructive',
+		description: 'Add aliases for one property language.',
+	},
+	'properties.patchDescriptions': {
+		riskLevel: 'destructive',
+		description:
+			'Apply a JSON Patch to property descriptions across languages.',
+	},
+	'properties.removeDescription': {
+		riskLevel: 'destructive',
+		description: 'Remove an property description in one language.',
+	},
+	'properties.setDescription': {
+		riskLevel: 'destructive',
+		description: 'Set an property description in one language.',
+	},
+	'properties.patchLabels': {
+		riskLevel: 'destructive',
+		description: 'Apply a JSON Patch to property labels across languages.',
+	},
+	'properties.removeLabel': {
+		riskLevel: 'destructive',
+		description: 'Remove an property label in one language.',
+	},
+	'properties.setLabel': {
+		riskLevel: 'destructive',
+		description: 'Set an property label in one language.',
+	},
+	'items.patchSitelinks': {
+		riskLevel: 'destructive',
+		description: 'Update several site links with a JSON Patch.',
+	},
+	'items.removeSitelink': {
+		riskLevel: 'destructive',
+		description: 'Remove one site link from an item.',
+	},
+	'items.setSitelink': {
+		riskLevel: 'destructive',
+		description: 'Link an item to a page on a Wikimedia site.',
+	},
+	'items.removeStatement': {
+		riskLevel: 'destructive',
+		description: 'Remove one item statement and its references.',
+	},
+	'items.patchStatement': {
+		riskLevel: 'destructive',
+		description: 'Update part of an item statement with a JSON Patch.',
+	},
+	'items.replaceStatement': {
+		riskLevel: 'destructive',
+		description: 'Replace one complete item statement.',
+	},
+	'items.addStatement': {
+		riskLevel: 'destructive',
+		description:
+			'Attach a statement with optional qualifiers and references to the item.',
+	},
+	'items.patchAliases': {
+		riskLevel: 'destructive',
+		description:
+			'Update or remove aliases across item languages with a JSON Patch.',
+	},
+	'items.addAliases': {
+		riskLevel: 'destructive',
+		description: 'Add aliases for one item language.',
+	},
+	'items.patchDescriptions': {
+		riskLevel: 'destructive',
+		description: 'Apply a JSON Patch to item descriptions across languages.',
+	},
+	'items.removeDescription': {
+		riskLevel: 'destructive',
+		description: 'Remove an item description in one language.',
+	},
+	'items.setDescription': {
+		riskLevel: 'destructive',
+		description: 'Set an item description in one language.',
+	},
+	'items.patchLabels': {
+		riskLevel: 'destructive',
+		description: 'Apply a JSON Patch to item labels across languages.',
+	},
+	'items.removeLabel': {
+		riskLevel: 'destructive',
+		description: 'Remove an item label in one language.',
+	},
+	'items.setLabel': {
+		riskLevel: 'destructive',
+		description: 'Set an item label in one language.',
+	},
+	'items.create': {
+		riskLevel: 'destructive',
+		description: 'Create a public item with labels and optional statements.',
+	},
+	'account.me': {
+		riskLevel: 'read',
+		description: 'Verify the authenticated Wikimedia account.',
+	},
 	'items.search': read(
 		'Search the index of Wikidata items. Increase offset by the page size to continue.',
 	),
@@ -147,12 +283,39 @@ export const wikidataEndpointSchemas = Object.fromEntries(
 ) as Schemas satisfies RequiredPluginEndpointSchemas<typeof wikidataEndpoints>;
 
 export function wikidata<const T extends WikidataPluginOptions>(
-	options: WikidataPluginOptions & T = {} as WikidataPluginOptions & T,
+	incoming: WikidataPluginOptions & T = {} as WikidataPluginOptions & T,
 ): WikidataPlugin<T> {
+	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
 		id: 'wikidata',
+		authConfig: wikidataAuthConfig,
+		keyBuilder: async (
+			ctx: KeyBuilderContext<WikidataPluginOptions, typeof wikidataAuthConfig>,
+			source,
+		) => {
+			if (source !== 'endpoint') return '';
+			let saved: string | null | undefined;
+			try {
+				saved = await ctx.keys?.get_api_key?.();
+			} catch (error) {
+				if (!(error instanceof Error && /no dek found/i.test(error.message)))
+					throw error;
+			}
+			// Older SDKs cannot confirm that an unnamed account wasn't selected.
+			const key =
+				saved ??
+				(ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false
+					? options.key
+					: undefined);
+			if (key == null) return '';
+			if (!key || !/^[!-~]+$/.test(key))
+				throw new AuthMissingError('wikidata', 'api_key');
+			return key;
+		},
 		schema: WikidataSchema,
 		options,
 		hooks: options.hooks,

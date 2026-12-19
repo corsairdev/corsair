@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { request } from '../client';
+import { edit, entityRevision, me, request } from '../client';
 import type { WikidataContext } from '../index';
 import type {
 	WikidataEndpointInputs as Inputs,
@@ -18,12 +18,12 @@ type Endpoint<K extends WikidataOperation> = CorsairEndpoint<
 >;
 function operation<K extends WikidataOperation>(
 	id: K,
-	run: (input: Inputs[K]) => Promise<unknown>,
+	run: (input: Inputs[K], key: string) => Promise<unknown>,
 ): Endpoint<K> {
-	return async (_ctx, args) => {
+	return async (ctx, args) => {
 		const parsed = inputs[id].safeParse(args);
 		if (!parsed.success) throw new Error('Invalid Wikidata input for ' + id);
-		const response = await run(parsed.data as Inputs[K]);
+		const response = await run(parsed.data as Inputs[K], ctx.key);
 		const result = outputs[id].safeParse(response);
 		if (!result.success)
 			throw new Error('Unexpected Wikidata response for ' + id);
@@ -32,7 +32,191 @@ function operation<K extends WikidataOperation>(
 }
 
 export const wikidataEndpoints = {
+	entities: {
+		revision: operation('entities.revision', (a) => entityRevision(a.id)),
+	},
+	account: {
+		me: operation('account.me', (_, k) => me(k)),
+	},
 	items: {
+		create: operation('items.create', (a, k) =>
+			edit(k, 'entities/items', 'POST', a),
+		),
+		setLabel: operation('items.setLabel', (a, k) =>
+			edit(
+				k,
+				'entities/items/' +
+					a.id +
+					'/labels' +
+					'/' +
+					encodeURIComponent(a.language),
+				'PUT',
+				{ comment: a.comment, label: a.label },
+				a.revision,
+			),
+		),
+		removeLabel: operation('items.removeLabel', (a, k) =>
+			edit(
+				k,
+				'entities/items/' +
+					a.id +
+					'/labels' +
+					'/' +
+					encodeURIComponent(a.language),
+				'DELETE',
+				{ comment: a.comment },
+				a.revision,
+			),
+		),
+		patchLabels: operation('items.patchLabels', (a, k) =>
+			edit(
+				k,
+				'entities/items/' + a.id + '/labels',
+				'PATCH',
+				{ comment: a.comment, patch: a.patch },
+				a.revision,
+			),
+		),
+		setDescription: operation('items.setDescription', (a, k) =>
+			edit(
+				k,
+				'entities/items/' +
+					a.id +
+					'/descriptions' +
+					'/' +
+					encodeURIComponent(a.language),
+				'PUT',
+				{ comment: a.comment, description: a.description },
+				a.revision,
+			),
+		),
+		removeDescription: operation('items.removeDescription', (a, k) =>
+			edit(
+				k,
+				'entities/items/' +
+					a.id +
+					'/descriptions' +
+					'/' +
+					encodeURIComponent(a.language),
+				'DELETE',
+				{ comment: a.comment },
+				a.revision,
+			),
+		),
+		patchDescriptions: operation('items.patchDescriptions', (a, k) =>
+			edit(
+				k,
+				'entities/items/' + a.id + '/descriptions',
+				'PATCH',
+				{ comment: a.comment, patch: a.patch },
+				a.revision,
+			),
+		),
+		addAliases: operation('items.addAliases', (a, k) =>
+			edit(
+				k,
+				'entities/items/' +
+					a.id +
+					'/aliases' +
+					'/' +
+					encodeURIComponent(a.language),
+				'POST',
+				{ comment: a.comment, aliases: a.aliases },
+				a.revision,
+			),
+		),
+		patchAliases: operation('items.patchAliases', (a, k) =>
+			edit(
+				k,
+				'entities/items/' + a.id + '/aliases',
+				'PATCH',
+				{ comment: a.comment, patch: a.patch },
+				a.revision,
+			),
+		),
+		addStatement: operation('items.addStatement', (a, k) =>
+			edit(
+				k,
+				'entities/items/' + a.id + '/statements',
+				'POST',
+				{ comment: a.comment, statement: a.statement },
+				a.revision,
+			),
+		),
+		replaceStatement: operation('items.replaceStatement', (a, k) =>
+			edit(
+				k,
+				'entities/items/' +
+					a.id +
+					'/statements' +
+					'/' +
+					encodeURIComponent(a.statementId),
+				'PUT',
+				{ comment: a.comment, statement: a.statement },
+				a.revision,
+			),
+		),
+		patchStatement: operation('items.patchStatement', (a, k) =>
+			edit(
+				k,
+				'entities/items/' +
+					a.id +
+					'/statements' +
+					'/' +
+					encodeURIComponent(a.statementId),
+				'PATCH',
+				{ comment: a.comment, patch: a.patch },
+				a.revision,
+			),
+		),
+		removeStatement: operation('items.removeStatement', (a, k) =>
+			edit(
+				k,
+				'entities/items/' +
+					a.id +
+					'/statements' +
+					'/' +
+					encodeURIComponent(a.statementId),
+				'DELETE',
+				{ comment: a.comment },
+				a.revision,
+			),
+		),
+		setSitelink: operation('items.setSitelink', (a, k) =>
+			edit(
+				k,
+				'entities/items/' +
+					a.id +
+					'/sitelinks' +
+					'/' +
+					encodeURIComponent(a.site),
+				'PUT',
+				{ comment: a.comment, sitelink: a.sitelink },
+				a.revision,
+			),
+		),
+		removeSitelink: operation('items.removeSitelink', (a, k) =>
+			edit(
+				k,
+				'entities/items/' +
+					a.id +
+					'/sitelinks' +
+					'/' +
+					encodeURIComponent(a.site),
+				'DELETE',
+				{ comment: a.comment },
+				a.revision,
+			),
+		),
+		patchSitelinks: operation('items.patchSitelinks', (a, k) =>
+			edit(
+				k,
+				'entities/items/' + a.id + '/sitelinks',
+				'PATCH',
+				{ comment: a.comment, patch: a.patch },
+				a.revision,
+			),
+		),
 		search: operation('items.search', (a) =>
 			request('wikibase/v1/search/items', a),
 		),
@@ -99,6 +283,146 @@ export const wikidataEndpoints = {
 		),
 	},
 	properties: {
+		setLabel: operation('properties.setLabel', (a, k) =>
+			edit(
+				k,
+				'entities/properties/' +
+					a.id +
+					'/labels' +
+					'/' +
+					encodeURIComponent(a.language),
+				'PUT',
+				{ comment: a.comment, label: a.label },
+				a.revision,
+			),
+		),
+		removeLabel: operation('properties.removeLabel', (a, k) =>
+			edit(
+				k,
+				'entities/properties/' +
+					a.id +
+					'/labels' +
+					'/' +
+					encodeURIComponent(a.language),
+				'DELETE',
+				{ comment: a.comment },
+				a.revision,
+			),
+		),
+		patchLabels: operation('properties.patchLabels', (a, k) =>
+			edit(
+				k,
+				'entities/properties/' + a.id + '/labels',
+				'PATCH',
+				{ comment: a.comment, patch: a.patch },
+				a.revision,
+			),
+		),
+		setDescription: operation('properties.setDescription', (a, k) =>
+			edit(
+				k,
+				'entities/properties/' +
+					a.id +
+					'/descriptions' +
+					'/' +
+					encodeURIComponent(a.language),
+				'PUT',
+				{ comment: a.comment, description: a.description },
+				a.revision,
+			),
+		),
+		removeDescription: operation('properties.removeDescription', (a, k) =>
+			edit(
+				k,
+				'entities/properties/' +
+					a.id +
+					'/descriptions' +
+					'/' +
+					encodeURIComponent(a.language),
+				'DELETE',
+				{ comment: a.comment },
+				a.revision,
+			),
+		),
+		patchDescriptions: operation('properties.patchDescriptions', (a, k) =>
+			edit(
+				k,
+				'entities/properties/' + a.id + '/descriptions',
+				'PATCH',
+				{ comment: a.comment, patch: a.patch },
+				a.revision,
+			),
+		),
+		addAliases: operation('properties.addAliases', (a, k) =>
+			edit(
+				k,
+				'entities/properties/' +
+					a.id +
+					'/aliases' +
+					'/' +
+					encodeURIComponent(a.language),
+				'POST',
+				{ comment: a.comment, aliases: a.aliases },
+				a.revision,
+			),
+		),
+		patchAliases: operation('properties.patchAliases', (a, k) =>
+			edit(
+				k,
+				'entities/properties/' + a.id + '/aliases',
+				'PATCH',
+				{ comment: a.comment, patch: a.patch },
+				a.revision,
+			),
+		),
+		addStatement: operation('properties.addStatement', (a, k) =>
+			edit(
+				k,
+				'entities/properties/' + a.id + '/statements',
+				'POST',
+				{ comment: a.comment, statement: a.statement },
+				a.revision,
+			),
+		),
+		replaceStatement: operation('properties.replaceStatement', (a, k) =>
+			edit(
+				k,
+				'entities/properties/' +
+					a.id +
+					'/statements' +
+					'/' +
+					encodeURIComponent(a.statementId),
+				'PUT',
+				{ comment: a.comment, statement: a.statement },
+				a.revision,
+			),
+		),
+		patchStatement: operation('properties.patchStatement', (a, k) =>
+			edit(
+				k,
+				'entities/properties/' +
+					a.id +
+					'/statements' +
+					'/' +
+					encodeURIComponent(a.statementId),
+				'PATCH',
+				{ comment: a.comment, patch: a.patch },
+				a.revision,
+			),
+		),
+		removeStatement: operation('properties.removeStatement', (a, k) =>
+			edit(
+				k,
+				'entities/properties/' +
+					a.id +
+					'/statements' +
+					'/' +
+					encodeURIComponent(a.statementId),
+				'DELETE',
+				{ comment: a.comment },
+				a.revision,
+			),
+		),
 		search: operation('properties.search', (a) =>
 			request('wikibase/v1/search/properties', a),
 		),
