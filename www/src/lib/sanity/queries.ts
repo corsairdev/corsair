@@ -1,4 +1,8 @@
 import { defineQuery } from 'next-sanity';
+import { RETIRED_POSTS } from '@/lib/retired-posts';
+
+/** A listed post: has a slug and is not retired (src/lib/retired-posts.ts). */
+const listedPost = /* groq */ `_type == "post" && defined(slug.current) && !(slug.current in ${JSON.stringify(Object.keys(RETIRED_POSTS))})`;
 
 const postMetaFields = /* groq */ `
   _id,
@@ -16,21 +20,21 @@ export const postFields = /* groq */ `
 
 /** No bodies: with them the reply is over 2 MB, which Next doesn't cache. */
 export const allPostsQuery = defineQuery(/* groq */ `
-  *[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
+  *[${listedPost}] | order(publishedAt desc) {
     ${postMetaFields},
     "updatedAt": _updatedAt
   }
 `);
 
 export const allPostsWithBodyQuery = defineQuery(/* groq */ `
-  *[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
+  *[${listedPost}] | order(publishedAt desc) {
     ${postFields},
     "updatedAt": _updatedAt
   }
 `);
 
 export const postBySlugQuery = defineQuery(/* groq */ `
-  *[_type == "post" && slug.current == $slug][0] {
+  *[${listedPost} && slug.current == $slug][0] {
     ${postFields},
     "updatedAt": _updatedAt,
     metaTitle,
@@ -48,7 +52,7 @@ export const postBySlugQuery = defineQuery(/* groq */ `
  * current post is among them. The same query for every post, so it is read once.
  */
 export const recentPostsQuery = defineQuery(/* groq */ `
-  *[_type == "post" && defined(slug.current)]
+  *[${listedPost}]
     | order(publishedAt desc)[0...4] {
     title,
     "slug": slug.current,
@@ -59,7 +63,7 @@ export const recentPostsQuery = defineQuery(/* groq */ `
 `);
 
 export const allPostSlugsQuery = defineQuery(/* groq */ `
-  *[_type == "post" && defined(slug.current)] {
+  *[${listedPost}] {
     "slug": slug.current
   }
 `);
