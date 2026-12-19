@@ -28,6 +28,7 @@ import { RemovebgSchema } from './schema';
 export type RemovebgPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
+	baseUrl?: string;
 	hooks?: InternalRemovebgPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	/**

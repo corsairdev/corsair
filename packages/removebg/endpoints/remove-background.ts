@@ -41,6 +41,7 @@ export const remove: RemovebgEndpoints['removeBackground'] = async (
 		await makeRemovebgRequest('/removebg', ctx.key, {
 			method: 'POST',
 			body: buildRequestBody(input),
+			baseUrl: ctx.options?.baseUrl,
 		}),
 	);
 
