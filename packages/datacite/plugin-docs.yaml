@@ -1,0 +1,39 @@
+displayName: DataCite
+domain: datacite.org
+category: data
+description: "Find DataCite DOIs, inspect research metadata and usage counts, and trace relationships between prefixes, repositories and member organizations."
+overviewNote: |
+  Use datacite() without credentials. The [public REST API](https://support.datacite.org/docs/api) returns findable DOI metadata and public organization information. Member-only records and registration actions are outside this plugin.
+
+  DataCite uses JSON:API. Read data.attributes for a single resource and data plus meta.total for a list. For [numbered pages](https://support.datacite.org/docs/pagination), start at page 1. To go beyond 10,000 DOI records, use cursor "1" and extract the next page[cursor] value from links.next. Keep filters unchanged, omit page and sort, and stop when there is no next link. The plugin never requests a returned URL.
+
+  Respect the [identified client quota](https://support.datacite.org/docs/rate-limit) across processes and prefer small pages for records with many contributors.
+examples:
+  read:
+    path: dois.get
+    title: "Read a findable DOI, its creators, resource type, related identifiers, rights and usage counts."
+    args: {"doi":"10.5438/0012","affiliation":true,"publisher":true}
+apiExamples:
+  dois.get:
+    args: {"doi":"10.5438/0012","affiliation":true,"publisher":true}
+  dois.search:
+    args: {"size":1,"query":"climate","resourceTypeId":"dataset","cursor":"1"}
+  clients.get:
+    args: {"clientId":"datacite.datacite"}
+  clients.search:
+    args: {"size":1,"page":1,"query":"DataCite"}
+  prefixes.clients:
+    args: {"size":1,"prefix":"10.5438"}
+  providers.get:
+    args: {"providerId":"datacite"}
+  providers.search:
+    args: {"size":1,"page":1,"query":"DataCite"}
+  prefixes.providers:
+    args: {"size":1,"prefix":"10.5438"}
+  prefixes.get:
+    args: {"prefix":"10.5438"}
+  prefixes.list:
+    args: {"size":1,"year":2024}
+apiNotes:
+  dois.get: "Set publisher and affiliation to true to retrieve structured publisher and affiliation identifiers where deposited."
+  dois.search: "Use query for [field expressions](https://support.datacite.org/docs/api-queries). The userId filter accepts a creator ORCID iD."

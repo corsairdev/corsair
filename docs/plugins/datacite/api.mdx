@@ -1,0 +1,1003 @@
+---
+title: "DataCite API reference"
+sidebarTitle: "API"
+description: "API reference for the DataCite plugin in Corsair: every `datacite.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Clients
+
+### get
+
+`clients.get`
+
+Read one repository and its public relationships.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.clients.get({ clientId: 'datacite.datacite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: clients,
+  attributes: {
+    name: string,
+    symbol?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    website?: string | null,
+    rorId?: string | null,
+    description?: string | null,
+    software?: string | null,
+    clientType?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`clients.search`
+
+Search repositories by name, provider, creation year or software.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.clients.search({ size: 1, page: 1, query: 'DataCite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+| `query` | `string` | No | — |
+| `year` | `number` | No | — |
+| `sort` | `relevance \| name \| -name \| created \| -created` | No | — |
+| `providerId` | `string` | No | — |
+| `software` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: clients,
+  attributes: {
+    name: string,
+    symbol?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    website?: string | null,
+    rorId?: string | null,
+    description?: string | null,
+    software?: string | null,
+    clientType?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Dois
+
+### get
+
+`dois.get`
+
+Read a findable DOI, its creators, resource type, related identifiers, rights and usage counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.dois.get({ doi: '10.5438/0012', affiliation: true, publisher: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | Yes | Bare DataCite DOI including the registered prefix. |
+| `publisher` | `boolean` | No | Return structured publisher metadata when available. |
+| `affiliation` | `boolean` | No | Include affiliation identifiers. |
+| `enriched` | `boolean` | No | — |
+
+Set publisher and affiliation to true to retrieve structured publisher and affiliation identifiers where deposited.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: dois,
+  attributes: {
+    doi: string,
+    prefix?: string | null,
+    suffix?: string | null,
+    url?: string | null,
+    publicationYear?: number | string | null,
+    state?: string | null,
+    publisher?: string | {
+      name?: string | null,
+      publisherIdentifier?: string | null
+    } | null,
+    creators?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    contributors?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    titles?: {
+      title: string,
+      lang?: string | null,
+      titleType?: string | null
+    }[] | null,
+    subjects?: {
+      subject?: string | null,
+      subjectScheme?: string | null
+    }[] | null,
+    descriptions?: {
+      description?: string | null,
+      descriptionType?: string | null
+    }[] | null,
+    types?: {
+      resourceTypeGeneral?: string | null,
+      resourceType?: string | null,
+      bibtex?: string | null,
+      citeproc?: string | null
+    } | null,
+    rightsList?: {
+      rights?: string | null,
+      rightsUri?: string | null
+    }[] | null,
+    relatedIdentifiers?: {
+      relatedIdentifier?: string | null,
+      relatedIdentifierType?: string | null,
+      relationType?: string | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      dateType?: string | null
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    registered?: string | null,
+    published?: string | null,
+    version?: string | null,
+    language?: string | null,
+    citationCount?: number | string | null,
+    viewCount?: number | string | null,
+    downloadCount?: number | string | null,
+    referenceCount?: number | string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`dois.search`
+
+Search published records with field expressions, resource types, dates, repositories or citation and usage thresholds.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.dois.search({
+	size: 1,
+	query: 'climate',
+	resourceTypeId: 'dataset',
+	cursor: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+| `publisher` | `boolean` | No | Return structured publisher metadata when available. |
+| `affiliation` | `boolean` | No | Include affiliation identifiers. |
+| `enriched` | `boolean` | No | — |
+| `query` | `string` | No | Free text or a DataCite field expression, such as titles.title:climate. |
+| `cursor` | `string` | No | Use 1 to begin cursor paging. Read page[cursor] from links.next for later pages. |
+| `sort` | `relevance \| name \| -name \| created \| -created \| updated \| -updated \| published \| -published \| view-count \| -view-count \| download-count \| -download-count \| citation-count \| -citation-count` | No | — |
+| `providerId` | `string` | No | — |
+| `clientId` | `string` | No | — |
+| `prefix` | `string` | No | — |
+| `published` | `number` | No | — |
+| `created` | `number` | No | — |
+| `resourceTypeId` | `string` | No | General resource type such as dataset or software. |
+| `resourceType` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `funderId` | `string` | No | — |
+| `affiliationId` | `string` | No | — |
+| `userId` | `string` | No | ORCID iD of a creator. |
+| `minCitations` | `number` | No | — |
+| `minReferences` | `number` | No | — |
+| `minViews` | `number` | No | — |
+| `minDownloads` | `number` | No | — |
+
+Use query for [field expressions](https://support.datacite.org/docs/api-queries). The userId filter accepts a creator ORCID iD.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: dois,
+  attributes: {
+    doi: string,
+    prefix?: string | null,
+    suffix?: string | null,
+    url?: string | null,
+    publicationYear?: number | string | null,
+    state?: string | null,
+    publisher?: string | {
+      name?: string | null,
+      publisherIdentifier?: string | null
+    } | null,
+    creators?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    contributors?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    titles?: {
+      title: string,
+      lang?: string | null,
+      titleType?: string | null
+    }[] | null,
+    subjects?: {
+      subject?: string | null,
+      subjectScheme?: string | null
+    }[] | null,
+    descriptions?: {
+      description?: string | null,
+      descriptionType?: string | null
+    }[] | null,
+    types?: {
+      resourceTypeGeneral?: string | null,
+      resourceType?: string | null,
+      bibtex?: string | null,
+      citeproc?: string | null
+    } | null,
+    rightsList?: {
+      rights?: string | null,
+      rightsUri?: string | null
+    }[] | null,
+    relatedIdentifiers?: {
+      relatedIdentifier?: string | null,
+      relatedIdentifierType?: string | null,
+      relationType?: string | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      dateType?: string | null
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    registered?: string | null,
+    published?: string | null,
+    version?: string | null,
+    language?: string | null,
+    citationCount?: number | string | null,
+    viewCount?: number | string | null,
+    downloadCount?: number | string | null,
+    referenceCount?: number | string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Prefixes
+
+### clients
+
+`prefixes.clients`
+
+Find prefix assignments for a repository or identify linked repositories by prefix.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.prefixes.clients({ size: 1, prefix: '10.5438' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+| `prefix` | `string` | No | — |
+| `clientId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: client-prefixes,
+  attributes: {
+    created?: string | null,
+    updated?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`prefixes.get`
+
+Read one DOI prefix and its public relationships.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.prefixes.get({ prefix: '10.5438' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: prefixes,
+  attributes: {
+    prefix?: string | null,
+    created?: string | null,
+    updated?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`prefixes.list`
+
+List DOI prefixes by creation year and repository assignment.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.prefixes.list({ size: 1, year: 2024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+| `year` | `number` | No | — |
+| `state` | `with-repository \| without-repository \| unassigned` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: prefixes,
+  attributes: {
+    prefix?: string | null,
+    created?: string | null,
+    updated?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### providers
+
+`prefixes.providers`
+
+Find prefix assignments for a member or consortium or identify linked members by prefix.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.prefixes.providers({ size: 1, prefix: '10.5438' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+| `prefix` | `string` | No | — |
+| `providerId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: provider-prefixes,
+  attributes: {
+    created?: string | null,
+    updated?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Providers
+
+### get
+
+`providers.get`
+
+Read one member or consortium and its public relationships.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.providers.get({ providerId: 'datacite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: providers,
+  attributes: {
+    name: string,
+    symbol?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    website?: string | null,
+    rorId?: string | null,
+    region?: string | null,
+    country?: string | null,
+    memberType?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`providers.search`
+
+Search member organizations by name, consortium or creation year.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.providers.search({ size: 1, page: 1, query: 'DataCite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+| `query` | `string` | No | — |
+| `year` | `number` | No | — |
+| `sort` | `relevance \| name \| -name \| created \| -created` | No | — |
+| `consortiumId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: providers,
+  attributes: {
+    name: string,
+    symbol?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    website?: string | null,
+    rorId?: string | null,
+    region?: string | null,
+    country?: string | null,
+    memberType?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

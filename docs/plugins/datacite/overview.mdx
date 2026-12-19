@@ -1,0 +1,118 @@
+---
+title: "DataCite plugin"
+sidebarTitle: "Overview"
+description: "Find DataCite DOIs, inspect research metadata and usage counts, and trace relationships between prefixes, repositories and member organizations."
+---
+
+Use **DataCite** through Corsair: one client, typed API calls.
+
+Use datacite() without credentials. The [public REST API](https://support.datacite.org/docs/api) returns findable DOI metadata and public organization information. Member-only records and registration actions are outside this plugin.
+
+DataCite uses JSON:API. Read data.attributes for a single resource and data plus meta.total for a list. For [numbered pages](https://support.datacite.org/docs/pagination), start at page 1. To go beyond 10,000 DOI records, use cursor "1" and extract the next page[cursor] value from links.next. Keep filters unchanged, omit page and sort, and stop when there is no next link. The plugin never requests a returned URL.
+
+Respect the [identified client quota](https://support.datacite.org/docs/rate-limit) across processes and prefer small pages for records with many contributors.
+
+**What you get:**
+
+- 10 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/datacite better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/datacite better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/datacite better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/datacite better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { datacite } from '@corsair-dev/datacite';
+
+export const corsair = createCorsair({
+	plugins: [
+		datacite(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `datacite({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'datacite',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read a findable DOI, its creators, resource type, related identifiers, rights and usage counts.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.datacite.api.dois.get({ doi: '10.5438/0012', affiliation: true, publisher: true });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/datacite/api) reference._
+
+
+See the full list on the [API](/plugins/datacite/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/datacite/api">
+    Every `datacite.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
