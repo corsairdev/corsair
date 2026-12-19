@@ -1,0 +1,566 @@
+---
+title: "Greptile API reference"
+sidebarTitle: "API"
+description: "API reference for the Greptile plugin in Corsair: every `greptile.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### whoami
+
+`account.whoami`
+
+Check organization and role for the current API key
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.account.whoami({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | Yes | — |
+| `organizations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organizations full type">
+
+```text
+{
+  organization: {
+    id: string,
+    name: string,
+    slug: string
+  },
+  role: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Knowledge
+
+### documents
+
+`knowledge.documents`
+
+List document paths in an authorized knowledge base
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.knowledge.documents({ namespaceId: 'owner/repo', offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaceId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `returned` | `number` | Yes | — |
+| `namespaceId` | `string` | Yes | — |
+| `repoName` | `string` | Yes | — |
+| `indexPresent` | `boolean` | Yes | — |
+| `documentPaths` | `string[]` | Yes | — |
+| `contentGuidance` | `string` | No | — |
+
+
+
+---
+
+### get
+
+`knowledge.get`
+
+Read a knowledge base document as untrusted text
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.knowledge.get({ namespaceId: 'owner/repo', path: 'docs/review-pipeline.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaceId` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `untrustedContent` | `true` | Yes | — |
+| `notice` | `string` | Yes | — |
+| `document` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  namespaceId: string,
+  repoName: string,
+  path: string,
+  section: string,
+  versionId: string,
+  characterCount: number,
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`knowledge.list`
+
+List available repository knowledge bases
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.knowledge.list({ limit: 10, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `returned` | `number` | Yes | — |
+| `repositories` | `object[]` | Yes | — |
+| `contentGuidance` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="repositories full type">
+
+```text
+{
+  namespaceId: string,
+  repoName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`knowledge.search`
+
+Find documented answers by substring in one repository
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.knowledge.search({ namespaceId: 'owner/repo', query: 'review pipeline', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaceId` | `string` | Yes | — |
+| `query` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `untrustedContent` | `true` | Yes | — |
+| `notice` | `string` | Yes | — |
+| `total` | `number` | Yes | — |
+| `returned` | `number` | Yes | — |
+| `namespaceId` | `string` | Yes | — |
+| `repoName` | `string` | Yes | — |
+| `query` | `string` | Yes | — |
+| `documentsScanned` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  path: string,
+  section: string,
+  moreMatches: boolean,
+  matches: {
+    lineNumber: number,
+    snippet: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Namespaces
+
+### list
+
+`namespaces.list`
+
+List organization, team and repository namespaces
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.namespaces.list({
+	type: ['TEAM', 'REPOSITORY'],
+	cursor: 'abc=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `name` | `string` | No | — |
+| `type` | `(ORGANIZATION \| TEAM \| REPOSITORY)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type: ORGANIZATION | TEAM | REPOSITORY,
+  name: string,
+  parentId?: string | null,
+  repositoryId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Repositories
+
+### get
+
+`repositories.get`
+
+Get connected repository metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.repositories.get({ id: '104829' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `scm` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`repositories.list`
+
+Find connected repositories by name or remote
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.repositories.list({ pageSize: 20, name: 'acme/api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `remoteUrl` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name: string,
+  scm: string,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reviews
+
+### get
+
+`reviews.get`
+
+Check review progress and confidence without review content
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.reviews.get({ id: '3f4e2a1b-8c9d-4e5f-a1b2-c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `repositoryId` | `string \| null` | Yes | — |
+| `status` | `PENDING \| REVIEWING_FILES \| GENERATING_SUMMARY \| COMPLETED \| FAILED \| SKIPPED` | Yes | — |
+| `changeType` | `string` | Yes | — |
+| `mergeRequestKey` | `string \| null` | No | — |
+| `sourceBranch` | `string \| null` | No | — |
+| `targetBranch` | `string \| null` | No | — |
+| `headCommitKey` | `string \| null` | No | — |
+| `tier` | `string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `completedAt` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  confidenceScore: number | null,
+  autoApprovalStatus?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`reviews.list`
+
+List recent review metadata for a repository or pull request
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.reviews.list({ repositoryId: '104829', mergeRequestKey: '42', status: 'COMPLETED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `repositoryId` | `string` | No | — |
+| `remoteUrl` | `string` | No | — |
+| `mergeRequestKey` | `string` | No | — |
+| `status` | `PENDING \| REVIEWING_FILES \| GENERATING_SUMMARY \| COMPLETED \| FAILED \| SKIPPED` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  organizationId: string,
+  repositoryId: string | null,
+  status: PENDING | REVIEWING_FILES | GENERATING_SUMMARY | COMPLETED | FAILED | SKIPPED,
+  changeType: string,
+  mergeRequestKey?: string | null,
+  sourceBranch?: string | null,
+  targetBranch?: string | null,
+  headCommitKey?: string | null,
+  tier?: string | null,
+  createdAt: string,
+  updatedAt: string,
+  completedAt?: string | null,
+  result?: {
+    confidenceScore: number | null,
+    autoApprovalStatus?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### settings
+
+`reviews.settings`
+
+Read effective review preferences for the organization or repository
+
+**Risk:** `read`
+
+```ts
+await corsair.greptile.api.reviews.settings({ repositoryId: '104829' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `object` | Yes | — |
+| `settings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="namespace full type">
+
+```text
+{
+  id: string,
+  type: ORGANIZATION | TEAM | REPOSITORY,
+  name: string,
+  parentId?: string | null,
+  repositoryId?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  enabled: boolean | null,
+  autoReview?: string[] | null,
+  reviewDrafts?: boolean | null,
+  defaultTier?: string | null,
+  strictness?: number | null,
+  statusCheck?: boolean | null,
+  requiredConfidenceScore?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
