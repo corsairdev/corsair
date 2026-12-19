@@ -12,7 +12,7 @@ To change listing status, create a [scoped NuGet.org API key](https://learn.micr
 
 Both actions are destructive and return the HTTP status. Use `permissions: { mode: "readonly" }` to block both. Supply an exact normalized version from `versions.list`. Search and registration updates may take time. The SDK does not retry changes. After a timeout, check `versions.get` and review its `listed` value before repeating the request.
 
-Use `packages.search` to find listed packages and `versions.list` for all available normalized versions, including unlisted releases. For search results, increment `skip` by `take`. Pass a normalized version from the index to `versions.get`. Follow the resulting `catalogEntry` with `catalog.entry` for file names, digests and framework dependencies.
+Use `packages.search` to find listed packages and `versions.list` for all available normalized versions, including unlisted releases. For search results, increment `skip` by `take`. Corsair applies these parameters locally to the full list returned by `versions.suggest`. Pass a normalized version from the index to `versions.get`. Follow the resulting `catalogEntry` with `catalog.entry` for file names, digests and framework dependencies.
 
 The registration index embeds smaller pages. If a page omits its items, use the same package ID with that page's lower and upper bounds in `registrations.page`. For a registry change feed, start with `catalog.index`. Read the page numbers in the returned links and compare commit timestamps. Page numbers alone do not guarantee chronological ordering. Poll for changes instead of configuring webhooks.
 

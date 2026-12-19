@@ -30,7 +30,7 @@ pnpm add @corsair-dev/nuget
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Public reads are anonymous. Use a scoped NuGet.org API key to unlist or relist a version. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 

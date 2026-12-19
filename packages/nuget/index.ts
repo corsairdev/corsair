@@ -139,6 +139,8 @@ type Schemas = {
 		output: (typeof NuGetEndpointOutputSchemas)[K];
 	};
 };
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const nugetEndpointSchemas = Object.fromEntries(
 	(Object.keys(NuGetEndpointInputSchemas) as NuGetOperation[]).map((id) => [
 		id,

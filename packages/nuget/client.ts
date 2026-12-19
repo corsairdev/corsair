@@ -19,6 +19,7 @@ function retryDelay(value: string | null) {
 		: Date.parse(value) - Date.now();
 	return Number.isSafeInteger(ms) ? Math.max(ms, 0) : undefined;
 }
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function get(
 	path: string,
 	query: Query = {},
@@ -131,6 +132,7 @@ async function request(
 	return response;
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 async function readMetadata(response: Response): Promise<unknown> {
 	// Count decoded bytes as registries may compress large metadata responses.
 	const reader = response.body?.getReader();

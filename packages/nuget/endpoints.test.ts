@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
@@ -8,13 +10,22 @@ const plugin = nuget({ key: 'fixture' });
 const {
 	nuget: { api },
 } = createCorsair({ plugins: [plugin] });
-function run(id: NuGetOperation, args: object, client = api) {
-	const [group, fn] = id.split('.');
-	const methods = client as unknown as Record<
-		string,
-		Record<string, (input: object) => Promise<unknown>>
-	>;
-	return methods[group!]![fn!]!(args);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function run(id: NuGetOperation, args: object, client = api): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(client, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(client, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 type Example = {
 	[K in NuGetOperation]: {
@@ -57,7 +68,7 @@ const examples: Example[] = [
 		args: { q: 'Newtonsoft', take: 5 },
 	},
 	{
-		url: 'https://azuresearch-usnc.nuget.org/autocomplete?id=Newtonsoft.Json&take=4&semVerLevel=2.0.0',
+		url: 'https://azuresearch-usnc.nuget.org/autocomplete?id=Newtonsoft.Json&semVerLevel=2.0.0',
 		reply: { data: ['4.3.0-preview3-4168'] },
 		method: 'GET',
 		auth: false,
@@ -417,12 +428,16 @@ it('does not touch stored keys for public reads and limits fallback to the impli
 	const resolved = (overrides: object) =>
 		build(
 			{
+				// The key builder only reads the credential getters below. The test omits the
+				// account manager's persistence methods because it has no backing database.
+				options: plugin.options,
+				authType: 'api_key',
 				tenantId: 'default',
 				hasExplicitAccount: false,
 				meteredOperationId: 'versions.unlist',
 				keys: { get_api_key },
 				...overrides,
-			} as unknown as Ctx,
+			} as Ctx,
 			'endpoint',
 		);
 	for (const example of examples.filter((c) => !c.auth)) {
@@ -506,6 +521,42 @@ it('only follows NuGet catalog records with timestamped paths', async () => {
 	).rejects.toThrow();
 	expect(f).not.toHaveBeenCalled();
 });
+it.each([
+	{ paging: {}, data: ['1', '2', '3'] },
+	{ paging: { take: 1 }, data: ['1'] },
+	{ paging: { skip: 1 }, data: ['2', '3'] },
+	{ paging: { skip: 1, take: 1 }, data: ['2'] },
+	{ paging: { skip: 3, take: 1 }, data: [] },
+])(
+	'pages version suggestions for $paging without changing totalHits',
+	async ({ paging, data }) => {
+		const f = mock().mockResolvedValueOnce(
+			Response.json({ totalHits: 3, data: ['1', '2', '3'] }),
+		);
+		await expect(
+			api.versions.suggest({ id: 'Pkg', prerelease: true, ...paging }),
+		).resolves.toEqual({ totalHits: 3, data });
+		expect(f.mock.calls[0]?.[0]).toBe(
+			'https://azuresearch-usnc.nuget.org/autocomplete?id=Pkg&prerelease=true&semVerLevel=2.0.0',
+		);
+	},
+);
+
+it('compares catalog fractions inclusively across time zones and precisions', async () => {
+	const items = ['1234560', '1234567', '12345670', '1234568', '124'].map(
+		(fraction) => ({
+			'@id': 'https://api.nuget.org/v3/catalog0/page0.json',
+			count: 10,
+			commitTimeStamp: '2022-05-01T00:00:00.' + fraction + 'Z',
+		}),
+	);
+	mock().mockResolvedValueOnce(Response.json({ count: items.length, items }));
+	const result = await api.catalog.index({
+		after: '2022-05-01T01:00:00.1234567+01:00',
+	});
+	expect(result.items).toEqual(items.slice(1));
+});
+
 it('filters index pages by time and returns the next page offset', async () => {
 	const items = ['2020', '2022', '2023'].map((year) => ({
 		'@id': 'https://api.nuget.org/v3/catalog0/page0.json',

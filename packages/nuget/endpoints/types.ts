@@ -109,7 +109,12 @@ export const catalogIndex = z.object({
 	count,
 	...commit,
 	items: z.array(
-		z.object({ '@id': text, count, commitTimeStamp: text, commitId: optional }),
+		z.object({
+			'@id': text,
+			count,
+			commitTimeStamp: z.iso.datetime({ offset: true }),
+			commitId: optional,
+		}),
 	),
 });
 

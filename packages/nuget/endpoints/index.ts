@@ -19,6 +19,7 @@ type Endpoint<K extends NuGetOperation> = CorsairEndpoint<
 >;
 function operation<K extends NuGetOperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (args: NuGetEndpointInputs[K], ctx: NuGetContext) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (ctx, args) => {
@@ -28,10 +29,18 @@ function operation<K extends NuGetOperation>(
 		const data = await run(input.data as NuGetEndpointInputs[K], ctx);
 		const output = NuGetEndpointOutputSchemas[id].safeParse(data);
 		if (!output.success) throw new Error('Unexpected response for NuGet ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as NuGetEndpointOutputs[K];
 	};
 }
 
+// NuGet catalog timestamps include fractions finer than Date's millisecond
+// precision. Parse only whole seconds and compare the fractional digits separately.
+function timestamp(value: string) {
+	const whole = Date.parse(value.replace(/\.\d+/, ''));
+	const fraction = value.match(/\.(\d+)/)?.[1]?.replace(/0+$/, '') ?? '';
+	return { whole, fraction };
+}
 const root = (id: string) =>
 	'/v3/registration5-gz-semver2/' + id.toLowerCase() + '/';
 const search = 'https://azuresearch-usnc.nuget.org';
@@ -45,8 +54,27 @@ export const nugetEndpoints = {
 		),
 	},
 	versions: {
-		suggest: operation('versions.suggest', (a) =>
-			get('/autocomplete', { ...a, semVerLevel: '2.0.0' }, search),
+		suggest: operation(
+			'versions.suggest',
+			async ({ skip = 0, take, ...params }) => {
+				// With an id, NuGet returns all versions regardless of skip and take.
+				const response = await get(
+					'/autocomplete',
+					{ ...params, semVerLevel: '2.0.0' },
+					search,
+				);
+				const parsed =
+					NuGetEndpointOutputSchemas['versions.suggest'].safeParse(response);
+				if (!parsed.success)
+					throw new Error('Unexpected response for NuGet versions.suggest');
+				return {
+					...parsed.data,
+					data: parsed.data.data.slice(
+						skip,
+						take === undefined ? undefined : skip + take,
+					),
+				};
+			},
 		),
 		list: operation('versions.list', (a) =>
 			get('/v3-flatcontainer/' + a.id.toLowerCase() + '/index.json'),
@@ -84,9 +112,16 @@ export const nugetEndpoints = {
 					await get('/v3/catalog0/index.json'),
 				);
 				if (!parsed.success) throw new Error('Invalid NuGet catalog index');
-				const rows = parsed.data.items.filter(
-					(x) => !after || Date.parse(x.commitTimeStamp) >= Date.parse(after),
-				);
+				const cutoff = after && timestamp(after);
+				const rows = parsed.data.items.filter((item) => {
+					if (!cutoff) return true;
+					const commit = timestamp(item.commitTimeStamp);
+					return (
+						commit.whole > cutoff.whole ||
+						(commit.whole === cutoff.whole &&
+							commit.fraction >= cutoff.fraction)
+					);
+				});
 				const end = offset + limit;
 				return {
 					...parsed.data,
