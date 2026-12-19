@@ -38,6 +38,7 @@ async function read(response: Response) {
 // The rate limit applies across accounts. Serialize through body consumption.
 let tail = Promise.resolve();
 let cooldownUntil = 0;
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export function request(key: string, options: Request): Promise<unknown> {
 	// Check at dequeue time so even calls queued before a 429 observe the pause.
 	const response = tail.then(async () => {

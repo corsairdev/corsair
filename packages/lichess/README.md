@@ -63,7 +63,7 @@ pnpm add @corsair-dev/lichess
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Public reads are anonymous. Store a scoped access token for account operations. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 
