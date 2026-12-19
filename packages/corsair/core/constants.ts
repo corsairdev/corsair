@@ -1434,6 +1434,7 @@ export const BaseProviders = [
 	'threecx',
 	'thrivecart',
 	'ticketmaster',
+	'tickettailor',
 	'ticktick',
 	'tidycal',
 	'tiingo',
@@ -3049,6 +3050,7 @@ export const ProviderDisplayNames = {
 	threecx: '3CX',
 	thrivecart: 'ThriveCart',
 	ticketmaster: 'Ticketmaster',
+	tickettailor: 'Ticket Tailor',
 	ticktick: 'TickTick',
 	tidycal: 'TidyCal',
 	tiingo: 'Tiingo',
@@ -4671,6 +4673,7 @@ export type AllProviders =
 	| 'threecx'
 	| 'thrivecart'
 	| 'ticketmaster'
+	| 'tickettailor'
 	| 'ticktick'
 	| 'tidycal'
 	| 'tiingo'
