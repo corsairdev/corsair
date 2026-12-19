@@ -1,0 +1,151 @@
+---
+title: "RubyGems plugin"
+sidebarTitle: "Overview"
+description: "Search RubyGems.org, inspect gem dependencies and release manifests, compare downloads, and receive verified push notifications."
+---
+
+Use **RubyGems** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use `rubygems()` for public registry reads. The plugin sends no authorization header on those requests. To access your own gems or subscriptions, create a RubyGems.org key under **Settings → API Keys**. Give it `index_rubygems` for the connection check and `access_webhooks` for webhook management.
+
+`gems.get` reads the latest release. To inspect a particular build, use `versions.get` with its name, version and optional platform or Ruby ABI. The `full_name` parameter for downloads and attestations includes the version and, for native gems, the platform. This plugin reads metadata and never installs, publishes or runs a gem.
+
+Register a tenant-specific HTTPS receiver with `subscriptions.create`. Save the exact URL because `subscriptions.remove` requires it and the list operation hides URLs. Use `subscriptions.fire` only with your own test receiver. It sends a real event. RubyGems may deliver the test and then return HTTP 500. Check the receiver before retrying to avoid duplicate actions. Each call that could trigger deliveries or change subscriptions requires destructive permissions.
+
+For direct webhook delivery, store the account's signing key in `webhook_signature` or set `webhookSecret` for the default tenant. RubyGems uses the legacy key or the digest of the account's first key, which may differ from the API key that manages hooks. The plugin checks both formats. RubyGems signs only the gem name and version, without a timestamp. Treat a delivery as a hint, deduplicate retries, and fetch release details separately before acting.
+
+See the [RubyGems.org API reference](https://guides.rubygems.org/rubygems-org-api/).
+
+**What you get:**
+
+- 24 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/rubygems better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/rubygems better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/rubygems better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/rubygems better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { rubygems } from '@corsair-dev/rubygems';
+
+export const corsair = createCorsair({
+	plugins: [
+		rubygems({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the RubyGems API key before the first call: `pnpm corsair setup --plugin=rubygems --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+rubygems({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'rubygems',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Inspect a gem and its dependencies**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.rubygems.api.gems.get({ name: 'rake' });
+```
+
+
+**`subscriptions.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.rubygems.api.subscriptions.create({ gem_name: 'rake', url: 'https://example.com/webhooks/rubygems' });
+```
+
+
+See the full list on the [API](/plugins/rubygems/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/rubygems/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/rubygems/api">
+    Every `rubygems.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/rubygems/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

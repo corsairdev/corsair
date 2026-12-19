@@ -1,0 +1,1138 @@
+---
+title: "RubyGems API reference"
+sidebarTitle: "API"
+description: "API reference for the RubyGems plugin in Corsair: every `rubygems.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Activity
+
+### latest
+
+`activity.latest`
+
+List 50 gems added to RubyGems.org for the first time.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.activity.latest({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  version: string,
+  authors?: string | null,
+  platform?: string | null,
+  ruby_abi?: string | null,
+  licenses?: (string | null)[] | null,
+  metadata?: Record<string, string | null> | null,
+  sha?: string | null,
+  spec_sha?: string | null,
+  downloads?: number | null,
+  version_created_at?: string | null,
+  version_downloads?: number | null,
+  info?: string | null,
+  yanked?: boolean | null,
+  project_uri?: string | null,
+  gem_uri?: string | null,
+  homepage_uri?: string | null,
+  wiki_uri?: string | null,
+  documentation_uri?: string | null,
+  mailing_list_uri?: string | null,
+  source_code_uri?: string | null,
+  bug_tracker_uri?: string | null,
+  changelog_uri?: string | null,
+  funding_uri?: string | null,
+  dependencies?: {
+    runtime: {
+      name: string,
+      requirements?: string | null
+    }[],
+    development: {
+      name: string,
+      requirements?: string | null
+    }[]
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updated
+
+`activity.updated`
+
+List 50 gems with recent updates.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.activity.updated({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  version: string,
+  authors?: string | null,
+  platform?: string | null,
+  ruby_abi?: string | null,
+  licenses?: (string | null)[] | null,
+  metadata?: Record<string, string | null> | null,
+  sha?: string | null,
+  spec_sha?: string | null,
+  downloads?: number | null,
+  version_created_at?: string | null,
+  version_downloads?: number | null,
+  info?: string | null,
+  yanked?: boolean | null,
+  project_uri?: string | null,
+  gem_uri?: string | null,
+  homepage_uri?: string | null,
+  wiki_uri?: string | null,
+  documentation_uri?: string | null,
+  mailing_list_uri?: string | null,
+  source_code_uri?: string | null,
+  bug_tracker_uri?: string | null,
+  changelog_uri?: string | null,
+  funding_uri?: string | null,
+  dependencies?: {
+    runtime: {
+      name: string,
+      requirements?: string | null
+    }[],
+    development: {
+      name: string,
+      requirements?: string | null
+    }[]
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Downloads
+
+### top
+
+`downloads.top`
+
+List the 50 most downloaded versions with download counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.downloads.top({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gems` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="gems full type">
+
+```text
+[
+  {
+    authors?: string | null,
+    platform?: string | null,
+    ruby_abi?: string | null,
+    licenses?: (string | null)[] | null,
+    metadata?: Record<string, string | null> | null,
+    sha?: string | null,
+    spec_sha?: string | null,
+    number: string,
+    built_at?: string | null,
+    created_at?: string | null,
+    description?: string | null,
+    downloads_count?: number | null,
+    summary?: string | null,
+    prerelease?: boolean | null,
+    ruby_version?: string | null,
+    rubygems_version?: string | null,
+    requirements?: string[] | null,
+    full_name: string,
+    size?: number | null
+  },
+  number
+][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### total
+
+`downloads.total`
+
+Read the download count for the registry.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.downloads.total({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+
+
+
+---
+
+### version
+
+`downloads.version`
+
+Compare a release download count with the total for its gem.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.downloads.version({ full_name: 'coulda-0.7.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_downloads` | `number` | Yes | — |
+| `version_downloads` | `number` | Yes | — |
+
+
+
+---
+
+## Gems
+
+### autocomplete
+
+`gems.autocomplete`
+
+Suggest gem names matching a query.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.gems.autocomplete({ query: 'rake' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+### get
+
+`gems.get`
+
+Read gem metadata, dependencies, licensing and project links.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.gems.get({ name: 'rake' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `authors` | `string \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `ruby_abi` | `string \| null` | No | — |
+| `licenses` | `(string \| null)[] \| null` | No | — |
+| `metadata` | `Record<string, string \| null> \| null` | No | — |
+| `sha` | `string \| null` | No | — |
+| `spec_sha` | `string \| null` | No | — |
+| `downloads` | `number \| null` | No | — |
+| `version_created_at` | `string \| null` | No | — |
+| `version_downloads` | `number \| null` | No | — |
+| `info` | `string \| null` | No | — |
+| `yanked` | `boolean \| null` | No | — |
+| `project_uri` | `string \| null` | No | — |
+| `gem_uri` | `string \| null` | No | — |
+| `homepage_uri` | `string \| null` | No | — |
+| `wiki_uri` | `string \| null` | No | — |
+| `documentation_uri` | `string \| null` | No | — |
+| `mailing_list_uri` | `string \| null` | No | — |
+| `source_code_uri` | `string \| null` | No | — |
+| `bug_tracker_uri` | `string \| null` | No | — |
+| `changelog_uri` | `string \| null` | No | — |
+| `funding_uri` | `string \| null` | No | — |
+| `dependencies` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  runtime: {
+    name: string,
+    requirements?: string | null
+  }[],
+  development: {
+    name: string,
+    requirements?: string | null
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### mine
+
+`gems.mine`
+
+List the gems owned by the API key account. Requires index_rubygems.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.gems.mine({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  version: string,
+  authors?: string | null,
+  platform?: string | null,
+  ruby_abi?: string | null,
+  licenses?: (string | null)[] | null,
+  metadata?: Record<string, string | null> | null,
+  sha?: string | null,
+  spec_sha?: string | null,
+  downloads?: number | null,
+  version_created_at?: string | null,
+  version_downloads?: number | null,
+  info?: string | null,
+  yanked?: boolean | null,
+  project_uri?: string | null,
+  gem_uri?: string | null,
+  homepage_uri?: string | null,
+  wiki_uri?: string | null,
+  documentation_uri?: string | null,
+  mailing_list_uri?: string | null,
+  source_code_uri?: string | null,
+  bug_tracker_uri?: string | null,
+  changelog_uri?: string | null,
+  funding_uri?: string | null,
+  dependencies?: {
+    runtime: {
+      name: string,
+      requirements?: string | null
+    }[],
+    development: {
+      name: string,
+      requirements?: string | null
+    }[]
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### reverseDependencies
+
+`gems.reverseDependencies`
+
+List gems that depend on this gem. Filter by runtime or development dependency.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.gems.reverseDependencies({ name: 'coulda' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `only` | `runtime \| development` | No | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+### search
+
+`gems.search`
+
+Search the registry in pages of 30. Stop at an empty page.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.gems.search({ query: 'rake', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  version: string,
+  authors?: string | null,
+  platform?: string | null,
+  ruby_abi?: string | null,
+  licenses?: (string | null)[] | null,
+  metadata?: Record<string, string | null> | null,
+  sha?: string | null,
+  spec_sha?: string | null,
+  downloads?: number | null,
+  version_created_at?: string | null,
+  version_downloads?: number | null,
+  info?: string | null,
+  yanked?: boolean | null,
+  project_uri?: string | null,
+  gem_uri?: string | null,
+  homepage_uri?: string | null,
+  wiki_uri?: string | null,
+  documentation_uri?: string | null,
+  mailing_list_uri?: string | null,
+  source_code_uri?: string | null,
+  bug_tracker_uri?: string | null,
+  changelog_uri?: string | null,
+  funding_uri?: string | null,
+  dependencies?: {
+    runtime: {
+      name: string,
+      requirements?: string | null
+    }[],
+    development: {
+      name: string,
+      requirements?: string | null
+    }[]
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Owners
+
+### gems
+
+`owners.gems`
+
+List gems for an owner handle or numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.owners.gems({ handle: 'qrush' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  version: string,
+  authors?: string | null,
+  platform?: string | null,
+  ruby_abi?: string | null,
+  licenses?: (string | null)[] | null,
+  metadata?: Record<string, string | null> | null,
+  sha?: string | null,
+  spec_sha?: string | null,
+  downloads?: number | null,
+  version_created_at?: string | null,
+  version_downloads?: number | null,
+  info?: string | null,
+  yanked?: boolean | null,
+  project_uri?: string | null,
+  gem_uri?: string | null,
+  homepage_uri?: string | null,
+  wiki_uri?: string | null,
+  documentation_uri?: string | null,
+  mailing_list_uri?: string | null,
+  source_code_uri?: string | null,
+  bug_tracker_uri?: string | null,
+  changelog_uri?: string | null,
+  funding_uri?: string | null,
+  dependencies?: {
+    runtime: {
+      name: string,
+      requirements?: string | null
+    }[],
+    development: {
+      name: string,
+      requirements?: string | null
+    }[]
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`owners.list`
+
+List gem owners and maintainers.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.owners.list({ name: 'gemcutter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  handle: string,
+  email?: string | null,
+  role?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Profiles
+
+### get
+
+`profiles.get`
+
+Read a public account profile by handle or numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.profiles.get({ handle: 'qrush' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `handle` | `string` | Yes | — |
+| `email` | `string \| null` | No | — |
+
+
+
+---
+
+## Subscriptions
+
+### create
+
+`subscriptions.create`
+
+Register an HTTPS endpoint for gem pushes. An asterisk subscribes to every gem.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rubygems.api.subscriptions.create({ gem_name: 'rake', url: 'https://example.com/webhooks/rubygems' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gem_name` | `string \| *` | Yes | — |
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `created` | Yes | — |
+
+
+
+---
+
+### fire
+
+`subscriptions.fire`
+
+Send a test notification to an HTTPS receiver. RubyGems may deliver the test and then return HTTP 500. Check the receiver before retrying to avoid duplicate actions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rubygems.api.subscriptions.fire({ gem_name: 'rake', url: 'https://example.com/webhooks/rubygems' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gem_name` | `string \| *` | Yes | — |
+| `url` | `string` | Yes | — |
+
+RubyGems may deliver the test and then return HTTP 500. Check the receiver before retrying to avoid duplicate actions. The SDK returns the error without automatically retrying the delivery.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `deployed` | Yes | — |
+
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+List webhook failure counts grouped by gem. Receiver URLs stay private.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.subscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  failure_count: number
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### remove
+
+`subscriptions.remove`
+
+Remove a subscription by gem name and exact receiver URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rubygems.api.subscriptions.remove({ gem_name: 'rake', url: 'https://example.com/webhooks/rubygems' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gem_name` | `string \| *` | Yes | — |
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `removed` | Yes | — |
+
+
+
+---
+
+## Versions
+
+### attestations
+
+`versions.attestations`
+
+Get the Sigstore bundles attached to a release. This retrieves the published data without verifying it.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.versions.attestations({ full_name: 'rails-8.1.3.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_name` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  mediaType: string,
+  messageSignature?: Record<string, any>,
+  dsseEnvelope?: Record<string, any>,
+  verificationMaterial: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### contents
+
+`versions.contents`
+
+Read a file manifest with SHA-256 checksums. Older releases may have no manifest.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.versions.contents({ name: 'rails', version: '8.1.3.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `platform` | `string` | No | — |
+| `ruby_abi` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  sha256: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`versions.get`
+
+Get release details for a version and optional platform or Ruby ABI.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.versions.get({ name: 'coulda', version: '0.7.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `platform` | `string` | No | — |
+| `ruby_abi` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `authors` | `string \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `ruby_abi` | `string \| null` | No | — |
+| `licenses` | `(string \| null)[] \| null` | No | — |
+| `metadata` | `Record<string, string \| null> \| null` | No | — |
+| `sha` | `string \| null` | No | — |
+| `spec_sha` | `string \| null` | No | — |
+| `downloads` | `number \| null` | No | — |
+| `version_created_at` | `string \| null` | No | — |
+| `version_downloads` | `number \| null` | No | — |
+| `info` | `string \| null` | No | — |
+| `yanked` | `boolean \| null` | No | — |
+| `project_uri` | `string \| null` | No | — |
+| `gem_uri` | `string \| null` | No | — |
+| `homepage_uri` | `string \| null` | No | — |
+| `wiki_uri` | `string \| null` | No | — |
+| `documentation_uri` | `string \| null` | No | — |
+| `mailing_list_uri` | `string \| null` | No | — |
+| `source_code_uri` | `string \| null` | No | — |
+| `bug_tracker_uri` | `string \| null` | No | — |
+| `changelog_uri` | `string \| null` | No | — |
+| `funding_uri` | `string \| null` | No | — |
+| `dependencies` | `object \| null` | No | — |
+| `number` | `string` | Yes | — |
+| `built_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `downloads_count` | `number \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `prerelease` | `boolean \| null` | No | — |
+| `ruby_version` | `string \| null` | No | — |
+| `rubygems_version` | `string \| null` | No | — |
+| `requirements` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  runtime: {
+    name: string,
+    requirements?: string | null
+  }[],
+  development: {
+    name: string,
+    requirements?: string | null
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### latest
+
+`versions.latest`
+
+Look up the latest version. RubyGems returns unknown when no release exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.versions.latest({ name: 'rake' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`versions.list`
+
+List published versions, platforms, Ruby requirements and download counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.versions.list({ name: 'coulda' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  authors?: string | null,
+  platform?: string | null,
+  ruby_abi?: string | null,
+  licenses?: (string | null)[] | null,
+  metadata?: Record<string, string | null> | null,
+  sha?: string | null,
+  spec_sha?: string | null,
+  number: string,
+  built_at?: string | null,
+  created_at?: string | null,
+  description?: string | null,
+  downloads_count?: number | null,
+  summary?: string | null,
+  prerelease?: boolean | null,
+  ruby_version?: string | null,
+  rubygems_version?: string | null,
+  requirements?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### reverseDependencies
+
+`versions.reverseDependencies`
+
+Find the full names of published releases that depend on a gem.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.versions.reverseDependencies({ name: 'coulda' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+### timeframe
+
+`versions.timeframe`
+
+List releases within seven days, in pages of 30. Supply ISO timestamps with a timezone.
+
+**Risk:** `read`
+
+```ts
+await corsair.rubygems.api.versions.timeframe({ page: 1, from: '2019-01-18T21:24:29Z', to: '2019-01-18T21:24:31Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | — |
+| `to` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  version: string,
+  authors?: string | null,
+  platform?: string | null,
+  ruby_abi?: string | null,
+  licenses?: (string | null)[] | null,
+  metadata?: Record<string, string | null> | null,
+  sha?: string | null,
+  spec_sha?: string | null,
+  downloads?: number | null,
+  version_created_at?: string | null,
+  version_downloads?: number | null,
+  info?: string | null,
+  yanked?: boolean | null,
+  project_uri?: string | null,
+  gem_uri?: string | null,
+  homepage_uri?: string | null,
+  wiki_uri?: string | null,
+  documentation_uri?: string | null,
+  mailing_list_uri?: string | null,
+  source_code_uri?: string | null,
+  bug_tracker_uri?: string | null,
+  changelog_uri?: string | null,
+  funding_uri?: string | null,
+  dependencies?: {
+    runtime: {
+      name: string,
+      requirements?: string | null
+    }[],
+    development: {
+      name: string,
+      requirements?: string | null
+    }[]
+  } | null,
+  number: string,
+  built_at?: string | null,
+  created_at?: string | null,
+  description?: string | null,
+  downloads_count?: number | null,
+  summary?: string | null,
+  prerelease?: boolean | null,
+  ruby_version?: string | null,
+  rubygems_version?: string | null,
+  requirements?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
