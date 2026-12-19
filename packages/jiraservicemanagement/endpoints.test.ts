@@ -779,3 +779,169 @@ it('keeps tokens isolated and allows discovery before selection', async () => {
 		await account.keys.set_cloud_id('12345678-1234-4234-8234-123456789012');
 	}
 });
+
+it('reads and deletes the dotted key from Jira’s organization properties response', async () => {
+	const wire = mock()
+		.mockResolvedValueOnce(Response.json(replies['organizations.propertyKeys']))
+		.mockResolvedValueOnce(Response.json(replies['organizations.property']))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const { entityPropertyKeyBeans } = await api.organizations.propertyKeys({
+		organizationId: 12,
+	});
+	const propertyKey = entityPropertyKeyBeans[0]!.key;
+	expect(propertyKey).toBe('organization.attributes');
+	const args = { organizationId: 12, propertyKey };
+	await expect(api.organizations.property(args)).resolves.toMatchObject({
+		key: propertyKey,
+	});
+	await expect(api.organizations.deleteProperty(args)).resolves.toEqual({
+		status: 204,
+	});
+	expect(
+		wire.mock.calls
+			.slice(1)
+			.map(([target, init]) => [
+				new URL(String(target)).pathname.split('/').at(-1),
+				init?.method,
+			]),
+	).toEqual([
+		['organization.attributes', 'GET'],
+		['organization.attributes', 'DELETE'],
+	]);
+});
+
+it('encodes property names as one segment and rejects traversal or encoded separators', async () => {
+	const wire = mock().mockResolvedValueOnce(
+		Response.json({ key: 'billing:plan.v1', value: 'pro' }),
+	);
+	await api.organizations.property({
+		organizationId: 12,
+		propertyKey: 'billing:plan.v1',
+	});
+	expect(wire.mock.calls[0]?.[0]).toMatch(/\/property\/billing%3Aplan\.v1$/);
+	for (const propertyKey of [
+		'.',
+		'..',
+		'../billing',
+		'%2e%2e',
+		'a%2Fb',
+		'a?b',
+		'a#b',
+	]) {
+		const args = { organizationId: 12, propertyKey };
+		await expect(api.organizations.property(args)).rejects.toThrow(
+			/Invalid Jira/,
+		);
+		await expect(api.organizations.deleteProperty(args)).rejects.toThrow(
+			/Invalid Jira/,
+		);
+	}
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+const rotated = {
+	access_token: 'second',
+	refresh_token: 'rotated',
+	expires_in: 3600,
+};
+it.each([
+	'requests.create',
+	'customers.create',
+	'organizations.deleteProperty',
+] as const)(
+	'refreshes only the rejected %s request with the same site and payload',
+	async (name) => {
+		const c = cases[name];
+		const wire = mock()
+			.mockResolvedValueOnce(new Response(null, { status: 401 }))
+			.mockResolvedValueOnce(Response.json(rotated))
+			.mockResolvedValueOnce(
+				c.status === 204
+					? new Response(null, { status: 204 })
+					: Response.json(replies[name], { status: c.status }),
+			);
+		await c.invoke();
+		expect(wire.mock.calls.map(([target]) => target)).toEqual([
+			c.path,
+			'https://auth.atlassian.com/oauth/token',
+			c.path,
+		]);
+		expect(
+			wire.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('Authorization'),
+			),
+		).toEqual(['Bearer first', null, 'Bearer second']);
+		expect(wire.mock.calls[2]?.[1]?.method).toBe(c.method);
+		expect(wire.mock.calls[2]?.[1]?.body).toBe(wire.mock.calls[0]?.[1]?.body);
+		expect(await account.keys.get_refresh_token()).toBe('rotated');
+	},
+);
+it('stops after a second 401 on a write', async () => {
+	const wire = mock()
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockResolvedValueOnce(Response.json(rotated))
+		.mockResolvedValueOnce(new Response(null, { status: 401 }));
+	await expect(cases['requests.create'].invoke()).rejects.toMatchObject({
+		status: 401,
+	});
+	expect(wire).toHaveBeenCalledTimes(3);
+});
+it('never refreshes or retries after an ambiguous write, rate limit or permission failure', async () => {
+	const wire = mock()
+		.mockRejectedValueOnce(new Error('private'))
+		.mockResolvedValueOnce(new Response('private'))
+		.mockResolvedValueOnce(Response.json({ invalid: true }))
+		.mockResolvedValueOnce(new Response(null, { status: 403 }))
+		.mockResolvedValueOnce(new Response(null, { status: 429 }))
+		.mockResolvedValueOnce(new Response(null, { status: 503 }));
+	for (let i = 1; i <= 6; i++) {
+		await expect(cases['requests.create'].invoke()).rejects.toThrow(
+			/Jira Service Management/,
+		);
+		expect(wire).toHaveBeenCalledTimes(i);
+	}
+	expect(
+		wire.mock.calls.every(([url]) => url === cases['requests.create'].path),
+	).toBe(true);
+});
+
+it('does not resubmit a refused write when the rotating grant is revoked', async () => {
+	const wire = mock()
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: 'invalid_grant', error_description: 'private' },
+				{ status: 400 },
+			),
+		);
+	await expect(cases['requests.create'].invoke()).rejects.toBeInstanceOf(
+		AuthMissingError,
+	);
+	expect(wire.mock.calls.map(([url]) => url)).toEqual([
+		cases['requests.create'].path,
+		'https://auth.atlassian.com/oauth/token',
+	]);
+});
+
+it('does not treat a transport rejection as a Jira HTTP refusal', async () => {
+	const transportError = new ApiError(
+		{ url: '/', method: 'POST' },
+		{
+			url: '/',
+			status: 401,
+			statusText: 'private',
+			ok: false,
+			body: undefined,
+		},
+		'private',
+		{ retryAfter: 7000 },
+	);
+	const wire = mock().mockRejectedValueOnce(transportError);
+	const failure = await cases['requests.create']
+		.invoke()
+		.catch((error: Error) => error);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(failure).toMatchObject({ status: 401, retryAfter: 7000 });
+	expect(String(failure) + JSON.stringify(failure)).not.toContain('private');
+	expect(wire).toHaveBeenCalledTimes(1);
+});

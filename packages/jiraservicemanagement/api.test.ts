@@ -18,7 +18,7 @@ if (!enabled)
 			token: process.env.JIRASERVICEMANAGEMENT_ACCESS_TOKEN,
 			cloudId: process.env.JIRASERVICEMANAGEMENT_CLOUD_ID,
 		});
-		const result = await call(key, '/servicedesk', { query: { limit: 1 } });
+		const result = await call({ key }, '/servicedesk', { query: { limit: 1 } });
 		expect(contracts['desks.list'].output.safeParse(result).success).toBe(true);
 	},
 	35000,

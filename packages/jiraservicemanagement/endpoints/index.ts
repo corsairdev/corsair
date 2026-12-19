@@ -1,10 +1,14 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
+import type { RequestAuth } from '../client';
 import { call } from '../client';
 import type { JiraServiceManagementContext } from '../index';
 
 const text = z.string().trim().min(1);
 const segment = z.string().regex(/^[A-Za-z0-9_-]+$/);
+// Organization property keys may be namespaced (e.g. organization.attributes).
+// Accept a single segment only, including when the URL is normalized.
+const propertyKey = z.string().regex(/^(?!\.{1,2}$)[A-Za-z0-9_.:-]+$/);
 const digits = z.string().regex(/^\d+$/);
 const id = z.union([z.int().nonnegative(), digits]);
 const named = z.looseObject({ id, name: z.string().nullish() });
@@ -80,7 +84,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	input: I,
 	output: O,
 	description: string,
-	run: (key: string, args: z.output<I>) => Promise<unknown>,
+	run: (auth: RequestAuth, args: z.output<I>) => Promise<unknown>,
 	riskLevel: 'read' | 'write' | 'destructive' = 'read',
 ) {
 	const endpoint: CorsairEndpoint<
@@ -93,7 +97,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			throw new Error(
 				'Invalid Jira Service Management request. Check the operation parameters.',
 			);
-		const result = output.safeParse(await run(ctx.key, parsed.data));
+		const result = output.safeParse(await run(ctx, parsed.data));
 		if (!result.success)
 			throw new Error(
 				'Invalid Jira Service Management response. Check the account before resubmitting a change.',
@@ -778,22 +782,29 @@ const operations = {
 		'read',
 	),
 	'organizations.property': operation(
-		z.strictObject({ organizationId: id, propertyKey: segment }),
+		z.strictObject({ organizationId: id, propertyKey }),
 		z.looseObject({ key: text, value: z.json() }),
 		'Get property. Requires manage:servicedesk-customer.',
 		(key, { organizationId, propertyKey }) =>
-			call(key, `/organization/${organizationId}/property/${propertyKey}`),
+			call(
+				key,
+				`/organization/${organizationId}/property/${encodeURIComponent(propertyKey)}`,
+			),
 		'read',
 	),
 	'organizations.deleteProperty': operation(
-		z.strictObject({ organizationId: id, propertyKey: segment }),
+		z.strictObject({ organizationId: id, propertyKey }),
 		z.object({ status: z.literal(204) }),
 		'Delete property. Requires manage:servicedesk-customer.',
 		(key, { organizationId, propertyKey }) =>
-			call(key, `/organization/${organizationId}/property/${propertyKey}`, {
-				method: 'DELETE',
-				emptyStatus: 204,
-			}),
+			call(
+				key,
+				`/organization/${organizationId}/property/${encodeURIComponent(propertyKey)}`,
+				{
+					method: 'DELETE',
+					emptyStatus: 204,
+				},
+			),
 		'destructive',
 	),
 };
