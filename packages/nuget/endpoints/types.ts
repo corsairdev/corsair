@@ -8,6 +8,14 @@ const positive = count.positive();
 const id = text.max(128).regex(/^(?=.*[A-Za-z0-9_])[A-Za-z0-9_.-]+$/);
 const byId = z.object({ id });
 const version = text.max(256).regex(/^[0-9][0-9A-Za-z.-]*$/);
+// Use a normalized version from versions.list, including legacy fourth
+// components and dotted prerelease identifiers. Never accept ranges.
+const listingTarget = z.strictObject({
+	id,
+	version: text
+		.max(256)
+		.regex(/^\d+\.\d+\.\d+(?:\.\d+)?(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/),
+});
 const entryUrl = text
 	.max(800)
 	.regex(
@@ -111,6 +119,8 @@ export const NuGetEndpointInputSchemas = {
 	'versions.suggest': z.object({ id, ...paging }),
 	'versions.list': byId,
 	'versions.get': byId.extend({ version }),
+	'versions.unlist': listingTarget,
+	'versions.relist': listingTarget,
 	'registrations.index': byId,
 	'registrations.page': byId.extend({ lower: version, upper: version }),
 	'catalog.index': z.object({
@@ -137,6 +147,10 @@ export const NuGetEndpointOutputSchemas = {
 		registration: optional,
 		listed: z.boolean().nullish(),
 	}),
+	'versions.unlist': z.object({
+		status: z.union([z.literal(200), z.literal(204)]),
+	}),
+	'versions.relist': z.object({ status: z.literal(200) }),
 	'registrations.index': z.object({ count, items: z.array(range), ...commit }),
 	'registrations.page': range.extend({ items: z.array(leaf) }),
 	'catalog.index': catalogIndex.extend({ nextOffset: count.nullable() }),

@@ -1,12 +1,16 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { get } from '../client';
+import { changeListing, get } from '../client';
 import type { NuGetContext } from '../index';
 import type {
 	NuGetEndpointInputs,
 	NuGetEndpointOutputs,
 	NuGetOperation,
 } from './types';
-import { NuGetEndpointInputSchemas, NuGetEndpointOutputSchemas } from './types';
+import {
+	catalogIndex,
+	NuGetEndpointInputSchemas,
+	NuGetEndpointOutputSchemas,
+} from './types';
 
 type Endpoint<K extends NuGetOperation> = CorsairEndpoint<
 	NuGetContext,
@@ -15,20 +19,18 @@ type Endpoint<K extends NuGetOperation> = CorsairEndpoint<
 >;
 function operation<K extends NuGetOperation>(
 	id: K,
-	run: (args: NuGetEndpointInputs[K]) => Promise<unknown>,
+	run: (args: NuGetEndpointInputs[K], ctx: NuGetContext) => Promise<unknown>,
 ): Endpoint<K> {
-	return async (_ctx, args) => {
+	return async (ctx, args) => {
 		const input = NuGetEndpointInputSchemas[id].safeParse(args);
 		if (!input.success) throw new Error('Invalid input for NuGet ' + id);
 		// Parsing through an indexed union loses the relationship to the operation ID.
-		const data = await run(input.data as NuGetEndpointInputs[K]);
+		const data = await run(input.data as NuGetEndpointInputs[K], ctx);
 		const output = NuGetEndpointOutputSchemas[id].safeParse(data);
 		if (!output.success) throw new Error('Unexpected response for NuGet ' + id);
 		return output.data as NuGetEndpointOutputs[K];
 	};
 }
-
-import { catalogIndex } from './types';
 
 const root = (id: string) =>
 	'/v3/registration5-gz-semver2/' + id.toLowerCase() + '/';
@@ -51,6 +53,12 @@ export const nugetEndpoints = {
 		),
 		get: operation('versions.get', (a) =>
 			get(root(a.id) + a.version.toLowerCase() + '.json'),
+		),
+		unlist: operation('versions.unlist', (a, ctx) =>
+			changeListing(a, 'DELETE', ctx.key),
+		),
+		relist: operation('versions.relist', (a, ctx) =>
+			changeListing(a, 'POST', ctx.key),
 		),
 	},
 	registrations: {

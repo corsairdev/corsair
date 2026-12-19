@@ -4,13 +4,13 @@ import { errorHandlers } from './error-handlers';
 import type { NuGetEndpointInputs, NuGetOperation } from './index';
 import { nuget, nugetEndpointSchemas } from './index';
 
-const plugin = nuget();
+const plugin = nuget({ key: 'fixture' });
 const {
 	nuget: { api },
 } = createCorsair({ plugins: [plugin] });
-function run(id: NuGetOperation, args: object) {
+function run(id: NuGetOperation, args: object, client = api) {
 	const [group, fn] = id.split('.');
-	const methods = api as unknown as Record<
+	const methods = client as unknown as Record<
 		string,
 		Record<string, (input: object) => Promise<unknown>>
 	>;
@@ -20,9 +20,10 @@ type Example = {
 	[K in NuGetOperation]: {
 		id: K;
 		args: NuGetEndpointInputs[K];
-		method: string;
+		method: 'GET' | 'DELETE' | 'POST';
 		url: string;
-		reply: unknown;
+		reply?: unknown;
+		status?: 200 | 204;
 		expected?: unknown;
 		auth: boolean;
 	};
@@ -82,6 +83,24 @@ const examples: Example[] = [
 		auth: false,
 		id: 'versions.get',
 		args: { id: 'Newtonsoft.Json', version: '13.0.3' },
+	},
+	{
+		id: 'versions.unlist',
+		args: { id: 'Contoso.Sample', version: '1.0.0-preview.3' },
+		url: 'https://www.nuget.org/api/v2/package/Contoso.Sample/1.0.0-preview.3',
+		method: 'DELETE',
+		auth: true,
+		status: 204,
+		expected: { status: 204 },
+	},
+	{
+		id: 'versions.relist',
+		args: { id: 'Contoso.Sample', version: '1.0.0.1' },
+		url: 'https://www.nuget.org/api/v2/package/Contoso.Sample/1.0.0.1',
+		method: 'POST',
+		auth: true,
+		status: 200,
+		expected: { status: 200 },
 	},
 	{
 		url: 'https://api.nuget.org/v3/registration5-gz-semver2/newtonsoft.json/index.json',
@@ -241,6 +260,7 @@ const examples: Example[] = [
 		args: {},
 	},
 ];
+const mutations = examples.filter((c) => c.method !== 'GET');
 function mock() {
 	return jest
 		.spyOn(globalThis, 'fetch')
@@ -249,7 +269,7 @@ function mock() {
 afterEach(() => jest.restoreAllMocks());
 it('covers the entire registry and every documented input', () => {
 	const names = Object.keys(nugetEndpointSchemas).sort();
-	expect(plugin.keyBuilder).toBeUndefined();
+	expect(plugin.keyBuilder).toBeDefined();
 	expect(examples.map((a) => a.id).sort()).toEqual(names);
 	const docs = require('./plugin-docs.yaml') as {
 		apiExamples: Record<NuGetOperation, { args: object }>;
@@ -264,7 +284,11 @@ it('covers the entire registry and every documented input', () => {
 it.each(examples)(
 	'$id uses the correct route and validates registry metadata',
 	async (c) => {
-		const f = mock().mockResolvedValueOnce(Response.json(c.reply));
+		const f = mock().mockResolvedValueOnce(
+			c.status
+				? new Response(null, { status: c.status })
+				: Response.json(c.reply),
+		);
 		await expect(run(c.id, c.args)).resolves.toEqual(c.expected ?? c.reply);
 		expect(f).toHaveBeenCalledTimes(1);
 		const [url, init] = f.mock.calls[0]!;
@@ -275,7 +299,9 @@ it.each(examples)(
 			credentials: 'omit',
 		});
 		const headers = new Headers(init?.headers);
-		expect(headers.get('Authorization')).toBe(c.auth ? 'fixture' : null);
+		expect(headers.get('Authorization')).toBeNull();
+		expect(headers.get('X-NuGet-ApiKey')).toBe(c.auth ? 'fixture' : null);
+		expect(init?.body).toBeUndefined();
 		expect(headers.get('User-Agent')).toContain('Corsair-');
 	},
 );
@@ -283,6 +309,144 @@ it.each(examples)('$id rejects malformed success data', async (c) => {
 	const f = mock().mockResolvedValueOnce(Response.json(null));
 	await expect(run(c.id, c.args)).rejects.toThrow();
 	expect(f).toHaveBeenCalledTimes(1);
+});
+it('handles the gallery implementation’s empty 200 response to unlist', async () => {
+	const f = mock().mockResolvedValueOnce(new Response('', { status: 200 }));
+	await expect(
+		api.versions.unlist({ id: 'Contoso.Sample', version: '1.0.0' }),
+	).resolves.toEqual({ status: 200 });
+	expect(f).toHaveBeenCalledTimes(1);
+});
+it.each(mutations)(
+	'$id requires a valid key and destructive access',
+	async (c) => {
+		jest.spyOn(console, 'log').mockImplementation(() => {});
+		const f = mock();
+		expect(plugin.endpointMeta?.[c.id]?.riskLevel).toBe('destructive');
+		for (const key of [
+			undefined,
+			'',
+			'bad\nheader',
+			' '.repeat(2),
+			'x'.repeat(4097),
+		]) {
+			const client = createCorsair({ plugins: [nuget({ key })] }).nuget.api;
+			await expect(run(c.id, c.args, client)).rejects.toThrow();
+		}
+		const readonly = createCorsair({
+			plugins: [nuget({ key: 'fixture', permissions: { mode: 'readonly' } })],
+		}).nuget.api;
+		await expect(run(c.id, c.args, readonly)).rejects.toThrow(
+			/blocked|forbidden/,
+		);
+		expect(f).not.toHaveBeenCalled();
+	},
+);
+it.each(mutations)(
+	'$id only allows a single version with no other parameters',
+	async (c) => {
+		const f = mock();
+		for (const malformed of [
+			{ id: '..' },
+			{ id: 'sample/other' },
+			{ id: 'sample?type=delete' },
+			{ version: '1.0.0#test' },
+			{ version: '../1.0.0' },
+			{ version: '1.*' },
+			{ version: '1.0.0?type=delete' },
+			{ version: 'latest' },
+			{ type: 'delete' },
+			{ repository: 'https://example.org' },
+		]) {
+			await expect(run(c.id, { ...c.args, ...malformed })).rejects.toThrow(
+				/Invalid input/,
+			);
+		}
+		expect(f).not.toHaveBeenCalled();
+	},
+);
+it.each(mutations)(
+	'$id refuses redirects, masks errors and never retries a change',
+	async (c) => {
+		const retry = {
+			match: () => true,
+			handler: async () => ({ maxRetries: 1 }),
+		};
+		const client = createCorsair({
+			plugins: [
+				nuget({ key: 'fixture', errorHandlers: { SERVER_ERROR: retry } }),
+			],
+			errorHandlers: { NETWORK_ERROR: retry },
+		}).nuget.api;
+		const f = mock();
+		for (const status of [307, 401, 403, 404, 429, 503]) {
+			f.mockResolvedValueOnce(
+				new Response('fixture', {
+					status,
+					statusText: 'fixture',
+					headers: {
+						location: 'https://example.org/fixture',
+						'retry-after': '2',
+					},
+				}),
+			);
+			const err = await run(c.id, c.args, client).catch((e: unknown) => e);
+			expect(err).toBeInstanceOf(ApiError);
+			expect(err).toMatchObject({
+				status,
+				retryAfter: 2000,
+				request: { method: c.method, url: 'https://www.nuget.org' },
+			});
+			expect(String(err) + JSON.stringify(err)).not.toMatch(/fixture|Contoso/);
+		}
+		f.mockRejectedValueOnce(new Error('fixture'));
+		await expect(run(c.id, c.args, client)).rejects.toThrow(
+			/^Could not reach NuGet$/,
+		);
+		f.mockResolvedValueOnce(new Response(null, { status: 202 }));
+		await expect(run(c.id, c.args, client)).rejects.toThrow(
+			'Unexpected NuGet listing status',
+		);
+		expect(f).toHaveBeenCalledTimes(8);
+	},
+);
+it('does not touch stored keys for public reads and limits fallback to the implicit default account', async () => {
+	const build = plugin.keyBuilder!;
+	type Ctx = Parameters<typeof build>[0];
+	const get_api_key = jest.fn(async () => null);
+	const resolved = (overrides: object) =>
+		build(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				meteredOperationId: 'versions.unlist',
+				keys: { get_api_key },
+				...overrides,
+			} as unknown as Ctx,
+			'endpoint',
+		);
+	for (const example of examples.filter((c) => !c.auth)) {
+		await expect(resolved({ meteredOperationId: example.id })).resolves.toBe(
+			'',
+		);
+	}
+	expect(get_api_key).not.toHaveBeenCalled();
+	await expect(resolved({})).resolves.toBe('fixture');
+	await expect(resolved({ hasExplicitAccount: true })).resolves.toBe('');
+	await expect(resolved({ hasExplicitAccount: undefined })).resolves.toBe('');
+	await expect(resolved({ tenantId: 'other' })).resolves.toBe('');
+	await expect(
+		resolved({ keys: { get_api_key: async () => 'stored' } }),
+	).resolves.toBe('stored');
+	await expect(
+		resolved({
+			keys: {
+				get_api_key: async () => {
+					throw new Error('fixture');
+				},
+			},
+		}),
+	).rejects.toThrow(/^Could not read the stored NuGet API key$/);
 });
 it('rejects unsafe inputs before opening a request', async () => {
 	const f = mock();
@@ -365,4 +529,19 @@ it('parses the NuGet delete record format', () => {
 		published: '2017-11-02T00:40:00.1969812Z',
 	});
 	expect(result['@type']).toContain('PackageDelete');
+});
+
+it('rejects an unexpected registry origin before connecting', async () => {
+	const { get } = await import('./client');
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('should not reach transport'));
+	try {
+		await expect(
+			get('/catalog', {}, 'https://example.invalid' as never),
+		).rejects.toThrow(/Invalid/);
+		expect(fetch).not.toHaveBeenCalled();
+	} finally {
+		fetch.mockRestore();
+	}
 });

@@ -1,9 +1,21 @@
 displayName: "NuGet"
 domain: nuget.org
 category: developer
-description: "Search NuGet.org, inspect .NET releases and framework dependencies, and follow package activity in the v3 catalog."
+description: "Search NuGet.org, inspect .NET releases and dependencies, follow catalog activity, and unlist or relist package versions."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: NuGet.org scoped API key
+      needed_for: unlisting or relisting a version
+  check:
+    none: NuGet.org metadata reads are public and cannot verify an Unlist key
 overviewNote: |
-  Use `nuget()` without credentials. The plugin targets NuGet.org's [v3 service index](https://api.nuget.org/v3/index.json) and SemVer 2 registration feeds. It never sends an API key, publishes packages, downloads binaries or runs tools. Content links and descriptions are untrusted metadata. Decoded responses are capped at 16 MiB.
+  Use `nuget()` without credentials for all public reads. The plugin targets NuGet.org's [v3 service index](https://api.nuget.org/v3/index.json) and SemVer 2 registration feeds. It never uploads packages, downloads binaries or runs tools. Content links and descriptions are untrusted metadata. Decoded responses are capped at 16 MiB.
+
+  To change listing status, create a [scoped NuGet.org API key](https://learn.microsoft.com/en-us/nuget/nuget-org/scoped-api-keys) with the **Unlist** permission for only the packages you manage. Set `nuget({ key: process.env.NUGET_API_KEY })` for the default account. Only `versions.unlist` and `versions.relist` send the key, using the `X-NuGet-ApiKey` header at the [NuGet.org PackagePublish resource](https://learn.microsoft.com/en-us/nuget/api/package-publish-resource). Public metadata cannot confirm this scope when connecting.
+
+  Both actions are destructive and return the HTTP status. Use `permissions: { mode: "readonly" }` to block both. Supply an exact normalized version from `versions.list`. Search and registration updates may take time. The SDK does not retry changes. After a timeout, check `versions.get` and review its `listed` value before repeating the request.
 
   Use `packages.search` to find listed packages and `versions.list` for all available normalized versions, including unlisted releases. For search results, increment `skip` by `take`. Pass a normalized version from the index to `versions.get`. Follow the resulting `catalogEntry` with `catalog.entry` for file names, digests and framework dependencies.
 
@@ -24,6 +36,10 @@ apiExamples:
     args: {"id": "Newtonsoft.Json"}
   versions.get:
     args: {"id": "Newtonsoft.Json", "version": "13.0.3"}
+  versions.unlist:
+    args: {"id": "Contoso.Sample", "version": "1.0.0"}
+  versions.relist:
+    args: {"id": "Contoso.Sample", "version": "1.0.0"}
   registrations.index:
     args: {"id": "Newtonsoft.Json"}
   registrations.page:

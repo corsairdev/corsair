@@ -64,6 +64,12 @@ if (!enabled)
 	it('registry.services', async () => {
 		const data = await api.registry.services({});
 		expect(data.version).toMatch(/^3/);
+		expect(data.resources).toContainEqual(
+			expect.objectContaining({
+				'@type': 'PackagePublish/2.0.0',
+				'@id': 'https://www.nuget.org/api/v2/package',
+			}),
+		);
 	});
 	it('registry.signatures', async () => {
 		const data = await api.registry.signatures({});

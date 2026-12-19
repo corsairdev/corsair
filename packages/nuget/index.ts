@@ -3,6 +3,9 @@ import type {
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
+	KeyBuilderContext,
+	PickAuth,
+	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
@@ -23,14 +26,23 @@ export type {
 	NuGetOperation,
 } from './endpoints/types';
 
+export const nugetAuthConfig = {
+	api_key: { account: [] as const },
+} as const satisfies PluginAuthConfig;
+
 export type NuGetPluginOptions = {
+	authType?: PickAuth<'api_key'>;
+	/** A package-scoped NuGet.org key with Unlist permission for the implicit default account. */
+	key?: string;
 	hooks?: NuGetPlugin<NuGetPluginOptions>['hooks'];
 	permissions?: PluginPermissionsConfig<typeof nugetEndpoints>;
 	errorHandlers?: CorsairErrorHandler;
 };
 export type NuGetContext = CorsairPluginContext<
 	typeof NuGetSchema,
-	NuGetPluginOptions
+	NuGetPluginOptions,
+	undefined,
+	typeof nugetAuthConfig
 >;
 export type NuGetBoundEndpoints = BindEndpoints<typeof nugetEndpoints>;
 export type NuGetPlugin<T extends NuGetPluginOptions> = CorsairPlugin<
@@ -39,7 +51,8 @@ export type NuGetPlugin<T extends NuGetPluginOptions> = CorsairPlugin<
 	typeof nugetEndpoints,
 	{},
 	T,
-	undefined
+	'api_key',
+	typeof nugetAuthConfig
 >;
 
 const meta = {
@@ -67,6 +80,16 @@ const meta = {
 		riskLevel: 'read',
 		description:
 			'Find a specific normalized version, its listing status and its catalog detail URL.',
+	},
+	'versions.unlist': {
+		riskLevel: 'destructive',
+		description:
+			'Hide one package version from NuGet.org searches. Consumers can still restore that exact version.',
+	},
+	'versions.relist': {
+		riskLevel: 'destructive',
+		description:
+			'Make one package version visible in NuGet.org searches again. This also succeeds for an already listed version.',
 	},
 	'registrations.index': {
 		riskLevel: 'read',
@@ -126,14 +149,36 @@ export const nugetEndpointSchemas = Object.fromEntries(
 	]),
 ) as Schemas satisfies RequiredPluginEndpointSchemas<typeof nugetEndpoints>;
 
+type KeyContext = KeyBuilderContext<NuGetPluginOptions, typeof nugetAuthConfig>;
+async function storedKey(ctx: KeyContext) {
+	try {
+		return await ctx.keys?.get_api_key?.();
+	} catch (error) {
+		// Only a missing account or a fresh account can fall back to options.
+		if (
+			error instanceof Error &&
+			/^(No DEK found for account|Account not found for tenant)/.test(
+				error.message,
+			)
+		)
+			return undefined;
+		throw new Error('Could not read the stored NuGet API key');
+	}
+}
+function changesListing(id: string | undefined) {
+	return id === 'versions.unlist' || id === 'versions.relist';
+}
+
 export function nuget<const T extends NuGetPluginOptions>(
-	options: NuGetPluginOptions & T = {} as NuGetPluginOptions & T,
+	incoming: NuGetPluginOptions & T = {} as NuGetPluginOptions & T,
 ): NuGetPlugin<T> {
+	const options = { ...incoming, authType: 'api_key' as const };
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
 		id: 'nuget',
 		schema: NuGetSchema,
+		authConfig: nugetAuthConfig,
 		options,
 		hooks: options.hooks,
 		endpoints: nugetEndpoints,
@@ -141,11 +186,30 @@ export function nuget<const T extends NuGetPluginOptions>(
 		endpointSchemas: nugetEndpointSchemas,
 		endpointMeta: meta,
 		errorHandlers: {
-			...caller,
+			// A timed-out change may already be visible in the gallery.
+			NUGET_LISTING: {
+				match: (_, context) => changesListing(context.operation),
+				handler: DEFAULT.handler,
+			},
+			...Object.fromEntries(
+				Object.entries(caller).filter(([id]) => id !== 'NUGET_LISTING'),
+			),
 			...Object.fromEntries(
 				Object.entries(specific).filter(([id]) => !Object.hasOwn(caller, id)),
 			),
 			DEFAULT: callerDefault ?? DEFAULT,
+		},
+		keyBuilder: async (ctx: KeyContext, source) => {
+			if (source !== 'endpoint' || !changesListing(ctx.meteredOperationId))
+				return '';
+			const stored = await storedKey(ctx);
+			return (
+				stored ??
+				(ctx.tenantId === 'default' && ctx.hasExplicitAccount === false
+					? options.key
+					: undefined) ??
+				''
+			);
 		},
 	};
 }
