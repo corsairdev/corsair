@@ -1,3 +1,4 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 import { createCorsair } from 'corsair/core';
 import { openverse } from './index';
 
@@ -390,12 +391,12 @@ it('preserves throttling and strips provider details', async () => {
 	transport.mockResolvedValueOnce(
 		new Response('do not echo', {
 			status: 429,
-			headers: { 'Retry-After': '19' },
+			headers: { 'Retry-After': '120' },
 		}),
 	);
 	await expect(
 		api.images.search({ q: 'piano', page_size: 1 }),
-	).rejects.toMatchObject({ status: 429, retryAfter: 19000 });
+	).rejects.toMatchObject({ status: 429, retryAfter: 120000 });
 	expect(transport).toHaveBeenCalledTimes(1);
 });
 it('rejects unknown fields before dispatch', async () => {
@@ -487,4 +488,45 @@ it('rejects anonymous and empty reports locally', async () => {
 		api.audio.report({ ...problem, description: ' ' }),
 	).rejects.toThrow();
 	expect(transport).not.toHaveBeenCalled();
+});
+
+it('joins concurrent grants and keeps other tenants warm across rotations', async () => {
+	const { tokenSource } = await import('./client');
+	const token = tokenSource();
+	let n = 0;
+	transport.mockImplementation(async () =>
+		reply({
+			token_type: 'Bearer',
+			access_token: 'test-' + ++n,
+			expires_in: 600,
+		}),
+	);
+	const pair = await Promise.all([
+		token('a', 'app', 'old'),
+		token('a', 'app', 'old'),
+	]);
+	expect(pair).toEqual(['test-1', 'test-1']);
+	expect(await token('b', 'app', 'old')).toBe('test-2');
+	expect(await token('a', 'app', 'new')).toBe('test-3');
+	expect(await token('b', 'app', 'old')).toBe('test-2');
+	expect(transport).toHaveBeenCalledTimes(3);
+});
+it('drops a refused grant and checks expiry before the cleanup timer fires', async () => {
+	const { tokenSource } = await import('./client');
+	const token = tokenSource();
+	const clock = jest.spyOn(Date, 'now').mockReturnValue(0);
+	try {
+		transport.mockResolvedValueOnce(new Response(null, { status: 403 }));
+		const read = () => token('a', 'app', 'example');
+		await expect(read()).rejects.toMatchObject({ status: 403 });
+		for (const value of ['first', 'second'])
+			transport.mockResolvedValueOnce(
+				reply({ token_type: 'Bearer', access_token: value, expires_in: 120 }),
+			);
+		expect(await read()).toBe('first');
+		clock.mockReturnValue(92000);
+		expect(await read()).toBe('second');
+	} finally {
+		clock.mockRestore();
+	}
 });

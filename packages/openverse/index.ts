@@ -104,6 +104,8 @@ type Schemas = {
 		output: (typeof OpenverseEndpointOutputSchemas)[K];
 	};
 };
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const openverseEndpointSchemas = Object.fromEntries(
 	(Object.keys(OpenverseEndpointInputSchemas) as OpenverseOperation[]).map(
 		(id) => [
@@ -164,12 +166,17 @@ export function openverse<const T extends OpenversePluginOptions>(
 			if (source !== 'endpoint') return '';
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
-			const secret =
-				(await stored(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
-			const clientId =
-				(await stored(() => ctx.keys?.get_client_id?.())) ??
-				(fallback ? options.clientId : undefined);
+			// A saved connection and the factory defaults may identify different accounts.
+			// Never complete a partial saved connection with fields from the other source.
+			const saved = await Promise.all([
+				stored(() => ctx.keys?.get_api_key?.()),
+				stored(() => ctx.keys?.get_client_id?.()),
+			]);
+			const [secret, clientId] =
+				fallback && saved.every((field) => field == null)
+					? ([options.key, options.clientId] as const)
+					: saved;
+
 			if (
 				!secret &&
 				!clientId &&
@@ -179,7 +186,7 @@ export function openverse<const T extends OpenversePluginOptions>(
 			if (!secret?.trim()) throw new AuthMissingError('openverse', 'api_key');
 			if (!clientId?.trim())
 				throw new AuthMissingError('openverse', 'client_id');
-			return exchange(clientId, secret);
+			return exchange(ctx.tenantId, clientId, secret);
 		},
 	};
 }

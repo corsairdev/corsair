@@ -1,3 +1,5 @@
+import type { KeyObject } from 'node:crypto';
+import { createSecretKey } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 
 function retryDelay(value: string | null) {
@@ -8,6 +10,7 @@ function retryDelay(value: string | null) {
 	return Number.isSafeInteger(ms) ? Math.max(ms, 0) : undefined;
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 async function read(url: URL, init: RequestInit = {}): Promise<unknown> {
 	const base = url.origin,
 		method = init.method === 'POST' ? 'POST' : 'GET';
@@ -59,6 +62,7 @@ async function read(url: URL, init: RequestInit = {}): Promise<unknown> {
 			}
 			chunks.push(value);
 		}
+		// Keep the decoded value untrusted until its schema succeeds.
 		return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
 	} catch {
 		throw new Error('Invalid or oversized Openverse response');
@@ -75,21 +79,16 @@ const grant = z.object({
 	expires_in: z.number().positive(),
 	token_type: z.string().regex(/^Bearer$/i),
 });
-// Bound to the plugin instance. Reuse only an exact credential pair and
-// leave 30 seconds for clock skew. A rotation never reuses the old token.
+// Cache per tenant and registered client. An in-flight grant can only be
+// shared with the same secret. Rotation replaces the entry immediately.
 export function tokenSource() {
-	let last:
-		| { clientId: string; secret: string; expiry: number; value: string }
-		| undefined;
-	return async (clientId: string, secret: string) => {
-		if (
-			last &&
-			last.clientId === clientId &&
-			last.secret === secret &&
-			last.expiry > Date.now()
-		)
-			return last.value;
-		const start = Date.now();
+	type Entry = {
+		secret: KeyObject;
+		task: Promise<z.infer<typeof grant>>;
+		expiresAt: number;
+	};
+	const grants = new Map<string, Entry>();
+	async function exchange(clientId: string, secret: string) {
 		const data = await read(new URL(base + 'auth_tokens/token/'), {
 			method: 'POST',
 			body: new URLSearchParams({
@@ -98,16 +97,39 @@ export function tokenSource() {
 				grant_type: 'client_credentials',
 			}),
 		});
-		const response = grant.safeParse(data);
-		if (!response.success) throw new Error('Invalid Openverse grant response');
-		const { access_token: value, expires_in } = response.data;
-		last = {
-			clientId,
-			secret,
-			value,
-			expiry: start + (expires_in - 30) * 1000,
+		const result = grant.safeParse(data);
+		if (!result.success) throw new Error('Invalid Openverse grant response');
+		return result.data;
+	}
+	return async (tenantId: string, clientId: string, secret: string) => {
+		const id = JSON.stringify([tenantId, clientId]);
+		const credential = createSecretKey(Buffer.from(secret));
+		const active = grants.get(id);
+		const now = Date.now();
+		if (active && active.expiresAt > now && active.secret.equals(credential))
+			return (await active.task).access_token;
+		const entry: Entry = {
+			secret: credential,
+			task: exchange(clientId, secret),
+			expiresAt: Infinity,
 		};
-		return value;
+		grants.set(id, entry);
+		const discard = () => {
+			if (grants.get(id) === entry) grants.delete(id);
+		};
+		try {
+			const token = await entry.task;
+			// Leave a safety margin for transit and never hold a grant beyond one day.
+			entry.expiresAt =
+				now + Math.min(token.expires_in * 1000, 86400000) - 30000;
+			const delay = entry.expiresAt - Date.now();
+			if (delay > 0) setTimeout(discard, delay).unref();
+			else discard();
+			return token.access_token;
+		} catch (error) {
+			discard();
+			throw error;
+		}
 	};
 }
 export async function request(

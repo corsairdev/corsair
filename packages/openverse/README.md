@@ -28,7 +28,7 @@ pnpm add @corsair-dev/openverse
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Public reads are anonymous. Configure a client ID and client secret together for authenticated calls. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 
