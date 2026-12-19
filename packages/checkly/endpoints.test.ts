@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta, endpointSchemas } from './endpoints';
+import { routes } from './endpoints/routes';
 import { checkly } from './index';
 
 type Id = keyof typeof endpointMeta;
@@ -62,8 +63,7 @@ it.each(cases)(
 			if (
 				name === 'body' ||
 				value == null ||
-				(!url.searchParams.has(name) &&
-					!['page', 'limit', 'pageSize', 'page_size'].includes(name))
+				routes[c.id].path.includes('{' + name + '}')
 			)
 				continue;
 			expect(url.searchParams.getAll(name)).toEqual(
@@ -200,4 +200,121 @@ it('uses a saved key and options-only account on the wire and filters sensitive 
 	const headers = new Headers(mock.mock.calls[0]?.[1]?.headers);
 	expect(headers.get('authorization')).toBe('Bearer ' + key);
 	expect(headers.get('X-Checkly-Account')).toBe('account-2');
+});
+
+it('retains check-specific metadata on detail and list requests without releasing executable configuration', async () => {
+	const id = '612f5150-0652-4036-af81-ce72e5a17c10';
+	const playwright = {
+		id,
+		name: 'Checkout',
+		checkType: 'PLAYWRIGHT',
+		frequency: 5,
+		playwrightVersion: '1.54.0',
+		browsers: ['chromium'],
+		resolvedEngine: 'PLAYWRIGHT',
+		resolvedEngineVersion: '1.54.0',
+	};
+	const wire = {
+		...playwright,
+		codeBundlePath: key,
+		installCommand: key,
+		dependencies: [{ path: 'setup', content: key }],
+		privateConfig: key,
+	};
+	const icmp = {
+		name: 'Ping',
+		checkType: 'ICMP',
+		maxPacketLossThreshold: 12,
+		frequency: 2,
+	};
+	const apiCheck = {
+		name: 'Catalog',
+		checkType: 'API',
+		maxResponseTime: 1500,
+		setupSnippetId: 4,
+	};
+	mock
+		.mockResolvedValueOnce(Response.json(wire))
+		.mockResolvedValueOnce(
+			Response.json([
+				{ name: 'Pulse', checkType: 'HEARTBEAT' },
+				wire,
+				icmp,
+				apiCheck,
+			]),
+		);
+	await expect(api.checks.get({ id })).resolves.toEqual(playwright);
+	await expect(api.checks.list({})).resolves.toEqual([
+		{ name: 'Pulse', checkType: 'HEARTBEAT' },
+		playwright,
+		icmp,
+		apiCheck,
+	]);
+});
+it('keeps period and capacity pricing and calculations in usage summaries and series', async () => {
+	const period = {
+		method: 'per_period',
+		period: 'day',
+		price: { annualCredits: 365 },
+		committed: { quantity: 2 },
+	};
+	const blocks = {
+		method: 'capacity_blocks_per_period',
+		period: 'day',
+		unit: 'users',
+		included: { quantity: 10 },
+		block: { quantity: 5, annualCredits: 730 },
+	};
+	const proration = { daysPerYear: 365 };
+	const contributions = [
+		{
+			pricingRule: period,
+			calculations: [
+				{
+					billableResourceDays: 2,
+					appliedDailyCredits: 1,
+					proration,
+					creditsUsed: 2,
+					unitsUsed: 2,
+				},
+			],
+		},
+		{
+			pricingRule: blocks,
+			calculations: [
+				{
+					scope: 'statusPage',
+					measuredQuantity: 15,
+					includedQuantity: 10,
+					billableBlockDays: 1,
+					appliedDailyCreditsPerBlock: 2,
+					proration,
+					creditsUsed: 2,
+					unitsUsed: 2,
+				},
+			],
+		},
+	];
+	const summary = { breakdown: contributions };
+	const series = { data: [{ contributions }] };
+	mock
+		.mockResolvedValueOnce(Response.json(summary))
+		.mockResolvedValueOnce(Response.json(series));
+	await expect(api.usage.summary({})).resolves.toEqual(summary);
+	await expect(api.usage.series({})).resolves.toEqual(series);
+});
+it('rejects malformed variant fields instead of falling through to another check or calculation', async () => {
+	mock
+		.mockResolvedValueOnce(
+			Response.json([
+				{ name: 'Browser', checkType: 'PLAYWRIGHT', browsers: 42 },
+			]),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				breakdown: [{ calculations: [{ billableResourceDays: {} }] }],
+			}),
+		);
+	await expect(api.checks.list({})).rejects.toThrow('Invalid');
+	await expect(api.usage.summary({})).rejects.toThrow('Invalid');
 });
