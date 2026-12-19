@@ -1,9 +1,11 @@
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
+import { ReadTransportError } from './error-handlers';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export type Options = {
 	method?: Method;
+	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	query?: Record<string, unknown>;
 	body?: unknown;
 	emptyStatus?: number;
@@ -24,6 +26,7 @@ function retryDelay(response: Response) {
 		: Date.parse(after) - Date.now();
 	if (Number.isFinite(wait)) return Math.max(0, wait);
 }
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 async function json(response: Response, limit: number): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) throw new Error('Missing Contentful response');
@@ -57,6 +60,10 @@ async function send(
 			credentials: 'omit',
 			signal: AbortSignal.timeout(30000),
 			body,
+		}).catch(() => {
+			if (method === 'GET')
+				throw new ReadTransportError('Contentful did not return a response.');
+			throw new Error('Contentful request failed');
 		});
 		if (!response.ok) {
 			const wait = retryDelay(response);
@@ -82,7 +89,8 @@ async function send(
 		}
 		return await json(response, 32 * 1024 * 1024);
 	} catch (error) {
-		if (error instanceof ApiError) throw error;
+		if (error instanceof ReadTransportError || error instanceof ApiError)
+			throw error;
 		throw new Error(
 			'Contentful did not return a valid response. Check the account before resubmitting a change.',
 		);
@@ -110,6 +118,7 @@ function parseKey(key: string) {
 	}
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function call(
 	key: string,
 	path: string,

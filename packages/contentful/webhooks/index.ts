@@ -28,7 +28,9 @@ function identify(headers: Headers, data: z.infer<typeof event>) {
 	const [, kind, action] = topic.split('.');
 	if (
 		data.sys.type === kind ||
-		(action === 'delete' && data.sys.type === 'Deleted' + kind)
+		((action === 'delete' ||
+			(action === 'unpublish' && (kind === 'Entry' || kind === 'Asset'))) &&
+			data.sys.type === 'Deleted' + kind)
 	)
 		return topic;
 }
@@ -66,6 +68,7 @@ function header(headers: Headers, name: string) {
 	return values.length === 1 && typeof value === 'string' ? value : undefined;
 }
 
+// Webhook bodies are untrusted until the event parser has checked their shape.
 function parse(body: unknown) {
 	try {
 		return event.safeParse(typeof body === 'string' ? JSON.parse(body) : body)
@@ -162,6 +165,12 @@ export const contentfulWebhookContract = {
 } satisfies PluginWebhookContract;
 const verified = new WeakSet<WebhookRequest>();
 type Receiver = CorsairWebhook<ContentfulContext, Event, Event>;
+function receiverUrl(ctx: ContentfulContext) {
+	const url = ctx.options.webhookUrl;
+	// Resolve against the tenant whose stored signing secret core selected.
+	// Never build a verification target from request headers or query values.
+	return typeof url === 'function' ? url(ctx.tenantId ?? 'default') : url;
+}
 function receiver(name: Trigger): Receiver {
 	return {
 		match: ({ headers, body }) => trigger(headers, parse(body)) === name,
@@ -170,7 +179,7 @@ function receiver(name: Trigger): Receiver {
 			if (
 				!fromHook &&
 				request.hubVerified !== true &&
-				!verify(request, ctx.key, ctx.options.webhookUrl)
+				!verify(request, ctx.key, receiverUrl(ctx))
 			)
 				return {
 					success: false,

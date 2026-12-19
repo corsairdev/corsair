@@ -22,6 +22,7 @@ const resource = z.looseObject({ sys });
 function model<T extends string>(type: T) {
 	return resource.extend({ sys: sys.extend({ type: z.literal(type) }) });
 }
+// The space defines localized fields and tag references separately for each content type.
 const fields = z.record(z.string(), z.unknown());
 const entry = model('Entry').extend({ fields });
 const asset = model('Asset').extend({ fields });
@@ -41,7 +42,22 @@ const changed = z.looseObject({
 	metadata: z.looseObject({ tags: z.array(z.unknown()).nullish() }).optional(),
 	sys: sys.partial().optional(),
 });
+// Contentful's management SDK defines filters as a comparison or its negation.
+const documentField = z.strictObject({
+	doc: z.enum(['sys.id', 'sys.contentType.sys.id', 'sys.environment.sys.id']),
+});
+const comparison = z.union([
+	z.strictObject({ equals: z.tuple([documentField, text]) }),
+	z.strictObject({ in: z.tuple([documentField, z.array(text).min(1)]) }),
+	z.strictObject({
+		regexp: z.tuple([documentField, z.strictObject({ pattern: z.string() })]),
+	}),
+]);
+const webhookFilters = z.array(
+	z.union([comparison, z.strictObject({ not: comparison })]),
+);
 const hook = z.object({
+	filters: webhookFilters.nullish(),
 	sys: z.object({
 		id: text,
 		type: z.literal('WebhookDefinition'),
@@ -149,6 +165,7 @@ const assetInput = z.strictObject({
 	metadata,
 });
 const subscription = z.strictObject({
+	filters: webhookFilters.optional(),
 	name: text,
 	url: receiver,
 	topics: z
@@ -235,6 +252,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	input: I,
 	output: O,
 	description: string,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (key: string, args: z.output<I>) => Promise<unknown>,
 	riskLevel: 'read' | 'write' | 'destructive' = 'read',
 ) {
@@ -1067,6 +1085,8 @@ function project<K extends keyof Operations[OperationId]>(field: K) {
 	};
 }
 // Preserve each ID's exact input/output pair after Object.fromEntries widens the keys.
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const contentfulEndpointSchemas = Object.fromEntries(
 	Object.entries(operations).map(([name, { input, output }]) => [
 		name,

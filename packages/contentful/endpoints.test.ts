@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
@@ -843,6 +845,15 @@ const cases: Record<
 					url: 'https://example.org/hooks/contentful',
 					active: true,
 					topics: ['Entry.publish'],
+					filters: [
+						{ equals: [{ doc: 'sys.environment.sys.id' }, 'master'] },
+						{
+							not: {
+								in: [{ doc: 'sys.contentType.sys.id' }, ['draft', 'sample']],
+							},
+						},
+						{ regexp: [{ doc: 'sys.id' }, { pattern: '^news' }] },
+					],
 				},
 				version: 3,
 			}),
@@ -854,6 +865,13 @@ const cases: Record<
 			url: 'https://example.org/hooks/contentful',
 			active: true,
 			topics: ['Entry.publish'],
+			filters: [
+				{ equals: [{ doc: 'sys.environment.sys.id' }, 'master'] },
+				{
+					not: { in: [{ doc: 'sys.contentType.sys.id' }, ['draft', 'sample']] },
+				},
+				{ regexp: [{ doc: 'sys.id' }, { pattern: '^news' }] },
+			],
 		},
 		status: 200,
 		headers: {
@@ -948,6 +966,8 @@ it('rejects malformed results for every contract', () => {
 it('sanitizes malformed JSON and transport failures', async () => {
 	mock()
 		.mockResolvedValueOnce(new Response('<sensitive>'))
+		.mockRejectedValueOnce(new Error('sensitive'))
+		.mockRejectedValueOnce(new Error('sensitive'))
 		.mockRejectedValueOnce(new Error('sensitive'))
 		.mockResolvedValueOnce(Response.json({ invalid: true }));
 	for (let i = 0; i < 3; i++)
@@ -1089,17 +1109,26 @@ it('refuses unsafe file sources and secret-bearing continuation links', () => {
 		}).success,
 	).toBe(false);
 });
-it('reads the provider rate-limit reset header in seconds', async () => {
-	mock().mockResolvedValueOnce(
-		Response.json(
-			{},
-			{ status: 429, headers: { 'x-contentful-ratelimit-reset': '2' } },
-		),
-	);
-	await expect(api.spaces.list({})).rejects.toMatchObject({
-		status: 429,
-		retryAfter: 2000,
-	});
+it('waits for the provider reset before retrying a throttled read', async () => {
+	jest.useFakeTimers();
+	try {
+		const wire = mock()
+			.mockResolvedValueOnce(
+				Response.json(
+					{},
+					{ status: 429, headers: { 'x-contentful-ratelimit-reset': '2' } },
+				),
+			)
+			.mockResolvedValueOnce(Response.json(replies['spaces.list']));
+		const read = api.spaces.list({});
+		await jest.advanceTimersByTimeAsync(1999);
+		expect(wire).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		await expect(read).resolves.toBeDefined();
+		expect(wire).toHaveBeenCalledTimes(2);
+	} finally {
+		jest.useRealTimers();
+	}
 });
 
 import { contentfulAuthorizationUrl } from './index';
@@ -1122,4 +1151,25 @@ it('requests scoped OAuth consent with state over HTTPS', () => {
 	expect(() =>
 		contentfulAuthorizationUrl({ ...opts, redirectUri: 'http://example.org' }),
 	).toThrow();
+});
+
+it('rejects invalid webhook comparisons before transport', () => {
+	const sample = { spaceId: 'demo', webhookId: 'sample', version: 3 };
+	for (const filter of [
+		{ equals: [{ doc: 'fields.title' }, 'x'] },
+		{ in: [{ doc: 'sys.id' }, []] },
+		{ regexp: [{ doc: 'sys.id' }, 'x'] },
+	]) {
+		const body = {
+			name: 'Events',
+			active: true,
+			url: 'https://example.org/hooks',
+			topics: ['Entry.publish'],
+			filters: [filter],
+		};
+		expect(
+			contracts['webhooks.replace'].input.safeParse({ ...sample, body })
+				.success,
+		).toBe(false);
+	}
 });

@@ -1,16 +1,21 @@
 import { createHmac, randomBytes } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { contentful } from './index';
 
 const secret = randomBytes(32).toString('hex');
 const contract = contentful().webhookContract!;
 const url = 'https://example.org/hooks/contentful';
-function signed(name: string) {
+function signed(
+	name: string,
+	type = name.split('.')[1],
+	path = '/hooks/contentful',
+) {
 	const rawBody = JSON.stringify({
 		sys: {
 			id: 'sample',
-			type: name.split('.')[1],
+			type,
 			space: { sys: { id: 'demo' } },
 		},
 		fields: { title: 'sensitive' },
@@ -19,7 +24,9 @@ function signed(name: string) {
 	const names =
 		'x-contentful-signed-headers,x-contentful-timestamp,x-contentful-topic';
 	const canonical =
-		'POST\n/hooks/contentful\nx-contentful-signed-headers:' +
+		'POST\n' +
+		path +
+		'\nx-contentful-signed-headers:' +
 		names +
 		';x-contentful-timestamp:' +
 		stamp +
@@ -143,4 +150,85 @@ it('binds the signature to the destination path, event and signed time', async (
 			secret,
 		),
 	).toBe(false);
+});
+
+it.each([
+	['Entry', 'entries.unpublished'],
+	['Asset', 'assets.unpublished'],
+])(
+	'routes signed %s unpublish tombstones to direct and Hub consumers',
+	async (kind, action) => {
+		const topic = 'ContentManagement.' + kind + '.unpublish';
+		const req = signed(topic, 'Deleted' + kind);
+		expect(await contract.verify(req, secret)).toBe(true);
+		expect(contract.eventName(req)).toBe(action);
+		const app = createCorsair({
+			plugins: [contentful({ webhookUrl: url, webhookSecret: secret })],
+		});
+		const result = await processWebhook(
+			app,
+			req.headers,
+			req.rawBody,
+			undefined,
+			{ plugin: 'contentful' },
+		);
+		expect(result).toMatchObject({ action, response: { success: true } });
+		const wrong = signed(
+			topic,
+			kind === 'Entry' ? 'DeletedAsset' : 'DeletedEntry',
+		);
+		expect(contract.eventName(wrong)).toBeNull();
+		expect(await contract.verify(wrong, secret)).toBe(false);
+	},
+);
+it('binds each direct delivery to the selected tenant URL even with a shared space secret', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'contentful', 'beta');
+		const receivers = new Map([
+			['default', url + '?tenantId=default'],
+			['beta', url + '?tenantId=beta'],
+		]);
+		const before = jest.fn((ctx, args) => ({ ctx, args }));
+		const app = createCorsair({
+			plugins: [
+				contentful({
+					webhookSecret: secret,
+					webhookUrl: (tenantId) => receivers.get(tenantId),
+					webhookHooks: { entries: { published: { before } } },
+				}),
+			],
+			multiTenancy: true,
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		const account = app.withTenant('beta').contentful;
+		await account.keys.issue_new_dek();
+		await account.keys.set_webhook_signature(secret);
+		for (const tenantId of ['default', 'beta']) {
+			// Contentful escapes the query, then encodes the entire path.
+			const req = signed(
+				'ContentManagement.Entry.publish',
+				'Entry',
+				'/hooks/contentful?tenantId%253D' + tenantId,
+			);
+			const deliver = (target: string) =>
+				processWebhook(
+					app,
+					req.headers,
+					req.rawBody,
+					{ tenantId: target },
+					{ plugin: 'contentful' },
+				);
+			expect(await deliver(tenantId)).toMatchObject({
+				response: { success: true },
+			});
+			expect(
+				await deliver(tenantId === 'beta' ? 'default' : 'beta'),
+			).toMatchObject({ response: { success: false, statusCode: 401 } });
+		}
+		expect(before).toHaveBeenCalledTimes(2);
+	} finally {
+		cleanup();
+	}
 });

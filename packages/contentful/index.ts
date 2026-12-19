@@ -37,8 +37,8 @@ export type ContentfulPluginOptions = {
 	deliveryToken?: string;
 	deliverySpaceId?: string;
 	region?: 'us' | 'eu';
-	/** Externally visible URL of a direct POST receiver. Hub verification uses the delivery URL. */
-	webhookUrl?: string;
+	/** Public HTTPS receiver URL or a lookup in your trusted tenant configuration. */
+	webhookUrl?: string | ((tenantId: string) => string | undefined);
 	webhookSecret?: string;
 	webhookHooks?: ContentfulPlugin<ContentfulPluginOptions>['webhookHooks'];
 	hooks?: ContentfulPlugin<ContentfulPluginOptions>['hooks'];

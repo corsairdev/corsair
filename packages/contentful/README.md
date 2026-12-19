@@ -67,7 +67,7 @@ pnpm add @corsair-dev/contentful
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Use a Management token to edit content and a Delivery token to read published content. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 
