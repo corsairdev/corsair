@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { musicbrainz, musicbrainzEndpointSchemas } from './index';
@@ -26,15 +28,22 @@ type Wire = {
 const cases = require('./wire.json') as Record<Operation, Wire>;
 
 // Keep the wire fixtures independent of the plugin route builder.
-function invoke(name: Operation, args: object) {
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function invoke(name: Operation, args: object): Promise<unknown> {
 	const [group, action] = name.split('.');
-	const tree = api as unknown as Record<
-		string,
-		Record<string, (args: object) => Promise<unknown>>
-	>;
-	const fn = group && action && tree[group]?.[action];
-	if (!fn) throw new Error('Missing fixture endpoint');
-	return fn(args);
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 it('exercises every operation and example', () => {
 	expect(Object.keys(cases).sort()).toEqual(
@@ -120,7 +129,7 @@ it.each([401, 403, 429, 503])(
 			new Response('private', {
 				status,
 				statusText: 'private',
-				headers: { 'Retry-After': '7' },
+				headers: { 'Retry-After': '120' },
 			}),
 		);
 		const op = 'areas.get';
@@ -128,7 +137,7 @@ it.each([401, 403, 429, 503])(
 			(error: unknown) => error,
 		);
 		expect(failure).toBeInstanceOf(ApiError);
-		expect(failure).toMatchObject({ status, retryAfter: 7000 });
+		expect(failure).toMatchObject({ status, retryAfter: 120000 });
 		expect(JSON.stringify(failure)).not.toMatch(/provided|private/);
 		expect(wire).toHaveBeenCalledTimes(1);
 	},
@@ -250,10 +259,14 @@ it('only uses the optional token for the confirmed unnamed default account', asy
 	) =>
 		build(
 			{
+				// The key builder only reads the credential getters below. The test omits the
+				// account manager's persistence methods because it has no backing database.
+				options: plugin.options,
+				authType: 'api_key',
 				tenantId,
 				hasExplicitAccount,
 				keys: { get_api_key: async () => value },
-			} as unknown as Parameters<typeof build>[0],
+			} as Parameters<typeof build>[0],
 			'endpoint',
 		);
 	await expect(resolve('default', false)).resolves.toBe(key);
@@ -266,9 +279,20 @@ it('only uses the optional token for the confirmed unnamed default account', asy
 	await expect(resolve('default', false, 'stored-token')).resolves.toBe(
 		'stored-token',
 	);
-	await expect(
-		resolve('default', false, 'token\r\nheader'),
-	).rejects.toBeInstanceOf(AuthMissingError);
+});
+it('keeps malformed credentials out of public lookups and rejects private requests', async () => {
+	const client = createCorsair({
+		plugins: [musicbrainz({ key: 'token\r\nheader' })],
+	}).musicbrainz.api;
+	const f = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(cases['artists.get'].fixture));
+	await client.artists.get({ mbid: recording.mbid });
+	expect(new Headers(f.mock.calls[0]?.[1]?.headers).has('Authorization')).toBe(
+		false,
+	);
+	await expect(client.account.me({})).rejects.toBeInstanceOf(AuthMissingError);
+	expect(f).toHaveBeenCalledTimes(1);
 });
 
 it('does not pass email, token or additional profile fields through the connection check', async () => {
@@ -437,3 +461,107 @@ it('denies authenticated writes and removals under readonly permissions', async 
 	await expect(readonly.collections.remove(membership)).rejects.toThrow();
 	expect(wire).not.toHaveBeenCalled();
 });
+
+const canonical = '5b11f4ce-a62d-471e-81fc-a69a8278c7da';
+const redirect = (location: string) =>
+	new Response(null, { status: 301, headers: { location } });
+
+it('paces one anonymous merged-ID lookup and preserves only the original options', async () => {
+	jest.mocked(Date.now).mockReturnValue(now + 5000);
+	const wait = jest.spyOn(globalThis, 'setTimeout');
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(redirect('/ws/2/artist/' + canonical + '?fmt=xml'))
+		.mockResolvedValueOnce(Response.json(cases['artists.get'].fixture));
+	await expect(
+		api.artists.get({ mbid: recording.mbid, inc: ['aliases'] }),
+	).resolves.toEqual({ result: cases['artists.get'].fixture });
+	expect(wire).toHaveBeenCalledTimes(2);
+	expect(wait.mock.calls.some(([, ms]) => ms === 1100)).toBe(true);
+	const [target, init] = wire.mock.calls[1]!;
+	expect(target).toBe(
+		'https://musicbrainz.org/ws/2/artist/' +
+			canonical +
+			'?fmt=json&inc=aliases',
+	);
+	expect(init?.redirect).toBe('manual');
+	expect(new Headers(init?.headers).has('Authorization')).toBe(false);
+	now += 10000;
+});
+it.each([
+	'http://musicbrainz.org/ws/2/artist/' + canonical,
+	'https://elsewhere.example/ws/2/artist/' + canonical,
+	'https://user@musicbrainz.org/ws/2/artist/' + canonical,
+	'/ws/2/release/' + canonical,
+	'/ws/2/artist/not-an-id',
+	'/ws/2/artist/' + canonical + '/other',
+	'/ws/2/artist/' + canonical + '#fragment',
+	'http://[',
+])('rejects unexpected lookup redirects to %s', async (location) => {
+	const f = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(redirect(location));
+	await expect(api.artists.get({ mbid: recording.mbid })).rejects.toMatchObject(
+		{ status: 301 },
+	);
+	expect(f).toHaveBeenCalledTimes(1);
+});
+it('stops at a second redirect and never redirects authenticated requests', async () => {
+	const f = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(redirect('/ws/2/artist/' + canonical))
+		.mockResolvedValueOnce(redirect('/ws/2/artist/' + recording.mbid))
+		.mockResolvedValueOnce(redirect('/ws/2/artist/' + canonical));
+	await expect(api.artists.get({ mbid: recording.mbid })).rejects.toMatchObject(
+		{ status: 301 },
+	);
+	await expect(api.account.me({})).rejects.toMatchObject({ status: 301 });
+	expect(f).toHaveBeenCalledTimes(3);
+});
+it('rejects malformed resource URLs through normal request validation', async () => {
+	const f = jest.spyOn(globalThis, 'fetch');
+	await expect(api.urls.byResource({ resource: 'not-a-url' })).rejects.toThrow(
+		/Invalid MusicBrainz request/,
+	);
+	await expect(
+		api.urls.lookupMany({ resource: ['https://example.org/', 'not-a-url'] }),
+	).rejects.toThrow(/Invalid MusicBrainz request/);
+	expect(f).not.toHaveBeenCalled();
+});
+it('paginates disc matches without including CD stubs', async () => {
+	const discId = 'I5l9cCSFccLKFEKS.7wqSZAorPU-';
+	const f = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(cases['codes.disc'].fixture));
+	await api.codes.disc({ discId, offset: 25, limit: 25 });
+	expect(
+		Object.fromEntries(new URL(String(f.mock.calls[0]?.[0])).searchParams),
+	).toEqual({ fmt: 'json', cdstubs: 'no', limit: '25', offset: '25' });
+	await expect(api.codes.disc({ discId, limit: 26 })).rejects.toThrow(
+		'Invalid MusicBrainz request',
+	);
+	await expect(api.codes.disc({ discId, offset: -1 })).rejects.toThrow(
+		'Invalid MusicBrainz request',
+	);
+	expect(f).toHaveBeenCalledTimes(1);
+});
+it.each(['add', 'remove'] as const)(
+	'lowercases member MBIDs for collections.%s',
+	async (op) => {
+		const f = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ message: 'OK' }));
+		await api.collections[op]({
+			...membership,
+			mbids: [recording.mbid.toUpperCase(), canonical.toUpperCase()],
+		});
+		expect(new URL(String(f.mock.calls[0]?.[0])).pathname).toBe(
+			'/ws/2/collection/' +
+				membership.collection +
+				'/recordings/' +
+				recording.mbid +
+				';' +
+				canonical,
+		);
+	},
+);

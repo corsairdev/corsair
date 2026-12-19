@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { mbid } from './endpoints/account';
 
 type Parameter =
 	| string
@@ -46,22 +47,60 @@ async function read(response: Response) {
 // when multiple accounts or requests share this process.
 let available = 0;
 let tail = Promise.resolve();
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export function request(key: string, options: Request): Promise<unknown> {
-	if (options.authenticated && !key)
+	if (options.authenticated && (!key || !/^[A-Za-z0-9._~+/=-]+$/.test(key)))
 		throw new AuthMissingError('musicbrainz', 'api_key');
-	const result = tail.then(async () => {
-		const delay = available - Date.now();
-		if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
-		available = Date.now() + 1100;
-		return send(options.authenticated ? key : '', options);
+	// A queued mutation must never start after its caller has timed out.
+	// Keep the slot through response consumption for requests already in flight.
+	const deadline = Date.now() + 30_000;
+	const expired = () =>
+		new Error('MusicBrainz queue deadline exceeded before sending');
+	return new Promise((resolve, reject) => {
+		const timer = setTimeout(() => reject(expired()), 30_000);
+		tail = tail.then(async () => {
+			try {
+				if (available >= deadline) throw expired();
+				const delay = available - Date.now();
+				if (delay > 0)
+					await new Promise<void>((wake) => setTimeout(wake, delay));
+				if (Date.now() >= deadline) throw expired();
+				clearTimeout(timer);
+				resolve(await send(options.authenticated ? key : '', options));
+			} catch (error) {
+				clearTimeout(timer);
+				reject(error);
+			}
+		});
 	});
-	tail = result.then(
-		() => undefined,
-		() => undefined,
-	);
-	return result;
 }
-async function send(key: string, options: Request): Promise<unknown> {
+// Merged entities redirect to a new MBID of the same type. Only reuse the
+// validated identifier. Rebuild the URL and query from the original request.
+function mergedPath(url: URL, location: string | null) {
+	if (!location || !URL.canParse(location, url.href)) return;
+	const target = new URL(location, url);
+	const [, , , resource, id, ...trailing] = url.pathname.split('/');
+	if (!resource || trailing.length || !mbid.safeParse(id).success) return;
+	const prefix = '/ws/2/' + resource + '/';
+	if (
+		target.origin !== url.origin ||
+		target.username ||
+		target.password ||
+		target.hash ||
+		!target.pathname.startsWith(prefix)
+	)
+		return;
+	const next = target.pathname.slice(prefix.length);
+	if (next !== id && mbid.safeParse(next).success) return resource + '/' + next;
+}
+async function send(
+	key: string,
+	options: Request,
+	allowMerge = true,
+): Promise<unknown> {
+	const delay = allowMerge ? 0 : available - Date.now();
+	if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
+	available = Date.now() + 1100;
 	const { path, query } = options;
 	const method = options.method ?? 'GET';
 	const profile = options.authenticated && path === 'oauth2/userinfo';
@@ -99,6 +138,15 @@ async function send(key: string, options: Request): Promise<unknown> {
 		});
 		if (!res.ok) {
 			await res.body?.cancel().catch(() => {});
+			if (
+				res.status === 301 &&
+				allowMerge &&
+				!options.authenticated &&
+				method === 'GET'
+			) {
+				const merged = mergedPath(url, res.headers.get('location'));
+				if (merged) return send('', { path: merged, query }, false);
+			}
 			const retry = res.headers.get('Retry-After');
 			const delay =
 				retry === null

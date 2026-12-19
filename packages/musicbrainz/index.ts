@@ -9,7 +9,6 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
 
 import {
 	musicbrainzEndpointMeta,
@@ -80,11 +79,7 @@ export function musicbrainz<const T extends MusicBrainzPluginOptions>(
 			}
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
-			const key = saved ?? (fallback ? options.key : undefined);
-			if (!key) return '';
-			if (!/^[A-Za-z0-9._~+/=-]+$/.test(key))
-				throw new AuthMissingError('musicbrainz', 'api_key');
-			return key;
+			return saved ?? (fallback ? options.key : undefined) ?? '';
 		},
 
 		schema: MusicBrainzSchema,

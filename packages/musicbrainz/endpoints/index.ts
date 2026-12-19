@@ -54,6 +54,7 @@ function segment(value: string | number) {
 const { mbid } = account;
 const text = z.string().trim().min(1);
 const resource = z.httpUrl().refine((value) => {
+	if (!URL.canParse(value)) return false;
 	const url = new URL(value);
 	return !url.username && !url.password;
 });
@@ -828,6 +829,8 @@ const operations = {
 	),
 	'codes.disc': operation(
 		z.strictObject({
+			limit: z.int().min(1).max(25).optional(),
+			offset: page.offset,
 			discId: z
 				.string()
 				.regex(/^[a-zA-Z0-9._-]{27}-$/)
@@ -967,6 +970,8 @@ function project<K extends keyof Operations[OperationId]>(field: K) {
 	};
 }
 // Preserve each ID's exact input/output pair after Object.fromEntries widens the keys.
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const musicbrainzEndpointSchemas = Object.fromEntries(
 	Object.entries(operations).map(([name, { input, output }]) => [
 		name,

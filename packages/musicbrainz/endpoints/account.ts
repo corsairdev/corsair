@@ -72,7 +72,10 @@ export function modifyMembership(method: 'PUT' | 'DELETE') {
 	}: z.output<typeof membership>): Request => ({
 		method,
 		authenticated: true,
-		path: membersPath(collection, entity) + '/' + mbids.join(';'),
+		path:
+			membersPath(collection, entity) +
+			'/' +
+			mbids.map((id) => id.toLowerCase()).join(';'),
 		query: { client },
 	});
 }
