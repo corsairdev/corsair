@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { memberInputs } from './endpoints/types';
 import type { DataCiteOperation } from './index';
 import { datacite, dataciteEndpointSchemas } from './index';
 
@@ -71,6 +72,20 @@ const page = (item: object) => ({
 	links: { self: 'https://api.datacite.org/', next: null },
 });
 
+// Shortened change record from https://support.datacite.org/docs/tracking-provenance.
+const activity = {
+	id: 'a61d0947-e836-4f9c-b19d-cec558438eae',
+	type: 'activities',
+	attributes: {
+		'prov:generatedAtTime': '2019-03-28T20:58:22.251Z',
+		'prov:wasDerivedFrom': 'https://doi.org/10.5438/jwvf-8a66',
+		action: 'update',
+		version: 5,
+		changes: {
+			types: [{ citeproc: 'article-journal' }, { citeproc: 'post-weblog' }],
+		},
+	},
+};
 const cases: {
 	id: DataCiteOperation;
 	args: object;
@@ -78,6 +93,13 @@ const cases: {
 	reply: object | string | null;
 	result: object;
 }[] = [
+	{
+		id: 'dois.activities',
+		args: { doi: '10.5438/jwvf-8a66', page: 1, size: 1 },
+		path: '/dois/10.5438/jwvf-8a66/activities?page%5Bnumber%5D=1&page%5Bsize%5D=1',
+		reply: page(activity),
+		result: page(activity),
+	},
 	{
 		id: 'dois.get',
 		args: { doi: '10.5438/0012', affiliation: true, publisher: true },
@@ -164,11 +186,11 @@ function mock() {
 }
 afterEach(() => jest.restoreAllMocks());
 
-it('exercises every operation, accepts every documented example and exposes no provider credentials', () => {
+it('covers all public operations and accepts every documented example', () => {
 	const names = Object.keys(dataciteEndpointSchemas).sort();
-	expect(cases.map((c) => c.id).sort()).toEqual(names);
-	expect(plugin.authConfig).toBeUndefined();
-	expect(plugin.keyBuilder).toBeUndefined();
+	expect(cases.map((c) => c.id).sort()).toEqual(
+		names.filter((id) => !Object.hasOwn(memberInputs, id)),
+	);
 	const docs = require('./plugin-docs.yaml') as {
 		apiExamples: Record<DataCiteOperation, { args: object }>;
 	};

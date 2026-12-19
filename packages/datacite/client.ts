@@ -2,6 +2,7 @@ import { ApiError } from 'corsair/http';
 import { defer, scheduled } from './pace';
 
 const base = 'https://api.datacite.org';
+const mds = 'https://mds.datacite.org';
 function retryDelay(value: string | null) {
 	if (!value) return undefined;
 	const ms = /^\d+$/.test(value)
@@ -43,18 +44,41 @@ async function body(response: Response, limit: number) {
 }
 
 type Query = Record<string, string | number | boolean | undefined>;
-async function read(url: string) {
-	const method = 'GET';
-	const headers = {
-		Accept: 'application/json',
+
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
+type Request = {
+	method: Method;
+	path: string;
+	query?: Query;
+	key?: string;
+	attributes?: object;
+};
+
+async function send({ method, path, query, key, attributes }: Request) {
+	// Only the repository verification call uses the authenticated MDS API.
+	const check = path === '/doi';
+	const origin = check ? mds : base;
+	const url = new URL(path, origin);
+	if (url.origin !== origin || url.username || url.password)
+		throw new Error('Invalid DataCite request');
+	for (const [name, value] of Object.entries(query ?? {})) {
+		if (value !== undefined) url.searchParams.set(name, String(value));
+	}
+	const headers: Record<string, string> = {
+		Accept: check ? 'text/plain' : 'application/vnd.api+json',
 		'User-Agent':
 			'Corsair-DataCite/0.1.0 (+https://corsair.dev; mailto:team@corsair.dev)',
 	};
+	if (key) headers.Authorization = 'Basic ' + key;
+	if (attributes) headers['Content-Type'] = 'application/vnd.api+json';
 	let response: Response;
 	try {
-		response = await fetch(url, {
+		response = await fetch(url.href, {
 			method,
 			headers,
+			body: attributes
+				? JSON.stringify({ data: { type: 'dois', attributes } })
+				: undefined,
 			credentials: 'omit',
 			redirect: 'manual',
 			signal: AbortSignal.timeout(30000),
@@ -74,26 +98,54 @@ async function read(url: string) {
 					? 'Rate limit reached'
 					: 'Request failed';
 		throw new ApiError(
-			{ url: base, method },
-			{ url: base, status, ok: false, statusText: reason, body: undefined },
+			{ url: origin, method },
+			{ url: origin, status, ok: false, statusText: reason, body: undefined },
 			'DataCite ' + status + ' ' + reason,
 			{ retryAfter },
 		);
 	}
-	return { data: await body(response, 16 * 1024 * 1024) };
-}
 
-export async function get(path: string, query: Query = {}) {
-	const params = new URLSearchParams();
-	for (const [key, value] of Object.entries(query)) {
-		if (value !== undefined) params.set(key, String(value));
+	if (check) {
+		// MDS only lists DOIs for an authenticated repository. Never download
+		// the repository's full list or include identifiers in the result.
+		void response.body?.cancel().catch(() => {});
+		if (
+			response.status !== 200 ||
+			!/^text\/plain(?:;|$)/i.test(response.headers.get('content-type') ?? '')
+		)
+			throw new Error('Unexpected DataCite account response');
+		return { status: response.status };
 	}
-	const url = base + path + (params.size ? '?' + params.toString() : '');
-	const { data } = await scheduled(() => read(url));
-
+	if (method === 'DELETE') {
+		void response.body?.cancel().catch(() => {});
+		if (response.status !== 204)
+			throw new Error('Unexpected DataCite delete response');
+		return { status: response.status };
+	}
+	if (
+		(method === 'POST' && response.status !== 201) ||
+		(method === 'PUT' && ![200, 201].includes(response.status))
+	) {
+		void response.body?.cancel().catch(() => {});
+		throw new Error('Unexpected DataCite write response');
+	}
+	const data = await body(response, 16 * 1024 * 1024);
 	try {
 		return JSON.parse(data) as unknown;
 	} catch {
 		throw new Error('Invalid JSON from DataCite');
 	}
+}
+
+export function get(path: string, query: Query = {}, key?: string) {
+	return scheduled(() => send({ method: 'GET', path, query, key }));
+}
+
+export function write(
+	key: string,
+	method: 'POST' | 'PUT' | 'DELETE',
+	path: string,
+	attributes?: object,
+) {
+	return scheduled(() => send({ method, path, key, attributes }));
 }

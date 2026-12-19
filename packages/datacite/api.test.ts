@@ -22,6 +22,13 @@ if (!enabled)
 			});
 			expect(result.data.attributes.doi).toBe('10.5438/0012');
 		});
+		it('dois.activities reads public metadata history', async () => {
+			const result = await api.dois.activities({
+				doi: '10.5438/jwvf-8a66',
+				size: 1,
+			});
+			expect(result.data[0]?.type).toBe('activities');
+		});
 		it('dois.search reads public metadata', async () => {
 			const result = await api.dois.search({
 				size: 1,

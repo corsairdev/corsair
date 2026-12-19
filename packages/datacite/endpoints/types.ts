@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { fullMetadata, metadataChanges } from './metadata';
 
 const doi = z
 	.string()
@@ -6,6 +7,15 @@ const doi = z
 	.regex(/^10\.\d{4,9}\/[^\s\\]+$/)
 	.refine((s) => !s.split('/').some((v) => v === '.' || v === '..'))
 	.describe('Bare DataCite DOI including the registered prefix.');
+const writeDoi = doi.refine(
+	(value) =>
+		value
+			.split('/')
+			.every((part) => part.length > 0 && !/%(?:2e|2f|5c)/i.test(part)) &&
+		!Array.from(value).some(
+			(char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127,
+		),
+);
 const term = z.string().trim().min(1).max(1500);
 const id = z
 	.string()
@@ -91,6 +101,7 @@ const search = z
 		clientId: id.optional(),
 		prefix: prefix.optional(),
 		published: year,
+		registered: year,
 		created: year,
 		resourceTypeId: term
 			.optional()
@@ -201,6 +212,18 @@ function resource<K extends string, S extends z.ZodType>(type: K, shape: S) {
 	});
 }
 const record = resource('dois', attributes);
+const activity = resource(
+	'activities',
+	z.looseObject({
+		'prov:wasGeneratedBy': str,
+		'prov:generatedAtTime': text,
+		'prov:wasDerivedFrom': text,
+		'prov:wasAttributedTo': str,
+		action: z.enum(['create', 'update', 'delete']),
+		version: count,
+		changes: z.record(z.string(), z.array(z.json())).nullish(),
+	}),
+);
 const common = {
 	name: text,
 	symbol: str,
@@ -245,7 +268,57 @@ function collection<T extends z.ZodType>(item: T) {
 	});
 }
 
+const state = z.enum(['draft', 'registered', 'findable']);
+const memberRecord = resource('dois', attributes.extend({ doi, state }))
+	.extend({ id: doi })
+	.refine(
+		({ id, attributes }) => id.toLowerCase() === attributes.doi.toLowerCase(),
+	);
+// The API sometimes includes repository contact details in sibling resources.
+const memberDoi = z.object({
+	data: memberRecord,
+	links,
+	errors: z.never().optional(),
+});
+const registered = memberDoi.refine(
+	({ data }) => data.attributes.state === 'registered',
+);
+const target = {
+	doi: writeDoi.optional().describe('Full DOI. Omit when supplying a prefix.'),
+	prefix: prefix
+		.optional()
+		.describe('Repository prefix for automatic suffix generation.'),
+};
+const oneTarget = (input: { doi?: string; prefix?: string }) =>
+	Boolean(input.doi) !== Boolean(input.prefix);
+const transition = z.strictObject({
+	doi: writeDoi,
+	metadata: metadataChanges.optional(),
+});
+export const memberInputs = {
+	'account.check': z.strictObject({}),
+	'dois.getMember': z.strictObject({ doi, ...expand }),
+	'dois.searchMember': search.safeExtend({ state: state.optional() }),
+	'dois.createDraft': z
+		.strictObject({ ...target, metadata: metadataChanges.optional() })
+		.refine(oneTarget),
+	'dois.create': z
+		.strictObject({
+			...target,
+			event: z.enum(['register', 'publish']),
+			metadata: fullMetadata,
+		})
+		.refine(oneTarget),
+	'dois.update': z.strictObject({ doi: writeDoi, metadata: metadataChanges }),
+	'dois.register': transition,
+	'dois.publish': transition,
+	'dois.hide': z.strictObject({ doi: writeDoi }),
+	'dois.deleteDraft': z.strictObject({ doi: writeDoi }),
+} as const;
+
 export const DataCiteEndpointInputSchemas = {
+	...memberInputs,
+	'dois.activities': z.strictObject({ doi, ...page }),
 	'dois.get': z.strictObject({ doi, ...expand }),
 	'dois.search': search,
 	'clients.get': z.strictObject({ clientId: id }),
@@ -279,6 +352,23 @@ export const DataCiteEndpointInputSchemas = {
 	}),
 } as const;
 export const DataCiteEndpointOutputSchemas = {
+	'account.check': z.strictObject({ status: z.literal(200) }),
+	'dois.getMember': memberDoi,
+	'dois.searchMember': collection(memberRecord),
+	'dois.activities': collection(activity),
+	'dois.createDraft': memberDoi.refine(
+		({ data }) => data.attributes.state === 'draft',
+	),
+	'dois.create': memberDoi.refine(
+		({ data }) => data.attributes.state !== 'draft',
+	),
+	'dois.update': memberDoi,
+	'dois.register': registered,
+	'dois.publish': memberDoi.refine(
+		({ data }) => data.attributes.state === 'findable',
+	),
+	'dois.hide': registered,
+	'dois.deleteDraft': z.strictObject({ status: z.literal(204) }),
 	'dois.get': single(record),
 	'dois.search': collection(record),
 	'clients.get': single(client),
