@@ -37,8 +37,20 @@ async function read(response: Response) {
 
 // The rate limit applies across accounts. Serialize through body consumption.
 let tail = Promise.resolve();
+let cooldownUntil = 0;
 export function request(key: string, options: Request): Promise<unknown> {
-	const response = tail.then(() => send(key, options));
+	// Check at dequeue time so even calls queued before a 429 observe the pause.
+	const response = tail.then(async () => {
+		let remaining = cooldownUntil - Date.now();
+		while (remaining > 0) {
+			// Longer delays overflow Node's signed 32-bit timer interval.
+			await new Promise((resolve) =>
+				setTimeout(resolve, Math.min(remaining, 2_147_483_647)),
+			);
+			remaining = cooldownUntil - Date.now();
+		}
+		return send(key, options);
+	});
 	tail = response.then(
 		() => undefined,
 		() => undefined,
@@ -87,6 +99,8 @@ async function send(key: string, options: Request): Promise<unknown> {
 					? Math.max(0, delay)
 					: undefined;
 			const status = res.status;
+			if (status === 429)
+				cooldownUntil = Date.now() + Math.max(60_000, retryAfter ?? 0);
 
 			throw new ApiError(
 				{ url: '/', method },

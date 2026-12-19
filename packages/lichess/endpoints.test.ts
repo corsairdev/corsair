@@ -90,7 +90,7 @@ for (const name of Object.keys(cases) as Operation[]) {
 		);
 	});
 }
-it.each([401, 403, 429, 503])(
+it.each([401, 403, 503])(
 	'keeps HTTP %s and retry delay without logging private data or replaying',
 	async (status) => {
 		const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
@@ -182,12 +182,80 @@ it('does not share a default token or allow actions without authorization', asyn
 		}),
 	).rejects.toBeInstanceOf(AuthMissingError);
 });
-it('preserves the recommended wait when no Retry-After is returned', async () => {
+it('retains the published broadcast dates and simul times through the SDK', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(new Response(null, { status: 429 }));
-	await expect(api.account.me({})).rejects.toMatchObject({
-		status: 429,
-		retryAfter: 60000,
+		.mockResolvedValueOnce(Response.json(cases['broadcasts.search'].fixture))
+		.mockResolvedValueOnce(Response.json(cases['events.simuls'].fixture));
+	const broadcasts = await api.broadcasts.search({ q: 'London' });
+	expect(broadcasts.result.currentPageResults[0]).toMatchObject({
+		tour: { dates: [1796185167242] },
+		round: { id: 'SNOPNYlX', startsAt: 1796185167242 },
 	});
+	const simuls = await api.events.simuls({});
+	expect(simuls.result.finished[0]).toMatchObject({
+		estimatedStartAt: 1796170592013,
+		startedAt: 1796170592013,
+		finishedAt: 1796173091121,
+	});
+});
+
+it('supports two-date tours and rounds without a known start time', async () => {
+	const event = {
+		tour: { id: 'event', name: 'Open', dates: [1796185167242, 1796285167242] },
+		round: { id: 'round', name: 'Final', startsAfterPrevious: true },
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			active: [],
+			upcoming: [event],
+			past: { currentPage: 1, maxPerPage: 24, currentPageResults: [] },
+		}),
+	);
+	expect((await api.broadcasts.top({})).result.upcoming).toEqual([event]);
+});
+
+it('pauses calls across clients after a 429 without replaying the rejected write', async () => {
+	jest.useFakeTimers({ now: Date.UTC(2025, 0, 1) });
+	try {
+		const other = createCorsair({ plugins: [lichess({ key: 'other' })] })
+			.lichess.api;
+		for (const [header, retryAfter, wait] of [
+			[undefined, 60_000, 60_000],
+			['7', 7_000, 60_000],
+			['90', 90_000, 90_000],
+			[new Date(Date.UTC(2025, 0, 1, 0, 5)).toUTCString(), 90_000, 90_000],
+		] as const) {
+			const mock = jest
+				.spyOn(globalThis, 'fetch')
+				.mockClear()
+				.mockResolvedValueOnce(
+					new Response('private', {
+						status: 429,
+						headers: header ? { 'Retry-After': header } : {},
+					}),
+				)
+				.mockResolvedValueOnce(Response.json(cases['account.me'].fixture));
+			const failure = invoke(
+				'relationships.follow',
+				cases['relationships.follow'].args,
+			).catch((err: Error) => err);
+			const queued = other.account.me({});
+			await jest.advanceTimersByTimeAsync(0);
+			const error = await failure;
+			expect(error).toBeInstanceOf(ApiError);
+			expect(error).toMatchObject({ status: 429, retryAfter });
+			expect(JSON.stringify(error)).not.toMatch(/provided|private/);
+			await jest.advanceTimersByTimeAsync(wait - 1);
+			expect(mock).toHaveBeenCalledTimes(1);
+			await jest.advanceTimersByTimeAsync(1);
+			await queued;
+			expect(mock.mock.calls.map(([, init]) => init?.method)).toEqual([
+				'POST',
+				'GET',
+			]);
+		}
+	} finally {
+		jest.useRealTimers();
+	}
 });

@@ -210,7 +210,19 @@ const tour = z.object({
 		slug: str.optional(),
 		startsAt: time.optional(),
 		endsAt: time.optional(),
+		dates: z.array(z.int()).min(1).max(2).optional(),
 	}),
+	round: z
+		.object({
+			id: str,
+			name: str,
+			slug: str.optional(),
+			ongoing: b.optional(),
+			startsAt: z.int().optional(),
+			startsAfterPrevious: b.optional(),
+			finishedAt: z.int().optional(),
+		})
+		.nullish(),
 });
 export const tours = results(tour);
 export const broadcasts = z.object({
@@ -222,6 +234,9 @@ const simul = z.object({
 	id: str,
 	name: str,
 	host: z.object({ ...profile, rating: n.optional() }),
+	estimatedStartAt: z.int().optional(),
+	startedAt: z.int().optional(),
+	finishedAt: z.int().optional(),
 });
 export const simuls = z.object({
 	pending: simul.array().optional(),
