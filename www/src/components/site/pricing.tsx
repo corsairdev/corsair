@@ -156,7 +156,7 @@ export function Pricing() {
 			</ul>
 
 			<p className="pricing-foot">
-				YC companies and startups get Team free.{' '}
+				YC companies and early startups can get Team free.{' '}
 				<Link href="/pricing#deals">See the deals</Link>
 				{' · '}
 				Building on the SDK?{' '}
