@@ -40,6 +40,7 @@ function headerValue(headers: Headers, name: string) {
 		? Number(value)
 		: undefined;
 }
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function request(key: string, options: Request): Promise<unknown> {
 	const { method = 'GET', path, query, body } = options;
 	const url = new URL('https://api.listenbrainz.org/1/' + path);
@@ -54,6 +55,8 @@ export async function request(key: string, options: Request): Promise<unknown> {
 		if (param === undefined) continue;
 		if (name === 'tag' && Array.isArray(param))
 			for (const tag of param) url.searchParams.append(name, String(tag));
+		else if (name === 'inc' && Array.isArray(param))
+			url.searchParams.set(name, param.join(' '));
 		else url.searchParams.set(name, String(param));
 	}
 	if (body) headers['Content-Type'] = 'application/json';
@@ -105,6 +108,7 @@ export async function request(key: string, options: Request): Promise<unknown> {
 		if (res.status === 204 && options.allowEmpty)
 			return { ...meta, result: { status: 204 } };
 		const raw = await read(res);
+		// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 		const result: unknown = JSON.parse(raw);
 		// Token verification reports a refused credential as a successful HTTP request.
 		if (

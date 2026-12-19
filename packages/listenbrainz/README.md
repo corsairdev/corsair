@@ -79,13 +79,13 @@ pnpm add @corsair-dev/listenbrainz
 | `users.followers` | `listenbrainz.api.users.followers` | `read` | Read a user’s followers list. |
 | `users.following` | `listenbrainz.api.users.following` | `read` | Read a user’s following list. |
 | `users.search` | `listenbrainz.api.users.search` | `read` | Search for listeners by MusicBrainz username. |
-| `users.services` | `listenbrainz.api.users.services` | `read` | Read a listener’s connected music services. |
+| `users.services` | `listenbrainz.api.users.services` | `read` | Read your connected music services. |
 | `users.similar` | `listenbrainz.api.users.similar` | `read` | Find listeners with similar taste. |
 | `users.unfollow` | `listenbrainz.api.users.unfollow` | `destructive` | Unfollow a listener. |
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Many reads work without credentials. Supply a ListenBrainz user token for authenticated reads, account checks and changes.
 
 ## Webhooks
 
