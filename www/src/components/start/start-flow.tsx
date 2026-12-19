@@ -11,7 +11,9 @@ import { claimClientById } from '@/lib/claim-clients';
 import { linkProblem } from '@/lib/claim-handle';
 import { buildHubUrl, HUB_URL, hubSignInUrl } from '@/lib/claim-hub-url';
 import type { PassageEvent, Step } from '@/lib/claim-passage';
+import { planLine } from '@/lib/claim-plan';
 import type { StartSkill } from '@/lib/claim-skills';
+import { CLAIM_HREF } from '@/lib/site-links';
 import { cn } from '@/lib/utils';
 
 import { NameStep } from './name-step';
@@ -280,6 +282,17 @@ export function StartFlow({
 					One address for your apps that works in every agent you use. Name it,
 					pick the apps, choose the agents, then sign in.
 				</p>
+				{p.plan ? (
+					<p className="mb-6 max-w-[560px] rounded-lg border border-border bg-card px-4 py-3 text-[14px] leading-relaxed text-foreground">
+						You picked {planLine(p.plan)}. Checkout opens after you sign in.{' '}
+						<a
+							href={CLAIM_HREF}
+							className="font-medium text-primary underline-offset-4 hover:underline"
+						>
+							Start on Free instead
+						</a>
+					</p>
+				) : null}
 
 				<form
 					noValidate
@@ -317,7 +330,13 @@ export function StartFlow({
 						<a
 							href={hubSignInUrl(
 								HUB_URL,
-								{ handle: '', apps: [], clients: p.clients, skill: p.skill },
+								{
+									handle: '',
+									apps: [],
+									clients: p.clients,
+									skill: p.skill,
+									plan: p.plan,
+								},
 								analyticsDistinctId(),
 								currentCampaign(),
 							)}

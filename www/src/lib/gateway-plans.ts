@@ -1,4 +1,4 @@
-import { CLAIM_HREF, ENTERPRISE_CAL_URL } from './site-links';
+import { CLAIM_HREF, claimHref, ENTERPRISE_CAL_URL } from './site-links';
 
 /**
  * Plans for an MCP URL (the gateway), moved here from lug.dev/pricing.
@@ -23,7 +23,8 @@ export type GatewayPlan = {
 	yearNote?: string;
 	blurb: string;
 	features: readonly string[];
-	cta: { label: string; href: string; external?: boolean };
+	/** `yearHref` goes with the yearly price: the plan is kept through sign-up to its checkout. */
+	cta: { label: string; href: string; yearHref?: string; external?: boolean };
 };
 
 /** Pro ($192) and Team ($950) paid yearly: 20% off the monthly price. */
@@ -73,7 +74,11 @@ export const GATEWAY_PLANS: readonly GatewayPlan[] = [
 			'Dedicated Slack support',
 			'Everything in Free',
 		],
-		cta: { label: 'Claim your URL', href: CLAIM_HREF },
+		cta: {
+			label: 'Get Pro',
+			href: claimHref({ plan: 'pro' }),
+			yearHref: claimHref({ plan: 'pro-year' }),
+		},
 	},
 	{
 		id: 'team',
@@ -88,7 +93,11 @@ export const GATEWAY_PLANS: readonly GatewayPlan[] = [
 			'One price for the workspace, not per person',
 			'Everything in Pro',
 		],
-		cta: { label: 'Claim your URL', href: CLAIM_HREF },
+		cta: {
+			label: 'Get Team',
+			href: claimHref({ plan: 'team' }),
+			yearHref: claimHref({ plan: 'team-year' }),
+		},
 	},
 	{
 		id: 'enterprise',

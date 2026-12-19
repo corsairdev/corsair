@@ -68,7 +68,7 @@ export function PlanGrid() {
 								<span>{plan.blurb}</span>
 							</p>
 							<a
-								href={plan.cta.href}
+								href={(yearly && plan.cta.yearHref) || plan.cta.href}
 								className={`mt-5 inline-flex touch-manipulation items-center justify-center rounded-lg px-5 py-2.5 text-sm font-medium no-underline transition-colors ${
 									pro
 										? 'bg-primary text-primary-foreground hover:bg-primary/85'

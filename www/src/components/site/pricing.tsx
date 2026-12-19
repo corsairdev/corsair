@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { claimHref } from '@/lib/site-links';
+
 // The plans in lib/gateway-plans.ts, shortened for the home page. Yearly Pro is $192 ($16 a month) and yearly Team
 // $950 ($79 a month), both "Save 20%".
 const CAL_URL = 'https://cal.com/dev-jain-ar3ec6/30min';
@@ -13,7 +15,7 @@ type Plan = {
 	per?: string;
 	note?: { monthly: string; yearly: string };
 	blurb: string;
-	cta: { label: string; href: string; external?: boolean };
+	cta: { label: string; href: string; yearHref?: string; external?: boolean };
 	features: string[];
 	/** a second list under its own heading, for what a team gets */
 	team?: string[];
@@ -38,7 +40,11 @@ const PLANS: Plan[] = [
 		per: '/month',
 		note: { monthly: 'or $192 a year', yearly: 'billed $192 yearly' },
 		blurb: 'For agents that work every day.',
-		cta: { label: 'Claim your URL', href: '#claim' },
+		cta: {
+			label: 'Get Pro',
+			href: claimHref({ plan: 'pro' }),
+			yearHref: claimHref({ plan: 'pro-year' }),
+		},
 		features: [
 			'Unlimited connections',
 			'20,000 credits a month',
@@ -57,7 +63,11 @@ const PLANS: Plan[] = [
 		per: '/month',
 		note: { monthly: 'or $950 a year', yearly: 'billed $950 yearly' },
 		blurb: 'For a team whose agents work together.',
-		cta: { label: 'Claim your URL', href: '#claim' },
+		cta: {
+			label: 'Get Team',
+			href: claimHref({ plan: 'team' }),
+			yearHref: claimHref({ plan: 'team-year' }),
+		},
 		features: [
 			'100,000 credits a month',
 			'One price for the workspace, not per person',
@@ -130,7 +140,7 @@ export function Pricing() {
 							) : (
 								<a
 									className={`btn plan-cta ${p.lead ? 'primary' : 'outline'}`}
-									href={p.cta.href}
+									href={(yearly && p.cta.yearHref) || p.cta.href}
 								>
 									{p.cta.label}
 								</a>
