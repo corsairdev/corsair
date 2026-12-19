@@ -79,6 +79,7 @@ async function body(response: Response, limit: number) {
 	}
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function json(path: string, allowEmpty = false): Promise<unknown> {
 	const response = await request(path, 'application/json');
 	if (allowEmpty && response.status === 204) return [];

@@ -18,6 +18,7 @@ type Endpoint<K extends NagerDateOperation> = CorsairEndpoint<
 >;
 function operation<K extends NagerDateOperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (args: NagerDateEndpointInputs[K]) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (_ctx, args) => {
@@ -28,6 +29,7 @@ function operation<K extends NagerDateOperation>(
 		const output = NagerDateEndpointOutputSchemas[id].safeParse(data);
 		if (!output.success)
 			throw new Error('Unexpected response for NagerDate ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as NagerDateEndpointOutputs[K];
 	};
 }

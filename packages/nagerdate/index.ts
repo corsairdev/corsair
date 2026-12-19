@@ -69,6 +69,8 @@ type Schemas = {
 		output: (typeof NagerDateEndpointOutputSchemas)[K];
 	};
 };
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const nagerdateEndpointSchemas = Object.fromEntries(
 	(Object.keys(NagerDateEndpointInputSchemas) as NagerDateOperation[]).map(
 		(id) => [
