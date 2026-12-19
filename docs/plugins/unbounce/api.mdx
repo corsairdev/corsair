@@ -1,0 +1,1627 @@
+---
+title: "Unbounce API reference"
+sidebarTitle: "API"
+description: "API reference for the Unbounce plugin in Corsair: every `unbounce.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### get
+
+`accounts.get`
+
+Read a single account
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.accounts.get({ accountId: '1456243' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `uuid` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`accounts.list`
+
+List accounts accessible to the authenticated user
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.accounts.list({ sort_order: 'desc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[]` | Yes | — |
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  id: number | string,
+  created_at?: string | null,
+  metadata?: {
+    location?: string | null,
+    documentation?: string | null,
+    related?: Record<string, any> | null
+  } | null,
+  name: string,
+  uuid?: string | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null,
+  count: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Deletions
+
+### create
+
+`deletions.create`
+
+As account owner, request permanent deletion of selected leads or all leads in a page or date range using OAuth
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unbounce.api.deletions.create({
+	pageId: '9f01a369-642e-45ce-b342-b2d86746e7c4',
+	lead_ids: ['d07de003-6b3d-4603-bea2-3fc84075fc57'],
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  pageId: string,
+  lead_ids: string[]
+} | {
+  pageId: string,
+  all_leads: true,
+  from?: string,
+  to?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `page_id` | `number \| string \| null` | No | — |
+| `created_by` | `number \| string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `total_leads_deleted` | `number \| string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `query` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  lead_ids?: (number | string)[],
+  all_leads?: boolean,
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`deletions.get`
+
+Read the status and result of a lead deletion request
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.deletions.get({ pageId: '9f01a369-642e-45ce-b342-b2d86746e7c4', requestId: '97f0351b-2744-4155-9349-552fca447650' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `page_id` | `number \| string \| null` | No | — |
+| `created_by` | `number \| string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `total_leads_deleted` | `number \| string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `query` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  lead_ids?: (number | string)[],
+  all_leads?: boolean,
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Domains
+
+### get
+
+`domains.get`
+
+Get one registered custom domain
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.domains.get({ domainId: '43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `uuid` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`domains.list`
+
+List custom domains for a client
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.domains.list({ subAccountId: '73', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | Yes | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `count` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `domains` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null,
+  count: number | string
+}
+```
+</Accordion>
+
+<Accordion title="domains full type">
+
+```text
+{
+  id: number | string,
+  created_at?: string | null,
+  metadata?: {
+    location?: string | null,
+    documentation?: string | null,
+    related?: Record<string, any> | null
+  } | null,
+  name: string,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Leads
+
+### create
+
+`leads.create`
+
+Create a lead from a form submission and optionally record a conversion
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unbounce.api.leads.create({
+	pageId: '9f01a369-642e-45ce-b342-b2d86746e7c4',
+	conversion: true,
+	form_submission: {
+		variant_id: 'a',
+		submitter_ip: '192.0.2.1',
+		form_data: { first_name: 'Alex' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `conversion` | `boolean` | No | — |
+| `visitor_id` | `string` | No | — |
+| `form_submission` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="form_submission full type">
+
+```text
+{
+  variant_id: string,
+  submitter_ip: string | string,
+  form_data: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | {
+  id: number | string,
+  created_at?: string | null,
+  metadata?: {
+    location?: string | null,
+    documentation?: string | null,
+    related?: Record<string, any> | null
+  } | null,
+  page_id: number | string,
+  variant_id?: number | string | null,
+  submitter_ip?: string | null,
+  form_data: Record<string, JsonValue>,
+  extra_data?: {
+    request_id?: string | null,
+    created_by?: string | null
+  } | null
+} | {
+  id: number | string,
+  created_at?: string | null,
+  metadata?: {
+    location?: string | null,
+    documentation?: string | null,
+    related?: Record<string, any> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`leads.delete`
+
+Permanently delete a single lead as account owner using OAuth
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unbounce.api.leads.delete({ pageId: '9f01a369-642e-45ce-b342-b2d86746e7c4', leadId: 'd07de003-6b3d-4603-bea2-3fc84075fc57' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `leadId` | `string` | Yes | — |
+
+
+
+**Output:** `null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | {
+  id: number | string,
+  created_at?: string | null,
+  metadata?: {
+    location?: string | null,
+    documentation?: string | null,
+    related?: Record<string, any> | null
+  } | null
+} | {
+  deleted: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`leads.get`
+
+Read a lead by ID without a page ID
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.leads.get({ leadId: 'd07de003-6b3d-4603-bea2-3fc84075fc57' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `page_id` | `number \| string` | Yes | — |
+| `variant_id` | `number \| string \| null` | No | — |
+| `submitter_ip` | `string \| null` | No | — |
+| `form_data` | `Record<string, JsonValue>` | Yes | — |
+| `extra_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra_data full type">
+
+```text
+{
+  request_id?: string | null,
+  created_by?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getForPage
+
+`leads.getForPage`
+
+Retrieve a lead from a specific landing page
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.leads.getForPage({ pageId: '9f01a369-642e-45ce-b342-b2d86746e7c4', leadId: 'd07de003-6b3d-4603-bea2-3fc84075fc57' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `leadId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `page_id` | `number \| string` | Yes | — |
+| `variant_id` | `number \| string \| null` | No | — |
+| `submitter_ip` | `string \| null` | No | — |
+| `form_data` | `Record<string, JsonValue>` | Yes | — |
+| `extra_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra_data full type">
+
+```text
+{
+  request_id?: string | null,
+  created_by?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`leads.list`
+
+List leads for a page, popup or sticky bar by creation date
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.leads.list({ pageId: '9f01a369-642e-45ce-b342-b2d86746e7c4', limit: 50, sort_order: 'desc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `leads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null,
+  count: number | string
+}
+```
+</Accordion>
+
+<Accordion title="leads full type">
+
+```text
+{
+  id: number | string,
+  created_at?: string | null,
+  metadata?: {
+    location?: string | null,
+    documentation?: string | null,
+    related?: Record<string, any> | null
+  } | null,
+  page_id: number | string,
+  variant_id?: number | string | null,
+  submitter_ip?: string | null,
+  form_data: Record<string, JsonValue>,
+  extra_data?: {
+    request_id?: string | null,
+    created_by?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Page Groups
+
+### list
+
+`pageGroups.list`
+
+List page groups belonging to a client
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.pageGroups.list({ subAccountId: '73', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | Yes | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `count` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `page_groups` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null,
+  count: number | string
+}
+```
+</Accordion>
+
+<Accordion title="page_groups full type">
+
+```text
+{
+  id: number | string,
+  created_at?: string | null,
+  metadata?: {
+    location?: string | null,
+    documentation?: string | null,
+    related?: Record<string, any> | null
+  } | null,
+  name: string,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pages
+
+### get
+
+`pages.get`
+
+Get one landing page and current test results
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.pages.get({ pageId: '9f01a369-642e-45ce-b342-b2d86746e7c4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `uuid` | `string \| null` | No | — |
+| `sub_account_id` | `number \| string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `last_published_at` | `string \| null` | No | — |
+| `variants_count` | `number \| string \| null` | No | — |
+| `integrations_count` | `number \| string \| null` | No | — |
+| `integrations_errors_count` | `number \| string \| null` | No | — |
+| `integrations` | `object[] \| null` | No | — |
+| `tests` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+{
+  type?: string | null,
+  errors_count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tests full type">
+
+```text
+{
+  current?: {
+    id?: number | string | null,
+    champion?: string | null,
+    winner?: string | null,
+    losers?: string | null,
+    has_results?: boolean | null,
+    clicks?: number | string | null,
+    conversion_rate?: number | string | null,
+    conversion_rate_delta?: number | string | null,
+    conversions?: number | string | null,
+    form_submits?: number | string | null,
+    visitors?: number | string | null,
+    visits?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`pages.list`
+
+List accessible pages by role and optionally include test statistics
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.pages.list({ limit: 25, with_stats: true, role: 'author' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_order` | `asc \| desc` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `count` | `boolean` | No | — |
+| `with_stats` | `boolean` | No | — |
+| `role` | `viewer \| author` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `pages` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null,
+  count: number | string
+}
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  id: number | string,
+  created_at?: string | null,
+  metadata?: {
+    location?: string | null,
+    documentation?: string | null,
+    related?: Record<string, any> | null
+  } | null,
+  name: string,
+  uuid?: string | null,
+  sub_account_id?: number | string | null,
+  domain?: string | null,
+  url?: string | null,
+  state?: string | null,
+  last_published_at?: string | null,
+  variants_count?: number | string | null,
+  integrations_count?: number | string | null,
+  integrations_errors_count?: number | string | null,
+  integrations?: {
+    type?: string | null,
+    errors_count?: number | string | null
+  }[] | null,
+  tests?: {
+    current?: {
+      id?: number | string | null,
+      champion?: string | null,
+      winner?: string | null,
+      losers?: string | null,
+      has_results?: boolean | null,
+      clicks?: number | string | null,
+      conversion_rate?: number | string | null,
+      conversion_rate_delta?: number | string | null,
+      conversions?: number | string | null,
+      form_submits?: number | string | null,
+      visitors?: number | string | null,
+      visits?: number | string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForAccount
+
+`pages.listForAccount`
+
+List landing pages in an account
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.pages.listForAccount({ accountId: '1456243', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `count` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `pages` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null,
+  count: number | string
+}
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  id: number | string,
+  created_at?: string | null,
+  metadata?: {
+    location?: string | null,
+    documentation?: string | null,
+    related?: Record<string, any> | null
+  } | null,
+  name: string,
+  uuid?: string | null,
+  sub_account_id?: number | string | null,
+  domain?: string | null,
+  url?: string | null,
+  state?: string | null,
+  last_published_at?: string | null,
+  variants_count?: number | string | null,
+  integrations_count?: number | string | null,
+  integrations_errors_count?: number | string | null,
+  integrations?: {
+    type?: string | null,
+    errors_count?: number | string | null
+  }[] | null,
+  tests?: {
+    current?: {
+      id?: number | string | null,
+      champion?: string | null,
+      winner?: string | null,
+      losers?: string | null,
+      has_results?: boolean | null,
+      clicks?: number | string | null,
+      conversion_rate?: number | string | null,
+      conversion_rate_delta?: number | string | null,
+      conversions?: number | string | null,
+      form_submits?: number | string | null,
+      visitors?: number | string | null,
+      visits?: number | string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForDomain
+
+`pages.listForDomain`
+
+List landing pages for a domain
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.pages.listForDomain({ domainId: '43', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `count` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `pages` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null,
+  count: number | string
+}
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  id: number | string,
+  created_at?: string | null,
+  metadata?: {
+    location?: string | null,
+    documentation?: string | null,
+    related?: Record<string, any> | null
+  } | null,
+  name: string,
+  uuid?: string | null,
+  sub_account_id?: number | string | null,
+  domain?: string | null,
+  url?: string | null,
+  state?: string | null,
+  last_published_at?: string | null,
+  variants_count?: number | string | null,
+  integrations_count?: number | string | null,
+  integrations_errors_count?: number | string | null,
+  integrations?: {
+    type?: string | null,
+    errors_count?: number | string | null
+  }[] | null,
+  tests?: {
+    current?: {
+      id?: number | string | null,
+      champion?: string | null,
+      winner?: string | null,
+      losers?: string | null,
+      has_results?: boolean | null,
+      clicks?: number | string | null,
+      conversion_rate?: number | string | null,
+      conversion_rate_delta?: number | string | null,
+      conversions?: number | string | null,
+      form_submits?: number | string | null,
+      visitors?: number | string | null,
+      visits?: number | string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForGroup
+
+`pages.listForGroup`
+
+List landing pages in a page group
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.pages.listForGroup({ pageGroupId: '41', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageGroupId` | `string` | Yes | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `count` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `pages` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null,
+  count: number | string
+}
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  id: number | string,
+  created_at?: string | null,
+  metadata?: {
+    location?: string | null,
+    documentation?: string | null,
+    related?: Record<string, any> | null
+  } | null,
+  name: string,
+  uuid?: string | null,
+  sub_account_id?: number | string | null,
+  domain?: string | null,
+  url?: string | null,
+  state?: string | null,
+  last_published_at?: string | null,
+  variants_count?: number | string | null,
+  integrations_count?: number | string | null,
+  integrations_errors_count?: number | string | null,
+  integrations?: {
+    type?: string | null,
+    errors_count?: number | string | null
+  }[] | null,
+  tests?: {
+    current?: {
+      id?: number | string | null,
+      champion?: string | null,
+      winner?: string | null,
+      losers?: string | null,
+      has_results?: boolean | null,
+      clicks?: number | string | null,
+      conversion_rate?: number | string | null,
+      conversion_rate_delta?: number | string | null,
+      conversions?: number | string | null,
+      form_submits?: number | string | null,
+      visitors?: number | string | null,
+      visits?: number | string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFormFields
+
+`pages.listFormFields`
+
+List fields across variants, optionally including subpages
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.pages.listFormFields({ pageId: '9f01a369-642e-45ce-b342-b2d86746e7c4', include_sub_pages: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `count` | `boolean` | No | — |
+| `include_sub_pages` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `form_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null,
+  count: number | string
+}
+```
+</Accordion>
+
+<Accordion title="form_fields full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  type: string,
+  options?: string[] | null,
+  validations?: {
+    required?: boolean,
+    email?: boolean,
+    phone?: boolean
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForSubAccount
+
+`pages.listForSubAccount`
+
+List landing pages belonging to a client
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.pages.listForSubAccount({ subAccountId: '73', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | Yes | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `count` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `pages` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null,
+  count: number | string
+}
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  id: number | string,
+  created_at?: string | null,
+  metadata?: {
+    location?: string | null,
+    documentation?: string | null,
+    related?: Record<string, any> | null
+  } | null,
+  name: string,
+  uuid?: string | null,
+  sub_account_id?: number | string | null,
+  domain?: string | null,
+  url?: string | null,
+  state?: string | null,
+  last_published_at?: string | null,
+  variants_count?: number | string | null,
+  integrations_count?: number | string | null,
+  integrations_errors_count?: number | string | null,
+  integrations?: {
+    type?: string | null,
+    errors_count?: number | string | null
+  }[] | null,
+  tests?: {
+    current?: {
+      id?: number | string | null,
+      champion?: string | null,
+      winner?: string | null,
+      losers?: string | null,
+      has_results?: boolean | null,
+      clicks?: number | string | null,
+      conversion_rate?: number | string | null,
+      conversion_rate_delta?: number | string | null,
+      conversions?: number | string | null,
+      form_submits?: number | string | null,
+      visitors?: number | string | null,
+      visits?: number | string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sub Accounts
+
+### get
+
+`subAccounts.get`
+
+Read one client and its domain count
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.subAccounts.get({ subAccountId: '73' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `uuid` | `string \| null` | No | — |
+| `account_id` | `number \| string` | Yes | — |
+| `domains_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`subAccounts.list`
+
+List clients belonging to an account
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.subAccounts.list({ accountId: '1456243', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `count` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `sub_accounts` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null,
+  count: number | string
+}
+```
+</Accordion>
+
+<Accordion title="sub_accounts full type">
+
+```text
+{
+  id: number | string,
+  created_at?: string | null,
+  metadata?: {
+    location?: string | null,
+    documentation?: string | null,
+    related?: Record<string, any> | null
+  } | null,
+  name: string,
+  uuid?: string | null,
+  account_id: number | string,
+  domains_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Read a user by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.users.get({ userId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### me
+
+`users.me`
+
+Retrieve the authenticated user
+
+**Risk:** `read`
+
+```ts
+await corsair.unbounce.api.users.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  location?: string | null,
+  documentation?: string | null,
+  related?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

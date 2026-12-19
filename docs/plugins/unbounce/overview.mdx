@@ -1,0 +1,158 @@
+---
+title: "Unbounce plugin"
+sidebarTitle: "Overview"
+description: "Explore landing pages, domains and page groups, inspect form fields, and manage leads and deletion requests."
+---
+
+Use **Unbounce** through Corsair: one client, typed API calls.
+
+For a single account, [request API access](https://developer.unbounce.com/getting_started/) and generate an API key under Manage Account → API Access. Keys grant administrator-level access. The SDK uses HTTP Basic with the key as username and an empty password. accounts.list verifies the connection.
+
+For other users, register an OAuth application with Unbounce and select oauth_2. Configure the client ID, client secret and registered redirect URL. The only documented scope is full, subject to the user's own permissions. OAuth refresh rotates the stored refresh token. Only the account owner using OAuth may delete leads or start deletion requests.
+
+The [v0.4 API](https://developer.unbounce.com/api_reference/) uses offset and limit up to 1000 for paged collections. Use count on supported lists to request metadata alone. Page statistics are available with with_stats. List leads per page. Lead deletion requests accept either lead_ids or explicit all_leads set to true. For a date range supply both from and to. Poll deletions.get using the returned ID. Empty successful lead writes return null. The Webhook integration supports static headers without a documented signed delivery format.
+
+**What you get:**
+
+- 23 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/unbounce better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/unbounce better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/unbounce better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/unbounce better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { unbounce } from '@corsair-dev/unbounce';
+
+export const corsair = createCorsair({
+	plugins: [
+		unbounce({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Unbounce API key before the first call: `pnpm corsair setup --plugin=unbounce --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+unbounce({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Unbounce OAuth app.
+
+```ts
+unbounce({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'unbounce',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List authored pages with statistics**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.unbounce.api.pages.list({ limit: 25, with_stats: true, role: 'author' });
+```
+
+
+**Record an existing form submission**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.unbounce.api.leads.create({
+	pageId: '9f01a369-642e-45ce-b342-b2d86746e7c4',
+	conversion: true,
+	form_submission: {
+		variant_id: 'a',
+		submitter_ip: '192.0.2.1',
+		form_data: { first_name: 'Alex' },
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/unbounce/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/unbounce/api">
+    Every `unbounce.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
