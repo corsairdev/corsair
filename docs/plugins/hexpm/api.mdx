@@ -1,0 +1,939 @@
+---
+title: "Hex.pm API reference"
+sidebarTitle: "API"
+description: "API reference for the Hex.pm plugin in Corsair: every `hexpm.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### audit
+
+`account.audit`
+
+List the current user’s audit actions, excluding raw parameters and user agents.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.account.audit({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### me
+
+`account.me`
+
+Check the personal API key and get the current profile, visible packages and organization roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.account.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `inserted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `packages` | `object[]` | Yes | — |
+| `organizations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="packages full type">
+
+```text
+{
+  name: string,
+  repository: string,
+  url: string,
+  html_url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="organizations full type">
+
+```text
+{
+  name: string,
+  role: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Organizations
+
+### audit
+
+`organizations.audit`
+
+List organization audit action names with numbered pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.organizations.audit({ organization: 'acme', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`organizations.get`
+
+Inspect a visible organization including its active status and seat count.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.organizations.get({ organization: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `inserted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `billing_active` | `boolean` | Yes | — |
+| `seats` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`organizations.list`
+
+List organizations available to the connected user.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.organizations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  inserted_at?: string | null,
+  updated_at?: string | null,
+  billing_active: boolean,
+  seats?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### member
+
+`organizations.member`
+
+Read one organization member and their role.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.organizations.member({ organization: 'acme', username: 'chrismccord' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `inserted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `role` | `string` | Yes | — |
+
+
+
+---
+
+### members
+
+`organizations.members`
+
+List organization members and their roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.organizations.members({ organization: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  username: string,
+  url?: string | null,
+  full_name?: string | null,
+  inserted_at?: string | null,
+  updated_at?: string | null,
+  role: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Owners
+
+### get
+
+`owners.get`
+
+Check the ownership level of a named user for a package.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.owners.get({ name: 'phoenix', username: 'chrismccord' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `inserted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `level` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`owners.list`
+
+List package owners and their permission levels.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.owners.list({ name: 'phoenix' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  username: string,
+  url?: string | null,
+  full_name?: string | null,
+  inserted_at?: string | null,
+  updated_at?: string | null,
+  level: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Packages
+
+### audit
+
+`packages.audit`
+
+Get one page of package audit action names, newest first. Excludes user agents and action parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.packages.audit({ name: 'phoenix', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`packages.get`
+
+Read one package with its latest release, owners, licenses, download totals and retired versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.packages.get({ name: 'phoenix' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `releases` | `object[]` | No | — |
+| `retirements` | `object \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `repository` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `html_url` | `string \| null` | No | — |
+| `docs_html_url` | `string \| null` | No | — |
+| `inserted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `downloads` | `Record<string, number> \| null` | No | — |
+| `latest_version` | `string \| null` | No | — |
+| `latest_stable_version` | `string \| null` | No | — |
+| `configs` | `Record<string, string> \| null` | No | — |
+| `owners` | `object[] \| null` | No | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="releases full type">
+
+```text
+{
+  version: string,
+  url: string,
+  has_docs: boolean,
+  inserted_at?: string | null,
+  downloads?: Record<string, number> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="retirements full type">
+
+```text
+Record<string, {
+  reason: string,
+  message?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  username: string,
+  url?: string | null,
+  full_name?: string | null,
+  inserted_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  description?: string | null,
+  licenses?: string[],
+  links?: Record<string, string>,
+  source_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`packages.list`
+
+Browse packages by name, search filter, download count or date. Select a repository to narrow the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.packages.list({ search: 'name:phoenix*', per_page: 3, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string` | No | — |
+| `search` | `string` | No | — |
+| `sort` | `name \| recent_downloads \| total_downloads \| downloads \| inserted_at \| updated_at` | No | — |
+| `per_page` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  releases?: {
+    version: string,
+    url: string,
+    has_docs: boolean,
+    inserted_at?: string | null,
+    downloads?: Record<string, number> | null
+  }[],
+  retirements?: Record<string, {
+    reason: string,
+    message?: string | null
+  }> | null,
+  name: string,
+  repository: string,
+  url?: string | null,
+  html_url?: string | null,
+  docs_html_url?: string | null,
+  inserted_at?: string | null,
+  updated_at?: string | null,
+  downloads?: Record<string, number> | null,
+  latest_version?: string | null,
+  latest_stable_version?: string | null,
+  configs?: Record<string, string> | null,
+  owners?: {
+    username: string,
+    url?: string | null,
+    full_name?: string | null,
+    inserted_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  meta: {
+    description?: string | null,
+    licenses?: string[],
+    links?: Record<string, string>,
+    source_url?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Releases
+
+### get
+
+`releases.get`
+
+Inspect a release checksum, dependencies, build tools, retirement status and aggregate or time-series downloads.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.releases.get({
+	name: 'phoenix',
+	version: '1.7.0',
+	downloads: 'month',
+	downloads_after: '2025-01-01',
+	downloads_before: '2025-04-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+| `version` | `string` | Yes | — |
+| `downloads` | `day \| month \| all` | No | — |
+| `downloads_after` | `string` | No | — |
+| `downloads_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `checksum` | `string` | Yes | — |
+| `has_docs` | `boolean` | Yes | — |
+| `inserted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `html_url` | `string \| null` | No | — |
+| `docs_html_url` | `string \| null` | No | — |
+| `package_url` | `string \| null` | No | — |
+| `configs` | `Record<string, string> \| null` | No | — |
+| `publisher` | `object \| null` | No | — |
+| `retirement` | `object \| null` | No | — |
+| `requirements` | `object` | Yes | — |
+| `downloads` | `number \| [string, number][] \| null` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="publisher full type">
+
+```text
+{
+  username: string,
+  url?: string | null,
+  full_name?: string | null,
+  inserted_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retirement full type">
+
+```text
+{
+  reason: string,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+Record<string, {
+  app: string,
+  optional: boolean,
+  requirement: string,
+  repository?: string | null
+}>
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  app: string,
+  build_tools: string[],
+  elixir?: string | null,
+  source_directory?: string | null,
+  source_ref?: string | null,
+  source_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`releases.list`
+
+Page through the releases of one package. Filter for documentation or retired versions before paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.releases.list({ name: 'phoenix', limit: 3, hasDocs: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `hasDocs` | `boolean` | No | — |
+| `retired` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `releases` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="releases full type">
+
+```text
+{
+  version: string,
+  url: string,
+  has_docs: boolean,
+  inserted_at?: string | null,
+  downloads?: Record<string, number> | null,
+  retirement: {
+    reason: string,
+    message?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Repositories
+
+### get
+
+`repositories.get`
+
+Read repository timestamps and identity. Private repositories require an API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.repositories.get({ repository: 'hexpm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `inserted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`repositories.list`
+
+List the public repository and any private repositories accessible to the current account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.repositories.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  inserted_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Staging
+
+### docs
+
+`staging.docs`
+
+Read the status and expiry of a staged documentation upload without approving it.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.staging.docs({ name: 'phoenix', version: '1.7.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `kind` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `checksum` | `string` | Yes | — |
+| `expires_at` | `string` | Yes | — |
+| `html_url` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+### release
+
+`staging.release`
+
+Read the status and expiry of a staged package release without approving it.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.staging.release({ name: 'phoenix', version: '1.7.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | No | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `kind` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `checksum` | `string` | Yes | — |
+| `expires_at` | `string` | Yes | — |
+| `html_url` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Look up a public user profile with links to their packages.
+
+**Risk:** `read`
+
+```ts
+await corsair.hexpm.api.users.get({ username: 'josevalim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `inserted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `packages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="packages full type">
+
+```text
+{
+  name: string,
+  repository: string,
+  url: string,
+  html_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
