@@ -19,6 +19,7 @@ const eventSchema = z.object({
 	severity: z.enum(['critical', 'warning', 'info']).optional(),
 	dedup_key: z.string().max(200).optional(),
 });
+// Webhook bodies are untrusted until the event parser has checked their shape.
 function parse(body: unknown) {
 	try {
 		const parsed = eventSchema.safeParse(
@@ -92,9 +93,10 @@ export const webhookContract: PluginWebhookContract = {
 	subscribe,
 	unsubscribe,
 };
+type Notification = z.output<typeof eventSchema>;
 function receive(
 	event: Event,
-): CorsairWebhook<CronitorContext, unknown, z.output<typeof eventSchema>> {
+): CorsairWebhook<CronitorContext, Notification, Notification> {
 	return {
 		match: (request) => parse(request.body)?.type === event,
 		handler: async (ctx, request) => {

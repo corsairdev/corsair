@@ -103,9 +103,11 @@ function responseScope(id: keyof typeof routes): Scope {
 			return 'metadata';
 	}
 }
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	key: string,
 	id: keyof typeof routes,
+	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	args: Record<string, unknown>,
 ): Promise<unknown> {
 	const route = routes[id];

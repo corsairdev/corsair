@@ -77,7 +77,7 @@ pnpm add @corsair-dev/cronitor
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store a Cronitor API key for each tenant or account before its first call.
 
 ## Webhooks
 

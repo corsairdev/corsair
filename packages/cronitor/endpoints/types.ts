@@ -251,6 +251,7 @@ const inStateEnum = z.enum([
 	'update',
 ]);
 const inIncidentUpdateRequest = z.strictObject({
+	message: z.string().max(2048).optional(),
 	key: z.string().min(1).optional(),
 	timestamp: z.string().optional(),
 	state: inStateEnum.optional(),
@@ -430,7 +431,18 @@ const destinations = z.strictObject({
 	emails: z.array(z.email()).optional(),
 	phones: z.array(z.string().regex(/^\+[1-9]\d{6,14}$/)).optional(),
 	webhooks: z.array(integrationLabel).optional(),
-	slack: z.array(integrationLabel).optional(),
+	slack: z
+		.array(
+			z.union([
+				integrationLabel,
+				z
+					.string()
+					.trim()
+					.max(255)
+					.regex(/^#[^\\/:?#@]+$/),
+			]),
+		)
+		.optional(),
 	pagerduty: z.array(integrationLabel).optional(),
 	'datadog-on-call': z.array(integrationLabel).optional(),
 	opsgenie: z.array(integrationLabel).optional(),
@@ -647,7 +659,7 @@ export const cronitorEndpointInputSchemas = {
 		body: z.strictObject({
 			name: z.string().min(1),
 			monitors: z.array(z.string()).optional(),
-			key: z.string(),
+			key: z.string().optional(),
 		}),
 	}),
 	'groups.update': z.strictObject({
@@ -688,7 +700,7 @@ export const cronitorEndpointInputSchemas = {
 			name: z.string().min(1),
 			environments: z.array(z.string()).optional(),
 			notifications: destinations,
-			key: z.string(),
+			key: z.string().optional(),
 		}),
 	}),
 	'notifications.update': z.strictObject({

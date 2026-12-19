@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,13 +29,22 @@ const plugin = cronitor({
 	permissions: { mode: 'open' },
 });
 const api = createCorsair({ plugins: [plugin] }).cronitor.api;
-type Methods = Record<
-	string,
-	Record<string, (args: object) => Promise<unknown>>
->;
-function call(id: Id, args: object) {
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function call(id: Id, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
-	return (api as unknown as Methods)[group!]![action!]!(args);
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 const mock = jest
 	.spyOn(globalThis, 'fetch')
@@ -282,4 +293,29 @@ it('rejects malformed numeric values even when a monitor name matches a redacted
 	await expect(
 		api.metrics.aggregates({ field: ['run_count'] }),
 	).rejects.toThrow('Invalid');
+});
+
+it('rejects oversized incident messages, callback URLs and missing environment keys', () => {
+	for (const message of ['a'.repeat(2048), 'a'.repeat(2049)]) {
+		const body = { name: 'Incident', updates: [{ message }] };
+		expect(
+			endpointSchemas['issues.create'].input.safeParse({ body }).success,
+		).toBe(message.length === 2048);
+	}
+	for (const label of [
+		'https://example.org/callback',
+		'#https://example.org/callback',
+		'#',
+	]) {
+		expect(
+			endpointSchemas['notifications.create'].input.safeParse({
+				body: { name: 'Alerts', notifications: { slack: [label] } },
+			}).success,
+		).toBe(false);
+	}
+	expect(
+		endpointSchemas['environments.create'].input.safeParse({
+			body: { name: 'Staging' },
+		}).success,
+	).toBe(false);
 });

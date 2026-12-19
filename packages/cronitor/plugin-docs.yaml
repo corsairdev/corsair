@@ -2,6 +2,7 @@ displayName: Cronitor
 domain: monitor.io
 description: "Inspect Monitor.io jobs and uptime, manage incidents, environments and notification lists, and verify signed alerts."
 category: developer
+readmeAuthLine: "Store a Cronitor API key for each tenant or account before its first call."
 recommendedAuth: api_key
 connect:
   fields:
@@ -15,6 +16,9 @@ overviewNote: |
   Hub can create a signed integration with `integration:read` and `integration:write`. Assign it to notification lists explicitly. Unsubscribe will not force-detach a destination in use. If setup was interrupted after the vendor created the integration, check its state before retrying because the secret appears only once. Monitor creation is limited to heartbeat and job monitors. Report subscriptions are read-only. Use integration labels for webhook destinations and notification list keys for monitor routing. Direct callback URLs are excluded from these operations.
 
   See the [Cronitor API reference](https://monitor.io/api/openapi.json).
+
+  Use a new destination URL when replacing a deleted integration so that an old label cannot refer to the new receiver.
+
 examples:
   read:
     path: monitors.list
@@ -26,7 +30,7 @@ apiExamples:
   groups.get:
     args: {"key":"weekly"}
   groups.create:
-    args: {"body":{"name":"News","key":"weekly"}}
+    args: {"body":{"name":"News"}}
   groups.update:
     args: {"key":"weekly","body":{"name":"News"}}
   groups.remove:
@@ -46,7 +50,7 @@ apiExamples:
   notifications.get:
     args: {"key":"weekly"}
   notifications.create:
-    args: {"body":{"name":"News","key":"weekly","notifications":{"slack":["weekly"]}}}
+    args: {"body":{"name":"News","notifications":{"slack":["#alerts"]}}}
   notifications.update:
     args: {"key":"weekly","body":{"name":"News"}}
   notifications.remove:
