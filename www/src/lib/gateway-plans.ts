@@ -1,4 +1,4 @@
-import { CLAIM_HREF, claimHref, ENTERPRISE_CAL_URL } from './site-links';
+import { ENTERPRISE_CAL_URL, hubMeSignInUrl, hubPlanUrl } from './site-links';
 
 /**
  * Plans for an MCP URL (the gateway), moved here from lug.dev/pricing.
@@ -23,7 +23,7 @@ export type GatewayPlan = {
 	yearNote?: string;
 	blurb: string;
 	features: readonly string[];
-	/** `yearHref` goes with the yearly price: the plan is kept through sign-up to its checkout. */
+	/** `yearHref` goes with the yearly price. */
 	cta: { label: string; href: string; yearHref?: string; external?: boolean };
 };
 
@@ -56,7 +56,7 @@ export const GATEWAY_PLANS: readonly GatewayPlan[] = [
 			'1,000 credits a month, worth up to $13 of data',
 			`More credits at ${CREDIT_PACK}`,
 		],
-		cta: { label: 'Claim your URL', href: CLAIM_HREF },
+		cta: { label: 'Claim your URL', href: hubMeSignInUrl() },
 	},
 	{
 		id: 'pro',
@@ -76,8 +76,8 @@ export const GATEWAY_PLANS: readonly GatewayPlan[] = [
 		],
 		cta: {
 			label: 'Get Pro',
-			href: claimHref({ plan: 'pro' }),
-			yearHref: claimHref({ plan: 'pro-year' }),
+			href: hubPlanUrl('pro'),
+			yearHref: hubPlanUrl('pro-year'),
 		},
 	},
 	{
@@ -95,8 +95,8 @@ export const GATEWAY_PLANS: readonly GatewayPlan[] = [
 		],
 		cta: {
 			label: 'Get Team',
-			href: claimHref({ plan: 'team' }),
-			yearHref: claimHref({ plan: 'team-year' }),
+			href: hubPlanUrl('team'),
+			yearHref: hubPlanUrl('team-year'),
 		},
 	},
 	{

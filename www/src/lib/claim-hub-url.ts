@@ -4,7 +4,6 @@
 import type { Campaign } from './claim-campaign';
 import { campaignParams } from './claim-campaign';
 import { handleProblem, linkProblem } from './claim-handle';
-import { planParam } from './claim-plan';
 import { APP_URL } from './site-links';
 
 export type Draft = {
@@ -15,8 +14,6 @@ export type Draft = {
 	clients: readonly string[];
 	/** A skill slug, passed on so Hub can set that skill up. */
 	skill?: string;
-	/** A paid plan picked on the pricing page; Hub opens its checkout after sign-in. */
-	plan?: string;
 };
 
 export const DEFAULT_LINK = 'work';
@@ -74,11 +71,11 @@ export function buildHubUrl(
 	// Comma-separated plugins must stay literal in the nested query; URLSearchParams
 	// would encode them and encodeURIComponent(redirect) would double-encode.
 	// `client` stays for Hubs that read one agent; `clients` lists them all.
-	const redirect = `/me?handle=${draft.handle}&path=${link}&plugins=${plugins}&client=${clients[0]}&clients=${clients.join(',')}${skillParam(draft.skill)}${planParam(draft.plan)}`;
+	const redirect = `/me?handle=${draft.handle}&path=${link}&plugins=${plugins}&client=${clients[0]}&clients=${clients.join(',')}${skillParam(draft.skill)}`;
 	return `${hub.replace(/\/+$/, '')}/login?mode=lug&handle=${draft.handle}&plugins=${plugins}&redirect=${encodeURIComponent(redirect)}${distinctIdParam(distinctId)}${campaignParams(campaign)}`;
 }
 
-/** For people who already have an MCP URL; a draft prefills Hub's login card (handle, apps) and keeps its skill and plan. */
+/** For people who already have an MCP URL; a draft prefills Hub's login card (handle, apps) and keeps its skill. */
 export function hubSignInUrl(
 	hub: string = HUB_URL,
 	draft?: Draft | null,
@@ -86,8 +83,8 @@ export function hubSignInUrl(
 	campaign?: Campaign,
 ): string {
 	const base = hub.replace(/\/+$/, '');
-	const kept = skillParam(draft?.skill) + planParam(draft?.plan);
-	const redirect = encodeURIComponent(kept ? `/me?${kept.slice(1)}` : '/me');
+	const skill = skillParam(draft?.skill);
+	const redirect = encodeURIComponent(skill ? `/me?${skill.slice(1)}` : '/me');
 	if (!draft?.handle || handleProblem(draft.handle)) {
 		return `${base}/login?mode=lug&redirect=${redirect}${distinctIdParam(distinctId)}${campaignParams(campaign)}`;
 	}
