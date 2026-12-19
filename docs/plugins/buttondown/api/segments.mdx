@@ -1,0 +1,307 @@
+---
+title: "Buttondown API: Segments"
+sidebarTitle: "Segments"
+description: "Buttondown API reference for Segments: 5 `buttondown.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Buttondown API reference](/plugins/buttondown/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segments.create`
+
+Create Segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.buttondown.api.segments.create({
+	body: {
+		name: 'News',
+		filters: {
+			filters: [{ field: 'subscriber.churn_date', operator: 'equals', value: 'weekly' }],
+			groups: [{
+				filters: [{ field: null, operator: null, value: 'weekly' }],
+				groups: [{
+					filters: [null],
+					groups: [null],
+					predicate: 'and',
+				}],
+				predicate: 'and',
+			}],
+			predicate: 'and',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  filters: {
+    filters: {
+      field: subscriber.churn_date | subscriber.click_rate | subscriber.last_click_date | subscriber.last_open_date | subscriber.last_reply_date | subscriber.open_rate | subscriber.price | subscriber.source | subscriber.status | subscriber.subscription_date | subscriber.tags | subscriber.upgrade_date | string,
+      operator: equals | not_equals | contains | not_contains | is_empty | is_not_empty | greater_than | less_than,
+      value: string
+    }[],
+    groups: JsonValue[],
+    predicate: and | or
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `creation_date` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filters?: {
+    field?: string | null,
+    operator?: string | null,
+    value?: string | null
+  }[] | null,
+  groups: JsonValue[],
+  predicate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Retrieve Segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.buttondown.api.segments.get({ id: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `creation_date` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filters?: {
+    field?: string | null,
+    operator?: string | null,
+    value?: string | null
+  }[] | null,
+  groups: JsonValue[],
+  predicate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List Segments.
+
+**Risk:** `read`
+
+```ts
+await corsair.buttondown.api.segments.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `count` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  creation_date?: string | null,
+  name: string,
+  description?: string | null,
+  filters?: {
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: string | null
+    }[] | null,
+    groups: JsonValue[],
+    predicate?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`segments.remove`
+
+Delete Segment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buttondown.api.segments.remove({ id: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`segments.update`
+
+Update Segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.buttondown.api.segments.update({
+	id: '612f5150-0652-4036-af81-ce72e5a17c10',
+	body: { name: 'News' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  filters?: {
+    filters: {
+      field: subscriber.churn_date | subscriber.click_rate | subscriber.last_click_date | subscriber.last_open_date | subscriber.last_reply_date | subscriber.open_rate | subscriber.price | subscriber.source | subscriber.status | subscriber.subscription_date | subscriber.tags | subscriber.upgrade_date | string,
+      operator: equals | not_equals | contains | not_contains | is_empty | is_not_empty | greater_than | less_than,
+      value: string
+    }[],
+    groups: JsonValue[],
+    predicate: and | or
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `creation_date` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filters?: {
+    field?: string | null,
+    operator?: string | null,
+    value?: string | null
+  }[] | null,
+  groups: JsonValue[],
+  predicate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
