@@ -117,13 +117,6 @@ export function integrationMcpFaqs(
 	displayName: string,
 	risk: RiskCounts,
 ): IntegrationFaqItem[] {
-	const destructive =
-		risk.destructive > 0
-			? `The default Cautious mode asks only before the ${plural(risk.destructive, `destructive ${displayName} operation`, `destructive ${displayName} operations`)}.`
-			: risk.write > 0
-				? `None of the ${displayName} operations are destructive, so the default Cautious mode runs them all without asking.`
-				: `Every ${displayName} operation only reads data, so there are no changes to approve today.`;
-
 	const total = risk.read + risk.write + risk.destructive;
 
 	return [
@@ -136,11 +129,6 @@ export function integrationMcpFaqs(
 			id: 'mcp-clients',
 			question: `How do I connect ${displayName} to Claude, ChatGPT or Cursor?`,
 			answer: `Connect ${displayName} once in Corsair, then add \`${MCP_URL}\` to your client and sign in to Corsair. In Claude, open Plugins or Customize > Connectors, choose Add > Add custom connector and paste the address. In ChatGPT, install Corsair from the plugin directory, or add a custom MCP server on the web (OpenAI lists custom servers for Business, Enterprise and Edu). Cursor / Grok Build, VS Code, Claude Code, Codex and any other client that supports remote MCP servers with OAuth sign-in take the same address.`,
-		},
-		{
-			id: 'mcp-approval',
-			question: `Can I make the agent ask before it changes anything in ${displayName}?`,
-			answer: `Yes. Put ${displayName} on a link in Strict mode and every write waits for your approval, while destructive actions are refused. ${destructive} You can change a link's mode at hub.corsair.dev/me.`,
 		},
 		{
 			id: 'mcp-duet',

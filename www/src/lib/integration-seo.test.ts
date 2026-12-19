@@ -161,19 +161,15 @@ describe('read-only apps', () => {
 			'Every Webvizio operation only reads data, so it runs right away in every mode.',
 		);
 		assert.doesNotMatch(text, /0 writes/);
-		assert.match(
-			integrationMcpFaqs('Webvizio', risk)[2].answer,
-			/no changes to approve/,
-		);
 	});
 });
 
 describe('integrationMcpFaqs', () => {
-	it('adds client and approval questions with app-specific answers', () => {
+	it('adds client questions with app-specific answers', () => {
 		const faqs = integrationMcpFaqs('Gmail', countToolsByRisk(gmailOps));
 		assert.deepEqual(
 			faqs.map((faq) => faq.id),
-			['mcp-exists', 'mcp-clients', 'mcp-approval', 'mcp-duet', 'mcp-accounts'],
+			['mcp-exists', 'mcp-clients', 'mcp-duet', 'mcp-accounts'],
 		);
 		assert.match(
 			faqs[0].answer,
@@ -186,12 +182,11 @@ describe('integrationMcpFaqs', () => {
 		assert.match(faqs[1].answer, /mcp\.corsair\.dev\/mcp/);
 		assert.match(faqs[1].answer, /Plugins or Customize > Connectors/);
 		assert.doesNotMatch(faqs[1].answer, /read tools only/);
-		assert.match(faqs[2].answer, /1 destructive Gmail operation\./);
-		assert.equal(faqs[3].question, 'Can I use Gmail in Claude Duet?');
-		assert.match(faqs[3].answer, /mcp\.corsair\.dev\/mcp/);
-		assert.match(faqs[3].answer, /Plugins or Customize > Connectors/);
-		assert.match(faqs[3].answer, /connect Gmail/);
-		assert.match(faqs[4].answer, /up to five Gmail accounts/);
+		assert.equal(faqs[2].question, 'Can I use Gmail in Claude Duet?');
+		assert.match(faqs[2].answer, /mcp\.corsair\.dev\/mcp/);
+		assert.match(faqs[2].answer, /Plugins or Customize > Connectors/);
+		assert.match(faqs[2].answer, /connect Gmail/);
+		assert.match(faqs[3].answer, /up to five Gmail accounts/);
 	});
 });
 

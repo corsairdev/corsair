@@ -2,6 +2,7 @@ import { WorksWithSection } from '@/components/integrations/combo/works-with-sec
 import { IntegrationDetailHero } from '@/components/integrations/detail/integration-detail-hero';
 import { IntegrationFaqSection } from '@/components/integrations/detail/integration-faq-section';
 import { IntegrationMcpSetup } from '@/components/integrations/detail/integration-mcp-setup';
+import { IntegrationOverviewSection } from '@/components/integrations/detail/integration-overview-section';
 import { IntegrationToolsSection } from '@/components/integrations/detail/integration-tools-section';
 import { IntegrationUseCasesSection } from '@/components/integrations/detail/integration-use-cases-section';
 import { ReadingFrame } from '@/components/site/reading/reading-frame';
@@ -31,8 +32,11 @@ import { featuredOperationIds, useCasesForApp } from '@/lib/use-cases';
 // for the rest, so no page grows with its operation count.
 const MAX_TOOLS_ON_PAGE = 300;
 
-// Order: how to connect first, then what the app can do (prompts, then every
-// tool), then related apps and questions.
+// Catalog questions with the same answer on every app page: after this app's own.
+const SHARED_FAQ_IDS = new Set(['pricing', 'data-privacy']);
+
+// Order: how to connect first, then what the app can do (a summary, prompts,
+// then every tool), then related apps and questions.
 /** Operations the app's client guides use, as featured fallbacks. */
 async function guideOperationIds(appId: string): Promise<string[]> {
 	const guide = clientPagesFor(appId)[0];
@@ -63,7 +67,10 @@ export async function IntegrationDetailPage({
 			integration.displayName,
 			countToolsByRisk(integration.operations),
 		),
-	]);
+	]).sort(
+		(a, b) =>
+			Number(SHARED_FAQ_IDS.has(a.id)) - Number(SHARED_FAQ_IDS.has(b.id)),
+	);
 	const jsonLd = buildIntegrationJsonLd({
 		id: integration.id,
 		displayName: integration.displayName,
@@ -88,6 +95,7 @@ export async function IntegrationDetailPage({
 	const triggerTotal = countActions(triggers);
 	const toc: ReadingTocItem[] = [
 		{ id: 'connect', label: 'Setup' },
+		...(toolTotal > 0 ? [{ id: 'overview', label: 'Overview' }] : []),
 		...(hasUseCases ? [{ id: 'use-cases', label: 'Prompts' }] : []),
 		...(toolTotal + triggerTotal > 0
 			? [{ id: 'tools', label: 'Tools', count: toolTotal }]
@@ -123,6 +131,11 @@ export async function IntegrationDetailPage({
 				<IntegrationMcpSetup
 					integration={integration}
 					connectMethod={connectMethod}
+				/>
+				<IntegrationOverviewSection
+					displayName={integration.displayName}
+					operations={allOperations}
+					triggers={triggers}
 				/>
 				<IntegrationUseCasesSection
 					integrationId={integration.id}

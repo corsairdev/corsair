@@ -80,8 +80,11 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 		name: 'Claude Code',
 		body: (
 			<>
-				<span>Run this, then run</span> <code translate="no">/mcp</code>{' '}
-				<span>in Claude Code to sign in.</span>
+				<span>Run this, then</span>{' '}
+				<code translate="no">claude mcp login corsair</code>{' '}
+				<span>to sign in (older versions: run</span>{' '}
+				<code translate="no">/mcp</code>
+				<span>).</span>
 				<CodeLine code={`claude mcp add --transport http corsair ${MCP_URL}`} />
 			</>
 		),
