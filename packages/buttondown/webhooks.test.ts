@@ -136,3 +136,20 @@ it('creates a signed receiver once, repairs it, hides secrets and tolerates remo
 		fetch.mockRestore();
 	}
 });
+
+it('does not rotate an independently managed receiver with the same URL', async () => {
+	const target = 'https://example.org/buttondown';
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ results: [{ id: 'existing', url: target }], next: null }),
+		);
+	try {
+		await expect(
+			contract.subscribe!({ key: 'fixture' }, { target, secret, resource: '' }),
+		).rejects.toThrow(/existing Buttondown receiver/);
+		expect(wire.mock.calls.map(([, init]) => init?.method)).toEqual(['GET']);
+	} finally {
+		wire.mockRestore();
+	}
+});

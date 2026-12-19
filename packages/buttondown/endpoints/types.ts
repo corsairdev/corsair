@@ -1,12 +1,21 @@
 // API contracts from https://docs.buttondown.com/openapi.json.
 import { z } from 'zod';
 
-const pathId = z
+export const pathId = z
 	.string()
 	.trim()
 	.min(1)
 	.max(512)
 	.refine((s) => s !== '.' && s !== '..' && !/[\\/?#%\u0000-\u001f]/.test(s));
+// Subscriber lookup also accepts an email. Reserved characters in its
+// local part are safe once the entire address is encoded as one segment.
+export const subscriberId = z.union([
+	pathId,
+	z
+		.email({ pattern: z.regexes.html5Email })
+		.max(254)
+		.regex(z.regexes.rfc5322Email),
+]);
 const numeric = z.union([
 	z.number(),
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
@@ -593,16 +602,22 @@ const inEmailFilter = z.strictObject({
 			'subscriber.tags',
 			'subscriber.upgrade_date',
 		]),
-		z.string(),
+		z.string().regex(/^subscriber\.metadata\..+$/),
 	]),
 	operator: inOperator,
 	value: z.string(),
 });
-const inEmailFilterGroup = z.strictObject({
-	filters: z.array(inEmailFilter),
-	groups: z.array(z.json()),
-	predicate: z.enum(['and', 'or']),
-});
+export type EmailFilterGroup = {
+	filters: z.infer<typeof inEmailFilter>[];
+	groups: EmailFilterGroup[];
+	predicate: 'and' | 'or';
+};
+const inEmailFilterGroup: z.ZodType<EmailFilterGroup, EmailFilterGroup> =
+	z.strictObject({
+		filters: z.array(inEmailFilter),
+		groups: z.array(z.lazy(() => inEmailFilterGroup)),
+		predicate: z.enum(['and', 'or']),
+	});
 const inNewsletterEmailTemplate = z.enum([
 	'classic',
 	'custom',
@@ -1478,6 +1493,16 @@ const outUserPage = z.looseObject({
 const outWebhookStatus = z.string();
 const outWebhook = z.object({
 	id: z.string(),
+	// The private subscription handler needs the exact receiver URL. Public
+	// reads omit userinfo, query credentials, fragments and opaque path tokens.
+	url: z
+		.url({ protocol: /^https?$/ })
+		.transform((raw) => {
+			const receiver = new URL(raw);
+			const path = receiver.pathname.replace(/[^/]{24,}/g, '[redacted]');
+			return receiver.origin + path;
+		})
+		.nullish(),
 	creation_date: z.string().nullish(),
 	status: outWebhookStatus.nullish(),
 	event_types: z.array(outExternalEventType).nullish(),
@@ -1778,7 +1803,7 @@ export const buttondownEndpointInputSchemas = {
 		date__end: z.string().optional(),
 		date__start: z.string().optional(),
 		domain: z.array(z.string()).optional(),
-		email_address: z.union([z.email(), z.array(z.email())]).optional(),
+		email_address: z.union([z.string(), z.array(z.string())]).optional(),
 		expand: z
 			.array(z.enum(['stripe_customer', 'stripe_subscription']))
 			.optional(),
@@ -1843,7 +1868,7 @@ export const buttondownEndpointInputSchemas = {
 					'risk_score',
 					'-risk_score',
 				]),
-				z.json(),
+				z.string().regex(/^-?metadata:.+$/),
 			])
 			.optional(),
 		price: z.array(z.string()).optional(),
@@ -1876,30 +1901,30 @@ export const buttondownEndpointInputSchemas = {
 		page: z.number().int().optional(),
 	}),
 	'subscribers.get': z.strictObject({
-		id_or_email: pathId,
+		id_or_email: subscriberId,
 		expand: z
 			.array(z.enum(['stripe_customer', 'stripe_subscription']))
 			.optional(),
 	}),
-	'subscribers.remove': z.strictObject({ id_or_email: pathId }),
+	'subscribers.remove': z.strictObject({ id_or_email: subscriberId }),
 	'subscribers.update': z.strictObject({
-		id_or_email: pathId,
+		id_or_email: subscriberId,
 		body: inSubscriberUpdateInput,
 	}),
 	'subscribers.sendEmail': z.strictObject({
-		id_or_email: pathId,
+		id_or_email: subscriberId,
 		email_id: pathId,
 	}),
 	'subscribers.referrals': z.strictObject({
-		id_or_email: pathId,
+		id_or_email: subscriberId,
 		page: z.number().int().optional(),
 	}),
 	'subscribers.automations': z.strictObject({
-		id_or_email: pathId,
+		id_or_email: subscriberId,
 		page: z.number().int().optional(),
 	}),
 	'subscribers.updateAutomation': z.strictObject({
-		id_or_email: pathId,
+		id_or_email: subscriberId,
 		automation_attempt_id: pathId,
 		body: inAutomationAttemptUpdateInput,
 	}),

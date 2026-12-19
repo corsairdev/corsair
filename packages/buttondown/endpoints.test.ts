@@ -1,9 +1,12 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta, endpointSchemas } from './endpoints';
+import { routes } from './endpoints/routes';
 import { buttondown } from './index';
 
 type Id = keyof typeof endpointMeta;
@@ -26,13 +29,22 @@ const plugin = buttondown({
 	permissions: { mode: 'open' },
 });
 const api = createCorsair({ plugins: [plugin] }).buttondown.api;
-type Methods = Record<
-	string,
-	Record<string, (args: object) => Promise<unknown>>
->;
-function call(id: Id, args: object) {
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function call(id: Id, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
-	return (api as unknown as Methods)[group!]![action!]!(args);
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 const mock = jest
 	.spyOn(globalThis, 'fetch')
@@ -58,20 +70,23 @@ it.each(cases)(
 		expect(url.origin + url.pathname).toBe(
 			'https://api.buttondown.com/v1' + c.path,
 		);
+		// Identify path variables from the template, independent of the query
+		// the transport sent. The full path is checked against the fixture above.
+		const pathNames = new Set(
+			Array.from(routes[c.id].path.matchAll(/\{(\w+)\}/g), (match) => match[1]),
+		);
+		const expected = new URLSearchParams();
 		for (const [name, value] of Object.entries(c.args)) {
-			if (
-				name === 'body' ||
-				value == null ||
-				(!url.searchParams.has(name) &&
-					!['page', 'limit', 'pageSize', 'page_size'].includes(name))
-			)
-				continue;
-			expect(url.searchParams.getAll(name)).toEqual(
-				(Array.isArray(value) ? value : [value]).map((item) =>
+			if (name === 'body' || value == null || pathNames.has(name)) continue;
+			for (const item of Array.isArray(value) ? value : [value])
+				expected.append(
+					name,
 					typeof item === 'object' ? JSON.stringify(item) : String(item),
-				),
-			);
+				);
 		}
+		expected.sort();
+		url.searchParams.sort();
+		expect([...url.searchParams]).toEqual([...expected]);
 		expect(init).toMatchObject({
 			method: c.method,
 			redirect: 'manual',
@@ -143,11 +158,11 @@ it.each([301, 401, 403, 429, 500])(
 	async (status) => {
 		const c = cases.find((x) => x.risk === 'destructive')!;
 		mock.mockResolvedValueOnce(
-			new Response(key, { status, headers: { 'Retry-After': '7' } }),
+			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
 		const error = await call(c.id, c.args).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
-		expect(error).toMatchObject({ status, retryAfter: 7000 });
+		expect(error).toMatchObject({ status, retryAfter: 120000 });
 		expect(JSON.stringify(error)).not.toContain(key);
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
@@ -178,4 +193,111 @@ it('keeps public archive reads credential-free but requires a key for ping', asy
 	).toBe(false);
 	await expect(client.service.ping({})).rejects.toThrow();
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('validates subscriber filters at every depth in both segments and email audiences', () => {
+	const leaf = {
+		filters: [
+			{ field: 'subscriber.status', operator: 'equals', value: 'regular' },
+		],
+		groups: [],
+		predicate: 'and',
+	};
+	for (const child of [
+		leaf,
+		null,
+		{ ...leaf, filters: [null] },
+		{ ...leaf, groups: [null] },
+		{ ...leaf, predicate: 'xor' },
+	]) {
+		const filters = { ...leaf, groups: [{ ...leaf, groups: [child] }] };
+		expect(
+			endpointSchemas['segments.create'].input.safeParse({
+				body: { name: 'Audience', filters },
+			}).success,
+		).toBe(child === leaf);
+		expect(
+			endpointSchemas['emails.create'].input.safeParse({
+				body: { subject: 'News', filters },
+			}).success,
+		).toBe(child === leaf);
+	}
+});
+it('supports substring queries and metadata ordering without weakening email writes', async () => {
+	for (const email_address of ['@example.org', ['@example.org', 'reader']]) {
+		mock.mockResolvedValueOnce(Response.json({ count: 0, results: [] }));
+		await api.subscribers.list({ email_address, ordering: '-metadata:role' });
+		const params = new URL(String(mock.mock.calls.at(-1)?.[0])).searchParams;
+		expect(params.getAll('email_address')).toEqual([email_address].flat());
+		expect(params.get('ordering')).toBe('-metadata:role');
+	}
+	for (const ordering of [{}, true, 1, 'metadata:', 'bogus']) {
+		expect(
+			endpointSchemas['subscribers.list'].input.safeParse({ ordering }).success,
+		).toBe(false);
+	}
+	const body = { email_address: '@example.org' };
+	expect(
+		endpointSchemas['subscribers.create'].input.safeParse({ body }).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['subscribers.update'].input.safeParse({
+			body,
+			id_or_email: 'sub_1',
+		}).success,
+	).toBe(false);
+});
+it.each([
+	'subscribers.get',
+	'subscribers.update',
+	'subscribers.remove',
+] as const)(
+	'encodes email punctuation as a single path segment for %s',
+	async (id) => {
+		const c = cases.find((item) => item.id === id)!;
+		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		await call(id, { ...c.args, id_or_email: 'reader#news@example.org' });
+		expect(mock.mock.calls[0]?.[0]).toBe(
+			'https://api.buttondown.com/v1/subscribers/reader%23news%40example.org',
+		);
+	},
+);
+it('returns webhook destinations without signing keys or URL credentials', async () => {
+	for (const id of ['webhooks.list', 'webhooks.get'] as const) {
+		const c = cases.find((item) => item.id === id)!;
+		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		const receiver = { url: 'https://my.api/webhook' };
+		expect(await call(id, c.args)).toMatchObject(
+			id === 'webhooks.list' ? { results: [receiver] } : receiver,
+		);
+	}
+	mock.mockResolvedValueOnce(
+		Response.json({
+			id: 'web_1',
+			url: 'https://user:pass@my.api/webhook?secret=value#fragment',
+			signing_key: key,
+		}),
+	);
+	await expect(api.webhooks.get({ id: 'web_1' })).resolves.toEqual({
+		id: 'web_1',
+		url: 'https://my.api/webhook',
+	});
+});
+it('reports import failure reasons without exposing raw email content or credentials', async () => {
+	const item = {
+		id: 'import_1',
+		type: 'archive_import',
+		status: 'failed',
+		error_message: 'Invalid CSV header: reader@example.org ' + key,
+	};
+	mock
+		.mockResolvedValueOnce(Response.json(item))
+		.mockResolvedValueOnce(Response.json({ count: 1, results: [item] }));
+	const expected = { error_message: 'Invalid CSV header: [redacted]' };
+	await expect(api.imports.get({ id: item.id })).resolves.toMatchObject(
+		expected,
+	);
+	await expect(api.imports.list({})).resolves.toMatchObject({
+		results: [expected],
+	});
 });

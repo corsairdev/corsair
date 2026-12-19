@@ -116,7 +116,7 @@ pnpm add @corsair-dev/buttondown
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store a Buttondown API key for each tenant or account before its first call.
 
 ## Webhooks
 

@@ -107,6 +107,7 @@ const eventSchema = z.object({
 	}),
 });
 
+// Webhook bodies are untrusted until the event parser has checked their shape.
 function parse(body: unknown) {
 	try {
 		const parsed = eventSchema.safeParse(

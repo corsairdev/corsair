@@ -10,6 +10,7 @@ const pageSchema = z.object({
 	next: z.string().nullish(),
 });
 type Context = { key: string };
+// JavaScript can throw arbitrary values. Only narrow recognized errors before reading their fields.
 const missing = (e: unknown) => e instanceof ApiError && e.status === 404;
 export async function subscribe(
 	ctx: Context,
@@ -32,15 +33,15 @@ export async function subscribe(
 		status: 'enabled',
 		event_types: Object.keys(events),
 	};
-	// Reconcile the previous ID or exact URL before creating anything. Do
-	// not follow pagination URLs with account credentials.
+	// Only a stored receiver ID authorizes rotation. A URL match alone may
+	// belong to a separately managed webhook on the same newsletter.
 	let id = current?.vendorId;
 	if (id) {
 		try {
 			const found = record.safeParse(
 				await send(ctx.key, 'webhooks.get', { id }),
 			);
-			if (!found.success || found.data.url !== target)
+			if (!found.success || found.data.id !== id || found.data.url !== target)
 				throw new Error('Buttondown receiver mismatch');
 		} catch (e) {
 			if (!missing(e)) throw e;
@@ -54,8 +55,11 @@ export async function subscribe(
 			);
 			if (!result.success)
 				throw new Error('Invalid Buttondown webhook listing');
-			id = result.data.results.find((x) => x.url === target)?.id;
-			if (id || !result.data.next) break;
+			if (result.data.results.some((x) => x.url === target))
+				throw new Error(
+					'An existing Buttondown receiver uses this URL. Verify ownership before registering.',
+				);
+			if (!result.data.next) break;
 			if (page === 100)
 				throw new Error('Incomplete Buttondown webhook listing');
 		}
