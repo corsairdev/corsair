@@ -1,0 +1,154 @@
+---
+title: "Zotero plugin"
+sidebarTitle: "Overview"
+description: "Search Zotero libraries, format citations and export bibliographies. Manage items, notes, tags, collections, saved searches and full-text indexes in personal and group libraries."
+---
+
+Use **Zotero** through Corsair: one client, typed API calls.
+
+Create a dedicated key under [Zotero API settings](https://www.zotero.org/settings/keys). Grant access to your personal library or the groups you need. Write access and note access are separate permissions. Use `keys.current` to see your numeric user ID and permissions. The key itself is omitted from the result. Zotero supports OAuth 1.0a for exchanging a grant for a key. This plugin accepts that key or a manually created one. A self-hosted SDK client can read public libraries without a key.
+
+Specify `libraryType` as `user` or `group`, and `libraryId` as the corresponding numeric ID. Find group IDs with `groups.list`. Use `items.list` with `q` to search titles and creators, or set `qmode` to `everything` for full text. Pass a list of `tag` or `itemType` filters to require every condition, or join alternatives with ` || ` in one string. Saved searches expose their conditions only.
+
+Each call returns `result` and any available `lastModifiedVersion`, `totalResults`, `nextStart` and `backoff` values. For the next page, repeat the same query with `start` set to `nextStart`. Use a limit of 1 to 100. Honor `backoff` in seconds before continuing. Zotero uses WebSockets for change notifications. To poll instead, pass the last completed library version as `since` to the version lists and `sync.deleted`. Save the new version only after processing all the pages.
+
+Use `metadata.template` for a new record. Create and batch-update operations take up to 50 records. Always inspect `result.failed` even when the HTTP status is 200. Its keys are zero-based positions in the submitted array. Error codes stay visible while server messages that can contain library data are omitted. For creation, pass a library version or a stable 32-character write token. If neither is supplied the plugin generates a new token for that call. On a timeout, check the library before trying again.
+
+Pass an object’s current `version` for an edit or single deletion. Use `libraryVersion` for bulk deletion. HTTP 412 means the version changed or the write token has already been used. Read again before deciding whether to retry. `items.update` replaces supplied arrays in full, including tags and collection membership. `items.replace` also clears omitted fields. Use `items.trashItem` for recoverable removal.
+
+To generate citations, request `include: ['data', 'citation']` and specify a CSL style such as `apa`. For BibTeX and RIS exports, set `topLevel: true` to exclude child notes and attachments that can leave a page with no references. Bibliographies use the entire matching set up to 150 items. Treat returned HTML as untrusted when displaying it.
+
+The plugin uses [Zotero Web API v3](https://www.zotero.org/support/dev/web_api/v3/). Attachment metadata and indexed full text are supported. Binary file transfer, desktop access and key revocation are outside this plugin.
+
+**What you get:**
+
+- 63 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zotero better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zotero better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zotero better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zotero better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zotero } from '@corsair-dev/zotero';
+
+export const corsair = createCorsair({
+	plugins: [
+		zotero({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Zotero API key before the first call: `pnpm corsair setup --plugin=zotero --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+zotero({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zotero',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find articles in a public group library**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zotero.api.items.list({
+	libraryType: 'group',
+	libraryId: 10885,
+	q: 'open source',
+	limit: 10,
+});
+```
+
+
+**Create a reading list in a personal library**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zotero.api.collections.create({
+	libraryType: 'user',
+	libraryId: 12345,
+	records: [{ name: 'Reading list' }],
+});
+```
+
+
+See the full list on the [API](/plugins/zotero/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zotero/api">
+    Every `zotero.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

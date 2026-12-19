@@ -1,0 +1,3482 @@
+---
+title: "Zotero API: Items"
+sidebarTitle: "Items"
+description: "Zotero API reference for Items: 20 `zotero.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zotero API reference](/plugins/zotero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bibliography
+
+`items.bibliography`
+
+Format up to 150 matching items as an XHTML bibliography.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.items.bibliography({
+	libraryType: 'user',
+	libraryId: 475425,
+	style: 'apa',
+	collectionKey: '9KH9TNSJ',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `q` | `string` | No | — |
+| `qmode` | `titleCreatorYear \| everything` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+| `itemKey` | `string[]` | No | — |
+| `includeTrashed` | `boolean` | No | — |
+| `since` | `number` | No | — |
+| `locale` | `string` | No | — |
+| `style` | `string` | No | — |
+| `linkwrap` | `boolean` | No | — |
+| `collectionKey` | `string` | No | — |
+| `topLevel` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+
+
+---
+
+## children
+
+`items.children`
+
+Find child notes and attachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.items.children({
+	libraryType: 'group',
+	libraryId: 10885,
+	itemKey: 'STWBVCMR',
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `itemKey` | `string` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `sort` | `dateAdded \| dateModified \| title \| creator \| itemType \| date \| publisher \| publicationTitle \| journalAbbreviation \| language \| accessDate \| libraryCatalog \| callNumber \| rights \| addedBy` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `titleCreatorYear \| everything` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+| `includeTrashed` | `boolean` | No | — |
+| `since` | `number` | No | — |
+| `locale` | `string` | No | — |
+| `style` | `string` | No | — |
+| `linkwrap` | `boolean` | No | — |
+| `include` | `(data \| bib \| citation \| bibtex \| biblatex \| bookmarks \| coins \| csljson \| csv \| mods \| refer \| rdf_bibliontology \| rdf_dc \| rdf_zotero \| ris \| tei \| wikipedia)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  key: string,
+  version: number,
+  library?: {
+    type: user | group,
+    id: number,
+    name?: string
+  },
+  meta?: {
+    numItems?: number,
+    numCollections?: number,
+    numChildren?: number | boolean,
+    creatorSummary?: string | null,
+    parsedDate?: string | null
+  },
+  data?: {
+    itemType: string,
+    creators?: {
+      creatorType: string,
+      name?: string,
+      firstName?: string,
+      lastName?: string
+    }[],
+    tags?: {
+      tag: string,
+      type?: 0 | 1
+    }[],
+    collections?: string[],
+    relations?: Record<string, string | string[]>,
+    parentItem?: string | false,
+    note?: string,
+    dateAdded?: string,
+    dateModified?: string,
+    contentType?: string,
+    linkMode?: string,
+    charset?: string,
+    filename?: string,
+    annotationType?: string,
+    annotationText?: string,
+    annotationColor?: string,
+    annotationPageLabel?: string,
+    annotationSortIndex?: string,
+    annotationPosition?: string,
+    annotationComment?: string,
+    DOI?: string,
+    ISBN?: string,
+    ISSN?: string,
+    PMCID?: string,
+    PMID?: string,
+    abstractNote?: string,
+    accessDate?: string,
+    applicationNumber?: string,
+    archive?: string,
+    archiveID?: string,
+    archiveLocation?: string,
+    artworkMedium?: string,
+    artworkSize?: string,
+    assignee?: string,
+    audioFileType?: string,
+    audioRecordingFormat?: string,
+    billNumber?: string,
+    blogTitle?: string,
+    bookTitle?: string,
+    callNumber?: string,
+    caseName?: string,
+    citationKey?: string,
+    code?: string,
+    codeNumber?: string,
+    codePages?: string,
+    codeVolume?: string,
+    committee?: string,
+    company?: string,
+    conferenceName?: string,
+    country?: string,
+    court?: string,
+    date?: string,
+    dateDecided?: string,
+    dateEnacted?: string,
+    dictionaryTitle?: string,
+    distributor?: string,
+    docketNumber?: string,
+    documentNumber?: string,
+    edition?: string,
+    encyclopediaTitle?: string,
+    episodeNumber?: string,
+    eventPlace?: string,
+    extra?: string,
+    filingDate?: string,
+    firstPage?: string,
+    format?: string,
+    forumTitle?: string,
+    genre?: string,
+    history?: string,
+    identifier?: string,
+    institution?: string,
+    interviewMedium?: string,
+    issue?: string,
+    issueDate?: string,
+    issuingAuthority?: string,
+    journalAbbreviation?: string,
+    label?: string,
+    language?: string,
+    legalStatus?: string,
+    legislativeBody?: string,
+    letterType?: string,
+    libraryCatalog?: string,
+    manuscriptType?: string,
+    mapType?: string,
+    meetingName?: string,
+    nameOfAct?: string,
+    network?: string,
+    numPages?: string,
+    number?: string,
+    numberOfVolumes?: string,
+    organization?: string,
+    originalDate?: string,
+    originalPlace?: string,
+    originalPublisher?: string,
+    pages?: string,
+    partNumber?: string,
+    partTitle?: string,
+    patentNumber?: string,
+    place?: string,
+    postType?: string,
+    presentationType?: string,
+    priorityDate?: string,
+    priorityNumbers?: string,
+    proceedingsTitle?: string,
+    programTitle?: string,
+    programmingLanguage?: string,
+    publicLawNumber?: string,
+    publicationTitle?: string,
+    publisher?: string,
+    references?: string,
+    reportNumber?: string,
+    reportType?: string,
+    reporter?: string,
+    reporterVolume?: string,
+    repository?: string,
+    repositoryLocation?: string,
+    rights?: string,
+    runningTime?: string,
+    scale?: string,
+    section?: string,
+    series?: string,
+    seriesNumber?: string,
+    seriesText?: string,
+    seriesTitle?: string,
+    session?: string,
+    sessionTitle?: string,
+    shortTitle?: string,
+    status?: string,
+    studio?: string,
+    subject?: string,
+    system?: string,
+    thesisType?: string,
+    title?: string,
+    type?: string,
+    university?: string,
+    url?: string,
+    versionNumber?: string,
+    videoRecordingFormat?: string,
+    volume?: string,
+    websiteTitle?: string,
+    websiteType?: string,
+    key?: string,
+    version?: number,
+    deleted?: boolean | number
+  },
+  bib?: string | null,
+  citation?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`items.create`
+
+Create one to fifty items. Check failed rows even on HTTP 200.
+
+**Risk:** `write`
+
+```ts
+await corsair.zotero.api.items.create({
+	libraryType: 'user',
+	libraryId: 12345,
+	libraryVersion: 5,
+	records: [{
+		itemType: 'book',
+		title: 'Reference',
+		tags: [],
+		collections: [],
+		relations: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `libraryVersion` | `number` | No | — |
+| `writeToken` | `string` | No | — |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  itemType: string,
+  creators?: {
+    creatorType: string,
+    name?: string,
+    firstName?: string,
+    lastName?: string
+  }[],
+  tags?: {
+    tag: string,
+    type?: 0 | 1
+  }[],
+  collections?: string[],
+  relations?: Record<string, string | string[]>,
+  parentItem?: string | false,
+  note?: string,
+  dateAdded?: string,
+  dateModified?: string,
+  contentType?: string,
+  linkMode?: string,
+  charset?: string,
+  filename?: string,
+  annotationType?: string,
+  annotationText?: string,
+  annotationColor?: string,
+  annotationPageLabel?: string,
+  annotationSortIndex?: string,
+  annotationPosition?: string,
+  annotationComment?: string,
+  DOI?: string,
+  ISBN?: string,
+  ISSN?: string,
+  PMCID?: string,
+  PMID?: string,
+  abstractNote?: string,
+  accessDate?: string,
+  applicationNumber?: string,
+  archive?: string,
+  archiveID?: string,
+  archiveLocation?: string,
+  artworkMedium?: string,
+  artworkSize?: string,
+  assignee?: string,
+  audioFileType?: string,
+  audioRecordingFormat?: string,
+  billNumber?: string,
+  blogTitle?: string,
+  bookTitle?: string,
+  callNumber?: string,
+  caseName?: string,
+  citationKey?: string,
+  code?: string,
+  codeNumber?: string,
+  codePages?: string,
+  codeVolume?: string,
+  committee?: string,
+  company?: string,
+  conferenceName?: string,
+  country?: string,
+  court?: string,
+  date?: string,
+  dateDecided?: string,
+  dateEnacted?: string,
+  dictionaryTitle?: string,
+  distributor?: string,
+  docketNumber?: string,
+  documentNumber?: string,
+  edition?: string,
+  encyclopediaTitle?: string,
+  episodeNumber?: string,
+  eventPlace?: string,
+  extra?: string,
+  filingDate?: string,
+  firstPage?: string,
+  format?: string,
+  forumTitle?: string,
+  genre?: string,
+  history?: string,
+  identifier?: string,
+  institution?: string,
+  interviewMedium?: string,
+  issue?: string,
+  issueDate?: string,
+  issuingAuthority?: string,
+  journalAbbreviation?: string,
+  label?: string,
+  language?: string,
+  legalStatus?: string,
+  legislativeBody?: string,
+  letterType?: string,
+  libraryCatalog?: string,
+  manuscriptType?: string,
+  mapType?: string,
+  meetingName?: string,
+  nameOfAct?: string,
+  network?: string,
+  numPages?: string,
+  number?: string,
+  numberOfVolumes?: string,
+  organization?: string,
+  originalDate?: string,
+  originalPlace?: string,
+  originalPublisher?: string,
+  pages?: string,
+  partNumber?: string,
+  partTitle?: string,
+  patentNumber?: string,
+  place?: string,
+  postType?: string,
+  presentationType?: string,
+  priorityDate?: string,
+  priorityNumbers?: string,
+  proceedingsTitle?: string,
+  programTitle?: string,
+  programmingLanguage?: string,
+  publicLawNumber?: string,
+  publicationTitle?: string,
+  publisher?: string,
+  references?: string,
+  reportNumber?: string,
+  reportType?: string,
+  reporter?: string,
+  reporterVolume?: string,
+  repository?: string,
+  repositoryLocation?: string,
+  rights?: string,
+  runningTime?: string,
+  scale?: string,
+  section?: string,
+  series?: string,
+  seriesNumber?: string,
+  seriesText?: string,
+  seriesTitle?: string,
+  session?: string,
+  sessionTitle?: string,
+  shortTitle?: string,
+  status?: string,
+  studio?: string,
+  subject?: string,
+  system?: string,
+  thesisType?: string,
+  title?: string,
+  type?: string,
+  university?: string,
+  url?: string,
+  versionNumber?: string,
+  videoRecordingFormat?: string,
+  volume?: string,
+  websiteTitle?: string,
+  websiteType?: string,
+  key?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  successful?: Record<string, {
+    key: string,
+    version: number,
+    library?: {
+      type: user | group,
+      id: number,
+      name?: string
+    },
+    meta?: {
+      numItems?: number,
+      numCollections?: number,
+      numChildren?: number | boolean,
+      creatorSummary?: string | null,
+      parsedDate?: string | null
+    },
+    data?: {
+      itemType: string,
+      creators?: {
+        creatorType: string,
+        name?: string,
+        firstName?: string,
+        lastName?: string
+      }[],
+      tags?: {
+        tag: string,
+        type?: 0 | 1
+      }[],
+      collections?: string[],
+      relations?: Record<string, string | string[]>,
+      parentItem?: string | false,
+      note?: string,
+      dateAdded?: string,
+      dateModified?: string,
+      contentType?: string,
+      linkMode?: string,
+      charset?: string,
+      filename?: string,
+      annotationType?: string,
+      annotationText?: string,
+      annotationColor?: string,
+      annotationPageLabel?: string,
+      annotationSortIndex?: string,
+      annotationPosition?: string,
+      annotationComment?: string,
+      DOI?: string,
+      ISBN?: string,
+      ISSN?: string,
+      PMCID?: string,
+      PMID?: string,
+      abstractNote?: string,
+      accessDate?: string,
+      applicationNumber?: string,
+      archive?: string,
+      archiveID?: string,
+      archiveLocation?: string,
+      artworkMedium?: string,
+      artworkSize?: string,
+      assignee?: string,
+      audioFileType?: string,
+      audioRecordingFormat?: string,
+      billNumber?: string,
+      blogTitle?: string,
+      bookTitle?: string,
+      callNumber?: string,
+      caseName?: string,
+      citationKey?: string,
+      code?: string,
+      codeNumber?: string,
+      codePages?: string,
+      codeVolume?: string,
+      committee?: string,
+      company?: string,
+      conferenceName?: string,
+      country?: string,
+      court?: string,
+      date?: string,
+      dateDecided?: string,
+      dateEnacted?: string,
+      dictionaryTitle?: string,
+      distributor?: string,
+      docketNumber?: string,
+      documentNumber?: string,
+      edition?: string,
+      encyclopediaTitle?: string,
+      episodeNumber?: string,
+      eventPlace?: string,
+      extra?: string,
+      filingDate?: string,
+      firstPage?: string,
+      format?: string,
+      forumTitle?: string,
+      genre?: string,
+      history?: string,
+      identifier?: string,
+      institution?: string,
+      interviewMedium?: string,
+      issue?: string,
+      issueDate?: string,
+      issuingAuthority?: string,
+      journalAbbreviation?: string,
+      label?: string,
+      language?: string,
+      legalStatus?: string,
+      legislativeBody?: string,
+      letterType?: string,
+      libraryCatalog?: string,
+      manuscriptType?: string,
+      mapType?: string,
+      meetingName?: string,
+      nameOfAct?: string,
+      network?: string,
+      numPages?: string,
+      number?: string,
+      numberOfVolumes?: string,
+      organization?: string,
+      originalDate?: string,
+      originalPlace?: string,
+      originalPublisher?: string,
+      pages?: string,
+      partNumber?: string,
+      partTitle?: string,
+      patentNumber?: string,
+      place?: string,
+      postType?: string,
+      presentationType?: string,
+      priorityDate?: string,
+      priorityNumbers?: string,
+      proceedingsTitle?: string,
+      programTitle?: string,
+      programmingLanguage?: string,
+      publicLawNumber?: string,
+      publicationTitle?: string,
+      publisher?: string,
+      references?: string,
+      reportNumber?: string,
+      reportType?: string,
+      reporter?: string,
+      reporterVolume?: string,
+      repository?: string,
+      repositoryLocation?: string,
+      rights?: string,
+      runningTime?: string,
+      scale?: string,
+      section?: string,
+      series?: string,
+      seriesNumber?: string,
+      seriesText?: string,
+      seriesTitle?: string,
+      session?: string,
+      sessionTitle?: string,
+      shortTitle?: string,
+      status?: string,
+      studio?: string,
+      subject?: string,
+      system?: string,
+      thesisType?: string,
+      title?: string,
+      type?: string,
+      university?: string,
+      url?: string,
+      versionNumber?: string,
+      videoRecordingFormat?: string,
+      volume?: string,
+      websiteTitle?: string,
+      websiteType?: string,
+      key?: string,
+      version?: number,
+      deleted?: boolean | number
+    },
+    bib?: string | null,
+    citation?: string | null
+  }>,
+  success?: Record<string, string>,
+  unchanged: Record<string, string>,
+  failed: Record<string, {
+    key?: string,
+    code: number | string
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`items.delete`
+
+Permanently remove one item at its last read version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zotero.api.items.delete({
+	libraryType: 'user',
+	libraryId: 12345,
+	itemKey: 'STWBVCMR',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `itemKey` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`items.deleteMany`
+
+Permanently remove up to fifty items at the last read library version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zotero.api.items.deleteMany({
+	libraryType: 'user',
+	libraryId: 12345,
+	keys: ['STWBVCMR'],
+	libraryVersion: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `keys` | `string[]` | Yes | — |
+| `libraryVersion` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`items.export`
+
+Export selected items as BibTeX, RIS, CSL JSON, CSV or another supported format.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.items.export({
+	libraryType: 'group',
+	libraryId: 10885,
+	limit: 5,
+	format: 'bibtex',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `q` | `string` | No | — |
+| `qmode` | `titleCreatorYear \| everything` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+| `itemKey` | `string[]` | No | — |
+| `includeTrashed` | `boolean` | No | — |
+| `since` | `number` | No | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | Yes | — |
+| `direction` | `asc \| desc` | No | — |
+| `sort` | `dateAdded \| dateModified \| title \| creator \| itemType \| date \| publisher \| publicationTitle \| journalAbbreviation \| language \| accessDate \| libraryCatalog \| callNumber \| rights \| addedBy` | No | — |
+| `format` | `bibtex \| biblatex \| bookmarks \| coins \| csljson \| csv \| mods \| refer \| rdf_bibliontology \| rdf_dc \| rdf_zotero \| ris \| tei \| wikipedia` | Yes | — |
+| `collectionKey` | `string` | No | — |
+| `topLevel` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+
+
+---
+
+## get
+
+`items.get`
+
+Read one item with its current object version.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.items.get({ libraryType: 'group', libraryId: 10885, itemKey: 'STWBVCMR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `itemKey` | `string` | Yes | — |
+| `locale` | `string` | No | — |
+| `style` | `string` | No | — |
+| `linkwrap` | `boolean` | No | — |
+| `include` | `(data \| bib \| citation \| bibtex \| biblatex \| bookmarks \| coins \| csljson \| csv \| mods \| refer \| rdf_bibliontology \| rdf_dc \| rdf_zotero \| ris \| tei \| wikipedia)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  key: string,
+  version: number,
+  library?: {
+    type: user | group,
+    id: number,
+    name?: string
+  },
+  meta?: {
+    numItems?: number,
+    numCollections?: number,
+    numChildren?: number | boolean,
+    creatorSummary?: string | null,
+    parsedDate?: string | null
+  },
+  data?: {
+    itemType: string,
+    creators?: {
+      creatorType: string,
+      name?: string,
+      firstName?: string,
+      lastName?: string
+    }[],
+    tags?: {
+      tag: string,
+      type?: 0 | 1
+    }[],
+    collections?: string[],
+    relations?: Record<string, string | string[]>,
+    parentItem?: string | false,
+    note?: string,
+    dateAdded?: string,
+    dateModified?: string,
+    contentType?: string,
+    linkMode?: string,
+    charset?: string,
+    filename?: string,
+    annotationType?: string,
+    annotationText?: string,
+    annotationColor?: string,
+    annotationPageLabel?: string,
+    annotationSortIndex?: string,
+    annotationPosition?: string,
+    annotationComment?: string,
+    DOI?: string,
+    ISBN?: string,
+    ISSN?: string,
+    PMCID?: string,
+    PMID?: string,
+    abstractNote?: string,
+    accessDate?: string,
+    applicationNumber?: string,
+    archive?: string,
+    archiveID?: string,
+    archiveLocation?: string,
+    artworkMedium?: string,
+    artworkSize?: string,
+    assignee?: string,
+    audioFileType?: string,
+    audioRecordingFormat?: string,
+    billNumber?: string,
+    blogTitle?: string,
+    bookTitle?: string,
+    callNumber?: string,
+    caseName?: string,
+    citationKey?: string,
+    code?: string,
+    codeNumber?: string,
+    codePages?: string,
+    codeVolume?: string,
+    committee?: string,
+    company?: string,
+    conferenceName?: string,
+    country?: string,
+    court?: string,
+    date?: string,
+    dateDecided?: string,
+    dateEnacted?: string,
+    dictionaryTitle?: string,
+    distributor?: string,
+    docketNumber?: string,
+    documentNumber?: string,
+    edition?: string,
+    encyclopediaTitle?: string,
+    episodeNumber?: string,
+    eventPlace?: string,
+    extra?: string,
+    filingDate?: string,
+    firstPage?: string,
+    format?: string,
+    forumTitle?: string,
+    genre?: string,
+    history?: string,
+    identifier?: string,
+    institution?: string,
+    interviewMedium?: string,
+    issue?: string,
+    issueDate?: string,
+    issuingAuthority?: string,
+    journalAbbreviation?: string,
+    label?: string,
+    language?: string,
+    legalStatus?: string,
+    legislativeBody?: string,
+    letterType?: string,
+    libraryCatalog?: string,
+    manuscriptType?: string,
+    mapType?: string,
+    meetingName?: string,
+    nameOfAct?: string,
+    network?: string,
+    numPages?: string,
+    number?: string,
+    numberOfVolumes?: string,
+    organization?: string,
+    originalDate?: string,
+    originalPlace?: string,
+    originalPublisher?: string,
+    pages?: string,
+    partNumber?: string,
+    partTitle?: string,
+    patentNumber?: string,
+    place?: string,
+    postType?: string,
+    presentationType?: string,
+    priorityDate?: string,
+    priorityNumbers?: string,
+    proceedingsTitle?: string,
+    programTitle?: string,
+    programmingLanguage?: string,
+    publicLawNumber?: string,
+    publicationTitle?: string,
+    publisher?: string,
+    references?: string,
+    reportNumber?: string,
+    reportType?: string,
+    reporter?: string,
+    reporterVolume?: string,
+    repository?: string,
+    repositoryLocation?: string,
+    rights?: string,
+    runningTime?: string,
+    scale?: string,
+    section?: string,
+    series?: string,
+    seriesNumber?: string,
+    seriesText?: string,
+    seriesTitle?: string,
+    session?: string,
+    sessionTitle?: string,
+    shortTitle?: string,
+    status?: string,
+    studio?: string,
+    subject?: string,
+    system?: string,
+    thesisType?: string,
+    title?: string,
+    type?: string,
+    university?: string,
+    url?: string,
+    versionNumber?: string,
+    videoRecordingFormat?: string,
+    volume?: string,
+    websiteTitle?: string,
+    websiteType?: string,
+    key?: string,
+    version?: number,
+    deleted?: boolean | number
+  },
+  bib?: string | null,
+  citation?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inCollection
+
+`items.inCollection`
+
+Search all items in one collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.items.inCollection({
+	libraryType: 'group',
+	libraryId: 10885,
+	collectionKey: '9KH9TNSJ',
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `collectionKey` | `string` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `sort` | `dateAdded \| dateModified \| title \| creator \| itemType \| date \| publisher \| publicationTitle \| journalAbbreviation \| language \| accessDate \| libraryCatalog \| callNumber \| rights \| addedBy` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `titleCreatorYear \| everything` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+| `itemKey` | `string[]` | No | — |
+| `includeTrashed` | `boolean` | No | — |
+| `since` | `number` | No | — |
+| `locale` | `string` | No | — |
+| `style` | `string` | No | — |
+| `linkwrap` | `boolean` | No | — |
+| `include` | `(data \| bib \| citation \| bibtex \| biblatex \| bookmarks \| coins \| csljson \| csv \| mods \| refer \| rdf_bibliontology \| rdf_dc \| rdf_zotero \| ris \| tei \| wikipedia)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  key: string,
+  version: number,
+  library?: {
+    type: user | group,
+    id: number,
+    name?: string
+  },
+  meta?: {
+    numItems?: number,
+    numCollections?: number,
+    numChildren?: number | boolean,
+    creatorSummary?: string | null,
+    parsedDate?: string | null
+  },
+  data?: {
+    itemType: string,
+    creators?: {
+      creatorType: string,
+      name?: string,
+      firstName?: string,
+      lastName?: string
+    }[],
+    tags?: {
+      tag: string,
+      type?: 0 | 1
+    }[],
+    collections?: string[],
+    relations?: Record<string, string | string[]>,
+    parentItem?: string | false,
+    note?: string,
+    dateAdded?: string,
+    dateModified?: string,
+    contentType?: string,
+    linkMode?: string,
+    charset?: string,
+    filename?: string,
+    annotationType?: string,
+    annotationText?: string,
+    annotationColor?: string,
+    annotationPageLabel?: string,
+    annotationSortIndex?: string,
+    annotationPosition?: string,
+    annotationComment?: string,
+    DOI?: string,
+    ISBN?: string,
+    ISSN?: string,
+    PMCID?: string,
+    PMID?: string,
+    abstractNote?: string,
+    accessDate?: string,
+    applicationNumber?: string,
+    archive?: string,
+    archiveID?: string,
+    archiveLocation?: string,
+    artworkMedium?: string,
+    artworkSize?: string,
+    assignee?: string,
+    audioFileType?: string,
+    audioRecordingFormat?: string,
+    billNumber?: string,
+    blogTitle?: string,
+    bookTitle?: string,
+    callNumber?: string,
+    caseName?: string,
+    citationKey?: string,
+    code?: string,
+    codeNumber?: string,
+    codePages?: string,
+    codeVolume?: string,
+    committee?: string,
+    company?: string,
+    conferenceName?: string,
+    country?: string,
+    court?: string,
+    date?: string,
+    dateDecided?: string,
+    dateEnacted?: string,
+    dictionaryTitle?: string,
+    distributor?: string,
+    docketNumber?: string,
+    documentNumber?: string,
+    edition?: string,
+    encyclopediaTitle?: string,
+    episodeNumber?: string,
+    eventPlace?: string,
+    extra?: string,
+    filingDate?: string,
+    firstPage?: string,
+    format?: string,
+    forumTitle?: string,
+    genre?: string,
+    history?: string,
+    identifier?: string,
+    institution?: string,
+    interviewMedium?: string,
+    issue?: string,
+    issueDate?: string,
+    issuingAuthority?: string,
+    journalAbbreviation?: string,
+    label?: string,
+    language?: string,
+    legalStatus?: string,
+    legislativeBody?: string,
+    letterType?: string,
+    libraryCatalog?: string,
+    manuscriptType?: string,
+    mapType?: string,
+    meetingName?: string,
+    nameOfAct?: string,
+    network?: string,
+    numPages?: string,
+    number?: string,
+    numberOfVolumes?: string,
+    organization?: string,
+    originalDate?: string,
+    originalPlace?: string,
+    originalPublisher?: string,
+    pages?: string,
+    partNumber?: string,
+    partTitle?: string,
+    patentNumber?: string,
+    place?: string,
+    postType?: string,
+    presentationType?: string,
+    priorityDate?: string,
+    priorityNumbers?: string,
+    proceedingsTitle?: string,
+    programTitle?: string,
+    programmingLanguage?: string,
+    publicLawNumber?: string,
+    publicationTitle?: string,
+    publisher?: string,
+    references?: string,
+    reportNumber?: string,
+    reportType?: string,
+    reporter?: string,
+    reporterVolume?: string,
+    repository?: string,
+    repositoryLocation?: string,
+    rights?: string,
+    runningTime?: string,
+    scale?: string,
+    section?: string,
+    series?: string,
+    seriesNumber?: string,
+    seriesText?: string,
+    seriesTitle?: string,
+    session?: string,
+    sessionTitle?: string,
+    shortTitle?: string,
+    status?: string,
+    studio?: string,
+    subject?: string,
+    system?: string,
+    thesisType?: string,
+    title?: string,
+    type?: string,
+    university?: string,
+    url?: string,
+    versionNumber?: string,
+    videoRecordingFormat?: string,
+    volume?: string,
+    websiteTitle?: string,
+    websiteType?: string,
+    key?: string,
+    version?: number,
+    deleted?: boolean | number
+  },
+  bib?: string | null,
+  citation?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## keys
+
+`items.keys`
+
+List items as object keys only.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.items.keys({ libraryType: 'group', libraryId: 10885, since: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `q` | `string` | No | — |
+| `qmode` | `titleCreatorYear \| everything` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+| `itemKey` | `string[]` | No | — |
+| `includeTrashed` | `boolean` | No | — |
+| `since` | `number` | No | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+
+
+---
+
+## list
+
+`items.list`
+
+Search a library by title, creator, full text, item type or tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.items.list({ libraryType: 'group', libraryId: 10885, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `sort` | `dateAdded \| dateModified \| title \| creator \| itemType \| date \| publisher \| publicationTitle \| journalAbbreviation \| language \| accessDate \| libraryCatalog \| callNumber \| rights \| addedBy` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `titleCreatorYear \| everything` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+| `itemKey` | `string[]` | No | — |
+| `includeTrashed` | `boolean` | No | — |
+| `since` | `number` | No | — |
+| `locale` | `string` | No | — |
+| `style` | `string` | No | — |
+| `linkwrap` | `boolean` | No | — |
+| `include` | `(data \| bib \| citation \| bibtex \| biblatex \| bookmarks \| coins \| csljson \| csv \| mods \| refer \| rdf_bibliontology \| rdf_dc \| rdf_zotero \| ris \| tei \| wikipedia)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  key: string,
+  version: number,
+  library?: {
+    type: user | group,
+    id: number,
+    name?: string
+  },
+  meta?: {
+    numItems?: number,
+    numCollections?: number,
+    numChildren?: number | boolean,
+    creatorSummary?: string | null,
+    parsedDate?: string | null
+  },
+  data?: {
+    itemType: string,
+    creators?: {
+      creatorType: string,
+      name?: string,
+      firstName?: string,
+      lastName?: string
+    }[],
+    tags?: {
+      tag: string,
+      type?: 0 | 1
+    }[],
+    collections?: string[],
+    relations?: Record<string, string | string[]>,
+    parentItem?: string | false,
+    note?: string,
+    dateAdded?: string,
+    dateModified?: string,
+    contentType?: string,
+    linkMode?: string,
+    charset?: string,
+    filename?: string,
+    annotationType?: string,
+    annotationText?: string,
+    annotationColor?: string,
+    annotationPageLabel?: string,
+    annotationSortIndex?: string,
+    annotationPosition?: string,
+    annotationComment?: string,
+    DOI?: string,
+    ISBN?: string,
+    ISSN?: string,
+    PMCID?: string,
+    PMID?: string,
+    abstractNote?: string,
+    accessDate?: string,
+    applicationNumber?: string,
+    archive?: string,
+    archiveID?: string,
+    archiveLocation?: string,
+    artworkMedium?: string,
+    artworkSize?: string,
+    assignee?: string,
+    audioFileType?: string,
+    audioRecordingFormat?: string,
+    billNumber?: string,
+    blogTitle?: string,
+    bookTitle?: string,
+    callNumber?: string,
+    caseName?: string,
+    citationKey?: string,
+    code?: string,
+    codeNumber?: string,
+    codePages?: string,
+    codeVolume?: string,
+    committee?: string,
+    company?: string,
+    conferenceName?: string,
+    country?: string,
+    court?: string,
+    date?: string,
+    dateDecided?: string,
+    dateEnacted?: string,
+    dictionaryTitle?: string,
+    distributor?: string,
+    docketNumber?: string,
+    documentNumber?: string,
+    edition?: string,
+    encyclopediaTitle?: string,
+    episodeNumber?: string,
+    eventPlace?: string,
+    extra?: string,
+    filingDate?: string,
+    firstPage?: string,
+    format?: string,
+    forumTitle?: string,
+    genre?: string,
+    history?: string,
+    identifier?: string,
+    institution?: string,
+    interviewMedium?: string,
+    issue?: string,
+    issueDate?: string,
+    issuingAuthority?: string,
+    journalAbbreviation?: string,
+    label?: string,
+    language?: string,
+    legalStatus?: string,
+    legislativeBody?: string,
+    letterType?: string,
+    libraryCatalog?: string,
+    manuscriptType?: string,
+    mapType?: string,
+    meetingName?: string,
+    nameOfAct?: string,
+    network?: string,
+    numPages?: string,
+    number?: string,
+    numberOfVolumes?: string,
+    organization?: string,
+    originalDate?: string,
+    originalPlace?: string,
+    originalPublisher?: string,
+    pages?: string,
+    partNumber?: string,
+    partTitle?: string,
+    patentNumber?: string,
+    place?: string,
+    postType?: string,
+    presentationType?: string,
+    priorityDate?: string,
+    priorityNumbers?: string,
+    proceedingsTitle?: string,
+    programTitle?: string,
+    programmingLanguage?: string,
+    publicLawNumber?: string,
+    publicationTitle?: string,
+    publisher?: string,
+    references?: string,
+    reportNumber?: string,
+    reportType?: string,
+    reporter?: string,
+    reporterVolume?: string,
+    repository?: string,
+    repositoryLocation?: string,
+    rights?: string,
+    runningTime?: string,
+    scale?: string,
+    section?: string,
+    series?: string,
+    seriesNumber?: string,
+    seriesText?: string,
+    seriesTitle?: string,
+    session?: string,
+    sessionTitle?: string,
+    shortTitle?: string,
+    status?: string,
+    studio?: string,
+    subject?: string,
+    system?: string,
+    thesisType?: string,
+    title?: string,
+    type?: string,
+    university?: string,
+    url?: string,
+    versionNumber?: string,
+    videoRecordingFormat?: string,
+    volume?: string,
+    websiteTitle?: string,
+    websiteType?: string,
+    key?: string,
+    version?: number,
+    deleted?: boolean | number
+  },
+  bib?: string | null,
+  citation?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publications
+
+`items.publications`
+
+Search a user’s My Publications items.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.items.publications({ userId: 475425, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `sort` | `dateAdded \| dateModified \| title \| creator \| itemType \| date \| publisher \| publicationTitle \| journalAbbreviation \| language \| accessDate \| libraryCatalog \| callNumber \| rights \| addedBy` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `titleCreatorYear \| everything` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+| `itemKey` | `string[]` | No | — |
+| `includeTrashed` | `boolean` | No | — |
+| `since` | `number` | No | — |
+| `locale` | `string` | No | — |
+| `style` | `string` | No | — |
+| `linkwrap` | `boolean` | No | — |
+| `include` | `(data \| bib \| citation \| bibtex \| biblatex \| bookmarks \| coins \| csljson \| csv \| mods \| refer \| rdf_bibliontology \| rdf_dc \| rdf_zotero \| ris \| tei \| wikipedia)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  key: string,
+  version: number,
+  library?: {
+    type: user | group,
+    id: number,
+    name?: string
+  },
+  meta?: {
+    numItems?: number,
+    numCollections?: number,
+    numChildren?: number | boolean,
+    creatorSummary?: string | null,
+    parsedDate?: string | null
+  },
+  data?: {
+    itemType: string,
+    creators?: {
+      creatorType: string,
+      name?: string,
+      firstName?: string,
+      lastName?: string
+    }[],
+    tags?: {
+      tag: string,
+      type?: 0 | 1
+    }[],
+    collections?: string[],
+    relations?: Record<string, string | string[]>,
+    parentItem?: string | false,
+    note?: string,
+    dateAdded?: string,
+    dateModified?: string,
+    contentType?: string,
+    linkMode?: string,
+    charset?: string,
+    filename?: string,
+    annotationType?: string,
+    annotationText?: string,
+    annotationColor?: string,
+    annotationPageLabel?: string,
+    annotationSortIndex?: string,
+    annotationPosition?: string,
+    annotationComment?: string,
+    DOI?: string,
+    ISBN?: string,
+    ISSN?: string,
+    PMCID?: string,
+    PMID?: string,
+    abstractNote?: string,
+    accessDate?: string,
+    applicationNumber?: string,
+    archive?: string,
+    archiveID?: string,
+    archiveLocation?: string,
+    artworkMedium?: string,
+    artworkSize?: string,
+    assignee?: string,
+    audioFileType?: string,
+    audioRecordingFormat?: string,
+    billNumber?: string,
+    blogTitle?: string,
+    bookTitle?: string,
+    callNumber?: string,
+    caseName?: string,
+    citationKey?: string,
+    code?: string,
+    codeNumber?: string,
+    codePages?: string,
+    codeVolume?: string,
+    committee?: string,
+    company?: string,
+    conferenceName?: string,
+    country?: string,
+    court?: string,
+    date?: string,
+    dateDecided?: string,
+    dateEnacted?: string,
+    dictionaryTitle?: string,
+    distributor?: string,
+    docketNumber?: string,
+    documentNumber?: string,
+    edition?: string,
+    encyclopediaTitle?: string,
+    episodeNumber?: string,
+    eventPlace?: string,
+    extra?: string,
+    filingDate?: string,
+    firstPage?: string,
+    format?: string,
+    forumTitle?: string,
+    genre?: string,
+    history?: string,
+    identifier?: string,
+    institution?: string,
+    interviewMedium?: string,
+    issue?: string,
+    issueDate?: string,
+    issuingAuthority?: string,
+    journalAbbreviation?: string,
+    label?: string,
+    language?: string,
+    legalStatus?: string,
+    legislativeBody?: string,
+    letterType?: string,
+    libraryCatalog?: string,
+    manuscriptType?: string,
+    mapType?: string,
+    meetingName?: string,
+    nameOfAct?: string,
+    network?: string,
+    numPages?: string,
+    number?: string,
+    numberOfVolumes?: string,
+    organization?: string,
+    originalDate?: string,
+    originalPlace?: string,
+    originalPublisher?: string,
+    pages?: string,
+    partNumber?: string,
+    partTitle?: string,
+    patentNumber?: string,
+    place?: string,
+    postType?: string,
+    presentationType?: string,
+    priorityDate?: string,
+    priorityNumbers?: string,
+    proceedingsTitle?: string,
+    programTitle?: string,
+    programmingLanguage?: string,
+    publicLawNumber?: string,
+    publicationTitle?: string,
+    publisher?: string,
+    references?: string,
+    reportNumber?: string,
+    reportType?: string,
+    reporter?: string,
+    reporterVolume?: string,
+    repository?: string,
+    repositoryLocation?: string,
+    rights?: string,
+    runningTime?: string,
+    scale?: string,
+    section?: string,
+    series?: string,
+    seriesNumber?: string,
+    seriesText?: string,
+    seriesTitle?: string,
+    session?: string,
+    sessionTitle?: string,
+    shortTitle?: string,
+    status?: string,
+    studio?: string,
+    subject?: string,
+    system?: string,
+    thesisType?: string,
+    title?: string,
+    type?: string,
+    university?: string,
+    url?: string,
+    versionNumber?: string,
+    videoRecordingFormat?: string,
+    volume?: string,
+    websiteTitle?: string,
+    websiteType?: string,
+    key?: string,
+    version?: number,
+    deleted?: boolean | number
+  },
+  bib?: string | null,
+  citation?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`items.replace`
+
+Replace a whole item. Omitted fields can be cleared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zotero.api.items.replace({
+	libraryType: 'user',
+	libraryId: 12345,
+	itemKey: 'STWBVCMR',
+	version: 3,
+	data: {
+		itemType: 'book',
+		title: 'New title',
+		tags: [],
+		collections: [],
+		relations: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `itemKey` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  itemType: string,
+  creators?: {
+    creatorType: string,
+    name?: string,
+    firstName?: string,
+    lastName?: string
+  }[],
+  tags?: {
+    tag: string,
+    type?: 0 | 1
+  }[],
+  collections?: string[],
+  relations?: Record<string, string | string[]>,
+  parentItem?: string | false,
+  note?: string,
+  dateAdded?: string,
+  dateModified?: string,
+  contentType?: string,
+  linkMode?: string,
+  charset?: string,
+  filename?: string,
+  annotationType?: string,
+  annotationText?: string,
+  annotationColor?: string,
+  annotationPageLabel?: string,
+  annotationSortIndex?: string,
+  annotationPosition?: string,
+  annotationComment?: string,
+  DOI?: string,
+  ISBN?: string,
+  ISSN?: string,
+  PMCID?: string,
+  PMID?: string,
+  abstractNote?: string,
+  accessDate?: string,
+  applicationNumber?: string,
+  archive?: string,
+  archiveID?: string,
+  archiveLocation?: string,
+  artworkMedium?: string,
+  artworkSize?: string,
+  assignee?: string,
+  audioFileType?: string,
+  audioRecordingFormat?: string,
+  billNumber?: string,
+  blogTitle?: string,
+  bookTitle?: string,
+  callNumber?: string,
+  caseName?: string,
+  citationKey?: string,
+  code?: string,
+  codeNumber?: string,
+  codePages?: string,
+  codeVolume?: string,
+  committee?: string,
+  company?: string,
+  conferenceName?: string,
+  country?: string,
+  court?: string,
+  date?: string,
+  dateDecided?: string,
+  dateEnacted?: string,
+  dictionaryTitle?: string,
+  distributor?: string,
+  docketNumber?: string,
+  documentNumber?: string,
+  edition?: string,
+  encyclopediaTitle?: string,
+  episodeNumber?: string,
+  eventPlace?: string,
+  extra?: string,
+  filingDate?: string,
+  firstPage?: string,
+  format?: string,
+  forumTitle?: string,
+  genre?: string,
+  history?: string,
+  identifier?: string,
+  institution?: string,
+  interviewMedium?: string,
+  issue?: string,
+  issueDate?: string,
+  issuingAuthority?: string,
+  journalAbbreviation?: string,
+  label?: string,
+  language?: string,
+  legalStatus?: string,
+  legislativeBody?: string,
+  letterType?: string,
+  libraryCatalog?: string,
+  manuscriptType?: string,
+  mapType?: string,
+  meetingName?: string,
+  nameOfAct?: string,
+  network?: string,
+  numPages?: string,
+  number?: string,
+  numberOfVolumes?: string,
+  organization?: string,
+  originalDate?: string,
+  originalPlace?: string,
+  originalPublisher?: string,
+  pages?: string,
+  partNumber?: string,
+  partTitle?: string,
+  patentNumber?: string,
+  place?: string,
+  postType?: string,
+  presentationType?: string,
+  priorityDate?: string,
+  priorityNumbers?: string,
+  proceedingsTitle?: string,
+  programTitle?: string,
+  programmingLanguage?: string,
+  publicLawNumber?: string,
+  publicationTitle?: string,
+  publisher?: string,
+  references?: string,
+  reportNumber?: string,
+  reportType?: string,
+  reporter?: string,
+  reporterVolume?: string,
+  repository?: string,
+  repositoryLocation?: string,
+  rights?: string,
+  runningTime?: string,
+  scale?: string,
+  section?: string,
+  series?: string,
+  seriesNumber?: string,
+  seriesText?: string,
+  seriesTitle?: string,
+  session?: string,
+  sessionTitle?: string,
+  shortTitle?: string,
+  status?: string,
+  studio?: string,
+  subject?: string,
+  system?: string,
+  thesisType?: string,
+  title?: string,
+  type?: string,
+  university?: string,
+  url?: string,
+  versionNumber?: string,
+  videoRecordingFormat?: string,
+  volume?: string,
+  websiteTitle?: string,
+  websiteType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`items.restore`
+
+Restore a trashed item.
+
+**Risk:** `write`
+
+```ts
+await corsair.zotero.api.items.restore({
+	libraryType: 'user',
+	libraryId: 12345,
+	itemKey: 'STWBVCMR',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `itemKey` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## top
+
+`items.top`
+
+Search only top-level items.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.items.top({ libraryType: 'group', libraryId: 10885, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `sort` | `dateAdded \| dateModified \| title \| creator \| itemType \| date \| publisher \| publicationTitle \| journalAbbreviation \| language \| accessDate \| libraryCatalog \| callNumber \| rights \| addedBy` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `titleCreatorYear \| everything` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+| `itemKey` | `string[]` | No | — |
+| `includeTrashed` | `boolean` | No | — |
+| `since` | `number` | No | — |
+| `locale` | `string` | No | — |
+| `style` | `string` | No | — |
+| `linkwrap` | `boolean` | No | — |
+| `include` | `(data \| bib \| citation \| bibtex \| biblatex \| bookmarks \| coins \| csljson \| csv \| mods \| refer \| rdf_bibliontology \| rdf_dc \| rdf_zotero \| ris \| tei \| wikipedia)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  key: string,
+  version: number,
+  library?: {
+    type: user | group,
+    id: number,
+    name?: string
+  },
+  meta?: {
+    numItems?: number,
+    numCollections?: number,
+    numChildren?: number | boolean,
+    creatorSummary?: string | null,
+    parsedDate?: string | null
+  },
+  data?: {
+    itemType: string,
+    creators?: {
+      creatorType: string,
+      name?: string,
+      firstName?: string,
+      lastName?: string
+    }[],
+    tags?: {
+      tag: string,
+      type?: 0 | 1
+    }[],
+    collections?: string[],
+    relations?: Record<string, string | string[]>,
+    parentItem?: string | false,
+    note?: string,
+    dateAdded?: string,
+    dateModified?: string,
+    contentType?: string,
+    linkMode?: string,
+    charset?: string,
+    filename?: string,
+    annotationType?: string,
+    annotationText?: string,
+    annotationColor?: string,
+    annotationPageLabel?: string,
+    annotationSortIndex?: string,
+    annotationPosition?: string,
+    annotationComment?: string,
+    DOI?: string,
+    ISBN?: string,
+    ISSN?: string,
+    PMCID?: string,
+    PMID?: string,
+    abstractNote?: string,
+    accessDate?: string,
+    applicationNumber?: string,
+    archive?: string,
+    archiveID?: string,
+    archiveLocation?: string,
+    artworkMedium?: string,
+    artworkSize?: string,
+    assignee?: string,
+    audioFileType?: string,
+    audioRecordingFormat?: string,
+    billNumber?: string,
+    blogTitle?: string,
+    bookTitle?: string,
+    callNumber?: string,
+    caseName?: string,
+    citationKey?: string,
+    code?: string,
+    codeNumber?: string,
+    codePages?: string,
+    codeVolume?: string,
+    committee?: string,
+    company?: string,
+    conferenceName?: string,
+    country?: string,
+    court?: string,
+    date?: string,
+    dateDecided?: string,
+    dateEnacted?: string,
+    dictionaryTitle?: string,
+    distributor?: string,
+    docketNumber?: string,
+    documentNumber?: string,
+    edition?: string,
+    encyclopediaTitle?: string,
+    episodeNumber?: string,
+    eventPlace?: string,
+    extra?: string,
+    filingDate?: string,
+    firstPage?: string,
+    format?: string,
+    forumTitle?: string,
+    genre?: string,
+    history?: string,
+    identifier?: string,
+    institution?: string,
+    interviewMedium?: string,
+    issue?: string,
+    issueDate?: string,
+    issuingAuthority?: string,
+    journalAbbreviation?: string,
+    label?: string,
+    language?: string,
+    legalStatus?: string,
+    legislativeBody?: string,
+    letterType?: string,
+    libraryCatalog?: string,
+    manuscriptType?: string,
+    mapType?: string,
+    meetingName?: string,
+    nameOfAct?: string,
+    network?: string,
+    numPages?: string,
+    number?: string,
+    numberOfVolumes?: string,
+    organization?: string,
+    originalDate?: string,
+    originalPlace?: string,
+    originalPublisher?: string,
+    pages?: string,
+    partNumber?: string,
+    partTitle?: string,
+    patentNumber?: string,
+    place?: string,
+    postType?: string,
+    presentationType?: string,
+    priorityDate?: string,
+    priorityNumbers?: string,
+    proceedingsTitle?: string,
+    programTitle?: string,
+    programmingLanguage?: string,
+    publicLawNumber?: string,
+    publicationTitle?: string,
+    publisher?: string,
+    references?: string,
+    reportNumber?: string,
+    reportType?: string,
+    reporter?: string,
+    reporterVolume?: string,
+    repository?: string,
+    repositoryLocation?: string,
+    rights?: string,
+    runningTime?: string,
+    scale?: string,
+    section?: string,
+    series?: string,
+    seriesNumber?: string,
+    seriesText?: string,
+    seriesTitle?: string,
+    session?: string,
+    sessionTitle?: string,
+    shortTitle?: string,
+    status?: string,
+    studio?: string,
+    subject?: string,
+    system?: string,
+    thesisType?: string,
+    title?: string,
+    type?: string,
+    university?: string,
+    url?: string,
+    versionNumber?: string,
+    videoRecordingFormat?: string,
+    volume?: string,
+    websiteTitle?: string,
+    websiteType?: string,
+    key?: string,
+    version?: number,
+    deleted?: boolean | number
+  },
+  bib?: string | null,
+  citation?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topInCollection
+
+`items.topInCollection`
+
+Search top-level items in one collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.items.topInCollection({
+	libraryType: 'group',
+	libraryId: 10885,
+	collectionKey: '9KH9TNSJ',
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `collectionKey` | `string` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `sort` | `dateAdded \| dateModified \| title \| creator \| itemType \| date \| publisher \| publicationTitle \| journalAbbreviation \| language \| accessDate \| libraryCatalog \| callNumber \| rights \| addedBy` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `titleCreatorYear \| everything` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+| `itemKey` | `string[]` | No | — |
+| `includeTrashed` | `boolean` | No | — |
+| `since` | `number` | No | — |
+| `locale` | `string` | No | — |
+| `style` | `string` | No | — |
+| `linkwrap` | `boolean` | No | — |
+| `include` | `(data \| bib \| citation \| bibtex \| biblatex \| bookmarks \| coins \| csljson \| csv \| mods \| refer \| rdf_bibliontology \| rdf_dc \| rdf_zotero \| ris \| tei \| wikipedia)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  key: string,
+  version: number,
+  library?: {
+    type: user | group,
+    id: number,
+    name?: string
+  },
+  meta?: {
+    numItems?: number,
+    numCollections?: number,
+    numChildren?: number | boolean,
+    creatorSummary?: string | null,
+    parsedDate?: string | null
+  },
+  data?: {
+    itemType: string,
+    creators?: {
+      creatorType: string,
+      name?: string,
+      firstName?: string,
+      lastName?: string
+    }[],
+    tags?: {
+      tag: string,
+      type?: 0 | 1
+    }[],
+    collections?: string[],
+    relations?: Record<string, string | string[]>,
+    parentItem?: string | false,
+    note?: string,
+    dateAdded?: string,
+    dateModified?: string,
+    contentType?: string,
+    linkMode?: string,
+    charset?: string,
+    filename?: string,
+    annotationType?: string,
+    annotationText?: string,
+    annotationColor?: string,
+    annotationPageLabel?: string,
+    annotationSortIndex?: string,
+    annotationPosition?: string,
+    annotationComment?: string,
+    DOI?: string,
+    ISBN?: string,
+    ISSN?: string,
+    PMCID?: string,
+    PMID?: string,
+    abstractNote?: string,
+    accessDate?: string,
+    applicationNumber?: string,
+    archive?: string,
+    archiveID?: string,
+    archiveLocation?: string,
+    artworkMedium?: string,
+    artworkSize?: string,
+    assignee?: string,
+    audioFileType?: string,
+    audioRecordingFormat?: string,
+    billNumber?: string,
+    blogTitle?: string,
+    bookTitle?: string,
+    callNumber?: string,
+    caseName?: string,
+    citationKey?: string,
+    code?: string,
+    codeNumber?: string,
+    codePages?: string,
+    codeVolume?: string,
+    committee?: string,
+    company?: string,
+    conferenceName?: string,
+    country?: string,
+    court?: string,
+    date?: string,
+    dateDecided?: string,
+    dateEnacted?: string,
+    dictionaryTitle?: string,
+    distributor?: string,
+    docketNumber?: string,
+    documentNumber?: string,
+    edition?: string,
+    encyclopediaTitle?: string,
+    episodeNumber?: string,
+    eventPlace?: string,
+    extra?: string,
+    filingDate?: string,
+    firstPage?: string,
+    format?: string,
+    forumTitle?: string,
+    genre?: string,
+    history?: string,
+    identifier?: string,
+    institution?: string,
+    interviewMedium?: string,
+    issue?: string,
+    issueDate?: string,
+    issuingAuthority?: string,
+    journalAbbreviation?: string,
+    label?: string,
+    language?: string,
+    legalStatus?: string,
+    legislativeBody?: string,
+    letterType?: string,
+    libraryCatalog?: string,
+    manuscriptType?: string,
+    mapType?: string,
+    meetingName?: string,
+    nameOfAct?: string,
+    network?: string,
+    numPages?: string,
+    number?: string,
+    numberOfVolumes?: string,
+    organization?: string,
+    originalDate?: string,
+    originalPlace?: string,
+    originalPublisher?: string,
+    pages?: string,
+    partNumber?: string,
+    partTitle?: string,
+    patentNumber?: string,
+    place?: string,
+    postType?: string,
+    presentationType?: string,
+    priorityDate?: string,
+    priorityNumbers?: string,
+    proceedingsTitle?: string,
+    programTitle?: string,
+    programmingLanguage?: string,
+    publicLawNumber?: string,
+    publicationTitle?: string,
+    publisher?: string,
+    references?: string,
+    reportNumber?: string,
+    reportType?: string,
+    reporter?: string,
+    reporterVolume?: string,
+    repository?: string,
+    repositoryLocation?: string,
+    rights?: string,
+    runningTime?: string,
+    scale?: string,
+    section?: string,
+    series?: string,
+    seriesNumber?: string,
+    seriesText?: string,
+    seriesTitle?: string,
+    session?: string,
+    sessionTitle?: string,
+    shortTitle?: string,
+    status?: string,
+    studio?: string,
+    subject?: string,
+    system?: string,
+    thesisType?: string,
+    title?: string,
+    type?: string,
+    university?: string,
+    url?: string,
+    versionNumber?: string,
+    videoRecordingFormat?: string,
+    volume?: string,
+    websiteTitle?: string,
+    websiteType?: string,
+    key?: string,
+    version?: number,
+    deleted?: boolean | number
+  },
+  bib?: string | null,
+  citation?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trash
+
+`items.trash`
+
+List items in the trash.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.items.trash({ libraryType: 'group', libraryId: 10885, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `sort` | `dateAdded \| dateModified \| title \| creator \| itemType \| date \| publisher \| publicationTitle \| journalAbbreviation \| language \| accessDate \| libraryCatalog \| callNumber \| rights \| addedBy` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `titleCreatorYear \| everything` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+| `itemKey` | `string[]` | No | — |
+| `includeTrashed` | `boolean` | No | — |
+| `since` | `number` | No | — |
+| `locale` | `string` | No | — |
+| `style` | `string` | No | — |
+| `linkwrap` | `boolean` | No | — |
+| `include` | `(data \| bib \| citation \| bibtex \| biblatex \| bookmarks \| coins \| csljson \| csv \| mods \| refer \| rdf_bibliontology \| rdf_dc \| rdf_zotero \| ris \| tei \| wikipedia)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  key: string,
+  version: number,
+  library?: {
+    type: user | group,
+    id: number,
+    name?: string
+  },
+  meta?: {
+    numItems?: number,
+    numCollections?: number,
+    numChildren?: number | boolean,
+    creatorSummary?: string | null,
+    parsedDate?: string | null
+  },
+  data?: {
+    itemType: string,
+    creators?: {
+      creatorType: string,
+      name?: string,
+      firstName?: string,
+      lastName?: string
+    }[],
+    tags?: {
+      tag: string,
+      type?: 0 | 1
+    }[],
+    collections?: string[],
+    relations?: Record<string, string | string[]>,
+    parentItem?: string | false,
+    note?: string,
+    dateAdded?: string,
+    dateModified?: string,
+    contentType?: string,
+    linkMode?: string,
+    charset?: string,
+    filename?: string,
+    annotationType?: string,
+    annotationText?: string,
+    annotationColor?: string,
+    annotationPageLabel?: string,
+    annotationSortIndex?: string,
+    annotationPosition?: string,
+    annotationComment?: string,
+    DOI?: string,
+    ISBN?: string,
+    ISSN?: string,
+    PMCID?: string,
+    PMID?: string,
+    abstractNote?: string,
+    accessDate?: string,
+    applicationNumber?: string,
+    archive?: string,
+    archiveID?: string,
+    archiveLocation?: string,
+    artworkMedium?: string,
+    artworkSize?: string,
+    assignee?: string,
+    audioFileType?: string,
+    audioRecordingFormat?: string,
+    billNumber?: string,
+    blogTitle?: string,
+    bookTitle?: string,
+    callNumber?: string,
+    caseName?: string,
+    citationKey?: string,
+    code?: string,
+    codeNumber?: string,
+    codePages?: string,
+    codeVolume?: string,
+    committee?: string,
+    company?: string,
+    conferenceName?: string,
+    country?: string,
+    court?: string,
+    date?: string,
+    dateDecided?: string,
+    dateEnacted?: string,
+    dictionaryTitle?: string,
+    distributor?: string,
+    docketNumber?: string,
+    documentNumber?: string,
+    edition?: string,
+    encyclopediaTitle?: string,
+    episodeNumber?: string,
+    eventPlace?: string,
+    extra?: string,
+    filingDate?: string,
+    firstPage?: string,
+    format?: string,
+    forumTitle?: string,
+    genre?: string,
+    history?: string,
+    identifier?: string,
+    institution?: string,
+    interviewMedium?: string,
+    issue?: string,
+    issueDate?: string,
+    issuingAuthority?: string,
+    journalAbbreviation?: string,
+    label?: string,
+    language?: string,
+    legalStatus?: string,
+    legislativeBody?: string,
+    letterType?: string,
+    libraryCatalog?: string,
+    manuscriptType?: string,
+    mapType?: string,
+    meetingName?: string,
+    nameOfAct?: string,
+    network?: string,
+    numPages?: string,
+    number?: string,
+    numberOfVolumes?: string,
+    organization?: string,
+    originalDate?: string,
+    originalPlace?: string,
+    originalPublisher?: string,
+    pages?: string,
+    partNumber?: string,
+    partTitle?: string,
+    patentNumber?: string,
+    place?: string,
+    postType?: string,
+    presentationType?: string,
+    priorityDate?: string,
+    priorityNumbers?: string,
+    proceedingsTitle?: string,
+    programTitle?: string,
+    programmingLanguage?: string,
+    publicLawNumber?: string,
+    publicationTitle?: string,
+    publisher?: string,
+    references?: string,
+    reportNumber?: string,
+    reportType?: string,
+    reporter?: string,
+    reporterVolume?: string,
+    repository?: string,
+    repositoryLocation?: string,
+    rights?: string,
+    runningTime?: string,
+    scale?: string,
+    section?: string,
+    series?: string,
+    seriesNumber?: string,
+    seriesText?: string,
+    seriesTitle?: string,
+    session?: string,
+    sessionTitle?: string,
+    shortTitle?: string,
+    status?: string,
+    studio?: string,
+    subject?: string,
+    system?: string,
+    thesisType?: string,
+    title?: string,
+    type?: string,
+    university?: string,
+    url?: string,
+    versionNumber?: string,
+    videoRecordingFormat?: string,
+    volume?: string,
+    websiteTitle?: string,
+    websiteType?: string,
+    key?: string,
+    version?: number,
+    deleted?: boolean | number
+  },
+  bib?: string | null,
+  citation?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trashItem
+
+`items.trashItem`
+
+Move an item to the trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zotero.api.items.trashItem({
+	libraryType: 'user',
+	libraryId: 12345,
+	itemKey: 'STWBVCMR',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `itemKey` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`items.update`
+
+Change specific item fields or replace its complete tags or collection membership list.
+
+**Risk:** `write`
+
+```ts
+await corsair.zotero.api.items.update({
+	libraryType: 'user',
+	libraryId: 12345,
+	itemKey: 'STWBVCMR',
+	version: 3,
+	data: { title: 'New title' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `itemKey` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  itemType?: string,
+  creators?: {
+    creatorType: string,
+    name?: string,
+    firstName?: string,
+    lastName?: string
+  }[],
+  tags?: {
+    tag: string,
+    type?: 0 | 1
+  }[],
+  collections?: string[],
+  relations?: Record<string, string | string[]>,
+  parentItem?: string | false,
+  note?: string,
+  dateAdded?: string,
+  dateModified?: string,
+  contentType?: string,
+  linkMode?: string,
+  charset?: string,
+  filename?: string,
+  annotationType?: string,
+  annotationText?: string,
+  annotationColor?: string,
+  annotationPageLabel?: string,
+  annotationSortIndex?: string,
+  annotationPosition?: string,
+  annotationComment?: string,
+  DOI?: string,
+  ISBN?: string,
+  ISSN?: string,
+  PMCID?: string,
+  PMID?: string,
+  abstractNote?: string,
+  accessDate?: string,
+  applicationNumber?: string,
+  archive?: string,
+  archiveID?: string,
+  archiveLocation?: string,
+  artworkMedium?: string,
+  artworkSize?: string,
+  assignee?: string,
+  audioFileType?: string,
+  audioRecordingFormat?: string,
+  billNumber?: string,
+  blogTitle?: string,
+  bookTitle?: string,
+  callNumber?: string,
+  caseName?: string,
+  citationKey?: string,
+  code?: string,
+  codeNumber?: string,
+  codePages?: string,
+  codeVolume?: string,
+  committee?: string,
+  company?: string,
+  conferenceName?: string,
+  country?: string,
+  court?: string,
+  date?: string,
+  dateDecided?: string,
+  dateEnacted?: string,
+  dictionaryTitle?: string,
+  distributor?: string,
+  docketNumber?: string,
+  documentNumber?: string,
+  edition?: string,
+  encyclopediaTitle?: string,
+  episodeNumber?: string,
+  eventPlace?: string,
+  extra?: string,
+  filingDate?: string,
+  firstPage?: string,
+  format?: string,
+  forumTitle?: string,
+  genre?: string,
+  history?: string,
+  identifier?: string,
+  institution?: string,
+  interviewMedium?: string,
+  issue?: string,
+  issueDate?: string,
+  issuingAuthority?: string,
+  journalAbbreviation?: string,
+  label?: string,
+  language?: string,
+  legalStatus?: string,
+  legislativeBody?: string,
+  letterType?: string,
+  libraryCatalog?: string,
+  manuscriptType?: string,
+  mapType?: string,
+  meetingName?: string,
+  nameOfAct?: string,
+  network?: string,
+  numPages?: string,
+  number?: string,
+  numberOfVolumes?: string,
+  organization?: string,
+  originalDate?: string,
+  originalPlace?: string,
+  originalPublisher?: string,
+  pages?: string,
+  partNumber?: string,
+  partTitle?: string,
+  patentNumber?: string,
+  place?: string,
+  postType?: string,
+  presentationType?: string,
+  priorityDate?: string,
+  priorityNumbers?: string,
+  proceedingsTitle?: string,
+  programTitle?: string,
+  programmingLanguage?: string,
+  publicLawNumber?: string,
+  publicationTitle?: string,
+  publisher?: string,
+  references?: string,
+  reportNumber?: string,
+  reportType?: string,
+  reporter?: string,
+  reporterVolume?: string,
+  repository?: string,
+  repositoryLocation?: string,
+  rights?: string,
+  runningTime?: string,
+  scale?: string,
+  section?: string,
+  series?: string,
+  seriesNumber?: string,
+  seriesText?: string,
+  seriesTitle?: string,
+  session?: string,
+  sessionTitle?: string,
+  shortTitle?: string,
+  status?: string,
+  studio?: string,
+  subject?: string,
+  system?: string,
+  thesisType?: string,
+  title?: string,
+  type?: string,
+  university?: string,
+  url?: string,
+  versionNumber?: string,
+  videoRecordingFormat?: string,
+  volume?: string,
+  websiteTitle?: string,
+  websiteType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`items.updateMany`
+
+Update up to fifty items using their individual keys and versions.
+
+**Risk:** `write`
+
+```ts
+await corsair.zotero.api.items.updateMany({
+	libraryType: 'user',
+	libraryId: 12345,
+	records: [{ title: 'New title', key: 'STWBVCMR', version: 3 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  itemType?: string,
+  creators?: {
+    creatorType: string,
+    name?: string,
+    firstName?: string,
+    lastName?: string
+  }[],
+  tags?: {
+    tag: string,
+    type?: 0 | 1
+  }[],
+  collections?: string[],
+  relations?: Record<string, string | string[]>,
+  parentItem?: string | false,
+  note?: string,
+  dateAdded?: string,
+  dateModified?: string,
+  contentType?: string,
+  linkMode?: string,
+  charset?: string,
+  filename?: string,
+  annotationType?: string,
+  annotationText?: string,
+  annotationColor?: string,
+  annotationPageLabel?: string,
+  annotationSortIndex?: string,
+  annotationPosition?: string,
+  annotationComment?: string,
+  DOI?: string,
+  ISBN?: string,
+  ISSN?: string,
+  PMCID?: string,
+  PMID?: string,
+  abstractNote?: string,
+  accessDate?: string,
+  applicationNumber?: string,
+  archive?: string,
+  archiveID?: string,
+  archiveLocation?: string,
+  artworkMedium?: string,
+  artworkSize?: string,
+  assignee?: string,
+  audioFileType?: string,
+  audioRecordingFormat?: string,
+  billNumber?: string,
+  blogTitle?: string,
+  bookTitle?: string,
+  callNumber?: string,
+  caseName?: string,
+  citationKey?: string,
+  code?: string,
+  codeNumber?: string,
+  codePages?: string,
+  codeVolume?: string,
+  committee?: string,
+  company?: string,
+  conferenceName?: string,
+  country?: string,
+  court?: string,
+  date?: string,
+  dateDecided?: string,
+  dateEnacted?: string,
+  dictionaryTitle?: string,
+  distributor?: string,
+  docketNumber?: string,
+  documentNumber?: string,
+  edition?: string,
+  encyclopediaTitle?: string,
+  episodeNumber?: string,
+  eventPlace?: string,
+  extra?: string,
+  filingDate?: string,
+  firstPage?: string,
+  format?: string,
+  forumTitle?: string,
+  genre?: string,
+  history?: string,
+  identifier?: string,
+  institution?: string,
+  interviewMedium?: string,
+  issue?: string,
+  issueDate?: string,
+  issuingAuthority?: string,
+  journalAbbreviation?: string,
+  label?: string,
+  language?: string,
+  legalStatus?: string,
+  legislativeBody?: string,
+  letterType?: string,
+  libraryCatalog?: string,
+  manuscriptType?: string,
+  mapType?: string,
+  meetingName?: string,
+  nameOfAct?: string,
+  network?: string,
+  numPages?: string,
+  number?: string,
+  numberOfVolumes?: string,
+  organization?: string,
+  originalDate?: string,
+  originalPlace?: string,
+  originalPublisher?: string,
+  pages?: string,
+  partNumber?: string,
+  partTitle?: string,
+  patentNumber?: string,
+  place?: string,
+  postType?: string,
+  presentationType?: string,
+  priorityDate?: string,
+  priorityNumbers?: string,
+  proceedingsTitle?: string,
+  programTitle?: string,
+  programmingLanguage?: string,
+  publicLawNumber?: string,
+  publicationTitle?: string,
+  publisher?: string,
+  references?: string,
+  reportNumber?: string,
+  reportType?: string,
+  reporter?: string,
+  reporterVolume?: string,
+  repository?: string,
+  repositoryLocation?: string,
+  rights?: string,
+  runningTime?: string,
+  scale?: string,
+  section?: string,
+  series?: string,
+  seriesNumber?: string,
+  seriesText?: string,
+  seriesTitle?: string,
+  session?: string,
+  sessionTitle?: string,
+  shortTitle?: string,
+  status?: string,
+  studio?: string,
+  subject?: string,
+  system?: string,
+  thesisType?: string,
+  title?: string,
+  type?: string,
+  university?: string,
+  url?: string,
+  versionNumber?: string,
+  videoRecordingFormat?: string,
+  volume?: string,
+  websiteTitle?: string,
+  websiteType?: string,
+  key: string,
+  version: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  successful?: Record<string, {
+    key: string,
+    version: number,
+    library?: {
+      type: user | group,
+      id: number,
+      name?: string
+    },
+    meta?: {
+      numItems?: number,
+      numCollections?: number,
+      numChildren?: number | boolean,
+      creatorSummary?: string | null,
+      parsedDate?: string | null
+    },
+    data?: {
+      itemType: string,
+      creators?: {
+        creatorType: string,
+        name?: string,
+        firstName?: string,
+        lastName?: string
+      }[],
+      tags?: {
+        tag: string,
+        type?: 0 | 1
+      }[],
+      collections?: string[],
+      relations?: Record<string, string | string[]>,
+      parentItem?: string | false,
+      note?: string,
+      dateAdded?: string,
+      dateModified?: string,
+      contentType?: string,
+      linkMode?: string,
+      charset?: string,
+      filename?: string,
+      annotationType?: string,
+      annotationText?: string,
+      annotationColor?: string,
+      annotationPageLabel?: string,
+      annotationSortIndex?: string,
+      annotationPosition?: string,
+      annotationComment?: string,
+      DOI?: string,
+      ISBN?: string,
+      ISSN?: string,
+      PMCID?: string,
+      PMID?: string,
+      abstractNote?: string,
+      accessDate?: string,
+      applicationNumber?: string,
+      archive?: string,
+      archiveID?: string,
+      archiveLocation?: string,
+      artworkMedium?: string,
+      artworkSize?: string,
+      assignee?: string,
+      audioFileType?: string,
+      audioRecordingFormat?: string,
+      billNumber?: string,
+      blogTitle?: string,
+      bookTitle?: string,
+      callNumber?: string,
+      caseName?: string,
+      citationKey?: string,
+      code?: string,
+      codeNumber?: string,
+      codePages?: string,
+      codeVolume?: string,
+      committee?: string,
+      company?: string,
+      conferenceName?: string,
+      country?: string,
+      court?: string,
+      date?: string,
+      dateDecided?: string,
+      dateEnacted?: string,
+      dictionaryTitle?: string,
+      distributor?: string,
+      docketNumber?: string,
+      documentNumber?: string,
+      edition?: string,
+      encyclopediaTitle?: string,
+      episodeNumber?: string,
+      eventPlace?: string,
+      extra?: string,
+      filingDate?: string,
+      firstPage?: string,
+      format?: string,
+      forumTitle?: string,
+      genre?: string,
+      history?: string,
+      identifier?: string,
+      institution?: string,
+      interviewMedium?: string,
+      issue?: string,
+      issueDate?: string,
+      issuingAuthority?: string,
+      journalAbbreviation?: string,
+      label?: string,
+      language?: string,
+      legalStatus?: string,
+      legislativeBody?: string,
+      letterType?: string,
+      libraryCatalog?: string,
+      manuscriptType?: string,
+      mapType?: string,
+      meetingName?: string,
+      nameOfAct?: string,
+      network?: string,
+      numPages?: string,
+      number?: string,
+      numberOfVolumes?: string,
+      organization?: string,
+      originalDate?: string,
+      originalPlace?: string,
+      originalPublisher?: string,
+      pages?: string,
+      partNumber?: string,
+      partTitle?: string,
+      patentNumber?: string,
+      place?: string,
+      postType?: string,
+      presentationType?: string,
+      priorityDate?: string,
+      priorityNumbers?: string,
+      proceedingsTitle?: string,
+      programTitle?: string,
+      programmingLanguage?: string,
+      publicLawNumber?: string,
+      publicationTitle?: string,
+      publisher?: string,
+      references?: string,
+      reportNumber?: string,
+      reportType?: string,
+      reporter?: string,
+      reporterVolume?: string,
+      repository?: string,
+      repositoryLocation?: string,
+      rights?: string,
+      runningTime?: string,
+      scale?: string,
+      section?: string,
+      series?: string,
+      seriesNumber?: string,
+      seriesText?: string,
+      seriesTitle?: string,
+      session?: string,
+      sessionTitle?: string,
+      shortTitle?: string,
+      status?: string,
+      studio?: string,
+      subject?: string,
+      system?: string,
+      thesisType?: string,
+      title?: string,
+      type?: string,
+      university?: string,
+      url?: string,
+      versionNumber?: string,
+      videoRecordingFormat?: string,
+      volume?: string,
+      websiteTitle?: string,
+      websiteType?: string,
+      key?: string,
+      version?: number,
+      deleted?: boolean | number
+    },
+    bib?: string | null,
+    citation?: string | null
+  }>,
+  success?: Record<string, string>,
+  unchanged: Record<string, string>,
+  failed: Record<string, {
+    key?: string,
+    code: number | string
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions
+
+`items.versions`
+
+List items as a key-to-version map for incremental sync.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.items.versions({ libraryType: 'group', libraryId: 10885, since: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `q` | `string` | No | — |
+| `qmode` | `titleCreatorYear \| everything` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+| `itemKey` | `string[]` | No | — |
+| `includeTrashed` | `boolean` | No | — |
+| `since` | `number` | No | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, number>` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+
+
+---
