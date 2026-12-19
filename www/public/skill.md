@@ -40,9 +40,8 @@ Look for `search` and `list_integrations` (some clients prefix them, e.g.
 Pick the URL:
 
 - **Your person already has one**, such as `https://yourname.lug.dev/work`
-  (they claimed it at https://corsair.dev/start, and it's listed at
-  https://hub.corsair.dev/me): use it. Each path (`/work`, `/personal`) is its
-  own link with its own apps and mode.
+  (it's listed at https://hub.corsair.dev/me, where they signed up): use it.
+  Each path (`/work`, `/personal`) is its own link with its own apps and mode.
 - **They don't, or don't know:** use `https://mcp.corsair.dev/mcp`. Its sign-in
   makes an account if they need one and asks which link to use.
 
@@ -128,7 +127,10 @@ so. Tell them in one line where that app gives out keys before they open the
 link. They paste it on Corsair's page, never in the chat.
 
 Some apps come back ready with no link: they run on Corsair's own account and
-each call costs Corsair credits (prices: https://corsair.dev/pricing).
+each call costs Corsair credits. Corsair's own tools work this way: Corsair
+People looks up people, companies and work emails, and Corsair Social reads
+creators and posts. `list_operations` shows each action's price; the plans and
+their monthly credits are at https://corsair.dev/pricing.
 
 ### Approvals and modes
 
