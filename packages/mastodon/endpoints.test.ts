@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
@@ -13,7 +15,7 @@ type Wire = {
 	args: object;
 	method: string;
 	path: string;
-	query: Record<string, string>;
+	query: Record<string, string | string[]>;
 	fixture: unknown;
 	body?: object;
 	risk: string;
@@ -25,15 +27,22 @@ type Wire = {
 const cases = require('./wire.json') as Record<Operation, Wire>;
 
 // Keep the wire fixtures independent of the plugin route builder.
-function invoke(name: Operation, args: object) {
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function invoke(name: Operation, args: object): Promise<unknown> {
 	const [group, action] = name.split('.');
-	const tree = api as unknown as Record<
-		string,
-		Record<string, (args: object) => Promise<unknown>>
-	>;
-	const fn = group && action && tree[group]?.[action];
-	if (!fn) throw new Error('Missing fixture endpoint');
-	return fn(args);
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 it('exercises every operation and example', () => {
 	expect(Object.keys(cases).sort()).toEqual(
@@ -69,7 +78,13 @@ for (const name of Object.keys(cases) as Operation[]) {
 		expect(url.origin + url.pathname).toBe(
 			'https://mastodon.social/api/' + path,
 		);
-		expect(Object.fromEntries(url.searchParams)).toEqual(query);
+		const params = new URLSearchParams();
+		for (const [key, values] of Object.entries(query)) {
+			for (const value of [values].flat()) params.append(key, value);
+		}
+		params.sort();
+		url.searchParams.sort();
+		expect([...url.searchParams]).toEqual([...params]);
 		expect(init?.method).toBe(method);
 		expect(init?.redirect).toBe('manual');
 		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
@@ -197,3 +212,53 @@ for (const { name, source, result } of examples)
 			mastodonEndpointSchemas[name].output.safeParse({ result }).success,
 		).toBe(true);
 	});
+
+it('accepts partial filter changes and keyword removals by ID', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	const edits = [
+		{ filter_action: 'hide' as const },
+		{
+			keywords_attributes: [
+				{ id: '34978', _destroy: true },
+				{ keyword: 'spoiler' },
+			],
+		},
+	];
+	for (const data of edits) {
+		wire.mockResolvedValueOnce(Response.json(cases['filters.update'].fixture));
+		await api.filters.update({ id: '25933', data });
+	}
+	expect(
+		wire.mock.calls.map(([, init]) => JSON.parse(String(init?.body))),
+	).toEqual(edits);
+	const input = mastodonEndpointSchemas['filters.update'].input;
+	for (const keyword of [
+		{ _destroy: true },
+		{ whole_word: true },
+		{ keyword: '' },
+	]) {
+		expect(
+			input.safeParse({ id: '25933', data: { keywords_attributes: [keyword] } })
+				.success,
+		).toBe(false);
+	}
+	expect(
+		mastodonEndpointSchemas['filters.create'].input.safeParse({
+			data: edits[0],
+		}).success,
+	).toBe(false);
+});
+it('requires source text on delete and rendered content on ordinary reads', () => {
+	const removed = cases['statuses.delete'].fixture;
+	const normal = cases['statuses.get'].fixture;
+	expect(
+		mastodonEndpointSchemas['statuses.delete'].output.safeParse({
+			result: normal,
+		}).success,
+	).toBe(false);
+	expect(
+		mastodonEndpointSchemas['statuses.get'].output.safeParse({
+			result: removed,
+		}).success,
+	).toBe(false);
+});

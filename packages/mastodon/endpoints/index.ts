@@ -92,6 +92,7 @@ const post = z.strictObject(create).refine(valid);
 const scheduledPost = z
 	.strictObject({ ...create, scheduled_at: time })
 	.refine(valid);
+const newKeyword = z.strictObject({ keyword: text, whole_word: flag });
 const filterBody = z.strictObject({
 	title: text,
 	context: z
@@ -99,14 +100,20 @@ const filterBody = z.strictObject({
 		.min(1),
 	filter_action: z.enum(['warn', 'hide', 'blur']).optional(),
 	expires_in: z.int().nonnegative().optional(),
+	keywords_attributes: z.array(newKeyword).optional(),
+});
+const filterUpdate = filterBody.partial().extend({
 	keywords_attributes: z
 		.array(
-			z.strictObject({
-				id: id.optional(),
-				keyword: text,
-				whole_word: flag,
-				_destroy: flag,
-			}),
+			z.union([
+				newKeyword.extend({ _destroy: z.literal(false).optional() }),
+				z.strictObject({
+					id,
+					keyword: text.optional(),
+					whole_word: flag,
+					_destroy: flag,
+				}),
+			]),
 		)
 		.optional(),
 });
@@ -606,8 +613,8 @@ const operations = {
 	),
 	'statuses.delete': operation(
 		z.strictObject({ id }),
-		r.status,
-		'Delete your post and return its contents.',
+		r.deletedStatus,
+		'Delete your post and return its source text.',
 		({ id, ...query }) => ({
 			path: `v1/statuses/${segment(id)}`,
 			query,
@@ -904,7 +911,7 @@ const operations = {
 		'write',
 	),
 	'filters.update': operation(
-		z.strictObject({ id, data: filterBody }),
+		z.strictObject({ id, data: filterUpdate }),
 		r.filter,
 		'Update a content filter with contexts and keywords.',
 		({ id, data, ...query }) => ({
@@ -1136,6 +1143,8 @@ function project<K extends keyof Operations[OperationId]>(field: K) {
 	};
 }
 // Preserve each ID's exact input/output pair after Object.fromEntries widens the keys.
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const mastodonEndpointSchemas = Object.fromEntries(
 	Object.entries(operations).map(([name, { input, output }]) => [
 		name,

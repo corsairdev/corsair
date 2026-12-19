@@ -68,7 +68,7 @@ pnpm add @corsair-dev/mastodon
 | `statuses.boostedBy` | `mastodon.api.statuses.boostedBy` | `read` | Read accounts that boosted a post. |
 | `statuses.context` | `mastodon.api.statuses.context` | `read` | Read a post’s ancestors and replies. |
 | `statuses.create` | `mastodon.api.statuses.create` | `destructive` | Publish a post, reply or poll. Reuse the idempotency key for the same submission. |
-| `statuses.delete` | `mastodon.api.statuses.delete` | `destructive` | Delete your post and return its contents. |
+| `statuses.delete` | `mastodon.api.statuses.delete` | `destructive` | Delete your post and return its source text. |
 | `statuses.favourite` | `mastodon.api.statuses.favourite` | `destructive` | Favourite a post. |
 | `statuses.favouritedBy` | `mastodon.api.statuses.favouritedBy` | `read` | Read accounts that favourited a post. |
 | `statuses.get` | `mastodon.api.statuses.get` | `read` | Read one visible post by local status ID. |

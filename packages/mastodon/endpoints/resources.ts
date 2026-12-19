@@ -89,6 +89,9 @@ const post = {
 	reblogged: flag.optional(),
 };
 export const status = entity({ ...post, reblog: entity(post).nullish() });
+export const deletedStatus = status
+	.omit({ content: true })
+	.extend({ text: str });
 export const scheduled = entity({
 	id,
 	scheduled_at: str,

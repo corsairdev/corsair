@@ -57,6 +57,7 @@ function cursors(link: string | null) {
 	}
 	return out;
 }
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function request(key: string, options: Request): Promise<unknown> {
 	const { method = 'GET', path, query, body } = options;
 	const url = new URL('https://mastodon.social/api/' + path);
