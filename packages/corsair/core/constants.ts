@@ -102,6 +102,7 @@ export const BaseProviders = [
 	'appveyor',
 	'appwrite',
 	'artificialanalysis',
+	'arxiv',
 	'aryn',
 	'asana',
 	'ascora',
@@ -1717,6 +1718,7 @@ export const ProviderDisplayNames = {
 	appveyor: 'AppVeyor',
 	appwrite: 'Appwrite',
 	artificialanalysis: 'Artificial Analysis',
+	arxiv: 'arXiv',
 	aryn: 'Aryn',
 	asana: 'Asana',
 	ascora: 'Ascora',
@@ -3339,6 +3341,7 @@ export type AllProviders =
 	| 'appveyor'
 	| 'appwrite'
 	| 'artificialanalysis'
+	| 'arxiv'
 	| 'aryn'
 	| 'asana'
 	| 'ascora'
