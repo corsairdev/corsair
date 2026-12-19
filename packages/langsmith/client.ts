@@ -19,6 +19,7 @@ function retryAfter(response: Response) {
 	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	credential: string,
 	request: Request,
@@ -84,6 +85,7 @@ export async function send(
 		return { status: response.status };
 	}
 	try {
+		// Keep the decoded value untrusted until its schema succeeds.
 		return (await response.json()) as unknown;
 	} catch {
 		throw new Error('Expected JSON from LangSmith.');

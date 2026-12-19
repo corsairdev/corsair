@@ -40,7 +40,7 @@ pnpm add @corsair-dev/langsmith
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Use a LangSmith API key and include a workspace ID for a multi-workspace key. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 

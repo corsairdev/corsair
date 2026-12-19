@@ -101,26 +101,33 @@ export function langsmith<const T extends LangSmithPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const value =
-				(await stored(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			// A saved connection and the factory defaults may identify different accounts.
+			// Never complete a partial saved connection with fields from the other source.
+			const saved = await Promise.all([
+				stored(() => ctx.keys?.get_api_key?.()),
+				stored(() => ctx.keys?.get_workspace_id?.()),
+				stored(() => ctx.keys?.get_region?.()),
+			]);
+			const [value, workspaceId, region] =
+				fallback && saved.every((field) => field == null)
+					? ([options.key, options.workspaceId, options.region] as const)
+					: saved;
+
 			if (!value?.trim() || /[\r\n]/.test(value))
 				throw new AuthMissingError('langsmith', 'api_key');
 			const key = value.trim();
-			const workspaceId =
-				(await stored(() => ctx.keys?.get_workspace_id?.())) ??
-				(fallback ? options.workspaceId : undefined);
 			if (
 				workspaceId &&
 				!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(workspaceId)
 			)
 				throw new AuthMissingError('langsmith', 'api_key');
-			const region =
-				(await stored(() => ctx.keys?.get_region?.())) ??
-				(fallback ? options.region : undefined);
 			if (region && !['us', 'eu', 'apac', 'aws', 'azure'].includes(region))
 				throw new AuthMissingError('langsmith', 'api_key');
-			return JSON.stringify({ key, workspaceId, region });
+			return JSON.stringify({
+				key,
+				workspaceId: workspaceId ?? undefined,
+				region: region ?? undefined,
+			});
 		},
 	};
 }

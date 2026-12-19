@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { operations } from './endpoints';
@@ -512,11 +514,11 @@ it.each([307, 401, 403, 404, 429, 500])(
 	'preserves HTTP %i and retry delay without leaks or replay',
 	async (status) => {
 		const mock = wire().mockResolvedValueOnce(
-			new Response(key, { status, headers: { 'Retry-After': '3' } }),
+			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
 		const failure: unknown = await cases[16]!.call().catch((e: unknown) => e);
 		expect(failure).toBeInstanceOf(ApiError);
-		expect(failure).toMatchObject({ status, retryAfter: 3000 });
+		expect(failure).toMatchObject({ status, retryAfter: 120000 });
 		expect(JSON.stringify(failure)).not.toContain(key);
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
@@ -542,8 +544,12 @@ function resolveKey(
 	hasExplicitAccount?: boolean,
 	saved?: string,
 ) {
+	// The builder only reads these getters. Other key-manager methods require
+	// a configured database and would make this isolation test depend on storage.
 	return build(
 		{
+			authType: 'api_key',
+			options: plugin.options,
 			tenantId,
 			hasExplicitAccount,
 			keys: {
@@ -551,13 +557,15 @@ function resolveKey(
 				get_workspace_id: async () => null,
 				get_region: async () => null,
 			},
-		} as unknown as Parameters<typeof build>[0],
+		} as Parameters<typeof build>[0],
 		'endpoint',
 	);
 }
-it('isolates account and tenant credentials and uses per-field defaults', async () => {
+it('keeps stored account fields separate from the factory defaults', async () => {
 	expect(JSON.parse(await resolveKey('default', false, 'stored'))).toEqual({
 		key: 'stored',
+	});
+	expect(JSON.parse(await resolveKey('default', false))).toMatchObject({
 		workspaceId: '018e4c7e-a9fb-7ef0-a5b6-6ea3a82e9327',
 		region: 'eu',
 	});
