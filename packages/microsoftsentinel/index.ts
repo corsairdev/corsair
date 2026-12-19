@@ -190,7 +190,13 @@ export function microsoftsentinel<
 			const tenant = ctx.tenantId ?? 'default';
 			const local = tenant === 'default' ? options : undefined;
 			// Before `key`: a one-click account never runs as the owner of a static token.
-			if (ctx.authType === 'managed') {
+			// Core leaves ctx.authType out when it has no account storage.
+			if (
+				ctx.authType === 'managed' ||
+				(ctx.authType === undefined && options.authType === 'managed')
+			) {
+				if (!ctx.keys)
+					throw new AuthMissingError('microsoftsentinel', 'managed');
 				return resolveManagedAccessToken(ctx, 'microsoftsentinel');
 			}
 			if (local?.key) return local.key;

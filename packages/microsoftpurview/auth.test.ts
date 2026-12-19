@@ -93,6 +93,17 @@ describe('microsoftpurview one-click sign-in', () => {
 		await expect(ctx._refreshAuth?.()).resolves.toBe('renewed-token');
 	});
 
+	it('asks for a sign-in when core has no account storage, even with a static key set', async () => {
+		await expect(
+			keyFor(plugin, { tenantId: 'default', hub: HUB }),
+		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
+	it('stays one-click when core leaves the auth type out', async () => {
+		const ctx = { ...account(3600), authType: undefined };
+		await expect(keyFor(plugin, ctx)).resolves.toBe('signed-in-token');
+	});
+
 	it('asks for a sign-in when the account has none, even with a static key set', async () => {
 		const ctx = account(3600);
 		ctx.stored.access = '';

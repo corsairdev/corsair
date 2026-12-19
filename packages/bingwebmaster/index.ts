@@ -140,7 +140,12 @@ export function bingwebmaster<const T extends BingwebmasterPluginOptions>(
 		keyBuilder: async (ctx: BingwebmasterKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			// Before `key`: a one-click account never runs as the owner of a static token.
-			if (ctx.authType === 'managed') {
+			// Core leaves ctx.authType out when it has no account storage.
+			if (
+				ctx.authType === 'managed' ||
+				(ctx.authType === undefined && options.authType === 'managed')
+			) {
+				if (!ctx.keys) throw new AuthMissingError('bingwebmaster', 'managed');
 				return resolveManagedAccessToken(ctx, 'bingwebmaster');
 			}
 			if (ctx.tenantId === 'default' && options.key) return options.key;

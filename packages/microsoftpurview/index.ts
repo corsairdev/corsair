@@ -147,7 +147,13 @@ export function microsoftpurview<const T extends MicrosoftPurviewPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: MicrosoftPurviewKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (ctx.authType === 'managed') {
+			// Core leaves ctx.authType out when it has no account storage.
+			if (
+				ctx.authType === 'managed' ||
+				(ctx.authType === undefined && options.authType === 'managed')
+			) {
+				if (!ctx.keys)
+					throw new AuthMissingError('microsoftpurview', 'managed');
 				return resolveManagedAccessToken(ctx, 'microsoftpurview');
 			}
 			if (ctx.authType === 'oauth_2') {
