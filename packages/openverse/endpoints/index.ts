@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { request } from '../client';
+import { report, request } from '../client';
 import type { OpenverseContext } from '../index';
 import type {
 	OpenverseEndpointInputs as Inputs,
@@ -33,6 +33,7 @@ function operation<K extends OpenverseOperation>(
 
 export const openverseEndpoints = {
 	images: {
+		report: operation('images.report', (a, key) => report(key, 'images', a)),
 		search: operation('images.search', (a, key) => request(key, 'images/', a)),
 		get: operation('images.get', (a, key) =>
 			request(key, 'images/' + a.id + '/'),
@@ -50,6 +51,7 @@ export const openverseEndpoints = {
 		),
 	},
 	audio: {
+		report: operation('audio.report', (a, key) => report(key, 'audio', a)),
 		search: operation('audio.search', (a, key) => request(key, 'audio/', a)),
 		get: operation('audio.get', (a, key) =>
 			request(key, 'audio/' + a.id + '/'),

@@ -1,18 +1,20 @@
 ---
 title: "Openverse plugin"
 sidebarTitle: "Overview"
-description: "Search openly licensed images and audio, find related works, check attribution, inspect sources and read API usage."
+description: "Search openly licensed images and audio, find related works, check attribution, inspect sources, check usage and report specific media issues."
 ---
 
 Use **Openverse** through Corsair: one client, typed API calls.
 
 Use `openverse()` for anonymous public reads. For higher limits, register an application in the [Openverse API](https://api.openverse.org/v1/). Supply its client ID as `clientId` and secret as `key`. The plugin exchanges these credentials for a short-lived bearer token. The API key connection represents a client credentials grant and needs no browser redirect.
 
-For search, use comma-separated values for license, format and source filters. Increase `page` up to `page_count`. Openverse caps accessible results. Refine your query for larger sets. Before reusing a work, check the original source and license. Return attribution to the creator and treat all media URLs as untrusted. This plugin never downloads media, registers applications or reports content.
+For search, use comma-separated values for license, format and source filters. Increase `page` up to `page_count`. Openverse caps accessible results. Refine your query for larger sets. Before reusing a work, check the original source and license. Return attribution to the creator and treat all media URLs as untrusted. This plugin never downloads media or registers applications.
+
+Reporting an image or audio track sends a real moderation request. Use a registered application and check the specific media item, reason and explanation before submitting. Use the dmca category only if authorized. Do not send test reports or retry an ambiguous response.
 
 **What you get:**
 
-- 11 typed API operations
+- 13 typed API operations
 
 ## Setup
 
@@ -110,9 +112,12 @@ await tenant.openverse.api.images.search({ q: 'piano', page_size: 1 });
 ```
 
 
-**Write**
+**`audio.report`**
 
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/openverse/api) reference._
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openverse.api.audio.report({ id: '00000000-0000-4000-8000-000000000000', reason: 'other', description: 'Describe the verified issue with this work.' });
+```
 
 
 See the full list on the [API](/plugins/openverse/api) page.

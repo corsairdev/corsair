@@ -122,3 +122,28 @@ export async function request(
 		if (v !== undefined) url.searchParams.set(k, String(v));
 	return read(url, { headers: key ? { Authorization: 'Bearer ' + key } : {} });
 }
+
+export async function report(
+	key: string,
+	medium: 'images' | 'audio',
+	payload: { id: string; reason: string; description: string },
+) {
+	if (!key) throw new AuthMissingError('openverse', 'api_key');
+	const { id, reason, description } = payload;
+	const result = await read(new URL(base + medium + '/' + id + '/report/'), {
+		method: 'POST',
+		headers: {
+			Authorization: 'Bearer ' + key,
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify({ identifier: id, reason, description }),
+	});
+	if (
+		!result ||
+		typeof result !== 'object' ||
+		!('identifier' in result) ||
+		result.identifier !== id
+	)
+		throw new Error('Unexpected Openverse report acknowledgement');
+	return result;
+}

@@ -61,6 +61,16 @@ export type OpenversePlugin<T extends OpenversePluginOptions> = CorsairPlugin<
 const read = (description: string) =>
 	({ riskLevel: 'read', description }) as const;
 const meta = {
+	'images.report': {
+		riskLevel: 'destructive',
+		description:
+			'Submit a moderation report for one image. This sends the explanation to Openverse.',
+	},
+	'audio.report': {
+		riskLevel: 'destructive',
+		description:
+			'Submit a moderation report for one audio track. This sends the explanation to Openverse.',
+	},
 	'images.search': read(
 		'Search openly licensed images by keyword, creator, license, source and format.',
 	),

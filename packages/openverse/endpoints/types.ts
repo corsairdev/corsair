@@ -69,7 +69,20 @@ const search = {
 	page_size: count.min(1).max(50).optional(),
 };
 
+const reason = z.enum(['mature', 'dmca', 'other']);
+const reportInput = z.strictObject({
+	id,
+	reason,
+	description: z.string().trim().min(1).max(500),
+});
+const receipt = z.object({
+	identifier: id,
+	reason,
+	description: z.string().nullish(),
+});
 export const OpenverseEndpointInputSchemas = {
+	'images.report': reportInput,
+	'audio.report': reportInput,
 	'images.search': z.strictObject({
 		...search,
 		aspect_ratio: term.optional(),
@@ -91,6 +104,8 @@ export const OpenverseEndpointInputSchemas = {
 	'account.rateLimit': z.strictObject({}),
 } as const;
 export const OpenverseEndpointOutputSchemas = {
+	'images.report': receipt,
+	'audio.report': receipt,
 	'images.search': page(image),
 	'images.get': image,
 	'images.related': page(image),

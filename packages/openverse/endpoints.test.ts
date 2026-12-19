@@ -443,3 +443,48 @@ it('refuses missing credentials on quota and incomplete client credentials on pu
 	await expect(partial.openverse.api.images.sources({})).rejects.toThrow();
 	expect(transport).not.toHaveBeenCalled();
 });
+
+const problem = {
+	id: '00000000-0000-4000-8000-000000000000',
+	reason: 'other',
+	description: 'Issue with metadata',
+} as const;
+it.each(['audio', 'images'] as const)(
+	'sends one authenticated %s report',
+	async (medium) => {
+		const client = createCorsair({
+			plugins: [openverse({ clientId: 'example', key: 'example-secret' })],
+		}).openverse.api;
+		const ack = {
+			identifier: problem.id,
+			reason: problem.reason,
+			description: problem.description,
+		};
+		transport
+			.mockResolvedValueOnce(
+				reply({
+					access_token: 'example-token',
+					token_type: 'Bearer',
+					expires_in: 3600,
+					scope: 'read write',
+				}),
+			)
+			.mockResolvedValueOnce(reply(ack));
+		expect(await client[medium].report(problem)).toEqual(ack);
+		expect(transport).toHaveBeenCalledTimes(2);
+		const [url, init] = transport.mock.calls[1]!;
+		expect(String(url)).toContain('/' + medium + '/' + problem.id + '/report/');
+		expect(init).toMatchObject({ method: 'POST', redirect: 'manual' });
+		expect(new Headers(init?.headers).get('authorization')).toBe(
+			'Bearer example-token',
+		);
+		expect(JSON.parse(String(init?.body))).toEqual(ack);
+	},
+);
+it('rejects anonymous and empty reports locally', async () => {
+	await expect(api.images.report(problem)).rejects.toThrow();
+	await expect(
+		api.audio.report({ ...problem, description: ' ' }),
+	).rejects.toThrow();
+	expect(transport).not.toHaveBeenCalled();
+});
