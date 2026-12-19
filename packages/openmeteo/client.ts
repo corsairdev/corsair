@@ -79,16 +79,30 @@ async function body(response: Response, limit: number) {
 	}
 }
 
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function json(url: URL): Promise<unknown> {
 	const response = await request(url, 'application/json');
 	const data = await body(response, maxJSON);
 	// A provider response must not expose the customer key, even on a 2xx.
 	const key = url.searchParams.get('apikey');
-	if (key && (data.includes(key) || data.includes(encodeURIComponent(key))))
-		throw new Error('Unexpected Open-Meteo response');
+	const encoded = key && encodeURIComponent(key);
+	let echoed = false;
+	// Inspect decoded field names and values, including escaped Unicode.
+	const containsKey = (text: string) =>
+		Boolean(key && (text.includes(key) || (encoded && text.includes(encoded))));
+	let result: unknown;
 	try {
-		return JSON.parse(data);
+		result = JSON.parse(data, (name, value: unknown) => {
+			if (
+				containsKey(name) ||
+				(typeof value === 'string' && containsKey(value))
+			)
+				echoed = true;
+			return value;
+		});
 	} catch {
 		throw new Error('Invalid JSON from Open-Meteo');
 	}
+	if (echoed) throw new Error('Unexpected Open-Meteo response');
+	return result;
 }

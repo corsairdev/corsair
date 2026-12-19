@@ -25,7 +25,7 @@ pnpm add @corsair-dev/openmeteo
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Configure a commercial Open-Meteo API key. The connection check consumes quota. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 

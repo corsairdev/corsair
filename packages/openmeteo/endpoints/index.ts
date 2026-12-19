@@ -18,6 +18,7 @@ type Endpoint<K extends OpenMeteoOperation> = CorsairEndpoint<
 >;
 function operation<K extends OpenMeteoOperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (args: OpenMeteoEndpointInputs[K], key: string) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (ctx, args) => {
@@ -28,6 +29,7 @@ function operation<K extends OpenMeteoOperation>(
 		const output = OpenMeteoEndpointOutputSchemas[id].safeParse(data);
 		if (!output.success)
 			throw new Error('Unexpected response for OpenMeteo ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as OpenMeteoEndpointOutputs[K];
 	};
 }

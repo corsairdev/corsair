@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { OpenMeteoOperation } from './index';
@@ -209,13 +211,22 @@ const cases: {
 		result: { elevation: [38] },
 	},
 ];
-function request(id: OpenMeteoOperation, input: object) {
-	const [group, method] = id.split('.');
-	const methods = api as unknown as Record<
-		string,
-		Record<string, (input: object) => Promise<unknown>>
-	>;
-	return methods[group!]![method!]!(input);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function request(id: OpenMeteoOperation, input: object): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(input);
 }
 function mock() {
 	return jest
@@ -347,10 +358,14 @@ function resolveKey(
 ) {
 	return build(
 		{
+			// The key builder only reads the credential getters below. The test omits the
+			// account manager's persistence methods because it has no backing database.
+			options: plugin.options,
+			authType: 'api_key',
 			tenantId,
 			hasExplicitAccount,
 			keys: { get_api_key: async () => saved },
-		} as unknown as Parameters<typeof build>[0],
+		} as Parameters<typeof build>[0],
 		'endpoint',
 	);
 }
@@ -476,6 +491,18 @@ it('does not return a credential echoed on an otherwise valid response', async (
 	mock().mockResolvedValueOnce(
 		Response.json({ ...forecast, request: '?apikey=fixture-only' }),
 	);
+	await expect(request(cases[0]!.id, cases[0]!.args)).rejects.toThrow(
+		'Unexpected Open-Meteo response',
+	);
+});
+
+it('rejects an escaped key in a successful JSON response', async () => {
+	const data = JSON.stringify({
+		...forecast,
+		timezone: 'fixture-only',
+	}).replace('fixture-only', 'fixture\\u002donly');
+	expect(data).not.toContain('fixture-only');
+	mock().mockResolvedValueOnce(new Response(data));
 	await expect(request(cases[0]!.id, cases[0]!.args)).rejects.toThrow(
 		'Unexpected Open-Meteo response',
 	);
