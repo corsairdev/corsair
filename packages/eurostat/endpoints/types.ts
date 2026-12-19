@@ -120,6 +120,7 @@ export const cube = z
 		dimension: z.record(text, axis),
 		value: z.union([z.record(cellKey, value), z.array(value)]),
 		status: z.union([text, z.record(cellKey, flag), z.array(flag)]).optional(),
+		// JSON-stat extensions are provider-defined and vary by dataset.
 		extension: z.record(text, z.unknown()).optional(),
 	})
 	.refine((data) => {
