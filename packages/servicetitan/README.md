@@ -84,7 +84,7 @@ pnpm add @corsair-dev/servicetitan
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store the client ID, client secret, application key and ServiceTitan tenant ID together.
 
 ## Webhooks
 

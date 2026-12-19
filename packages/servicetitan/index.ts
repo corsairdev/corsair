@@ -115,23 +115,26 @@ export function servicetitan<const T extends ServiceTitanPluginOptions>(
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
 
-			const field = async (
-				read: () => Promise<string | null | undefined> | undefined,
-				value?: string,
-			) => (await stored(read)) ?? (fallback ? value : undefined);
-			const clientId = await field(
-				() => ctx.keys?.get_client_id(),
-				options.clientId,
-			);
-			const secret = await field(() => ctx.keys?.get_api_key(), options.key);
-			const appKey = await field(() => ctx.keys?.get_app_key(), options.appKey);
-			const tenant = await field(
-				() => ctx.keys?.get_tenant_id(),
-				options.tenantId,
-			);
-			const environment =
-				(await field(() => ctx.keys?.get_environment(), options.environment)) ||
-				'production';
+			// A saved connection and the factory defaults may identify different accounts.
+			// Never complete a partial saved connection with fields from the other source.
+			const saved = await Promise.all([
+				stored(() => ctx.keys?.get_client_id?.()),
+				stored(() => ctx.keys?.get_api_key?.()),
+				stored(() => ctx.keys?.get_app_key?.()),
+				stored(() => ctx.keys?.get_tenant_id?.()),
+				stored(() => ctx.keys?.get_environment?.()),
+			]);
+			const [clientId, secret, appKey, tenant, environmentName] =
+				fallback && saved.every((field) => field == null)
+					? ([
+							options.clientId,
+							options.key,
+							options.appKey,
+							options.tenantId,
+							options.environment,
+						] as const)
+					: saved;
+			const environment = environmentName || 'production';
 			if (
 				!clientId ||
 				!secret ||

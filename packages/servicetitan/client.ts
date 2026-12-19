@@ -7,6 +7,7 @@ type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 // Each endpoint validates its own payload. The shared transport only serializes those different shapes.
 export type Options = {
 	method?: Method;
+	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	query?: Record<string, unknown>;
 	body?: unknown;
 	emptyStatus?: number;
@@ -141,6 +142,7 @@ export function tokenCache() {
 		secret: KeyObject;
 		app: KeyObject;
 		task: Promise<z.infer<typeof grant>>;
+		expiresAt: number;
 	};
 	const pending = new Map<string, Entry>();
 	return async (
@@ -159,23 +161,31 @@ export function tokenCache() {
 		const matches = (entry: Entry) =>
 			entry.secret.equals(secret) && entry.app.equals(app);
 		const existing = pending.get(id);
-		if (existing && matches(existing)) {
+		if (existing && matches(existing) && existing.expiresAt > Date.now()) {
 			const value = (await existing.task).access_token;
 			if (value !== refused) return value;
 			const renewed = pending.get(id);
-			if (renewed && renewed !== existing && matches(renewed))
+			if (
+				renewed &&
+				renewed !== existing &&
+				matches(renewed) &&
+				renewed.expiresAt > Date.now()
+			)
 				return (await renewed.task).access_token;
 		}
 		const start = Date.now();
 		const task = exchange(credentials);
-		pending.set(id, { secret, app, task });
+		const entry: Entry = { secret, app, task, expiresAt: Infinity };
+		pending.set(id, entry);
 		const discard = () => {
 			if (pending.get(id)?.task === task) pending.delete(id);
 		};
 		try {
 			const data = await task;
-			const ms =
-				Math.min(data.expires_in * 1000, 900000) - 30000 - (Date.now() - start);
+			// Timers can be delayed by idle runtimes. Check this deadline on every cache hit.
+			entry.expiresAt =
+				start + Math.min(data.expires_in * 1000, 900000) - 30000;
+			const ms = entry.expiresAt - Date.now();
 			if (ms > 0) setTimeout(discard, ms).unref();
 			else discard();
 			return data.access_token;
@@ -187,6 +197,7 @@ export function tokenCache() {
 }
 
 // The transport cannot know the provider response shape until the grant or endpoint schema parses it.
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function call(
 	key: string,
 	path: string,

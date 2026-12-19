@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
@@ -1032,6 +1034,13 @@ it('uses stored fields ahead of defaults only on the selected account', async ()
 		expect(wire).not.toHaveBeenCalled();
 		await account.keys.issue_new_dek();
 		await account.keys.set_api_key('stored');
+		await expect(account.api.customers.list({})).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+		expect(wire).not.toHaveBeenCalled();
+		await account.keys.set_client_id(config.clientId);
+		await account.keys.set_app_key(config.appKey);
+		await account.keys.set_tenant_id(config.tenantId);
 		await account.api.customers.list({});
 		expect(String(wire.mock.calls[0]?.[1]?.body)).toContain(
 			'client_secret=stored',
@@ -1102,5 +1111,29 @@ it('keeps typed postal and coordinate fields for customers and locations', () =>
 		const record = contracts[op].output.parse(replies[op]);
 		expect(record.address?.street).toBe('string');
 		expect(record.address?.longitude).toBe(0);
+	}
+});
+
+it('expires cached tokens even when the eviction timer has not run', async () => {
+	const { tokenCache } = await import('./client');
+	const acquire = tokenCache();
+	const cfg = {
+		clientId: 'c',
+		secret: 'sample',
+		appKey: 'app',
+		tenant: '42',
+		integration: true,
+	};
+	const clock = jest.spyOn(Date, 'now').mockReturnValue(0);
+	const wire = mock().mockResolvedValueOnce(
+		Response.json({ access_token: 'fresh', expires_in: 900 }),
+	);
+	try {
+		expect(await acquire(cfg, 'one')).toBe('grant');
+		clock.mockReturnValue(901000);
+		expect(await acquire(cfg, 'one')).toBe('fresh');
+		expect(wire).toHaveBeenCalledTimes(2);
+	} finally {
+		clock.mockRestore();
 	}
 });

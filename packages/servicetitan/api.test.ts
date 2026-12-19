@@ -16,6 +16,11 @@ if (!enabled)
 (enabled ? it : it.skip)(
 	'reads one page of customers',
 	async () => {
+		const environment = process.env.SERVICETITAN_ENVIRONMENT ?? 'production';
+		if (environment !== 'production' && environment !== 'integration')
+			throw new Error(
+				'SERVICETITAN_ENVIRONMENT must be production or integration.',
+			);
 		const app = createCorsair({
 			plugins: [
 				servicetitan({
@@ -23,10 +28,7 @@ if (!enabled)
 					clientId: process.env.SERVICETITAN_CLIENT_ID,
 					tenantId: process.env.SERVICETITAN_TENANT_ID,
 					appKey: process.env.SERVICETITAN_APP_KEY,
-					environment:
-						process.env.SERVICETITAN_ENVIRONMENT === 'integration'
-							? 'integration'
-							: 'production',
+					environment,
 				}),
 			],
 		});
