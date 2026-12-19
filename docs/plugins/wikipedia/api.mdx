@@ -1,0 +1,2257 @@
+---
+title: "Wikipedia API reference"
+sidebarTitle: "API"
+description: "API reference for the Wikipedia plugin in Corsair: every `wikipedia.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### me
+
+`account.me`
+
+Verify the authenticated Wikimedia account.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.account.me({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+## Activity
+
+### changes
+
+`activity.changes`
+
+Inspect recent edits, new pages and log events.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.activity.changes({ limit: 2, namespace: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `namespace` | `number` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  recentchanges: {
+    timestamp: string,
+    ns: number,
+    title: string,
+    type: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### logs
+
+`activity.logs`
+
+Inspect recent public page log entries, optionally for one title.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.activity.logs({ limit: 2, title: 'Moon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `title` | `string` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  logevents: {
+    timestamp: string,
+    type?: string,
+    action?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Categories
+
+### info
+
+`categories.info`
+
+Read page, subcategory and file counts in a category.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.categories.info({ title: 'Category:Physics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Use the canonical Category: namespace prefix in any edition. |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      categoryinfo?: {
+        size: number,
+        pages: number,
+        files: number,
+        subcats: number
+      }
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### members
+
+`categories.members`
+
+Browse pages, files or subcategories in a category.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.categories.members({ title: 'Category:Physics', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `title` | `string` | Yes | Use the canonical Category: namespace prefix in any edition. |
+| `kind` | `page \| subcat \| file` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  categorymembers: {
+    ns: number,
+    title: string,
+    pageid: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Editing
+
+### addSection
+
+`editing.addSection`
+
+Add a titled section to an existing page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.addSection({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	text: 'Body',
+	heading: 'Notes',
+	baserevid: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `baserevid` | `number` | Yes | Revision read before editing. The edit fails if it no longer matches. |
+| `heading` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### append
+
+`editing.append`
+
+Append text to an existing page at a known revision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.append({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	text: 'Extra',
+	baserevid: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `baserevid` | `number` | Yes | Revision read before editing. The edit fails if it no longer matches. |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`editing.create`
+
+Create a new page only if the title is unused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.create({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	text: 'Example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`editing.move`
+
+Rename a page, leaving the default redirect.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.move({
+	lang: 'fr',
+	from: 'User:Example/sandbox',
+	to: 'User:Example/sandbox2',
+	reason: 'Rename sandbox',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `reason` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `move` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="move full type">
+
+```text
+{
+  from: string,
+  to: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### prepend
+
+`editing.prepend`
+
+Prepend text to an existing page at a known revision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.prepend({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	text: 'Intro',
+	baserevid: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `baserevid` | `number` | Yes | Revision read before editing. The edit fails if it no longer matches. |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replace
+
+`editing.replace`
+
+Replace the text of an existing page at a known revision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.replace({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	text: 'Updated',
+	baserevid: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `baserevid` | `number` | Yes | Revision read before editing. The edit fails if it no longer matches. |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replaceSection
+
+`editing.replaceSection`
+
+Replace a numbered section of an existing page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.replaceSection({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	text: 'Revised',
+	section: 1,
+	baserevid: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `baserevid` | `number` | Yes | Revision read before editing. The edit fails if it no longer matches. |
+| `section` | `number` | Yes | — |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### undo
+
+`editing.undo`
+
+Undo a revision on an existing page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.editing.undo({
+	title: 'User:Example/sandbox',
+	lang: 'fr',
+	summary: 'Update sandbox',
+	revision: 122,
+	baserevid: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `summary` | `string` | Yes | — |
+| `baserevid` | `number` | Yes | Revision read before editing. The edit fails if it no longer matches. |
+| `revision` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edit full type">
+
+```text
+{
+  result: Success,
+  pageid: number,
+  title: string,
+  oldrevid?: number,
+  newrevid?: number,
+  nochange?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pages
+
+### backlinks
+
+`pages.backlinks`
+
+Find pages linking to an article.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.backlinks({ title: 'Moon', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `title` | `string` | Yes | — |
+| `namespace` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  backlinks: {
+    ns: number,
+    title: string,
+    pageid: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### categories
+
+`pages.categories`
+
+List categories attached to a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.categories({ title: 'Moon', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      categories?: {
+        ns: number,
+        title: string
+      }[]
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### coordinates
+
+`pages.coordinates`
+
+Get the primary geographic coordinates of an article.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.coordinates({ title: 'Eiffel Tower' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      coordinates?: {
+        lat: number,
+        lon: number,
+        globe: string
+      }[]
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### extract
+
+`pages.extract`
+
+Read an article as plain text with an optional character limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.extract({ title: 'Moon', characters: 400 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `characters` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      extract: string
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### fileHistory
+
+`pages.fileHistory`
+
+Read file versions, dimensions, MIME type and description links.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.fileHistory({ title: 'File:Example.jpg', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      imageinfo?: {
+        timestamp: string,
+        url: string,
+        size: number,
+        mime: string
+      }[]
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### images
+
+`pages.images`
+
+List files embedded on a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.images({ title: 'Moon', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      images?: {
+        ns: number,
+        title: string
+      }[]
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### info
+
+`pages.info`
+
+Read canonical URLs, protection, timestamps and the current revision.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.info({ title: 'Moon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      lastrevid: number,
+      fullurl: string,
+      touched: string,
+      protection?: {
+        type: string,
+        level: string
+      }[]
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### languages
+
+`pages.languages`
+
+Find the same article on other Wikipedia editions.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.languages({ title: 'Moon', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      langlinks?: {
+        lang: string,
+        title: string,
+        url: string
+      }[]
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### links
+
+`pages.links`
+
+List outgoing wiki links.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.links({ title: 'Moon', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      links?: {
+        ns: number,
+        title: string
+      }[]
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`pages.list`
+
+Browse article titles in a namespace with an optional prefix.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.list({ prefix: 'Moon', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `prefix` | `string` | No | — |
+| `namespace` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  allpages: {
+    ns: number,
+    title: string,
+    pageid: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### properties
+
+`pages.properties`
+
+Read article properties including the linked Wikidata entity identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.properties({ title: 'Moon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      pageprops?: Record<string, string>
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### random
+
+`pages.random`
+
+Sample random pages within a namespace.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.random({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `namespace` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  random: {
+    ns: number,
+    title: string,
+    id: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### redirects
+
+`pages.redirects`
+
+Find redirect pages which point at an article.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.redirects({ title: 'Moon', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      redirects?: {
+        ns: number,
+        title: string
+      }[]
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### references
+
+`pages.references`
+
+List external links without opening them.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.references({ title: 'Moon', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      extlinks?: {
+        url: string
+      }[]
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### revisions
+
+`pages.revisions`
+
+Page through revision history, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.revisions({ title: 'Moon', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `title` | `string` | Yes | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      revisions?: {
+        revid: number,
+        parentid: number,
+        timestamp: string,
+        size?: number,
+        comment?: string
+      }[]
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sections
+
+`pages.sections`
+
+Read section numbers, anchors and headings. Headings may contain HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.sections({ title: 'Moon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parse` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parse full type">
+
+```text
+{
+  title: string,
+  sections: {
+    line: string,
+    level: string,
+    index: string,
+    anchor: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### source
+
+`pages.source`
+
+Get the current wikitext for a whole article or a numbered section.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.source({ title: 'Moon', section: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `section` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parse` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parse full type">
+
+```text
+{
+  title: string,
+  wikitext: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### summary
+
+`pages.summary`
+
+Read the plain text lead, short description and page image.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.summary({ title: 'Moon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `width` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      extract: string,
+      description?: string,
+      thumbnail?: {
+        source: string,
+        width: number,
+        height: number
+      }
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### templates
+
+`pages.templates`
+
+List templates included on a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.pages.templates({ title: 'Moon', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pages: (
+    {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid?: boolean,
+      templates?: {
+        ns: number,
+        title: string
+      }[]
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing: true,
+      invalid?: boolean
+    } | {
+      ns: number,
+      title: string,
+      pageid?: number,
+      missing?: boolean,
+      invalid: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Search
+
+### fullText
+
+`search.fullText`
+
+Find matching Wikipedia pages. Snippets may contain HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.search.fullText({ query: 'lunar orbit', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `query` | `string` | Yes | — |
+| `namespace` | `number` | No | — |
+| `mode` | `text \| title \| nearmatch` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  search: {
+    ns: number,
+    title: string,
+    pageid: number,
+    snippet?: string,
+    size?: number
+  }[],
+  searchinfo?: {
+    totalhits?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### nearby
+
+`search.nearby`
+
+Find articles near a latitude and longitude. Radius is in metres.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.search.nearby({ latitude: 48.858, longitude: 2.294, limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `radius` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  geosearch: {
+    ns: number,
+    title: string,
+    pageid: number,
+    lat: number,
+    lon: number,
+    dist: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### prefix
+
+`search.prefix`
+
+Find titles beginning with a phrase in a namespace.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.search.prefix({ prefix: 'Lunar', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+| `limit` | `number` | No | — |
+| `cursor` | `Record<string, string \| number>` | No | The entire continue object from the previous response, with the same filters. |
+| `prefix` | `string` | Yes | — |
+| `namespace` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  prefixsearch: {
+    ns: number,
+    title: string,
+    pageid: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Site
+
+### info
+
+`site.info`
+
+Get edition metadata, namespace names and article counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikipedia.api.site.info({ lang: 'de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continue` | `Record<string, string \| number>` | No | — |
+| `batchcomplete` | `boolean` | No | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  general: {
+    sitename: string,
+    lang: string
+  },
+  statistics: {
+    pages: number,
+    articles: number
+  },
+  namespaces: Record<string, {
+    id: number,
+    name: string
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Watchlist
+
+### unwatch
+
+`watchlist.unwatch`
+
+Remove a page from your watchlist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikipedia.api.watchlist.unwatch({ title: 'User:Example/sandbox', lang: 'fr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="watch full type">
+
+```text
+{
+  title: string,
+  ns: number,
+  watched?: boolean,
+  unwatched?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### watch
+
+`watchlist.watch`
+
+Add a page to your watchlist.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikipedia.api.watchlist.watch({ title: 'User:Example/sandbox', lang: 'fr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `lang` | `string` | No | Wikipedia edition, such as en or zh-min-nan. Defaults to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="watch full type">
+
+```text
+{
+  title: string,
+  ns: number,
+  watched?: boolean,
+  unwatched?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
