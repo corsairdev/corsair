@@ -163,7 +163,7 @@ const staged = z.object({
 	version: text,
 	kind: text,
 	status: text,
-	checksum: text,
+	checksum: text.nullable(),
 	expires_at: text,
 	html_url: optional,
 	url: optional,

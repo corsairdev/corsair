@@ -20,6 +20,7 @@ type Endpoint<K extends HexPMOperation> = CorsairEndpoint<
 >;
 function operation<K extends HexPMOperation>(
 	id: K,
+	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
 	run: (args: HexPMEndpointInputs[K], ctx: HexPMContext) => Promise<unknown>,
 ): Endpoint<K> {
 	return async (ctx, args) => {
@@ -29,6 +30,7 @@ function operation<K extends HexPMOperation>(
 		const data = await run(input.data as HexPMEndpointInputs[K], ctx);
 		const output = HexPMEndpointOutputSchemas[id].safeParse(data);
 		if (!output.success) throw new Error('Unexpected response for HexPM ' + id);
+		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as HexPMEndpointOutputs[K];
 	};
 }

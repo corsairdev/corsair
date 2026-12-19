@@ -27,6 +27,7 @@ export function write(
 ) {
 	return request(path, mutation, key);
 }
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 async function request(
 	path: string,
 	options: { method: 'GET'; query?: Query } | Mutation,

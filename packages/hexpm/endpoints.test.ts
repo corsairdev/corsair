@@ -1,3 +1,5 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
@@ -8,13 +10,22 @@ const plugin = hexpm({ key: 'fixture' });
 const {
 	hexpm: { api },
 } = createCorsair({ plugins: [plugin] });
-function run(id: HexPMOperation, args: object, client = api) {
-	const [group, fn] = id.split('.');
-	const methods = client as unknown as Record<
-		string,
-		Record<string, (input: object) => Promise<unknown>>
-	>;
-	return methods[group!]![fn!]!(args);
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function run(id: HexPMOperation, args: object, client = api): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(client, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(client, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
 }
 type Example = {
 	[K in HexPMOperation]: {
@@ -384,7 +395,7 @@ const examples: Example[] = [
 			kind: 'docs',
 			status: 'staged',
 			expires_at: '2026-01-02T00:00:00Z',
-			checksum: 'checksum',
+			checksum: null,
 			approval_checksum: 'redacted',
 		},
 		method: 'GET',
@@ -397,7 +408,7 @@ const examples: Example[] = [
 			kind: 'docs',
 			status: 'staged',
 			expires_at: '2026-01-02T00:00:00Z',
-			checksum: 'checksum',
+			checksum: null,
 		},
 	},
 	// Request examples from the Hex API's RetireAllReleases, RetireRelease
@@ -760,12 +771,16 @@ it('scopes configured credentials to the default tenant and prefers stored accou
 	const build = plugin.keyBuilder!;
 	type Ctx = Parameters<typeof build>[0];
 	const base = {
+		// The key builder only reads the credential getters below. The test omits the
+		// account manager's persistence methods because it has no backing database.
+		options: plugin.options,
+		authType: 'api_key',
 		tenantId: 'default',
 		hasExplicitAccount: false,
 		keys: { get_api_key: async () => null },
 	};
 	const resolved = (overrides: object) =>
-		build({ ...base, ...overrides } as unknown as Ctx, 'endpoint');
+		build({ ...base, ...overrides } as Ctx, 'endpoint');
 	await expect(resolved({})).resolves.toBe('fixture');
 	await expect(resolved({ hasExplicitAccount: true })).resolves.toBe('');
 	await expect(resolved({ tenantId: 'other' })).resolves.toBe('');

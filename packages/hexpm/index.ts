@@ -202,6 +202,8 @@ type Schemas = {
 		output: (typeof HexPMEndpointOutputSchemas)[K];
 	};
 };
+// The input map defines the complete operation set. Each entry joins the
+// input and output at the same key, a relationship fromEntries cannot infer.
 export const hexpmEndpointSchemas = Object.fromEntries(
 	(Object.keys(HexPMEndpointInputSchemas) as HexPMOperation[]).map((id) => [
 		id,

@@ -44,7 +44,7 @@ pnpm add @corsair-dev/hexpm
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Public reads are anonymous. Use a scoped Hex API key for private reads and changes. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 
