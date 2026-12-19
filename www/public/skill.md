@@ -111,7 +111,8 @@ link or to change its mode at https://hub.corsair.dev/me.
 
 ### Connecting an app
 
-When your person asks for an app ("add Gmail"):
+When your person asks for an app ("add Gmail") and doesn't name another way to
+connect it:
 
 1. Call `get_connect_link` with the app, right away.
 2. Give your person the link **exactly as returned** and ask them to tell you
