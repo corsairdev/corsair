@@ -3,7 +3,7 @@ import { ApiError } from 'corsair/http';
 import type { OpenLibraryOperation } from './index';
 import { openlibrary, openlibraryEndpointSchemas } from './index';
 
-const plugin = openlibrary();
+const plugin = openlibrary({ key: 'mock-access', apiSecret: 'mock-secret' });
 const {
 	openlibrary: { api },
 } = createCorsair({ plugins: [plugin] });
@@ -169,6 +169,294 @@ const cases: {
 		reply: subject,
 		result: subject,
 	},
+	{
+		id: 'works.trending',
+		args: { period: 'daily', limit: 1 },
+		path: '/trending/daily.json?limit=1',
+		reply: {
+			works: [{ key: '/works/OL45804W', title: 'Fantastic Mr Fox' }],
+			days: 1,
+		},
+		result: {
+			works: [{ key: '/works/OL45804W', title: 'Fantastic Mr Fox' }],
+			days: 1,
+		},
+	},
+	{
+		id: 'subjects.search',
+		args: { query: 'love', limit: 1 },
+		path: '/search/subjects.json?q=love&limit=1',
+		reply: {
+			numFound: 1,
+			start: 0,
+			docs: [{ key: '/subjects/love', name: 'Love', work_count: 12 }],
+		},
+		result: {
+			numFound: 1,
+			start: 0,
+			docs: [{ key: '/subjects/love', name: 'Love', work_count: 12 }],
+		},
+	},
+	{
+		id: 'editions.search',
+		args: { query: 'fox', limit: 1 },
+		path: '/search/editions.json?q=fox&limit=1',
+		reply: {
+			numFound: 1,
+			start: 0,
+			docs: [
+				{
+					key: '/books/OL7353617M',
+					title: 'Fantastic Mr. Fox',
+					work_key: ['OL45804W'],
+				},
+			],
+		},
+		result: {
+			numFound: 1,
+			start: 0,
+			docs: [
+				{
+					key: '/books/OL7353617M',
+					title: 'Fantastic Mr. Fox',
+					work_key: ['OL45804W'],
+				},
+			],
+		},
+	},
+	{
+		id: 'lists.search',
+		args: { query: 'book', limit: 1 },
+		path: '/search/lists.json?q=book&limit=1',
+		reply: {
+			start: 0,
+			docs: [
+				{
+					url: '/people/george08/lists/OL97L',
+					full_url: '/people/george08/lists/OL97L/Time_Travel',
+					name: 'Time Travel',
+					seed_count: 5,
+					edition_count: 838,
+					last_update: '2010-12-17T18:27:14.781336',
+				},
+			],
+		},
+		result: {
+			start: 0,
+			docs: [
+				{
+					url: '/people/george08/lists/OL97L',
+					full_url: '/people/george08/lists/OL97L/Time_Travel',
+					name: 'Time Travel',
+					seed_count: 5,
+					edition_count: 838,
+					last_update: '2010-12-17T18:27:14.781336',
+				},
+			],
+		},
+	},
+	{
+		id: 'lists.byUser',
+		args: { username: 'george08', limit: 1 },
+		path: '/people/george08/lists.json?limit=1',
+		reply: {
+			size: 1,
+			entries: [
+				{
+					url: '/people/george08/lists/OL97L',
+					full_url: '/people/george08/lists/OL97L/Time_Travel',
+					name: 'Time Travel',
+					seed_count: 5,
+					edition_count: 838,
+					last_update: '2010-12-17T18:27:14.781336',
+				},
+			],
+		},
+		result: {
+			size: 1,
+			entries: [
+				{
+					url: '/people/george08/lists/OL97L',
+					full_url: '/people/george08/lists/OL97L/Time_Travel',
+					name: 'Time Travel',
+					seed_count: 5,
+					edition_count: 838,
+					last_update: '2010-12-17T18:27:14.781336',
+				},
+			],
+		},
+	},
+	{
+		id: 'lists.containing',
+		args: { seed: '/works/OL45804W', limit: 1 },
+		path: '/works/OL45804W/lists.json?limit=1',
+		reply: {
+			size: 1,
+			entries: [
+				{
+					url: '/people/george08/lists/OL97L',
+					full_url: '/people/george08/lists/OL97L/Time_Travel',
+					name: 'Time Travel',
+					seed_count: 5,
+					edition_count: 838,
+					last_update: '2010-12-17T18:27:14.781336',
+				},
+			],
+		},
+		result: {
+			size: 1,
+			entries: [
+				{
+					url: '/people/george08/lists/OL97L',
+					full_url: '/people/george08/lists/OL97L/Time_Travel',
+					name: 'Time Travel',
+					seed_count: 5,
+					edition_count: 838,
+					last_update: '2010-12-17T18:27:14.781336',
+				},
+			],
+		},
+	},
+	{
+		id: 'lists.get',
+		args: { username: 'george08', listId: 'OL97L' },
+		path: '/people/george08/lists/OL97L.json',
+		reply: {
+			name: 'Time Travel',
+			links: { self: '/people/george08/lists/OL97L' },
+			seed_count: 5,
+			meta: { revision: 5, created: '2010-12-17T18:50:35.064318' },
+		},
+		result: {
+			name: 'Time Travel',
+			links: { self: '/people/george08/lists/OL97L' },
+			seed_count: 5,
+			meta: { revision: 5, created: '2010-12-17T18:50:35.064318' },
+		},
+	},
+	{
+		id: 'lists.seeds',
+		args: { username: 'george08', listId: 'OL97L' },
+		path: '/people/george08/lists/OL97L/seeds.json',
+		reply: {
+			size: 5,
+			entries: [
+				{
+					url: '/books/OL24331810M',
+					type: 'edition',
+					title: 'The Time Machine',
+					work_count: 1,
+					edition_count: 1,
+				},
+			],
+		},
+		result: {
+			size: 5,
+			entries: [
+				{
+					url: '/books/OL24331810M',
+					type: 'edition',
+					title: 'The Time Machine',
+					work_count: 1,
+					edition_count: 1,
+				},
+			],
+		},
+	},
+	{
+		id: 'lists.editions',
+		args: { username: 'george08', listId: 'OL97L', limit: 1 },
+		path: '/people/george08/lists/OL97L/editions.json?limit=1',
+		reply: {
+			size: 838,
+			entries: [
+				{
+					key: '/books/OL24331810M',
+					title: 'The Time Machine',
+					publish_date: '1895',
+					number_of_pages: 216,
+				},
+			],
+		},
+		result: {
+			size: 838,
+			entries: [
+				{
+					key: '/books/OL24331810M',
+					title: 'The Time Machine',
+					publish_date: '1895',
+					number_of_pages: 216,
+				},
+			],
+		},
+	},
+	{
+		id: 'lists.subjects',
+		args: { username: 'george08', listId: 'OL97L', limit: 1 },
+		path: '/people/george08/lists/OL97L/subjects.json?limit=1',
+		reply: {
+			subjects: [
+				{ name: 'Time travel', url: '/subjects/time_travel', count: 2 },
+			],
+			people: [],
+			times: [],
+			places: [],
+		},
+		result: {
+			subjects: [
+				{ name: 'Time travel', url: '/subjects/time_travel', count: 2 },
+			],
+			people: [],
+			times: [],
+			places: [],
+		},
+	},
+	{
+		id: 'readingLog.get',
+		args: { username: 'mekBot', shelf: 'want-to-read', limit: 1 },
+		path: '/people/mekBot/books/want-to-read.json?limit=1',
+		reply: {
+			page: 1,
+			numFound: 1,
+			reading_log_entries: [
+				{
+					work: { key: '/works/OL45804W', title: 'Fantastic Mr. Fox' },
+					logged_date: null,
+				},
+			],
+		},
+		result: {
+			page: 1,
+			numFound: 1,
+			reading_log_entries: [
+				{
+					work: { key: '/works/OL45804W', title: 'Fantastic Mr. Fox' },
+					logged_date: null,
+				},
+			],
+		},
+	},
+	{
+		id: 'changes.recent',
+		args: { limit: 1 },
+		path: '/recentchanges.json?limit=1',
+		reply: [
+			{
+				id: '123',
+				kind: 'merge-authors',
+				timestamp: '2010-08-31T19:54:34.604493',
+				changes: [{ key: '/authors/OL23919A', revision: 2 }],
+			},
+		],
+		result: [
+			{
+				id: '123',
+				kind: 'merge-authors',
+				timestamp: '2010-08-31T19:54:34.604493',
+				changes: [{ key: '/authors/OL23919A', revision: 2 }],
+			},
+		],
+	},
 ];
 function request(id: OpenLibraryOperation, input: object) {
 	const [group, method] = id.split('.');
@@ -183,13 +471,43 @@ function mock() {
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValue(new Error('Unexpected request'));
 }
+const writes = [
+	{
+		id: 'lists.create',
+		suffix: '',
+		payload: { name: 'Time Travel', seeds: ['/works/OL45804W'] },
+		reply: { key: '/people/sample_reader/lists/OL97L', revision: 1 },
+	},
+	{
+		id: 'lists.updateSeeds',
+		suffix: '/OL97L/seeds',
+		payload: { add: ['/works/OL45804W'], remove: ['/books/OL7353617M'] },
+		reply: { key: '/people/sample_reader/lists/OL97L', revision: 2 },
+	},
+	{
+		id: 'lists.delete',
+		suffix: '/OL97L/delete',
+		payload: {},
+		reply: { status: 'ok' },
+	},
+] as const;
+const session =
+	'session=/people/sample_reader%2C2026-01-01T00%3A00%3A00%2Csample%24fixture';
+function loggedIn(value = session) {
+	const headers = new Headers();
+	headers.append('set-cookie', 's3=do-not-forward; HttpOnly');
+	headers.append('set-cookie', value + '; Path=/; HttpOnly; Secure');
+	return new Response(null, { headers });
+}
 afterEach(() => jest.restoreAllMocks());
 
 it('exercises every operation, accepts every documented example and exposes no provider credentials', () => {
 	const names = Object.keys(openlibraryEndpointSchemas).sort();
-	expect(cases.map((c) => c.id).sort()).toEqual(names);
-	expect(plugin.authConfig).toBeUndefined();
-	expect(plugin.keyBuilder).toBeUndefined();
+	expect(
+		[...cases, ...writes, { id: 'account.check' }].map((c) => c.id).sort(),
+	).toEqual(names);
+	expect(plugin.authConfig?.api_key.account).toEqual(['api_secret']);
+	expect(plugin.keyBuilder).toBeDefined();
 	const docs = require('./plugin-docs.yaml') as {
 		apiExamples: Record<OpenLibraryOperation, { args: object }>;
 	};
@@ -221,6 +539,7 @@ it.each(cases)(
 		expect(init?.body).toBeUndefined();
 		const headers = new Headers(init?.headers);
 		expect(headers.get('Authorization')).toBeNull();
+		expect(headers.get('Cookie')).toBeNull();
 		expect(headers.get('User-Agent')).toContain('Corsair-OpenLibrary');
 
 		expect(headers.get('User-Agent')).toContain('mailto:team@corsair.dev');
@@ -230,6 +549,159 @@ it.each(cases)(
 it.each(cases)('$id rejects a malformed success envelope', async (c) => {
 	mock().mockResolvedValueOnce(Response.json({ errors: ['private data'] }));
 	await expect(request(c.id, c.args)).rejects.toThrow(/Unexpected|Invalid/);
+});
+it.each(writes)(
+	'$id exchanges keys once, sends only the session to the owner path and strips unrelated fields',
+	async (c) => {
+		const f = mock()
+			.mockResolvedValueOnce(loggedIn())
+			.mockResolvedValueOnce(Response.json({ ...c.reply, token: 'omitted' }));
+		const args = {
+			username: 'sample_reader',
+			...(c.suffix ? { listId: 'OL97L' } : {}),
+			...c.payload,
+		};
+		await expect(request(c.id, args)).resolves.toEqual(c.reply);
+		expect(plugin.endpointMeta?.[c.id]?.riskLevel).toBe('destructive');
+		expect(f).toHaveBeenCalledTimes(2);
+		const [[login, first], [url, second]] = f.mock.calls as [
+			Parameters<typeof fetch>,
+			Parameters<typeof fetch>,
+		];
+		expect(login).toBe('https://openlibrary.org/account/login.json');
+		expect(first).toMatchObject({
+			method: 'POST',
+			redirect: 'manual',
+			credentials: 'omit',
+			body: JSON.stringify({ access: 'mock-access', secret: 'mock-secret' }),
+		});
+		expect(new Headers(first?.headers).get('Cookie')).toBeNull();
+		expect(url).toBe(
+			'https://openlibrary.org/people/sample_reader/lists' + c.suffix + '.json',
+		);
+		expect(second).toMatchObject({
+			method: 'POST',
+			redirect: 'manual',
+			credentials: 'omit',
+			body: JSON.stringify(c.payload),
+		});
+		expect(new Headers(second?.headers).get('Cookie')).toBe(session);
+		expect(new Headers(second?.headers).get('Content-Type')).toBe(
+			'application/json',
+		);
+		expect(JSON.stringify(second)).not.toMatch(
+			/mock-access|mock-secret|do-not-forward/,
+		);
+	},
+);
+it.each(writes)(
+	'$id neither retries nor discloses the session, secrets or provider messages',
+	async (c) => {
+		const f = mock()
+			.mockResolvedValueOnce(loggedIn())
+			.mockResolvedValueOnce(
+				new Response('private', {
+					status: 503,
+					headers: { 'Retry-After': '5' },
+				}),
+			);
+		const error = await request(c.id, {
+			username: 'sample_reader',
+			...(c.suffix ? { listId: 'OL97L' } : {}),
+			...c.payload,
+		}).catch((e: unknown) => e);
+		expect(error).toMatchObject({
+			status: 503,
+			retryAfter: 5000,
+			request: { method: 'POST' },
+		});
+		expect(JSON.stringify(error) + String(error)).not.toMatch(
+			/private|sample_reader|mock-access|mock-secret|session/,
+		);
+		expect(f).toHaveBeenCalledTimes(2);
+	},
+);
+it('account.check returns only the username even for a quoted server cookie', async () => {
+	const f = mock().mockResolvedValueOnce(
+		loggedIn(
+			'session="/people/sample_reader\\0542026-01-01T00:00:00\\054sample$fixture"',
+		),
+	);
+	await expect(api.account.check({})).resolves.toEqual({
+		username: 'sample_reader',
+	});
+	expect(f).toHaveBeenCalledTimes(1);
+});
+it('rejects missing, malformed or cross-account sessions before any list write', async () => {
+	const f = mock()
+		.mockResolvedValueOnce(loggedIn('session=%XX'))
+		.mockResolvedValueOnce(loggedIn())
+		.mockResolvedValueOnce(
+			new Response(null, {
+				status: 302,
+				headers: { location: 'https://example.org' },
+			}),
+		);
+	const post = () => api.lists.create({ username: 'other', name: 'Books' });
+	await expect(post()).rejects.toThrow(/Invalid Open Library session/);
+	await expect(post()).rejects.toThrow(/does not match/);
+	await expect(post()).rejects.toMatchObject({ status: 302 });
+	expect(
+		f.mock.calls.every(
+			([url]) => url === 'https://openlibrary.org/account/login.json',
+		),
+	).toBe(true);
+	expect(f).toHaveBeenCalledTimes(3);
+});
+it('validates owner and catalog paths, disjoint seed sets, dates and credentials before login', async () => {
+	const f = mock();
+	const target = { username: 'sample_reader', listId: 'OL97L' };
+	await expect(api.lists.updateSeeds(target)).rejects.toThrow();
+	await expect(
+		api.lists.updateSeeds({
+			...target,
+			add: ['/works/OL1W'],
+			remove: ['/works/OL1W'],
+		}),
+	).rejects.toThrow();
+	await expect(
+		api.lists.delete({ ...target, username: '..' }),
+	).rejects.toThrow();
+	await expect(
+		api.lists.containing({ seed: '/subjects/../account' }),
+	).rejects.toThrow();
+	await expect(api.changes.recent({ date: '2026-02-30' })).rejects.toThrow();
+	const anon = createCorsair({ plugins: [openlibrary()] }).openlibrary.api;
+	await expect(anon.lists.delete(target)).rejects.toThrow();
+	expect(f).not.toHaveBeenCalled();
+});
+it('uses a stored access key with a default secret only for the implicit default account', async () => {
+	const builder = plugin.keyBuilder!;
+	type Ctx = Parameters<typeof builder>[0];
+	const resolved = (overrides: object) =>
+		builder(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				meteredOperationId: 'lists.create',
+				keys: {
+					get_api_key: async () => 'stored',
+					get_api_secret: async () => null,
+				},
+				...overrides,
+			} as unknown as Ctx,
+			'endpoint',
+		);
+	await expect(resolved({})).resolves.toBe(
+		JSON.stringify({ access: 'stored', secret: 'mock-secret' }),
+	);
+	for (const args of [
+		{ tenantId: 'other' },
+		{ hasExplicitAccount: true },
+		{ hasExplicitAccount: undefined },
+	])
+		await expect(resolved(args)).resolves.not.toContain('mock-secret');
+	await expect(resolved({ meteredOperationId: 'lists.get' })).resolves.toBe('');
 });
 it.each([
 	['works.get', { workId: 'OL35M' }],

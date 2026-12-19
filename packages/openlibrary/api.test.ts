@@ -18,6 +18,75 @@ if (!enabled)
 			const result = await api.works.get({ workId: 'OL45804W' });
 			expect(result.key).toBe('/works/OL45804W');
 		});
+		it('works.trending reads public metadata', async () => {
+			const data = await api.works.trending({ period: 'daily', limit: 1 });
+			expect(Array.isArray(data.works)).toBe(true);
+		});
+		it('subjects.search reads public metadata', async () => {
+			const data = await api.subjects.search({ query: 'love', limit: 1 });
+			expect(Array.isArray(data.docs)).toBe(true);
+		});
+		it('editions.search reads public metadata', async () => {
+			const data = await api.editions.search({ query: 'fox', limit: 1 });
+			expect(Array.isArray(data.docs)).toBe(true);
+		});
+		it('lists.search reads public metadata', async () => {
+			const data = await api.lists.search({ query: 'book', limit: 1 });
+			expect(Array.isArray(data.docs)).toBe(true);
+		});
+		it('lists.byUser reads public metadata', async () => {
+			const data = await api.lists.byUser({ username: 'george08', limit: 1 });
+			expect(Array.isArray(data.entries)).toBe(true);
+		});
+		it('lists.containing reads public metadata', async () => {
+			const data = await api.lists.containing({
+				seed: '/works/OL45804W',
+				limit: 1,
+			});
+			expect(Array.isArray(data.entries)).toBe(true);
+		});
+		it('lists.get reads public metadata', async () => {
+			const data = await api.lists.get({
+				username: 'george08',
+				listId: 'OL97L',
+			});
+			expect(Boolean(data.links.self)).toBe(true);
+		});
+		it('lists.seeds reads public metadata', async () => {
+			const data = await api.lists.seeds({
+				username: 'george08',
+				listId: 'OL97L',
+			});
+			expect(Array.isArray(data.entries)).toBe(true);
+		});
+		it('lists.editions reads public metadata', async () => {
+			const data = await api.lists.editions({
+				username: 'george08',
+				listId: 'OL97L',
+				limit: 1,
+			});
+			expect(Array.isArray(data.entries)).toBe(true);
+		});
+		it('lists.subjects reads public metadata', async () => {
+			const data = await api.lists.subjects({
+				username: 'george08',
+				listId: 'OL97L',
+				limit: 1,
+			});
+			expect(Array.isArray(data.subjects)).toBe(true);
+		});
+		it('readingLog.get reads public metadata', async () => {
+			const data = await api.readingLog.get({
+				username: 'mekBot',
+				shelf: 'want-to-read',
+				limit: 1,
+			});
+			expect(Array.isArray(data.reading_log_entries)).toBe(true);
+		});
+		it('changes.recent reads public metadata', async () => {
+			const data = await api.changes.recent({ limit: 1 });
+			expect(Array.isArray(data)).toBe(true);
+		});
 		it('works.search reads public metadata', async () => {
 			const result = await api.works.search({
 				title: 'Fantastic Mr Fox',

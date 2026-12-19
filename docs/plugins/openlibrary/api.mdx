@@ -8,6 +8,33 @@ description: "API reference for the Open Library plugin in Corsair: every `openl
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Account
+
+### check
+
+`account.check`
+
+Verify the Internet Archive key pair and return the linked Open Library username.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlibrary.api.account.check({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+---
+
 ## Authors
 
 ### get
@@ -202,6 +229,54 @@ await corsair.openlibrary.api.authors.works({ authorId: 'OL23919A', limit: 1 });
 
 ---
 
+## Changes
+
+### recent
+
+`changes.recent`
+
+Read recent catalog changes by date and kind. Omits IP addresses, comments and raw edit data.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlibrary.api.changes.recent({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| string` | No | — |
+| `kind` | `string` | No | — |
+| `bot` | `boolean` | No | — |
+| `limit` | `number` | No | Maximum records on this page. |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  kind: string,
+  timestamp: string,
+  changes: {
+    key: string,
+    revision: number | string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## Editions
 
 ### byIsbn
@@ -376,6 +451,734 @@ string | {
 
 ---
 
+### search
+
+`editions.search`
+
+Search editions and optionally narrow the results by work ID or language.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlibrary.api.editions.search({ query: 'fox', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `workId` | `string` | No | Open Library work ID such as OL45804W, without /works/. |
+| `language` | `string` | No | — |
+| `limit` | `number` | No | Maximum records on this page. |
+| `offset` | `number` | No | Number of matching records to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numFound` | `number \| string` | No | — |
+| `num_found` | `number \| string` | No | — |
+| `numFoundExact` | `boolean \| null` | No | — |
+| `start` | `number \| string` | Yes | — |
+| `docs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+{
+  key: string,
+  title: string,
+  author_name?: string[] | null,
+  author_key?: string[] | null,
+  isbn?: string[] | null,
+  language?: string[] | null,
+  publisher?: string[] | null,
+  subject?: string[] | null,
+  edition_key?: string[] | null,
+  edition_count?: number | string | null,
+  cover_i?: number | string | null,
+  first_publish_year?: number | string | null,
+  publish_year?: (number | string)[] | null,
+  ebook_access?: string | null,
+  ratings_average?: number | string | null,
+  ratings_count?: number | string | null,
+  work_key?: string[] | null,
+  publish_date?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Lists
+
+### byUser
+
+`lists.byUser`
+
+Browse public lists belonging to a reader.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlibrary.api.lists.byUser({ username: 'george08', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum records on this page. |
+| `offset` | `number` | No | Number of matching records to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number \| string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  url: string,
+  full_url?: string | null,
+  name: string,
+  seed_count: number | string,
+  last_update?: string | null,
+  edition_count?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### containing
+
+`lists.containing`
+
+Find lists that include a work, edition, author or subject.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlibrary.api.lists.containing({ seed: '/works/OL45804W', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seed` | `string` | Yes | Catalog path such as /works/OL45804W, /books/OL7353617M, /authors/OL23919A or /subjects/science_fiction. |
+| `limit` | `number` | No | Maximum records on this page. |
+| `offset` | `number` | No | Number of matching records to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number \| string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  url: string,
+  full_url?: string | null,
+  name: string,
+  seed_count: number | string,
+  last_update?: string | null,
+  edition_count?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`lists.create`
+
+Create a public list on the connected reader’s profile, optionally with tags and initial entries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openlibrary.api.lists.create({
+	username: 'sample_reader',
+	name: 'Time Travel',
+	seeds: ['/works/OL45804W'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `seeds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `revision` | `number \| string` | No | — |
+
+
+
+---
+
+### delete
+
+`lists.delete`
+
+Delete a public list owned by the connected reader.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openlibrary.api.lists.delete({ username: 'sample_reader', listId: 'OL97L' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `listId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+
+
+
+---
+
+### editions
+
+`lists.editions`
+
+Page through editions associated with a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlibrary.api.lists.editions({ username: 'george08', listId: 'OL97L', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | — |
+| `listId` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum records on this page. |
+| `offset` | `number` | No | Number of matching records to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number \| string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  key: string,
+  title: string,
+  subtitle?: string | null,
+  description?: string | {
+    type?: string | null,
+    value: string
+  } | null,
+  subjects?: string[] | null,
+  covers?: (number | string)[] | null,
+  revision?: number | string | null,
+  publish_date?: string | null,
+  publishers?: string[] | null,
+  publish_places?: string[] | null,
+  isbn_10?: string[] | null,
+  isbn_13?: string[] | null,
+  number_of_pages?: number | string | null,
+  pagination?: string | null,
+  physical_format?: string | null,
+  works?: {
+    key: string
+  }[] | null,
+  authors?: {
+    key: string
+  }[] | null,
+  languages?: {
+    key: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`lists.get`
+
+Read a personal or community list’s description, size and revision.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlibrary.api.lists.get({ username: 'george08', listId: 'OL97L' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | — |
+| `listId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | Yes | — |
+| `description` | `string \| object \| null` | No | — |
+| `seed_count` | `number \| string` | Yes | — |
+| `edition_count` | `number \| string \| null` | No | — |
+| `links` | `object` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="description full type">
+
+```text
+string | {
+  type?: string | null,
+  value: string
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self: string,
+  seeds?: string | null,
+  subjects?: string | null,
+  editions?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  created?: string | null,
+  last_modified?: string | null,
+  revision: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`lists.search`
+
+Search for public lists and find their owners and list IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlibrary.api.lists.search({ query: 'book', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum records on this page. |
+| `offset` | `number` | No | Number of matching records to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `number \| string` | Yes | — |
+| `docs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+{
+  url: string,
+  full_url?: string | null,
+  name: string,
+  seed_count: number | string,
+  last_update?: string | null,
+  edition_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### seeds
+
+`lists.seeds`
+
+Read the works, editions, authors and subjects selected for a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlibrary.api.lists.seeds({ username: 'george08', listId: 'OL97L' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | — |
+| `listId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number \| string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  type: string,
+  title?: string | null,
+  url: string,
+  full_url?: string | null,
+  last_update?: string | null,
+  picture?: {
+    url: string
+  } | null,
+  work_count?: number | string | null,
+  edition_count?: number | string | null,
+  ebook_count?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subjects
+
+`lists.subjects`
+
+See common topics, people, times and places in a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlibrary.api.lists.subjects({ username: 'george08', listId: 'OL97L', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | — |
+| `listId` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum records on this page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjects` | `object[]` | Yes | — |
+| `people` | `object[]` | Yes | — |
+| `places` | `object[]` | Yes | — |
+| `times` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="subjects full type">
+
+```text
+{
+  name: string,
+  count: number | string,
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="people full type">
+
+```text
+{
+  name: string,
+  count: number | string,
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="places full type">
+
+```text
+{
+  name: string,
+  count: number | string,
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="times full type">
+
+```text
+{
+  name: string,
+  count: number | string,
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self: string,
+  list: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateSeeds
+
+`lists.updateSeeds`
+
+Add or remove entries in a public list owned by the connected reader.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openlibrary.api.lists.updateSeeds({
+	username: 'sample_reader',
+	listId: 'OL97L',
+	add: ['/books/OL7353617M'],
+	remove: ['/works/OL45804W'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `listId` | `string` | Yes | — |
+| `add` | `string[]` | No | — |
+| `remove` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key: nonoptional,
+  revision: nonoptional
+} | {
+  ok: true | true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Reading Log
+
+### get
+
+`readingLog.get`
+
+Browse a public reading shelf, optionally filtering by search text.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlibrary.api.readingLog.get({ username: 'mekBot', shelf: 'want-to-read', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `shelf` | `want-to-read \| currently-reading \| already-read` | Yes | — |
+| `query` | `string` | No | — |
+| `limit` | `number` | No | Maximum records on this page. |
+| `offset` | `number` | No | Number of matching records to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string` | Yes | — |
+| `numFound` | `number \| string` | Yes | — |
+| `reading_log_entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reading_log_entries full type">
+
+```text
+{
+  work: {
+    key: string,
+    title: string,
+    author_names?: string[] | null,
+    author_keys?: string[] | null,
+    first_publish_year?: number | string | null,
+    edition_key?: string[] | null,
+    cover_id?: number | string | null,
+    cover_edition_key?: string | null,
+    lending_edition_s?: string | null
+  },
+  logged_edition?: string | null,
+  logged_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Subjects
 
 ### get
@@ -467,6 +1270,57 @@ The [Subjects API](https://openlibrary.org/dev/docs/api/subjects) is experimenta
   count: number | string,
   key?: string | null
 }[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`subjects.search`
+
+Find matching subject headings and their work counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlibrary.api.subjects.search({ query: 'love', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum records on this page. |
+| `offset` | `number` | No | Number of matching records to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numFound` | `number \| string` | No | — |
+| `num_found` | `number \| string` | No | — |
+| `numFoundExact` | `boolean \| null` | No | — |
+| `start` | `number \| string` | Yes | — |
+| `docs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+{
+  key: string,
+  name: string,
+  subject_type?: string | null,
+  work_count?: number | string | null,
+  count?: number | string | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -741,6 +1595,11 @@ await corsair.openlibrary.api.works.search({
 | `query` | `string` | No | Full-text query, optionally with search fields such as language:fre. |
 | `title` | `string` | No | — |
 | `author` | `string` | No | — |
+| `isbn` | `string` | No | ISBN-10 or ISBN-13 with a valid check digit. Spaces and hyphens are optional. |
+| `oclc` | `string` | No | — |
+| `lccn` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `publisher` | `string` | No | — |
 | `lang` | `string` | No | Two-letter preferred language. This affects ranking. |
 | `sort` | `new \| old \| random \| key` | No | — |
 | `fields` | `(author_key \| author_name \| cover_i \| edition_count \| first_publish_year \| isbn \| language \| publish_year \| publisher \| subject \| ebook_access \| ratings_average \| ratings_count \| subtitle \| edition_key \| lending_edition_s \| ia \| has_fulltext)[]` | No | Optional search fields in addition to key and title. |
@@ -761,6 +1620,67 @@ See [Search API](https://openlibrary.org/dev/docs/api/search) for field queries.
 
 <AccordionGroup>
 <Accordion title="docs full type">
+
+```text
+{
+  key: string,
+  title: string,
+  author_name?: string[] | null,
+  author_key?: string[] | null,
+  isbn?: string[] | null,
+  language?: string[] | null,
+  publisher?: string[] | null,
+  subject?: string[] | null,
+  edition_key?: string[] | null,
+  edition_count?: number | string | null,
+  cover_i?: number | string | null,
+  first_publish_year?: number | string | null,
+  publish_year?: (number | string)[] | null,
+  ebook_access?: string | null,
+  ratings_average?: number | string | null,
+  ratings_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### trending
+
+`works.trending`
+
+Browse popular books for a time period. Page numbers start at one.
+
+**Risk:** `read`
+
+```ts
+await corsair.openlibrary.api.works.trending({ period: 'daily', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `now \| daily \| weekly \| monthly \| yearly \| forever` | Yes | — |
+| `limit` | `number` | No | Maximum records on this page. |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `works` | `object[]` | Yes | — |
+| `days` | `number \| string \| null` | No | — |
+| `hours` | `number \| string \| null` | No | — |
+| `query` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="works full type">
 
 ```text
 {

@@ -61,6 +61,17 @@ const search = z
 			),
 		title: term.optional(),
 		author: term.optional(),
+		isbn: isbn.optional(),
+		oclc: z
+			.string()
+			.regex(/^\d{1,18}$/)
+			.optional(),
+		lccn: z
+			.string()
+			.regex(/^[a-zA-Z0-9 -]{1,24}$/)
+			.optional(),
+		subject: term.optional(),
+		publisher: term.optional(),
 		lang: z
 			.string()
 			.regex(/^[a-z]{2}$/)
@@ -96,8 +107,16 @@ const search = z
 			.describe('Optional search fields in addition to key and title.'),
 	})
 	.refine(
-		(a) => a.query || a.author || a.title,
-		'Provide a query, title or author.',
+		(a) =>
+			a.query ||
+			a.author ||
+			a.title ||
+			a.isbn ||
+			a.oclc ||
+			a.lccn ||
+			a.subject ||
+			a.publisher,
+		'Provide at least one search term or identifier.',
 	);
 const subjectInput = z.strictObject({
 	...page,
@@ -252,6 +271,48 @@ const subject = z.looseObject({
 	publishing_history: z.array(z.tuple([number, count])).nullish(),
 });
 
+const username = text.max(100).regex(/^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/);
+const listId = text.max(32).regex(/^OL\d+L$/);
+const personalList = z.strictObject({ username, listId });
+const list = personalList.extend({ username: username.optional() });
+const seedKey = text
+	.max(200)
+	.regex(
+		/^\/(?:works\/OL\d+W|books\/OL\d+M|authors\/OL\d+A|subjects\/[\p{L}\p{N}][\p{L}\p{N}_:(),. -]*)$/u,
+	)
+	.describe(
+		'Catalog path such as /works/OL45804W, /books/OL7353617M, /authors/OL23919A or /subjects/science_fiction.',
+	);
+const seeds = z
+	.array(seedKey)
+	.max(100)
+	.refine((a) => new Set(a).size === a.length);
+const listPreview = z.object({
+	url: text,
+	full_url: str,
+	name: z.string(),
+	seed_count: count,
+	last_update: str,
+	edition_count: count.nullish(),
+});
+const subjects = z.array(z.object({ name: z.string(), count, url: text }));
+const listSave = z.object({
+	key: text.regex(/^\/people\/[a-zA-Z0-9_.-]+\/lists\/OL\d+L$/),
+	revision: count.optional(),
+});
+const recent = z.strictObject({
+	date: z
+		.union([z.string().regex(/^\d{4}(-(?:0[1-9]|1[0-2]))?$/), z.iso.date()])
+		.optional(),
+	kind: text
+		.max(70)
+		.regex(/^[a-z][a-z0-9_-]*$/)
+		.optional(),
+	bot: z.boolean().optional(),
+	limit: page.limit,
+	offset: z.number().int().min(0).max(10000).optional(),
+});
+
 export const OpenLibraryEndpointInputSchemas = {
 	'works.get': workInput,
 	'works.search': search,
@@ -264,6 +325,48 @@ export const OpenLibraryEndpointInputSchemas = {
 	'authors.get': authorInput,
 	'authors.works': authorInput.extend(page),
 	'subjects.get': subjectInput,
+	'subjects.search': z.strictObject({ query: term, ...page }),
+	'editions.search': z.strictObject({
+		query: term,
+		workId: workId.optional(),
+		language: text.regex(/^[a-z]{3}$/).optional(),
+		...page,
+	}),
+	'works.trending': z.strictObject({
+		period: z.enum(['now', 'daily', 'weekly', 'monthly', 'yearly', 'forever']),
+		limit: page.limit,
+		page: z.number().int().positive().optional(),
+	}),
+	'lists.search': z.strictObject({ query: term, ...page }),
+	'lists.byUser': z.strictObject({ username, ...page }),
+	'lists.containing': z.strictObject({ seed: seedKey, ...page }),
+	'lists.get': list,
+	'lists.seeds': list,
+	'lists.editions': list.extend(page),
+	'lists.subjects': list.extend({ limit: page.limit }),
+	'readingLog.get': z.strictObject({
+		username,
+		shelf: z.enum(['want-to-read', 'currently-reading', 'already-read']),
+		query: term.optional(),
+		...page,
+	}),
+	'changes.recent': recent,
+	'account.check': z.strictObject({}),
+	'lists.create': z.strictObject({
+		username,
+		name: term,
+		description: text.max(5000).optional(),
+		tags: z.array(term).max(50).optional(),
+		seeds: seeds.optional(),
+	}),
+	'lists.updateSeeds': personalList
+		.extend({ add: seeds.optional(), remove: seeds.optional() })
+		.refine(
+			(a) =>
+				Boolean(a.add?.length || a.remove?.length) &&
+				!a.add?.some((k) => a.remove?.includes(k)),
+		),
+	'lists.delete': personalList,
 } as const;
 export const OpenLibraryEndpointOutputSchemas = {
 	'works.get': work,
@@ -277,6 +380,94 @@ export const OpenLibraryEndpointOutputSchemas = {
 	'authors.get': author,
 	'authors.works': entries(work),
 	'subjects.get': subject,
+	'subjects.search': matches(
+		z.object({
+			key: text,
+			name: text,
+			subject_type: str,
+			work_count: count.nullish(),
+			count: count.nullish(),
+		}),
+	),
+	'editions.search': matches(
+		searchWork.extend({ work_key: strings, publish_date: strings }),
+	),
+	'works.trending': z.object({
+		works: z.array(searchWork),
+		days: count.nullish(),
+		hours: count.nullish(),
+		query: str,
+	}),
+	'lists.search': z.object({ start: count, docs: z.array(listPreview) }),
+	'lists.byUser': entries(listPreview),
+	'lists.containing': entries(listPreview),
+	'lists.get': z.object({
+		name: z.string().nullable(),
+		description,
+		seed_count: count,
+		edition_count: count.nullish(),
+		links: z.object({ self: text, seeds: str, subjects: str, editions: str }),
+		meta: z
+			.object({ created: str, last_modified: str, revision: count })
+			.optional(),
+	}),
+	'lists.seeds': entries(
+		z.object({
+			type: text,
+			title: str,
+			url: text,
+			full_url: str,
+			last_update: str,
+			picture: z.object({ url: text }).nullish(),
+			work_count: count.nullish(),
+			edition_count: count.nullish(),
+			ebook_count: count.nullish(),
+		}),
+	),
+	'lists.editions': entries(edition),
+	'lists.subjects': z.object({
+		subjects,
+		people: subjects,
+		places: subjects,
+		times: subjects,
+		links: z.object({ self: text, list: text }).optional(),
+	}),
+	'readingLog.get': z.object({
+		page: count,
+		numFound: count,
+		reading_log_entries: z.array(
+			z.object({
+				work: z.object({
+					key: text,
+					title: z.string(),
+					author_names: strings,
+					author_keys: strings,
+					first_publish_year: number.nullish(),
+					edition_key: strings,
+					cover_id: number.nullish(),
+					cover_edition_key: str,
+					lending_edition_s: str,
+				}),
+				logged_edition: str,
+				logged_date: str,
+			}),
+		),
+	}),
+	'changes.recent': z.array(
+		z.object({
+			id: count,
+			kind: text,
+			timestamp: text,
+			changes: z.array(z.object({ key: text, revision: count })),
+		}),
+	),
+	'account.check': z.object({ username }),
+	'lists.create': listSave,
+	'lists.updateSeeds': z.union([
+		listSave.required(),
+		z.object({ ok: z.union([z.literal('true'), z.literal(true)]) }),
+	]),
+	'lists.delete': z.object({ status: z.literal('ok') }),
 } as const satisfies Record<
 	keyof typeof OpenLibraryEndpointInputSchemas,
 	z.ZodType
