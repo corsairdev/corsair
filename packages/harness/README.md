@@ -62,7 +62,7 @@ pnpm add @corsair-dev/harness
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store a Harness API key and its account ID together.
 
 ## Webhooks
 

@@ -97,15 +97,20 @@ export function harness<const T extends HarnessPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const value =
-				(await stored(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			// A saved connection and the factory defaults may identify different accounts.
+			// Never complete a partial saved connection with fields from the other source.
+			const saved = await Promise.all([
+				stored(() => ctx.keys?.get_api_key?.()),
+				stored(() => ctx.keys?.get_account_id?.()),
+			]);
+			const [value, accountId] =
+				fallback && saved.every((field) => field == null)
+					? ([options.key, options.accountId] as const)
+					: saved;
+
 			if (!value?.trim() || /[\r\n]/.test(value))
 				throw new AuthMissingError('harness', 'api_key');
 			const key = value.trim();
-			const accountId =
-				(await stored(() => ctx.keys?.get_account_id?.())) ??
-				(fallback ? options.accountId : undefined);
 			if (!accountId?.trim() || /[\s/?#]/.test(accountId))
 				throw new AuthMissingError('harness', 'api_key');
 			return JSON.stringify({ key, accountId });
