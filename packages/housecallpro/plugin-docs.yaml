@@ -1,0 +1,143 @@
+displayName: Housecall Pro
+domain: housecallpro.com
+category: crm
+description: "Manage Housecall Pro jobs, appointments, customers, leads and dispatch. Read invoices, estimates and pricing and receive signed events."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: "Housecall Pro API key" }
+  check:
+    op: company.get
+    args: {}
+overviewNote: |
+  An administrator on a [MAX plan](https://help.housecallpro.com/en/articles/8505035-api-overview) can create an API key for an authorized custom integration. Use the raw API key as `key`. Only verified integration partners can use `oauth_2` with the public scope and their registered callback URL. Save that URL as the integration’s `redirect_url` for refresh. Follow the [API terms](https://docs.housecallpro.com/docs/terms/api-terms). Get express permission before collecting personal information. Keep credentials private and avoid redistributing API access.
+
+  Begin with `company.get` and `customers.list`. Use the customer's service address when creating jobs. Page numbers start at 1. Pass filters such as employee IDs and job statuses as arrays. When scheduling a job, set `notify` and `notify_pro` explicitly. Confirm job state before retrying failed changes.
+
+  Configure the HTTPS receiver in [Housecall Pro](https://help.housecallpro.com/en/articles/5683520-how-to-enable-webhooks). Partners arrange the OAuth application receiver with Housecall Pro. The subscription operations enable or disable the company's preconfigured destination. They cannot set a destination or rotate its key. Set the signing secret as `webhook_signature` on each account or `webhookSecret` for the default account. Preserve both Api headers and the exact request bytes. The receiver accepts signed events within five minutes and returns identifiers and event metadata. Deduplicate deliveries before acting.
+examples:
+  read:
+    path: company.get
+    title: "Get Company."
+    args: {}
+  write:
+    path: addresses.create
+    title: "Create an Address on a Customer."
+    args: {"customer_id":"ref_123","body":{"street":"1 Example Ave","city":"New York","state":"NY","zip":"10001","country":"US"}}
+apiExamples:
+  company.get:
+    args: {}
+  company.availability:
+    args: {}
+  company.bookingWindows:
+    args: {}
+  customers.list:
+    args: {"page":1,"page_size":10}
+  employees.list:
+    args: {"page":1,"page_size":10}
+  jobs.list:
+    args: {"page":1,"page_size":10,"expand":["appointments"]}
+  estimates.list:
+    args: {"page":1,"page_size":10}
+  leads.list:
+    args: {"page":1,"page_size":10}
+  invoices.list:
+    args: {"page":1,"page_size":10}
+  events.list:
+    args: {"page":1,"page_size":10}
+  tags.list:
+    args: {"page":1,"page_size":10}
+  leadSources.list:
+    args: {"page":1,"page_size":10}
+  jobTypes.list:
+    args: {}
+  serviceZones.list:
+    args: {"page":1,"page_size":10}
+  routes.list:
+    args: {"page":1,"per_page":10}
+  pipeline.list:
+    args: {"resource_type":"job","page":1,"page_size":10}
+  services.list:
+    args: {"page":1,"page_size":10}
+  materials.list:
+    args: {"material_category_uuid":"cat_123","page":1,"page_size":10}
+  materialCategories.list:
+    args: {"page":1,"page_size":10}
+  leadItems.list:
+    args: {"lead_id":"ref_123","page":1,"page_size":10}
+  estimateItems.list:
+    args: {"estimate_id":"ref_123","option_id":"ref_123","page":1,"page_size":10}
+  customers.get:
+    args: {"customer_id":"ref_123"}
+  jobs.get:
+    args: {"id":"ref_123"}
+  estimates.get:
+    args: {"estimate_id":"ref_123"}
+  leads.get:
+    args: {"id":"ref_123"}
+  events.get:
+    args: {"event_id":"ref_123"}
+  invoices.get:
+    args: {"uuid":"ref_123"}
+  addresses.get:
+    args: {"customer_id":"ref_123","address_id":"ref_123"}
+  addresses.list:
+    args: {"customer_id":"ref_123","page":1,"page_size":10}
+  addresses.create:
+    args: {"customer_id":"ref_123","body":{"street":"1 Example Ave","city":"New York","state":"NY","zip":"10001","country":"US"}}
+  customers.create:
+    args: {"body":{"first_name":"Example","last_name":"Customer","notifications_enabled":false}}
+  customers.update:
+    args: {"customer_id":"ref_123","body":{"company":"Example"}}
+  tags.create:
+    args: {"body":{"name":"Referral"}}
+  tags.update:
+    args: {"tag_id":"ref_123","body":{"name":"Referral"}}
+  leadSources.create:
+    args: {"body":{"name":"Referral"}}
+  leadSources.update:
+    args: {"lead_source_id":"ref_123","body":{"name":"Referral"}}
+  jobTypes.create:
+    args: {"body":{"name":"Referral"}}
+  jobTypes.update:
+    args: {"job_type_id":"ref_123","body":{"name":"Referral"}}
+  jobs.invoices:
+    args: {"job_id":"ref_123"}
+  appointments.list:
+    args: {"job_id":"ref_123"}
+  jobItems.list:
+    args: {"job_id":"ref_123"}
+  jobs.create:
+    args: {"body":{"customer_id":"cus_1","address_id":"adr_1","notes":"Inspect fan"}}
+  leads.create:
+    args: {"body":{"customer_id":"cus_1","note":"Estimate requested"}}
+  jobItems.create:
+    args: {"job_id":"ref_123","body":{"name":"Inspection","quantity":1,"unit_price":5000}}
+  jobNotes.create:
+    args: {"job_id":"ref_123","body":{"content":"Inspection"}}
+  jobNotes.delete:
+    args: {"job_id":"ref_123","note_id":"ref_123"}
+  estimateNotes.create:
+    args: {"estimate_id":"ref_123","option_id":"ref_123","body":{"content":"Inspection"}}
+  estimateNotes.delete:
+    args: {"estimate_id":"ref_123","option_id":"ref_123","note_id":"ref_123"}
+  jobTags.add:
+    args: {"job_id":"ref_123","body":{"tag_id":"tag_1"}}
+  jobTags.remove:
+    args: {"job_id":"ref_123","tag_id":"ref_123"}
+  appointments.create:
+    args: {"job_id":"ref_123","body":{"start_time":"2030-04-09T14:00:00Z","end_time":"2030-04-09T15:00:00Z","dispatched_employees_ids":["emp_1"]}}
+  appointments.update:
+    args: {"job_id":"ref_123","appointment_id":"ref_123","body":{"start_time":"2030-04-09T14:00:00Z","end_time":"2030-04-09T15:00:00Z","dispatched_employees_ids":["emp_1"]}}
+  appointments.delete:
+    args: {"job_id":"ref_123","appointment_id":"ref_123"}
+  jobs.schedule:
+    args: {"job_id":"ref_123","body":{"start_time":"2030-04-09T14:00:00Z","end_time":"2030-04-09T15:00:00Z","notify":false,"notify_pro":false}}
+  jobs.unschedule:
+    args: {"job_id":"ref_123"}
+  jobs.dispatch:
+    args: {"job_id":"ref_123","body":{"dispatched_employees":[{"employee_id":"emp_1"}]}}
+  webhooks.subscribe:
+    args: {}
+  webhooks.unsubscribe:
+    args: {}

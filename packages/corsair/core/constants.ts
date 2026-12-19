@@ -705,6 +705,7 @@ export const BaseProviders = [
 	'honeyhive',
 	'hookdeck',
 	'hotspotsystem',
+	'housecallpro',
 	'htmlcsstoimage',
 	'htmltoimage',
 	'hubplanner',
@@ -2320,6 +2321,7 @@ export const ProviderDisplayNames = {
 	honeyhive: 'HoneyHive',
 	hookdeck: 'Hookdeck',
 	hotspotsystem: 'HotspotSystem',
+	housecallpro: 'Housecall Pro',
 	htmlcsstoimage: 'HTML/CSS to Image',
 	htmltoimage: 'HtmlToImage',
 	hubplanner: 'Hub Planner',
@@ -3942,6 +3944,7 @@ export type AllProviders =
 	| 'honeyhive'
 	| 'hookdeck'
 	| 'hotspotsystem'
+	| 'housecallpro'
 	| 'htmlcsstoimage'
 	| 'htmltoimage'
 	| 'hubplanner'
