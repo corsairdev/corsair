@@ -152,20 +152,15 @@ async function resolveToken(
 	// Rejoin on the same key until a caller actually renews it. A separate key
 	// could spend the rotating refresh token twice.
 	const attempt = async () => {
-		// A custom single_flight may ignore checkAccount. Include the row
-		// that supplied the result so every joiner binds it before retrying.
+		// A joiner never runs its own lookup. Compare the account it selected
+		// with the one that supplied the shared result before returning or retrying.
 		const selection = keys.getManagedAccountId?.();
 		const [selectedId, shared] = await Promise.all([
 			selection,
-			refreshFlight(
-				keys,
-				flightKey,
-				async () => ({
-					result: await resolve(selection),
-					accountId,
-				}),
-				checkAccount,
-			),
+			refreshFlight(keys, flightKey, async () => ({
+				result: await resolve(selection),
+				accountId,
+			})),
 		]);
 		if (selectedId !== undefined) checkAccount(selectedId);
 		if (shared.accountId !== undefined) checkAccount(shared.accountId);

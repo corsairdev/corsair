@@ -1,4 +1,5 @@
 import { sql } from 'kysely';
+import { upsertAccount } from '../core/account-lookup';
 import {
 	encryptConfig,
 	encryptDEK,
@@ -258,6 +259,56 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 				refresh_token: 'second-rt',
 				expires_at,
 			});
+			const mint = jest.fn(async () =>
+				Response.json({ access_token: 'wrong-account' }),
+			);
+			global.fetch = mint;
+			const next = resolveManagedAccessToken(
+				{ keys, hub, tenantId: 'default' },
+				'linear',
+			);
+			await expect(retry()).rejects.toThrow('Managed account changed');
+			expect(await next).toBe('second');
+			expect(mint).not.toHaveBeenCalled();
+		} finally {
+			cleanup();
+		}
+	});
+
+	it('rejects a 401 callback after another provider login takes the same row', async () => {
+		const { database, cleanup } = createTestDatabase();
+		try {
+			const expires = String(Math.floor(Date.now() / 1000) + 3600);
+			await seedManagedAccount(database, {
+				account_ref: 'login-one',
+				access_token: 'first',
+				refresh_token: 'first-rt',
+				expires_at: expires,
+			});
+			const keys = managedKeys(database);
+			const ctx: Parameters<typeof resolveManagedAccessToken>[0] = {
+				keys,
+				hub,
+				tenantId: 'default',
+			};
+			expect(await resolveManagedAccessToken(ctx, 'linear')).toBe('first');
+			const retry = ctx._refreshAuth as () => Promise<string>;
+			const replaced = await upsertAccount({
+				database,
+				kek: KEK,
+				integrationName: 'linear',
+				tenantId: 'default',
+				identity: { id: 'login-two' },
+				allowMany: false,
+			});
+			expect(replaced).toEqual({
+				accountId: 'account-default',
+				created: false,
+			});
+			await keys.saveManagedTokens?.(
+				{ access_token: 'second', refresh_token: 'second-rt' },
+				expires,
+			);
 			const mint = jest.fn(async () =>
 				Response.json({ access_token: 'wrong-account' }),
 			);

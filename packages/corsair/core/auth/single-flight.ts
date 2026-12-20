@@ -22,11 +22,7 @@ export function singleFlight<T>(
 	return pending;
 }
 
-export type AccountFlight = <T>(
-	key: string,
-	run: () => Promise<T>,
-	checkAccount?: (id: string) => void,
-) => Promise<T>;
+type AccountFlight = <T>(key: string, run: () => Promise<T>) => Promise<T>;
 
 /**
  * Per account where the keys know their account (the SDK's key manager);
@@ -36,10 +32,9 @@ export function refreshFlight<T>(
 	keys: object,
 	key: string,
 	run: () => Promise<T>,
-	checkAccount?: (id: string) => void,
 ): Promise<T> {
 	const own = (keys as { single_flight?: AccountFlight }).single_flight;
 	return typeof own === 'function'
-		? own(key, run, checkAccount)
+		? own(key, run)
 		: singleFlight(keys, key, run);
 }

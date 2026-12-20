@@ -34,7 +34,7 @@ export type ManagedGrant = {
 };
 
 export type ManagedTokenStore = {
-	/** Shares the account snapshot used by the concurrent token getters. */
+	/** Opaque identity from the same snapshot as the token getters. Changes when the provider login changes, even if its row is reused. */
 	getManagedAccountId?: () => Promise<string>;
 	/** Publish a delivery or compare the original grant and commit a rotation atomically. */
 	saveManagedTokens?: (
