@@ -12,16 +12,22 @@ export function scheduled<T>(run: () => Promise<T>): Promise<T> {
 	return new Promise<T>((resolve, reject) => {
 		// Bound time behind active requests too. Never release a running request's
 		// slot just because a later caller has timed out.
-		const timer = setTimeout(() => reject(timeout()), queueTimeout);
+		// Once the timer fires the caller has lost its slot, even if the
+		// system clock moves back before the preceding request finishes.
+		let timedOut = false;
+		const timer = setTimeout(() => {
+			timedOut = true;
+			reject(timeout());
+		}, queueTimeout);
 		pending = pending.then(async () => {
 			try {
-				while (nextRequest > Date.now()) {
+				while (!timedOut && nextRequest > Date.now()) {
 					if (nextRequest >= deadline) throw timeout();
 					await new Promise<void>((wake) =>
 						setTimeout(wake, nextRequest - Date.now()),
 					);
 				}
-				if (Date.now() >= deadline) throw timeout();
+				if (timedOut || Date.now() >= deadline) throw timeout();
 				clearTimeout(timer);
 				try {
 					resolve(await run());
