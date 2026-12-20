@@ -27,11 +27,17 @@ export type RefreshedTokens = {
 	scope?: string;
 };
 
+export type ManagedGrant = {
+	accessToken: string | null;
+	refreshToken: string;
+};
+
 type TokenCacheKeys = {
 	/** Native managed stores can commit a rotation in one encrypted account update. */
 	saveRefreshedTokens?: (
 		tokens: RefreshedTokens,
 		expiresAt: string,
+		expectedGrant: ManagedGrant,
 	) => Promise<void>;
 	set_access_token: (value: string) => Promise<void>;
 	set_expires_at: (value: string) => Promise<void>;
@@ -47,6 +53,7 @@ export async function cacheRefreshedTokens(
 	keys: TokenCacheKeys,
 	tokens: RefreshedTokens,
 	prevExpiresAt?: string | null,
+	expectedGrant?: ManagedGrant,
 ): Promise<number> {
 	const now = Math.floor(Date.now() / 1000);
 	const prev = prevExpiresAt ? Number(prevExpiresAt) : Number.NaN;
@@ -57,8 +64,12 @@ export async function cacheRefreshedTokens(
 				? prev
 				: now + 3600;
 
-	if (keys.saveRefreshedTokens) {
-		await keys.saveRefreshedTokens(tokens, String(nextExpiresAt));
+	if (keys.saveRefreshedTokens && expectedGrant) {
+		await keys.saveRefreshedTokens(
+			tokens,
+			String(nextExpiresAt),
+			expectedGrant,
+		);
 		return nextExpiresAt;
 	}
 

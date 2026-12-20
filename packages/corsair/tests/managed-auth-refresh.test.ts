@@ -218,6 +218,56 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 		}
 	});
 
+	it.each([
+		['reconnected', 'original'],
+		['rejected', 'reconnected-rt'],
+		['reconnected', 'reconnected-rt'],
+	])(
+		'discards a late 401 refresh after reconnect delivers %s and %s',
+		async (access, refresh) => {
+			const { database, cleanup } = createTestDatabase();
+			try {
+				const expires = String(Math.floor(Date.now() / 1000) + 3600);
+				await seedManagedAccount(database, {
+					access_token: 'rejected',
+					expires_at: expires,
+					refresh_token: 'original',
+				});
+				const ctx = {
+					keys: managedKeys(database),
+					hub,
+					plugin: 'linear',
+					tenantId: 'default',
+				};
+				global.fetch = async () => {
+					// Reconnect finishes through a separate manager before Hub replies.
+					const delivery = managedKeys(database);
+					await delivery.set_access_token(access);
+					await delivery.set_refresh_token(refresh);
+					await delivery.set_expires_at(expires);
+					await delivery.set_scope('read');
+					return Response.json({
+						access_token: 'late',
+						refresh_token: 'late-rt',
+						expires_in: 7200,
+						scope: 'write',
+					});
+				};
+				const routine = getManagedAccessToken(ctx);
+				const retry = getManagedAccessToken(ctx, { forceRefresh: true });
+				expect((await routine).refreshed).toBe(false);
+				await expect(retry).rejects.toThrow('Managed credentials changed');
+				const stored = managedKeys(database);
+				expect(await stored.get_access_token()).toBe(access);
+				expect(await stored.get_refresh_token()).toBe(refresh);
+				expect(await stored.get_expires_at()).toBe(expires);
+				expect(await stored.get_scope()).toBe('read');
+			} finally {
+				cleanup();
+			}
+		},
+	);
+
 	it('commits a managed rotation in one account write', async () => {
 		const { database, cleanup } = createTestDatabase();
 		try {

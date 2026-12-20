@@ -88,7 +88,10 @@ export async function getManagedAccessToken(
 			tenantId,
 			refreshToken,
 		);
-		const nextExpiresAt = await cacheRefreshedTokens(keys, tokens, expiresAt);
+		const nextExpiresAt = await cacheRefreshedTokens(keys, tokens, expiresAt, {
+			accessToken,
+			refreshToken,
+		});
 		return {
 			accessToken: tokens.access_token,
 			expiresAt: nextExpiresAt,

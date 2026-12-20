@@ -16,7 +16,7 @@ import {
 	generateDEK,
 	reEncryptConfig,
 } from './encryption';
-import type { RefreshedTokens } from './oauth-token-cache';
+import type { ManagedGrant, RefreshedTokens } from './oauth-token-cache';
 import { singleFlight } from './single-flight';
 import type {
 	AccountKeyContext,
@@ -577,14 +577,18 @@ export function createAccountKeyManager<T extends AuthTypes>(
 	let configWriteChain: Promise<void> = Promise.resolve();
 	const updateConfig = (
 		updates: Record<string, string | null>,
+		expectedGrant?: ManagedGrant,
 	): Promise<void> => {
-		const run = configWriteChain.then(() => doUpdateConfig(updates));
+		const run = configWriteChain.then(() =>
+			doUpdateConfig(updates, expectedGrant),
+		);
 		configWriteChain = run.catch(() => {});
 		return run;
 	};
 
 	const doUpdateConfig = async (
 		updates: Record<string, string | null>,
+		expectedGrant?: ManagedGrant,
 	): Promise<void> => {
 		// Read the row ONCE and derive both the DEK and the current config from that
 		// same snapshot. Reading them via two separate getAccount() calls lets a DEK
@@ -604,12 +608,15 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				.set({ updated_at: new Date() })
 				.where('id', '=', located.id)
 				.execute();
-			const account =
-				(await trx
-					.selectFrom('corsair_accounts')
-					.selectAll()
-					.where('id', '=', located.id)
-					.executeTakeFirst()) ?? located;
+			const locked = await trx
+				.selectFrom('corsair_accounts')
+				.selectAll()
+				.where('id', '=', located.id)
+				.executeTakeFirst();
+			if (!locked && expectedGrant) {
+				throw new Error('Managed credentials changed during refresh');
+			}
+			const account = locked ?? located;
 			if (!account.dek) {
 				throw new Error(
 					`No DEK found for account (tenant: "${tenantId}", integration: "${integrationName}"). Initialize the account first.`,
@@ -634,6 +641,16 @@ export function createAccountKeyManager<T extends AuthTypes>(
 					err,
 				);
 				currentConfig = {};
+			}
+
+			// A reconnect can replace either token while Hub is minting. Compare
+			// under the write lock so a late response cannot replace the new grant.
+			if (
+				expectedGrant &&
+				((currentConfig.access_token ?? null) !== expectedGrant.accessToken ||
+					currentConfig.refresh_token !== expectedGrant.refreshToken)
+			) {
+				throw new Error('Managed credentials changed during refresh');
 			}
 
 			const newConfig = { ...currentConfig };
@@ -720,15 +737,19 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		manager.saveRefreshedTokens = (
 			tokens: RefreshedTokens,
 			expiresAt: string,
+			expectedGrant: ManagedGrant,
 		) =>
-			updateConfig({
-				access_token: tokens.access_token,
-				expires_at: expiresAt,
-				...(tokens.refresh_token
-					? { refresh_token: tokens.refresh_token }
-					: {}),
-				...(tokens.scope ? { scope: tokens.scope } : {}),
-			});
+			updateConfig(
+				{
+					access_token: tokens.access_token,
+					expires_at: expiresAt,
+					...(tokens.refresh_token
+						? { refresh_token: tokens.refresh_token }
+						: {}),
+					...(tokens.scope ? { scope: tokens.scope } : {}),
+				},
+				expectedGrant,
+			);
 	}
 
 	// Add OAuth2-specific get_integration_credentials method
