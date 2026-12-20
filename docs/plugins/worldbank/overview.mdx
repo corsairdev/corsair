@@ -12,41 +12,17 @@ The [Indicators API v2](https://datahelpdesk.worldbank.org/knowledgebase/article
 
 For `observations.list`, omit countries to query all economies. Provide a source when comparing multiple indicators. Use date for a year or range such as 2018:2022, mrv for the most recent periods, or mrnev for recent non-empty observations. Frequency and gap filling require mrv. Nulls are missing values. Use narrower ranges or smaller pages if a response exceeds 16 MiB.
 
-This plugin uses the public API. Skip the tenant connection step. You can call `worldbank()` directly without a Hub connection or credential store.
-
 **What you get:**
 
 - 15 typed API operations
 
 ## Setup
 
-<Steps>
+```bash
+pnpm add corsair @corsair-dev/worldbank
+```
 
-<Step title="Install">
-<CodeGroup>
-```bash npm
-npm install corsair @corsair-dev/worldbank better-sqlite3
-npm install --save-dev @types/better-sqlite3
-```
-```bash yarn
-yarn add corsair @corsair-dev/worldbank better-sqlite3
-yarn add --dev @types/better-sqlite3
-```
-```bash pnpm
-pnpm install corsair @corsair-dev/worldbank better-sqlite3
-pnpm install --save-dev @types/better-sqlite3
-```
-```bash bun
-bun add corsair @corsair-dev/worldbank better-sqlite3
-bun add --dev @types/better-sqlite3
-```
-</CodeGroup>
-
-</Step>
-
-<Step title="Add the plugin">
-```ts corsair.ts
-import Database from 'better-sqlite3';
+```ts
 import { createCorsair } from 'corsair';
 import { worldbank } from '@corsair-dev/worldbank';
 
@@ -54,57 +30,20 @@ export const corsair = createCorsair({
 	plugins: [
 		worldbank(),
 	],
-	database: new Database('corsair.db'),
-	kek: process.env.CORSAIR_KEK!,
-	multiTenancy: true,
-	hub: {
-		projectApiKey: process.env.CORSAIR_API_KEY!,
-		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
-	},
 });
 ```
-
-With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
-
-</Step>
-
-<Step title="Choose authentication">
-Auth methods depend on how you configure `worldbank({ ... })` — check the plugin source `*PluginOptions` type.
-
-</Step>
-
-<Step title="Connect a tenant">
-Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
-
-```ts
-const { connectUrl } = await corsair.manage.connect.createLink({
-	plugin: 'worldbank',
-	tenantId: 'acme',
-});
-// redirect the user's browser to connectUrl
-```
-
-</Step>
-
-</Steps>
 
 ## Example API calls
 
 **Read indicator values by country and period, with recent-value, gap filling and footnote options**
 
 ```ts
-const tenant = corsair.withTenant('acme');
-await tenant.worldbank.api.observations.list({
+await corsair.worldbank.api.observations.list({
 	countries: ['USA'],
 	indicators: ['SP.POP.TOTL'],
 	date: '2020',
 });
 ```
-
-
-**Write**
-
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/worldbank/api) reference._
 
 
 See the full list on the [API](/plugins/worldbank/api) page.
@@ -114,9 +53,6 @@ See the full list on the [API](/plugins/worldbank/api) page.
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/worldbank/api">
     Every `worldbank.api.*` operation with input and output types.
-  </Card>
-  <Card title="Connect / OAuth" href="/management/connect">
-    createLink, Hub delivery, and tenant connect flows.
   </Card>
   <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
     Expose this plugin's operations as MCP tools.
