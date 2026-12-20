@@ -220,17 +220,24 @@ export async function processManagedOAuthDelivery(
 		extraAccountFields,
 	});
 
-	await accountKm.set_access_token(accessToken);
-	if (refreshToken) {
-		await accountKm.set_refresh_token(refreshToken);
-	}
-	if (expiresIn) {
-		await accountKm.set_expires_at(
-			String(Math.floor(Date.now() / 1000) + expiresIn),
+	const expiresAt = expiresIn
+		? String(Math.floor(Date.now() / 1000) + expiresIn)
+		: undefined;
+	if ('saveManagedTokens' in accountKm && accountKm.saveManagedTokens) {
+		// A refresh must see the complete old or new grant, even mid-delivery.
+		await accountKm.saveManagedTokens(
+			{
+				access_token: accessToken,
+				refresh_token: refreshToken,
+				scope,
+			},
+			expiresAt,
 		);
-	}
-	if (scope) {
-		await accountKm.set_scope(scope);
+	} else {
+		await accountKm.set_access_token(accessToken);
+		if (refreshToken) await accountKm.set_refresh_token(refreshToken);
+		if (expiresAt) await accountKm.set_expires_at(expiresAt);
+		if (scope) await accountKm.set_scope(scope);
 	}
 	if (userAccessToken && extraAccountFields.includes('user_token')) {
 		await getCallableProperty(accountKm, 'set_user_token')?.(userAccessToken);

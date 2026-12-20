@@ -78,6 +78,36 @@ describe('resolveManagedAccessToken', () => {
 		expect(calls).toBe(0);
 	});
 
+	it('leaves a completed reconnect alone on a setter-only store', async () => {
+		const stored = {
+			access_token: 'old',
+			expires_at: inAnHour(),
+			refresh_token: 'original',
+		};
+		const reconnected = {
+			access_token: 'new',
+			expires_at: inAnHour(),
+			refresh_token: 'new-rt',
+		};
+		const ctx: Parameters<typeof resolveManagedAccessToken>[0] = {
+			keys: stubKeys(stored),
+			hub,
+			tenantId: 't',
+		};
+		await resolveManagedAccessToken(ctx, 'supabase');
+		global.fetch = async () => {
+			Object.assign(stored, reconnected);
+			return Response.json({
+				access_token: 'late',
+				refresh_token: 'late-rt',
+				expires_in: 10,
+			});
+		};
+		const retry = ctx._refreshAuth as () => Promise<string>;
+		await expect(retry()).rejects.toThrow('Managed credentials changed');
+		expect(stored).toEqual(reconnected);
+	});
+
 	it('attaches a 401 retry that forces a Hub refresh for this plugin', async () => {
 		let sentBody: Record<string, unknown> | null = null;
 		global.fetch = (async (_url: string, init: RequestInit) => {

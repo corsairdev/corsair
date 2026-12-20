@@ -88,6 +88,17 @@ export async function getManagedAccessToken(
 			tenantId,
 			refreshToken,
 		);
+		if (!keys.saveManagedTokens) {
+			// Legacy stores have no transaction. Catch reconnects that finished
+			// during the Hub request before issuing any individual setters.
+			const [currentAccess, currentRefresh] = await Promise.all([
+				keys.get_access_token(),
+				keys.get_refresh_token(),
+			]);
+			if (currentAccess !== accessToken || currentRefresh !== refreshToken) {
+				throw new Error('Managed credentials changed during refresh');
+			}
+		}
 		const nextExpiresAt = await cacheRefreshedTokens(keys, tokens, expiresAt, {
 			accessToken,
 			refreshToken,

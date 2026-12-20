@@ -600,7 +600,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		// The row is read again and written in one transaction holding its lock: a
 		// name, note or default saved meanwhile (writeAccountChoices, which locks the
 		// row too) is kept, never replaced by an older copy.
-		await database.db.transaction().execute(async (trx) => {
+		const stale = await database.db.transaction().execute(async (trx) => {
 			// Touching the row first takes its write lock on Postgres (SQLite has
 			// one writer anyway) with SQL both accept, unlike FOR UPDATE.
 			await trx
@@ -643,14 +643,25 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				currentConfig = {};
 			}
 
-			// A reconnect can replace either token while Hub is minting. Compare
-			// under the write lock so a late response cannot replace the new grant.
+			// Compare under the lock. A different refresh token belongs to
+			// a new grant and must never be replaced by this response.
 			if (
 				expectedGrant &&
-				((currentConfig.access_token ?? null) !== expectedGrant.accessToken ||
-					currentConfig.refresh_token !== expectedGrant.refreshToken)
+				currentConfig.refresh_token !== expectedGrant.refreshToken
 			) {
 				throw new Error('Managed credentials changed during refresh');
+			}
+			const accessChanged =
+				expectedGrant !== undefined &&
+				(currentConfig.access_token ?? null) !== expectedGrant.accessToken;
+			if (accessChanged) {
+				// An access-only reconnect retained the exact token Hub just
+				// rotated. Advance only that token, as if delivery ran second.
+				// Never restore disconnected credentials or return the late access token.
+				if (!currentConfig.access_token || !updates.refresh_token) {
+					throw new Error('Managed credentials changed during refresh');
+				}
+				updates = { refresh_token: updates.refresh_token };
 			}
 
 			const newConfig = { ...currentConfig };
@@ -667,9 +678,12 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				.set({ config: encryptConfig(newConfig, dek), updated_at: new Date() })
 				.where('id', '=', account.id)
 				.execute();
+			return accessChanged;
 		});
 		// A read already in flight started before this write.
 		accountRead = undefined;
+		// Reject only after committing the retained token's rotation.
+		if (stale) throw new Error('Managed credentials changed during refresh');
 	};
 
 	// Build the key manager
@@ -734,15 +748,15 @@ export function createAccountKeyManager<T extends AuthTypes>(
 
 	if (authType === 'managed') {
 		// A rotated refresh token must commit with the access token it belongs to.
-		manager.saveRefreshedTokens = (
+		manager.saveManagedTokens = (
 			tokens: RefreshedTokens,
-			expiresAt: string,
-			expectedGrant: ManagedGrant,
+			expiresAt?: string,
+			expectedGrant?: ManagedGrant,
 		) =>
 			updateConfig(
 				{
 					access_token: tokens.access_token,
-					expires_at: expiresAt,
+					...(expiresAt ? { expires_at: expiresAt } : {}),
 					...(tokens.refresh_token
 						? { refresh_token: tokens.refresh_token }
 						: {}),

@@ -219,12 +219,13 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 	});
 
 	it.each([
-		['reconnected', 'original'],
-		['rejected', 'reconnected-rt'],
-		['reconnected', 'reconnected-rt'],
+		['reconnected', undefined, 'late-rt'],
+		[null, undefined, 'original'],
+		['rejected', 'reconnected-rt', 'reconnected-rt'],
+		['reconnected', 'reconnected-rt', 'reconnected-rt'],
 	])(
-		'discards a late 401 refresh after reconnect delivers %s and %s',
-		async (access, refresh) => {
+		'rejects a late 401 response after credentials change to %s and %s',
+		async (access, refresh, expectedRefresh) => {
 			const { database, cleanup } = createTestDatabase();
 			try {
 				const expires = String(Math.floor(Date.now() / 1000) + 3600);
@@ -243,7 +244,8 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 					// Reconnect finishes through a separate manager before Hub replies.
 					const delivery = managedKeys(database);
 					await delivery.set_access_token(access);
-					await delivery.set_refresh_token(refresh);
+					// Access-only reconnects retain the original refresh token.
+					if (refresh) await delivery.set_refresh_token(refresh);
 					await delivery.set_expires_at(expires);
 					await delivery.set_scope('read');
 					return Response.json({
@@ -259,9 +261,22 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 				await expect(retry).rejects.toThrow('Managed credentials changed');
 				const stored = managedKeys(database);
 				expect(await stored.get_access_token()).toBe(access);
-				expect(await stored.get_refresh_token()).toBe(refresh);
+				expect(await stored.get_refresh_token()).toBe(expectedRefresh);
 				expect(await stored.get_expires_at()).toBe(expires);
 				expect(await stored.get_scope()).toBe('read');
+				if (access && !refresh) {
+					// The provider has spent the retained token. The next renewal
+					// must use its replacement while keeping the reconnect intact.
+					global.fetch = async (_url, init) => {
+						expect(JSON.parse(String(init?.body)).refresh_token).toBe(
+							'late-rt',
+						);
+						return Response.json({ access_token: 'renewed', expires_in: 3600 });
+					};
+					await expect(
+						getManagedAccessToken(ctx, { forceRefresh: true }),
+					).resolves.toMatchObject({ accessToken: 'renewed' });
+				}
 			} finally {
 				cleanup();
 			}

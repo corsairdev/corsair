@@ -32,13 +32,16 @@ export type ManagedGrant = {
 	refreshToken: string;
 };
 
-type TokenCacheKeys = {
-	/** Native managed stores can commit a rotation in one encrypted account update. */
-	saveRefreshedTokens?: (
+export type ManagedTokenStore = {
+	/** Publish a delivery or compare the original grant and commit a rotation atomically. */
+	saveManagedTokens?: (
 		tokens: RefreshedTokens,
-		expiresAt: string,
-		expectedGrant: ManagedGrant,
+		expiresAt?: string,
+		expectedGrant?: ManagedGrant,
 	) => Promise<void>;
+};
+
+type TokenCacheKeys = ManagedTokenStore & {
 	set_access_token: (value: string) => Promise<void>;
 	set_expires_at: (value: string) => Promise<void>;
 	set_refresh_token: (value: string) => Promise<void>;
@@ -64,12 +67,8 @@ export async function cacheRefreshedTokens(
 				? prev
 				: now + 3600;
 
-	if (keys.saveRefreshedTokens && expectedGrant) {
-		await keys.saveRefreshedTokens(
-			tokens,
-			String(nextExpiresAt),
-			expectedGrant,
-		);
+	if (keys.saveManagedTokens && expectedGrant) {
+		await keys.saveManagedTokens(tokens, String(nextExpiresAt), expectedGrant);
 		return nextExpiresAt;
 	}
 
