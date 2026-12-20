@@ -56,20 +56,24 @@ it('fails queued reads without sending when login sets a long cooldown', async (
 	}
 });
 
-it('expires behind an active request and never starts the expired work', async () => {
-	jest.useFakeTimers({ now: Date.now() + 240_000 });
-	try {
-		const work = jest.fn(async () => 1);
-		const first = scheduled(
-			() => new Promise<void>((resolve) => setTimeout(resolve, 31_000)),
-		);
-		const expired = expect(scheduled(work)).rejects.toThrow(/queue deadline/);
-		await jest.advanceTimersByTimeAsync(30_000);
-		await expired;
-		await jest.advanceTimersByTimeAsync(5000);
-		await first;
-		expect(work).not.toHaveBeenCalled();
-	} finally {
-		jest.useRealTimers();
-	}
-});
+it.each([false, true])(
+	'expires behind an active request and never starts the expired work with clock rollback %s',
+	async (rollback) => {
+		jest.useFakeTimers({ now: Date.now() + (rollback ? 480_000 : 240_000) });
+		try {
+			const work = jest.fn(async () => 1);
+			const first = scheduled(
+				() => new Promise<void>((resolve) => setTimeout(resolve, 31_000)),
+			);
+			const expired = expect(scheduled(work)).rejects.toThrow(/queue deadline/);
+			await jest.advanceTimersByTimeAsync(30_000);
+			if (rollback) jest.setSystemTime(Date.now() - 60_000);
+			await expired;
+			await jest.advanceTimersByTimeAsync(5000);
+			await first;
+			expect(work).not.toHaveBeenCalled();
+		} finally {
+			jest.useRealTimers();
+		}
+	},
+);
