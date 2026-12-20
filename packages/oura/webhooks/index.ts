@@ -8,6 +8,7 @@ import type {
 import { logEventFromContext } from 'corsair/core';
 import { z } from 'zod';
 import type { OuraContext } from '../index';
+import { matchesCurrentLogin } from './tenant-matcher';
 import type { OuraDataType, OuraWebhookOutputs } from './types';
 import {
 	names,
@@ -72,6 +73,23 @@ function delivery<K extends EventName>(
 					};
 			}
 
+			if (ctx.options?.authType === 'oauth_2') {
+				try {
+					if (!(await matchesCurrentLogin(ctx, parsed.user_id)))
+						return {
+							success: false,
+							statusCode: 403,
+							error: 'Oura login does not match the delivery',
+						};
+				} catch {
+					return {
+						success: false,
+						statusCode: 503,
+						error: 'Could not verify the current Oura login',
+					};
+				}
+			}
+
 			// Core's before hook runs before the handler. Run Oura hooks here so even
 			// an intentional skip requires a verified signature, payload and account.
 			const event = parsed as OuraWebhookOutputs[K];
@@ -84,22 +102,24 @@ function delivery<K extends EventName>(
 				payload: { ...event },
 			});
 			if (before?.continue === false) return { success: true };
+			const deliveryContext = before ? before.ctx : ctx;
+			const data = before ? before.args.payload : event;
 			if (
 				ctx.options?.authType === 'api_key' &&
-				ctx.database &&
+				deliveryContext.database &&
 				(name === 'dailyActivity' ||
 					name === 'dailyReadiness' ||
 					name === 'dailySleep')
 			) {
 				await logEventFromContext(
-					ctx,
+					deliveryContext,
 					'oura.webhook.' + name,
-					{ ...event },
+					{ ...data },
 					'completed',
 				);
 			}
-			const response = { success: true, data: event };
-			await hooks?.after?.(before?.ctx ?? ctx, response, before?.passToAfter);
+			const response = { success: true, data };
+			await hooks?.after?.(deliveryContext, response, before?.passToAfter);
 			return response;
 		},
 	};

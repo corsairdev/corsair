@@ -13,6 +13,7 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
+import { ouraTokenUrl as tokenUrl } from './client';
 import {
 	ouraEndpointMeta,
 	ouraEndpointSchemas,
@@ -31,7 +32,10 @@ import {
 	webhookContract,
 } from './webhooks';
 
-import { matchOuraTenantWebhook } from './webhooks/tenant-matcher';
+import {
+	matchOuraTenantWebhook,
+	resolveOuraUser,
+} from './webhooks/tenant-matcher';
 
 export { ouraEndpointSchemas } from './endpoints/catalog';
 export type { OuraWebhooks } from './webhooks';
@@ -95,7 +99,6 @@ export type OuraEndpoints = {
 const ouraWebhooksNested = { summary: SummaryWebhooks } as const;
 export type OuraBoundWebhooks = BindWebhooks<typeof ouraWebhooksNested>;
 
-const tokenUrl = 'https://api.ouraring.com/oauth/token';
 const defaultAuthType = 'api_key' as const;
 
 export const ouraAuthConfig = {
@@ -158,6 +161,14 @@ export function oura<const T extends OuraPluginOptions>(
 			return 'x-oura-signature' in headers;
 		},
 		pluginTenantWebhookMatcher: matchOuraTenantWebhook,
+		oauthWebhookTenantLinkResolver:
+			options.authType === 'oauth_2' && options.webhookVerificationToken
+				? async ({ access_token }) => {
+						if (!access_token) return null;
+						const externalId = await resolveOuraUser(access_token);
+						return { linkType: 'user_id', externalId };
+					}
+				: undefined,
 		errorHandlers: {
 			...errorHandlers,
 			...options.errorHandlers,

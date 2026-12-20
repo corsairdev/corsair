@@ -35,6 +35,7 @@ function authHeaders(endpoint: string, key: string): Record<string, string> {
 	};
 }
 
+export const ouraTokenUrl = 'https://api.ouraring.com/oauth/token';
 const OURA_API_BASE = 'https://api.ouraring.com/v2';
 
 const OURA_RATE_LIMIT_CONFIG: RateLimitConfig = {

@@ -7,11 +7,13 @@ robots: "noindex"
 
 Register an HTTPS endpoint with Oura. Each [subscription](/plugins/oura/api/subscriptions) pairs a data type with one event type, `create`, `update` or `delete`. Use the returned `expiration_time` to schedule renewal.
 
-Set the plugin’s `webhookVerificationToken` to the token you submit when creating the subscription. Oura sends it with a challenge on the initial GET. Verify it separately from the POST signature. OAuth mode loads the signing secret from the integration. In legacy mode, `webhookSecret` applies only to the default account. Store the signing secret on each other account with `set_webhook_signature`.
+Set the plugin’s `webhookVerificationToken` to the token you submit when creating the subscription. Oura sends it with a challenge on the initial GET. Verify it separately from the POST signature. OAuth mode loads the signing secret from the integration. In legacy mode, store the signing secret with `keys.set_webhook_signature` on **every routed account, including the default**. Multi-tenant routing selects a linked account explicitly, so the plugin-level `webhookSecret` only applies to unscoped deliveries.
 
 ## Link the receiving account
 
-When using account storage, set the Oura user ID on each receiving account, including the default account. Update the link whenever a user reconnects with a different Oura login. For a tenant with a profile grant, use the ID from that tenant's authenticated profile.
+Before migrating a legacy receiver, store both the signing secret and the Oura user ID on each receiving account. Test a signed delivery on each account before switching traffic.
+
+Self-hosted OAuth receivers with `webhookVerificationToken` configured look up the profile during sign-in and reconnect to populate `user_id`. Allow profile access and check that the link was saved. To set or repair a link manually, use the account's authenticated profile.
 
 ```ts
 const account = corsair.withTenant(tenantId).oura
@@ -21,7 +23,9 @@ await account.keys.set_user_id(profile.id)
 
 The handler verifies the signature and checks the signed `user_id` against the selected account before calling either hook. It returns HTTP 401 for an invalid signature and HTTP 403 for a missing or mismatched account link. A standalone legacy receiver without account storage checks the app signature only. Use account storage for shared apps.
 
-Legacy bearer mode records completed daily activity, readiness and sleep deliveries in `corsair_events` when a database is available. OAuth mode skips these writes.
+For each signed, linked OAuth delivery, the handler checks the current profile with Oura before running hooks. A different profile returns HTTP 403. A failed lookup or a token change during verification returns HTTP 503. This check keeps a previous login's events out of hooks after a reconnect.
+
+The `before` hook can omit the database from its returned context to skip logging or redact `args.payload` before logging and the `after` hook. Legacy bearer mode records completed daily activity, readiness and sleep deliveries in `corsair_events` when a database is available. OAuth mode skips these writes.
 
 <Info>
 **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).

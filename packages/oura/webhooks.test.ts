@@ -9,6 +9,8 @@ import { oura } from './index';
 import type { OuraWebhookPayload } from './webhooks/types';
 import { names } from './webhooks/types';
 
+afterEach(() => jest.restoreAllMocks());
+
 const plugin = oura({ webhookVerificationToken: 'verification-value' });
 const contract = plugin.webhookContract!;
 const secret = 'fixture-secret';
@@ -164,14 +166,42 @@ it('requires the signed Oura user on the selected OAuth account before either ho
 		expect(before).not.toHaveBeenCalled();
 		expect(after).not.toHaveBeenCalled();
 		await keys.set_user_id('user');
+		await keys.set_access_token('current-token');
+		await keys.set_expires_at(String(Math.floor(Date.now() / 1000) + 3600));
+		const profile = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ id: 'other-login' }))
+			.mockImplementationOnce(async () => {
+				await keys.set_access_token('replacement-token');
+				return Response.json({ id: 'user' });
+			})
+			.mockResolvedValueOnce(Response.json({ id: 'user' }));
 		await fallback.set_user_id('different-user');
 		await expect(
 			processWebhook(app, req.headers, req.rawBody, { tenantId: 'default' }),
 		).resolves.toMatchObject({ response: { success: false, statusCode: 403 } });
 		expect(before).not.toHaveBeenCalled();
+		expect(profile).not.toHaveBeenCalled();
+		// The stored routing link still matches the previous login.
+		await expect(deliver()).resolves.toMatchObject({
+			response: { success: false, statusCode: 403 },
+		});
+		// Reconnecting during the profile lookup invalidates that result.
+		await expect(deliver()).resolves.toMatchObject({
+			response: { success: false, statusCode: 503 },
+		});
+		expect(before).not.toHaveBeenCalled();
+		expect(after).not.toHaveBeenCalled();
 		await expect(
 			processWebhook(app, req.headers, req.rawBody),
 		).resolves.toMatchObject({ response: { success: true } });
+		expect(profile).toHaveBeenCalledTimes(3);
+		expect(String(profile.mock.calls[2]?.[0])).toBe(
+			'https://api.ouraring.com/v2/usercollection/personal_info',
+		);
+		expect(
+			new Headers(profile.mock.calls[2]?.[1]?.headers).get('authorization'),
+		).toBe('Bearer replacement-token');
 		expect(before).toHaveBeenCalledTimes(1);
 		expect(after).toHaveBeenCalledWith(
 			expect.objectContaining({ tenantId: 'west' }),
@@ -212,4 +242,98 @@ it('records a completed legacy daily delivery only after verification', async ()
 	} finally {
 		cleanup();
 	}
+});
+
+it('uses the routed default account secret and honors hook redaction and logging opt-out', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'oura', 'default');
+		let record = false;
+		const after = jest.fn();
+		const app = createCorsair({
+			plugins: [
+				oura({
+					authType: 'api_key',
+					webhookSecret: 'different-secret',
+					webhookHooks: {
+						summary: {
+							dailySleep: {
+								before(ctx, args) {
+									return {
+										ctx: record ? ctx : { ...ctx, database: undefined },
+										args: {
+											...args,
+											payload: { ...args.payload, object_id: 'redacted' },
+										},
+									};
+								},
+								after,
+							},
+						},
+					},
+				}),
+			],
+			database: db,
+			kek: Buffer.alloc(32, 8).toString('base64'),
+			multiTenancy: true,
+		});
+		await app.keys.oura.issue_new_dek();
+		const keys = app.withTenant('default').oura.keys;
+		await keys.issue_new_dek();
+		await keys.set_user_id('user');
+		await keys.set_webhook_signature(secret);
+		const req = signed();
+		const deliver = () => processWebhook(app, req.headers, req.rawBody);
+		await expect(deliver()).resolves.toMatchObject({
+			response: { success: true },
+		});
+		const events = () =>
+			db.selectFrom('corsair_events').select('payload').execute();
+		expect(await events()).toEqual([]);
+		expect(after).toHaveBeenCalledWith(
+			expect.objectContaining({ database: undefined }),
+			expect.objectContaining({
+				data: expect.objectContaining({ object_id: 'redacted' }),
+			}),
+			undefined,
+		);
+		record = true;
+		await expect(deliver()).resolves.toMatchObject({
+			response: { success: true },
+		});
+		const rows = await events();
+		expect(rows).toHaveLength(1);
+		expect(JSON.stringify(rows)).toContain('redacted');
+		expect(JSON.stringify(rows)).not.toContain('abc');
+	} finally {
+		cleanup();
+	}
+});
+
+it('links the current OAuth profile only for self-hosted webhook receivers', async () => {
+	const resolve = oura({
+		authType: 'oauth_2',
+		webhookVerificationToken: 'fixture',
+	}).oauthWebhookTenantLinkResolver!;
+	expect(
+		oura({ authType: 'oauth_2' }).oauthWebhookTenantLinkResolver,
+	).toBeUndefined();
+	expect(
+		oura({ authType: 'managed', webhookVerificationToken: 'fixture' })
+			.oauthWebhookTenantLinkResolver,
+	).toBeUndefined();
+	const profile = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ id: 'current-user', email: 'ignored@example.com' }),
+		);
+	await expect(resolve({})).resolves.toBeNull();
+	expect(profile).not.toHaveBeenCalled();
+	await expect(resolve({ access_token: 'new-token' })).resolves.toEqual({
+		linkType: 'user_id',
+		externalId: 'current-user',
+	});
+	expect(
+		new Headers(profile.mock.calls[0]?.[1]?.headers).get('authorization'),
+	).toBe('Bearer new-token');
 });
