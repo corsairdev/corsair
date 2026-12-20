@@ -67,12 +67,10 @@ export function createMemoryAccountKeyManager<
 	T extends 'api_key' | 'bot_token',
 >(
 	fields: readonly string[],
-	credentials: Record<string, string>,
+	credentials: readonly [string, string][],
 ): AccountKeyManagerFor<T> {
-	const values: Record<string, string> = Object.assign(
-		Object.create(null),
-		credentials,
-	);
+	const values: Record<string, string> = Object.create(null);
+	for (const [field, value] of credentials) values[field] = value;
 	const noDek = async (): Promise<never> => {
 		throw new Error('An in-memory check has no stored data key');
 	};

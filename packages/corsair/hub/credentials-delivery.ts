@@ -73,13 +73,13 @@ export type ProcessAuthCredentialsDeliveryResult = {
 export function credentialFields(
 	plugin: CorsairPlugin,
 	authType: 'api_key' | 'bot_token' | 'managed_pricing',
-	credentials: Record<string, string>,
+	credentials: Record<string, string | undefined>,
 ) {
 	const accountFields = new Set(getAccountFields(plugin, authType));
 	// Checked before any account is made or renamed, so a refused key changes nothing.
 	const fields: [string, string][] = [];
 	for (const [field, raw] of Object.entries(credentials)) {
-		const value = raw.trim();
+		const value = raw?.trim();
 		if (!value) continue;
 		if (!accountFields.has(field)) {
 			throw new AuthCredentialsDeliveryError(

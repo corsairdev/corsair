@@ -53,6 +53,22 @@ describe('runCredentialCheck', () => {
 		},
 	);
 
+	it('checks the declared fields of a statically known plugin', async () => {
+		const { plugin, read } = fixture();
+		const configured = {
+			...plugin,
+			authConfig: { api_key: { account: ['region'] as const } },
+		};
+		await expect(
+			runCredentialCheck(configured, {
+				// @ts-expect-error The field is absent from this plugin's authConfig.
+				credentials: { api_key: 'key', regoin: 'eu' },
+				op: 'sources.list',
+			}),
+		).rejects.toThrow(/Unknown credential field/);
+		expect(read).not.toHaveBeenCalled();
+	});
+
 	it('isolates simultaneous checks and leaves the configured plugin unchanged', async () => {
 		const { plugin, read } = fixture();
 		const values = ['first', 'second'];

@@ -12,6 +12,8 @@ export function getCallableProperty(
 		: undefined;
 }
 
+// Catalog operations are selected by path at runtime. Each plugin nests its
+// bound functions differently, so every intermediate node needs narrowing.
 export function walkToBoundFn(
 	apiTree: unknown,
 	op: string,

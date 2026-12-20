@@ -1,22 +1,33 @@
 import { randomUUID } from 'node:crypto';
 import { createMemoryAccountKeyManager } from '../core/auth/key-manager';
+import type { AccountFieldNames } from '../core/auth/types';
 import { buildCorsairClient } from '../core/client';
 import { runReadonly } from '../core/permissions';
 import type { CorsairPlugin } from '../core/plugins';
 import { walkToBoundFn } from '../core/utils/callable';
 import { getPluginAuthType } from '../core/utils/plugin-auth';
+import type { ProcessAuthCredentialsDeliveryOptions } from './credentials-delivery';
 import { credentialFields } from './credentials-delivery';
+
+// Known plugins expose their declared fields. Cloud loads the plugin by name,
+// so its delivery payload still needs the runtime check below.
+type CheckCredentials<P extends CorsairPlugin> = CorsairPlugin extends P
+	? ProcessAuthCredentialsDeliveryOptions['credentials']
+	: Partial<
+			Record<
+				AccountFieldNames<'api_key' | 'bot_token', P['authConfig']>,
+				string
+			>
+		>;
 
 /**
  * Run one catalog read with the submitted fields. The caller supplies a fresh
  * plugin with its auth type and no inline credentials. Only failures escape.
  */
-export async function runCredentialCheck(
-	plugin: CorsairPlugin,
+export async function runCredentialCheck<P extends CorsairPlugin>(
+	plugin: P,
 	input: {
-		// Cloud loads the plugin dynamically. credentialFields validates these
-		// names against its authConfig before constructing any getters.
-		credentials: Record<string, string>;
+		credentials: CheckCredentials<P>;
 		op: string;
 		// Each catalog read has a different input schema, selected by op at runtime.
 		args?: Record<string, unknown>;
@@ -36,11 +47,11 @@ export async function runCredentialCheck(
 	);
 	const keys = createMemoryAccountKeyManager<typeof authType>(
 		[...accountFields],
-		Object.fromEntries(fields),
+		fields,
 	);
 	// A provider error can quote a secret. The worker classifies it once.
 	// Normal handlers can log it or repeat a call that costs credits.
-	const isolated = {
+	const isolated: CorsairPlugin = {
 		...plugin,
 		errorHandlers: {
 			DEFAULT: { match: () => true, handler: async () => ({ maxRetries: 0 }) },
