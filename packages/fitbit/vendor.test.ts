@@ -116,6 +116,51 @@ describe('wire', () => {
 		);
 	});
 
+	it.each([
+		['0', 0],
+		[' -0.5 ', -0.5],
+		['', null],
+		[' ', null],
+		['Infinity', null],
+		['-Infinity', null],
+		['1e999', null],
+		['0x20', null],
+		['32°C', null],
+	])('reads sleep temperature %j as %j', async (raw, expected) => {
+		const point = (baselineTemperatureCelsius: string | number | null) => ({
+			dailySleepTemperatureDerivations: { baselineTemperatureCelsius },
+		});
+		reply({ body: { dataPoints: [point(raw)] } });
+		const page = await createFitbitOperation('dataPoints.list')(context(), {
+			user: 'me',
+			dataType: 'daily-sleep-temperature-derivations',
+		});
+		expect(page).toStrictEqual({ dataPoints: [point(expected)] });
+	});
+
+	it('normalizes sleep temperatures on single and reconciled points too', async () => {
+		const input = {
+			user: 'me',
+			dataType: 'daily-sleep-temperature-derivations',
+		} as const;
+		const point = {
+			dailySleepTemperatureDerivations: { nightlyTemperatureCelsius: '32.5' },
+		};
+		const expected = {
+			dailySleepTemperatureDerivations: { nightlyTemperatureCelsius: 32.5 },
+		};
+		reply({ body: point }, { body: { dataPoints: [point] } });
+		await expect(
+			createFitbitOperation('dataPoints.get')(context(), {
+				...input,
+				dataPointId: '123',
+			}),
+		).resolves.toStrictEqual(expected);
+		await expect(
+			createFitbitOperation('dataPoints.reconcile')(context(), input),
+		).resolves.toStrictEqual({ dataPoints: [expected] });
+	});
+
 	it('keeps a sleep temperature continuation page with quoted and unavailable readings', async () => {
 		const reading = {
 			date: { year: 2026, month: 12, day: 10 },

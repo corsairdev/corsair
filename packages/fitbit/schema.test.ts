@@ -1,3 +1,4 @@
+import { createCorsair, getSchema } from 'corsair';
 import { fitbitEndpointMeta } from './endpoints/catalog';
 import {
 	FitbitManifestSchema,
@@ -10,6 +11,7 @@ import {
 	getFitbitOutputSchema,
 } from './endpoints/openapi-schema';
 import { FITBIT_OPERATION_IDS } from './endpoints/operation-types';
+import { fitbit } from './index';
 
 const ids = fitbitOperations.map((operation) => operation.id);
 const OPERATION_COUNT = 17;
@@ -104,25 +106,20 @@ describe('schemas', () => {
 		expect(open).toEqual([]);
 	});
 
-	it.each([
-		['0', 0],
-		[' -0.5 ', -0.5],
-		['', null],
-		[' ', null],
-		['Infinity', null],
-		['-Infinity', null],
-		['1e999', null],
-		['0x20', null],
-		['32°C', null],
-	])('reads sleep temperature %j as %j', (raw, expected) => {
-		const point = (baselineTemperatureCelsius: string | number | null) => ({
-			dailySleepTemperatureDerivations: { baselineTemperatureCelsius },
-		});
-		const output = getFitbitOutputSchema('dataPoints.list');
-		expect(output.parse({ dataPoints: [point(raw)] })).toStrictEqual({
-			dataPoints: [point(expected)],
-		});
-	});
+	it.each(['list', 'get', 'reconcile'])(
+		'renders optional, nullable sleep temperatures for dataPoints.%s',
+		(operation) => {
+			const client = createCorsair({ plugins: [fitbit()] });
+			const text = getSchema(client, `fitbit.api.dataPoints.${operation}`);
+			for (const field of [
+				'baselineTemperatureCelsius',
+				'relativeNightlyStddev30dCelsius',
+				'nightlyTemperatureCelsius',
+			]) {
+				expect(text).toContain(`${field}?: number | null`);
+			}
+		},
+	);
 
 	it('still validates sleep temperature requests, response types and dates', () => {
 		const point = {
