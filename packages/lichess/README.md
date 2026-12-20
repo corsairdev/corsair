@@ -63,7 +63,7 @@ pnpm add @corsair-dev/lichess
 
 ## Auth
 
-Public reads are anonymous. Store a scoped access token for account operations. Store credentials for each tenant or account before its first authenticated call.
+Public reads can be anonymous. When configured, credentials also apply to public reads. Store a scoped access token for account operations. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 
