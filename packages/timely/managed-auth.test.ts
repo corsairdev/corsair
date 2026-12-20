@@ -131,6 +131,25 @@ it('keeps a non-expiring token until a 401 requests a refresh', async () => {
 	expect(ctx.keys.set_expires_at).not.toHaveBeenCalled();
 });
 
+it('binds the managed retry only after reading the non-expiring account token', async () => {
+	const plugin = timely({ authType: 'managed' });
+	const ctx = {
+		...context('managed'),
+		_refreshAuth: undefined as (() => Promise<string>) | undefined,
+	};
+	ctx.keys.get_expires_at = async () => null;
+	ctx.keys.get_access_token = async () => {
+		// An earlier binding can refer to a different account if the default
+		// changed while the endpoint was getting its credentials.
+		expect(ctx._refreshAuth).toBeUndefined();
+		return 'selected';
+	};
+	await expect(plugin.keyBuilder?.(ctx as never, 'endpoint')).resolves.toBe(
+		'selected',
+	);
+	expect(ctx._refreshAuth).toBeDefined();
+});
+
 it('keeps a token fetched for an account with only a refresh token', async () => {
 	const plugin = timely({ authType: 'managed' });
 	const base = context('managed');
