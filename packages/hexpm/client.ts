@@ -47,7 +47,8 @@ async function request(
 		'User-Agent': 'Corsair-HexPM/0.1.0 (+https://corsair.dev)',
 	};
 	if (key !== undefined || method !== 'GET') {
-		if (!key) throw new AuthMissingError('hexpm', 'api_key');
+		if (!key || !/^[!-~]+$/.test(key))
+			throw new AuthMissingError('hexpm', 'api_key');
 		headers.Authorization = key;
 	}
 	const init: RequestInit = {

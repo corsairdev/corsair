@@ -10,7 +10,7 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+
 import { hexpmEndpoints } from './endpoints';
 import type { HexPMOperation } from './endpoints/types';
 import {
@@ -266,14 +266,15 @@ export function hexpm<const T extends HexPMPluginOptions>(
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
 		keyBuilder: async (ctx: KeyContext, source) => {
-			if (source !== 'endpoint') return '';
+			if (source !== 'endpoint' || ctx.meteredOperationId === 'users.get')
+				return '';
 			const token =
 				(await storedToken(ctx)) ??
 				(ctx.tenantId === 'default' && ctx.hasExplicitAccount === false
 					? options.key
 					: undefined);
-			if (token && !/^[!-~]+$/.test(token))
-				throw new AuthMissingError('hexpm', 'api_key');
+			// Public and private repository calls share operation IDs. Validate
+			// the token only in the transport when it is actually sent.
 			return token ?? '';
 		},
 	};

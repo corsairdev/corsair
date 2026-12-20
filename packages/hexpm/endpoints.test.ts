@@ -797,9 +797,14 @@ it('scopes configured credentials to the default tenant and prefers stored accou
 			},
 		}),
 	).rejects.toThrow('stored');
+	const lookup = jest.fn().mockRejectedValue(new Error('store unavailable'));
 	await expect(
-		resolved({ keys: { get_api_key: async () => 'bad\nheader' } }),
-	).rejects.toThrow();
+		resolved({
+			meteredOperationId: 'users.get',
+			keys: { get_api_key: lookup },
+		}),
+	).resolves.toBe('');
+	expect(lookup).not.toHaveBeenCalled();
 });
 it('sends the resolved key only to Hex.pm and hides sensitive profile fields', async () => {
 	const f = mock().mockResolvedValueOnce(
@@ -839,4 +844,25 @@ it('keeps private keys and response bodies out of API failures', async () => {
 	expect(failure).toMatchObject({ status: 401 });
 	expect(JSON.stringify(failure) + String(failure)).not.toContain('fixture');
 	expect(f).toHaveBeenCalledTimes(1);
+});
+
+it('validates credentials only for requests that will send them', async () => {
+	const client = createCorsair({ plugins: [hexpm({ key: 'bad\nheader' })] })
+		.hexpm.api;
+	const f = mock().mockResolvedValueOnce(
+		Response.json({
+			name: 'app',
+			repository: 'hexpm',
+			meta: { description: null },
+			owners: [],
+		}),
+	);
+	await client.packages.get({ name: 'app' });
+	await expect(
+		client.packages.get({ name: 'app', repository: 'private' }),
+	).rejects.toThrow();
+	expect(f).toHaveBeenCalledTimes(1);
+	expect(new Headers(f.mock.calls[0]?.[1]?.headers).has('Authorization')).toBe(
+		false,
+	);
 });
