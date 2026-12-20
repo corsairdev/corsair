@@ -364,6 +364,45 @@ it('requests later client and employee pages with OData query parameters', async
 	).toEqual(['40', '40']);
 });
 
+it('refuses an origin change between selecting the key and sending the request', async () => {
+	const { createIntegrationAndAccount, createTestDatabase } = await import(
+		'corsair/tests'
+	);
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'sharefile', 'default');
+		const replacement = 'https://replacement.sf-api.com';
+		const client = createCorsair({
+			plugins: [
+				sharefile({
+					hooks: {
+						users: {
+							getCurrent: {
+								before: async (ctx, args) => {
+									await ctx.keys.set_api_origin(replacement);
+									return { ctx, args, continue: true };
+								},
+							},
+						},
+					},
+				}),
+			],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		}).sharefile;
+		await client.keys.issue_new_dek();
+		await client.keys.set_api_key(token);
+		await client.keys.set_api_origin(origin);
+		const send = mock({ Id: 'mock-user' });
+		await expect(client.api.users.getCurrent({})).rejects.toThrow(/changed/);
+		expect(send).not.toHaveBeenCalled();
+		await client.api.users.getCurrent({});
+		expect(new URL(String(send.mock.calls[0]?.[0])).origin).toBe(replacement);
+	} finally {
+		testDb.cleanup();
+	}
+});
+
 it('reads the API origin from a key manager without a database', async () => {
 	const reply = mock({ Id: 'mock-user' });
 	// The endpoint accepts a full SharefileContext. This fixture supplies only
