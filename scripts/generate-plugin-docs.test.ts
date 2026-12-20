@@ -127,3 +127,57 @@ test('the API index and overview stay indexed', () => {
 	assert.ok(!overview.includes('noindex'));
 	assert.ok(!reference.includes('noindex'));
 });
+
+test('a public plugin needs only a client and direct API calls', () => {
+	const overview = buildMainMdx({
+		...options,
+		data: { ...data, api: data.api.slice(0, 1) },
+		authTypes: [],
+		defaultAuthType: undefined,
+		docsConfig: { credentialFree: true, apiExamples },
+	});
+	assert.match(overview, /^sidebarTitle: "Overview"$/m);
+	assert.match(overview, /plugins: \[/);
+	assert.match(overview, /demo\(\)/);
+	assert.match(overview, /await corsair\.demo\.api\.contacts\.get/);
+	assert.doesNotMatch(
+		overview,
+		/withTenant|Hub|CORSAIR_|createLink|authentication|Connect \/ OAuth|better-sqlite3|No write/,
+	);
+	assert.throws(
+		() => buildMainMdx({ ...options, docsConfig: { credentialFree: true } }),
+		/Conflicting/,
+	);
+});
+test('key setup lists paired credentials and omits optional fields and secret arguments', () => {
+	const overview = buildMainMdx({
+		...options,
+		docsConfig: {
+			connect: {
+				fields: {
+					api_key: { required: true },
+					client_id: { required: true },
+					region: {},
+				},
+			},
+		},
+	});
+	assert.match(overview, /Supply `api_key`, `client_id`/);
+	assert.doesNotMatch(overview, /region|api_key=|--tenant|<your-key>/);
+	assert.match(overview, /createLink/);
+});
+test('alternate logins and bot tokens stay out of command lines', () => {
+	const alternative = buildMainMdx({
+		...options,
+		docsConfig: { connect: { instead_of_key: ['repository_id', 'password'] } },
+	});
+	assert.match(alternative, /Supply `api_key` or `repository_id`, `password`/);
+	const bot = buildMainMdx({
+		...options,
+		authTypes: ['bot_token'],
+		defaultAuthType: 'bot_token',
+		docsConfig: {},
+	});
+	assert.match(bot, /Supply `bot_token`/);
+	assert.doesNotMatch(bot, /bot_token=|<your-token>/);
+});

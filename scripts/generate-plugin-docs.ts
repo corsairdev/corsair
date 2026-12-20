@@ -88,6 +88,12 @@ type PluginDocsExampleCall =
 	  };
 
 type PluginDocsFile = {
+	/** Explicit opt-in for public plugins with no credentials or tenant setup. */
+	credentialFree?: boolean;
+	connect?: {
+		fields?: Record<string, { required?: boolean }>;
+		instead_of_key?: string[];
+	};
 	displayName?: string;
 	/** Category id (scripts/plugin-categories.json); wins over that file's map. */
 	category?: string;
@@ -469,20 +475,36 @@ function authTypeCredentialInstructions(
 	authType: string,
 	title: string,
 	base: string,
-	pluginId: string,
+	connect: PluginDocsFile['connect'],
 ): string {
 	switch (authType) {
 		case 'managed':
 			return `No setup required. Corsair hosts the OAuth app for **${title}** — your tenants connect through Hub when they sign in.`;
 		case 'oauth_2':
 			return `Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your ${title} OAuth app.`;
-		// Corsair does not prompt for a key: a call without one throws
-		// AuthMissingError (with a connect link only when Hub or manual connect
-		// is set up). Say how the key gets stored instead.
 		case 'api_key':
-			return `Store the ${title} API key before the first call: \`pnpm corsair setup --plugin=${pluginId} --tenant=acme api_key=<your-key>\` (leave out \`--tenant\` without \`multiTenancy\`), or pass it as \`key\` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).`;
-		case 'bot_token':
-			return `Store the ${title} bot token before the first call: \`pnpm corsair setup --plugin=${pluginId} --tenant=acme bot_token=<your-token>\` (leave out \`--tenant\` without \`multiTenancy\`), or pass it as \`key\` in the plugin options. With Hub, each tenant enters their own token on the connect page. See [API key auth](/concepts/api-key).`;
+		case 'bot_token': {
+			// Use the same account fields as the connection form. Avoid putting
+			// credentials in shell history or exposing them in process arguments.
+			const extra = Object.entries(connect?.fields ?? {})
+				.filter(
+					([field, config]) => field !== authType && config?.required === true,
+				)
+				.map(([field]) => field);
+			const fields = (keys: string[]) =>
+				[...new Set(keys)].map((key) => '`' + key + '`').join(', ');
+			const alternatives =
+				authType === 'api_key' ? connect?.instead_of_key : undefined;
+			const credentials = alternatives?.length
+				? fields([
+						authType,
+						...extra.filter((field) => !alternatives.includes(field)),
+					]) +
+					' or ' +
+					fields([...alternatives, ...extra])
+				: fields([authType, ...extra]);
+			return `Before the first authenticated call, store the ${title} credentials for the selected tenant and account. Supply ${credentials}. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).`;
+		}
 		default:
 			return `See [Get Credentials](${base}/get-credentials) for provider-specific setup steps.`;
 	}
@@ -980,9 +1002,12 @@ function formatTenantApiCall(
 	shortPath: string,
 	args: Record<string, unknown> | undefined,
 	apiExamples: PluginDocsFile['apiExamples'],
+	credentialFree = false,
 ): string {
 	const entry = findApiExample(apiExamples, shortPath);
 	const callArgs = formatApiEndpointCallArgs(entry, args);
+	if (credentialFree)
+		return `await corsair.${pluginId}.api.${shortPath}(${callArgs});`;
 	// Raw API examples may read through corsair before updating a record.
 	// Bind that identifier locally without rewriting strings inside the expression.
 	if (
@@ -1104,6 +1129,21 @@ export function buildMainMdx(opts: {
 		docsConfig.recommendedAuth?.trim(),
 	);
 	const authOrdered = sortAuthTypesForTabs(authTypes, recommendedAuth);
+	const credentialFree = docsConfig.credentialFree === true;
+	if (
+		credentialFree &&
+		(authTypes.length ||
+			defaultAuthType ||
+			docsConfig.recommendedAuth ||
+			docsConfig.connect ||
+			hasGetCredentials ||
+			data.db.length ||
+			data.webhooks.length)
+	) {
+		throw new Error(
+			`Conflicting credential-free setup for ${pluginId}. Check auth, storage and webhook configuration.`,
+		);
+	}
 	const {
 		read: exRead,
 		write: exWrite,
@@ -1164,7 +1204,12 @@ export function buildMainMdx(opts: {
 ${authOrdered
 	.map((t) => {
 		const label = authTabLabel(t, recommendedAuth);
-		const note = authTypeCredentialInstructions(t, title, base, pluginId);
+		const note = authTypeCredentialInstructions(
+			t,
+			title,
+			base,
+			docsConfig.connect,
+		);
 		const callSnippet = pluginFactorySnippet(
 			exportKey,
 			t,
@@ -1192,7 +1237,7 @@ More: [${authTypeHumanLabel(t)}](${authConceptPath(t)})
 
 	const exampleRead = exRead
 		? `\`\`\`ts
-${formatTenantApiCall(pluginId, exRead.shortPath, readArgs, docsConfig.apiExamples)}
+${formatTenantApiCall(pluginId, exRead.shortPath, readArgs, docsConfig.apiExamples, credentialFree)}
 \`\`\`
 `
 		: '_No read-style endpoint inferred; pick any operation from the [API](' +
@@ -1200,18 +1245,18 @@ ${formatTenantApiCall(pluginId, exRead.shortPath, readArgs, docsConfig.apiExampl
 			'/api) reference._\n';
 
 	const exampleWrite = exWrite
-		? `\`\`\`ts
-${formatTenantApiCall(pluginId, exWrite.shortPath, writeArgs, docsConfig.apiExamples)}
+		? `**${writeTitle ?? '`' + exWrite.shortPath + '`'}**
+
+\`\`\`ts
+${formatTenantApiCall(pluginId, exWrite.shortPath, writeArgs, docsConfig.apiExamples, credentialFree)}
 \`\`\`
+
+
 `
-		: '_No write-style endpoint inferred; pick any operation from the [API](' +
-			base +
-			'/api) reference._\n';
+		: '';
 
 	const readHeading =
 		readTitle ?? (exRead ? `\`${exRead.shortPath}\`` : 'Read');
-	const writeHeading =
-		writeTitle ?? (exWrite ? `\`${exWrite.shortPath}\`` : 'Write');
 
 	// DB section
 	let dbSection = '';
@@ -1310,7 +1355,8 @@ See [Webhooks](${base}/webhooks) for every event path and payload shape, and [We
     Event paths, payloads, and \`webhookHooks\` examples.
   </Card>`);
 	}
-	cards.push(`  <Card title="Connect / OAuth" href="/management/connect">
+	if (!credentialFree)
+		cards.push(`  <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.
   </Card>`);
 	cards.push(`  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
@@ -1322,20 +1368,22 @@ See [Webhooks](${base}/webhooks) for every event path and payload shape, and [We
   </Card>`);
 	}
 
-	return `---
-${pageTitleFrontmatter(`${title} plugin`, 'Overview')}
-description: ${yamlDoubleQuotedScalar(frontmatterDescription)}
----
+	const setup = credentialFree
+		? `\`\`\`bash
+pnpm add corsair ${npmPackageName}
+\`\`\`
 
-${deprecationWarning ? `${deprecationWarning}\n` : ''}${intro}
-${overviewNote ? `\n${escapeMdxText(overviewNote)}\n` : ''}
-**What you get:**
+\`\`\`ts
+import { createCorsair } from 'corsair';
+import { ${exportKey} } from '${npmPackageName}';
 
-${bullets.map((b) => `- ${b}`).join('\n')}
-
-## Setup
-
-<Steps>
+export const corsair = createCorsair({
+	plugins: [
+${setupPluginCall},
+	],
+});
+\`\`\``
+		: `<Steps>
 
 <Step title="Install">
 <CodeGroup>
@@ -1401,7 +1449,21 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 </Step>
 
-</Steps>
+</Steps>`;
+	return `---
+${pageTitleFrontmatter(`${title} plugin`, 'Overview')}
+description: ${yamlDoubleQuotedScalar(frontmatterDescription)}
+---
+
+${deprecationWarning ? `${deprecationWarning}\n` : ''}${intro}
+${overviewNote ? `\n${escapeMdxText(overviewNote)}\n` : ''}
+**What you get:**
+
+${bullets.map((b) => `- ${b}`).join('\n')}
+
+## Setup
+
+${setup}
 
 ## Example API calls
 
@@ -1409,11 +1471,7 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ${exampleRead}
 
-**${writeHeading}**
-
-${exampleWrite}
-
-See the full list on the [API](${base}/api) page.
+${exampleWrite}See the full list on the [API](${base}/api) page.
 
 ${dbSection}${webhooksSection}## What's next
 
