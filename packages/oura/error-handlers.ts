@@ -21,7 +21,7 @@ export const errorHandlers = {
 			}
 
 			return {
-				maxRetries: 5,
+				maxRetries: 0,
 				headersRetryAfterMs: retryAfterMs,
 			};
 		},
@@ -41,7 +41,7 @@ export const errorHandlers = {
 		},
 		handler: async (error, context) => {
 			console.log(
-				`[OURA:${context.operation}] Authentication failed - check your personal access token`,
+				`[OURA:${context.operation}] Authentication failed - reconnect your Oura account`,
 			);
 
 			return {
@@ -63,9 +63,7 @@ export const errorHandlers = {
 			);
 		},
 		handler: async (error, context) => {
-			console.warn(
-				`[OURA:${context.operation}] Permission denied: ${error.message}`,
-			);
+			console.warn(`[OURA:${context.operation}] Permission denied`);
 
 			return {
 				maxRetries: 0,
@@ -77,9 +75,7 @@ export const errorHandlers = {
 			return true;
 		},
 		handler: async (error, context) => {
-			console.error(
-				`[OURA:${context.operation}] Unhandled error: ${error.message}`,
-			);
+			console.error(`[OURA:${context.operation}] Unhandled error`);
 
 			return {
 				maxRetries: 0,

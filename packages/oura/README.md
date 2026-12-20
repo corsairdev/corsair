@@ -8,26 +8,31 @@ Oura plugin for Corsair.
 pnpm add @corsair-dev/oura
 ```
 
-## Endpoints
+## Try the sandbox
 
-| Operation | Operation ID | Risk | Description |
-|-----------|--------------|------|-------------|
-| `profile.get` | `oura.api.profile.get` | `read` | Get the authenticated user Oura profile and personal info |
-| `summary.getActivity` | `oura.api.summary.getActivity` | `read` | Get daily activity summary data for a date range |
-| `summary.getReadiness` | `oura.api.summary.getReadiness` | `read` | Get daily readiness summary data for a date range |
-| `summary.getSleep` | `oura.api.summary.getSleep` | `read` | Get daily sleep summary data for a date range |
+```ts
+import { createCorsair } from 'corsair'
+import { oura } from '@corsair-dev/oura'
 
-## Auth
+const corsair = createCorsair({ plugins: [oura()] })
+const sample = await corsair.oura.api.sandbox.listDailySleep({})
+```
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+## API coverage
+
+The [V2 reference](https://docs.corsair.dev/plugins/oura/api) covers 35 user data operations, 34 sandbox operations and six subscription operations. Pass a list response’s `next_token` to read another page. Use `document_id` for individual records.
+
+## Authentication
+
+Use `oura({ authType: 'oauth_2' })` with your own OAuth client and registered callback. The SDK requests `email`, `personal` and `daily` by default. Pass `scopes` to select the permissions you need from `OURA_SCOPES`. The SDK uses PKCE and saves rotated refresh tokens.
+
+OAuth mode skips local entity and event writes. Managed sign-in is disabled. Keep responses out of AI prompts and tools. See the [Oura API agreement](https://cloud.ouraring.com/legal/api-agreement).
+
+Legacy `api_key` mode accepts an existing bearer token. Oura retired personal access tokens in December 2025.
 
 ## Webhooks
 
-Handles 3 webhook events. See the reference for payloads and `webhookHooks`.
-
-## Reference
-
-Full docs, types, and examples: https://docs.corsair.dev/plugins/oura
+The plugin handles 16 types of records, each with create, update and delete events. Configure `webhookVerificationToken` for the initial GET challenge. The app’s client secret verifies signed POST requests. Subscription management affects the entire app and requires `allowSubscriptionManagement: true` on the local default OAuth account.
 
 ## License
 

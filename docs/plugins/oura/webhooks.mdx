@@ -5,7 +5,11 @@ description: "Oura incoming webhooks in Corsair: the event paths to subscribe to
 robots: "noindex"
 ---
 
-The Oura plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/oura/overview) for setup context and the exact URL shape).
+Register an HTTPS endpoint with Oura. Each [subscription](/plugins/oura/api/subscriptions) pairs a data type with one event type, `create`, `update` or `delete`. Use the returned `expiration_time` to schedule renewal.
+
+Set the plugin’s `webhookVerificationToken` to the token you submit when creating the subscription. Oura sends it with a challenge on the initial GET. Verify it separately from the POST signature. OAuth mode loads the signing secret from the integration. In legacy mode supply the Oura client secret as `webhookSecret`.
+
+For multiple accounts, associate each Oura user ID with the correct account’s `user_id` key before accepting deliveries. The signature authenticates the app, while the signed user ID identifies the account.
 
 <Info>
 **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
@@ -15,19 +19,39 @@ The Oura plugin handles incoming webhooks. Point your provider’s subscription 
 
 - `summary`
   - `dailyActivity` (`summary.dailyActivity`)
+  - `dailyCardiovascularAge` (`summary.dailyCardiovascularAge`)
   - `dailyReadiness` (`summary.dailyReadiness`)
+  - `dailyResilience` (`summary.dailyResilience`)
   - `dailySleep` (`summary.dailySleep`)
+  - `dailySpO2` (`summary.dailySpO2`)
+  - `dailyStress` (`summary.dailyStress`)
+  - `enhancedTag` (`summary.enhancedTag`)
+  - `restModePeriod` (`summary.restModePeriod`)
+  - `ringConfiguration` (`summary.ringConfiguration`)
+  - `session` (`summary.session`)
+  - `sleep` (`summary.sleep`)
+  - `sleepTime` (`summary.sleepTime`)
+  - `tag` (`summary.tag`)
+  - `vo2Max` (`summary.vo2Max`)
+  - `workout` (`summary.workout`)
 
 ## HTTP handler setup
 
 ```ts app/api/webhook/route.ts
 import { processWebhook } from "corsair";
-import { corsair } from "@/server/corsair";
+import { corsair, ouraPlugin } from "@/server/corsair";
+
+// Use the same plugin instance that you registered with createCorsair.
+export async function GET(request: Request) {
+    const query = Object.fromEntries(new URL(request.url).searchParams)
+    const reply = ouraPlugin.webhookContract!.handshake!(
+        { query, headers: {}, rawBody: '', url: request.url }, ''
+    )
+    return Response.json(reply?.body ?? {}, { status: reply?.status ?? 400 })
+}
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
-    // the query says whose account, secret and hooks handle the delivery.
     const query = Object.fromEntries(new URL(request.url).searchParams);
     // The raw text, not request.json(): signatures are checked over the exact bytes sent.
     const body = await request.text();
@@ -35,11 +59,10 @@ export async function POST(request: Request) {
     if (!result.plugin) {
         return Response.json({ success: false }, { status: 404 });
     }
-    // A refusal (bad signature) carries no status and answers 400; a handler
-    // that threw comes back with 500, so the sender retries it.
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
     const status =
         result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
-    return Response.json(result.response ?? { success: true }, {
+    return Response.json({ success: status === 200 }, {
         status,
         headers: result.responseHeaders,
     });
@@ -54,8 +77,36 @@ export async function POST(request: Request) {
 
 `summary.dailyActivity`
 
-**Payload:** `unknown`
+Oura daily activity changes
 
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `daily_activity` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: daily_activity,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 **`webhookHooks` example**
 
@@ -77,12 +128,95 @@ oura({
 
 ---
 
+### Daily Cardiovascular Age
+
+`summary.dailyCardiovascularAge`
+
+Oura daily cardiovascular age changes
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `daily_cardiovascular_age` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: daily_cardiovascular_age,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+oura({
+    webhookHooks: {
+        summary: {
+            dailyCardiovascularAge: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
 ### Daily Readiness
 
 `summary.dailyReadiness`
 
-**Payload:** `unknown`
+Oura daily readiness changes
 
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `daily_readiness` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: daily_readiness,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 **`webhookHooks` example**
 
@@ -104,12 +238,95 @@ oura({
 
 ---
 
+### Daily Resilience
+
+`summary.dailyResilience`
+
+Oura daily resilience changes
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `daily_resilience` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: daily_resilience,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+oura({
+    webhookHooks: {
+        summary: {
+            dailyResilience: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
 ### Daily Sleep
 
 `summary.dailySleep`
 
-**Payload:** `unknown`
+Oura daily sleep changes
 
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `daily_sleep` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: daily_sleep,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 **`webhookHooks` example**
 
@@ -118,6 +335,611 @@ oura({
     webhookHooks: {
         summary: {
             dailySleep: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Daily Sp O2
+
+`summary.dailySpO2`
+
+Oura daily spo2 changes
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `daily_spo2` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: daily_spo2,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+oura({
+    webhookHooks: {
+        summary: {
+            dailySpO2: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Daily Stress
+
+`summary.dailyStress`
+
+Oura daily stress changes
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `daily_stress` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: daily_stress,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+oura({
+    webhookHooks: {
+        summary: {
+            dailyStress: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Enhanced Tag
+
+`summary.enhancedTag`
+
+Oura enhanced tag changes
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `enhanced_tag` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: enhanced_tag,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+oura({
+    webhookHooks: {
+        summary: {
+            enhancedTag: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rest Mode Period
+
+`summary.restModePeriod`
+
+Oura rest mode period changes
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `rest_mode_period` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: rest_mode_period,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+oura({
+    webhookHooks: {
+        summary: {
+            restModePeriod: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ring Configuration
+
+`summary.ringConfiguration`
+
+Oura ring configuration changes
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `ring_configuration` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: ring_configuration,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+oura({
+    webhookHooks: {
+        summary: {
+            ringConfiguration: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Session
+
+`summary.session`
+
+Oura session changes
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `session` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: session,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+oura({
+    webhookHooks: {
+        summary: {
+            session: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sleep
+
+`summary.sleep`
+
+Oura sleep changes
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `sleep` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: sleep,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+oura({
+    webhookHooks: {
+        summary: {
+            sleep: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sleep Time
+
+`summary.sleepTime`
+
+Oura sleep time changes
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `sleep_time` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: sleep_time,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+oura({
+    webhookHooks: {
+        summary: {
+            sleepTime: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tag
+
+`summary.tag`
+
+Oura tag changes
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `tag` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: tag,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+oura({
+    webhookHooks: {
+        summary: {
+            tag: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Vo2Max
+
+`summary.vo2Max`
+
+Oura vo2 max changes
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `vo2_max` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: vo2_max,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+oura({
+    webhookHooks: {
+        summary: {
+            vo2Max: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Workout
+
+`summary.workout`
+
+Oura workout changes
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `workout` | Yes | — |
+| `object_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `event_time` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: create | update | delete,
+  data_type: workout,
+  object_id: string,
+  user_id: string,
+  event_time?: string,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+oura({
+    webhookHooks: {
+        summary: {
+            workout: {
                 before(ctx, args) {
                     return { ctx, args };
                 },

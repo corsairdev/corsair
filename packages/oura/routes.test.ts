@@ -1,0 +1,192 @@
+import { operations } from './endpoints/routes';
+import {
+	OuraEndpointInputSchemas,
+	OuraEndpointOutputSchemas,
+} from './endpoints/types';
+import type {
+	OuraContext,
+	OuraKeyBuilderContext,
+	OuraPluginOptions,
+} from './index';
+import { OURA_SCOPES, oura } from './index';
+
+const app = oura<OuraPluginOptions>({
+	authType: 'oauth_2',
+	scopes: OURA_SCOPES,
+	allowSubscriptionManagement: true,
+});
+const credentials = {
+	client_id: 'fixture-id',
+	client_secret: 'fixture-secret',
+};
+const subscription = {
+	callback_url: 'https://example.com/receive',
+	event_type: 'update',
+	data_type: 'daily_activity',
+	verification_token: 'check',
+};
+const keys = {
+	get_integration_credentials: async () => credentials,
+	get_access_token: async () => 'sample-user',
+	get_expires_at: async () => null,
+};
+const context = (meteredOperationId: string, tenantId = 'default') =>
+	({
+		meteredOperationId,
+		tenantId,
+		authType: 'oauth_2',
+		keys,
+	}) as unknown as OuraKeyBuilderContext;
+afterEach(() => {
+	jest.restoreAllMocks();
+});
+
+it('declares all 75 V2 operations and supports all 11 consent scopes', () => {
+	const expected = Object.keys(operations).sort();
+	const ids = Object.entries(app.endpoints!).flatMap(([group, actions]) =>
+		Object.keys(actions).map((name) => group + '.' + name),
+	);
+	expect(ids.sort()).toEqual(expected);
+	expect(
+		new Set(Object.values(operations).map((op) => op.method + ' ' + op.path))
+			.size,
+	).toBe(75);
+	expect(Object.keys(OuraEndpointInputSchemas)).toHaveLength(75);
+	expect(Object.keys(OuraEndpointOutputSchemas)).toHaveLength(75);
+	expect(app.oauthConfig?.scopes).toEqual([...OURA_SCOPES]);
+	expect(OURA_SCOPES).toHaveLength(11);
+});
+
+it.each(Object.entries(operations))(
+	'%s uses the correct method, path, parameters and credentials',
+	async (id, route) => {
+		const isApp = id.startsWith('subscriptions.');
+		const isSandbox = id.startsWith('sandbox.');
+		const input: Record<string, string | boolean> = {};
+		if (route.path.includes('{document_id}')) input.document_id = 'example-id';
+		if (route.path.includes('{id}')) input.id = 'example-id';
+		if (id === 'subscriptions.create' || id === 'subscriptions.update')
+			Object.assign(input, subscription);
+		if (!isApp && !input.document_id && id !== 'profile.get') {
+			input.next_token = 'page+two';
+			if (!isSandbox) input.fields = 'id';
+			if (/heartrate|battery/.test(route.path)) {
+				input.start_datetime = '2026-01-01T10:00:00Z';
+				input.end_datetime = '2026-01-01T11:00:00Z';
+				if (!isSandbox) input.latest = false;
+			} else if (!route.path.endsWith('ring_configuration')) {
+				input.start_date = '2026-01-01';
+				input.end_date = '2026-01-02';
+			}
+		}
+		const stub = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(
+				route.method === 'DELETE'
+					? new Response(null, { status: 204 })
+					: Response.json({ data: [] }),
+			);
+		const key = await app.keyBuilder!(context(id), 'endpoint');
+		const [group, name] = id.split('.');
+		// Table-driven dispatch covers the complete tree with inputs validated by the route.
+		const tree = app.endpoints as Record<
+			string,
+			Record<string, (ctx: OuraContext, input: unknown) => Promise<unknown>>
+		>;
+		const result = await tree[group!]![name!]!(
+			{ key, options: app.options } as OuraContext,
+			route.input.parse(input),
+		);
+		expect(stub).toHaveBeenCalledTimes(1);
+		const [url, init] = stub.mock.calls[0]!;
+		const target = new URL(String(url));
+		expect(target.origin).toBe('https://api.ouraring.com');
+		expect(target.pathname).toBe(
+			'/v2/' + route.path.replace(/\{[^}]+\}/, 'example-id'),
+		);
+		expect(init?.method).toBe(route.method);
+		const headers = new Headers(init?.headers);
+		if (isApp) {
+			expect(headers.has('authorization')).toBe(false);
+			expect(headers.get('x-client-id')).toBe(credentials.client_id);
+			expect(headers.get('x-client-secret')).toBe(credentials.client_secret);
+			if ('verification_token' in input)
+				expect(JSON.parse(String(init?.body))).toEqual(subscription);
+			else expect(init?.body == null).toBe(true);
+			if (route.method === 'DELETE') expect(result).toBeUndefined();
+		} else {
+			expect(headers.has('x-client-secret')).toBe(false);
+			expect(headers.get('authorization')).toBe(
+				isSandbox ? 'Bearer sandbox' : 'Bearer sample-user',
+			);
+		}
+		const expectedQuery =
+			route.method === 'GET' && !input.document_id && !isApp
+				? Object.fromEntries(
+						Object.entries(input).map(([k, v]) => [k, String(v)]),
+					)
+				: {};
+		expect(Object.fromEntries(target.searchParams)).toEqual(expectedQuery);
+	},
+);
+
+it('prevents account credentials from managing app-wide subscriptions', async () => {
+	const ordinary = oura<OuraPluginOptions>({ authType: 'oauth_2' });
+	await expect(
+		ordinary.keyBuilder!(context('subscriptions.list'), 'endpoint'),
+	).rejects.toThrow();
+	await expect(
+		app.keyBuilder!(context('subscriptions.create', 'customer'), 'endpoint'),
+	).rejects.toThrow();
+	expect(
+		operations['subscriptions.create'].input.safeParse({
+			...subscription,
+			callback_url: 'http://example.com',
+		}).success,
+	).toBe(false);
+	expect(
+		operations['workout.get'].input.safeParse({
+			document_id: '../personal_info',
+		}).success,
+	).toBe(false);
+	expect(
+		operations['heartRate.list'].input.safeParse({ start_date: '2026-01-01' })
+			.success,
+	).toBe(false);
+});
+
+it('keeps submitted tokens and provider echoes out of subscription errors', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			Response.json({ detail: 'sensitive-value' }, { status: 422 }),
+		);
+	const key = await app.keyBuilder!(
+		context('subscriptions.create'),
+		'endpoint',
+	);
+	const err = await app
+		.endpoints!.subscriptions.create({ key } as OuraContext, {
+			...subscription,
+			event_type: 'update',
+			data_type: 'daily_sleep',
+			verification_token: 'sensitive-value',
+		})
+		.catch((error: unknown) => error);
+	expect(err).toMatchObject({ status: 422 });
+	expect(JSON.stringify(err)).not.toContain('sensitive-value');
+});
+
+it('validates the published input example for each endpoint', () => {
+	const docs = require('./plugin-docs.yaml') as {
+		apiExamples: Record<string, { args: unknown }>;
+	};
+	expect(Object.keys(docs.apiExamples).sort()).toEqual(
+		Object.keys(operations).sort(),
+	);
+	for (const [name, route] of Object.entries(operations)) {
+		expect(route.input.safeParse(docs.apiExamples[name]?.args).success).toBe(
+			true,
+		);
+	}
+});

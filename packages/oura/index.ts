@@ -1,41 +1,61 @@
 import type {
-	AuthTypes,
 	BindEndpoints,
 	BindWebhooks,
 	CorsairEndpoint,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	CorsairWebhook,
 	KeyBuilderContext,
 	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
-import { Profile, Summary } from './endpoints';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import {
+	ouraEndpointMeta,
+	ouraEndpointSchemas,
+	ouraEndpointsNested,
+} from './endpoints/catalog';
+
 import type {
 	OuraEndpointInputs,
 	OuraEndpointOutputs,
 } from './endpoints/types';
-import {
-	OuraEndpointInputSchemas,
-	OuraEndpointOutputSchemas,
-} from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { OuraSchema } from './schema';
-import { SummaryWebhooks } from './webhooks';
+import {
+	ouraWebhookSchemas,
+	SummaryWebhooks,
+	webhookContract,
+} from './webhooks';
+
 import { matchOuraTenantWebhook } from './webhooks/tenant-matcher';
-import type {
-	DailyActivityWebhookEvent,
-	DailyReadinessWebhookEvent,
-	DailySleepWebhookEvent,
-	OuraWebhookOutputs,
-} from './webhooks/types';
+
+export { ouraEndpointSchemas } from './endpoints/catalog';
+export type { OuraWebhooks } from './webhooks';
+
+export const OURA_SCOPES = [
+	'email',
+	'personal',
+	'daily',
+	'heartrate',
+	'tag',
+	'workout',
+	'session',
+	'spo2',
+	'heart_health',
+	'stress',
+	'ring_configuration',
+] as const;
+export type OuraScope = (typeof OURA_SCOPES)[number];
 
 export type OuraPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	scopes?: readonly OuraScope[];
+	/** Subscription changes affect every user of the OAuth app. */
+	allowSubscriptionManagement?: boolean;
+	webhookVerificationToken?: string;
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalOuraPlugin['hooks'];
@@ -43,7 +63,7 @@ export type OuraPluginOptions = {
 	errorHandlers?: CorsairErrorHandler;
 	/**
 	 * Permission configuration for the Oura plugin.
-	 * Controls what the AI agent is allowed to do.
+	 * Controls which endpoint calls the caller may make.
 	 * Overrides use dot-notation paths from the Oura endpoint tree — invalid paths are type errors.
 	 */
 	permissions?: PluginPermissionsConfig<typeof ouraEndpointsNested>;
@@ -51,109 +71,34 @@ export type OuraPluginOptions = {
 
 export type OuraContext = CorsairPluginContext<
 	typeof OuraSchema,
-	OuraPluginOptions
+	OuraPluginOptions,
+	undefined,
+	typeof ouraAuthConfig
 >;
 
-export type OuraKeyBuilderContext = KeyBuilderContext<OuraPluginOptions>;
+export type OuraKeyBuilderContext = KeyBuilderContext<
+	OuraPluginOptions,
+	typeof ouraAuthConfig
+>;
 
 export type OuraBoundEndpoints = BindEndpoints<typeof ouraEndpointsNested>;
 
-type OuraEndpoint<K extends keyof OuraEndpointOutputs, Input> = CorsairEndpoint<
-	OuraContext,
-	Input,
-	OuraEndpointOutputs[K]
->;
-
 export type OuraEndpoints = {
-	profileGet: OuraEndpoint<'profileGet', OuraEndpointInputs['profileGet']>;
-	summaryGetActivity: OuraEndpoint<
-		'summaryGetActivity',
-		OuraEndpointInputs['summaryGetActivity']
-	>;
-	summaryGetReadiness: OuraEndpoint<
-		'summaryGetReadiness',
-		OuraEndpointInputs['summaryGetReadiness']
-	>;
-	summaryGetSleep: OuraEndpoint<
-		'summaryGetSleep',
-		OuraEndpointInputs['summaryGetSleep']
+	[K in keyof OuraEndpointInputs]: CorsairEndpoint<
+		OuraContext,
+		OuraEndpointInputs[K],
+		OuraEndpointOutputs[K]
 	>;
 };
 
-type OuraWebhook<K extends keyof OuraWebhookOutputs, TEvent> = CorsairWebhook<
-	OuraContext,
-	TEvent,
-	OuraWebhookOutputs[K]
->;
+const ouraWebhooksNested = { summary: SummaryWebhooks } as const;
+export type OuraBoundWebhooks = BindWebhooks<typeof ouraWebhooksNested>;
 
-export type OuraWebhooks = {
-	dailyActivity: OuraWebhook<'dailyActivity', DailyActivityWebhookEvent>;
-	dailyReadiness: OuraWebhook<'dailyReadiness', DailyReadinessWebhookEvent>;
-	dailySleep: OuraWebhook<'dailySleep', DailySleepWebhookEvent>;
-};
-
-export type OuraBoundWebhooks = BindWebhooks<OuraWebhooks>;
-
-const ouraEndpointsNested = {
-	profile: {
-		get: Profile.get,
-	},
-	summary: {
-		getActivity: Summary.getActivity,
-		getReadiness: Summary.getReadiness,
-		getSleep: Summary.getSleep,
-	},
-} as const;
-
-const ouraWebhooksNested = {
-	summary: {
-		dailyActivity: SummaryWebhooks.dailyActivity,
-		dailyReadiness: SummaryWebhooks.dailyReadiness,
-		dailySleep: SummaryWebhooks.dailySleep,
-	},
-} as const;
-
-export const ouraEndpointSchemas = {
-	'profile.get': {
-		input: OuraEndpointInputSchemas.profileGet,
-		output: OuraEndpointOutputSchemas.profileGet,
-	},
-	'summary.getActivity': {
-		input: OuraEndpointInputSchemas.summaryGetActivity,
-		output: OuraEndpointOutputSchemas.summaryGetActivity,
-	},
-	'summary.getReadiness': {
-		input: OuraEndpointInputSchemas.summaryGetReadiness,
-		output: OuraEndpointOutputSchemas.summaryGetReadiness,
-	},
-	'summary.getSleep': {
-		input: OuraEndpointInputSchemas.summaryGetSleep,
-		output: OuraEndpointOutputSchemas.summaryGetSleep,
-	},
-} as const;
-
-const defaultAuthType: AuthTypes = 'api_key' as const;
-
-const ouraEndpointMeta = {
-	'profile.get': {
-		riskLevel: 'read',
-		description: 'Get the authenticated user Oura profile and personal info',
-	},
-	'summary.getActivity': {
-		riskLevel: 'read',
-		description: 'Get daily activity summary data for a date range',
-	},
-	'summary.getReadiness': {
-		riskLevel: 'read',
-		description: 'Get daily readiness summary data for a date range',
-	},
-	'summary.getSleep': {
-		riskLevel: 'read',
-		description: 'Get daily sleep summary data for a date range',
-	},
-} satisfies RequiredPluginEndpointMeta<typeof ouraEndpointsNested>;
+const tokenUrl = 'https://api.ouraring.com/oauth/token';
+const defaultAuthType = 'api_key' as const;
 
 export const ouraAuthConfig = {
+	oauth_2: { account: ['user_id'] as const },
 	api_key: {
 		account: ['user_id'] as const,
 	},
@@ -165,7 +110,8 @@ export type BaseOuraPlugin<T extends OuraPluginOptions> = CorsairPlugin<
 	typeof ouraEndpointsNested,
 	typeof ouraWebhooksNested,
 	T,
-	typeof defaultAuthType
+	typeof defaultAuthType,
+	typeof ouraAuthConfig
 >;
 
 export type InternalOuraPlugin = BaseOuraPlugin<OuraPluginOptions>;
@@ -182,13 +128,28 @@ export function oura<const T extends OuraPluginOptions>(
 	return {
 		id: 'oura',
 		authConfig: ouraAuthConfig,
+		oauthConfig: {
+			providerName: 'Oura',
+			authUrl: 'https://cloud.ouraring.com/oauth/authorize',
+			tokenUrl,
+			tokenAuthMethod: 'body',
+			pkce: true,
+			requiresRegisteredRedirect: true,
+			scopes: options.scopes?.length
+				? [...new Set(options.scopes)]
+				: ['email', 'personal', 'daily'],
+		},
 		schema: OuraSchema,
 		options: options,
 		hooks: options.hooks,
 		webhookHooks: options.webhookHooks,
 		endpoints: ouraEndpointsNested,
 		webhooks: ouraWebhooksNested,
-		endpointMeta: ouraEndpointMeta,
+		webhookSchemas: ouraWebhookSchemas,
+		webhookContract: webhookContract(options.webhookVerificationToken),
+		endpointMeta: ouraEndpointMeta satisfies RequiredPluginEndpointMeta<
+			typeof ouraEndpointsNested
+		>,
 		endpointSchemas: ouraEndpointSchemas,
 		pluginWebhookMatcher: (request) => {
 			const headers = request.headers;
@@ -200,14 +161,50 @@ export function oura<const T extends OuraPluginOptions>(
 			...options.errorHandlers,
 		},
 		keyBuilder: async (ctx: OuraKeyBuilderContext, source) => {
-			const authType = ctx.authType;
-
-			if (source === 'webhook' && options.webhookSecret) {
+			const operation = ctx.meteredOperationId;
+			const isDefaultTenant =
+				(ctx.tenantId ?? 'default') === 'default' && !ctx.hasExplicitAccount;
+			if (source === 'endpoint' && operation?.startsWith('sandbox.'))
+				return 'sandbox';
+			if (source === 'endpoint' && operation?.startsWith('subscriptions.')) {
+				if (
+					!isDefaultTenant ||
+					!options.allowSubscriptionManagement ||
+					options.authType !== 'oauth_2' ||
+					ctx.authType !== 'oauth_2' ||
+					ctx.hub ||
+					!ctx.keys
+				)
+					throw new Error(
+						'Oura subscription management requires an enabled local app on the default account',
+					);
+				const { client_id, client_secret } =
+					await ctx.keys.get_integration_credentials();
+				if (!client_id || !client_secret)
+					throw new AuthMissingError('oura', 'oauth_2');
+				return JSON.stringify({ client_id, client_secret });
+			}
+			if (options.authType === 'oauth_2') {
+				if (ctx.authType !== 'oauth_2' || ctx.hub || !ctx.keys)
+					throw new AuthMissingError('oura', 'oauth_2');
+				if (source === 'webhook') {
+					const secret = (await ctx.keys.get_integration_credentials())
+						.client_secret;
+					if (!secret) throw new AuthMissingError('oura', 'webhook_signature');
+					return secret;
+				}
+				return getOAuthAccessToken(ctx, {
+					plugin: 'oura',
+					tokenUrl,
+					tokenAuthMethod: 'body',
+				});
+			}
+			if (source === 'webhook' && isDefaultTenant && options.webhookSecret) {
 				return options.webhookSecret;
 			}
 
 			if (source === 'webhook') {
-				const res = await ctx.keys.get_webhook_signature();
+				const res = await ctx.keys?.get_webhook_signature();
 				if (!res) {
 					throw new Error(
 						'[auth-missing:oura:webhook_signature]: Oura webhook signature is missing',
@@ -216,7 +213,7 @@ export function oura<const T extends OuraPluginOptions>(
 				return res;
 			}
 
-			if (source === 'endpoint' && options.key) {
+			if (source === 'endpoint' && isDefaultTenant && options.key) {
 				return options.key;
 			}
 
@@ -251,6 +248,7 @@ export type {
 export type {
 	OuraEndpointInputs,
 	OuraEndpointOutputs,
+	OuraOperationId,
 	ProfileGetInput,
 	ProfileGetResponse,
 	SummaryGetActivityInput,
