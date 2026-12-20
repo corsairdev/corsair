@@ -160,6 +160,38 @@ describe('getOAuthAccessToken switchboard', () => {
 		}
 	});
 
+	it('accepts a fresh access-only manager but refuses to refresh it', async () => {
+		const { database, cleanup } = createTestDatabase();
+		try {
+			await seed(
+				database,
+				{ client_id: 'cid', client_secret: 'secret' },
+				{ access_token: 'valid' },
+			);
+			const keys = makeKeys(database);
+			Reflect.deleteProperty(keys, 'get_refresh_token');
+			const ctx = {
+				keys,
+				tenantId: 'default',
+				_refreshAuth: undefined as undefined | (() => Promise<string>),
+			};
+			const fetchMock = jest.fn();
+			global.fetch = fetchMock;
+			await expect(
+				getOAuthAccessToken(ctx, {
+					plugin: 'linear',
+					tokenUrl: 'https://example.invalid/token',
+				}),
+			).resolves.toBe('valid');
+			await expect(ctx._refreshAuth!()).rejects.toMatchObject({
+				name: 'AuthMissingError',
+			});
+			expect(fetchMock).not.toHaveBeenCalled();
+		} finally {
+			cleanup();
+		}
+	});
+
 	it('inline: returns the cached token without a refresh when still valid', async () => {
 		const { database, cleanup } = createTestDatabase();
 		try {

@@ -11,7 +11,8 @@ async function readGrant(keys: Keys) {
 	const [accountId, accessToken, refreshToken, expiresAt] = await Promise.all([
 		keys.getManagedAccountId?.(),
 		keys.get_access_token(),
-		keys.get_refresh_token(),
+		// Access-only managers can serve a fresh token. A retry still requires a grant.
+		keys.get_refresh_token?.() ?? null,
 		keys.get_expires_at(),
 	]);
 	return { accountId, accessToken, refreshToken, expiresAt };
