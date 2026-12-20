@@ -1,3 +1,4 @@
+import { sql } from 'kysely';
 import {
 	encryptConfig,
 	encryptDEK,
@@ -212,6 +213,57 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 			expect(second).toEqual(first);
 			expect(mint).toHaveBeenCalledTimes(1);
 			expect(await keys.get_refresh_token()).toBe('rotated');
+		} finally {
+			cleanup();
+		}
+	});
+
+	it('commits a managed rotation in one account write', async () => {
+		const { database, cleanup } = createTestDatabase();
+		try {
+			await seedManagedAccount(database, {
+				access_token: 'old',
+				expires_at: '1',
+				refresh_token: 'original',
+				scope: 'read',
+			});
+			const keys = managedKeys(database);
+			const ctx = { keys, hub, plugin: 'linear', tenantId: 'default' };
+			// Refuse a second config write to expose a partially saved rotation.
+			await sql`CREATE TABLE rotations (id INTEGER PRIMARY KEY)`.execute(
+				database.db,
+			);
+			await sql`CREATE TRIGGER count_rotations AFTER UPDATE OF config ON corsair_accounts
+				BEGIN INSERT INTO rotations (id) VALUES (1); END`.execute(database.db);
+			global.fetch = async () =>
+				Response.json({
+					access_token: 'new',
+					refresh_token: 'replacement',
+					expires_in: 3600,
+				});
+			const result = await getManagedAccessToken(ctx, { forceRefresh: true });
+			expect(await keys.get_access_token()).toBe('new');
+			expect(await keys.get_expires_at()).toBe(String(result.expiresAt));
+			expect(await keys.get_refresh_token()).toBe('replacement');
+			expect(await keys.get_scope()).toBe('read');
+
+			// The trigger now rejects any later write. A failed save must not
+			// publish the next access token or alter the previous grant.
+			global.fetch = async () =>
+				Response.json({
+					access_token: 'unsaved',
+					refresh_token: 'unsaved-rotation',
+					expires_in: 7200,
+					scope: 'write',
+				});
+			await expect(
+				getManagedAccessToken(ctx, { forceRefresh: true }),
+			).rejects.toMatchObject({ code: 'SQLITE_CONSTRAINT_PRIMARYKEY' });
+			const stored = managedKeys(database);
+			expect(await stored.get_access_token()).toBe('new');
+			expect(await stored.get_expires_at()).toBe(String(result.expiresAt));
+			expect(await stored.get_refresh_token()).toBe('replacement');
+			expect(await stored.get_scope()).toBe('read');
 		} finally {
 			cleanup();
 		}

@@ -28,6 +28,11 @@ export type RefreshedTokens = {
 };
 
 type TokenCacheKeys = {
+	/** Native managed stores can commit a rotation in one encrypted account update. */
+	saveRefreshedTokens?: (
+		tokens: RefreshedTokens,
+		expiresAt: string,
+	) => Promise<void>;
 	set_access_token: (value: string) => Promise<void>;
 	set_expires_at: (value: string) => Promise<void>;
 	set_refresh_token: (value: string) => Promise<void>;
@@ -51,6 +56,11 @@ export async function cacheRefreshedTokens(
 			: Number.isFinite(prev) && prev > now
 				? prev
 				: now + 3600;
+
+	if (keys.saveRefreshedTokens) {
+		await keys.saveRefreshedTokens(tokens, String(nextExpiresAt));
+		return nextExpiresAt;
+	}
 
 	await keys.set_access_token(tokens.access_token);
 	await keys.set_expires_at(String(nextExpiresAt));

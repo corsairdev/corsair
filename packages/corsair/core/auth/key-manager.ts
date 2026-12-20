@@ -16,6 +16,7 @@ import {
 	generateDEK,
 	reEncryptConfig,
 } from './encryption';
+import type { RefreshedTokens } from './oauth-token-cache';
 import { singleFlight } from './single-flight';
 import type {
 	AccountKeyContext,
@@ -713,6 +714,22 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		// Auto-generated field accessors
 		...createFieldAccessors(getDecryptedConfig, updateConfig, allFields),
 	};
+
+	if (authType === 'managed') {
+		// A rotated refresh token must commit with the access token it belongs to.
+		manager.saveRefreshedTokens = (
+			tokens: RefreshedTokens,
+			expiresAt: string,
+		) =>
+			updateConfig({
+				access_token: tokens.access_token,
+				expires_at: expiresAt,
+				...(tokens.refresh_token
+					? { refresh_token: tokens.refresh_token }
+					: {}),
+				...(tokens.scope ? { scope: tokens.scope } : {}),
+			});
+	}
 
 	// Add OAuth2-specific get_integration_credentials method
 	if (authType === 'oauth_2') {
