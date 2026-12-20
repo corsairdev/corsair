@@ -8,7 +8,7 @@ Use **Wikipedia** through Corsair: one client, typed API calls.
 
 Keep public reads anonymous. For a single account supply a [Wikimedia owner-only OAuth 2 access token](https://www.mediawiki.org/wiki/OAuth/Owner-only_consumers) as the API key. The `key` option applies only to the default tenant without an explicit account. For a named tenant or selected account, store the token on the connection. Choose grants for editing, creating, moving pages or updating your watchlist as needed. The connection check verifies your identity on English Wikipedia. Your rights can differ across editions.
 
-Obtain the current revision before [editing](https://www.mediawiki.org/wiki/API:Edit). Edits are public and require an edit summary. The client fetches a fresh token on the selected edition and sends the change once. Check history before retrying an uncertain result. Follow each edition’s editing and bot policies. Do not use the example page as a live target.
+Obtain the current revision before [editing](https://www.mediawiki.org/wiki/API:Edit). For section edits, take the numeric section index and `parse.revid` from the same `pages.sections` response. Use that revision as `baserevid` and the returned `parse.title` as the target. Edits are public and require an edit summary. The client fetches a fresh token on the selected edition and sends the change once. Check history before retrying an uncertain result. Follow each edition’s editing and bot policies. Do not use the example page as a live target.
 
 Use `wikipedia()` for public reads. Set `lang` to an edition code such as `fr`. The default is English. Supply the entire top-level `continue` object as `cursor` with the original filters until no continuation remains. History windows run from the newer start to the older end in UTC. Missing pages may have a `missing` flag.
 
@@ -76,7 +76,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the Wikipedia API key before the first call: `pnpm corsair setup --plugin=wikipedia --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the Wikipedia credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 wikipedia({

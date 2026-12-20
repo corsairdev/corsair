@@ -196,6 +196,11 @@ export function wikipedia<const T extends WikipediaPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
+			if (
+				ctx.meteredOperationId &&
+				!/^(account|watchlist|editing)\./.test(ctx.meteredOperationId)
+			)
+				return '';
 			let saved: string | null | undefined;
 			try {
 				saved = await ctx.keys?.get_api_key?.();

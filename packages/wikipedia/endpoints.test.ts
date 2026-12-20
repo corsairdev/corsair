@@ -727,6 +727,7 @@ it('pages.sections', async () => {
 	const body = {
 		parse: {
 			title: 'Moon',
+			revid: 123,
 			sections: [
 				{
 					line: 'Example',
@@ -756,7 +757,7 @@ it('pages.sections', async () => {
 	const value = await api.pages.sections({ title: 'Moon' });
 	expect(value).toEqual(body);
 	expect(transport).toHaveBeenCalledWith(
-		'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&action=parse&page=Moon&prop=sections&redirects=1',
+		'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&action=parse&page=Moon&prop=sections%7Crevid&redirects=1',
 		expect.objectContaining({ method: 'GET', redirect: 'manual' }),
 	);
 	transport.mockResolvedValueOnce(reply(null));

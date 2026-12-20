@@ -296,6 +296,7 @@ export const WikipediaEndpointOutputSchemas = {
 	'pages.sections': z.looseObject({
 		parse: z.looseObject({
 			title: text,
+			revid: n.positive(),
 			sections: z.array(
 				z.looseObject({ line: text, level: text, index: text, anchor: text }),
 			),

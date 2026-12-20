@@ -407,6 +407,17 @@ it('never uses a constructor credential for another tenant or selected account',
 	const resolve = (ctx: unknown) =>
 		build(ctx as Parameters<typeof build>[0], 'endpoint');
 	expect(await resolve(base)).toBe(key);
+	const lookup = jest
+		.fn()
+		.mockRejectedValue(new Error('key store unavailable'));
+	expect(
+		await resolve({
+			...base,
+			meteredOperationId: 'pages.sections',
+			keys: { get_api_key: lookup },
+		}),
+	).toBe('');
+	expect(lookup).not.toHaveBeenCalled();
 	expect(await resolve({ ...base, tenantId: 'another' })).toBe('');
 	expect(await resolve({ ...base, hasExplicitAccount: true })).toBe('');
 	expect(

@@ -352,7 +352,7 @@ export const wikipediaEndpoints = {
 			request(a.lang, {
 				action: 'parse',
 				page: a.title,
-				prop: 'sections',
+				prop: 'sections|revid',
 				redirects: 1,
 			}),
 		),
