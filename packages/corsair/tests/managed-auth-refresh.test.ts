@@ -6,7 +6,10 @@ import {
 } from '../core/auth/encryption';
 import { AuthMissingError } from '../core/auth/errors/auth-missing';
 import { createAccountKeyManager } from '../core/auth/key-manager';
-import { getManagedAccessToken } from '../hub/managed-auth';
+import {
+	getManagedAccessToken,
+	resolveManagedAccessToken,
+} from '../hub/managed-auth';
 import type { HubConfig } from '../hub/types';
 import { createTestDatabase } from './setup-db';
 
@@ -224,6 +227,70 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 			expect(second).toEqual(first);
 			expect(mint).toHaveBeenCalledTimes(1);
 			expect(await keys.get_refresh_token()).toBe('rotated');
+		} finally {
+			cleanup();
+		}
+	});
+
+	it('keeps the original endpoint account when the row changes before a 401', async () => {
+		const { database, cleanup } = createTestDatabase();
+		try {
+			const expires_at = String(Math.floor(Date.now() / 1000) + 3600);
+			await seedManagedAccount(database, {
+				access_token: 'first',
+				refresh_token: 'first-rt',
+				expires_at,
+			});
+			const keys = managedKeys(database);
+			const ctx: Parameters<typeof resolveManagedAccessToken>[0] = {
+				keys,
+				hub,
+				tenantId: 'default',
+			};
+			expect(await resolveManagedAccessToken(ctx, 'linear')).toBe('first');
+			const retry = ctx._refreshAuth as () => Promise<string>;
+			await database.db
+				.deleteFrom('corsair_accounts')
+				.where('id', '=', 'account-default')
+				.execute();
+			await insertManagedRow(database, 'replacement', {
+				access_token: 'second',
+				refresh_token: 'second-rt',
+				expires_at,
+			});
+			const mint = jest.fn(async () =>
+				Response.json({ access_token: 'wrong-account' }),
+			);
+			global.fetch = mint;
+			const next = resolveManagedAccessToken(
+				{ keys, hub, tenantId: 'default' },
+				'linear',
+			);
+			await expect(retry()).rejects.toThrow('Managed account changed');
+			expect(await next).toBe('second');
+			expect(mint).not.toHaveBeenCalled();
+		} finally {
+			cleanup();
+		}
+	});
+
+	it('respects a managed key wrapper that suppresses synthetic expiries', async () => {
+		const { database, cleanup } = createTestDatabase();
+		try {
+			await seedManagedAccount(database, {
+				access_token: 'first',
+				refresh_token: 'first-rt',
+			});
+			const stored = managedKeys(database);
+			const keys = { ...stored, set_expires_at: async () => {} };
+			global.fetch = async () =>
+				Response.json({ access_token: 'new', refresh_token: 'rotated' });
+			await getManagedAccessToken(
+				{ keys, hub, plugin: 'linear', tenantId: 'default' },
+				{ forceRefresh: true },
+			);
+			expect(await stored.get_refresh_token()).toBe('rotated');
+			expect(await stored.get_expires_at()).toBeNull();
 		} finally {
 			cleanup();
 		}

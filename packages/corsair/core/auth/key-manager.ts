@@ -763,15 +763,20 @@ export function createAccountKeyManager<T extends AuthTypes>(
 	if (authType === 'managed') {
 		manager.getManagedAccountId = async () => (await ctx.getAccount()).id;
 		// A rotated refresh token must commit with the access token it belongs to.
-		manager.saveManagedTokens = (
+		manager.saveManagedTokens = function (
+			this: { set_expires_at: typeof manager.set_expires_at },
 			tokens: RefreshedTokens,
 			expiresAt?: string,
 			expectedGrant?: ManagedGrant,
-		) =>
-			updateConfig(
+		) {
+			// Timely and Gumroad wrap the manager with a no-op expiry setter.
+			// Keep their non-expiring credentials out of scheduled renewal.
+			const saveExpiry =
+				!this || this.set_expires_at === manager.set_expires_at;
+			return updateConfig(
 				{
 					access_token: tokens.access_token,
-					...(expiresAt ? { expires_at: expiresAt } : {}),
+					...(expiresAt && saveExpiry ? { expires_at: expiresAt } : {}),
 					...(tokens.refresh_token
 						? { refresh_token: tokens.refresh_token }
 						: {}),
@@ -779,6 +784,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				},
 				expectedGrant,
 			);
+		};
 	}
 
 	// Add OAuth2-specific get_integration_credentials method

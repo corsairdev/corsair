@@ -1,4 +1,8 @@
-import { resolveManagedAccessToken } from '../hub/managed-auth';
+import { singleFlight } from '../core/auth/single-flight';
+import {
+	getManagedAccessToken,
+	resolveManagedAccessToken,
+} from '../hub/managed-auth';
 import type { HubConfig } from '../hub/types';
 
 const hub: HubConfig = {
@@ -142,6 +146,40 @@ describe('resolveManagedAccessToken', () => {
 				refresh_token: expected,
 				expires_at: expires,
 			});
+		},
+	);
+
+	it.each([false, true])(
+		'rejects a different account after a cache hit with custom single_flight %s',
+		async (ownFlight) => {
+			const keys = stubKeys({
+				access_token: 'cached',
+				refresh_token: 'original',
+				expires_at: inAnHour(),
+			});
+			let account = 'first';
+			keys.getManagedAccountId = async () => account;
+			// The original snapshot completes as the default changes. Both
+			// callers already joined it before the next lookup can run.
+			keys.get_access_token = async () => {
+				const token = account;
+				await Promise.resolve();
+				account = 'second';
+				return token;
+			};
+			keys.get_refresh_token = async () => account + '-rt';
+			if (ownFlight)
+				keys.single_flight = (name, run) => singleFlight(keys, name, run);
+			const ctx = { keys, hub, tenantId: 't', plugin: 'supabase' };
+			const mint = jest.fn(async () => Response.json({ access_token: 'late' }));
+			global.fetch = mint;
+			const routine = getManagedAccessToken(ctx);
+			const retry = getManagedAccessToken(ctx, { forceRefresh: true });
+			const result = await routine;
+			expect(result.refreshed).toBe(false);
+			expect(result.accessToken).toBe('first');
+			await expect(retry).rejects.toThrow('Managed account changed');
+			expect(mint).not.toHaveBeenCalled();
 		},
 	);
 

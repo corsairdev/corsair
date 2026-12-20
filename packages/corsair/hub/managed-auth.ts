@@ -21,14 +21,25 @@ export type ManagedAccessTokenResult = {
 	refreshed: boolean;
 };
 
+// Plugin key builders pass the same per-request context from lookup to
+// attachManagedRefreshAuth. Never bind the long-lived key manager itself.
+const resolvedAccounts = new WeakMap<ManagedAuthContext, string>();
+
 // Returns a valid access token for a managed OAuth connection.
 // Uses cached credentials when still valid; otherwise refreshes via the hub.
 export async function getManagedAccessToken(
 	ctx: ManagedAuthContext,
 	options?: { forceRefresh?: boolean },
 ): Promise<ManagedAccessTokenResult> {
+	return resolveToken(ctx, options?.forceRefresh ?? false);
+}
+
+async function resolveToken(
+	ctx: ManagedAuthContext,
+	forceRefresh: boolean,
+	expectedAccountId?: string,
+): Promise<ManagedAccessTokenResult> {
 	const { keys, hub, plugin, tenantId } = ctx;
-	const forceRefresh = options?.forceRefresh ?? false;
 
 	// Dedupe concurrent calls on this store into one flight. Keyed before any
 	// async read so two callers share a single execution — and, when a refresh is
@@ -38,20 +49,25 @@ export async function getManagedAccessToken(
 	const flightKey = `managed:${plugin}:${tenantId}`;
 	// The unscoped manager can select a new default between lookups. Bind
 	// only this request, including any rejoin, to its first account.
-	let accountId: string | undefined;
+	let accountId = expectedAccountId;
 	const checkAccount = (id: string) => {
 		accountId ??= id;
 		if (accountId !== id) {
 			throw new Error('Managed account changed during refresh');
 		}
 	};
-	const resolve = async (): Promise<ManagedAccessTokenResult> => {
-		const [accessToken, expiresAt, refreshToken, readId] = await Promise.all([
-			keys.get_access_token(),
-			keys.get_expires_at(),
-			keys.get_refresh_token(),
-			keys.getManagedAccountId?.(),
-		]);
+	const resolve = async (
+		selection: Promise<string> | undefined,
+	): Promise<ManagedAccessTokenResult> => {
+		const [accessToken, expiresAt, refreshToken, readId, selectedId] =
+			await Promise.all([
+				keys.get_access_token(),
+				keys.get_expires_at(),
+				keys.get_refresh_token(),
+				keys.getManagedAccountId?.(),
+				selection,
+			]);
+		if (selectedId !== undefined) checkAccount(selectedId);
 		if (readId !== undefined) checkAccount(readId);
 
 		if (!accessToken && !refreshToken) {
@@ -135,9 +151,32 @@ export async function getManagedAccessToken(
 	// A 401 retry can join a routine read that only returns the cached token.
 	// Rejoin on the same key until a caller actually renews it. A separate key
 	// could spend the rotating refresh token twice.
-	let result = await refreshFlight(keys, flightKey, resolve, checkAccount);
+	const attempt = async () => {
+		// A custom single_flight may ignore checkAccount. Include the row
+		// that supplied the result so every joiner binds it before retrying.
+		const selection = keys.getManagedAccountId?.();
+		const [selectedId, shared] = await Promise.all([
+			selection,
+			refreshFlight(
+				keys,
+				flightKey,
+				async () => ({
+					result: await resolve(selection),
+					accountId,
+				}),
+				checkAccount,
+			),
+		]);
+		if (selectedId !== undefined) checkAccount(selectedId);
+		if (shared.accountId !== undefined) checkAccount(shared.accountId);
+		return shared.result;
+	};
+	let result = await attempt();
 	while (forceRefresh && !result.refreshed) {
-		result = await refreshFlight(keys, flightKey, resolve, checkAccount);
+		result = await attempt();
+	}
+	if (!forceRefresh && accountId !== undefined) {
+		resolvedAccounts.set(ctx, accountId);
 	}
 	return result;
 }
@@ -177,10 +216,11 @@ export async function attachManagedRefreshAuth(
 	ctx: Record<string, unknown>,
 	managedContext: ManagedAuthContext,
 ): Promise<void> {
-	(ctx as Record<string, unknown>)._refreshAuth = async () => {
-		const result = await getManagedAccessToken(managedContext, {
-			forceRefresh: true,
-		});
+	const accountId =
+		resolvedAccounts.get(managedContext) ??
+		(await managedContext.keys.getManagedAccountId?.());
+	ctx._refreshAuth = async () => {
+		const result = await resolveToken(managedContext, true, accountId);
 		return result.accessToken;
 	};
 }
