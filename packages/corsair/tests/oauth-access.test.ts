@@ -7,6 +7,7 @@ import {
 } from '../core/auth/encryption';
 import { createAccountKeyManager } from '../core/auth/key-manager';
 import { getOAuthAccessToken } from '../core/auth/oauth-access';
+import { resolveManagedAccessToken } from '../hub/managed-auth';
 import type { HubConfig } from '../hub/types';
 import { createTestDatabase } from './setup-db';
 
@@ -77,6 +78,87 @@ describe('getOAuthAccessToken switchboard', () => {
 	afterEach(() => {
 		global.fetch = realFetch;
 	});
+
+	it.each(['managed', 'local', 'Hub'])(
+		'%s: independent stores share a rotation, including a delayed 401',
+		async (mode) => {
+			const { database, cleanup } = createTestDatabase();
+			try {
+				await seed(
+					database,
+					mode === 'local'
+						? { client_id: 'fixture', client_secret: 'fixture' }
+						: {},
+					{
+						account_ref: 'first',
+						access_token: 'old',
+						refresh_token: 'original',
+						expires_at: String(Math.floor(Date.now() / 1000) + 3600),
+					},
+				);
+				// Different database objects bypass the in-process WeakMap.
+				const request = async () => {
+					const store = { ...database };
+					const target = {
+						hub,
+						tenantId: 'default',
+						_refreshAuth: undefined as undefined | (() => Promise<string>),
+					};
+					if (mode === 'managed') {
+						const ctx = {
+							...target,
+							keys: createAccountKeyManager({
+								authType: 'managed',
+								integrationName: 'linear',
+								tenantId: 'default',
+								kek: KEK,
+								database: store,
+							}),
+						};
+						expect(await resolveManagedAccessToken(ctx, 'linear')).toBe('old');
+						return ctx._refreshAuth!;
+					}
+					const ctx = { ...target, keys: makeKeys(store) };
+					expect(
+						await getOAuthAccessToken(ctx, {
+							plugin: 'linear',
+							tokenUrl: 'https://example.invalid/token',
+						}),
+					).toBe('old');
+					return ctx._refreshAuth!;
+				};
+				const [first, second, delayed, stale] = await Promise.all([
+					request(),
+					request(),
+					request(),
+					request(),
+				]);
+				const mint = jest.fn(async () => {
+					await new Promise((resolve) => setTimeout(resolve, 80));
+					return Response.json({
+						access_token: 'renewed',
+						refresh_token: 'rotated',
+						expires_in: 3600,
+					});
+				});
+				global.fetch = mint;
+				const results = await Promise.allSettled([first(), second()]);
+				expect(mint).toHaveBeenCalledTimes(1);
+				expect(results).toEqual(
+					Array(2).fill({ status: 'fulfilled', value: 'renewed' }),
+				);
+				await expect(delayed()).resolves.toBe('renewed');
+				await makeKeys(database).saveManagedTokens!({
+					access_token: 'replacement',
+					refresh_token: 'different',
+				});
+				await expect(stale()).rejects.toThrow(/changed during refresh/);
+				expect(mint).toHaveBeenCalledTimes(1);
+			} finally {
+				cleanup();
+			}
+		},
+	);
 
 	it('BYO+Hub (no local client_secret): refreshes through the hub', async () => {
 		const { database, cleanup } = createTestDatabase();
@@ -623,6 +705,44 @@ describe('getOAuthAccessToken switchboard', () => {
 			}
 		});
 
+		it('lets a newly named caller join the original unnamed rotation', async () => {
+			const { database, cleanup } = createTestDatabase();
+			try {
+				await seed(database, app, {
+					access_token: 'old',
+					refresh_token: 'original',
+				});
+				const first = request(database);
+				await getOAuthAccessToken(first, opts);
+				let namedRetry: Promise<string> | undefined;
+				const mint = jest.fn(async () => {
+					await upsertAccount({
+						database,
+						kek: KEK,
+						integrationName: 'linear',
+						tenantId: 'default',
+						identity: { id: 'second' },
+						allowMany: true,
+						hubAccounts: [{ id: 'first' }, { id: 'second' }],
+					});
+					const named = request(database);
+					await getOAuthAccessToken(named, opts);
+					namedRetry = named._refreshAuth!();
+					await new Promise<void>((resolve) => setImmediate(resolve));
+					return Response.json({
+						access_token: 'renewed',
+						refresh_token: 'next',
+					});
+				});
+				global.fetch = mint;
+				await expect(first._refreshAuth!()).resolves.toBe('renewed');
+				await expect(namedRetry).resolves.toBe('renewed');
+				expect(mint).toHaveBeenCalledTimes(1);
+			} finally {
+				cleanup();
+			}
+		});
+
 		it('renews a replacement login while the previous exchange is still pending', async () => {
 			const { database, cleanup } = createTestDatabase();
 			try {
@@ -779,6 +899,8 @@ describe('getOAuthAccessToken switchboard', () => {
 					database.db,
 				);
 				await sql`CREATE TRIGGER count_rotations AFTER UPDATE OF config ON corsair_accounts
+				WHEN json_extract(OLD.config, '$.access_token') IS NOT json_extract(NEW.config, '$.access_token')
+				  OR json_extract(OLD.config, '$.refresh_token') IS NOT json_extract(NEW.config, '$.refresh_token')
 					BEGIN INSERT INTO rotations (id) VALUES (1); END`.execute(
 					database.db,
 				);

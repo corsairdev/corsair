@@ -533,6 +533,85 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 		},
 	);
 
+	it('fences a late worker after another request takes over an abandoned lease', async () => {
+		const { database, cleanup } = createTestDatabase();
+		const now = Date.now();
+		const clock = jest.spyOn(Date, 'now').mockReturnValue(now);
+		try {
+			await seedManagedAccount(database, {
+				access_token: 'old',
+				refresh_token: 'original',
+			});
+			const owner = managedKeys(database);
+			const replacement = managedKeys({ ...database });
+			const grant = {
+				accountId: await owner.getManagedAccountId!(),
+				accessToken: 'old',
+				refreshToken: 'original',
+			};
+			const first = await owner.claimOAuthRefresh!(grant);
+			if (!('lease' in first)) throw new Error('missing lease');
+			clock.mockReturnValue(now + 46000);
+			const next = await replacement.claimOAuthRefresh!(grant);
+			if (!('lease' in next)) throw new Error('missing lease');
+			expect(first.lease).not.toBe(next.lease);
+			await expect(
+				owner.saveManagedTokens!(
+					{ access_token: 'late', refresh_token: 'late-rt' },
+					'1',
+					{ ...grant, ...first },
+				),
+			).rejects.toThrow(/lease expired/);
+			await replacement.saveManagedTokens!(
+				{ access_token: 'new', refresh_token: 'new-rt' },
+				'1',
+				{ ...grant, ...next },
+			);
+			expect(await owner.get_access_token()).toBe('new');
+			expect(await owner.get_refresh_token()).toBe('new-rt');
+		} finally {
+			clock.mockRestore();
+			cleanup();
+		}
+	});
+
+	it('does not repeat an ambiguous exchange and accepts a new grant immediately', async () => {
+		const { database, cleanup } = createTestDatabase();
+		try {
+			await seedManagedAccount(database, {
+				access_token: 'old',
+				refresh_token: 'original',
+			});
+			const request = () =>
+				getManagedAccessToken(
+					{
+						keys: managedKeys({ ...database }),
+						hub,
+						tenantId: 'default',
+						plugin: 'linear',
+					},
+					{ forceRefresh: true },
+				);
+			const mint = jest.fn(async () => {
+				await new Promise((resolve) => setTimeout(resolve, 50));
+				throw new Error('response lost');
+			});
+			global.fetch = mint;
+			const results = await Promise.allSettled([request(), request()]);
+			expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+			await expect(request()).rejects.toThrow(/did not complete/);
+			expect(mint).toHaveBeenCalledTimes(1);
+			await managedKeys(database).saveManagedTokens!({
+				access_token: 'other',
+				refresh_token: 'other-rt',
+			});
+			global.fetch = async () => Response.json({ access_token: 'fresh' });
+			await expect(request()).resolves.toMatchObject({ accessToken: 'fresh' });
+		} finally {
+			cleanup();
+		}
+	});
+
 	it('commits a managed rotation in one account write', async () => {
 		const { database, cleanup } = createTestDatabase();
 		try {
@@ -544,11 +623,13 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 			});
 			const keys = managedKeys(database);
 			const ctx = { keys, hub, plugin: 'linear', tenantId: 'default' };
-			// Refuse a second config write to expose a partially saved rotation.
+			// Refuse a second token write to expose a partially saved rotation.
 			await sql`CREATE TABLE rotations (id INTEGER PRIMARY KEY)`.execute(
 				database.db,
 			);
 			await sql`CREATE TRIGGER count_rotations AFTER UPDATE OF config ON corsair_accounts
+				WHEN json_extract(OLD.config, '$.access_token') IS NOT json_extract(NEW.config, '$.access_token')
+				  OR json_extract(OLD.config, '$.refresh_token') IS NOT json_extract(NEW.config, '$.refresh_token')
 				BEGIN INSERT INTO rotations (id) VALUES (1); END`.execute(database.db);
 			global.fetch = async () =>
 				Response.json({

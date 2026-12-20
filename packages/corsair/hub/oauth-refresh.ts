@@ -1,5 +1,6 @@
-import type { ByoTokenOptions } from '../core/auth/byo-oauth';
-import { resolveByoToken } from '../core/auth/byo-oauth';
+import type { ByoTokenOptions } from '../core/auth/oauth-grant';
+import { resolveByoToken } from '../core/auth/oauth-grant';
+import { OAUTH_REFRESH_TIMEOUT_MS } from '../core/auth/oauth-refresh-local';
 import type { AccountKeyManagerFor } from '../core/auth/types';
 import { hubApiPost } from './client/http';
 import { parseOAuthRefreshResponse } from './contracts/connect-api';
@@ -33,6 +34,7 @@ export async function getHubAccessToken(
 			hubApiPost({
 				hub,
 				path: '/oauth/refresh',
+				signal: AbortSignal.timeout(OAUTH_REFRESH_TIMEOUT_MS),
 				body: { plugin, tenantId, refresh_token: refreshToken },
 				parseResponse: parseOAuthRefreshResponse,
 			}),

@@ -14,9 +14,16 @@ import {
 	decryptWithDEK,
 	encryptConfig,
 	encryptDEK,
+	encryptWithDEK,
 	generateDEK,
 	reEncryptConfig,
 } from './encryption';
+import {
+	inspectRefresh,
+	leaseExpiry,
+	accountIdentity as managedIdentity,
+	waitForRefresh,
+} from './oauth-refresh-lease';
 import type { ManagedGrant, RefreshedTokens } from './oauth-token-cache';
 import { rotationFingerprint } from './oauth-token-cache';
 import { singleFlight } from './single-flight';
@@ -536,8 +543,6 @@ export function createAccountKeyManager<T extends AuthTypes>(
 	// different provider login. Labels and other preferences can change
 	// without changing that login.
 	const oauthKind = authType === 'managed' ? 'Managed' : 'OAuth';
-	const managedIdentity = (id: string, ref?: string) =>
-		JSON.stringify([id, ref ?? null]);
 	const getManagedAccountId = async () => {
 		const account = await ctx.getAccount();
 		const ref = account.config.account_ref;
@@ -607,6 +612,62 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		return run;
 	};
 
+	// The short claim and the token commit take the same row lock as other
+	// config writes. Provider I/O and waiting on another worker happen outside.
+	const lockAccount = async (trx: CorsairDatabase['db'], id: string) => {
+		// Touching the row first takes its write lock on Postgres (SQLite has
+		// one writer anyway) with SQL both accept, unlike FOR UPDATE.
+		await trx
+			.updateTable('corsair_accounts')
+			.set({ updated_at: new Date() })
+			.where('id', '=', id)
+			.execute();
+		return trx
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.where('id', '=', id)
+			.executeTakeFirst();
+	};
+
+	const claimOAuthRefresh = async (expected: ManagedGrant) => {
+		const located = await readAccount();
+		const inspect = async (account: AccountRow, waiting: boolean) => {
+			const dek = await dekOf(account);
+			const config = decryptConfig(
+				account.config as Record<string, string>,
+				dek,
+			);
+			return inspectRefresh(oauthKind, expected, account.id, config, waiting);
+		};
+		const claim = await database.db.transaction().execute(async (trx) => {
+			const locked = await lockAccount(trx, located.id);
+			if (!locked)
+				throw new Error(`${oauthKind} account changed during refresh`);
+			const account = {
+				id: locked.id,
+				config: parseConfig(locked.config),
+				dek: locked.dek ?? null,
+			};
+			const result = await inspect(account, false);
+			if ('lease' in result) {
+				const config = {
+					...account.config,
+					_oauth_lease: encryptWithDEK(result.lease, await dekOf(account)),
+				};
+				await trx
+					.updateTable('corsair_accounts')
+					.set({ config })
+					.where('id', '=', account.id)
+					.execute();
+			}
+			return result;
+		});
+		accountRead = undefined;
+		return waitForRefresh(claim, async () =>
+			inspect(await readAccount(), true),
+		);
+	};
+
 	const doUpdateConfig = async (
 		updates: Record<string, string | null>,
 		expectedGrant?: ManagedGrant,
@@ -622,18 +683,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		// name, note or default saved meanwhile (writeAccountChoices, which locks the
 		// row too) is kept, never replaced by an older copy.
 		const stale = await database.db.transaction().execute(async (trx) => {
-			// Touching the row first takes its write lock on Postgres (SQLite has
-			// one writer anyway) with SQL both accept, unlike FOR UPDATE.
-			await trx
-				.updateTable('corsair_accounts')
-				.set({ updated_at: new Date() })
-				.where('id', '=', located.id)
-				.execute();
-			const locked = await trx
-				.selectFrom('corsair_accounts')
-				.selectAll()
-				.where('id', '=', located.id)
-				.executeTakeFirst();
+			const locked = await lockAccount(trx, located.id);
 			if (!locked && expectedGrant) {
 				throw new Error(`${oauthKind} credentials changed during refresh`);
 			}
@@ -693,6 +743,15 @@ export function createAccountKeyManager<T extends AuthTypes>(
 			) {
 				throw new Error(`${oauthKind} credentials changed during refresh`);
 			}
+			if (
+				expectedGrant?.lease &&
+				(expectedGrant.lease !== currentConfig._oauth_lease ||
+					leaseExpiry(expectedGrant.lease) <= Date.now())
+			) {
+				throw new Error(
+					`${oauthKind} credentials changed during refresh or lease expired`,
+				);
+			}
 			const accessChanged =
 				expectedGrant !== undefined &&
 				(currentConfig.access_token ?? null) !== expectedGrant.accessToken;
@@ -706,13 +765,22 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				updates = { refresh_token: updates.refresh_token };
 			}
 
-			// Only a successful compare-and-save proves a BYO rotation. A new
+			// Only a successful compare-and-save proves a rotation. A new
 			// delivery, individual setter or retained-token repair breaks it.
 			if (
-				authType === 'oauth_2' &&
+				(authType === 'oauth_2' || authType === 'managed') &&
 				('access_token' in updates || 'refresh_token' in updates)
 			) {
-				updates._byo_rotation =
+				// An access-only reconnect can still depend on the token in flight.
+				if (
+					expectedGrant ||
+					updates.access_token === null ||
+					('refresh_token' in updates &&
+						updates.refresh_token !== currentConfig.refresh_token)
+				) {
+					updates._oauth_lease = null;
+				}
+				updates._oauth_rotation =
 					expectedGrant && !accessChanged && updates.access_token
 						? rotationFingerprint(expectedGrant, {
 								accessToken: updates.access_token,
@@ -805,21 +873,12 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		...createFieldAccessors(getDecryptedConfig, updateConfig, allFields),
 	};
 
-	if (authType === 'oauth_2') {
-		manager.getByoRefreshContext = async () => {
-			const account = await ctx.getAccount();
-			const rotation = account.config._byo_rotation;
-			return {
-				unnamedAccountId: managedIdentity(account.id),
-				rotation:
-					typeof rotation === 'string'
-						? decryptWithDEK(rotation, await dekOf(account))
-						: undefined,
-			};
-		};
-	}
-
 	if (authType === 'managed' || authType === 'oauth_2') {
+		manager.claimOAuthRefresh = claimOAuthRefresh;
+		// Wake waiters after an exchange fails, but keep the fence until expiry.
+		// The provider may have spent the token even if its response was lost.
+		manager.failOAuthRefresh = (expected: ManagedGrant) =>
+			updateConfig({ _oauth_lease: `${expected.lease}:failed` }, expected);
 		manager.getManagedAccountId = getManagedAccountId;
 		// A rotated refresh token must commit with the access token it belongs to.
 		manager.saveManagedTokens = function (

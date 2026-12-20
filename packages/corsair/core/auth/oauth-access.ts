@@ -1,7 +1,7 @@
 import { getHubAccessToken } from '../../hub/oauth-refresh';
 import type { HubConfig } from '../../hub/types';
-import { resolveByoToken } from './byo-oauth';
 import { AuthMissingError } from './errors/auth-missing';
+import { resolveByoToken } from './oauth-grant';
 import type {
 	OAuthBodyFormat,
 	OAuthTokenAuthMethod,

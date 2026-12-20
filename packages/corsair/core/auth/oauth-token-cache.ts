@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { RefreshClaim } from './oauth-refresh-lease';
 
 // Shared local-cache mechanics for OAuth access tokens, used by every refresh
 // path (hub-side BYO, local BYO, and — after B4 — managed). Keeps the freshness
@@ -30,6 +31,7 @@ export type RefreshedTokens = {
 };
 
 export type ManagedGrant = {
+	lease?: string;
 	accountId?: string;
 	accessToken: string | null;
 	refreshToken: string;
@@ -54,6 +56,9 @@ export function rotationFingerprint(
 }
 
 export type ManagedTokenStore = {
+	/** Coordinate workers sharing the account database before spending a refresh token. */
+	claimOAuthRefresh?: (expected: ManagedGrant) => Promise<RefreshClaim>;
+	failOAuthRefresh?: (expected: ManagedGrant) => Promise<void>;
 	/** Opaque identity from the same snapshot as the token getters. Changes when the provider login changes, even if its row is reused. */
 	getManagedAccountId?: () => Promise<string>;
 	/** Publish a delivery or compare the original grant and commit a rotation atomically. */
