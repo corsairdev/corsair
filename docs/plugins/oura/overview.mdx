@@ -1,26 +1,14 @@
 ---
 title: "Oura plugin"
 sidebarTitle: "Overview"
-description: "Read Oura data with a self-hosted OAuth client or try synthetic records in the Oura sandbox."
+description: "Read Oura data with a self-hosted OAuth client."
 ---
 
-The [API reference](/plugins/oura/api) covers 35 user data operations, 34 sandbox operations and six webhook subscription operations. The plugin also handles [16 webhook data types](/plugins/oura/webhooks).
-
-## Try a sandbox request
-
-Install `corsair` and `@corsair-dev/oura`. This example requests sample data from Oura without a ring, a user token or a database.
-
-```ts
-import { createCorsair } from 'corsair'
-import { oura } from '@corsair-dev/oura'
-
-const corsair = createCorsair({ plugins: [oura()] })
-const page = await corsair.oura.api.sandbox.listDailySleep({})
-```
+The [API reference](/plugins/oura/api) covers 35 user data operations and six webhook subscription operations. The plugin also handles [16 webhook data types](/plugins/oura/webhooks).
 
 ## Read account data
 
-Follow [Get credentials](/plugins/oura/get-credentials) to set up a self-hosted OAuth client. The plugin requests `email`, `personal` and `daily` by default. Add the scopes each application needs. For example, use `scopes: ['daily', 'workout']` for sleep summaries and workouts.
+Install `corsair` and `@corsair-dev/oura`. Follow [Get credentials](/plugins/oura/get-credentials) to set up a self-hosted OAuth client. The plugin requests `email`, `personal` and `daily` by default. Add the scopes each application needs. For example, use `scopes: ['daily', 'workout']` for sleep summaries and workouts.
 
 ```ts
 const page = await corsair.oura.api.workout.list({
@@ -34,7 +22,7 @@ if (first?.id) {
 }
 ```
 
-Pass the returned `next_token` to fetch the next page. Heart rate and ring battery lists use `start_datetime` and `end_datetime` and support `latest`. Ring configuration takes no date filters. A `fields` projection can omit properties. Sandbox endpoints omit `fields` and `latest`.
+Pass the returned `next_token` to fetch the next page. Heart rate and ring battery lists use `start_datetime` and `end_datetime` and support `latest`. Ring configuration takes no date filters. A `fields` projection can omit properties.
 
 OAuth reads skip the plugin’s local entity and event writes. The four [database entities](/plugins/oura/database) belong to the legacy bearer token path.
 

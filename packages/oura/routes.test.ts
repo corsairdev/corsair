@@ -41,18 +41,32 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
-it('declares all 75 V2 operations and supports all 11 consent scopes', () => {
+it('declares all 41 production V2 operations and supports all 11 consent scopes', () => {
 	const expected = Object.keys(operations).sort();
 	const ids = Object.entries(app.endpoints!).flatMap(([group, actions]) =>
 		Object.keys(actions).map((name) => group + '.' + name),
 	);
 	expect(ids.sort()).toEqual(expected);
+	expect(app.endpoints).not.toHaveProperty('sandbox');
+	for (const surface of [
+		app.endpointSchemas,
+		app.endpointMeta,
+		OuraEndpointInputSchemas,
+		OuraEndpointOutputSchemas,
+	]) {
+		expect(
+			Object.keys(surface ?? {}).some((key) => key.startsWith('sandbox')),
+		).toBe(false);
+	}
+	expect(
+		Object.values(operations).some((op) => op.path.startsWith('sandbox/')),
+	).toBe(false);
 	expect(
 		new Set(Object.values(operations).map((op) => op.method + ' ' + op.path))
 			.size,
-	).toBe(75);
-	expect(Object.keys(OuraEndpointInputSchemas)).toHaveLength(75);
-	expect(Object.keys(OuraEndpointOutputSchemas)).toHaveLength(75);
+	).toBe(41);
+	expect(Object.keys(OuraEndpointInputSchemas)).toHaveLength(41);
+	expect(Object.keys(OuraEndpointOutputSchemas)).toHaveLength(41);
 	expect(app.oauthConfig?.scopes).toEqual([...OURA_SCOPES]);
 	expect(OURA_SCOPES).toHaveLength(11);
 });
@@ -61,7 +75,6 @@ it.each(Object.entries(operations))(
 	'%s uses the correct method, path, parameters and credentials',
 	async (id, route) => {
 		const isApp = id.startsWith('subscriptions.');
-		const isSandbox = id.startsWith('sandbox.');
 		const input: Record<string, string | boolean> = {};
 		if (route.path.includes('{document_id}')) input.document_id = 'example-id';
 		if (route.path.includes('{id}')) input.id = 'example-id';
@@ -69,11 +82,11 @@ it.each(Object.entries(operations))(
 			Object.assign(input, subscription);
 		if (!isApp && !input.document_id && id !== 'profile.get') {
 			input.next_token = 'page+two';
-			if (!isSandbox) input.fields = 'id';
+			input.fields = 'id';
 			if (/heartrate|battery/.test(route.path)) {
 				input.start_datetime = '2026-01-01T10:00:00Z';
 				input.end_datetime = '2026-01-01T11:00:00Z';
-				if (!isSandbox) input.latest = false;
+				input.latest = false;
 			} else if (!route.path.endsWith('ring_configuration')) {
 				input.start_date = '2026-01-01';
 				input.end_date = '2026-01-02';
@@ -116,9 +129,7 @@ it.each(Object.entries(operations))(
 			if (route.method === 'DELETE') expect(result).toBeUndefined();
 		} else {
 			expect(headers.has('x-client-secret')).toBe(false);
-			expect(headers.get('authorization')).toBe(
-				isSandbox ? 'Bearer sandbox' : 'Bearer sample-user',
-			);
+			expect(headers.get('authorization')).toBe('Bearer sample-user');
 		}
 		const expectedQuery =
 			route.method === 'GET' && !input.document_id && !isApp

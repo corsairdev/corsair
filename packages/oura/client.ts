@@ -21,8 +21,6 @@ const credentials = z.object({
 	client_secret: z.string().min(1),
 });
 function authHeaders(endpoint: string, key: string): Record<string, string> {
-	if (endpoint.startsWith('sandbox/'))
-		return { Authorization: 'Bearer sandbox' };
 	if (!endpoint.startsWith('webhook/'))
 		return { Authorization: `Bearer ${key}` };
 	let pair: z.infer<typeof credentials>;

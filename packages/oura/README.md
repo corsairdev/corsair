@@ -8,19 +8,9 @@ Oura plugin for Corsair.
 pnpm add @corsair-dev/oura
 ```
 
-## Try the sandbox
-
-```ts
-import { createCorsair } from 'corsair'
-import { oura } from '@corsair-dev/oura'
-
-const corsair = createCorsair({ plugins: [oura()] })
-const sample = await corsair.oura.api.sandbox.listDailySleep({})
-```
-
 ## API coverage
 
-The [V2 reference](https://docs.corsair.dev/plugins/oura/api) covers 35 user data operations, 34 sandbox operations and six subscription operations. Pass a list response’s `next_token` to read another page. Use `document_id` for individual records.
+The [V2 reference](https://docs.corsair.dev/plugins/oura/api) covers 35 user data operations and six subscription operations. Pass a list response’s `next_token` to read another page. Use `document_id` for individual records.
 
 ## Authentication
 

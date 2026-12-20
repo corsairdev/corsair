@@ -164,8 +164,6 @@ export function oura<const T extends OuraPluginOptions>(
 			const operation = ctx.meteredOperationId;
 			const isDefaultTenant =
 				(ctx.tenantId ?? 'default') === 'default' && !ctx.hasExplicitAccount;
-			if (source === 'endpoint' && operation?.startsWith('sandbox.'))
-				return 'sandbox';
 			if (source === 'endpoint' && operation?.startsWith('subscriptions.')) {
 				if (
 					!isDefaultTenant ||
