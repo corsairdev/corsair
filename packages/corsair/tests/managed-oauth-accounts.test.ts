@@ -1,5 +1,6 @@
 import { sql } from 'kysely';
 import { createAccountKeyManager, createCorsair } from '../core';
+import * as accounts from '../core/account-lookup';
 import type { CorsairPlugin } from '../core/plugins';
 import { getCorsairInternal } from '../core/utils/corsair-instance';
 import { signDeliveryEnvelope } from '../hub/signing/envelope';
@@ -130,6 +131,47 @@ describe('managed oauth delivery by account identity', () => {
 		expect(Number(await stored.get_expires_at())).toBeGreaterThan(
 			Date.now() / 1000,
 		);
+	});
+
+	it('does not deliver a grant after a different login takes the selected row', async () => {
+		await deliver('first', { id: 'a' });
+		const resolve = accounts.resolveAccount;
+		const lookup = jest
+			.spyOn(accounts, 'resolveAccount')
+			.mockImplementationOnce(async (input) => {
+				const selected = await resolve(input);
+				// Single-account reconnect between the named lookup and the write lock.
+				await accounts.upsertAccount({
+					database: database(),
+					kek: KEK,
+					integrationName: 'gmail',
+					tenantId: 't1',
+					identity: { id: 'b' },
+					allowMany: false,
+				});
+				await processManagedOAuthDelivery(corsair, {
+					plugin: 'gmail',
+					tenantId: 't1',
+					account: { id: 'b' },
+					accessToken: 'second',
+					refreshToken: 'second-rt',
+				});
+				return selected;
+			});
+		try {
+			const late = processManagedOAuthDelivery(corsair, {
+				plugin: 'gmail',
+				tenantId: 't1',
+				account: { id: 'a' },
+				accessToken: 'late',
+				refreshToken: 'late-rt',
+			});
+			await expect(late).rejects.toThrow('Managed account changed');
+			expect(await km('b').get_access_token()).toBe('second');
+			expect(await km('b').get_refresh_token()).toBe('second-rt');
+		} finally {
+			lookup.mockRestore();
+		}
 	});
 
 	it('a delivery with no account is refused when the tenant has two accounts', async () => {

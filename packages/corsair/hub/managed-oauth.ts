@@ -211,7 +211,12 @@ export async function processManagedOAuthDelivery(
 
 	const extraAccountFields = plugin.authConfig?.[authType]?.account ?? [];
 	const accountKm = createAccountKeyManager({
-		account: account ? { ref: account.id } : undefined,
+		account: account
+			? {
+					ref: account.id,
+					deliveryRowId: authType === 'managed' ? accountId : undefined,
+				}
+			: undefined,
 		authType,
 		integrationName: pluginId,
 		tenantId,

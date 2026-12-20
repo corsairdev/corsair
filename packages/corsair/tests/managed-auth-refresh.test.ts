@@ -325,6 +325,48 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 		}
 	});
 
+	it('keeps a rotation when adding a second account names the first one', async () => {
+		const { database, cleanup } = createTestDatabase();
+		try {
+			await seedManagedAccount(database, {
+				access_token: 'old',
+				refresh_token: 'spent',
+			});
+			const keys = managedKeys(database);
+			global.fetch = async () => {
+				await upsertAccount({
+					database,
+					kek: KEK,
+					integrationName: 'linear',
+					tenantId: 'default',
+					identity: { id: 'second' },
+					hubAccounts: [{ id: 'first' }, { id: 'second' }],
+					allowMany: true,
+				});
+				return Response.json({
+					access_token: 'renewed',
+					refresh_token: 'next',
+				});
+			};
+			await getManagedAccessToken(
+				{ keys, hub, plugin: 'linear', tenantId: 'default' },
+				{ forceRefresh: true },
+			);
+			const first = createAccountKeyManager({
+				authType: 'managed',
+				database,
+				kek: KEK,
+				integrationName: 'linear',
+				tenantId: 'default',
+				account: { ref: 'first' },
+			});
+			expect(await first.get_access_token()).toBe('renewed');
+			expect(await first.get_refresh_token()).toBe('next');
+		} finally {
+			cleanup();
+		}
+	});
+
 	it('respects a managed key wrapper that suppresses synthetic expiries', async () => {
 		const { database, cleanup } = createTestDatabase();
 		try {

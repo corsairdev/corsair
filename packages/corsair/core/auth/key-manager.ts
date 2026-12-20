@@ -288,6 +288,8 @@ export type AccountKeyManagerOptions<T extends AuthTypes> = {
 	/** Scope to one named account. Absent = the default (oldest) account. */
 	account?: {
 		ref?: string;
+		/** Named delivery must still own this row and provider ref at commit. */
+		deliveryRowId?: string;
 		/**
 		 * The full identity `ref` first resolved to, shared with the client's
 		 * entity resolver so whichever binds first binds both.
@@ -661,11 +663,25 @@ export function createAccountKeyManager<T extends AuthTypes>(
 			}
 
 			if (
+				scope?.deliveryRowId &&
+				(locked?.id !== scope.deliveryRowId ||
+					currentConfig.account_ref !== scope.ref)
+			) {
+				throw new Error('Managed account changed during delivery');
+			}
+			if (
 				expectedGrant?.accountId !== undefined &&
 				managedIdentity(account.id, currentConfig.account_ref) !==
 					expectedGrant.accountId
 			) {
-				throw new Error('Managed account changed during refresh');
+				// Adding a second login can give an unnamed first account its
+				// provider ref. Accept only the same row with the original grant.
+				const namedExisting =
+					managedIdentity(account.id) === expectedGrant.accountId &&
+					(currentConfig.access_token ?? null) === expectedGrant.accessToken &&
+					currentConfig.refresh_token === expectedGrant.refreshToken;
+				if (!namedExisting)
+					throw new Error('Managed account changed during refresh');
 			}
 			// Compare under the lock. A different refresh token belongs to
 			// a new grant and must never be replaced by this response.
