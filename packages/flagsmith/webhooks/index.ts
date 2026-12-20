@@ -1,12 +1,18 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
+	BeforeHookResult,
 	CorsairWebhook,
 	PluginWebhookContract,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookResponse,
 } from 'corsair/core';
 import { z } from 'zod';
-import type { FlagsmithContext, FlagsmithPluginOptions } from '../index';
+import type {
+	FlagsmithContext,
+	FlagsmithPlugin,
+	FlagsmithPluginOptions,
+} from '../index';
 import { subscribe, unsubscribe } from './subscribe';
 export const events = {
 	FEATURE: 'audit.feature',
@@ -130,9 +136,14 @@ export const webhookContract: PluginWebhookContract = {
 	unsubscribe,
 };
 type Payload = z.output<typeof eventSchema>;
+type Incoming = z.input<typeof eventSchema> | z.input<typeof envelope>;
+const normalized = z.union([auditPayload, counts]);
+// Only a verified hook may replace the normalized payload. Keep the signed
+// request intact for verification and never accept counts as a wire event.
+const transformed = new WeakMap<WebhookRequest, Payload>();
 function receive(
 	event: Event,
-): CorsairWebhook<FlagsmithContext, Payload, Payload> {
+): CorsairWebhook<FlagsmithContext, Incoming, Payload> {
 	return {
 		match: (request) => parse(request.body)?.kind === event,
 		handler: async (ctx, request) => {
@@ -142,7 +153,10 @@ function receive(
 					statusCode: 401,
 					error: 'Invalid Flagsmith signature',
 				};
-			const data = parse(request.rawBody ?? request.payload);
+			const data = transformed.has(request)
+				? normalized.safeParse(transformed.get(request)).data
+				: parse(request.rawBody ?? request.payload);
+			transformed.delete(request);
 			if (!data || data.kind !== event)
 				return {
 					success: false,
@@ -187,8 +201,25 @@ export const webhookSchemas = Object.fromEntries(
 );
 // Core runs before hooks ahead of the handler. Do not let a forged delivery
 // invoke user code or skip the handler's rejection.
-type Hooks = FlagsmithPluginOptions['webhookHooks'];
-export function protectHooks(hooks: Hooks): Hooks {
+type Result = BeforeHookResult<FlagsmithContext, WebhookRequest<Payload>>;
+type SafeHook = {
+	before?: (
+		ctx: FlagsmithContext,
+		request: WebhookRequest<Payload>,
+	) => Result | Promise<Result>;
+	after?: (
+		ctx: FlagsmithContext,
+		response: WebhookResponse<Payload>,
+		passToAfter?: string,
+	) => void | Promise<void>;
+};
+export type SafeHooks = {
+	[G in keyof typeof webhooks]?: {
+		[K in keyof (typeof webhooks)[G]]?: SafeHook;
+	};
+};
+type Hooks = FlagsmithPlugin<FlagsmithPluginOptions>['webhookHooks'];
+export function protectHooks(hooks: SafeHooks | undefined): Hooks {
 	if (!hooks) return hooks;
 	return Object.fromEntries(
 		Object.entries(hooks).map(([group, actions]) => [
@@ -201,11 +232,25 @@ export function protectHooks(hooks: Hooks): Hooks {
 						action,
 						{
 							...hook,
-							before(ctx: FlagsmithContext, request: WebhookRequest) {
+							async before(
+								ctx: FlagsmithContext,
+								request: WebhookRequest<Incoming>,
+							) {
 								if (request.hubVerified === true || verify(request, ctx.key)) {
 									const payload = parse(request.rawBody ?? request.payload);
-									if (payload && events[payload.kind] === group + '.' + action)
-										return before(ctx, { ...request, payload });
+									if (
+										payload &&
+										events[payload.kind] === group + '.' + action
+									) {
+										const next = await before(ctx, {
+											headers: { ...request.headers },
+											query: request.query,
+											payload,
+										});
+										const args = { ...request };
+										transformed.set(args, next.args.payload);
+										return { ...next, args };
+									}
 								}
 								return { ctx, args: request, continue: true };
 							},

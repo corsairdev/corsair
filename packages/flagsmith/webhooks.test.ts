@@ -253,6 +253,7 @@ it.each([
 				: { kind, flagCount: 1, enabledCount: 0 };
 		const schema = webhookSchemas[action!]!;
 		expect(before.mock.calls[0]?.[1].payload).toEqual(expected);
+		expect(before.mock.calls[0]?.[1].rawBody).toBeUndefined();
 		expect(after.mock.calls[0]?.[1].data).toEqual(expected);
 		expect(schema.payload.parse(expected)).toEqual(expected);
 		expect(schema.response.parse(expected)).toEqual(expected);
@@ -265,4 +266,16 @@ it('rejects an unknown envelope even if it carries a valid audit row', async () 
 	const req = delivery('FEATURE', 'FLAG_UPDATED');
 	expect(contract.eventName(req)).toBeNull();
 	expect(await contract.verify(req, secret)).toBe(false);
+});
+
+it('accepts a verified audit envelope directly and returns only the normalized event', async () => {
+	const result = await webhooks.audit.feature.handler({} as never, {
+		headers: {},
+		hubVerified: true,
+		payload: {
+			event_type: 'AUDIT_LOG_CREATED',
+			data: { related_object_type: 'FEATURE', created_date: '2026-01-01' },
+		},
+	});
+	expect(result.data).toEqual({ kind: 'FEATURE', created_date: '2026-01-01' });
 });

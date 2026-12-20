@@ -14,6 +14,7 @@ import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 
 import { errorHandlers } from './error-handlers';
 import { FlagsmithSchema } from './schema';
+import type { SafeHooks } from './webhooks';
 import {
 	match,
 	protectHooks,
@@ -33,7 +34,7 @@ export type FlagsmithPluginOptions = {
 	/** The Flagsmith signing secret for the default tenant. */
 	webhookSecret?: string;
 	hooks?: FlagsmithPlugin<FlagsmithPluginOptions>['hooks'];
-	webhookHooks?: FlagsmithPlugin<FlagsmithPluginOptions>['webhookHooks'];
+	webhookHooks?: SafeHooks;
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
 };
