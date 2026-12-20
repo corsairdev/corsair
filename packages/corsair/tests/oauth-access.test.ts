@@ -673,6 +673,34 @@ describe('getOAuthAccessToken switchboard', () => {
 			};
 		}
 
+		it('lets the current login refresh when a stale 401 arrives first with the same refresh token', async () => {
+			const { database, cleanup } = createTestDatabase();
+			try {
+				await seed(database, app, {
+					access_token: 'old',
+					refresh_token: 'retained',
+				});
+				const stale = request(database);
+				await getOAuthAccessToken(stale, opts);
+				const current = request(database);
+				await current.keys.set_access_token('replacement');
+				await getOAuthAccessToken(current, opts);
+				global.fetch = jest.fn(async () =>
+					Response.json({ access_token: 'renewed', refresh_token: 'rotated' }),
+				);
+				await Promise.all([
+					expect(stale._refreshAuth!()).rejects.toThrow(
+						/changed during refresh/,
+					),
+					expect(current._refreshAuth!()).resolves.toBe('renewed'),
+				]);
+				expect(global.fetch).toHaveBeenCalledTimes(1);
+				expect(await makeKeys(database).get_refresh_token()).toBe('rotated');
+			} finally {
+				cleanup();
+			}
+		});
+
 		it('keeps the original grant when a second login gives it a name', async () => {
 			const { database, cleanup } = createTestDatabase();
 			try {
