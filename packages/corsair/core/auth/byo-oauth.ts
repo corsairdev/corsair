@@ -46,16 +46,14 @@ function isSuccessor(expected: Grant, current: Grant) {
 	);
 }
 
-function assertSameGrant(expected: Grant, current: Grant) {
+function sameGrant(expected: Grant, current: Grant) {
 	// Local OAuth callbacks can reuse an unnamed row (or a stable account
 	// label). The login id alone cannot distinguish a new grant in that row.
-	if (
-		!sameAccount(expected, current) ||
-		expected.accessToken !== current.accessToken ||
-		expected.refreshToken !== current.refreshToken
-	) {
-		throw new Error('OAuth credentials changed during refresh');
-	}
+	return (
+		sameAccount(expected, current) &&
+		expected.accessToken === current.accessToken &&
+		expected.refreshToken === current.refreshToken
+	);
 }
 
 export type ByoTokenOptions = {
@@ -72,23 +70,20 @@ export async function resolveByoToken(
 ) {
 	const selected = await readGrant(keys);
 
-	const renew = async (expected: Grant) => {
+	const attempt = (expected: Grant) => {
 		// A 401 and an expiry share the same rotating token. A different
 		// refresh token on this row can proceed while the first is in flight.
 		const tokenId = createHash('sha256')
 			.update(expected.refreshToken ?? '')
 			.digest('base64url');
-		const result = await refreshFlight(
+		return refreshFlight(
 			keys,
 			`byo:${plugin}:${tenantId}:${tokenId}`,
 			async () => {
 				const current = await readGrant(keys);
-				// Another worker may have finished while this request was
-				// waiting for its 401. Never infer a rotation from a new token alone.
-				if (isSuccessor(expected, current)) {
-					return { current: expected, next: current };
-				}
-				assertSameGrant(expected, current);
+				// No exchange took place. Each caller must compare this observation
+				// with its own snapshot, including callers that joined a stale 401.
+				if (!sameGrant(expected, current)) return { observed: current };
 				const { accountId, accessToken, refreshToken, expiresAt } = current;
 				if (!refreshToken) throw new AuthMissingError(plugin, 'oauth_2');
 
@@ -105,7 +100,8 @@ export async function resolveByoToken(
 					) {
 						await keys.set_refresh_token(tokens.refresh_token);
 					}
-					assertSameGrant(current, latest);
+					if (!sameGrant(current, latest))
+						throw new Error('OAuth credentials changed during refresh');
 				}
 				const expiry = await cacheRefreshedTokens(keys, tokens, expiresAt, {
 					accountId,
@@ -124,6 +120,18 @@ export async function resolveByoToken(
 				};
 			},
 		);
+	};
+
+	const renew = async (expected: Grant) => {
+		let result = await attempt(expected);
+		// A reconnect can keep the same refresh token. Only the caller whose
+		// grant is still current can start a new flight after a stale leader.
+		if (result.observed && sameGrant(expected, result.observed))
+			result = await attempt(expected);
+		if (result.observed) {
+			if (isSuccessor(expected, result.observed)) return result.observed;
+			throw new Error('OAuth credentials changed during refresh');
+		}
 		// The original caller can still hold the unnamed snapshot after Hub
 		// names the row. A named joiner must verify the committed rotation
 		// under its own identity before using the result of that flight.
@@ -135,7 +143,8 @@ export async function resolveByoToken(
 			const saved = await readGrant(keys);
 			if (isSuccessor(expected, saved)) return saved;
 		}
-		assertSameGrant(expected, result.current);
+		if (!sameGrant(expected, result.current))
+			throw new Error('OAuth credentials changed during refresh');
 		return result.next;
 	};
 
