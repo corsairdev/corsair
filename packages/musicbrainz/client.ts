@@ -57,14 +57,20 @@ export function request(key: string, options: Request): Promise<unknown> {
 	const expired = () =>
 		new Error('MusicBrainz queue deadline exceeded before sending');
 	return new Promise((resolve, reject) => {
-		const timer = setTimeout(() => reject(expired()), 30_000);
+		// Once the timer fires the caller has lost its slot, even if the
+		// system clock moves back before the preceding request finishes.
+		let timedOut = false;
+		const timer = setTimeout(() => {
+			timedOut = true;
+			reject(expired());
+		}, 30_000);
 		tail = tail.then(async () => {
 			try {
-				if (available >= deadline) throw expired();
+				if (timedOut || available >= deadline) throw expired();
 				const delay = available - Date.now();
 				if (delay > 0)
 					await new Promise<void>((wake) => setTimeout(wake, delay));
-				if (Date.now() >= deadline) throw expired();
+				if (timedOut || Date.now() >= deadline) throw expired();
 				clearTimeout(timer);
 				resolve(await send(options.authenticated ? key : '', options));
 			} catch (error) {
