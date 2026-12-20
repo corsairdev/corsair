@@ -1,6 +1,11 @@
+import { createHash } from 'node:crypto';
 import { AuthMissingError } from './errors/auth-missing';
 import type { RefreshedTokens } from './oauth-token-cache';
-import { cacheRefreshedTokens, isAccessTokenFresh } from './oauth-token-cache';
+import {
+	cacheRefreshedTokens,
+	isAccessTokenFresh,
+	rotationFingerprint,
+} from './oauth-token-cache';
 import { refreshFlight } from './single-flight';
 import type { AccountKeyManagerFor } from './types';
 
@@ -8,14 +13,16 @@ type Keys = AccountKeyManagerFor<'oauth_2'>;
 
 async function readGrant(keys: Keys) {
 	// The SDK key manager shares one account snapshot across concurrent getters.
-	const [accountId, accessToken, refreshToken, expiresAt] = await Promise.all([
-		keys.getManagedAccountId?.(),
-		keys.get_access_token(),
-		// Access-only managers can serve a fresh token. A retry still requires a grant.
-		keys.get_refresh_token?.() ?? null,
-		keys.get_expires_at(),
-	]);
-	return { accountId, accessToken, refreshToken, expiresAt };
+	const [accountId, accessToken, refreshToken, expiresAt, binding] =
+		await Promise.all([
+			keys.getManagedAccountId?.(),
+			keys.get_access_token(),
+			// Access-only managers can serve a fresh token. A retry still requires a grant.
+			keys.get_refresh_token?.() ?? null,
+			keys.get_expires_at(),
+			keys.getByoRefreshContext?.(),
+		]);
+	return { accountId, accessToken, refreshToken, expiresAt, binding };
 }
 
 type Grant = Awaited<ReturnType<typeof readGrant>>;
@@ -23,8 +30,10 @@ type Grant = Awaited<ReturnType<typeof readGrant>>;
 function assertSameGrant(expected: Grant, current: Grant) {
 	// Local OAuth callbacks can reuse an unnamed row (or a stable account
 	// label). The login id alone cannot distinguish a new grant in that row.
+	const namedExisting =
+		current.binding && expected.accountId === current.binding.unnamedAccountId;
 	if (
-		expected.accountId !== current.accountId ||
+		(expected.accountId !== current.accountId && !namedExisting) ||
 		expected.accessToken !== current.accessToken ||
 		expected.refreshToken !== current.refreshToken
 	) {
@@ -47,13 +56,29 @@ export async function resolveByoToken(
 	const selected = await readGrant(keys);
 
 	const renew = async (expected: Grant) => {
-		// A 401 and an expiry must share the exchange of a rotating token.
-		// A joiner doesn't execute the callback, so check its grant as well.
+		// A 401 and an expiry share the same rotating token. A different
+		// refresh token on this row can proceed while the first is in flight.
+		const tokenId = createHash('sha256')
+			.update(expected.refreshToken ?? '')
+			.digest('base64url');
 		const result = await refreshFlight(
 			keys,
-			`${plugin}:${tenantId}`,
+			`byo:${plugin}:${tenantId}:${tokenId}`,
 			async () => {
 				const current = await readGrant(keys);
+				// Another worker may have finished while this request was
+				// waiting for its 401. Never infer a rotation from a new token alone.
+				if (
+					current.binding?.rotation &&
+					expected.accountId === current.accountId &&
+					current.accessToken &&
+					current.accessToken !== expected.accessToken &&
+					(!current.expiresAt ||
+						Number(current.expiresAt) > Date.now() / 1000) &&
+					current.binding.rotation === rotationFingerprint(expected, current)
+				) {
+					return { current: expected, next: current };
+				}
 				assertSameGrant(expected, current);
 				const { accountId, accessToken, refreshToken, expiresAt } = current;
 				if (!refreshToken) throw new AuthMissingError(plugin, 'oauth_2');
@@ -82,6 +107,7 @@ export async function resolveByoToken(
 					current,
 					next: {
 						accountId,
+						binding: undefined,
 						accessToken: tokens.access_token,
 						refreshToken: tokens.refresh_token || refreshToken,
 						expiresAt: String(expiry),
@@ -98,7 +124,7 @@ export async function resolveByoToken(
 		Object.assign(options.retryTarget, {
 			_refreshAuth: async () => {
 				grant = await renew(grant);
-				return grant.accessToken;
+				return grant.accessToken!;
 			},
 		});
 	}

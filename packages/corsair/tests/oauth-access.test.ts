@@ -580,6 +580,165 @@ describe('getOAuthAccessToken switchboard', () => {
 			}
 		});
 
+		function request(
+			database: ReturnType<typeof createTestDatabase>['database'],
+		) {
+			return {
+				keys: makeKeys(database),
+				hub,
+				tenantId: 'default',
+				_refreshAuth: undefined as undefined | (() => Promise<string>),
+			};
+		}
+
+		it('keeps the original grant when a second login gives it a name', async () => {
+			const { database, cleanup } = createTestDatabase();
+			try {
+				await seed(database, app, {
+					access_token: 'original',
+					refresh_token: 'original-rt',
+				});
+				const first = request(database);
+				await getOAuthAccessToken(first, opts);
+				await upsertAccount({
+					database,
+					kek: KEK,
+					integrationName: 'linear',
+					tenantId: 'default',
+					identity: { id: 'second' },
+					allowMany: true,
+					hubAccounts: [{ id: 'first' }, { id: 'second' }],
+				});
+				global.fetch = jest.fn(async () =>
+					Response.json({ access_token: 'renewed', refresh_token: 'next' }),
+				);
+				await expect(first._refreshAuth!()).resolves.toBe('renewed');
+				expect(global.fetch).toHaveBeenCalledTimes(1);
+				expect(await makeKeys(database).get_refresh_token()).toBe('next');
+			} finally {
+				cleanup();
+			}
+		});
+
+		it('renews a replacement login while the previous exchange is still pending', async () => {
+			const { database, cleanup } = createTestDatabase();
+			try {
+				await seed(database, app, {
+					account_ref: 'first',
+					access_token: 'old',
+					refresh_token: 'old-rt',
+				});
+				const first = request(database);
+				await getOAuthAccessToken(first, opts);
+				let release!: () => void;
+				const wait = new Promise<void>((resolve) => {
+					release = resolve;
+				});
+				let started!: () => void;
+				const pending = new Promise<void>((resolve) => {
+					started = resolve;
+				});
+				let calls = 0;
+				const mint = jest.fn(async () => {
+					const old = ++calls === 1;
+					if (old) {
+						started();
+						await wait;
+					}
+					return Response.json({
+						access_token: old ? 'late' : 'second-new',
+						refresh_token: old ? 'late-rt' : 'second-next',
+					});
+				});
+				global.fetch = mint;
+				const late = expect(first._refreshAuth!()).rejects.toThrow(
+					/changed during refresh/,
+				);
+				await pending;
+				await upsertAccount({
+					database,
+					kek: KEK,
+					integrationName: 'linear',
+					tenantId: 'default',
+					identity: { id: 'second' },
+					allowMany: false,
+				});
+				const second = request(database);
+				await second.keys.saveManagedTokens!({
+					access_token: 'second',
+					refresh_token: 'second-rt',
+				});
+				await getOAuthAccessToken(second, opts);
+				const refreshed = second._refreshAuth!();
+				await new Promise<void>((resolve) => setImmediate(resolve));
+				release();
+				await Promise.all([
+					late,
+					expect(refreshed).resolves.toBe('second-new'),
+				]);
+				expect(mint).toHaveBeenCalledTimes(2);
+				expect(await makeKeys(database).get_refresh_token()).toBe(
+					'second-next',
+				);
+			} finally {
+				cleanup();
+			}
+		});
+
+		it.each(['401', 'expiry'])(
+			'uses a completed rotation for a delayed %s, never a reconnect',
+			async (trigger) => {
+				const { database, cleanup } = createTestDatabase();
+				try {
+					await seed(database, app, {
+						account_ref: 'first',
+						access_token: 'old',
+						refresh_token: 'original',
+						...(trigger === 'expiry' ? { expires_at: '1' } : {}),
+					});
+					const first = request(database);
+					const delayed = request(database);
+					const stale = request(database);
+					global.fetch = jest.fn(async () =>
+						Response.json({
+							access_token: 'renewed',
+							refresh_token: 'next',
+							expires_in: 3600,
+						}),
+					);
+					if (trigger === '401') {
+						await Promise.all(
+							[first, delayed, stale].map((ctx) =>
+								getOAuthAccessToken(ctx, opts),
+							),
+						);
+						await first._refreshAuth!();
+						await expect(delayed._refreshAuth!()).resolves.toBe('renewed');
+						await makeKeys(database).saveManagedTokens!({
+							access_token: 'reconnected',
+							refresh_token: 'other',
+						});
+						await expect(stale._refreshAuth!()).rejects.toThrow(
+							/changed during refresh/,
+						);
+					} else {
+						// Finish a different manager's refresh between selecting the grant and entering the flight.
+						const flight = delayed.keys.single_flight!;
+						delayed.keys.single_flight = async (name, run) => {
+							await getOAuthAccessToken(first, opts);
+							return flight(name, run);
+						};
+						await expect(getOAuthAccessToken(delayed, opts)).resolves.toBe(
+							'renewed',
+						);
+					}
+					expect(global.fetch).toHaveBeenCalledTimes(1);
+				} finally {
+					cleanup();
+				}
+			},
+		);
+
 		it('rejects a retry after an unnamed grant was replaced', async () => {
 			const { database, cleanup } = createTestDatabase();
 			try {

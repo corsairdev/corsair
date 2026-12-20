@@ -230,6 +230,11 @@ export type AccountKeyManagerFor<
 				 * Useful for token refresh flows that need access to both account and integration secrets.
 				 */
 				get_integration_credentials: () => Promise<OAuth2IntegrationCredentials>;
+				/** Same account snapshot as the getters, when the SDK manages BYO tokens. */
+				getByoRefreshContext?: () => Promise<{
+					unnamedAccountId: string;
+					rotation?: string;
+				}>;
 			}
 		: {});
 

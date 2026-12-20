@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 // Shared local-cache mechanics for OAuth access tokens, used by every refresh
 // path (hub-side BYO, local BYO, and — after B4 — managed). Keeps the freshness
 // buffer and the persist-rotation tail in one place instead of per-path copies.
@@ -32,6 +34,24 @@ export type ManagedGrant = {
 	accessToken: string | null;
 	refreshToken: string;
 };
+
+// A delayed 401 may use the direct successor of its original pair. Bind both
+// ends so that even a token replaced outside the SDK invalidates the proof.
+export function rotationFingerprint(
+	previous: { accessToken: string | null; refreshToken: string | null },
+	current: { accessToken: string | null; refreshToken: string | null },
+) {
+	return createHash('sha256')
+		.update(
+			JSON.stringify([
+				previous.accessToken,
+				previous.refreshToken,
+				current.accessToken,
+				current.refreshToken,
+			]),
+		)
+		.digest('base64url');
+}
 
 export type ManagedTokenStore = {
 	/** Opaque identity from the same snapshot as the token getters. Changes when the provider login changes, even if its row is reused. */

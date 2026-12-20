@@ -18,6 +18,7 @@ import {
 	reEncryptConfig,
 } from './encryption';
 import type { ManagedGrant, RefreshedTokens } from './oauth-token-cache';
+import { rotationFingerprint } from './oauth-token-cache';
 import { singleFlight } from './single-flight';
 import type {
 	AccountKeyContext,
@@ -705,6 +706,22 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				updates = { refresh_token: updates.refresh_token };
 			}
 
+			// Only a successful compare-and-save proves a BYO rotation. A new
+			// delivery, individual setter or retained-token repair breaks it.
+			if (
+				authType === 'oauth_2' &&
+				('access_token' in updates || 'refresh_token' in updates)
+			) {
+				updates._byo_rotation =
+					expectedGrant && !accessChanged && updates.access_token
+						? rotationFingerprint(expectedGrant, {
+								accessToken: updates.access_token,
+								refreshToken:
+									updates.refresh_token ?? expectedGrant.refreshToken,
+							})
+						: null;
+			}
+
 			const newConfig = { ...currentConfig };
 			for (const [key, value] of Object.entries(updates)) {
 				if (value === null) {
@@ -787,6 +804,20 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		// Auto-generated field accessors
 		...createFieldAccessors(getDecryptedConfig, updateConfig, allFields),
 	};
+
+	if (authType === 'oauth_2') {
+		manager.getByoRefreshContext = async () => {
+			const account = await ctx.getAccount();
+			const rotation = account.config._byo_rotation;
+			return {
+				unnamedAccountId: managedIdentity(account.id),
+				rotation:
+					typeof rotation === 'string'
+						? decryptWithDEK(rotation, await dekOf(account))
+						: undefined,
+			};
+		};
+	}
 
 	if (authType === 'managed' || authType === 'oauth_2') {
 		manager.getManagedAccountId = getManagedAccountId;
