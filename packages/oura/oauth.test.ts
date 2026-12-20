@@ -81,12 +81,15 @@ it('preserves existing direct access for the default account', async () => {
 });
 
 it('uses a fresh account token without falling back to a static key', async () => {
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected refresh'));
 	const { keys, ctx } = oauthContext();
 	keys.get_expires_at.mockResolvedValue(
 		String(Math.floor(Date.now() / 1000) + 3600),
 	);
 	await expect(plugin.keyBuilder!(ctx, 'endpoint')).resolves.toBe('old-access');
-	expect(keys.get_refresh_token).not.toHaveBeenCalled();
+	expect(send).not.toHaveBeenCalled();
 });
 
 it('refreshes once for concurrent reads and persists the replacement refresh token', async () => {
@@ -250,6 +253,34 @@ describe.each([plugin, managed])(
 					'Bearer example-token',
 				);
 			},
+		);
+	},
+);
+
+it.each([
+	{ tenantId: 'west', hasExplicitAccount: false },
+	{ tenantId: 'default', hasExplicitAccount: true },
+])(
+	'uses scoped legacy credentials for $tenantId instead of the global defaults',
+	async (scope) => {
+		const legacy = oura<OuraPluginOptions>({
+			key: 'global-key',
+			webhookSecret: 'global-secret',
+		});
+		// Scoped bearer reads only need the two account-level credential getters.
+		const ctx = {
+			...scope,
+			authType: 'api_key',
+			keys: {
+				get_api_key: async () => 'local-key',
+				get_webhook_signature: async () => 'local-secret',
+			},
+		} as unknown as OuraKeyBuilderContext;
+		await expect(legacy.keyBuilder!(ctx, 'endpoint')).resolves.toBe(
+			'local-key',
+		);
+		await expect(legacy.keyBuilder!(ctx, 'webhook')).resolves.toBe(
+			'local-secret',
 		);
 	},
 );

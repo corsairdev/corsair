@@ -162,6 +162,20 @@ it.each(Object.entries(operations))(
 
 it('prevents account credentials from managing app-wide subscriptions', async () => {
 	const ordinary = oura<OuraPluginOptions>({ authType: 'oauth_2' });
+	const local = context('subscriptions.list');
+	await expect(
+		app.keyBuilder!(
+			{
+				...local,
+				hub: {
+					apiUrl: 'https://hub.example',
+					projectApiKey: 'test-project',
+					signingSecret: 'test-signing',
+				},
+			},
+			'endpoint',
+		),
+	).resolves.toBe(JSON.stringify(credentials));
 	await expect(
 		ordinary.keyBuilder!(context('subscriptions.list'), 'endpoint'),
 	).rejects.toThrow();
@@ -239,4 +253,18 @@ it('accepts a valid single document and rejects a malformed subscription respons
 	await expect(
 		app.endpoints!.subscriptions.list({ key } as OuraContext, {}),
 	).rejects.toMatchObject({ name: 'ZodError' });
+});
+
+it('honors Retry-After in the HTTP client without another outer retry loop', async () => {
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json({}, { status: 429, headers: { 'Retry-After': '0' } }),
+		);
+	await expect(
+		app.endpoints!.dailyStress.get({ key: 'token' } as OuraContext, {
+			document_id: 'example-id',
+		}),
+	).rejects.toMatchObject({ status: 429 });
+	expect(send).toHaveBeenCalledTimes(4);
 });

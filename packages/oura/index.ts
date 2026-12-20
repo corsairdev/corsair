@@ -144,8 +144,8 @@ export function oura<const T extends OuraPluginOptions>(
 		schema: OuraSchema,
 		options: options,
 		hooks: options.hooks,
-		webhookHooks: options.webhookHooks,
 		endpoints: ouraEndpointsNested,
+		// Oura invokes hooks only after the handler verifies the signature and account.
 		webhooks: ouraWebhooksNested,
 		webhookSchemas: ouraWebhookSchemas,
 		webhookContract: webhookContract(options.webhookVerificationToken),

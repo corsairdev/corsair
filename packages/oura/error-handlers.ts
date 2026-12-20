@@ -20,6 +20,7 @@ export const errorHandlers = {
 				retryAfterMs = error.retryAfter;
 			}
 
+			// The HTTP client already retries a 429 three times using Retry-After.
 			return {
 				maxRetries: 0,
 				headersRetryAfterMs: retryAfterMs,

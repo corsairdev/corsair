@@ -1,5 +1,8 @@
 import { createHmac } from 'node:crypto';
+import { processWebhook } from 'corsair';
 import type { CorsairWebhook } from 'corsair/core';
+import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { ExtApiV2DataType, WebhookOperation } from './endpoints/models';
 import type { OuraContext } from './index';
 import { oura } from './index';
@@ -85,3 +88,128 @@ it.each(ExtApiV2DataType.options)(
 		}
 	},
 );
+
+it('rejects tampering before a hook can skip a delivery', async () => {
+	const before = jest.fn((ctx, args) => ({ ctx, args, continue: false }));
+	const app = createCorsair({
+		plugins: [
+			oura({
+				webhookSecret: secret,
+				webhookHooks: { summary: { workout: { before } } },
+			}),
+		],
+	});
+	const req = signed('workout');
+	await expect(
+		processWebhook(app, req.headers, req.rawBody + ' '),
+	).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+	expect(before).not.toHaveBeenCalled();
+	await expect(
+		processWebhook(app, req.headers, req.rawBody),
+	).resolves.toMatchObject({ response: { success: true } });
+	expect(before).toHaveBeenCalledTimes(1);
+});
+
+it('requires the signed Oura user on the selected OAuth account before either hook', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'oura', 'west');
+		await db
+			.insertInto('corsair_accounts')
+			.values({
+				id: 'default-account',
+				integration_id: 'oura-integration',
+				tenant_id: 'default',
+				created_at: new Date(),
+				updated_at: new Date(),
+				config: {},
+			})
+			.execute();
+		const before = jest.fn((ctx, args) => ({
+			ctx,
+			args,
+			passToAfter: 'verified',
+		}));
+		const after = jest.fn();
+		const app = createCorsair({
+			plugins: [
+				oura({
+					authType: 'oauth_2',
+					webhookHooks: { summary: { workout: { before, after } } },
+				}),
+			],
+			database: db,
+			kek: Buffer.alloc(32, 8).toString('base64'),
+			multiTenancy: true,
+		});
+		await app.keys.oura.issue_new_dek();
+		await app.keys.oura.set_client_secret(secret);
+		const fallback = app.withTenant('default').oura.keys;
+		await fallback.issue_new_dek();
+		const keys = app.withTenant('west').oura.keys;
+		await keys.issue_new_dek();
+		const req = signed('workout');
+		const deliver = () =>
+			processWebhook(app, req.headers, req.rawBody, { tenantId: 'west' });
+		await expect(deliver()).resolves.toMatchObject({
+			response: { success: false, statusCode: 403 },
+		});
+		await expect(
+			processWebhook(app, req.headers, req.rawBody),
+		).resolves.toMatchObject({ response: { success: false, statusCode: 403 } });
+		await keys.set_user_id('another-user');
+		await expect(deliver()).resolves.toMatchObject({
+			response: { success: false, statusCode: 403 },
+		});
+		expect(before).not.toHaveBeenCalled();
+		expect(after).not.toHaveBeenCalled();
+		await keys.set_user_id('user');
+		await fallback.set_user_id('different-user');
+		await expect(
+			processWebhook(app, req.headers, req.rawBody, { tenantId: 'default' }),
+		).resolves.toMatchObject({ response: { success: false, statusCode: 403 } });
+		expect(before).not.toHaveBeenCalled();
+		await expect(
+			processWebhook(app, req.headers, req.rawBody),
+		).resolves.toMatchObject({ response: { success: true } });
+		expect(before).toHaveBeenCalledTimes(1);
+		expect(after).toHaveBeenCalledWith(
+			expect.objectContaining({ tenantId: 'west' }),
+			expect.objectContaining({ success: true }),
+			'verified',
+		);
+		expect(await db.selectFrom('corsair_events').selectAll().execute()).toEqual(
+			[],
+		);
+	} finally {
+		cleanup();
+	}
+});
+
+it('records a completed legacy daily delivery only after verification', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'oura', 'default');
+		const app = createCorsair({
+			plugins: [oura({ authType: 'api_key', webhookSecret: secret })],
+			database: db,
+			kek: Buffer.alloc(32, 8).toString('base64'),
+		});
+		await app.keys.oura.issue_new_dek();
+		await app.oura.keys.issue_new_dek();
+		await app.oura.keys.set_user_id('user');
+		const req = signed();
+		await processWebhook(app, req.headers, req.rawBody + ' ');
+		await expect(
+			processWebhook(app, req.headers, req.rawBody),
+		).resolves.toMatchObject({ response: { success: true } });
+		expect(
+			await db
+				.selectFrom('corsair_events')
+				.select(['event_type', 'status'])
+				.execute(),
+		).toEqual([{ event_type: 'oura.webhook.dailySleep', status: 'completed' }]);
+	} finally {
+		cleanup();
+	}
+});
