@@ -198,7 +198,7 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 					expires_in: 3600,
 				}),
 			);
-			global.fetch = mint as unknown as typeof fetch;
+			global.fetch = mint;
 			const keys = managedKeys(database);
 			const ctx = { keys, hub, plugin: 'linear', tenantId: 'default' };
 			const [routine, first, second] = await Promise.all([
