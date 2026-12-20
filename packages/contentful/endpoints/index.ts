@@ -44,7 +44,15 @@ const changed = z.looseObject({
 });
 // Contentful's management SDK defines filters as a comparison or its negation.
 const documentField = z.strictObject({
-	doc: z.enum(['sys.id', 'sys.contentType.sys.id', 'sys.environment.sys.id']),
+	doc: z.enum([
+		'sys.id',
+		'sys.contentType.sys.id',
+		'sys.environment.sys.id',
+		'sys.createdBy.sys.id',
+		'sys.updatedBy.sys.id',
+		'sys.updated.sys.id',
+		'sys.deletedBy.sys.id',
+	]),
 });
 const comparison = z.union([
 	z.strictObject({ equals: z.tuple([documentField, text]) }),

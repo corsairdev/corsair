@@ -1173,3 +1173,27 @@ it('rejects invalid webhook comparisons before transport', () => {
 		).toBe(false);
 	}
 });
+
+it.each([
+	'sys.createdBy.sys.id',
+	'sys.updatedBy.sys.id',
+	'sys.updated.sys.id',
+	'sys.deletedBy.sys.id',
+])(
+	'retains webhook actor filters on detail and page reads for %s',
+	async (doc) => {
+		const filters = [{ equals: [{ doc }, 'user'] }];
+		const hook = { ...(replies['webhooks.get'] as object), filters };
+		mock()
+			.mockResolvedValueOnce(Response.json(hook))
+			.mockResolvedValueOnce(
+				Response.json({ items: [hook], total: 1, limit: 10, skip: 0 }),
+			);
+		await expect(
+			api.webhooks.get({ spaceId: 'demo', webhookId: 'sample' }),
+		).resolves.toMatchObject({ filters });
+		await expect(api.webhooks.list({ spaceId: 'demo' })).resolves.toMatchObject(
+			{ items: [{ filters }] },
+		);
+	},
+);
