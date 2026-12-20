@@ -39,14 +39,6 @@ const outEnvironment = z.object({
 	default: z.boolean().nullish(),
 	active_monitors: numeric.nullish(),
 });
-const outNotificationList = z.object({
-	key: z.string(),
-	name: z.string(),
-	created: z.string().nullish(),
-	status: z.string().nullish(),
-	monitors: numeric.nullish(),
-	environments: z.array(z.string()).nullish(),
-});
 const outErrorApp = z.object({
 	key: z.string(),
 	name: z.string(),
@@ -453,6 +445,27 @@ const destinations = z.strictObject({
 	telegram: z.array(integrationLabel).optional(),
 	gchat: z.array(integrationLabel).optional(),
 	larksuite: z.array(integrationLabel).optional(),
+});
+const outNotificationList = z.object({
+	key: z.string(),
+	name: z.string(),
+	created: z.string().nullish(),
+	status: z.string().nullish(),
+	monitors: numeric.nullish(),
+	monitor_details: z.array(outMonitorRef).nullish(),
+	notifications: z
+		.object({
+			...destinations.shape,
+			// Some receivers are URLs with private tokens. Only expose reusable labels.
+			webhooks: z
+				.array(z.string())
+				.transform((values) =>
+					values.filter((value) => integrationLabel.safeParse(value).success),
+				)
+				.nullish(),
+		})
+		.nullish(),
+	environments: z.array(z.string()).nullish(),
 });
 const inMonitorRequest = z.strictObject({
 	failure_tolerance: z.number().int().nullable().optional(),

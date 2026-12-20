@@ -94,6 +94,9 @@ export const webhookContract: PluginWebhookContract = {
 	unsubscribe,
 };
 type Notification = z.output<typeof eventSchema>;
+// Only the wrapper below can supply a transformed event. A caller-supplied
+// payload must never override a signed body.
+const transformed = new WeakMap<WebhookRequest, Notification>();
 function receive(
 	event: Event,
 ): CorsairWebhook<CronitorContext, Notification, Notification> {
@@ -106,7 +109,10 @@ function receive(
 					statusCode: 401,
 					error: 'Invalid Cronitor signature',
 				};
-			const data = parse(request.rawBody ?? request.payload);
+			const data = transformed.has(request)
+				? parse(transformed.get(request))
+				: parse(request.rawBody ?? request.payload);
+			transformed.delete(request);
 			if (!data || data.type !== event)
 				return {
 					success: false,
@@ -147,11 +153,22 @@ export function protectHooks(hooks: Hooks): Hooks {
 						action,
 						{
 							...hook,
-							before(ctx: CronitorContext, request: WebhookRequest) {
+							async before(ctx: CronitorContext, request: WebhookRequest) {
 								if (request.hubVerified === true || verify(request, ctx.key)) {
 									const payload = parse(request.rawBody ?? request.payload);
-									if (payload && events[payload.type] === group + '.' + action)
-										return before(ctx, { ...request, payload });
+									if (
+										payload &&
+										events[payload.type] === group + '.' + action
+									) {
+										const next = await before(ctx, {
+											headers: { ...request.headers },
+											query: request.query,
+											payload,
+										});
+										const args = { ...request };
+										transformed.set(args, next.args.payload);
+										return { ...next, args };
+									}
 								}
 								return { ctx, args: request, continue: true };
 							},

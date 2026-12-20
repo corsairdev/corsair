@@ -56,6 +56,9 @@ const privateField =
 // environment and metric names. The endpoint schema validates their leaves
 // as numbers, nulls or arrays of metric names. Other objects are metadata.
 type Scope =
+	| 'notificationPage'
+	| 'notification'
+	| 'destinations'
 	| 'metadata'
 	| 'series'
 	| 'labels'
@@ -64,6 +67,10 @@ type Scope =
 	| 'events'
 	| 'event';
 function childScope(parent: Scope, field: string): Scope {
+	if (parent === 'notificationPage' && field === 'templates')
+		return 'notification';
+	if (parent === 'notification' && field === 'notifications')
+		return 'destinations';
 	if (parent === 'series' && (field === 'monitors' || field === 'metric_names'))
 		return 'labels';
 	if (parent === 'labels') return 'labels';
@@ -84,13 +91,20 @@ function scrub(value: unknown, scope: Scope): unknown {
 			.filter(([field]) =>
 				dictionary
 					? !/^(?:__proto__|constructor|prototype)$/i.test(field)
-					: !privateField.test(field),
+					: (scope === 'destinations' && field === 'webhooks') ||
+						!privateField.test(field),
 			)
 			.map(([field, child]) => [field, scrub(child, childScope(scope, field))]),
 	);
 }
 function responseScope(id: keyof typeof routes): Scope {
 	switch (id) {
+		case 'notifications.list':
+			return 'notificationPage';
+		case 'notifications.get':
+		case 'notifications.create':
+		case 'notifications.update':
+			return 'notification';
 		case 'metrics.series':
 		case 'metrics.aggregates':
 			return 'series';

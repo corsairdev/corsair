@@ -187,3 +187,42 @@ it('propagates the one-time signing secret only to Hub, keeps existing destinati
 		fetch.mockRestore();
 	}
 });
+
+it('applies verified before-hook edits and ignores unverified payload edits', async () => {
+	const after = jest.fn();
+	const guarded = createCorsair({
+		plugins: [
+			cronitor({
+				webhookSecret: secret,
+				webhookHooks: {
+					monitors: {
+						alert: {
+							before(ctx, args) {
+								expect(args.rawBody).toBeUndefined();
+								expect(args.payload).not.toHaveProperty('ping_message');
+								return {
+									ctx,
+									args: {
+										...args,
+										payload: { ...args.payload, severity: 'warning' },
+									},
+								};
+							},
+							after,
+						},
+					},
+				},
+			}),
+		],
+	});
+	const req = delivery('Alert');
+	const result = await processWebhook(guarded, req.headers, req.rawBody);
+	expect(result.response?.success).toBe(true);
+	expect(after.mock.calls[0]?.[1].data.type).toBe('Alert');
+	expect(after.mock.calls[0]?.[1].data.severity).toBe('warning');
+	const spoofed = await webhooks.monitors.alert.handler(
+		{ key: secret } as never,
+		{ ...req, payload: { id: 'spoofed', type: 'Alert' } },
+	);
+	expect(spoofed.data?.id).toBe('nightly-backup');
+});

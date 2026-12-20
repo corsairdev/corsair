@@ -8,7 +8,7 @@ Use **Cronitor** through Corsair: one client, typed API calls, and incoming webh
 
 Cronitor is now Monitor.io. Use a scoped API key with `monitor:read` to list monitors. The API version is pinned to 2025-11-28. Add the relevant write permissions only for the resources you plan to manage. Use page and pageSize for monitor lists. Pausing a monitor suppresses alerts.
 
-Enable signing when adding a webhook in **Settings → Integrations**. Store the one-time secret in `webhook_signature` or set `webhookSecret` for the default tenant. Add the integration to the desired notification lists. Use a separate receiver URL per tenant. See [webhook verification](https://monitor.io/docs/webhook-signatures).
+Enable signing when adding a webhook in **Settings → Integrations**. Store the one-time secret in `webhook_signature` or set `webhookSecret` for the default tenant. When replacing a receiver, replace its saved `webhook_signature` too. Stored secrets take precedence over `webhookSecret`. Add the integration to the desired notification lists. Use a separate receiver URL per tenant. See [webhook verification](https://monitor.io/docs/webhook-signatures).
 Hub can create a signed integration with `integration:read` and `integration:write`. Assign it to notification lists explicitly. Unsubscribe will not force-detach a destination in use. If setup was interrupted after the vendor created the integration, check its state before retrying because the secret appears only once. Monitor creation is limited to heartbeat and job monitors. Report subscriptions are read-only. Use integration labels for webhook destinations and notification list keys for monitor routing. Direct callback URLs are excluded from these operations.
 
 See the [Cronitor API reference](https://monitor.io/api/openapi.json).
@@ -76,7 +76,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the Cronitor API key before the first call: `pnpm corsair setup --plugin=cronitor --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the Cronitor credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 cronitor({

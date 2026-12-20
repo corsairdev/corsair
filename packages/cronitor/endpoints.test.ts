@@ -319,3 +319,29 @@ it('rejects oversized incident messages, callback URLs and missing environment k
 		}).success,
 	).toBe(false);
 });
+
+it('preserves notification settings and monitor details without leaking callback URLs', async () => {
+	const item = {
+		key: 'weekly',
+		name: 'Weekly',
+		notifications: {
+			emails: ['oncall@example.com'],
+			slack: ['#alerts'],
+			webhooks: ['ops', 'https://example.org/private'],
+			token: 'private',
+		},
+		monitor_details: [{ key: 'job', name: 'Job', ping_url: 'private' }],
+	};
+	mock
+		.mockResolvedValueOnce(reply(item, 200))
+		.mockResolvedValueOnce(reply({ templates: [item] }, 200));
+	const settings = await api.notifications.get({ key: 'weekly' });
+	expect(settings.notifications).toEqual({
+		emails: ['oncall@example.com'],
+		slack: ['#alerts'],
+		webhooks: ['ops'],
+	});
+	expect(settings.monitor_details).toEqual([{ key: 'job', name: 'Job' }]);
+	const page = await api.notifications.list({});
+	expect(page.templates).toEqual([settings]);
+});
