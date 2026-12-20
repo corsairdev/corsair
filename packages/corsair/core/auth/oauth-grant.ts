@@ -61,24 +61,28 @@ export async function oauthGrant(
 		throw new Error(`${kind} account changed during refresh`);
 	let grant = snapshot;
 
-	const renew = async (expected: Grant): Promise<Grant> => {
+	const renew = async (expected: Grant, forced = false): Promise<Grant> => {
 		const { accountId, accessToken, refreshToken, expiresAt } = expected;
 		if (!refreshToken) throw new AuthMissingError(plugin, authType);
 		const tokenId = createHash('sha256')
 			.update(JSON.stringify([accountId, accessToken, refreshToken]))
 			.digest('base64url');
-		return refreshFlight(
+		const result = await refreshFlight(
 			keys,
 			`${authType}:${plugin}:${tenantId}:${tokenId}`,
 			async () => {
 				const original: ManagedGrant = { accountId, accessToken, refreshToken };
 				if (keys.claimOAuthRefresh && keys.saveManagedTokens) {
 					const claim = await keys.claimOAuthRefresh(original);
-					if ('successor' in claim) return claim.successor;
+					if ('successor' in claim) return claim;
 					original.lease = claim.lease;
 					original.accountId = claim.accountId;
 				} else {
 					assertSameGrant(kind, expected, await readGrant(keys));
+					if (accountId !== undefined && !keys.saveManagedTokens)
+						throw new Error(
+							`${kind} account refresh requires saveManagedTokens`,
+						);
 				}
 
 				try {
@@ -117,10 +121,21 @@ export async function oauthGrant(
 				}
 			},
 		);
+		if (!('successor' in result)) return result;
+		const saved = result.successor;
+		// A delayed 401 cannot reuse the refused access token. If only the
+		// refresh token rotated, exchange its verified successor at most once.
+		if (
+			forced &&
+			saved.accessToken === accessToken &&
+			saved.refreshToken !== refreshToken
+		)
+			return renew(saved);
+		return saved;
 	};
 
 	const retry = async () => {
-		grant = await renew(grant);
+		grant = await renew(grant, true);
 		return grant.accessToken!;
 	};
 	const resolve = async (forceRefresh = false) => {
@@ -128,7 +143,7 @@ export async function oauthGrant(
 		const fresh =
 			isAccessTokenFresh({ ...grant, forceRefresh }) &&
 			!(authType === 'managed' && grant.refreshToken && !grant.expiresAt);
-		if (!fresh) await retry();
+		if (!fresh) grant = await renew(grant, forceRefresh);
 		return {
 			accessToken: grant.accessToken!,
 			expiresAt:
