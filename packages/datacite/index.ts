@@ -184,6 +184,10 @@ export function datacite<const T extends DataCitePluginOptions>(
 				saved(() => ctx.keys?.get_repository_id?.()),
 				saved(() => ctx.keys?.get_password?.()),
 			]);
+			if (storedKey != null && (storedId != null || storedPassword != null))
+				throw new Error(
+					'Conflicting DataCite credentials. Remove the old API key or repository login before reconnecting.',
+				);
 			const fallback =
 				ctx.tenantId === 'default' &&
 				ctx.hasExplicitAccount === false &&

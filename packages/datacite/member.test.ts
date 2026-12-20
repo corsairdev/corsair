@@ -520,6 +520,13 @@ it('isolates tenant and account secrets and rejects partial stored credentials',
 			'endpoint',
 		);
 	const saved = randomBytes(20).toString('hex');
+	await expect(
+		resolve(scope, {
+			get_api_key: async () => saved,
+			get_repository_id: async () => repositoryId,
+			get_password: async () => password,
+		}),
+	).rejects.toThrow('Conflicting DataCite credentials');
 	for (const ctx of [
 		{},
 		{ tenantId: 'default' },
