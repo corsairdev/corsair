@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { withoutRequestRetries } from '../async-core/request';
 import { createMemoryAccountKeyManager } from '../core/auth/key-manager';
 import type { AccountFieldNames } from '../core/auth/types';
 import { buildCorsairClient } from '../core/client';
@@ -49,10 +50,12 @@ export async function runCredentialCheck<P extends CorsairPlugin>(
 		[...accountFields],
 		fields,
 	);
-	// A provider error can quote a secret. The worker classifies it once.
-	// Normal handlers can log it or repeat a call that costs credits.
+	// Hooks can skip the read. Normal handlers can log secrets from a provider
+	// error or repeat a call that costs credits. Let the worker classify it once.
 	const isolated: CorsairPlugin = {
 		...plugin,
+		hooks: undefined,
+		refreshOnUnauthorized: false,
 		errorHandlers: {
 			DEFAULT: { match: () => true, handler: async () => ({ maxRetries: 0 }) },
 		},
@@ -66,5 +69,5 @@ export async function runCredentialCheck<P extends CorsairPlugin>(
 	});
 	const read = walkToBoundFn(client[plugin.id]?.api, input.op);
 	if (!read) throw new Error('Unknown credential check operation');
-	await runReadonly(() => read(input.args ?? {}));
+	await withoutRequestRetries(() => runReadonly(() => read(input.args ?? {})));
 }

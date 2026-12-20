@@ -1,4 +1,8 @@
+import { z } from 'zod';
+import * as rateLimit from '../async-core/rate-limit';
+import { buildCorsairClient } from '../core/client';
 import type { CorsairPlugin } from '../core/plugins';
+import { request } from '../http';
 import { runCredentialCheck } from '../hub';
 
 function fixture(authType = 'api_key') {
@@ -67,6 +71,107 @@ describe('runCredentialCheck', () => {
 			}),
 		).rejects.toThrow(/Unknown credential field/);
 		expect(read).not.toHaveBeenCalled();
+	});
+
+	it('runs the read even if a normal before hook would skip it', async () => {
+		const { plugin, read } = fixture();
+		const before = jest.fn(async () => ({
+			ctx: {},
+			args: {},
+			continue: false as const,
+		}));
+		const after = jest.fn();
+		const check = { ...plugin };
+		Object.assign(check, { hooks: { sources: { list: { before, after } } } });
+		read.mockRejectedValueOnce(new Error('provider refused'));
+		await expect(
+			runCredentialCheck(check, {
+				credentials: { api_key: 'submitted' },
+				op: 'sources.list',
+			}),
+		).rejects.toThrow('provider refused');
+		expect(read).toHaveBeenCalledTimes(1);
+		expect(before).not.toHaveBeenCalled();
+		expect(after).not.toHaveBeenCalled();
+	});
+
+	it('reports an HTTP rate limit immediately while normal requests retain their retry policy', async () => {
+		const { plugin, read } = fixture();
+		const config = {
+			BASE: 'https://example.invalid',
+			VERSION: '1',
+			WITH_CREDENTIALS: false,
+			CREDENTIALS: 'omit' as const,
+		};
+		const sleep = jest.spyOn(rateLimit, 'sleep').mockResolvedValue(undefined);
+		let checks = 0;
+		let regular = 0;
+		const send = jest.spyOn(global, 'fetch').mockImplementation(async (url) => {
+			if (String(url).endsWith('/check')) checks++;
+			else if (++regular > 1) return Response.json({ ok: true });
+			return Response.json(
+				{ message: 'slow down' },
+				{ status: 429, headers: { 'Retry-After': '86400' } },
+			);
+		});
+		try {
+			read.mockImplementation(async () =>
+				request(config, { method: 'GET', url: '/check' }),
+			);
+			await Promise.all([
+				expect(
+					runCredentialCheck(plugin, {
+						credentials: { api_key: 'submitted' },
+						op: 'sources.list',
+					}),
+				).rejects.toMatchObject({ status: 429, retryAfter: 86400000 }),
+				expect(
+					Promise.resolve(request(config, { method: 'GET', url: '/regular' })),
+				).resolves.toEqual({ ok: true }),
+			]);
+			expect(checks).toBe(1);
+			expect(regular).toBe(2);
+			expect(sleep).toHaveBeenCalledTimes(1);
+		} finally {
+			send.mockRestore();
+			sleep.mockRestore();
+		}
+	});
+
+	it('discards entity upserts only for the isolated check', async () => {
+		const { plugin, read } = fixture();
+		const configured = {
+			...plugin,
+			schema: {
+				version: '1',
+				entities: { projects: z.object({ id: z.string() }) },
+			},
+		};
+		read.mockImplementation(async (ctx) => {
+			const entity = await ctx.db.projects.upsertByEntityId('project', {
+				id: 'project',
+			});
+			expect(entity).toMatchObject({
+				account_id: await ctx.$getAccountId(),
+				entity_id: 'project',
+				data: { id: 'project' },
+			});
+			return ctx.db.projects.findByEntityId('project');
+		});
+		await expect(
+			runCredentialCheck(configured, {
+				credentials: { api_key: 'submitted' },
+				op: 'sources.list',
+			}),
+		).resolves.toBeUndefined();
+		await expect(read.mock.results[0]!.value).resolves.toBeNull();
+		const normal = buildCorsairClient(
+			[{ id: plugin.id, schema: configured.schema }],
+			{ database: undefined, tenantId: 'default', kek: undefined },
+		);
+		await expect(
+			normal.newsapi.db.projects.upsertByEntityId('project', { id: 'project' }),
+		).rejects.toThrow('Database not configured');
 	});
 
 	it('isolates simultaneous checks and leaves the configured plugin unchanged', async () => {

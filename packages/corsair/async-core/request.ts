@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { ApiError, isSensitiveQueryParam } from './ApiError';
 import type { ApiRequestOptions } from './ApiRequestOptions';
 import type { ApiResult } from './ApiResult';
@@ -468,6 +469,14 @@ export interface RequestOptions {
 	rateLimitConfig?: RateLimitConfig;
 }
 
+// A credential check must surface the first 429, even when the plugin uses
+// the default HTTP client. Leave concurrent requests on their own policy.
+const noRetries = new AsyncLocalStorage<boolean>();
+
+export function withoutRequestRetries<T>(run: () => T): T {
+	return noRetries.run(true, run);
+}
+
 export const request = <T>(
 	config: OpenAPIConfig,
 	options: ApiRequestOptions,
@@ -478,7 +487,9 @@ export const request = <T>(
 
 	return new CancelablePromise(async (resolve, reject, onCancel) => {
 		let attempt = 0;
-		const maxAttempts = rateLimitConfig.maxRetries + 1;
+		const maxAttempts = noRetries.getStore()
+			? 1
+			: rateLimitConfig.maxRetries + 1;
 
 		while (attempt < maxAttempts) {
 			attempt++;
