@@ -6,6 +6,8 @@ description: "Inspect tracing projects and runs, manage evaluation datasets and 
 
 Use **LangSmith** through Corsair: one client, typed API calls.
 
+When approvals are enabled, approval records can contain example data and feedback. Restrict access to these records and set an appropriate retention period. Keep the same tenant and account selected across related operations.
+
 Use a [LangSmith API key](https://docs.langchain.com/langsmith/create-account-api-key) with dataset read access for the connection check. Provide workspaceId for multi-workspace keys. The region setting selects us (default), eu, apac, aws or azure. Project and trace reads require project access. Only grant dataset, feedback or project write permissions for the mutations you need.
 
 Use v2 projects and runs with cursor and page_size. Dataset, example, annotation queue and feedback pages use offset and limit. Run queries require either project_ids or reference_dataset_id. Run results default to metadata only. Add INPUTS or OUTPUTS to selects only when needed. Treat recorded data as private. Feedback creation disables automatic trace retention upgrades. Deleting a project also removes its traces and feedback.
@@ -74,7 +76,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the LangSmith API key before the first call: `pnpm corsair setup --plugin=langsmith --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the LangSmith credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 langsmith({
