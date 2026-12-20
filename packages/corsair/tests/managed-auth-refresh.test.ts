@@ -183,6 +183,40 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 		}
 	});
 
+	it('renews once when two 401 retries join a routine read of a still-current token', async () => {
+		const { database, cleanup } = createTestDatabase();
+		try {
+			await seedManagedAccount(database, {
+				access_token: 'rejected',
+				expires_at: String(Math.floor(Date.now() / 1000) + 3600),
+				refresh_token: 'managed-rt',
+			});
+			const mint = jest.fn(async () =>
+				jsonResponse({
+					access_token: 'renewed',
+					refresh_token: 'rotated',
+					expires_in: 3600,
+				}),
+			);
+			global.fetch = mint as unknown as typeof fetch;
+			const keys = managedKeys(database);
+			const ctx = { keys, hub, plugin: 'linear', tenantId: 'default' };
+			const [routine, first, second] = await Promise.all([
+				getManagedAccessToken(ctx),
+				getManagedAccessToken(ctx, { forceRefresh: true }),
+				getManagedAccessToken(ctx, { forceRefresh: true }),
+			]);
+
+			expect(routine.accessToken).toBe('rejected');
+			expect(first).toMatchObject({ accessToken: 'renewed', refreshed: true });
+			expect(second).toEqual(first);
+			expect(mint).toHaveBeenCalledTimes(1);
+			expect(await keys.get_refresh_token()).toBe('rotated');
+		} finally {
+			cleanup();
+		}
+	});
+
 	it('throws AuthMissingError when a refresh is needed but no refresh_token exists (Hub stores no managed tokens)', async () => {
 		const { database, cleanup } = createTestDatabase();
 		try {

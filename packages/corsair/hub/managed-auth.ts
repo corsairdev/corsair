@@ -36,7 +36,7 @@ export async function getManagedAccessToken(
 	// routine ones so a 401 retry racing an expiry refresh can't spend a rotating
 	// refresh_token twice.
 	const flightKey = `managed:${plugin}:${tenantId}`;
-	return refreshFlight(keys, flightKey, async () => {
+	const resolve = async (): Promise<ManagedAccessTokenResult> => {
 		const [accessToken, expiresAt, refreshToken] = await Promise.all([
 			keys.get_access_token(),
 			keys.get_expires_at(),
@@ -94,7 +94,16 @@ export async function getManagedAccessToken(
 			expiresAt: nextExpiresAt,
 			refreshed: true,
 		};
-	});
+	};
+
+	// A 401 retry can join a routine read that only returns the cached token.
+	// Rejoin on the same key until a caller actually renews it. A separate key
+	// could spend the rotating refresh token twice.
+	let result = await refreshFlight(keys, flightKey, resolve);
+	while (forceRefresh && !result.refreshed) {
+		result = await refreshFlight(keys, flightKey, resolve);
+	}
+	return result;
 }
 
 function isManagedConnectionMissingOnHub(message: string): boolean {
