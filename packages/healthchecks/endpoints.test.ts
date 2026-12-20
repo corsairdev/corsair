@@ -200,7 +200,11 @@ it.each(cases)(
 		expect(headers.get('X-Api-Key')).toBe(id === 'service.status' ? null : key);
 		expect(headers.has('Content-Type')).toBe(!!body);
 		expect(operations[id].riskLevel).toBe(
-			method === 'GET' ? 'read' : method === 'DELETE' ? 'destructive' : 'write',
+			method === 'GET'
+				? 'read'
+				: method === 'DELETE' || id === 'checks.create'
+					? 'destructive'
+					: 'write',
 		);
 	},
 );

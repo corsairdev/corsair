@@ -13,7 +13,7 @@ pnpm add @corsair-dev/healthchecks
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `badges.list` | `healthchecks.api.badges.list` | `read` | Get two-state and three-state badge URLs for each tag and the entire project |
-| `checks.create` | `healthchecks.api.checks.create` | `write` | Create a check, or update one matching the unique fields |
+| `checks.create` | `healthchecks.api.checks.create` | `destructive` | Create or update a matching check and return its private ping identifier |
 | `checks.delete` | `healthchecks.api.checks.delete` | `destructive` | Permanently delete a check and its history |
 | `checks.get` | `healthchecks.api.checks.get` | `read` | Get a check by UUID or read-only unique key |
 | `checks.list` | `healthchecks.api.checks.list` | `read` | List checks, optionally filtering by slug or multiple tags |

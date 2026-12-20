@@ -80,8 +80,8 @@ export const operations = {
 		({ id }) => ({ method: 'GET', path: 'checks/' + id }),
 	),
 	'checks.create': operation(
-		'Create a check, or update one matching the unique fields',
-		'write',
+		'Create or update a matching check and return its private ping identifier',
+		'destructive',
 		createInput,
 		check,
 		(body) => ({ method: 'POST', path: 'checks/', body }),
