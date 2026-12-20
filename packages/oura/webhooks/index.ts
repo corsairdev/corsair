@@ -53,6 +53,7 @@ const types = Object.keys(names) as OuraDataType[];
 export const SummaryWebhooks = Object.fromEntries(
 	types.map((type) => [names[type], delivery(type)]),
 ) as OuraWebhooks;
+// Object.fromEntries loses the association between each event name and its literal schema.
 export const ouraWebhookSchemas = Object.fromEntries(
 	types.map((type) => {
 		const schema = payloadSchema.extend({ data_type: z.literal(type) });

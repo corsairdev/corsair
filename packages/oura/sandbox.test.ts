@@ -12,6 +12,7 @@ const mirrored = Object.values(operations).filter(
 const lists = mirrored.filter((route) => !route.path.includes('{document_id}'));
 
 function sandboxRead(path: string, query: Record<string, string> = {}) {
+	// Each route validates its own response after this shared transport call.
 	return makeOuraRequest<unknown>('sandbox/' + path, 'sandbox', { query });
 }
 

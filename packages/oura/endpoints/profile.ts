@@ -6,7 +6,7 @@ const fetchProfile = operation('profile.get');
 export const get: OuraEndpoints['profileGet'] = async (ctx, input) => {
 	const result = await fetchProfile(ctx, input);
 
-	if (ctx.options.authType === 'oauth_2') return result;
+	if (ctx.options.authType !== 'api_key') return result;
 
 	if (result.id && ctx.db.personalInfo) {
 		try {

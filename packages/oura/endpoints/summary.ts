@@ -9,7 +9,7 @@ export const getActivity: OuraEndpoints['summaryGetActivity'] = async (
 ) => {
 	const result = await fetchActivity(ctx, input);
 
-	if (ctx.options.authType === 'oauth_2' || input?.fields) return result;
+	if (ctx.options.authType !== 'api_key' || input?.fields) return result;
 
 	if (result.data && ctx.db.dailyActivity) {
 		try {
@@ -37,7 +37,7 @@ export const getReadiness: OuraEndpoints['summaryGetReadiness'] = async (
 ) => {
 	const result = await fetchReadiness(ctx, input);
 
-	if (ctx.options.authType === 'oauth_2' || input?.fields) return result;
+	if (ctx.options.authType !== 'api_key' || input?.fields) return result;
 
 	if (result.data && ctx.db.dailyReadiness) {
 		try {
@@ -65,7 +65,7 @@ export const getSleep: OuraEndpoints['summaryGetSleep'] = async (
 ) => {
 	const result = await fetchSleep(ctx, input);
 
-	if (ctx.options.authType === 'oauth_2' || input?.fields) return result;
+	if (ctx.options.authType !== 'api_key' || input?.fields) return result;
 
 	if (result.data && ctx.db.dailySleep) {
 		try {

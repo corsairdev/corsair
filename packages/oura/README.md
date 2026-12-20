@@ -14,9 +14,9 @@ The [V2 reference](https://docs.corsair.dev/plugins/oura/api) covers 35 user dat
 
 ## Authentication
 
-Use `oura({ authType: 'oauth_2' })` with your own OAuth client and registered callback. The SDK requests `email`, `personal` and `daily` by default. Pass `scopes` to select the permissions you need from `OURA_SCOPES`. The SDK uses PKCE and saves rotated refresh tokens.
+Use `oura({ authType: 'oauth_2' })` with your own OAuth client and registered callback. The SDK requests all 11 Oura scopes by default. Pass `scopes` to select the permissions you need from `OURA_SCOPES`. The SDK uses PKCE and saves rotated refresh tokens.
 
-OAuth mode skips local entity and event writes. Managed sign-in is disabled. Keep responses out of AI prompts and tools. See the [Oura API agreement](https://cloud.ouraring.com/legal/api-agreement).
+For managed sign-in, use `oura({ authType: 'managed' })` with a Hub project that has Oura enabled. Hub controls the managed scopes separately. Both OAuth modes skip local entity and event writes. Keep responses out of AI prompts and tools. See the [Oura API agreement](https://cloud.ouraring.com/legal/api-agreement).
 
 Legacy `api_key` mode accepts an existing bearer token. Oura retired personal access tokens in December 2025.
 

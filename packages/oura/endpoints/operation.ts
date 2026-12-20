@@ -26,6 +26,7 @@ export function operation<K extends OuraOperationId>(
 			);
 		if ('id' in values)
 			path = path.replace('{id}', encodeURIComponent(values.id));
+		let options: Parameters<typeof makeOuraRequest>[2];
 		if (name.startsWith('subscriptions.')) {
 			const body =
 				'verification_token' in values
@@ -36,10 +37,15 @@ export function operation<K extends OuraOperationId>(
 							data_type: values.data_type,
 						}
 					: undefined;
-			return makeOuraRequest(path, ctx.key, { method: route.method, body });
+			options = { method: route.method, body };
+		} else {
+			// Identifiers belong only in the path.
+			options = {
+				query: 'document_id' in values ? undefined : (values as Query),
+			};
 		}
-		// Identifiers belong only in the path. No query string on single-document reads.
-		const query = 'document_id' in values ? undefined : (values as Query);
-		return makeOuraRequest(path, ctx.key, { query });
+		const result = await makeOuraRequest(path, ctx.key, options);
+		// Indexing the route table widens the parser to the union of all response types.
+		return route.output.parse(result) as z.infer<Routes[K]['output']>;
 	};
 }

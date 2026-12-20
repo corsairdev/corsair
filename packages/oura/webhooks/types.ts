@@ -42,6 +42,7 @@ export type DailyActivityWebhookEvent = OuraWebhookOutputs['dailyActivity'];
 export type DailyReadinessWebhookEvent = OuraWebhookOutputs['dailyReadiness'];
 export type DailySleepWebhookEvent = OuraWebhookOutputs['dailySleep'];
 
+// Webhook bodies may arrive as raw text or unvalidated JSON.
 export function parseEvent(body: unknown) {
 	try {
 		return payloadSchema.safeParse(

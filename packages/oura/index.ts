@@ -12,6 +12,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	ouraEndpointMeta,
 	ouraEndpointSchemas,
@@ -55,7 +56,7 @@ export type OuraPluginOptions = {
 	/** Subscription changes affect every user of the OAuth app. */
 	allowSubscriptionManagement?: boolean;
 	webhookVerificationToken?: string;
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalOuraPlugin['hooks'];
@@ -98,6 +99,7 @@ const tokenUrl = 'https://api.ouraring.com/oauth/token';
 const defaultAuthType = 'api_key' as const;
 
 export const ouraAuthConfig = {
+	managed: {},
 	oauth_2: { account: ['user_id'] as const },
 	api_key: {
 		account: ['user_id'] as const,
@@ -137,7 +139,7 @@ export function oura<const T extends OuraPluginOptions>(
 			requiresRegisteredRedirect: true,
 			scopes: options.scopes?.length
 				? [...new Set(options.scopes)]
-				: ['email', 'personal', 'daily'],
+				: [...OURA_SCOPES],
 		},
 		schema: OuraSchema,
 		options: options,
@@ -170,7 +172,6 @@ export function oura<const T extends OuraPluginOptions>(
 					!options.allowSubscriptionManagement ||
 					options.authType !== 'oauth_2' ||
 					ctx.authType !== 'oauth_2' ||
-					ctx.hub ||
 					!ctx.keys
 				)
 					throw new Error(
@@ -182,8 +183,14 @@ export function oura<const T extends OuraPluginOptions>(
 					throw new AuthMissingError('oura', 'oauth_2');
 				return JSON.stringify({ client_id, client_secret });
 			}
+			if (options.authType === 'managed') {
+				// Hub keeps the OAuth app secret. A managed user token cannot verify webhooks.
+				if (source !== 'endpoint' || ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('oura', 'managed');
+				return resolveManagedAccessToken(ctx, 'oura');
+			}
 			if (options.authType === 'oauth_2') {
-				if (ctx.authType !== 'oauth_2' || ctx.hub || !ctx.keys)
+				if (ctx.authType !== 'oauth_2' || !ctx.keys)
 					throw new AuthMissingError('oura', 'oauth_2');
 				if (source === 'webhook') {
 					const secret = (await ctx.keys.get_integration_credentials())

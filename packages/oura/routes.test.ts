@@ -30,6 +30,7 @@ const keys = {
 	get_access_token: async () => 'sample-user',
 	get_expires_at: async () => null,
 };
+// These routing tests only need the credential readers, not the full account store.
 const context = (meteredOperationId: string, tenantId = 'default') =>
 	({
 		meteredOperationId,
@@ -92,12 +93,24 @@ it.each(Object.entries(operations))(
 				input.end_date = '2026-01-02';
 			}
 		}
+		const response =
+			id === 'subscriptions.list'
+				? []
+				: isApp
+					? {
+							...subscription,
+							id: 'example-id',
+							expiration_time: '2027-01-01T00:00:00Z',
+						}
+					: id === 'profile.get'
+						? { id: 'example-id' }
+						: { data: [] };
 		const stub = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValue(
 				route.method === 'DELETE'
 					? new Response(null, { status: 204 })
-					: Response.json({ data: [] }),
+					: Response.json(response),
 			);
 		const key = await app.keyBuilder!(context(id), 'endpoint');
 		const [group, name] = id.split('.');
@@ -106,10 +119,17 @@ it.each(Object.entries(operations))(
 			string,
 			Record<string, (ctx: OuraContext, input: unknown) => Promise<unknown>>
 		>;
-		const result = await tree[group!]![name!]!(
+		const request = tree[group!]![name!]!(
 			{ key, options: app.options } as OuraContext,
 			route.input.parse(input),
 		);
+		// An empty collection is an invalid single-document reply, even with HTTP 200.
+		if (input.document_id)
+			await expect(request).rejects.toMatchObject({ name: 'ZodError' });
+		else
+			await expect(request).resolves.toEqual(
+				route.method === 'DELETE' ? undefined : response,
+			);
 		expect(stub).toHaveBeenCalledTimes(1);
 		const [url, init] = stub.mock.calls[0]!;
 		const target = new URL(String(url));
@@ -126,7 +146,6 @@ it.each(Object.entries(operations))(
 			if ('verification_token' in input)
 				expect(JSON.parse(String(init?.body))).toEqual(subscription);
 			else expect(init?.body == null).toBe(true);
-			if (route.method === 'DELETE') expect(result).toBeUndefined();
 		} else {
 			expect(headers.has('x-client-secret')).toBe(false);
 			expect(headers.get('authorization')).toBe('Bearer sample-user');
@@ -176,6 +195,7 @@ it('keeps submitted tokens and provider echoes out of subscription errors', asyn
 		context('subscriptions.create'),
 		'endpoint',
 	);
+	// The HTTP client can reject with a network error or an API error.
 	const err = await app
 		.endpoints!.subscriptions.create({ key } as OuraContext, {
 			...subscription,
@@ -189,6 +209,7 @@ it('keeps submitted tokens and provider echoes out of subscription errors', asyn
 });
 
 it('validates the published input example for each endpoint', () => {
+	// Examples come from YAML and have no trusted shape before schema validation.
 	const docs = require('./plugin-docs.yaml') as {
 		apiExamples: Record<string, { args: unknown }>;
 	};
@@ -200,4 +221,22 @@ it('validates the published input example for each endpoint', () => {
 			true,
 		);
 	}
+});
+
+it('accepts a valid single document and rejects a malformed subscription response', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ id: 'example-id', day: '2026-01-01' }),
+		)
+		.mockResolvedValueOnce(Response.json({ data: [] }));
+	await expect(
+		app.endpoints!.dailyStress.get({ key: 'token' } as OuraContext, {
+			document_id: 'example-id',
+		}),
+	).resolves.toEqual({ id: 'example-id', day: '2026-01-01' });
+	const key = await app.keyBuilder!(context('subscriptions.list'), 'endpoint');
+	await expect(
+		app.endpoints!.subscriptions.list({ key } as OuraContext, {}),
+	).rejects.toMatchObject({ name: 'ZodError' });
 });
