@@ -599,7 +599,9 @@ describe('getOAuthAccessToken switchboard', () => {
 					refresh_token: 'original-rt',
 				});
 				const first = request(database);
+				const delayed = request(database);
 				await getOAuthAccessToken(first, opts);
+				await getOAuthAccessToken(delayed, opts);
 				await upsertAccount({
 					database,
 					kek: KEK,
@@ -613,6 +615,7 @@ describe('getOAuthAccessToken switchboard', () => {
 					Response.json({ access_token: 'renewed', refresh_token: 'next' }),
 				);
 				await expect(first._refreshAuth!()).resolves.toBe('renewed');
+				await expect(delayed._refreshAuth!()).resolves.toBe('renewed');
 				expect(global.fetch).toHaveBeenCalledTimes(1);
 				expect(await makeKeys(database).get_refresh_token()).toBe('next');
 			} finally {
@@ -685,7 +688,7 @@ describe('getOAuthAccessToken switchboard', () => {
 			}
 		});
 
-		it.each(['401', 'expiry'])(
+		it.each(['401', 'expiry', 'refresh token only'])(
 			'uses a completed rotation for a delayed %s, never a reconnect',
 			async (trigger) => {
 				const { database, cleanup } = createTestDatabase();
@@ -694,14 +697,16 @@ describe('getOAuthAccessToken switchboard', () => {
 						account_ref: 'first',
 						access_token: 'old',
 						refresh_token: 'original',
-						...(trigger === 'expiry' ? { expires_at: '1' } : {}),
+						...(trigger !== '401' ? { expires_at: '1' } : {}),
 					});
 					const first = request(database);
 					const delayed = request(database);
 					const stale = request(database);
+					const rotatedAccess =
+						trigger === 'refresh token only' ? 'old' : 'renewed';
 					global.fetch = jest.fn(async () =>
 						Response.json({
-							access_token: 'renewed',
+							access_token: rotatedAccess,
 							refresh_token: 'next',
 							expires_in: 3600,
 						}),
@@ -729,7 +734,7 @@ describe('getOAuthAccessToken switchboard', () => {
 							return flight(name, run);
 						};
 						await expect(getOAuthAccessToken(delayed, opts)).resolves.toBe(
-							'renewed',
+							rotatedAccess,
 						);
 					}
 					expect(global.fetch).toHaveBeenCalledTimes(1);

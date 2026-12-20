@@ -27,13 +27,18 @@ async function readGrant(keys: Keys) {
 
 type Grant = Awaited<ReturnType<typeof readGrant>>;
 
+function sameAccount(expected: Grant, current: Grant) {
+	return (
+		expected.accountId === current.accountId ||
+		(current.binding && expected.accountId === current.binding.unnamedAccountId)
+	);
+}
+
 function assertSameGrant(expected: Grant, current: Grant) {
 	// Local OAuth callbacks can reuse an unnamed row (or a stable account
 	// label). The login id alone cannot distinguish a new grant in that row.
-	const namedExisting =
-		current.binding && expected.accountId === current.binding.unnamedAccountId;
 	if (
-		(expected.accountId !== current.accountId && !namedExisting) ||
+		!sameAccount(expected, current) ||
 		expected.accessToken !== current.accessToken ||
 		expected.refreshToken !== current.refreshToken
 	) {
@@ -70,9 +75,10 @@ export async function resolveByoToken(
 				// waiting for its 401. Never infer a rotation from a new token alone.
 				if (
 					current.binding?.rotation &&
-					expected.accountId === current.accountId &&
+					sameAccount(expected, current) &&
 					current.accessToken &&
-					current.accessToken !== expected.accessToken &&
+					(current.accessToken !== expected.accessToken ||
+						current.refreshToken !== expected.refreshToken) &&
 					(!current.expiresAt ||
 						Number(current.expiresAt) > Date.now() / 1000) &&
 					current.binding.rotation === rotationFingerprint(expected, current)
