@@ -10,7 +10,7 @@ An administrator on a [MAX plan](https://help.housecallpro.com/en/articles/85050
 
 Begin with `company.get` and `customers.list`. Use the customer's service address when creating jobs. Page numbers start at 1. Pass filters such as employee IDs and job statuses as arrays. When scheduling a job, set `notify` and `notify_pro` explicitly. Confirm job state before retrying failed changes.
 
-For direct delivery, set `webhookCompanyId` to the expected company ID. Named tenants require a function that maps the selected tenant ID to its company ID. A missing mapping or a mismatch rejects the signed delivery before application hooks run.
+For direct delivery, set `webhookCompanyId` to the expected company ID. Named tenants require a function that maps the selected tenant ID to its company ID. For named tenants a missing mapping or mismatch rejects the signed delivery before application hooks run. The default tenant checks the signature alone when you omit `webhookCompanyId`. Configure it explicitly to bind that receiver to one company, especially when companies share a signing secret.
 
 Configure the HTTPS receiver in [Housecall Pro](https://help.housecallpro.com/en/articles/5683520-how-to-enable-webhooks). Partners arrange the OAuth application receiver with Housecall Pro. The subscription operations enable or disable the company's preconfigured destination. They cannot set a destination or rotate its key. Set the signing secret as `webhook_signature` on each account or `webhookSecret` for the default account. Preserve both Api headers and the exact request bytes. The receiver accepts signed events within five minutes and returns identifiers and event metadata. Deduplicate deliveries before acting.
 
@@ -75,7 +75,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the Housecall Pro API key before the first call: `pnpm corsair setup --plugin=housecallpro --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the Housecall Pro credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 housecallpro({
