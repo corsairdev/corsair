@@ -1085,7 +1085,9 @@ const operations = {
 			type: media,
 			page: positive.optional(),
 			limit: positive.max(100).optional(),
-			extended: extended.optional(),
+			extended: extended
+				.or(z.enum(['metadata', 'full,metadata', 'metadata,full']))
+				.optional(),
 		}),
 		r.collected.array(),
 		'Read movies and shows in your collection.',

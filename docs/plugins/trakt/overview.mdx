@@ -10,6 +10,8 @@ Register an application in the [Trakt developer portal](https://developer.trakt.
 
 Look up titles with `search.text` or `search.byId`. Use the returned Trakt ID or slug for summaries. Set `extended` to `full` for details. When pagination headers are available, advance `page` up to `pageCount` and keep the same `limit`. Episode lookups without a next or previous episode return a status marker of 204.
 
+Before changing collection metadata, call `sync.collection` with `extended: "metadata"`. Read `metadata` on each movie or each episode in `seasons`. Include all values you want to retain in `sync.addCollection` because Trakt clears omitted fields.
+
 Check `sync.activities` before requesting changes. Batch writes report missing entries in `result.not_found`. Inspect that field before considering a change complete. Removing history by title can remove multiple plays. Use individual history IDs to target specific plays. The API has no documented signed webhooks.
 
 Follow the [API use policy](https://developer.trakt.tv/docs/api-use-policy). Use personal data only as authorized. Avoid bulk harvesting, cache displayed images, respect endpoint restrictions and display attribution as required. Some operations can require access beyond the standard tier.
@@ -87,7 +89,7 @@ More: [OAuth 2.0](/concepts/oauth)
 </Tab>
 <Tab title="API Key">
 
-Store the Trakt API key before the first call: `pnpm corsair setup --plugin=trakt --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the Trakt credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 trakt({

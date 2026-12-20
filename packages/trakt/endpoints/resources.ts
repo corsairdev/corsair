@@ -208,9 +208,32 @@ export const watched = obj({
 	last_updated_at: str.nullish(),
 	...media,
 });
+const mediaMetadata = obj({
+	media_type: str.nullish(),
+	resolution: str.nullish(),
+	hdr: str.nullish(),
+	audio: str.nullish(),
+	audio_channels: str.nullish(),
+	'3d': b.nullish(),
+});
+const collectedEpisode = obj({
+	number: n,
+	collected_at: str.nullish(),
+	metadata: mediaMetadata.nullish(),
+});
 export const collected = z.union([
-	obj({ movie: title, collected_at: str.nullish() }),
-	obj({ show: title, last_collected_at: str.nullish() }),
+	obj({
+		movie: title,
+		collected_at: str.nullish(),
+		metadata: mediaMetadata.nullish(),
+	}),
+	obj({
+		show: title,
+		last_collected_at: str.nullish(),
+		seasons: z
+			.array(obj({ number: n, episodes: z.array(collectedEpisode).nullish() }))
+			.nullish(),
+	}),
 ]);
 export const playback = obj({
 	id: n,

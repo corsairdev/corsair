@@ -354,3 +354,37 @@ it('preserves complete media metadata when updating a collection item', async ()
 		).toBe(false);
 	}
 });
+
+it('requests collection metadata for movies and individual episodes', async () => {
+	const metadata = {
+		media_type: 'bluray',
+		audio_channels: '7.1',
+		hdr: null,
+		'3d': false,
+	};
+	const title = { ids: { trakt: 1 }, title: 'Example', year: 2010 };
+	const movies = [{ movie: title, metadata }];
+	const shows = [
+		{
+			show: title,
+			seasons: [{ number: 1, episodes: [{ number: 2, metadata }] }],
+		},
+	];
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(movies))
+		.mockResolvedValueOnce(Response.json(shows));
+	expect(
+		(await api.sync.collection({ type: 'movies', extended: 'metadata' }))
+			.result,
+	).toEqual(movies);
+	expect(
+		(await api.sync.collection({ type: 'shows', extended: 'full,metadata' }))
+			.result,
+	).toEqual(shows);
+	expect(
+		wire.mock.calls.map(([url]) =>
+			new URL(String(url)).searchParams.get('extended'),
+		),
+	).toEqual(['metadata', 'full,metadata']);
+});
