@@ -34,13 +34,11 @@ function sameAccount(expected: Grant, current: Grant) {
 	);
 }
 
-function isSuccessor(expected: Grant, current: Grant) {
+function verifiedRotation(expected: Grant, current: Grant) {
 	return (
 		current.binding?.rotation &&
 		sameAccount(expected, current) &&
 		current.accessToken &&
-		(current.accessToken !== expected.accessToken ||
-			current.refreshToken !== expected.refreshToken) &&
 		(!current.expiresAt || Number(current.expiresAt) > Date.now() / 1000) &&
 		current.binding.rotation === rotationFingerprint(expected, current)
 	);
@@ -86,6 +84,10 @@ export async function resolveByoToken(
 				if (!sameGrant(expected, current)) return { observed: current };
 				const { accountId, accessToken, refreshToken, expiresAt } = current;
 				if (!refreshToken) throw new AuthMissingError(plugin, 'oauth_2');
+				// An account can be reconnected by another writer. Individual
+				// setters cannot publish its rotation conditionally.
+				if (accountId !== undefined && !keys.saveManagedTokens)
+					throw new Error('OAuth account refresh requires saveManagedTokens');
 
 				const tokens = await exchange(refreshToken);
 				if (!keys.saveManagedTokens) {
@@ -122,15 +124,22 @@ export async function resolveByoToken(
 		);
 	};
 
-	const renew = async (expected: Grant) => {
+	const renew = async (expected: Grant, forced = false): Promise<Grant> => {
 		let result = await attempt(expected);
 		// A reconnect can keep the same refresh token. Only the caller whose
 		// grant is still current can start a new flight after a stale leader.
 		if (result.observed && sameGrant(expected, result.observed))
 			result = await attempt(expected);
 		if (result.observed) {
-			if (isSuccessor(expected, result.observed)) return result.observed;
-			throw new Error('OAuth credentials changed during refresh');
+			const saved = result.observed;
+			if (!verifiedRotation(expected, saved))
+				throw new Error('OAuth credentials changed during refresh');
+			// A completed rotation may only have changed the refresh token.
+			// An expiry check can reuse the pair, but a delayed 401 still needs
+			// one exchange using the verified successor of its spent token.
+			if (forced && saved.accessToken === expected.accessToken)
+				return renew(saved);
+			return saved;
 		}
 		// The original caller can still hold the unnamed snapshot after Hub
 		// names the row. A named joiner must verify the committed rotation
@@ -141,7 +150,8 @@ export async function resolveByoToken(
 			expected.accountId !== result.current.accountId
 		) {
 			const saved = await readGrant(keys);
-			if (isSuccessor(expected, saved)) return saved;
+			// A provider may only extend the expiry of this active flight.
+			if (verifiedRotation(expected, saved)) return saved;
 		}
 		if (!sameGrant(expected, result.current))
 			throw new Error('OAuth credentials changed during refresh');
@@ -152,7 +162,7 @@ export async function resolveByoToken(
 	if (options?.retryTarget) {
 		Object.assign(options.retryTarget, {
 			_refreshAuth: async () => {
-				grant = await renew(grant);
+				grant = await renew(grant, true);
 				return grant.accessToken!;
 			},
 		});
@@ -161,7 +171,7 @@ export async function resolveByoToken(
 		...selected,
 		forceRefresh: options?.forceRefresh,
 	});
-	if (!fresh) grant = await renew(selected);
+	if (!fresh) grant = await renew(selected, options?.forceRefresh);
 	return {
 		accessToken: grant.accessToken as string,
 		expiresAt: Number(grant.expiresAt),
