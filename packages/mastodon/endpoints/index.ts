@@ -913,14 +913,14 @@ const operations = {
 	'filters.update': operation(
 		z.strictObject({ id, data: filterUpdate }),
 		r.filter,
-		'Update a content filter with contexts and keywords.',
+		'Update a content filter. A keyword marked _destroy removes that rule.',
 		({ id, data, ...query }) => ({
 			path: `v2/filters/${segment(id)}`,
 			query,
 			method: 'PUT',
 			body: data,
 		}),
-		'write',
+		'destructive',
 	),
 	'filters.delete': operation(
 		z.strictObject({ id }),

@@ -37,7 +37,7 @@ pnpm add @corsair-dev/mastodon
 | `filters.delete` | `mastodon.api.filters.delete` | `destructive` | Delete a content filter. |
 | `filters.get` | `mastodon.api.filters.get` | `read` | Read a filter with keywords and individual posts. |
 | `filters.list` | `mastodon.api.filters.list` | `read` | Read all active and expired filters. |
-| `filters.update` | `mastodon.api.filters.update` | `write` | Update a content filter with contexts and keywords. |
+| `filters.update` | `mastodon.api.filters.update` | `destructive` | Update a content filter. A keyword marked _destroy removes that rule. |
 | `lists.accounts` | `mastodon.api.lists.accounts` | `read` | Read members of a list. |
 | `lists.addAccounts` | `mastodon.api.lists.addAccounts` | `write` | Add list members by account ID. |
 | `lists.create` | `mastodon.api.lists.create` | `write` | Create a list of accounts. |
