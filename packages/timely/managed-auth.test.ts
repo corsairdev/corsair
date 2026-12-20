@@ -1,7 +1,18 @@
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { resolveTimelyAccountId } from './endpoints/shared';
 import * as timeEntries from './endpoints/time-entries';
 import { timely } from './index';
+
+// Observe the context Timely passes to the real resolver, including its
+// no-expiry wrapper. The endpoint receives a copy of the callback later.
+jest.mock('corsair/hub', () => {
+	const hub = jest.requireActual<typeof import('corsair/hub')>('corsair/hub');
+	return {
+		...hub,
+		resolveManagedAccessToken: jest.fn(hub.resolveManagedAccessToken),
+	};
+});
 
 function context(authType?: 'oauth_2' | 'managed') {
 	return {
@@ -138,16 +149,17 @@ it('binds the managed retry only after reading the non-expiring account token', 
 		_refreshAuth: undefined as (() => Promise<string>) | undefined,
 	};
 	ctx.keys.get_expires_at = async () => null;
+	const resolver = jest.mocked(resolveManagedAccessToken).mockClear();
 	ctx.keys.get_access_token = async () => {
-		// An earlier binding can refer to a different account if the default
-		// changed while the endpoint was getting its credentials.
-		expect(ctx._refreshAuth).toBeUndefined();
+		expect(resolver).toHaveBeenCalledTimes(1);
+		expect(resolver.mock.calls[0]![0]._refreshAuth).toBeUndefined();
 		return 'selected';
 	};
 	await expect(plugin.keyBuilder?.(ctx as never, 'endpoint')).resolves.toBe(
 		'selected',
 	);
 	expect(ctx._refreshAuth).toBeDefined();
+	expect(ctx._refreshAuth).toBe(resolver.mock.calls[0]![0]._refreshAuth);
 });
 
 it('keeps a token fetched for an account with only a refresh token', async () => {
