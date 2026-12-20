@@ -34,6 +34,18 @@ function sameAccount(expected: Grant, current: Grant) {
 	);
 }
 
+function isSuccessor(expected: Grant, current: Grant) {
+	return (
+		current.binding?.rotation &&
+		sameAccount(expected, current) &&
+		current.accessToken &&
+		(current.accessToken !== expected.accessToken ||
+			current.refreshToken !== expected.refreshToken) &&
+		(!current.expiresAt || Number(current.expiresAt) > Date.now() / 1000) &&
+		current.binding.rotation === rotationFingerprint(expected, current)
+	);
+}
+
 function assertSameGrant(expected: Grant, current: Grant) {
 	// Local OAuth callbacks can reuse an unnamed row (or a stable account
 	// label). The login id alone cannot distinguish a new grant in that row.
@@ -73,16 +85,7 @@ export async function resolveByoToken(
 				const current = await readGrant(keys);
 				// Another worker may have finished while this request was
 				// waiting for its 401. Never infer a rotation from a new token alone.
-				if (
-					current.binding?.rotation &&
-					sameAccount(expected, current) &&
-					current.accessToken &&
-					(current.accessToken !== expected.accessToken ||
-						current.refreshToken !== expected.refreshToken) &&
-					(!current.expiresAt ||
-						Number(current.expiresAt) > Date.now() / 1000) &&
-					current.binding.rotation === rotationFingerprint(expected, current)
-				) {
+				if (isSuccessor(expected, current)) {
 					return { current: expected, next: current };
 				}
 				assertSameGrant(expected, current);
@@ -121,6 +124,17 @@ export async function resolveByoToken(
 				};
 			},
 		);
+		// The original caller can still hold the unnamed snapshot after Hub
+		// names the row. A named joiner must verify the committed rotation
+		// under its own identity before using the result of that flight.
+		if (
+			result.current.binding &&
+			result.current.accountId === result.current.binding.unnamedAccountId &&
+			expected.accountId !== result.current.accountId
+		) {
+			const saved = await readGrant(keys);
+			if (isSuccessor(expected, saved)) return saved;
+		}
 		assertSameGrant(expected, result.current);
 		return result.next;
 	};

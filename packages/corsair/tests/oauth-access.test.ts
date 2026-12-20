@@ -623,6 +623,44 @@ describe('getOAuthAccessToken switchboard', () => {
 			}
 		});
 
+		it('lets a newly named caller join the original unnamed rotation', async () => {
+			const { database, cleanup } = createTestDatabase();
+			try {
+				await seed(database, app, {
+					access_token: 'old',
+					refresh_token: 'original',
+				});
+				const first = request(database);
+				await getOAuthAccessToken(first, opts);
+				let namedRetry: Promise<string> | undefined;
+				const mint = jest.fn(async () => {
+					await upsertAccount({
+						database,
+						kek: KEK,
+						integrationName: 'linear',
+						tenantId: 'default',
+						identity: { id: 'second' },
+						allowMany: true,
+						hubAccounts: [{ id: 'first' }, { id: 'second' }],
+					});
+					const named = request(database);
+					await getOAuthAccessToken(named, opts);
+					namedRetry = named._refreshAuth!();
+					await new Promise<void>((resolve) => setImmediate(resolve));
+					return Response.json({
+						access_token: 'renewed',
+						refresh_token: 'next',
+					});
+				});
+				global.fetch = mint;
+				await expect(first._refreshAuth!()).resolves.toBe('renewed');
+				await expect(namedRetry).resolves.toBe('renewed');
+				expect(mint).toHaveBeenCalledTimes(1);
+			} finally {
+				cleanup();
+			}
+		});
+
 		it('renews a replacement login while the previous exchange is still pending', async () => {
 			const { database, cleanup } = createTestDatabase();
 			try {
