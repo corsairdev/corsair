@@ -181,3 +181,19 @@ it('blocks account actions without a credential and rejects conflicting cursors'
 		api.listens.list({ user: 'rob', min_ts: 3, max_ts: 6 }),
 	).rejects.toThrow(/Invalid ListenBrainz request/);
 });
+
+it.each(['Sun Nov  6 08:49:37 2033', 'Sun, 06 Nov 2033 08:49:37 GMT'])(
+	'uses GMT for HTTP retry date %s',
+	async (header) => {
+		jest.spyOn(Date, 'now').mockReturnValue(Date.UTC(2033, 10, 6, 8, 49, 0));
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(null, { status: 429, headers: { 'Retry-After': header } }),
+			);
+		await expect(api.charts.artists({})).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 37_000,
+		});
+	},
+);

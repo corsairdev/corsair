@@ -74,12 +74,17 @@ export async function request(key: string, options: Request): Promise<unknown> {
 			const retry =
 				res.headers.get('Retry-After') ??
 				(res.status === 429 ? res.headers.get('X-RateLimit-Reset-In') : null);
+			// The obsolete HTTP asctime form omits the GMT suffix. JavaScript
+			// otherwise treats this date as local time on non-UTC hosts.
+			const asctime =
+				retry &&
+				/^[A-Za-z]{3} [A-Za-z]{3} [ \d]\d \d\d:\d\d:\d\d \d{4}$/.test(retry);
 			const delay =
 				retry === null
 					? undefined
 					: /^\d+$/.test(retry)
 						? Number(retry) * 1000
-						: Date.parse(retry) - Date.now();
+						: Date.parse(asctime ? retry + ' GMT' : retry) - Date.now();
 			const retryAfter =
 				delay !== undefined && Number.isFinite(delay)
 					? Math.max(0, delay)
