@@ -116,6 +116,50 @@ describe('wire', () => {
 		);
 	});
 
+	it('keeps a sleep temperature continuation page with quoted and unavailable readings', async () => {
+		const reading = {
+			date: { year: 2026, month: 12, day: 10 },
+			nightlyTemperatureCelsius: '33.45',
+			baselineTemperatureCelsius: 'NaN',
+			relativeNightlyStddev30dCelsius: '2.5e-1',
+		};
+		const otherPoint = {
+			dailySleepTemperatureDerivations: {
+				date: { ...reading.date, day: 9 },
+				nightlyTemperatureCelsius: 33.2,
+				baselineTemperatureCelsius: null,
+			},
+		};
+		const sent = reply({
+			body: {
+				dataPoints: [{ dailySleepTemperatureDerivations: reading }, otherPoint],
+				nextPageToken: 'third',
+			},
+		});
+		const page = await createFitbitOperation('dataPoints.list')(context(), {
+			user: 'me',
+			dataType: 'daily-sleep-temperature-derivations',
+			pageToken: 'second',
+		});
+		expect(sent[0]?.url).toBe(
+			'https://health.googleapis.com/v4/users/me/dataTypes/daily-sleep-temperature-derivations/dataPoints?pageToken=second',
+		);
+		expect(page).toStrictEqual({
+			dataPoints: [
+				{
+					dailySleepTemperatureDerivations: {
+						date: reading.date,
+						nightlyTemperatureCelsius: 33.45,
+						baselineTemperatureCelsius: null,
+						relativeNightlyStddev30dCelsius: 0.25,
+					},
+				},
+				otherPoint,
+			],
+			nextPageToken: 'third',
+		});
+	});
+
 	it('logs a nutrition entry with the documented body and gets the Operation back', async () => {
 		const sent = reply({ body: docs['dataPoints.create'].body });
 		const result = await createFitbitOperation('dataPoints.create')(context(), {

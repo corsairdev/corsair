@@ -52,6 +52,18 @@ function patternOf(value: unknown): RegExp | undefined {
 /** A number written as a digit string ("100", "9.5"). */
 const NUMERIC_STRING = /^-?\d+(\.\d+)?$/;
 
+// Google Health doubles can arrive as quoted decimals or as ProtoJSON's
+// "NaN", "Infinity" or "-Infinity". Only convert a complete decimal.
+// `unknown` because this runs before the response field is validated.
+function normalizeSleepTemperature(value: unknown) {
+	if (typeof value !== 'string') return value;
+	const text = value.trim();
+	if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text))
+		return null;
+	const temperature = Number(text);
+	return Number.isFinite(temperature) ? temperature : null;
+}
+
 /** The string formats request schemas check (Y103), with the message a refused value gets. */
 const FORMATS: Record<
 	string,
@@ -566,6 +578,18 @@ function schemaFromOpenApi(
 				// Server-set fields (an id, a sync status) are never part of a request.
 				if (strict && isReadOnly(property)) continue;
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
+				if (
+					!strict &&
+					value === fitbitDefinitions.DailySleepTemperatureDerivations &&
+					isRecord(property) &&
+					property.type === 'number'
+				) {
+					shape[name] = z.preprocess(
+						normalizeSleepTemperature,
+						propertySchema.nullish(),
+					);
+					continue;
+				}
 				shape[name] =
 					strict && required.includes(name)
 						? propertySchema

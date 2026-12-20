@@ -104,6 +104,49 @@ describe('schemas', () => {
 		expect(open).toEqual([]);
 	});
 
+	it.each([
+		['0', 0],
+		[' -0.5 ', -0.5],
+		['', null],
+		[' ', null],
+		['Infinity', null],
+		['-Infinity', null],
+		['1e999', null],
+		['0x20', null],
+		['32°C', null],
+	])('reads sleep temperature %j as %j', (raw, expected) => {
+		const point = (baselineTemperatureCelsius: string | number | null) => ({
+			dailySleepTemperatureDerivations: { baselineTemperatureCelsius },
+		});
+		const output = getFitbitOutputSchema('dataPoints.list');
+		expect(output.parse({ dataPoints: [point(raw)] })).toStrictEqual({
+			dataPoints: [point(expected)],
+		});
+	});
+
+	it('still validates sleep temperature requests, response types and dates', () => {
+		const point = {
+			dailySleepTemperatureDerivations: { nightlyTemperatureCelsius: '33.45' },
+		};
+		expect(
+			getFitbitInputSchema('dataPoints.create').safeParse({
+				user: 'me',
+				dataType: 'daily-sleep-temperature-derivations',
+				...point,
+			}).success,
+		).toBe(false);
+		const output = getFitbitOutputSchema('dataPoints.list');
+		for (const dailySleepTemperatureDerivations of [
+			{ nightlyTemperatureCelsius: false },
+			{ date: { day: '10' } },
+		]) {
+			expect(
+				output.safeParse({ dataPoints: [{ dailySleepTemperatureDerivations }] })
+					.success,
+			).toBe(false);
+		}
+	});
+
 	it('parses responses leniently: a field added later passes through', () => {
 		const objects = fitbitOperations.filter((o) => {
 			const output = o.output ?? {};
