@@ -97,11 +97,20 @@ export async function send(
 		const text = await response.text();
 		if (method === 'DELETE') throw new Error();
 		const isImport = /\/import-(entries|status)(?:\/|$)/.test(path);
+		// Entry fields and nested sections have customer-defined names. Only
+		// strip credential-like names in provider metadata, never in form data.
+		const entryData =
+			/^forms\/[^/]+\/entries(?:\/[^/]+)?$|^odata\/.*\/Entries(?:\(\d+\))?$/.test(
+				path,
+			);
 		const isFile = path === 'files' || /\/(files|documents)\//.test(path);
 		// A JSON reviver sees arbitrary values before the endpoint validates them.
 		const data: unknown = JSON.parse(text, (field, value: unknown) => {
 			if (
-				/^(access_token|authorization|api_key|refresh_token)$/i.test(field) ||
+				(!entryData &&
+					/^(access_token|authorization|api_key|refresh_token)$/i.test(
+						field,
+					)) ||
 				(isImport && /^(ImportLink|ErrorMessage)$/i.test(field))
 			)
 				return undefined;
@@ -117,7 +126,11 @@ export async function send(
 					Reflect.deleteProperty(value, 'File');
 			}
 			if (typeof value === 'string') {
-				if (value === key || (key.length >= 8 && value.includes(key)))
+				if (
+					/^(?:bearer|basic)\s+\S+$/i.test(value) ||
+					value === key ||
+					(key.length >= 8 && value.includes(key))
+				)
 					return undefined;
 				if (
 					/^https?:\/\//i.test(value) &&

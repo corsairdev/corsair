@@ -300,6 +300,9 @@ it('keeps customer links in entries and OData while omitting role, document and 
 	const record = {
 		Id: entryId,
 		WebsiteLink: publicUrl,
+		Authorization: 'On file',
+		api_key: 'part number',
+		Customer: { access_token: 'access requested', refresh_token: 'weekly' },
 		Section: { ProfileLink: publicUrl, Entry: { WebsiteLink: publicUrl } },
 		Inventory: { Id: 'sku', Name: 'part', Size: 'M', File: 'paper' },
 		Entry: { Status: 'Submitted' },
@@ -314,6 +317,8 @@ it('keeps customer links in entries and OData while omitting role, document and 
 			Document2: publicUrl,
 		},
 		AttachmentLink: publicUrl + '?sig=private',
+		access_token: key,
+		refresh_token: 'Bearer redacted',
 		echo: key,
 	};
 	const next =
