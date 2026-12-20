@@ -10,7 +10,7 @@ For a single account, [request API access](https://developer.unbounce.com/gettin
 
 For other users, register an OAuth application with Unbounce and select oauth_2. Configure the client ID, client secret and registered redirect URL. The only documented scope is full, subject to the user's own permissions. OAuth refresh rotates the stored refresh token. Only the account owner using OAuth may delete leads or start deletion requests.
 
-The [v0.4 API](https://developer.unbounce.com/api_reference/) uses offset and limit up to 1000 for paged collections. Use count on supported lists to request metadata alone. Page statistics are available with with_stats. List leads per page. Lead deletion requests accept either lead_ids or explicit all_leads set to true. For a date range supply both from and to. Poll deletions.get using the returned ID. Empty successful lead writes return null. The Webhook integration supports static headers without a documented signed delivery format.
+The [v0.4 API](https://developer.unbounce.com/api_reference/) uses offset and limit up to 1000 for paged collections. Use count on supported lists to request metadata alone. Page statistics are available with with_stats. List leads per page. Lead deletion requests accept either lead_ids or explicit all_leads set to true. For a date range supply both from and to. Poll deletions.get with the same account and the returned ID. A missing response does not rule out an accepted deletion. Check the provider before submitting another request. Empty successful lead writes return null. The Webhook integration supports static headers without a documented signed delivery format.
 
 **What you get:**
 
@@ -72,7 +72,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the Unbounce API key before the first call: `pnpm corsair setup --plugin=unbounce --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the Unbounce credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 unbounce({
