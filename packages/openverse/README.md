@@ -28,7 +28,7 @@ pnpm add @corsair-dev/openverse
 
 ## Auth
 
-Public reads are anonymous. Configure a client ID and client secret together for authenticated calls. Store credentials for each tenant or account before its first authenticated call.
+Public reads can be anonymous. When configured, credentials also apply to public reads. Configure a client ID and client secret together for authenticated calls. Store credentials for each tenant or account before its first authenticated call.
 
 ## Webhooks
 
