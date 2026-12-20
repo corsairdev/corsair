@@ -36,12 +36,23 @@ export async function getManagedAccessToken(
 	// routine ones so a 401 retry racing an expiry refresh can't spend a rotating
 	// refresh_token twice.
 	const flightKey = `managed:${plugin}:${tenantId}`;
+	// The unscoped manager can select a new default between lookups. Bind
+	// only this request, including any rejoin, to its first account.
+	let accountId: string | undefined;
+	const checkAccount = (id: string) => {
+		accountId ??= id;
+		if (accountId !== id) {
+			throw new Error('Managed account changed during refresh');
+		}
+	};
 	const resolve = async (): Promise<ManagedAccessTokenResult> => {
-		const [accessToken, expiresAt, refreshToken] = await Promise.all([
+		const [accessToken, expiresAt, refreshToken, readId] = await Promise.all([
 			keys.get_access_token(),
 			keys.get_expires_at(),
 			keys.get_refresh_token(),
+			keys.getManagedAccountId?.(),
 		]);
+		if (readId !== undefined) checkAccount(readId);
 
 		if (!accessToken && !refreshToken) {
 			throw new AuthMissingError(plugin, 'managed');
@@ -91,15 +102,26 @@ export async function getManagedAccessToken(
 		if (!keys.saveManagedTokens) {
 			// Legacy stores have no transaction. Catch reconnects that finished
 			// during the Hub request before issuing any individual setters.
-			const [currentAccess, currentRefresh] = await Promise.all([
+			const [currentAccess, currentRefresh, currentId] = await Promise.all([
 				keys.get_access_token(),
 				keys.get_refresh_token(),
+				keys.getManagedAccountId?.(),
 			]);
-			if (currentAccess !== accessToken || currentRefresh !== refreshToken) {
+			if (currentId !== undefined) checkAccount(currentId);
+			if (currentRefresh !== refreshToken) {
+				throw new Error('Managed credentials changed during refresh');
+			}
+			if (currentAccess !== accessToken) {
+				// Access-only reconnects may still rely on the token Hub just
+				// spent. Only advance that token, never restore a cleared login.
+				if (currentAccess && tokens.refresh_token) {
+					await keys.set_refresh_token(tokens.refresh_token);
+				}
 				throw new Error('Managed credentials changed during refresh');
 			}
 		}
 		const nextExpiresAt = await cacheRefreshedTokens(keys, tokens, expiresAt, {
+			accountId,
 			accessToken,
 			refreshToken,
 		});
@@ -113,9 +135,9 @@ export async function getManagedAccessToken(
 	// A 401 retry can join a routine read that only returns the cached token.
 	// Rejoin on the same key until a caller actually renews it. A separate key
 	// could spend the rotating refresh token twice.
-	let result = await refreshFlight(keys, flightKey, resolve);
+	let result = await refreshFlight(keys, flightKey, resolve, checkAccount);
 	while (forceRefresh && !result.refreshed) {
-		result = await refreshFlight(keys, flightKey, resolve);
+		result = await refreshFlight(keys, flightKey, resolve, checkAccount);
 	}
 	return result;
 }

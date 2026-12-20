@@ -597,6 +597,12 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		// discards the config. One read keeps DEK and config consistent. A write
 		// reads fresh, never a shared read that may predate another writer's commit.
 		const located = await readAccount();
+		if (
+			expectedGrant?.accountId !== undefined &&
+			located.id !== expectedGrant.accountId
+		) {
+			throw new Error('Managed account changed during refresh');
+		}
 		// The row is read again and written in one transaction holding its lock: a
 		// name, note or default saved meanwhile (writeAccountChoices, which locks the
 		// row too) is kept, never replaced by an older copy.
@@ -739,14 +745,23 @@ export function createAccountKeyManager<T extends AuthTypes>(
 			return newDek;
 		},
 
-		single_flight: async <R>(name: string, run: () => Promise<R>) =>
-			singleFlight(database, `${name}:${(await ctx.getAccount()).id}`, run),
+		single_flight: async <R>(
+			name: string,
+			run: () => Promise<R>,
+			checkAccount?: (id: string) => void,
+		) => {
+			const { id } = await ctx.getAccount();
+			// Check even joiners, whose own run callback will never execute.
+			checkAccount?.(id);
+			return singleFlight(database, `${name}:${id}`, run);
+		},
 
 		// Auto-generated field accessors
 		...createFieldAccessors(getDecryptedConfig, updateConfig, allFields),
 	};
 
 	if (authType === 'managed') {
+		manager.getManagedAccountId = async () => (await ctx.getAccount()).id;
 		// A rotated refresh token must commit with the access token it belongs to.
 		manager.saveManagedTokens = (
 			tokens: RefreshedTokens,

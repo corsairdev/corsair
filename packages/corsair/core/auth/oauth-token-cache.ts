@@ -28,11 +28,14 @@ export type RefreshedTokens = {
 };
 
 export type ManagedGrant = {
+	accountId?: string;
 	accessToken: string | null;
 	refreshToken: string;
 };
 
 export type ManagedTokenStore = {
+	/** Shares the account snapshot used by the concurrent token getters. */
+	getManagedAccountId?: () => Promise<string>;
 	/** Publish a delivery or compare the original grant and commit a rotation atomically. */
 	saveManagedTokens?: (
 		tokens: RefreshedTokens,

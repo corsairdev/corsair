@@ -1,6 +1,7 @@
 import type { AuthTypes } from '../constants';
 import type { UnionToIntersection } from '../utils';
 import type { ManagedTokenStore } from './oauth-token-cache';
+import type { AccountFlight } from './single-flight';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Base Auth Field Configuration
@@ -220,7 +221,7 @@ export type AccountKeyManagerFor<
 	 * however each caller reached it. Optional: key managers built outside the
 	 * SDK need not have it.
 	 */
-	single_flight?: <R>(name: string, run: () => Promise<R>) => Promise<R>;
+	single_flight?: AccountFlight;
 } & AllFieldAccessors<AccountFieldNames<T, Config>> &
 	(T extends 'managed' ? ManagedTokenStore : {}) &
 	(T extends 'oauth_2'

@@ -38,10 +38,21 @@ async function seedManagedAccount(
 		})
 		.execute();
 
+	await insertManagedRow(database, 'account-default', account);
+}
+
+async function insertManagedRow(
+	database: ReturnType<typeof createTestDatabase>['database'],
+	id: string,
+	account: Record<string, string>,
+) {
+	const now = new Date();
+	const dek = generateDEK();
+	const encryptedDek = await encryptDEK(dek, KEK);
 	await database.db
 		.insertInto('corsair_accounts')
 		.values({
-			id: 'account-default',
+			id,
 			created_at: now,
 			updated_at: now,
 			tenant_id: 'default',
@@ -213,6 +224,85 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 			expect(second).toEqual(first);
 			expect(mint).toHaveBeenCalledTimes(1);
 			expect(await keys.get_refresh_token()).toBe('rotated');
+		} finally {
+			cleanup();
+		}
+	});
+
+	it('never renews a replacement account after joining a cached read', async () => {
+		const { database, cleanup } = createTestDatabase();
+		try {
+			const expires = String(Math.floor(Date.now() / 1000) + 3600);
+			await seedManagedAccount(database, {
+				access_token: 'first',
+				expires_at: expires,
+				refresh_token: 'first-rt',
+			});
+			const keys = managedKeys(database);
+			const ctx = { keys, hub, plugin: 'linear', tenantId: 'default' };
+			const mint = jest.fn(async () =>
+				Response.json({ access_token: 'wrong-account', expires_in: 3600 }),
+			);
+			global.fetch = mint;
+			const readAccess = keys.get_access_token;
+			jest.spyOn(keys, 'get_access_token').mockImplementationOnce(async () => {
+				const first = await readAccess();
+				// Replace the default row after the first snapshot, before the
+				// waiting 401 retry can start its next lookup.
+				await database.db
+					.deleteFrom('corsair_accounts')
+					.where('id', '=', 'account-default')
+					.execute();
+				await insertManagedRow(database, 'account-replacement', {
+					access_token: 'second',
+					refresh_token: 'second-rt',
+					expires_at: expires,
+				});
+				return first;
+			});
+			const routine = getManagedAccessToken(ctx);
+			const retry = getManagedAccessToken(ctx, { forceRefresh: true });
+			expect((await routine).accessToken).toBe('first');
+			await expect(retry).rejects.toThrow('Managed account changed');
+			expect(mint).not.toHaveBeenCalled();
+			expect((await getManagedAccessToken(ctx)).accessToken).toBe('second');
+		} finally {
+			cleanup();
+		}
+	});
+
+	it('refuses to save a late response to a new row even if the tokens match', async () => {
+		const { database, cleanup } = createTestDatabase();
+		try {
+			const grant = {
+				access_token: 'old',
+				refresh_token: 'original',
+				expires_at: '1',
+			};
+			await seedManagedAccount(database, grant);
+			const ctx = {
+				keys: managedKeys(database),
+				hub,
+				plugin: 'linear',
+				tenantId: 'default',
+			};
+			global.fetch = async () => {
+				await database.db
+					.deleteFrom('corsair_accounts')
+					.where('id', '=', 'account-default')
+					.execute();
+				await insertManagedRow(database, 'replacement', grant);
+				return Response.json({
+					access_token: 'late',
+					refresh_token: 'late-rt',
+				});
+			};
+			await expect(getManagedAccessToken(ctx)).rejects.toThrow(
+				'Managed account changed',
+			);
+			const stored = managedKeys(database);
+			expect(await stored.get_access_token()).toBe('old');
+			expect(await stored.get_refresh_token()).toBe('original');
 		} finally {
 			cleanup();
 		}
