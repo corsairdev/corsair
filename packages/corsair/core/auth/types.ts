@@ -222,7 +222,7 @@ export type AccountKeyManagerFor<
 	 */
 	single_flight?: <R>(name: string, run: () => Promise<R>) => Promise<R>;
 } & AllFieldAccessors<AccountFieldNames<T, Config>> &
-	(T extends 'managed' ? ManagedTokenStore : {}) &
+	(T extends 'managed' | 'oauth_2' ? ManagedTokenStore : {}) &
 	(T extends 'oauth_2'
 		? {
 				/**

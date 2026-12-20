@@ -1,8 +1,5 @@
-import { AuthMissingError } from '../core/auth/errors/auth-missing';
-import {
-	cacheRefreshedTokens,
-	isAccessTokenFresh,
-} from '../core/auth/oauth-token-cache';
+import type { ByoTokenOptions } from '../core/auth/byo-oauth';
+import { resolveByoToken } from '../core/auth/byo-oauth';
 import type { AccountKeyManagerFor } from '../core/auth/types';
 import { hubApiPost } from './client/http';
 import { parseOAuthRefreshResponse } from './contracts/connect-api';
@@ -27,46 +24,18 @@ export type HubOAuthAccessTokenResult = {
 // nothing, and the SDK caches the rotated tokens locally.
 export async function getHubAccessToken(
 	ctx: HubOAuthContext,
-	options?: { forceRefresh?: boolean },
+	options?: ByoTokenOptions,
 ): Promise<HubOAuthAccessTokenResult> {
-	const { keys, hub, plugin, tenantId } = ctx;
-
-	const [accessToken, expiresAt, refreshToken] = await Promise.all([
-		keys.get_access_token(),
-		keys.get_expires_at(),
-		keys.get_refresh_token(),
-	]);
-
-	if (
-		isAccessTokenFresh({
-			accessToken,
-			expiresAt,
-			forceRefresh: options?.forceRefresh,
-		})
-	) {
-		return {
-			accessToken: accessToken as string,
-			expiresAt: Number(expiresAt),
-			refreshed: false,
-		};
-	}
-
-	if (!refreshToken) {
-		throw new AuthMissingError(plugin, 'oauth_2');
-	}
-
-	const tokens = await hubApiPost({
-		hub,
-		path: '/oauth/refresh',
-		body: { plugin, tenantId, refresh_token: refreshToken },
-		parseResponse: parseOAuthRefreshResponse,
-	});
-
-	const nextExpiresAt = await cacheRefreshedTokens(keys, tokens, expiresAt);
-
-	return {
-		accessToken: tokens.access_token,
-		expiresAt: nextExpiresAt,
-		refreshed: true,
-	};
+	const { hub, plugin, tenantId } = ctx;
+	return resolveByoToken(
+		ctx,
+		(refreshToken) =>
+			hubApiPost({
+				hub,
+				path: '/oauth/refresh',
+				body: { plugin, tenantId, refresh_token: refreshToken },
+				parseResponse: parseOAuthRefreshResponse,
+			}),
+		options,
+	);
 }

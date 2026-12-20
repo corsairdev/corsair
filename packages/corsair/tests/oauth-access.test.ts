@@ -1,3 +1,5 @@
+import { sql } from 'kysely';
+import { upsertAccount } from '../core/account-lookup';
 import {
 	encryptConfig,
 	encryptDEK,
@@ -410,5 +412,261 @@ describe('getOAuthAccessToken switchboard', () => {
 		} finally {
 			cleanup();
 		}
+	});
+
+	describe.each(['local', 'Hub'])('BYO with %s client secret', (mode) => {
+		const opts = {
+			plugin: 'linear',
+			tokenUrl: 'https://example.invalid/token',
+		};
+		const app: Record<string, string> =
+			mode === 'local'
+				? { client_id: 'fixture', client_secret: 'fixture' }
+				: {};
+
+		it.each(['before retry', 'during exchange'])(
+			'rejects a different login on the same row %s',
+			async (timing) => {
+				const { database, cleanup } = createTestDatabase();
+				try {
+					const fresh = String(Math.floor(Date.now() / 1000) + 3600);
+					await seed(database, app, {
+						account_ref: 'first',
+						access_token: 'first-access',
+						refresh_token: 'first-refresh',
+						expires_at: fresh,
+					});
+					const keys = makeKeys(database);
+					const ctx = {
+						keys,
+						hub,
+						tenantId: 'default',
+						_refreshAuth: undefined as undefined | (() => Promise<string>),
+					};
+					const replace = async () => {
+						expect(
+							await upsertAccount({
+								database,
+								kek: KEK,
+								integrationName: 'linear',
+								tenantId: 'default',
+								identity: { id: 'second' },
+								allowMany: false,
+							}),
+						).toEqual({ accountId: 'account-default', created: false });
+						const delivery = makeKeys(database);
+						await delivery.set_access_token('second-access');
+						await delivery.set_refresh_token('second-refresh');
+						await delivery.set_expires_at(fresh);
+						await delivery.set_scope('read');
+					};
+					const used: string[] = [];
+					global.fetch = async (_url, init) => {
+						const raw = String(init?.body);
+						used.push(
+							mode === 'local'
+								? new URLSearchParams(raw).get('refresh_token')!
+								: JSON.parse(raw).refresh_token,
+						);
+						if (timing === 'during exchange') await replace();
+						return Response.json({
+							access_token: 'late',
+							refresh_token: 'rotated',
+							expires_in: 7200,
+							scope: 'write',
+						});
+					};
+					expect(await getOAuthAccessToken(ctx, opts)).toBe('first-access');
+					if (timing === 'before retry') await replace();
+					await expect(ctx._refreshAuth!()).rejects.toThrow(
+						/changed during refresh/,
+					);
+					expect(used).toEqual(
+						timing === 'before retry' ? [] : ['first-refresh'],
+					);
+					const stored = makeKeys(database);
+					expect(await stored.get_access_token()).toBe('second-access');
+					expect(await stored.get_refresh_token()).toBe('second-refresh');
+					expect(await stored.get_expires_at()).toBe(fresh);
+					expect(await stored.get_scope()).toBe('read');
+					expect(
+						await getOAuthAccessToken({ keys, hub, tenantId: 'default' }, opts),
+					).toBe('second-access');
+				} finally {
+					cleanup();
+				}
+			},
+		);
+
+		it('does not give a stale 401 the new login’s shared response even when tokens match', async () => {
+			const { database, cleanup } = createTestDatabase();
+			try {
+				await seed(database, app, {
+					account_ref: 'first',
+					access_token: 'same',
+					refresh_token: 'same-rt',
+				});
+				const request = () => ({
+					keys: makeKeys(database),
+					hub,
+					tenantId: 'default',
+					_refreshAuth: undefined as undefined | (() => Promise<string>),
+				});
+				const first = request();
+				await getOAuthAccessToken(first, opts);
+				await upsertAccount({
+					database,
+					kek: KEK,
+					integrationName: 'linear',
+					tenantId: 'default',
+					identity: { id: 'second' },
+					allowMany: false,
+				});
+				const second = request();
+				await second.keys.saveManagedTokens!({
+					access_token: 'same',
+					refresh_token: 'same-rt',
+				});
+				await getOAuthAccessToken(second, opts);
+				let stale: Promise<void> | undefined;
+				const mint = jest.fn(async () => {
+					stale = expect(first._refreshAuth!()).rejects.toThrow(
+						/changed during refresh/,
+					);
+					return Response.json({
+						access_token: 'second-new',
+						refresh_token: 'rotated',
+					});
+				});
+				global.fetch = mint;
+				await expect(second._refreshAuth!()).resolves.toBe('second-new');
+				await stale;
+				expect(mint).toHaveBeenCalledTimes(1);
+				expect(await makeKeys(database).get_refresh_token()).toBe('rotated');
+			} finally {
+				cleanup();
+			}
+		});
+
+		it('rejects a retry after an unnamed grant was replaced', async () => {
+			const { database, cleanup } = createTestDatabase();
+			try {
+				await seed(database, app, {
+					access_token: 'old',
+					refresh_token: 'old-rt',
+				});
+				const keys = makeKeys(database);
+				const ctx = {
+					keys,
+					hub,
+					tenantId: 'default',
+					_refreshAuth: undefined as undefined | (() => Promise<string>),
+				};
+				expect(await getOAuthAccessToken(ctx, opts)).toBe('old');
+				await keys.set_access_token('replacement');
+				await keys.set_refresh_token('other');
+				global.fetch = jest.fn();
+				await expect(ctx._refreshAuth!()).rejects.toThrow(
+					/changed during refresh/,
+				);
+				expect(global.fetch).not.toHaveBeenCalled();
+			} finally {
+				cleanup();
+			}
+		});
+
+		it('rotates once across managers, preserves suppressed expiry and binds the next 401', async () => {
+			const { database, cleanup } = createTestDatabase();
+			try {
+				await seed(database, app, { refresh_token: 'original' });
+				await sql`CREATE TABLE rotations (id INTEGER PRIMARY KEY)`.execute(
+					database.db,
+				);
+				await sql`CREATE TRIGGER count_rotations AFTER UPDATE OF config ON corsair_accounts
+					BEGIN INSERT INTO rotations (id) VALUES (1); END`.execute(
+					database.db,
+				);
+				const requests = [makeKeys(database), makeKeys(database)].map(
+					(keys) => ({
+						keys: { ...keys, set_expires_at: async () => {} },
+						hub,
+						tenantId: 'default',
+						_refreshAuth: undefined as undefined | (() => Promise<string>),
+					}),
+				);
+				const mint = jest.fn(async () =>
+					Response.json({
+						access_token: 'new',
+						refresh_token: 'next',
+						expires_in: 3600,
+						scope: 'read',
+					}),
+				);
+				global.fetch = mint;
+				expect(
+					await Promise.all(
+						requests.map((ctx) => getOAuthAccessToken(ctx, opts)),
+					),
+				).toEqual(['new', 'new']);
+				expect(mint).toHaveBeenCalledTimes(1);
+				const stored = makeKeys(database);
+				expect(await stored.get_access_token()).toBe('new');
+				expect(await stored.get_refresh_token()).toBe('next');
+				expect(await stored.get_expires_at()).toBeNull();
+				expect(await stored.get_scope()).toBe('read');
+				// This retry must reach the provider with the rotated token. The trigger
+				// rejects the second write, leaving all of the first grant in place.
+				global.fetch = async (_url, init) => {
+					const raw = String(init?.body);
+					expect(
+						mode === 'local'
+							? new URLSearchParams(raw).get('refresh_token')
+							: JSON.parse(raw).refresh_token,
+					).toBe('next');
+					return Response.json({
+						access_token: 'unsaved',
+						refresh_token: 'unsaved-rt',
+					});
+				};
+				await expect(requests[1]!._refreshAuth!()).rejects.toMatchObject({
+					code: 'SQLITE_CONSTRAINT_PRIMARYKEY',
+				});
+				expect(await stored.get_access_token()).toBe('new');
+				expect(await stored.get_refresh_token()).toBe('next');
+			} finally {
+				cleanup();
+			}
+		});
+
+		it('keeps only the rotation when a reconnect retained the spent token', async () => {
+			const { database, cleanup } = createTestDatabase();
+			try {
+				await seed(database, app, {
+					access_token: 'old',
+					refresh_token: 'spent',
+					expires_at: '1',
+				});
+				global.fetch = async () => {
+					await makeKeys(database).set_access_token('replacement');
+					return Response.json({
+						access_token: 'late',
+						refresh_token: 'rotated',
+						expires_in: 3600,
+					});
+				};
+				await expect(
+					getOAuthAccessToken(
+						{ keys: makeKeys(database), hub, tenantId: 'default' },
+						opts,
+					),
+				).rejects.toThrow(/changed during refresh/);
+				const stored = makeKeys(database);
+				expect(await stored.get_access_token()).toBe('replacement');
+				expect(await stored.get_refresh_token()).toBe('rotated');
+				expect(await stored.get_expires_at()).toBe('1');
+			} finally {
+				cleanup();
+			}
+		});
 	});
 });

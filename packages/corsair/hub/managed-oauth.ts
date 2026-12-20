@@ -214,7 +214,7 @@ export async function processManagedOAuthDelivery(
 		account: account
 			? {
 					ref: account.id,
-					deliveryRowId: authType === 'managed' ? accountId : undefined,
+					deliveryRowId: accountId,
 				}
 			: undefined,
 		authType,
