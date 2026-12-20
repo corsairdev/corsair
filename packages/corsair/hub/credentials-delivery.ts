@@ -77,16 +77,17 @@ export function credentialFields(
 ) {
 	const accountFields = new Set(getAccountFields(plugin, authType));
 	// Checked before any account is made or renamed, so a refused key changes nothing.
-	const fields = Object.entries(credentials).filter(([, value]) =>
-		value.trim(),
-	);
-	for (const [field] of fields) {
+	const fields: [string, string][] = [];
+	for (const [field, raw] of Object.entries(credentials)) {
+		const value = raw.trim();
+		if (!value) continue;
 		if (!accountFields.has(field)) {
 			throw new AuthCredentialsDeliveryError(
 				'invalid_credentials',
 				`Unknown credential field '${field}' for plugin '${plugin.id}'`,
 			);
 		}
+		fields.push([field, value]);
 	}
 	if (fields.length === 0) {
 		throw new AuthCredentialsDeliveryError(
@@ -197,7 +198,7 @@ export async function processAuthCredentialsDelivery(
 				`Cannot set credential field '${field}' for plugin '${options.plugin}'`,
 			);
 		}
-		await setter(value.trim());
+		await setter(value);
 	}
 
 	// Ack the stored credential to Hub so the grid and list_connections flip to

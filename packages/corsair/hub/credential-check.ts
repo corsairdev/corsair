@@ -14,8 +14,11 @@ import { credentialFields } from './credentials-delivery';
 export async function runCredentialCheck(
 	plugin: CorsairPlugin,
 	input: {
+		// Cloud loads the plugin dynamically. credentialFields validates these
+		// names against its authConfig before constructing any getters.
 		credentials: Record<string, string>;
 		op: string;
+		// Each catalog read has a different input schema, selected by op at runtime.
 		args?: Record<string, unknown>;
 	},
 ): Promise<void> {

@@ -37,7 +37,7 @@ describe('runCredentialCheck', () => {
 			const { plugin, read } = fixture(
 				field === 'bot_token' ? field : 'api_key',
 			);
-			const credentials = { [field]: 'submitted', region: 'eu' };
+			const credentials = { [field]: '  submitted ', region: ' eu ' };
 			const args = { limit: 1 };
 			await expect(
 				runCredentialCheck(plugin, { credentials, op: 'sources.list', args }),
@@ -49,7 +49,7 @@ describe('runCredentialCheck', () => {
 				args,
 				database: undefined,
 			});
-			expect(credentials.region).toBe('eu');
+			expect(credentials.region).toBe(' eu ');
 		},
 	);
 
