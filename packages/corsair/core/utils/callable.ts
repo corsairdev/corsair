@@ -11,3 +11,18 @@ export function getCallableProperty(
 		? (...args) => Reflect.apply(property, value, args)
 		: undefined;
 }
+
+export function walkToBoundFn(
+	apiTree: unknown,
+	op: string,
+): CallableProperty | null {
+	let node: unknown = apiTree;
+	for (const seg of op.split('.')) {
+		if (node == null || typeof node !== 'object') return null;
+		// Own-property only: never traverse into inherited members, or ops like
+		// `constructor` / `__proto__.constructor` would resolve to Object methods.
+		if (!Object.prototype.hasOwnProperty.call(node, seg)) return null;
+		node = (node as Record<string, unknown>)[seg];
+	}
+	return typeof node === 'function' ? (node as CallableProperty) : null;
+}

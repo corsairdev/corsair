@@ -493,6 +493,11 @@ export type BuildCorsairClientOptions = {
 	database: CorsairDatabase | undefined;
 	tenantId: string | undefined;
 	kek: string | undefined;
+	/** Only the isolated, database-free client for a submitted key uses this. */
+	credentialCheck?: {
+		plugin: CorsairPlugin;
+		keys: AccountKeyManagerFor<'api_key'> | AccountKeyManagerFor<'bot_token'>;
+	};
 	rootErrorHandlers?: CorsairErrorHandler;
 	/** Global permissions config from createCorsair({ permissions: ... }). */
 	permissionsOptions?: CorsairPermissionsOptions;
@@ -688,7 +693,10 @@ export function buildCorsairClient<
 			| { authType?: AuthTypes }
 			| undefined;
 		const authConfig = plugin.authConfig as PluginAuthConfig | undefined;
-		let accountKeyManager: AccountKeyManagerFor<AuthTypes> | undefined;
+		let accountKeyManager =
+			!database && options.credentialCheck?.plugin === plugin
+				? options.credentialCheck.keys
+				: undefined;
 		if (database && kek && pluginOptions?.authType) {
 			// Extract extra account fields from plugin authConfig
 			const extraAccountFields =
