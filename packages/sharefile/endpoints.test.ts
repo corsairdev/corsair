@@ -363,3 +363,18 @@ it('requests later client and employee pages with OData query parameters', async
 		),
 	).toEqual(['40', '40']);
 });
+
+it('reads the API origin from a key manager without a database', async () => {
+	const reply = mock({ Id: 'mock-user' });
+	const client = {
+		tenantId: 'check',
+		key: token,
+		options: {},
+		keys: {
+			get_api_key: async () => token,
+			get_api_origin: async () => origin,
+		},
+	} as unknown as SharefileContext;
+	await find('users.me')(client, {});
+	expect(new URL(String(reply.mock.calls[0]?.[0])).origin).toBe(origin);
+});

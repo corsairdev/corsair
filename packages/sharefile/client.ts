@@ -97,7 +97,7 @@ export function validateSharefileOrigin(value: string | undefined): string {
 }
 
 async function originFor(ctx: SharefileContext): Promise<string> {
-	const [storedKey, storedValue] = ctx.database
+	const [storedKey, storedValue] = ctx.keys
 		? await Promise.all([
 				tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
 				tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
@@ -108,7 +108,7 @@ async function originFor(ctx: SharefileContext): Promise<string> {
 		((ctx.tenantId ?? 'default') === 'default' ? ctx.options.key : undefined);
 	const matchesBoundKey = ctx[sharefileBoundKeyMatches];
 	if (
-		ctx.database &&
+		(ctx.keys || ctx.database) &&
 		!(matchesBoundKey?.(selectedKey) ?? selectedKey === ctx.key)
 	) {
 		throw new Error(
