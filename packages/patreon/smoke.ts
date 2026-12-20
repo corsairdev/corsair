@@ -148,11 +148,12 @@ export async function lifecycle(key: string, oauth: boolean, base: string) {
 				throw new Error('Patreon did not confirm the test webhook');
 			const renewed = await handle.subscribe({
 				...request,
+				secret: created.secret,
 				current: { vendorId: created.vendorId },
 			});
 			if (
 				renewed.vendorId !== created.vendorId ||
-				renewed.secret !== created.secret ||
+				(renewed.secret ?? created.secret) !== created.secret ||
 				(await matchingIds(key, target)).size !== 1
 			)
 				throw new Error('Patreon changed the test subscription during renewal');

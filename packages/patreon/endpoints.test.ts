@@ -391,68 +391,83 @@ it('will not create a test subscription for a published campaign', async () => {
 	expect(wire.mock.calls[0]?.[1]?.method).toBe('GET');
 });
 
-it.each(['success', 'lost response', 'list outage'])(
-	'cleans up only the unique test path after %s',
-	async (scenario) => {
-		const unrelated = {
-			id: '43',
-			type: 'webhook',
-			attributes: {
-				uri: 'https://example.com/receiver',
-				triggers: ['members:create'],
-				paused: false,
-				secret: 'unrelated',
-			},
-		};
-		const records = [unrelated];
-		const deleted: string[] = [];
-		jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-			const url = new URL(String(input));
-			if (url.pathname.endsWith('/campaigns'))
+it.each([
+	'success',
+	'retained secret',
+	'changed secret',
+	'lost response',
+	'list outage',
+])('cleans up only the unique test path after %s', async (scenario) => {
+	const unrelated = {
+		id: '43',
+		type: 'webhook',
+		attributes: {
+			uri: 'https://example.com/receiver',
+			triggers: ['members:create'],
+			paused: false,
+			secret: 'unrelated',
+		},
+	};
+	const records = [unrelated];
+	const deleted: string[] = [];
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const url = new URL(String(input));
+		if (url.pathname.endsWith('/campaigns'))
+			return Response.json({
+				data: [
+					{ id: '1', type: 'campaign', attributes: { published_at: null } },
+				],
+			});
+		if (init?.method === 'GET') {
+			if (scenario === 'list outage' && records.length > 1)
+				throw new Error('List unavailable');
+			if (scenario === 'retained secret' || scenario === 'changed secret')
 				return Response.json({
-					data: [
-						{ id: '1', type: 'campaign', attributes: { published_at: null } },
-					],
+					data: records.map((record) => ({
+						...record,
+						attributes: {
+							...record.attributes,
+							secret: scenario === 'changed secret' ? 'changed' : undefined,
+						},
+					})),
 				});
-			if (init?.method === 'GET') {
-				if (scenario === 'list outage' && records.length > 1)
-					throw new Error('List unavailable');
-				return Response.json({ data: records });
-			}
-			if (init?.method === 'POST') {
-				const { data } = JSON.parse(String(init.body));
-				const created = {
-					id: '44',
-					type: 'webhook',
-					attributes: {
-						...data.attributes,
-						paused: false,
-						secret: 'saved-test-value',
-					},
-				};
-				records.push(created);
-				if (scenario === 'lost response') throw new Error('Response lost');
-				return Response.json({ data: created });
-			}
-			if (init?.method === 'DELETE') {
-				const id = url.pathname.split('/').at(-1)!;
-				deleted.push(id);
-				records.splice(
-					records.findIndex((record) => record.id === id),
-					1,
-				);
-				return new Response(null, { status: 204 });
-			}
-			throw new Error('Unexpected test request');
-		});
-		const run = lifecycle('saved', true, 'https://example.com/receiver');
-		if (scenario !== 'success')
-			await expect(run).rejects.toThrow('valid response');
-		else await expect(run).resolves.toBeUndefined();
-		expect(deleted).toEqual(['44']);
-		expect(records).toEqual([unrelated]);
-	},
-);
+			return Response.json({ data: records });
+		}
+		if (init?.method === 'POST') {
+			const { data } = JSON.parse(String(init.body));
+			const created = {
+				id: '44',
+				type: 'webhook',
+				attributes: {
+					...data.attributes,
+					paused: false,
+					secret: 'saved-test-value',
+				},
+			};
+			records.push(created);
+			if (scenario === 'lost response') throw new Error('Response lost');
+			return Response.json({ data: created });
+		}
+		if (init?.method === 'DELETE') {
+			const id = url.pathname.split('/').at(-1)!;
+			deleted.push(id);
+			records.splice(
+				records.findIndex((record) => record.id === id),
+				1,
+			);
+			return new Response(null, { status: 204 });
+		}
+		throw new Error('Unexpected test request');
+	});
+	const run = lifecycle('saved', true, 'https://example.com/receiver');
+	if (scenario === 'changed secret')
+		await expect(run).rejects.toThrow('changed the test subscription');
+	else if (scenario !== 'success' && scenario !== 'retained secret')
+		await expect(run).rejects.toThrow('valid response');
+	else await expect(run).resolves.toBeUndefined();
+	expect(deleted).toEqual(['44']);
+	expect(records).toEqual([unrelated]);
+});
 
 it.each(['?', '#', '?key=value', '#section'])(
 	'rejects a smoke URL with a delimiter %s before contacting Patreon',
