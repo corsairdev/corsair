@@ -39,6 +39,16 @@ The more third-party APIs your agent touches, the more glue code you write. Cors
 
 Closed integration platforms keep your users' tokens and data on infrastructure you can't inspect or leave. Corsair is open source. Self-host it, or use Hub if you want us to handle OAuth refresh and webhooks. Your data remains yours either way.
 
+## Upgrading OAuth key managers
+
+The built-in database manager coordinates refreshes across workers sharing one account database. Upgrade every worker that uses the same credentials together. The SDK stores the lease in the encrypted account config. No schema change is needed.
+
+If your custom manager returns an ID from `getManagedAccountId()`, implement `saveManagedTokens(tokens, expiresAt, expectedGrant)` before upgrading. Managed and BYO OAuth now require this method on refresh, even if cached reads still work. In one transaction, check the account, original credentials and any lease against `expectedGrant`, then save the new pair and expiry together. Reject a stale write. A login delivery without `expectedGrant` can replace the grant.
+
+Managers that only provide individual setters need exclusive access during refresh. Without shared leases, calls coordinate only through the same manager object or its `single_flight` implementation. To coordinate workers, implement `claimOAuthRefresh` and `failOAuthRefresh` alongside the atomic save.
+
+When the SDK aborts a refresh at its deadline, the provider may already have rotated the token. The built-in manager blocks further exchanges of that token and asks for a reconnect. Custom lease implementations should persist the `unknown` outcome until the refresh token changes and return `{ reconnect: true }` on a new claim. A rate limit or server error can be retried after the lease expires.
+
 ## Contributing
 
 We welcome PRs for the core library, docs, tooling, and new integration plugins. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow.

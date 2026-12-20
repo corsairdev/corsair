@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { AuthMissingError } from './errors/auth-missing';
+import { OAuthRefreshTimeoutError } from './oauth-refresh-local';
 import type { ManagedGrant, RefreshedTokens } from './oauth-token-cache';
 import { cacheRefreshedTokens, isAccessTokenFresh } from './oauth-token-cache';
 import { refreshFlight, singleFlight } from './single-flight';
@@ -20,14 +21,19 @@ async function readGrant(keys: Keys) {
 
 type Grant = Awaited<ReturnType<typeof readGrant>>;
 
+function sameGrant(expected: Grant, current: Grant) {
+	return (
+		expected.accountId === current.accountId &&
+		expected.accessToken === current.accessToken &&
+		expected.refreshToken === current.refreshToken
+	);
+}
+
 function assertSameGrant(kind: string, expected: Grant, current: Grant) {
 	if (expected.accountId !== current.accountId) {
 		throw new Error(`${kind} account changed during refresh`);
 	}
-	if (
-		expected.accessToken !== current.accessToken ||
-		expected.refreshToken !== current.refreshToken
-	) {
+	if (!sameGrant(expected, current)) {
 		throw new Error(`${kind} credentials changed during refresh`);
 	}
 }
@@ -61,24 +67,39 @@ export async function oauthGrant(
 		throw new Error(`${kind} account changed during refresh`);
 	let grant = snapshot;
 
-	const renew = async (expected: Grant, forced = false): Promise<Grant> => {
+	const reconnect = () =>
+		new AuthMissingError(
+			plugin,
+			authType,
+			'OAuth refresh timed out. Reconnect to obtain a new refresh token.',
+			{ connectUrl: null, tenantId },
+		);
+
+	const attempt = async (expected: Grant) => {
 		const { accountId, accessToken, refreshToken, expiresAt } = expected;
 		if (!refreshToken) throw new AuthMissingError(plugin, authType);
+		// Without a database lease the flight is the only protection against
+		// spending a retained refresh token twice across an access-only change.
+		const leased = Boolean(keys.claimOAuthRefresh && keys.saveManagedTokens);
 		const tokenId = createHash('sha256')
-			.update(JSON.stringify([accountId, accessToken, refreshToken]))
+			.update(
+				JSON.stringify([accountId, leased ? accessToken : null, refreshToken]),
+			)
 			.digest('base64url');
-		const result = await refreshFlight(
+		return refreshFlight(
 			keys,
 			`${authType}:${plugin}:${tenantId}:${tokenId}`,
 			async () => {
 				const original: ManagedGrant = { accountId, accessToken, refreshToken };
 				if (keys.claimOAuthRefresh && keys.saveManagedTokens) {
 					const claim = await keys.claimOAuthRefresh(original);
-					if ('successor' in claim) return claim;
+					if ('reconnect' in claim) throw reconnect();
+					if ('successor' in claim) return { successor: claim.successor };
 					original.lease = claim.lease;
 					original.accountId = claim.accountId;
 				} else {
-					assertSameGrant(kind, expected, await readGrant(keys));
+					const current = await readGrant(keys);
+					if (!sameGrant(expected, current)) return { observed: current };
 					if (accountId !== undefined && !keys.saveManagedTokens)
 						throw new Error(
 							`${kind} account refresh requires saveManagedTokens`,
@@ -93,7 +114,6 @@ export async function oauthGrant(
 						if (
 							latest.accountId === accountId &&
 							latest.refreshToken === refreshToken &&
-							latest.accessToken &&
 							latest.accessToken !== accessToken &&
 							tokens.refresh_token
 						) {
@@ -108,20 +128,48 @@ export async function oauthGrant(
 						original,
 					);
 					return {
-						accountId: original.accountId,
-						accessToken: tokens.access_token,
-						refreshToken: tokens.refresh_token || refreshToken,
-						expiresAt: String(expiry),
+						source: expected,
+						next: {
+							accountId: original.accountId,
+							accessToken: tokens.access_token,
+							refreshToken: tokens.refresh_token || refreshToken,
+							expiresAt: String(expiry),
+						},
 					};
 				} catch (error) {
-					// If even the failure marker cannot commit, the lease still expires.
+					if (error instanceof OAuthRefreshTimeoutError) {
+						// A reconnect may already have replaced the grant. In that
+						// case propagate the conflict instead of requesting another login.
+						if (original.lease)
+							await keys.failOAuthRefresh?.(original, 'unknown');
+						throw reconnect();
+					}
 					if (original.lease)
-						await keys.failOAuthRefresh?.(original).catch(() => {});
+						await keys.failOAuthRefresh?.(original, 'failed').catch(() => {});
 					throw error;
 				}
 			},
 		);
-		if (!('successor' in result)) return result;
+	};
+
+	const renew = async (expected: Grant, forced = false): Promise<Grant> => {
+		let result = await attempt(expected);
+		// A stale caller may have led the flight. Only retry a preflight
+		// mismatch, when no exchange ran and this caller owns the observed grant.
+		if (result.observed && sameGrant(expected, result.observed))
+			result = await attempt(expected);
+		if (result.observed) {
+			const changed =
+				expected.accountId === result.observed.accountId
+					? 'credentials'
+					: 'account';
+			throw new Error(`${kind} ${changed} changed during refresh`);
+		}
+		if (!result.successor) {
+			assertSameGrant(kind, expected, result.source);
+			return result.next;
+		}
+		const { accessToken, refreshToken } = expected;
 		const saved = result.successor;
 		// A delayed 401 cannot reuse the refused access token. If only the
 		// refresh token rotated, exchange its verified successor at most once.

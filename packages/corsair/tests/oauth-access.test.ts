@@ -538,6 +538,36 @@ describe('getOAuthAccessToken switchboard', () => {
 				? { client_id: 'fixture', client_secret: 'fixture' }
 				: {};
 
+		it('does not retry a token after losing the refresh response at the SDK deadline', async () => {
+			const { database, cleanup } = createTestDatabase();
+			const controller = new AbortController();
+			const timeout = jest
+				.spyOn(AbortSignal, 'timeout')
+				.mockReturnValueOnce(controller.signal);
+			const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.now());
+			try {
+				await seed(database, app, {
+					access_token: 'old',
+					refresh_token: 'original',
+					expires_at: '1',
+				});
+				const renew = () => getOAuthAccessToken(request({ ...database }), opts);
+				global.fetch = jest.fn(async () => {
+					await Promise.resolve();
+					controller.abort();
+					throw controller.signal.reason;
+				});
+				await expect(renew()).rejects.toThrow(/Reconnect/);
+				clock.mockReturnValue(Date.now() + 46_000);
+				await expect(renew()).rejects.toThrow(/Reconnect/);
+				expect(global.fetch).toHaveBeenCalledTimes(1);
+			} finally {
+				timeout.mockRestore();
+				clock.mockRestore();
+				cleanup();
+			}
+		});
+
 		it.each(['before retry', 'during exchange'])(
 			'rejects a different login on the same row %s',
 			async (timing) => {

@@ -20,7 +20,6 @@ import {
 } from './encryption';
 import {
 	inspectRefresh,
-	leaseExpiry,
 	accountIdentity as managedIdentity,
 	waitForRefresh,
 } from './oauth-refresh-lease';
@@ -485,7 +484,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		}
 	};
 
-	const ctx: AccountKeyContext = {
+	const ctx: Omit<AccountKeyContext, 'updateAccount'> = {
 		kek,
 		integrationName,
 		tenantId,
@@ -501,21 +500,6 @@ export function createAccountKeyManager<T extends AuthTypes>(
 			});
 			accountRead = read;
 			return read;
-		},
-
-		updateAccount: async (data) => {
-			const account = await ctx.getAccount();
-			await database.db
-				.updateTable('corsair_accounts')
-				.set({
-					...(data.config !== undefined ? { config: data.config } : {}),
-					...(data.dek !== undefined ? { dek: data.dek } : {}),
-					updated_at: new Date(),
-				})
-				.where('id', '=', account.id)
-				.execute();
-			// A read already in flight started before this write.
-			accountRead = undefined;
 		},
 	};
 
@@ -743,38 +727,39 @@ export function createAccountKeyManager<T extends AuthTypes>(
 			) {
 				throw new Error(`${oauthKind} credentials changed during refresh`);
 			}
+			// Expiry allows takeover. Only a replaced lease fences a completed
+			// exchange, since a slow commit can outlive its own lease.
 			if (
 				expectedGrant?.lease &&
-				(expectedGrant.lease !== currentConfig._oauth_lease ||
-					leaseExpiry(expectedGrant.lease) <= Date.now())
+				expectedGrant.lease !== currentConfig._oauth_lease
 			) {
 				throw new Error(
-					`${oauthKind} credentials changed during refresh or lease expired`,
+					`${oauthKind} credentials changed during refresh or lease replaced`,
 				);
 			}
+			const markingFailure = '_oauth_lease' in updates;
 			const accessChanged =
+				!markingFailure &&
 				expectedGrant !== undefined &&
 				(currentConfig.access_token ?? null) !== expectedGrant.accessToken;
 			if (accessChanged) {
-				// An access-only reconnect retained the exact token Hub just
-				// rotated. Advance only that token, as if delivery ran second.
-				// Never restore disconnected credentials or return the late access token.
-				if (!currentConfig.access_token || !updates.refresh_token) {
-					throw new Error(`${oauthKind} credentials changed during refresh`);
-				}
-				updates = { refresh_token: updates.refresh_token };
+				// Even when access was cleared, the retained refresh token was
+				// spent. Save only its replacement, never the late access token.
+				updates = updates.refresh_token
+					? { refresh_token: updates.refresh_token }
+					: {};
 			}
 
-			// Only a successful compare-and-save proves a rotation. A new
-			// delivery, individual setter or retained-token repair breaks it.
+			// A setter or delivery can change access without changing the
+			// refresh token. Keep its owner until the token changes or commits.
 			if (
 				(authType === 'oauth_2' || authType === 'managed') &&
-				('access_token' in updates || 'refresh_token' in updates)
+				(accessChanged ||
+					'access_token' in updates ||
+					'refresh_token' in updates)
 			) {
-				// An access-only reconnect can still depend on the token in flight.
 				if (
 					expectedGrant ||
-					updates.access_token === null ||
 					('refresh_token' in updates &&
 						updates.refresh_token !== currentConfig.refresh_token)
 				) {
@@ -818,49 +803,31 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		get_dek: getDecryptedDek,
 
 		issue_new_dek: async () => {
-			const account = await readAccount();
+			const { id } = await readAccount();
 			const newDek = generateDEK();
-
-			// If there's an existing DEK, re-encrypt config and sealed rows; otherwise start fresh
-			let newConfig: Record<string, string> = {};
-			let oldDek: string | null = null;
-			if (account.dek) {
-				oldDek = await decryptDEK(account.dek, kek);
-				const config = account.config as Record<string, string>;
-				if (config && Object.keys(config).length > 0) {
-					newConfig = reEncryptConfig(config, oldDek, newDek);
-				}
-			}
-
 			const encryptedNewDek = await encryptDEK(newDek, kek);
 
-			if (oldDek) {
-				const previousDek = oldDek;
-				await database.db.transaction().execute(async (trx) => {
-					await reencryptSealedAccountData(
-						trx,
-						account.id,
-						previousDek,
-						newDek,
-					);
-					await trx
-						.updateTable('corsair_accounts')
-						.set({
-							config: newConfig,
-							dek: encryptedNewDek,
-							updated_at: new Date(),
-						})
-						.where('id', '=', account.id)
-						.execute();
-				});
-				accountRead = undefined;
-			} else {
-				await ctx.updateAccount({
-					config: newConfig,
-					dek: encryptedNewDek,
-				});
-			}
-
+			// A claim, token save or another rotation may have committed since
+			// the lookup. Re-seal the current config and data under one lock.
+			await database.db.transaction().execute(async (trx) => {
+				const row = await lockAccount(trx, id);
+				if (!row) throw new Error('Account changed during key rotation');
+				const config = parseConfig(row.config) as Record<string, string>;
+				let sealed: Record<string, string>;
+				if (row.dek) {
+					const oldDek = await decryptDEK(row.dek, kek);
+					sealed = reEncryptConfig(config, oldDek, newDek);
+					await reencryptSealedAccountData(trx, id, oldDek, newDek);
+				} else {
+					sealed = encryptConfig(config, newDek);
+				}
+				await trx
+					.updateTable('corsair_accounts')
+					.set({ config: sealed, dek: encryptedNewDek, updated_at: new Date() })
+					.where('id', '=', id)
+					.execute();
+			});
+			accountRead = undefined;
 			cachedDek = newDek;
 			cachedDekSource = encryptedNewDek;
 			return newDek;
@@ -875,10 +842,13 @@ export function createAccountKeyManager<T extends AuthTypes>(
 
 	if (authType === 'managed' || authType === 'oauth_2') {
 		manager.claimOAuthRefresh = claimOAuthRefresh;
-		// Wake waiters after an exchange fails, but keep the fence until expiry.
-		// The provider may have spent the token even if its response was lost.
-		manager.failOAuthRefresh = (expected: ManagedGrant) =>
-			updateConfig({ _oauth_lease: `${expected.lease}:failed` }, expected);
+		// A timeout can leave the provider with the only copy of a rotation.
+		// Keep that outcome attached to the token until a new grant replaces it.
+		manager.failOAuthRefresh = (
+			expected: ManagedGrant,
+			outcome: 'failed' | 'unknown' = 'failed',
+		) =>
+			updateConfig({ _oauth_lease: `${expected.lease}:${outcome}` }, expected);
 		manager.getManagedAccountId = getManagedAccountId;
 		// A rotated refresh token must commit with the access token it belongs to.
 		manager.saveManagedTokens = function (

@@ -3,7 +3,11 @@ import { OAUTH_REFRESH_TIMEOUT_MS } from './oauth-refresh-local';
 import type { ManagedGrant } from './oauth-token-cache';
 import { rotationFingerprint } from './oauth-token-cache';
 
+// Allow time for Hub to forward the provider response and update its records.
+export const HUB_REFRESH_TIMEOUT_MS = OAUTH_REFRESH_TIMEOUT_MS + 10_000;
+
 export type RefreshClaim =
+	| { reconnect: true }
 	| { lease: string; accountId: string }
 	| {
 			successor: {
@@ -21,7 +25,7 @@ export const accountIdentity = (id: string, ref?: string) =>
 
 // The whole value is an opaque fence at commit. A later request can replace
 // an abandoned lease after the HTTP deadline plus time to persist the response.
-export function leaseExpiry(lease: string): number {
+function leaseExpiry(lease: string): number {
 	return Number(lease.split(':', 1)[0]);
 }
 
@@ -59,6 +63,7 @@ export function inspectRefresh(
 		}
 		throw new Error(`${kind} credentials changed during refresh`);
 	}
+	if (config._oauth_lease?.endsWith(':unknown')) return { reconnect: true };
 	const waitUntil = leaseExpiry(config._oauth_lease ?? '');
 	if (waitUntil > Date.now()) {
 		if (config._oauth_lease?.endsWith(':failed'))
@@ -67,7 +72,7 @@ export function inspectRefresh(
 	}
 	// A waiter must never replay an exchange with an unknown outcome.
 	if (waiting) throw new Error('OAuth refresh did not complete');
-	const lease = `${Date.now() + OAUTH_REFRESH_TIMEOUT_MS + 15_000}:${randomUUID()}`;
+	const lease = `${Date.now() + HUB_REFRESH_TIMEOUT_MS + 5_000}:${randomUUID()}`;
 	return { lease, accountId };
 }
 
@@ -75,7 +80,7 @@ export async function waitForRefresh(
 	claim: RefreshClaim | Waiting,
 	read: () => Promise<RefreshClaim | Waiting>,
 ): Promise<RefreshClaim> {
-	const deadline = Date.now() + OAUTH_REFRESH_TIMEOUT_MS;
+	const deadline = Date.now() + HUB_REFRESH_TIMEOUT_MS;
 	let delay = 40;
 	while ('waitUntil' in claim) {
 		const remaining = Math.min(deadline, claim.waitUntil) - Date.now();

@@ -58,11 +58,15 @@ export function rotationFingerprint(
 export type ManagedTokenStore = {
 	/** Coordinate workers sharing the account database before spending a refresh token. */
 	claimOAuthRefresh?: (expected: ManagedGrant) => Promise<RefreshClaim>;
-	failOAuthRefresh?: (expected: ManagedGrant) => Promise<void>;
+	/** An unknown outcome must block reuse of that token even after expiry. */
+	failOAuthRefresh?: (
+		expected: ManagedGrant,
+		outcome?: 'failed' | 'unknown',
+	) => Promise<void>;
 	/** Opaque identity from the same snapshot as the token getters. Changes when the provider login changes, even if its row is reused. */
 	getManagedAccountId?: () => Promise<string>;
 	/** Publish a delivery or compare the original grant and commit a rotation atomically.
-	 * Required for refresh when getManagedAccountId identifies a shared account.
+	 * Required for managed and BYO refresh whenever getManagedAccountId returns an ID.
 	 * Setter-only stores must have exclusive ownership during refresh. */
 	saveManagedTokens?: (
 		tokens: RefreshedTokens,

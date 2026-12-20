@@ -1,9 +1,7 @@
 import { AuthMissingError } from '../core/auth/errors/auth-missing';
 import { oauthGrant } from '../core/auth/oauth-grant';
-import { OAUTH_REFRESH_TIMEOUT_MS } from '../core/auth/oauth-refresh-local';
 import type { AccountKeyManagerFor } from '../core/auth/types';
-import { hubApiPost } from './client/http';
-import { parseOAuthRefreshResponse } from './contracts/connect-api';
+import { refreshTokensFromHub } from './oauth-refresh';
 import type { HubConfig } from './types';
 
 export type ManagedAuthContext = {
@@ -58,14 +56,7 @@ async function refreshManagedTokensFromHub(
 	refreshToken: string,
 ) {
 	try {
-		return await hubApiPost({
-			hub,
-			path: '/oauth/refresh',
-			signal: AbortSignal.timeout(OAUTH_REFRESH_TIMEOUT_MS),
-			// The SDK holds the token; Hub mints statelessly from its client_secret.
-			body: { plugin, tenantId, refresh_token: refreshToken },
-			parseResponse: parseOAuthRefreshResponse,
-		});
+		return await refreshTokensFromHub(hub, plugin, tenantId, refreshToken);
 	} catch (error) {
 		const message = error instanceof Error ? error.message : '';
 		if (isManagedConnectionMissingOnHub(message)) {
