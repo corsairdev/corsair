@@ -366,6 +366,8 @@ it('requests later client and employee pages with OData query parameters', async
 
 it('reads the API origin from a key manager without a database', async () => {
 	const reply = mock({ Id: 'mock-user' });
+	// The endpoint accepts a full SharefileContext. This fixture supplies only
+	// the two key getters it can use without storage or a tenant database.
 	const client = {
 		tenantId: 'check',
 		key: token,
