@@ -1251,6 +1251,7 @@ export const BaseProviders = [
 	'rocketreach',
 	'rollbar',
 	'rootly',
+	'ror',
 	'rosette',
 	'route4me',
 	'rubygems',
@@ -2897,6 +2898,7 @@ export const ProviderDisplayNames = {
 	rocketreach: 'RocketReach',
 	rollbar: 'Rollbar',
 	rootly: 'Rootly',
+	ror: 'Research Organization Registry (ROR)',
 	rosette: 'Rosette',
 	route4me: 'Route4Me',
 	rubygems: 'RubyGems',
@@ -4550,6 +4552,7 @@ export type AllProviders =
 	| 'rocketreach'
 	| 'rollbar'
 	| 'rootly'
+	| 'ror'
 	| 'rosette'
 	| 'route4me'
 	| 'rubygems'
