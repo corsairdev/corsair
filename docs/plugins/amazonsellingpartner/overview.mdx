@@ -6,17 +6,19 @@ description: "Run Amazon seller and vendor accounts through the Selling Partner 
 
 Use **Amazon Selling Partner** through Corsair: one client, typed API calls.
 
-Amazon SP-API authenticates with **Login with Amazon (LWA)**. The integration holds your SP-API app's LWA client id and secret (Solution Provider Portal &gt; Developer Central &gt; your app); each account holds one seller's refresh token (`Atzr|…`) and the `region` that seller authorized the app in. The plugin refreshes the hour-long access token itself and sends it in `x-amz-access-token`. It doesn't run Amazon's website authorization workflow (its consent page takes `application_id` and answers `spapi_oauth_code`, not standard OAuth parameters): store the refresh token from self-authorization in Seller Central or Vendor Central (Apps and Services &gt; Develop Apps &gt; Authorize), or the one your own authorization flow got. Amazon expires an app's LWA client secret on a schedule and asks you to rotate it: update the integration's `client_secret` when you do (the plugin leaves out `rotateApplicationClientSecret`, see below). Amazon answers a revoked or invalid access token with 403 `Unauthorized`, not 401: the plugin then refreshes the token once and sends the call again.
+**Use your own app.** If you run Corsair for your own organization, choose `amazonsellingpartner({ authType: 'api_key' })`. In Developer Central, open your app's Login with Amazon (LWA) credentials. In Seller Central, open Apps and Services &gt; Develop Apps &gt; Authorize to generate your seller refresh token. Save all four values on the same account with `set_client_id`, `set_client_secret`, `set_api_key` (the seller refresh token) and `set_region`. Use `eu` for India. Check access with `sellers.getMarketplaceParticipations({})`. When you rotate your secret, update it on the account. Keep credentials in your own deployment and out of chat and email.
+
+**Use a shared app.** In the default `oauth_2` mode, the integration holds your SP-API app's LWA client id and secret (Solution Provider Portal &gt; Developer Central &gt; your app); each account holds one seller's refresh token (`Atzr|…`) and the `region` that seller authorized the app in. The plugin refreshes the hour-long access token itself and sends it in `x-amz-access-token`. It doesn't run Amazon's website authorization workflow (its consent page takes `application_id` and answers `spapi_oauth_code`, not standard OAuth parameters): store the refresh token from self-authorization in Seller Central or Vendor Central (Apps and Services &gt; Develop Apps &gt; Authorize), or the one your own authorization flow got. Amazon expires an app's LWA client secret on a schedule and asks you to rotate it: update the integration's `client_secret` when you do (the plugin leaves out `rotateApplicationClientSecret`, see below). Amazon answers a revoked or invalid access token with 403 `Unauthorized`, not 401: the plugin then refreshes the token once and sends the call again.
 
 You need an SP-API developer profile with the roles your calls use (Product Listing, Pricing, Inventory and Order Tracking, Amazon Fulfillment, Finance and Accounting, Selling Partner Insights, Brand Analytics, Buyer Communication, Buyer Solicitation and the others on Amazon's roles page) and an app registered with those roles. Seller operations need a Seller Central account and the vendor groups (`vendor*`) a Vendor Central account.
 
-**Region.** Each region has its own host: `na` (North America and Brazil), `eu` (Europe, India, the Middle East, Turkey and South Africa) and `fe` (Japan, Australia and Singapore). A seller authorizes an app per region, so each account stores its `region`; only the default tenant may fall back to the `region` plugin option, and a call without one fails rather than guess.
+**Region.** Each region has its own host: `na` (North America and Brazil), `eu` (Europe, India, the Middle East, Turkey and South Africa) and `fe` (Japan, Australia and Singapore). A seller authorizes an app per region, so each account stores its `region`; the `region` plugin option applies only to the default tenant in `oauth_2` mode.
 
 **Sandbox.** `environment: 'sandbox'` (or `environment` stored on the integration; the two must agree) sends every call to Amazon's static sandbox host for the region, which answers the documented example requests with canned data and changes nothing. The operations Amazon serves only in the sandbox (FBA inventory test items, Multi-Channel Fulfillment order status simulations, external fulfillment test locations and shipments, Vendor Direct Fulfillment test orders) are refused in production.
 
 **Restricted operations.** The 14 operations Amazon lists as restricted (Merchant Fulfillment shipments, Easy Ship bulk scheduling, an order's regulated information, Brazil shipment invoicing details, Shipping v1 shipments, Vendor Direct Fulfillment orders, shipping labels, packing slips and customer invoices) answer buyer personal data, so each call first mints a Restricted Data Token for its own method and path and sends that instead; the token is never returned. The app needs the matching restricted role (such as Direct-to-Consumer Shipping or Tax Invoicing), which Amazon grants after a data protection review. Orders v2026-01-01 needs no token: the app's roles decide which `includedData` sets (`BUYER`, `RECIPIENT`) come back. Report documents of restricted report types (order reports with buyer data, such as `GET_FLAT_FILE_ACTIONABLE_ORDER_DATA_SHIPPING`) take a token too: pass `restricted: true` to `reports.getReportDocument` or `reports.downloadReportDocument` (without it Amazon answers 403 for them).
 
-**Grantless operations.** The operations on Amazon's grantless list act for the app, not one seller: notification destinations, `notifications.getSubscriptionById`, `notifications.deleteSubscriptionById` and `notifications.sendTestNotification` (scope `sellingpartnerapi::notifications`), and `tracking.getShipmentTracking` (scope `sellingpartnerapi::shipments:track`). They take an app token (LWA client credentials) made from the integration's client id and secret, kept per integration and scope until it expires. A destination is shared by every seller that authorized the app.
+**Grantless operations.** The operations on Amazon's grantless list act for the app, not one seller: notification destinations, `notifications.getSubscriptionById`, `notifications.deleteSubscriptionById` and `notifications.sendTestNotification` (scope `sellingpartnerapi::notifications`), and `tracking.getShipmentTracking` (scope `sellingpartnerapi::shipments:track`). They take an app token (LWA client credentials) made from the selected app's client ID and secret and cached by scope. A destination is shared by every seller that authorized the app.
 
 **Notifications.** Amazon delivers SP-API notifications to an Amazon SQS queue or an EventBridge event bus in your AWS account, never to an HTTP URL, so this plugin has no webhooks: create the destination and subscriptions here, then read the queue or bus with AWS tools.
 
@@ -86,11 +88,28 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Amazon Selling Partner OAuth app.
 
+For Amazon, follow the setup at the top of this page. The generic sign-in link and single-key instructions do not apply. Both modes require an LWA client ID, client secret, regional seller refresh token and region.
+
 ```ts
 amazonsellingpartner()
 ```
 
 More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="API Key">
+
+Store the Amazon Selling Partner API key before the first call: `pnpm corsair setup --plugin=amazonsellingpartner --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+For Amazon, follow the setup at the top of this page. The generic sign-in link and single-key instructions do not apply. Both modes require an LWA client ID, client secret, regional seller refresh token and region.
+
+```ts
+amazonsellingpartner({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
 
 </Tab>
 </Tabs>

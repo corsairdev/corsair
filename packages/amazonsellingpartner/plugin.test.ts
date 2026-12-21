@@ -43,6 +43,7 @@ describe('amazonsellingpartner plugin', () => {
 		expect(plugin.options?.authType).toBe('oauth_2');
 		expect(plugin.authConfig).toEqual({
 			oauth_2: { integration: ['environment'], account: ['region'] },
+			api_key: { account: ['client_id', 'client_secret', 'region'] },
 		});
 	});
 

@@ -18,6 +18,7 @@ import type {
 import {
 	AMAZON_LWA_TOKEN_URL,
 	AMAZON_SP_GRANTLESS_SCOPES,
+	getAmazonAccountToken,
 	getAmazonGrantlessToken,
 	parseAmazonSellingPartnerEnvironment,
 	parseAmazonSellingPartnerRegion,
@@ -40,8 +41,10 @@ export type AmazonSellingPartnerPluginOptions = {
 	 * self-authorization in Seller Central or Vendor Central or from your
 	 * app's own authorization flow, refreshed with your SP-API app's LWA
 	 * client id and secret.
+	 * `api_key`: each account provides its own LWA client ID, client secret,
+	 * region and seller refresh token (stored in `api_key`).
 	 */
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'api_key'>;
 	/**
 	 * `production` (the default) or `sandbox` (Amazon's static sandbox hosts,
 	 * which answer with canned data and change nothing). It is the app's
@@ -63,7 +66,7 @@ export type AmazonSellingPartnerPluginOptions = {
 };
 
 /**
- * OAuth 2.0 through Login with Amazon. The integration holds the SP-API app's
+ * In oauth_2 mode the integration holds the SP-API app's
  * LWA client id and secret and the app's `environment`; each account holds
  * the seller's refresh token and the `region` it was authorized in.
  */
@@ -72,6 +75,7 @@ export const amazonsellingpartnerAuthConfig = {
 		integration: ['environment'] as const,
 		account: ['region'] as const,
 	},
+	api_key: { account: ['client_id', 'client_secret', 'region'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type AmazonSellingPartnerContext = CorsairPluginContext<
@@ -178,6 +182,11 @@ export function amazonsellingpartner<
 			const scope = ctx.meteredOperationId
 				? AMAZON_SP_GRANTLESS_SCOPES[ctx.meteredOperationId]
 				: undefined;
+			if (ctx.authType === 'api_key') {
+				(ctx as { _refreshAuth?: () => Promise<string> })._refreshAuth = () =>
+					getAmazonAccountToken(ctx, scope, true);
+				return getAmazonAccountToken(ctx, scope);
+			}
 			if (scope) {
 				// Amazon refused the kept app token (a 403 Unauthorized): get a new one.
 				(ctx as { _refreshAuth?: () => Promise<string> })._refreshAuth = () =>

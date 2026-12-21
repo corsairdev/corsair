@@ -11,6 +11,7 @@ import {
 	amazonsellingpartnerDefinitions,
 	amazonsellingpartnerOperations,
 } from './endpoints/manifest';
+import type { AmazonSellingPartnerKeyBuilderContext } from './index';
 
 /**
  * Amazon's Selling Partner API (https://developer-docs.amazon.com/sp-api/docs/welcome).
@@ -279,12 +280,46 @@ export async function regionOf(
 	return region;
 }
 
-/**
- * Grantless app tokens by integration (its client id and a hash of its
- * secret) and scope, with when to stop using them: two integrations never
- * share one, and a rotated secret gets a new one.
- */
-const grantlessTokens = new Map<string, { token: string; renewAt: number }>();
+// Hash the entire grant so changing any credential invalidates the cached token.
+const lwaTokens = new Map<string, { token: string; renewAt: number }>();
+
+type LwaGrant = { client_id: string; client_secret: string } & (
+	| { grant_type: 'client_credentials'; scope: string }
+	| { grant_type: 'refresh_token'; refresh_token: string }
+);
+
+type AccountContext = Extract<
+	AmazonSellingPartnerKeyBuilderContext,
+	{ authType: 'api_key' }
+>;
+
+/** A seller-owned SP-API app. All four values belong to this account. */
+export async function getAmazonAccountToken(
+	ctx: AccountContext,
+	scope?: string,
+	fresh = false,
+): Promise<string> {
+	const { keys } = ctx;
+	const [id, secret, token, storedRegion] = await Promise.all([
+		tryGetStoredKey(() => keys.get_client_id()),
+		tryGetStoredKey(() => keys.get_client_secret()),
+		tryGetStoredKey(() => keys.get_api_key()),
+		tryGetStoredKey(() => keys.get_region()),
+	]);
+	const region = parseAmazonSellingPartnerRegion(storedRegion);
+	if (!id?.trim() || !secret?.trim() || !token?.trim() || !region) {
+		throw new AuthMissingError('amazonsellingpartner', 'api_key');
+	}
+	const app = { client_id: id.trim(), client_secret: secret.trim() };
+	const grant: LwaGrant = scope
+		? { ...app, grant_type: 'client_credentials', scope }
+		: { ...app, grant_type: 'refresh_token', refresh_token: token.trim() };
+	const cacheKey = createHash('sha256')
+		.update(JSON.stringify([ctx.tenantId, region, token, grant]))
+		.digest('hex');
+	const exchange = () => exchangeLwaGrant(grant, cacheKey, fresh, true);
+	return keys.single_flight?.('amazon-lwa-' + cacheKey, exchange) ?? exchange();
+}
 
 /**
  * Asks Login with Amazon for an app token (client credentials) with the
@@ -303,14 +338,27 @@ export async function getAmazonGrantlessToken(
 			"Amazon SP-API grantless operations need the app's LWA client id and secret on the integration",
 		);
 	}
-	const cacheKey = [
-		credentials.client_id,
-		createHash('sha256').update(credentials.client_secret).digest('hex'),
+	const grant: LwaGrant = {
+		grant_type: 'client_credentials',
 		scope,
-	].join('\n');
-	const kept = grantlessTokens.get(cacheKey);
+		client_id: credentials.client_id,
+		client_secret: credentials.client_secret,
+	};
+	const cacheKey = createHash('sha256')
+		.update(JSON.stringify(grant))
+		.digest('hex');
+	return exchangeLwaGrant(grant, cacheKey, fresh, false);
+}
+
+async function exchangeLwaGrant(
+	grant: LwaGrant,
+	cacheKey: string,
+	fresh: boolean,
+	accountOwned: boolean,
+): Promise<string> {
+	const kept = lwaTokens.get(cacheKey);
 	if (kept && !fresh && kept.renewAt > Date.now()) return kept.token;
-	grantlessTokens.delete(cacheKey);
+	lwaTokens.delete(cacheKey);
 	const response = await fetch(AMAZON_LWA_TOKEN_URL, {
 		method: 'POST',
 		redirect: 'error',
@@ -319,12 +367,7 @@ export async function getAmazonGrantlessToken(
 			Accept: 'application/json',
 			'Content-Type': 'application/x-www-form-urlencoded',
 		},
-		body: new URLSearchParams({
-			grant_type: 'client_credentials',
-			scope,
-			client_id: credentials.client_id,
-			client_secret: credentials.client_secret,
-		}),
+		body: new URLSearchParams(grant),
 	});
 	// `unknown` because the LWA answer is untrusted JSON, narrowed below.
 	const answer: unknown = await response.json().catch(() => undefined);
@@ -342,12 +385,18 @@ export async function getAmazonGrantlessToken(
 			typeof fields.expires_in === 'number' && fields.expires_in > 0
 				? fields.expires_in
 				: 3600;
-		if (grantlessTokens.size >= 100) grantlessTokens.clear();
-		grantlessTokens.set(cacheKey, {
+		if (lwaTokens.size >= 100) lwaTokens.clear();
+		lwaTokens.set(cacheKey, {
 			token: fields.access_token,
 			renewAt: Date.now() + Math.max(0, lifetime - 60) * 1000,
 		});
 		return fields.access_token;
+	}
+	// A provider's description can echo the submitted credentials.
+	if (accountOwned) {
+		throw new Error(
+			`Amazon LWA ${response.status}: check the LWA client ID, client secret and seller refresh token`,
+		);
 	}
 	const code =
 		typeof fields.error === 'string' && /^[a-z_]{3,64}$/.test(fields.error)
