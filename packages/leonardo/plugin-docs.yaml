@@ -1,6 +1,7 @@
 displayName: Leonardo.Ai
 domain: leonardo.ai
-description: List Leonardo.Ai models and look up blueprints, generate images and videos, and check generation results.
+description: Generate Leonardo.Ai images and video, request signed uploads for datasets and media, run blueprints and retrieve
+  results.
 category: ai
 readmeAuthLine: API key from Leonardo.Ai → API Access.
 recommendedAuth: api_key
@@ -14,7 +15,12 @@ connect:
     args: {}
 overviewNote: 'Create an API key under API Access in Leonardo.Ai. API credits are separate from your web subscription. List
   models before choosing parameters. Save the generation ID and poll generations.get. Generation, enhancement, training and
-  deletion require approval. Check job status before retrying a timeout.
+  deletion require approval. Check job status before retrying a timeout. To upload, request a presigned POST with the file
+  extension, submit the returned form fields and the file directly to the upload URL, then fetch the media by its ID. Never
+  send the Leonardo API key to storage. The generation and media detail operations return the download URLs. Inline image
+  operations accept a data URL. Supply file alongside body for an automatic S3 upload to an init image, dataset or media slot.
+  Pass downloadIndex to generations.get to retrieve an image from the Leonardo CDN. Both paths use separate requests without
+  the API key.
 
 
   See the [Leonardo.Ai API reference](https://docs.leonardo.ai/docs/getting-started).'
@@ -36,6 +42,12 @@ apiExamples:
     args:
       body:
         model: remove-bg
+        parameters:
+          guidances:
+            image_reference:
+            - image:
+                type: UPLOADED
+                id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
   blueprints.getBlueprintById:
     args:
       id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
@@ -164,3 +176,47 @@ apiExamples:
   motionVariations.getMotionVariationById:
     args:
       id: example
+  uploads.uploadDatasetImage:
+    args:
+      datasetId: example
+      body:
+        extension: example
+  uploads.uploadDatasetImageFromGen:
+    args:
+      datasetId: example
+      body:
+        generatedImageId: example
+  uploads.uploadInitImage:
+    args:
+      body:
+        extension: example
+  uploads.uploadCanvasInitImage:
+    args:
+      body:
+        initExtension: example
+        maskExtension: example
+  uploads.uploadMedia:
+    args:
+      body:
+        extension: example
+  variations.performInstantRefine:
+    args:
+      body:
+        imageDataUrl: data:image/png;base64,dGVzdA==
+        prompt: example
+  variations.performAlchemyUpscaleLCM:
+    args:
+      body:
+        imageDataUrl: data:image/png;base64,dGVzdA==
+        prompt: example
+  variations.createLCMGeneration:
+    args:
+      body:
+        imageDataUrl: data:image/png;base64,dGVzdA==
+        prompt: example
+  variations.createVariationUnzoom:
+    args:
+      body: {}
+  variations.createUniversalUpscalerJob:
+    args:
+      body: {}

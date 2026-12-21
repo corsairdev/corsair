@@ -1,6 +1,6 @@
 # @corsair-dev/leonardo
 
-List Leonardo.Ai models and look up blueprints, generate images and videos, and check generation results.
+Generate Leonardo.Ai images and video, request signed uploads for datasets and media, run blueprints and retrieve results.
 
 ## Install
 
@@ -46,9 +46,19 @@ pnpm add @corsair-dev/leonardo
 | `motionVariations.getMotionVariationById` | `leonardo.api.motionVariations.getMotionVariationById` | `read` | Get motion variation by ID |
 | `prompt.promptImprove` | `leonardo.api.prompt.promptImprove` | `destructive` | Improve a Prompt |
 | `prompt.promptRandom` | `leonardo.api.prompt.promptRandom` | `destructive` | Generate a Random prompt |
+| `uploads.uploadCanvasInitImage` | `leonardo.api.uploads.uploadCanvasInitImage` | `write` | Upload Canvas Editor init and mask image |
+| `uploads.uploadDatasetImage` | `leonardo.api.uploads.uploadDatasetImage` | `write` | Upload dataset image |
+| `uploads.uploadDatasetImageFromGen` | `leonardo.api.uploads.uploadDatasetImageFromGen` | `write` | Upload a Single Generated Image to a Dataset |
+| `uploads.uploadInitImage` | `leonardo.api.uploads.uploadInitImage` | `write` | Upload init image |
+| `uploads.uploadMedia` | `leonardo.api.uploads.uploadMedia` | `write` | Upload media |
+| `variations.createLCMGeneration` | `leonardo.api.variations.createLCMGeneration` | `destructive` | Create LCM Generation |
+| `variations.createUniversalUpscalerJob` | `leonardo.api.variations.createUniversalUpscalerJob` | `destructive` | Create using Universal Upscaler |
 | `variations.createVariationNoBG` | `leonardo.api.variations.createVariationNoBG` | `destructive` | Create no background |
+| `variations.createVariationUnzoom` | `leonardo.api.variations.createVariationUnzoom` | `destructive` | Create unzoom |
 | `variations.createVariationUpscale` | `leonardo.api.variations.createVariationUpscale` | `destructive` | Create upscale |
 | `variations.getVariationById` | `leonardo.api.variations.getVariationById` | `read` | Get variation by ID |
+| `variations.performAlchemyUpscaleLCM` | `leonardo.api.variations.performAlchemyUpscaleLCM` | `destructive` | Perform Alchemy Upscale on a LCM image |
+| `variations.performInstantRefine` | `leonardo.api.variations.performInstantRefine` | `destructive` | Perform instant refine on a LCM image |
 
 ## Auth
 

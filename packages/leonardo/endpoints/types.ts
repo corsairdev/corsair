@@ -6,11 +6,30 @@ const pathId = z
 	.trim()
 	.min(1)
 	.max(512)
-	.refine((s) => s !== '.' && s !== '..' && !/[\\/?#%\u0000-\u001f]/.test(s));
+	.refine(
+		(s) => s !== '.' && s !== '..' && !/[\\/\u0000-\u001f\u007f]/.test(s),
+	);
 const numeric = z.union([
 	z.number(),
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
+
+const imageReference = z.union([
+	z.looseObject({
+		type: z.enum(['GENERATED', 'UPLOADED', 'VARIATION']),
+		id: z.string().min(1),
+	}),
+	z.looseObject({ type: z.literal('URL'), url: z.string().min(1) }),
+	z.looseObject({
+		type: z.literal('BASE64'),
+		data: z.string().min(1).base64(),
+	}),
+]);
+const file = z.strictObject({
+	fileName: z.string().min(1),
+	contentType: z.string().regex(/^image\/[a-z0-9.+-]+$/),
+	contentBase64: z.string().min(4).max(32000000).base64(),
+});
 
 export const leonardoEndpointInputSchemas = {
 	'models.available': z.strictObject({}),
@@ -25,50 +44,48 @@ export const leonardoEndpointInputSchemas = {
 		body: z.strictObject({
 			model: z.enum(['remove-bg']),
 			public: z.boolean().optional(),
-			parameters: z
-				.strictObject({
-					roi: z.string().min(1).optional(),
-					crop: z.boolean().optional(),
-					size: z.enum(['auto', 'preview', 'full', '50MP']).optional(),
-					type: z
-						.enum([
-							'auto',
-							'person',
-							'product',
-							'car',
-							'animal',
-							'graphic',
-							'transportation',
-							'other',
-						])
+			parameters: z.strictObject({
+				roi: z.string().min(1).optional(),
+				crop: z.boolean().optional(),
+				size: z.enum(['auto', 'preview', 'full', '50MP']).optional(),
+				type: z
+					.enum([
+						'auto',
+						'person',
+						'product',
+						'car',
+						'animal',
+						'graphic',
+						'transportation',
+						'other',
+					])
+					.optional(),
+				scale: z.string().min(1).optional(),
+				format: z.enum(['png', 'jpg', 'webp']).optional(),
+				bg_color: z.string().min(1).optional(),
+				channels: z.enum(['rgba', 'alpha']).optional(),
+				position: z.string().min(1).optional(),
+				quantity: z.number().int().min(1).max(1).optional(),
+				guidances: z.strictObject({
+					image_reference: z
+						.array(
+							z.strictObject({
+								image: imageReference,
+								order: z.number().int().min(0).optional(),
+							}),
+						)
+						.min(1),
+					background_image_reference: z
+						.array(z.strictObject({ image: imageReference }))
+						.min(1)
 						.optional(),
-					scale: z.string().min(1).optional(),
-					format: z.enum(['png', 'jpg', 'webp']).optional(),
-					bg_color: z.string().min(1).optional(),
-					channels: z.enum(['rgba', 'alpha']).optional(),
-					position: z.string().min(1).optional(),
-					quantity: z.number().int().min(1).max(1).optional(),
-					guidances: z.strictObject({
-						image_reference: z
-							.array(
-								z.strictObject({
-									image: z.unknown().and(z.unknown().and(z.unknown())),
-									order: z.number().int().min(0).optional(),
-								}),
-							)
-							.min(1),
-						background_image_reference: z
-							.array(z.strictObject({ image: z.unknown() }))
-							.min(1)
-							.optional(),
-					}),
-					type_level: z.enum(['none', '1', '2', 'latest']).optional(),
-					crop_margin: z.string().min(1).optional(),
-					shadow_type: z.enum(['none', 'drop', '3d', 'car']).optional(),
-					shadow_opacity: z.number().int().min(0).max(100).optional(),
-					semitransparency: z.boolean().optional(),
-				})
-				.optional(),
+				}),
+				type_level: z.enum(['none', '1', '2', 'latest']).optional(),
+				crop_margin: z.string().min(1).optional(),
+				shadow_type: z.enum(['none', 'drop', '3d', 'car']).optional(),
+				shadow_opacity: z.number().int().min(0).max(100).optional(),
+				semitransparency: z.boolean().optional(),
+			}),
 			ephemeral: z.boolean().optional(),
 			base64: z.boolean().optional(),
 		}),
@@ -287,7 +304,10 @@ export const leonardoEndpointInputSchemas = {
 			enhancePromptInstruction: z.string().min(1).optional().nullable(),
 		}),
 	}),
-	'generations.get': z.strictObject({ id: pathId }),
+	'generations.get': z.strictObject({
+		id: pathId,
+		downloadIndex: z.number().int().nonnegative().optional(),
+	}),
 	'generations.deleteGenerationById': z.strictObject({ id: pathId }),
 	'generations.getGenerationsByUserId': z.strictObject({
 		offset: z.number().int().optional(),
@@ -438,6 +458,155 @@ export const leonardoEndpointInputSchemas = {
 	}),
 	'variations.getVariationById': z.strictObject({ id: pathId }),
 	'motionVariations.getMotionVariationById': z.strictObject({ id: pathId }),
+	'uploads.uploadDatasetImage': z.strictObject({
+		datasetId: pathId,
+		body: z.strictObject({ extension: z.string().min(1) }),
+		file: file.optional(),
+	}),
+	'uploads.uploadDatasetImageFromGen': z.strictObject({
+		datasetId: pathId,
+		body: z.strictObject({ generatedImageId: z.string().min(1) }),
+	}),
+	'uploads.uploadInitImage': z.strictObject({
+		body: z.strictObject({ extension: z.string().min(1) }),
+		file: file.optional(),
+	}),
+	'uploads.uploadCanvasInitImage': z.strictObject({
+		body: z.strictObject({
+			initExtension: z.string().min(1),
+			maskExtension: z.string().min(1),
+		}),
+	}),
+	'uploads.uploadMedia': z.strictObject({
+		body: z.strictObject({
+			extension: z.string().min(1),
+			originalFilename: z.string().min(1).optional().nullable(),
+			teamId: z.string().min(1).optional().nullable(),
+		}),
+		file: file.optional(),
+	}),
+	'variations.performInstantRefine': z.strictObject({
+		body: z.strictObject({
+			imageDataUrl: z.string().min(1),
+			prompt: z.string().min(1),
+			guidance: z.number().optional().nullable(),
+			strength: z.number().optional().nullable(),
+			requestTimestamp: z.string().min(1).optional(),
+			style: z
+				.enum([
+					'ANIME',
+					'CINEMATIC',
+					'DIGITAL_ART',
+					'DYNAMIC',
+					'ENVIRONMENT',
+					'FANTASY_ART',
+					'ILLUSTRATION',
+					'PHOTOGRAPHY',
+					'RENDER_3D',
+					'RAYTRACED',
+					'SKETCH_BW',
+					'SKETCH_COLOR',
+					'VIBRANT',
+					'NONE',
+				])
+				.optional(),
+			steps: z.number().int().optional().nullable(),
+			width: z.number().int().optional().nullable(),
+			height: z.number().int().optional().nullable(),
+			seed: z.number().int().optional(),
+		}),
+	}),
+	'variations.performAlchemyUpscaleLCM': z.strictObject({
+		body: z.strictObject({
+			imageDataUrl: z.string().min(1),
+			prompt: z.string().min(1),
+			guidance: z.number().optional().nullable(),
+			strength: z.number().optional().nullable(),
+			requestTimestamp: z.string().min(1).optional(),
+			style: z
+				.enum([
+					'ANIME',
+					'CINEMATIC',
+					'DIGITAL_ART',
+					'DYNAMIC',
+					'ENVIRONMENT',
+					'FANTASY_ART',
+					'ILLUSTRATION',
+					'PHOTOGRAPHY',
+					'RENDER_3D',
+					'RAYTRACED',
+					'SKETCH_BW',
+					'SKETCH_COLOR',
+					'VIBRANT',
+					'NONE',
+				])
+				.optional(),
+			steps: z.number().int().optional().nullable(),
+			width: z.number().int().optional().nullable(),
+			height: z.number().int().optional().nullable(),
+			seed: z.number().int().optional(),
+			refineCreative: z.boolean().optional().nullable(),
+			refineStrength: z.number().optional().nullable(),
+		}),
+	}),
+	'variations.createLCMGeneration': z.strictObject({
+		body: z.strictObject({
+			imageDataUrl: z.string().min(1),
+			prompt: z.string().min(1),
+			guidance: z.number().optional().nullable(),
+			strength: z.number().optional().nullable(),
+			requestTimestamp: z.string().min(1).optional(),
+			style: z
+				.enum([
+					'ANIME',
+					'CINEMATIC',
+					'DIGITAL_ART',
+					'DYNAMIC',
+					'ENVIRONMENT',
+					'FANTASY_ART',
+					'ILLUSTRATION',
+					'PHOTOGRAPHY',
+					'RENDER_3D',
+					'RAYTRACED',
+					'SKETCH_BW',
+					'SKETCH_COLOR',
+					'VIBRANT',
+					'NONE',
+				])
+				.optional(),
+			steps: z.number().int().optional().nullable(),
+			width: z.number().int().optional().nullable(),
+			height: z.number().int().optional().nullable(),
+			seed: z.number().int().optional(),
+		}),
+	}),
+	'variations.createVariationUnzoom': z.strictObject({
+		body: z.strictObject({
+			id: z.string().min(1).optional(),
+			isVariation: z.boolean().optional().nullable(),
+		}),
+	}),
+	'variations.createUniversalUpscalerJob': z.strictObject({
+		body: z.strictObject({
+			creativityStrength: z.number().int().optional().nullable(),
+			detailContrast: z.number().int().optional().nullable(),
+			generatedImageId: z.string().min(1).optional().nullable(),
+			initImageId: z.string().min(1).optional().nullable(),
+			prompt: z.string().min(1).optional().nullable(),
+			similarity: z.number().int().optional().nullable(),
+			ultraUpscaleStyle: z.enum(['ARTISTIC', 'REALISTIC']).optional(),
+			upscaleMultiplier: z.number().optional().nullable(),
+			upscalerStyle: z
+				.enum([
+					'GENERAL',
+					'CINEMATIC',
+					'2D ART & ILLUSTRATION',
+					'CG ART & GAME ASSETS',
+				])
+				.optional(),
+			variationId: z.string().min(1).optional().nullable(),
+		}),
+	}),
 };
 export const leonardoEndpointOutputSchemas = {
 	'models.available': z.looseObject({
@@ -634,42 +803,48 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'generations.get': z.looseObject({
-		generations_by_pk: z
-			.looseObject({
-				createdAt: z.string().optional().nullable(),
-				generated_images: z
-					.array(z.record(z.string(), z.unknown()))
-					.optional()
-					.nullable(),
-				generation_elements: z
-					.array(z.record(z.string(), z.unknown()))
-					.optional()
-					.nullable(),
-				guidanceScale: numeric.optional().nullable(),
-				id: z.string().optional().nullable(),
-				imageHeight: numeric.optional().nullable(),
-				imageWidth: numeric.optional().nullable(),
-				inferenceSteps: numeric.optional().nullable(),
-				initStrength: numeric.optional().nullable(),
-				modelId: z.string().optional().nullable(),
-				negativePrompt: z.string().optional().nullable(),
-				photoReal: z.boolean().optional().nullable(),
-				photoRealStrength: numeric.optional().nullable(),
-				presetStyle: z.string().optional().nullable(),
-				prompt: z.string().optional().nullable(),
-				promptMagic: z.boolean().optional().nullable(),
-				promptMagicStrength: numeric.optional().nullable(),
-				promptMagicVersion: z.string().optional().nullable(),
-				public: z.boolean().optional().nullable(),
-				scheduler: z.string().optional().nullable(),
-				sdVersion: z.string().optional().nullable(),
-				seed: numeric.optional().nullable(),
-				status: z.string().optional().nullable(),
-				ultra: z.boolean().optional().nullable(),
-			})
-			.nullable(),
-	}),
+	'generations.get': z
+		.looseObject({
+			generations_by_pk: z
+				.looseObject({
+					createdAt: z.string().optional().nullable(),
+					generated_images: z
+						.array(z.record(z.string(), z.unknown()))
+						.optional()
+						.nullable(),
+					generation_elements: z
+						.array(z.record(z.string(), z.unknown()))
+						.optional()
+						.nullable(),
+					guidanceScale: numeric.optional().nullable(),
+					id: z.string().optional().nullable(),
+					imageHeight: numeric.optional().nullable(),
+					imageWidth: numeric.optional().nullable(),
+					inferenceSteps: numeric.optional().nullable(),
+					initStrength: numeric.optional().nullable(),
+					modelId: z.string().optional().nullable(),
+					negativePrompt: z.string().optional().nullable(),
+					photoReal: z.boolean().optional().nullable(),
+					photoRealStrength: numeric.optional().nullable(),
+					presetStyle: z.string().optional().nullable(),
+					prompt: z.string().optional().nullable(),
+					promptMagic: z.boolean().optional().nullable(),
+					promptMagicStrength: numeric.optional().nullable(),
+					promptMagicVersion: z.string().optional().nullable(),
+					public: z.boolean().optional().nullable(),
+					scheduler: z.string().optional().nullable(),
+					sdVersion: z.string().optional().nullable(),
+					seed: numeric.optional().nullable(),
+					status: z.string().optional().nullable(),
+					ultra: z.boolean().optional().nullable(),
+				})
+				.nullable(),
+		})
+		.extend({
+			download: z
+				.object({ contentType: z.string(), contentBase64: z.string() })
+				.optional(),
+		}),
 	'generations.deleteGenerationById': z.looseObject({
 		delete_generations_by_pk: z
 			.looseObject({ id: z.string().optional().nullable() })
@@ -943,5 +1118,132 @@ export const leonardoEndpointOutputSchemas = {
 				url: z.string().optional().nullable(),
 			}),
 		),
+	}),
+	'uploads.uploadDatasetImage': z.looseObject({
+		uploadDatasetImage: z
+			.looseObject({
+				fields: z.string().optional().nullable(),
+				id: z.string().optional().nullable(),
+				key: z.string().optional().nullable(),
+				url: z.string().optional().nullable(),
+			})
+			.nullable(),
+	}),
+	'uploads.uploadDatasetImageFromGen': z.looseObject({
+		uploadDatasetImageFromGen: z
+			.looseObject({ id: z.string().optional().nullable() })
+			.nullable(),
+	}),
+	'uploads.uploadInitImage': z.looseObject({
+		uploadInitImage: z
+			.looseObject({
+				fields: z.string().optional().nullable(),
+				id: z.string().optional().nullable(),
+				key: z.string().optional().nullable(),
+				url: z.string().optional().nullable(),
+			})
+			.nullable(),
+	}),
+	'uploads.uploadCanvasInitImage': z.looseObject({
+		uploadCanvasInitImage: z
+			.looseObject({
+				initImageId: z.string().optional().nullable(),
+				initFields: z.string().optional().nullable(),
+				initKey: z.string().optional().nullable(),
+				initUrl: z.string().optional().nullable(),
+				maskImageId: z.string().optional().nullable(),
+				maskFields: z.string().optional().nullable(),
+				maskKey: z.string().optional().nullable(),
+				maskUrl: z.string().optional().nullable(),
+			})
+			.nullable(),
+	}),
+	'uploads.uploadMedia': z.looseObject({
+		uploadMedia: z
+			.looseObject({
+				uploadId: z.string().optional().nullable(),
+				url: z.string().optional().nullable(),
+				fields: z.string().optional().nullable(),
+			})
+			.nullable(),
+	}),
+	'variations.performInstantRefine': z.looseObject({
+		lcmGenerationJob: z
+			.looseObject({
+				imageDataUrl: z.array(z.string()).optional().nullable(),
+				requestTimestamp: z.string().optional().nullable(),
+				apiCreditCost: numeric.optional().nullable(),
+				cost: z
+					.looseObject({
+						amount: z.string().optional().nullable(),
+						unit: z.string().optional().nullable(),
+					})
+					.optional()
+					.nullable(),
+			})
+			.nullable(),
+	}),
+	'variations.performAlchemyUpscaleLCM': z.looseObject({
+		lcmGenerationJob: z
+			.looseObject({
+				imageDataUrl: z.array(z.string()).optional().nullable(),
+				generationId: z.array(z.string()).optional().nullable(),
+				variationId: z.array(z.string()).optional().nullable(),
+				generatedImageId: z.string().optional().nullable(),
+				requestTimestamp: z.string().optional().nullable(),
+				apiCreditCost: numeric.optional().nullable(),
+				cost: z
+					.looseObject({
+						amount: z.string().optional().nullable(),
+						unit: z.string().optional().nullable(),
+					})
+					.optional()
+					.nullable(),
+			})
+			.nullable(),
+	}),
+	'variations.createLCMGeneration': z.looseObject({
+		lcmGenerationJob: z
+			.looseObject({
+				imageDataUrl: z.array(z.string()).optional().nullable(),
+				requestTimestamp: z.string().optional().nullable(),
+				apiCreditCost: numeric.optional().nullable(),
+				cost: z
+					.looseObject({
+						amount: z.string().optional().nullable(),
+						unit: z.string().optional().nullable(),
+					})
+					.optional()
+					.nullable(),
+			})
+			.nullable(),
+	}),
+	'variations.createVariationUnzoom': z.looseObject({
+		sdUnzoomJob: z
+			.looseObject({
+				id: z.string().optional().nullable(),
+				apiCreditCost: numeric.optional().nullable(),
+				cost: z
+					.looseObject({
+						amount: z.string().optional().nullable(),
+						unit: z.string().optional().nullable(),
+					})
+					.optional()
+					.nullable(),
+			})
+			.nullable(),
+	}),
+	'variations.createUniversalUpscalerJob': z.looseObject({
+		universalUpscaler: z.looseObject({
+			id: z.string().optional().nullable(),
+			apiCreditCost: numeric.optional().nullable(),
+			cost: z
+				.looseObject({
+					amount: z.string().optional().nullable(),
+					unit: z.string().optional().nullable(),
+				})
+				.optional()
+				.nullable(),
+		}),
 	}),
 };

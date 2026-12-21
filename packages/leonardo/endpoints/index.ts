@@ -116,10 +116,24 @@ export const endpoints = {
 		createVariationUpscale: operation('variations.createVariationUpscale'),
 		createVariationNoBG: operation('variations.createVariationNoBG'),
 		getVariationById: operation('variations.getVariationById'),
+		performInstantRefine: operation('variations.performInstantRefine'),
+		performAlchemyUpscaleLCM: operation('variations.performAlchemyUpscaleLCM'),
+		createLCMGeneration: operation('variations.createLCMGeneration'),
+		createVariationUnzoom: operation('variations.createVariationUnzoom'),
+		createUniversalUpscalerJob: operation(
+			'variations.createUniversalUpscalerJob',
+		),
 	},
 	motionVariations: {
 		getMotionVariationById: operation(
 			'motionVariations.getMotionVariationById',
 		),
+	},
+	uploads: {
+		uploadDatasetImage: operation('uploads.uploadDatasetImage'),
+		uploadDatasetImageFromGen: operation('uploads.uploadDatasetImageFromGen'),
+		uploadInitImage: operation('uploads.uploadInitImage'),
+		uploadCanvasInitImage: operation('uploads.uploadCanvasInitImage'),
+		uploadMedia: operation('uploads.uploadMedia'),
 	},
 };
