@@ -370,5 +370,25 @@ describe('summarizeOperations', () => {
 				id: 'search.all',
 			},
 		]);
+
+		const convert: IntegrationCapabilityGroup[] = [
+			{
+				resource: 'jpg',
+				resourceLabel: 'JPG',
+				actions: [
+					op(
+						'jpg.compress',
+						'read',
+						'Compresses a JPG image to a smaller file',
+					),
+				],
+			},
+		];
+		assert.deepEqual(summarizeOperations(convert, 'ConvertAPI').examples, [
+			{
+				request: 'In ConvertAPI, compress a JPG image to a smaller file.',
+				id: 'jpg.compress',
+			},
+		]);
 	});
 });

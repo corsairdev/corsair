@@ -234,7 +234,7 @@ const NOT_A_REQUEST = /^(returns?|use|this|the|a|an|deprecated)\b/i;
 function imperative(verb: string) {
 	if (verb.length < 4 || /(ss|us|is)$/i.test(verb)) return verb;
 	if (/ies$/i.test(verb)) return `${verb.slice(0, -3)}y`;
-	if (/(ch|sh|x)es$/i.test(verb)) return verb.slice(0, -2);
+	if (/(ch|sh|x|ss)es$/i.test(verb)) return verb.slice(0, -2);
 	return verb.replace(/s$/i, '');
 }
 
