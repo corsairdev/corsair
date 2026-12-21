@@ -686,6 +686,7 @@ export const BaseProviders = [
 	'hevy',
 	'heypocket',
 	'hex',
+	'hexpm',
 	'heygen',
 	'heymarket',
 	'heyreach',
@@ -2308,6 +2309,7 @@ export const ProviderDisplayNames = {
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
 	hex: 'Hex',
+	hexpm: 'Hex.pm',
 	heygen: 'HeyGen',
 	heymarket: 'Heymarket',
 	heyreach: 'HeyReach',
@@ -3936,6 +3938,7 @@ export type AllProviders =
 	| 'here'
 	| 'hevy'
 	| 'hex'
+	| 'hexpm'
 	| 'heygen'
 	| 'heymarket'
 	| 'heypocket'
