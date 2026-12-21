@@ -894,6 +894,7 @@ export const BaseProviders = [
 	'maintainx',
 	'make',
 	'malwarebytes',
+	'manatal',
 	'mapbox',
 	'maritime',
 	'marketo',
@@ -2510,6 +2511,7 @@ export const ProviderDisplayNames = {
 	maintainx: 'MaintainX',
 	make: 'Make',
 	malwarebytes: 'Malwarebytes',
+	manatal: 'Manatal',
 	mapbox: 'Mapbox',
 	maritime: 'Maritime',
 	marketo: 'Marketo',
@@ -4133,6 +4135,7 @@ export type AllProviders =
 	| 'maintainx'
 	| 'make'
 	| 'malwarebytes'
+	| 'manatal'
 	| 'mapbox'
 	| 'maritime'
 	| 'marketo'
