@@ -1,0 +1,311 @@
+# @corsair-dev/prestashop
+
+Manage PrestaShop catalog, order, inventory, customer, tax and store records with XML writes and JSON reads.
+
+## Install
+
+```bash
+pnpm add @corsair-dev/prestashop
+```
+
+## Endpoints
+
+| Operation | Operation ID | Risk | Description |
+|-----------|--------------|------|-------------|
+| `addresses.create` | `prestashop.api.addresses.create` | `write` | Create a address. Supply the writable fields from the shop schema. |
+| `addresses.get` | `prestashop.api.addresses.get` | `read` | Read a single address by ID. |
+| `addresses.list` | `prestashop.api.addresses.list` | `read` | List addresses by page or ID range. |
+| `addresses.remove` | `prestashop.api.addresses.remove` | `destructive` | Delete a address. |
+| `addresses.replace` | `prestashop.api.addresses.replace` | `destructive` | Replace a address. Supply the writable fields from the shop schema. |
+| `addresses.update` | `prestashop.api.addresses.update` | `write` | Update a address. Supply the writable fields from the shop schema. |
+| `carriers.create` | `prestashop.api.carriers.create` | `destructive` | Create a carrier. Supply the writable fields from the shop schema. |
+| `carriers.get` | `prestashop.api.carriers.get` | `read` | Read a single carrier by ID. |
+| `carriers.list` | `prestashop.api.carriers.list` | `read` | List carriers by page or ID range. |
+| `carriers.remove` | `prestashop.api.carriers.remove` | `destructive` | Delete a carrier. |
+| `carriers.replace` | `prestashop.api.carriers.replace` | `destructive` | Replace a carrier. Supply the writable fields from the shop schema. |
+| `carriers.update` | `prestashop.api.carriers.update` | `destructive` | Update a carrier. Supply the writable fields from the shop schema. |
+| `cartRules.create` | `prestashop.api.cartRules.create` | `destructive` | Create a cart rule. Supply the writable fields from the shop schema. |
+| `cartRules.get` | `prestashop.api.cartRules.get` | `read` | Read a single cart rule by ID. |
+| `cartRules.list` | `prestashop.api.cartRules.list` | `read` | List cart rules by page or ID range. |
+| `cartRules.remove` | `prestashop.api.cartRules.remove` | `destructive` | Delete a cart rule. |
+| `cartRules.replace` | `prestashop.api.cartRules.replace` | `destructive` | Replace a cart rule. Supply the writable fields from the shop schema. |
+| `cartRules.update` | `prestashop.api.cartRules.update` | `destructive` | Update a cart rule. Supply the writable fields from the shop schema. |
+| `carts.create` | `prestashop.api.carts.create` | `destructive` | Create a cart. Supply the writable fields from the shop schema. |
+| `carts.get` | `prestashop.api.carts.get` | `read` | Read a single cart by ID. |
+| `carts.list` | `prestashop.api.carts.list` | `read` | List carts by page or ID range. |
+| `carts.remove` | `prestashop.api.carts.remove` | `destructive` | Delete a cart. |
+| `carts.replace` | `prestashop.api.carts.replace` | `destructive` | Replace a cart. Supply the writable fields from the shop schema. |
+| `carts.update` | `prestashop.api.carts.update` | `destructive` | Update a cart. Supply the writable fields from the shop schema. |
+| `categories.create` | `prestashop.api.categories.create` | `write` | Create a category. Supply the writable fields from the shop schema. |
+| `categories.get` | `prestashop.api.categories.get` | `read` | Read a single category by ID. |
+| `categories.list` | `prestashop.api.categories.list` | `read` | List categories by page or ID range. |
+| `categories.remove` | `prestashop.api.categories.remove` | `destructive` | Delete a category. |
+| `categories.replace` | `prestashop.api.categories.replace` | `destructive` | Replace a category. Supply the writable fields from the shop schema. |
+| `categories.update` | `prestashop.api.categories.update` | `write` | Update a category. Supply the writable fields from the shop schema. |
+| `combinations.create` | `prestashop.api.combinations.create` | `write` | Create a combination. Supply the writable fields from the shop schema. |
+| `combinations.get` | `prestashop.api.combinations.get` | `read` | Read a single combination by ID. |
+| `combinations.list` | `prestashop.api.combinations.list` | `read` | List combinations by page or ID range. |
+| `combinations.remove` | `prestashop.api.combinations.remove` | `destructive` | Delete a combination. |
+| `combinations.replace` | `prestashop.api.combinations.replace` | `destructive` | Replace a combination. Supply the writable fields from the shop schema. |
+| `combinations.update` | `prestashop.api.combinations.update` | `write` | Update a combination. Supply the writable fields from the shop schema. |
+| `contacts.create` | `prestashop.api.contacts.create` | `write` | Create a contact. Supply the writable fields from the shop schema. |
+| `contacts.get` | `prestashop.api.contacts.get` | `read` | Read a single contact by ID. |
+| `contacts.list` | `prestashop.api.contacts.list` | `read` | List contacts by page or ID range. |
+| `contacts.remove` | `prestashop.api.contacts.remove` | `destructive` | Delete a contact. |
+| `contacts.replace` | `prestashop.api.contacts.replace` | `destructive` | Replace a contact. Supply the writable fields from the shop schema. |
+| `contacts.update` | `prestashop.api.contacts.update` | `write` | Update a contact. Supply the writable fields from the shop schema. |
+| `countries.create` | `prestashop.api.countries.create` | `write` | Create a country. Supply the writable fields from the shop schema. |
+| `countries.get` | `prestashop.api.countries.get` | `read` | Read a single country by ID. |
+| `countries.list` | `prestashop.api.countries.list` | `read` | List countries by page or ID range. |
+| `countries.remove` | `prestashop.api.countries.remove` | `destructive` | Delete a country. |
+| `countries.replace` | `prestashop.api.countries.replace` | `destructive` | Replace a country. Supply the writable fields from the shop schema. |
+| `countries.update` | `prestashop.api.countries.update` | `write` | Update a country. Supply the writable fields from the shop schema. |
+| `currencies.create` | `prestashop.api.currencies.create` | `write` | Create a currency. Supply the writable fields from the shop schema. |
+| `currencies.get` | `prestashop.api.currencies.get` | `read` | Read a single currency by ID. |
+| `currencies.list` | `prestashop.api.currencies.list` | `read` | List currencies by page or ID range. |
+| `currencies.remove` | `prestashop.api.currencies.remove` | `destructive` | Delete a currency. |
+| `currencies.replace` | `prestashop.api.currencies.replace` | `destructive` | Replace a currency. Supply the writable fields from the shop schema. |
+| `currencies.update` | `prestashop.api.currencies.update` | `write` | Update a currency. Supply the writable fields from the shop schema. |
+| `customerMessages.create` | `prestashop.api.customerMessages.create` | `destructive` | Create a customer message. Supply the writable fields from the shop schema. |
+| `customerMessages.get` | `prestashop.api.customerMessages.get` | `read` | Read a single customer message by ID. |
+| `customerMessages.list` | `prestashop.api.customerMessages.list` | `read` | List customer messages by page or ID range. |
+| `customerMessages.remove` | `prestashop.api.customerMessages.remove` | `destructive` | Delete a customer message. |
+| `customerMessages.replace` | `prestashop.api.customerMessages.replace` | `destructive` | Replace a customer message. Supply the writable fields from the shop schema. |
+| `customerMessages.update` | `prestashop.api.customerMessages.update` | `destructive` | Update a customer message. Supply the writable fields from the shop schema. |
+| `customers.create` | `prestashop.api.customers.create` | `destructive` | Create a customer. Supply the writable fields from the shop schema. |
+| `customers.get` | `prestashop.api.customers.get` | `read` | Read a single customer by ID. |
+| `customers.list` | `prestashop.api.customers.list` | `read` | List customers by page or ID range. |
+| `customers.remove` | `prestashop.api.customers.remove` | `destructive` | Delete a customer. |
+| `customers.replace` | `prestashop.api.customers.replace` | `destructive` | Replace a customer. Supply the writable fields from the shop schema. |
+| `customers.update` | `prestashop.api.customers.update` | `destructive` | Update a customer. Supply the writable fields from the shop schema. |
+| `customerThreads.create` | `prestashop.api.customerThreads.create` | `destructive` | Create a customer thread. Supply the writable fields from the shop schema. |
+| `customerThreads.get` | `prestashop.api.customerThreads.get` | `read` | Read a single customer thread by ID. |
+| `customerThreads.list` | `prestashop.api.customerThreads.list` | `read` | List customer threads by page or ID range. |
+| `customerThreads.remove` | `prestashop.api.customerThreads.remove` | `destructive` | Delete a customer thread. |
+| `customerThreads.replace` | `prestashop.api.customerThreads.replace` | `destructive` | Replace a customer thread. Supply the writable fields from the shop schema. |
+| `customerThreads.update` | `prestashop.api.customerThreads.update` | `destructive` | Update a customer thread. Supply the writable fields from the shop schema. |
+| `customizations.create` | `prestashop.api.customizations.create` | `write` | Create a customization. Supply the writable fields from the shop schema. |
+| `customizations.get` | `prestashop.api.customizations.get` | `read` | Read a single customization by ID. |
+| `customizations.list` | `prestashop.api.customizations.list` | `read` | List customizations by page or ID range. |
+| `customizations.remove` | `prestashop.api.customizations.remove` | `destructive` | Delete a customization. |
+| `customizations.replace` | `prestashop.api.customizations.replace` | `destructive` | Replace a customization. Supply the writable fields from the shop schema. |
+| `customizations.update` | `prestashop.api.customizations.update` | `write` | Update a customization. Supply the writable fields from the shop schema. |
+| `deliveries.create` | `prestashop.api.deliveries.create` | `destructive` | Create a deliverie. Supply the writable fields from the shop schema. |
+| `deliveries.get` | `prestashop.api.deliveries.get` | `read` | Read a single deliverie by ID. |
+| `deliveries.list` | `prestashop.api.deliveries.list` | `read` | List deliveries by page or ID range. |
+| `deliveries.remove` | `prestashop.api.deliveries.remove` | `destructive` | Delete a deliverie. |
+| `deliveries.replace` | `prestashop.api.deliveries.replace` | `destructive` | Replace a deliverie. Supply the writable fields from the shop schema. |
+| `deliveries.update` | `prestashop.api.deliveries.update` | `destructive` | Update a deliverie. Supply the writable fields from the shop schema. |
+| `groups.create` | `prestashop.api.groups.create` | `write` | Create a group. Supply the writable fields from the shop schema. |
+| `groups.get` | `prestashop.api.groups.get` | `read` | Read a single group by ID. |
+| `groups.list` | `prestashop.api.groups.list` | `read` | List groups by page or ID range. |
+| `groups.remove` | `prestashop.api.groups.remove` | `destructive` | Delete a group. |
+| `groups.replace` | `prestashop.api.groups.replace` | `destructive` | Replace a group. Supply the writable fields from the shop schema. |
+| `groups.update` | `prestashop.api.groups.update` | `write` | Update a group. Supply the writable fields from the shop schema. |
+| `guests.create` | `prestashop.api.guests.create` | `write` | Create a guest. Supply the writable fields from the shop schema. |
+| `guests.get` | `prestashop.api.guests.get` | `read` | Read a single guest by ID. |
+| `guests.list` | `prestashop.api.guests.list` | `read` | List guests by page or ID range. |
+| `guests.remove` | `prestashop.api.guests.remove` | `destructive` | Delete a guest. |
+| `guests.replace` | `prestashop.api.guests.replace` | `destructive` | Replace a guest. Supply the writable fields from the shop schema. |
+| `guests.update` | `prestashop.api.guests.update` | `write` | Update a guest. Supply the writable fields from the shop schema. |
+| `imageTypes.create` | `prestashop.api.imageTypes.create` | `write` | Create a image type. Supply the writable fields from the shop schema. |
+| `imageTypes.get` | `prestashop.api.imageTypes.get` | `read` | Read a single image type by ID. |
+| `imageTypes.list` | `prestashop.api.imageTypes.list` | `read` | List image types by page or ID range. |
+| `imageTypes.remove` | `prestashop.api.imageTypes.remove` | `destructive` | Delete a image type. |
+| `imageTypes.replace` | `prestashop.api.imageTypes.replace` | `destructive` | Replace a image type. Supply the writable fields from the shop schema. |
+| `imageTypes.update` | `prestashop.api.imageTypes.update` | `write` | Update a image type. Supply the writable fields from the shop schema. |
+| `languages.create` | `prestashop.api.languages.create` | `write` | Create a language. Supply the writable fields from the shop schema. |
+| `languages.get` | `prestashop.api.languages.get` | `read` | Read a single language by ID. |
+| `languages.list` | `prestashop.api.languages.list` | `read` | List languages by page or ID range. |
+| `languages.remove` | `prestashop.api.languages.remove` | `destructive` | Delete a language. |
+| `languages.replace` | `prestashop.api.languages.replace` | `destructive` | Replace a language. Supply the writable fields from the shop schema. |
+| `languages.update` | `prestashop.api.languages.update` | `write` | Update a language. Supply the writable fields from the shop schema. |
+| `manufacturers.create` | `prestashop.api.manufacturers.create` | `write` | Create a manufacturer. Supply the writable fields from the shop schema. |
+| `manufacturers.get` | `prestashop.api.manufacturers.get` | `read` | Read a single manufacturer by ID. |
+| `manufacturers.list` | `prestashop.api.manufacturers.list` | `read` | List manufacturers by page or ID range. |
+| `manufacturers.remove` | `prestashop.api.manufacturers.remove` | `destructive` | Delete a manufacturer. |
+| `manufacturers.replace` | `prestashop.api.manufacturers.replace` | `destructive` | Replace a manufacturer. Supply the writable fields from the shop schema. |
+| `manufacturers.update` | `prestashop.api.manufacturers.update` | `write` | Update a manufacturer. Supply the writable fields from the shop schema. |
+| `messages.create` | `prestashop.api.messages.create` | `destructive` | Create a message. Supply the writable fields from the shop schema. |
+| `messages.get` | `prestashop.api.messages.get` | `read` | Read a single message by ID. |
+| `messages.list` | `prestashop.api.messages.list` | `read` | List messages by page or ID range. |
+| `messages.remove` | `prestashop.api.messages.remove` | `destructive` | Delete a message. |
+| `messages.replace` | `prestashop.api.messages.replace` | `destructive` | Replace a message. Supply the writable fields from the shop schema. |
+| `messages.update` | `prestashop.api.messages.update` | `destructive` | Update a message. Supply the writable fields from the shop schema. |
+| `orderCarriers.create` | `prestashop.api.orderCarriers.create` | `destructive` | Create a order carrier. Supply the writable fields from the shop schema. |
+| `orderCarriers.get` | `prestashop.api.orderCarriers.get` | `read` | Read a single order carrier by ID. |
+| `orderCarriers.list` | `prestashop.api.orderCarriers.list` | `read` | List order carriers by page or ID range. |
+| `orderCarriers.remove` | `prestashop.api.orderCarriers.remove` | `destructive` | Delete a order carrier. |
+| `orderCarriers.replace` | `prestashop.api.orderCarriers.replace` | `destructive` | Replace a order carrier. Supply the writable fields from the shop schema. |
+| `orderCarriers.update` | `prestashop.api.orderCarriers.update` | `destructive` | Update a order carrier. Supply the writable fields from the shop schema. |
+| `orderCartRules.create` | `prestashop.api.orderCartRules.create` | `destructive` | Create a order cart rule. Supply the writable fields from the shop schema. |
+| `orderCartRules.get` | `prestashop.api.orderCartRules.get` | `read` | Read a single order cart rule by ID. |
+| `orderCartRules.list` | `prestashop.api.orderCartRules.list` | `read` | List order cart rules by page or ID range. |
+| `orderCartRules.remove` | `prestashop.api.orderCartRules.remove` | `destructive` | Delete a order cart rule. |
+| `orderCartRules.replace` | `prestashop.api.orderCartRules.replace` | `destructive` | Replace a order cart rule. Supply the writable fields from the shop schema. |
+| `orderCartRules.update` | `prestashop.api.orderCartRules.update` | `destructive` | Update a order cart rule. Supply the writable fields from the shop schema. |
+| `orderDetails.create` | `prestashop.api.orderDetails.create` | `destructive` | Create a order detail. Supply the writable fields from the shop schema. |
+| `orderDetails.get` | `prestashop.api.orderDetails.get` | `read` | Read a single order detail by ID. |
+| `orderDetails.list` | `prestashop.api.orderDetails.list` | `read` | List order details by page or ID range. |
+| `orderDetails.remove` | `prestashop.api.orderDetails.remove` | `destructive` | Delete a order detail. |
+| `orderDetails.replace` | `prestashop.api.orderDetails.replace` | `destructive` | Replace a order detail. Supply the writable fields from the shop schema. |
+| `orderDetails.update` | `prestashop.api.orderDetails.update` | `destructive` | Update a order detail. Supply the writable fields from the shop schema. |
+| `orderHistories.create` | `prestashop.api.orderHistories.create` | `destructive` | Create a order history. Supply the writable fields from the shop schema. |
+| `orderHistories.get` | `prestashop.api.orderHistories.get` | `read` | Read a single order history by ID. |
+| `orderHistories.list` | `prestashop.api.orderHistories.list` | `read` | List order histories by page or ID range. |
+| `orderHistories.remove` | `prestashop.api.orderHistories.remove` | `destructive` | Delete a order history. |
+| `orderHistories.replace` | `prestashop.api.orderHistories.replace` | `destructive` | Replace a order history. Supply the writable fields from the shop schema. |
+| `orderHistories.update` | `prestashop.api.orderHistories.update` | `destructive` | Update a order history. Supply the writable fields from the shop schema. |
+| `orderInvoices.create` | `prestashop.api.orderInvoices.create` | `destructive` | Create a order invoice. Supply the writable fields from the shop schema. |
+| `orderInvoices.get` | `prestashop.api.orderInvoices.get` | `read` | Read a single order invoice by ID. |
+| `orderInvoices.list` | `prestashop.api.orderInvoices.list` | `read` | List order invoices by page or ID range. |
+| `orderInvoices.remove` | `prestashop.api.orderInvoices.remove` | `destructive` | Delete a order invoice. |
+| `orderInvoices.replace` | `prestashop.api.orderInvoices.replace` | `destructive` | Replace a order invoice. Supply the writable fields from the shop schema. |
+| `orderInvoices.update` | `prestashop.api.orderInvoices.update` | `destructive` | Update a order invoice. Supply the writable fields from the shop schema. |
+| `orderReturns.create` | `prestashop.api.orderReturns.create` | `destructive` | Create a order return. Supply the writable fields from the shop schema. |
+| `orderReturns.get` | `prestashop.api.orderReturns.get` | `read` | Read a single order return by ID. |
+| `orderReturns.list` | `prestashop.api.orderReturns.list` | `read` | List order returns by page or ID range. |
+| `orderReturns.remove` | `prestashop.api.orderReturns.remove` | `destructive` | Delete a order return. |
+| `orderReturns.replace` | `prestashop.api.orderReturns.replace` | `destructive` | Replace a order return. Supply the writable fields from the shop schema. |
+| `orderReturns.update` | `prestashop.api.orderReturns.update` | `destructive` | Update a order return. Supply the writable fields from the shop schema. |
+| `orders.create` | `prestashop.api.orders.create` | `destructive` | Create a order. Supply the writable fields from the shop schema. |
+| `orders.get` | `prestashop.api.orders.get` | `read` | Read a single order by ID. |
+| `orders.list` | `prestashop.api.orders.list` | `read` | List orders by page or ID range. |
+| `orders.remove` | `prestashop.api.orders.remove` | `destructive` | Delete a order. |
+| `orders.replace` | `prestashop.api.orders.replace` | `destructive` | Replace a order. Supply the writable fields from the shop schema. |
+| `orders.update` | `prestashop.api.orders.update` | `destructive` | Update a order. Supply the writable fields from the shop schema. |
+| `orderStates.create` | `prestashop.api.orderStates.create` | `destructive` | Create a order state. Supply the writable fields from the shop schema. |
+| `orderStates.get` | `prestashop.api.orderStates.get` | `read` | Read a single order state by ID. |
+| `orderStates.list` | `prestashop.api.orderStates.list` | `read` | List order states by page or ID range. |
+| `orderStates.remove` | `prestashop.api.orderStates.remove` | `destructive` | Delete a order state. |
+| `orderStates.replace` | `prestashop.api.orderStates.replace` | `destructive` | Replace a order state. Supply the writable fields from the shop schema. |
+| `orderStates.update` | `prestashop.api.orderStates.update` | `destructive` | Update a order state. Supply the writable fields from the shop schema. |
+| `priceRanges.create` | `prestashop.api.priceRanges.create` | `destructive` | Create a price range. Supply the writable fields from the shop schema. |
+| `priceRanges.get` | `prestashop.api.priceRanges.get` | `read` | Read a single price range by ID. |
+| `priceRanges.list` | `prestashop.api.priceRanges.list` | `read` | List price ranges by page or ID range. |
+| `priceRanges.remove` | `prestashop.api.priceRanges.remove` | `destructive` | Delete a price range. |
+| `priceRanges.replace` | `prestashop.api.priceRanges.replace` | `destructive` | Replace a price range. Supply the writable fields from the shop schema. |
+| `priceRanges.update` | `prestashop.api.priceRanges.update` | `destructive` | Update a price range. Supply the writable fields from the shop schema. |
+| `products.create` | `prestashop.api.products.create` | `write` | Create a product. Supply the writable fields from the shop schema. |
+| `products.get` | `prestashop.api.products.get` | `read` | Read a single product by ID. |
+| `products.list` | `prestashop.api.products.list` | `read` | List products by page or ID range. |
+| `products.remove` | `prestashop.api.products.remove` | `destructive` | Delete a product. |
+| `products.replace` | `prestashop.api.products.replace` | `destructive` | Replace a product. Supply the writable fields from the shop schema. |
+| `products.update` | `prestashop.api.products.update` | `write` | Update a product. Supply the writable fields from the shop schema. |
+| `productSuppliers.create` | `prestashop.api.productSuppliers.create` | `write` | Create a product supplier. Supply the writable fields from the shop schema. |
+| `productSuppliers.get` | `prestashop.api.productSuppliers.get` | `read` | Read a single product supplier by ID. |
+| `productSuppliers.list` | `prestashop.api.productSuppliers.list` | `read` | List product suppliers by page or ID range. |
+| `productSuppliers.remove` | `prestashop.api.productSuppliers.remove` | `destructive` | Delete a product supplier. |
+| `productSuppliers.replace` | `prestashop.api.productSuppliers.replace` | `destructive` | Replace a product supplier. Supply the writable fields from the shop schema. |
+| `productSuppliers.update` | `prestashop.api.productSuppliers.update` | `write` | Update a product supplier. Supply the writable fields from the shop schema. |
+| `shopGroups.create` | `prestashop.api.shopGroups.create` | `destructive` | Create a shop group. Supply the writable fields from the shop schema. |
+| `shopGroups.get` | `prestashop.api.shopGroups.get` | `read` | Read a single shop group by ID. |
+| `shopGroups.list` | `prestashop.api.shopGroups.list` | `read` | List shop groups by page or ID range. |
+| `shopGroups.remove` | `prestashop.api.shopGroups.remove` | `destructive` | Delete a shop group. |
+| `shopGroups.replace` | `prestashop.api.shopGroups.replace` | `destructive` | Replace a shop group. Supply the writable fields from the shop schema. |
+| `shopGroups.update` | `prestashop.api.shopGroups.update` | `destructive` | Update a shop group. Supply the writable fields from the shop schema. |
+| `shops.create` | `prestashop.api.shops.create` | `destructive` | Create a shop. Supply the writable fields from the shop schema. |
+| `shops.get` | `prestashop.api.shops.get` | `read` | Read a single shop by ID. |
+| `shops.list` | `prestashop.api.shops.list` | `read` | List shops by page or ID range. |
+| `shops.remove` | `prestashop.api.shops.remove` | `destructive` | Delete a shop. |
+| `shops.replace` | `prestashop.api.shops.replace` | `destructive` | Replace a shop. Supply the writable fields from the shop schema. |
+| `shops.update` | `prestashop.api.shops.update` | `destructive` | Update a shop. Supply the writable fields from the shop schema. |
+| `shopUrls.create` | `prestashop.api.shopUrls.create` | `destructive` | Create a shop url. Supply the writable fields from the shop schema. |
+| `shopUrls.get` | `prestashop.api.shopUrls.get` | `read` | Read a single shop url by ID. |
+| `shopUrls.list` | `prestashop.api.shopUrls.list` | `read` | List shop urls by page or ID range. |
+| `shopUrls.remove` | `prestashop.api.shopUrls.remove` | `destructive` | Delete a shop url. |
+| `shopUrls.replace` | `prestashop.api.shopUrls.replace` | `destructive` | Replace a shop url. Supply the writable fields from the shop schema. |
+| `shopUrls.update` | `prestashop.api.shopUrls.update` | `destructive` | Update a shop url. Supply the writable fields from the shop schema. |
+| `specificPriceRules.create` | `prestashop.api.specificPriceRules.create` | `destructive` | Create a specific price rule. Supply the writable fields from the shop schema. |
+| `specificPriceRules.get` | `prestashop.api.specificPriceRules.get` | `read` | Read a single specific price rule by ID. |
+| `specificPriceRules.list` | `prestashop.api.specificPriceRules.list` | `read` | List specific price rules by page or ID range. |
+| `specificPriceRules.remove` | `prestashop.api.specificPriceRules.remove` | `destructive` | Delete a specific price rule. |
+| `specificPriceRules.replace` | `prestashop.api.specificPriceRules.replace` | `destructive` | Replace a specific price rule. Supply the writable fields from the shop schema. |
+| `specificPriceRules.update` | `prestashop.api.specificPriceRules.update` | `destructive` | Update a specific price rule. Supply the writable fields from the shop schema. |
+| `specificPrices.create` | `prestashop.api.specificPrices.create` | `destructive` | Create a specific price. Supply the writable fields from the shop schema. |
+| `specificPrices.get` | `prestashop.api.specificPrices.get` | `read` | Read a single specific price by ID. |
+| `specificPrices.list` | `prestashop.api.specificPrices.list` | `read` | List specific prices by page or ID range. |
+| `specificPrices.remove` | `prestashop.api.specificPrices.remove` | `destructive` | Delete a specific price. |
+| `specificPrices.replace` | `prestashop.api.specificPrices.replace` | `destructive` | Replace a specific price. Supply the writable fields from the shop schema. |
+| `specificPrices.update` | `prestashop.api.specificPrices.update` | `destructive` | Update a specific price. Supply the writable fields from the shop schema. |
+| `states.create` | `prestashop.api.states.create` | `write` | Create a state. Supply the writable fields from the shop schema. |
+| `states.get` | `prestashop.api.states.get` | `read` | Read a single state by ID. |
+| `states.list` | `prestashop.api.states.list` | `read` | List states by page or ID range. |
+| `states.remove` | `prestashop.api.states.remove` | `destructive` | Delete a state. |
+| `states.replace` | `prestashop.api.states.replace` | `destructive` | Replace a state. Supply the writable fields from the shop schema. |
+| `states.update` | `prestashop.api.states.update` | `write` | Update a state. Supply the writable fields from the shop schema. |
+| `stockAvailables.get` | `prestashop.api.stockAvailables.get` | `read` | Read a single stock available by ID. |
+| `stockAvailables.list` | `prestashop.api.stockAvailables.list` | `read` | List stock availables by page or ID range. |
+| `stockAvailables.replace` | `prestashop.api.stockAvailables.replace` | `destructive` | Replace a stock available. Supply the writable fields from the shop schema. |
+| `stockAvailables.update` | `prestashop.api.stockAvailables.update` | `destructive` | Update a stock available. Supply the writable fields from the shop schema. |
+| `stocks.get` | `prestashop.api.stocks.get` | `read` | Read a single stock by ID. |
+| `stocks.list` | `prestashop.api.stocks.list` | `read` | List stocks by page or ID range. |
+| `stores.create` | `prestashop.api.stores.create` | `write` | Create a store. Supply the writable fields from the shop schema. |
+| `stores.get` | `prestashop.api.stores.get` | `read` | Read a single store by ID. |
+| `stores.list` | `prestashop.api.stores.list` | `read` | List stores by page or ID range. |
+| `stores.remove` | `prestashop.api.stores.remove` | `destructive` | Delete a store. |
+| `stores.replace` | `prestashop.api.stores.replace` | `destructive` | Replace a store. Supply the writable fields from the shop schema. |
+| `stores.update` | `prestashop.api.stores.update` | `write` | Update a store. Supply the writable fields from the shop schema. |
+| `suppliers.create` | `prestashop.api.suppliers.create` | `write` | Create a supplier. Supply the writable fields from the shop schema. |
+| `suppliers.get` | `prestashop.api.suppliers.get` | `read` | Read a single supplier by ID. |
+| `suppliers.list` | `prestashop.api.suppliers.list` | `read` | List suppliers by page or ID range. |
+| `suppliers.remove` | `prestashop.api.suppliers.remove` | `destructive` | Delete a supplier. |
+| `suppliers.replace` | `prestashop.api.suppliers.replace` | `destructive` | Replace a supplier. Supply the writable fields from the shop schema. |
+| `suppliers.update` | `prestashop.api.suppliers.update` | `write` | Update a supplier. Supply the writable fields from the shop schema. |
+| `tags.create` | `prestashop.api.tags.create` | `write` | Create a tag. Supply the writable fields from the shop schema. |
+| `tags.get` | `prestashop.api.tags.get` | `read` | Read a single tag by ID. |
+| `tags.list` | `prestashop.api.tags.list` | `read` | List tags by page or ID range. |
+| `tags.remove` | `prestashop.api.tags.remove` | `destructive` | Delete a tag. |
+| `tags.replace` | `prestashop.api.tags.replace` | `destructive` | Replace a tag. Supply the writable fields from the shop schema. |
+| `tags.update` | `prestashop.api.tags.update` | `write` | Update a tag. Supply the writable fields from the shop schema. |
+| `taxes.create` | `prestashop.api.taxes.create` | `destructive` | Create a tax. Supply the writable fields from the shop schema. |
+| `taxes.get` | `prestashop.api.taxes.get` | `read` | Read a single tax by ID. |
+| `taxes.list` | `prestashop.api.taxes.list` | `read` | List taxes by page or ID range. |
+| `taxes.remove` | `prestashop.api.taxes.remove` | `destructive` | Delete a tax. |
+| `taxes.replace` | `prestashop.api.taxes.replace` | `destructive` | Replace a tax. Supply the writable fields from the shop schema. |
+| `taxes.update` | `prestashop.api.taxes.update` | `destructive` | Update a tax. Supply the writable fields from the shop schema. |
+| `taxRuleGroups.create` | `prestashop.api.taxRuleGroups.create` | `destructive` | Create a tax rule group. Supply the writable fields from the shop schema. |
+| `taxRuleGroups.get` | `prestashop.api.taxRuleGroups.get` | `read` | Read a single tax rule group by ID. |
+| `taxRuleGroups.list` | `prestashop.api.taxRuleGroups.list` | `read` | List tax rule groups by page or ID range. |
+| `taxRuleGroups.remove` | `prestashop.api.taxRuleGroups.remove` | `destructive` | Delete a tax rule group. |
+| `taxRuleGroups.replace` | `prestashop.api.taxRuleGroups.replace` | `destructive` | Replace a tax rule group. Supply the writable fields from the shop schema. |
+| `taxRuleGroups.update` | `prestashop.api.taxRuleGroups.update` | `destructive` | Update a tax rule group. Supply the writable fields from the shop schema. |
+| `taxRules.create` | `prestashop.api.taxRules.create` | `destructive` | Create a tax rule. Supply the writable fields from the shop schema. |
+| `taxRules.get` | `prestashop.api.taxRules.get` | `read` | Read a single tax rule by ID. |
+| `taxRules.list` | `prestashop.api.taxRules.list` | `read` | List tax rules by page or ID range. |
+| `taxRules.remove` | `prestashop.api.taxRules.remove` | `destructive` | Delete a tax rule. |
+| `taxRules.replace` | `prestashop.api.taxRules.replace` | `destructive` | Replace a tax rule. Supply the writable fields from the shop schema. |
+| `taxRules.update` | `prestashop.api.taxRules.update` | `destructive` | Update a tax rule. Supply the writable fields from the shop schema. |
+| `warehouses.create` | `prestashop.api.warehouses.create` | `write` | Create a warehouse. Supply the writable fields from the shop schema. |
+| `warehouses.get` | `prestashop.api.warehouses.get` | `read` | Read a single warehouse by ID. |
+| `warehouses.list` | `prestashop.api.warehouses.list` | `read` | List warehouses by page or ID range. |
+| `warehouses.replace` | `prestashop.api.warehouses.replace` | `destructive` | Replace a warehouse. Supply the writable fields from the shop schema. |
+| `warehouses.update` | `prestashop.api.warehouses.update` | `write` | Update a warehouse. Supply the writable fields from the shop schema. |
+| `weightRanges.create` | `prestashop.api.weightRanges.create` | `write` | Create a weight range. Supply the writable fields from the shop schema. |
+| `weightRanges.get` | `prestashop.api.weightRanges.get` | `read` | Read a single weight range by ID. |
+| `weightRanges.list` | `prestashop.api.weightRanges.list` | `read` | List weight ranges by page or ID range. |
+| `weightRanges.remove` | `prestashop.api.weightRanges.remove` | `destructive` | Delete a weight range. |
+| `weightRanges.replace` | `prestashop.api.weightRanges.replace` | `destructive` | Replace a weight range. Supply the writable fields from the shop schema. |
+| `weightRanges.update` | `prestashop.api.weightRanges.update` | `write` | Update a weight range. Supply the writable fields from the shop schema. |
+| `zones.create` | `prestashop.api.zones.create` | `write` | Create a zone. Supply the writable fields from the shop schema. |
+| `zones.get` | `prestashop.api.zones.get` | `read` | Read a single zone by ID. |
+| `zones.list` | `prestashop.api.zones.list` | `read` | List zones by page or ID range. |
+| `zones.remove` | `prestashop.api.zones.remove` | `destructive` | Delete a zone. |
+| `zones.replace` | `prestashop.api.zones.replace` | `destructive` | Replace a zone. Supply the writable fields from the shop schema. |
+| `zones.update` | `prestashop.api.zones.update` | `write` | Update a zone. Supply the writable fields from the shop schema. |
+
+## Auth
+
+On PrestaShop 9.0 or later, enable the webservice in Advanced Parameters, Webservice.
+
+## Webhooks
+
+No webhooks.
+
+## Reference
+
+Full docs, types, and examples: https://docs.corsair.dev/plugins/prestashop
+
+## License
+
+Apache-2.0

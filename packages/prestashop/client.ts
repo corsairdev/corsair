@@ -129,7 +129,7 @@ export async function send(
 		'resource' in route && fields.body && typeof fields.body === 'object'
 			? serialize(route.resource, fields.body, args.id)
 			: undefined;
-	delete fields.body;
+	fields.body = undefined;
 	if (body) headers.set('Content-Type', 'application/xml');
 	for (const [k, value] of Object.entries(fields)) {
 		if (value === undefined || value === null) continue;

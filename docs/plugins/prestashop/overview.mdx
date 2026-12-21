@@ -1,0 +1,135 @@
+---
+title: "PrestaShop plugin"
+sidebarTitle: "Overview"
+description: "Manage PrestaShop catalog, order, inventory, customer, tax and store records with XML writes and JSON reads."
+---
+
+Use **PrestaShop** through Corsair: one client, typed API calls.
+
+On PrestaShop 9.0 or later, enable the webservice in Advanced Parameters, Webservice. Create a key with GET access to products and each resource you need. Set baseUrl to the storefront root, including its installation directory. Use HTTPS except on loopback. Lists return IDs by default. Pass display equal to full for records, and use limit values such as 0,20 then 20,20 for pages. Use filter[id] for one ID or a bracketed range. The shop must forward the Authorization header. Writes convert body fields to XML. Use a map of numeric language IDs for translated values. Check the resource schema on your shop for mandatory fields. PUT replaces the resource and PATCH changes selected fields. Nested associations require separate resource calls. The core webservice does not define a signed outbound webhook. Unsigned module callbacks stay out. See the [API reference](https://devdocs.prestashop-project.org/9/webservice/getting-started/).
+
+**What you get:**
+
+- 281 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/prestashop better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/prestashop better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/prestashop better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/prestashop better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { prestashop } from '@corsair-dev/prestashop';
+
+export const corsair = createCorsair({
+	plugins: [
+		prestashop({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the PrestaShop credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+prestashop({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'prestashop',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List products by page or ID range.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.prestashop.api.products.list({ limit: '0,1' });
+```
+
+
+**`addresses.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.prestashop.api.addresses.create({
+	body: { name: 'Store record' },
+});
+```
+
+
+See the full list on the [API](/plugins/prestashop/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/prestashop/api">
+    Every `prestashop.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
