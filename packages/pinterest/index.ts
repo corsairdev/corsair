@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	pinterestEndpointMeta as generatedEndpointMeta,
@@ -25,8 +26,8 @@ import { errorHandlers } from './error-handlers';
 import { PinterestSchema } from './schema';
 
 export type PinterestPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
-	/** Override the requested Pinterest OAuth scopes. */
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/** Override the scopes for your own Pinterest app. */
 	scopes?: string[];
 	/** A Pinterest OAuth access token for manual authentication. */
 	key?: string;
@@ -39,10 +40,11 @@ export type PinterestPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof pinterestEndpointsNested>;
 };
 
-/** OAuth authorization code with your own Pinterest app (`oauth_2`), or a manually issued access token (`api_key`). */
+/** Sign in with Corsair’s app or your own, or supply a Pinterest access token locally. */
 export const pinterestAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type PinterestContext = CorsairPluginContext<
@@ -100,7 +102,18 @@ export const PINTEREST_DEFAULT_SCOPES = [
 	'user_accounts:read',
 	'user_accounts:write',
 ] as const;
-const defaultScopes = PINTEREST_DEFAULT_SCOPES;
+// Hub registers this subset for publishing, reporting, campaigns and catalogs.
+const managedScopes = [
+	'ads:read',
+	'ads:write',
+	'boards:read',
+	'boards:write',
+	'catalogs:read',
+	'catalogs:write',
+	'pins:read',
+	'pins:write',
+	'user_accounts:read',
+] as const;
 // Pinterest reads one comma-separated `scope` value; core joins list entries with spaces,
 // so the list goes out as a single entry.
 
@@ -173,6 +186,10 @@ export function pinterest<
 			incomingOptions.authType ??
 			(incomingOptions.key ? 'api_key' : defaultAuthType),
 	} as PinterestPluginOptions & T & { authType: PinterestAuthTypeFor<T> };
+	const scopes =
+		options.authType === 'managed'
+			? managedScopes
+			: (options.scopes ?? PINTEREST_DEFAULT_SCOPES);
 	return {
 		id: 'pinterest',
 		schema: PinterestSchema,
@@ -186,7 +203,7 @@ export function pinterest<
 			authUrl: 'https://www.pinterest.com/oauth/',
 			tokenUrl,
 			tokenAuthMethod: 'basic',
-			scopes: [(options.scopes ?? [...defaultScopes]).join(',')],
+			scopes: [scopes.join(',')],
 		},
 		endpointMeta: pinterestEndpointMeta,
 		endpointSchemas: pinterestEndpointSchemas,
@@ -211,6 +228,19 @@ export function pinterest<
 		keyBuilder: async (ctx: PinterestKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source !== 'endpoint') return '';
+			if (ctx.authType === 'managed') {
+				if (!ctx.keys) throw new AuthMissingError('pinterest', 'managed');
+				if (isDefaultTenant && options.baseUrl?.trim()) {
+					throw new Error(
+						'Managed Pinterest sign-in requires the production API.',
+					);
+				}
+				return resolveManagedAccessToken(ctx, 'pinterest');
+			}
+			// Core can omit authType when there is no database.
+			if (options.authType === 'managed') {
+				throw new AuthMissingError('pinterest', 'managed');
+			}
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'pinterest',

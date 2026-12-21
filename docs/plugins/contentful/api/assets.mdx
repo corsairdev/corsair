@@ -1,0 +1,717 @@
+---
+title: "Contentful API: Assets"
+sidebarTitle: "Assets"
+description: "Contentful API reference for Assets: 10 `contentful.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Contentful API reference](/plugins/contentful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`assets.archive`
+
+Archive a asset at the specified version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.assets.archive({
+	spaceId: 'demo',
+	environmentId: 'master',
+	assetId: 'sample',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `assetId` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, any>` | Yes | — |
+| `metadata` | `object` | No | — |
+| `sys` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  tags?: any[] | null
+}
+```
+</Accordion>
+
+<Accordion title="sys full type">
+
+```text
+{
+  id?: string,
+  type?: string,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`assets.create`
+
+Create a draft asset with an automatically generated ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentful.api.assets.create({
+	spaceId: 'demo',
+	environmentId: 'master',
+	body: {
+		fields: {
+			title: { 'en-US': 'Guide' },
+			file: {
+				'en-US': {
+					fileName: 'guide.pdf',
+					contentType: 'application/pdf',
+					uploadFrom: {
+						sys: { type: 'Link', linkType: 'Upload', id: 'upload-id' },
+					},
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fields: {
+    title: Record<string, string>,
+    description?: Record<string, string>,
+    file: Record<string, {
+      fileName: string,
+      contentType: string,
+      upload: string
+    } | {
+      fileName: string,
+      contentType: string,
+      uploadFrom: {
+        sys: {
+          type: Link,
+          linkType: Upload,
+          id: string
+        }
+      }
+    } | {
+      fileName: string,
+      contentType: string,
+      url: string,
+      details?: Record<string, JsonValue>
+    }>
+  },
+  metadata?: {
+    tags?: {
+      sys: {
+        id: string,
+        type: Link,
+        linkType: Tag
+      }
+    }[],
+    concepts?: {
+      sys: {
+        id: string,
+        type: Link,
+        linkType: TaxonomyConcept
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+| `fields` | `Record<string, any>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: Asset,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`assets.delete`
+
+Permanently delete the asset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.assets.delete({
+	spaceId: 'demo',
+	environmentId: 'master',
+	assetId: 'sample',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `assetId` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`assets.get`
+
+Get a management asset by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentful.api.assets.get({ spaceId: 'demo', environmentId: 'master', assetId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `assetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+| `fields` | `Record<string, any>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: Asset,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List assets in the management environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentful.api.assets.list({
+	spaceId: 'demo',
+	environmentId: 'master',
+	limit: 10,
+	skip: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `skip` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `query` | `string` | No | — |
+| `order` | `string` | No | — |
+| `filters` | `Record<string, string \| boolean \| number>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `limit` | `number \| string` | Yes | — |
+| `skip` | `number \| string` | Yes | — |
+| `total` | `number \| string` | Yes | — |
+| `includes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: Asset,
+    version?: number | string | null,
+    updatedAt?: string | null,
+    publishedVersion?: number | string | null
+  },
+  fields: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="includes full type">
+
+```text
+{
+  Entry?: {
+    sys: {
+      id: string,
+      type: Entry,
+      version?: number | string | null,
+      updatedAt?: string | null,
+      publishedVersion?: number | string | null
+    },
+    fields: Record<string, any>
+  }[],
+  Asset?: {
+    sys: {
+      id: string,
+      type: Asset,
+      version?: number | string | null,
+      updatedAt?: string | null,
+      publishedVersion?: number | string | null
+    },
+    fields: Record<string, any>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process
+
+`assets.process`
+
+Start processing a previously uploaded asset file for one locale.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.assets.process({
+	spaceId: 'demo',
+	environmentId: 'master',
+	assetId: 'sample',
+	locale: 'en-US',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `assetId` | `string` | Yes | — |
+| `locale` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## publish
+
+`assets.publish`
+
+Publish a asset at the specified version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.assets.publish({
+	spaceId: 'demo',
+	environmentId: 'master',
+	assetId: 'sample',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `assetId` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, any>` | Yes | — |
+| `metadata` | `object` | No | — |
+| `sys` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  tags?: any[] | null
+}
+```
+</Accordion>
+
+<Accordion title="sys full type">
+
+```text
+{
+  id?: string,
+  type?: string,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`assets.unarchive`
+
+Unarchive a asset at the specified version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.assets.unarchive({
+	spaceId: 'demo',
+	environmentId: 'master',
+	assetId: 'sample',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `assetId` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, any>` | Yes | — |
+| `metadata` | `object` | No | — |
+| `sys` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  tags?: any[] | null
+}
+```
+</Accordion>
+
+<Accordion title="sys full type">
+
+```text
+{
+  id?: string,
+  type?: string,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unpublish
+
+`assets.unpublish`
+
+Unpublish a asset at the specified version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.assets.unpublish({
+	spaceId: 'demo',
+	environmentId: 'master',
+	assetId: 'sample',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `assetId` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, any>` | Yes | — |
+| `metadata` | `object` | No | — |
+| `sys` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  tags?: any[] | null
+}
+```
+</Accordion>
+
+<Accordion title="sys full type">
+
+```text
+{
+  id?: string,
+  type?: string,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`assets.update`
+
+Replace a asset using its current sys.version. Include all fields and locales.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.assets.update({
+	spaceId: 'demo',
+	environmentId: 'master',
+	assetId: 'sample',
+	body: {
+		fields: {
+			title: { 'en-US': 'Guide' },
+			file: {
+				'en-US': {
+					fileName: 'guide.pdf',
+					contentType: 'application/pdf',
+					uploadFrom: {
+						sys: { type: 'Link', linkType: 'Upload', id: 'upload-id' },
+					},
+				},
+			},
+		},
+	},
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `assetId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `version` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fields: {
+    title: Record<string, string>,
+    description?: Record<string, string>,
+    file: Record<string, {
+      fileName: string,
+      contentType: string,
+      upload: string
+    } | {
+      fileName: string,
+      contentType: string,
+      uploadFrom: {
+        sys: {
+          type: Link,
+          linkType: Upload,
+          id: string
+        }
+      }
+    } | {
+      fileName: string,
+      contentType: string,
+      url: string,
+      details?: Record<string, JsonValue>
+    }>
+  },
+  metadata?: {
+    tags?: {
+      sys: {
+        id: string,
+        type: Link,
+        linkType: Tag
+      }
+    }[],
+    concepts?: {
+      sys: {
+        id: string,
+        type: Link,
+        linkType: TaxonomyConcept
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+| `fields` | `Record<string, any>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: Asset,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -15,6 +15,7 @@ import { parse as parseYaml } from 'yaml';
 //     check:
 //       op: models.list              # a free read that needs the key
 //       refused: { status: 403, says: api key not found }  # only when a bad key isn't answered with 401
+//       paid: true                   # no read is free: this one uses the person's credits or quota with the app
 
 export type ConnectField = {
 	/** Calls fail without it, so a form can't be sent until it is filled in. */
@@ -40,6 +41,11 @@ export type ConnectCheck = {
 	args?: Record<string, unknown>;
 	/** How the app answers a bad key, when that isn't a plain 401. No `status`: it answers 200 and says so in the body. */
 	refused?: { status?: number; says: string };
+	/**
+	 * The read uses the person's credits or quota with the app. A form says so and makes it once, when the key is saved;
+	 * nothing repeats it. Only for an app with no free read, with the cheapest one it has.
+	 */
+	paid?: true;
 };
 
 export type PluginConnect = {
@@ -228,6 +234,10 @@ function checkProblems(check: unknown, api: Operation[]): string[] {
 	if (!isMap(check)) return ['connect.check must be a mapping'];
 	if ('none' in check && 'op' in check)
 		return ['connect.check has both none and op: keep one'];
+	if ('none' in check && 'paid' in check)
+		return [
+			'connect.check.paid describes an op, and none has no call to pay for',
+		];
 	if ('none' in check)
 		return typeof check.none === 'string' &&
 			check.none.trim() !== '' &&
@@ -249,6 +259,8 @@ function checkProblems(check: unknown, api: Operation[]): string[] {
 		problems.push(
 			`connect.check.op "${op.shortPath}" also needs ${missing.join(', ')}`,
 		);
+	if (check.paid !== undefined && check.paid !== true)
+		problems.push('connect.check.paid is true or left out');
 	const { refused } = check;
 	if (
 		refused !== undefined &&

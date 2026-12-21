@@ -112,13 +112,15 @@ export type PluginConnect = {
 	fields?: Record<string, PluginConnectField>;
 	/** Fields that sign in by themselves, such as an app's ID and secret: the form takes the key or all of these. */
 	instead_of_key?: string[];
-	/** A free read that needs the key, or `none`: why a key can't be tried. */
+	/** A read that needs the key, or `none`: why a key can't be tried. */
 	check?:
 		| {
 				op: string;
 				args?: Record<string, unknown>;
 				/** How the app answers a bad key, when that isn't 401. */
 				refused?: { status?: number; says: string };
+				/** It uses the person's credits or quota: make it once, when the key is saved, and say so first. */
+				paid?: true;
 		  }
 		| { none: string };
 };
