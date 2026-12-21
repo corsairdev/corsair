@@ -352,7 +352,16 @@ async function buildPluginEntry(
 
 	let category: string | undefined;
 	try {
-		category = catalogCategory(docsConfig, authTypes, registry, pluginId);
+		category = catalogCategory(
+			docsConfig,
+			{
+				source: entrySource,
+				selected: plugin.options?.authType ?? defaultAuthType,
+				config: plugin.authConfig,
+			},
+			registry,
+			pluginId,
+		);
 	} catch (error) {
 		return {
 			error:

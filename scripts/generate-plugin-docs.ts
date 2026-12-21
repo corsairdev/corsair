@@ -2348,7 +2348,7 @@ function readYamlCategories(
  * `webhooks/<slug>` pages in order) go in a hidden tab of their own
  * (`syncPluginReferenceTab`), not under the plugin's entry.
  */
-function syncPluginDocsJson(
+export function syncPluginDocsJson(
 	repoRoot: string,
 	pluginId: string,
 	displayGroupTitle: string,
@@ -2387,15 +2387,16 @@ function syncPluginDocsJson(
 	}
 
 	const originalNavJson = JSON.stringify(doc.navigation);
-	const { categories, plugins: categoryMap } = readPluginCategories(repoRoot);
+	const registry = readPluginCategories(repoRoot);
+	const { categories } = registry;
 	// plugin-docs.yaml `category:` wins over the map, as in the catalog.
 	const yamlCategories = pluginsTab.groups
-		? readYamlCategories(repoRoot, { categories, plugins: categoryMap })
+		? readYamlCategories(repoRoot, registry)
 		: {};
 	const categoryOf = (id: string) =>
 		id === pluginId && yamlCategory?.trim()
 			? yamlCategory.trim()
-			: (yamlCategories[id] ?? categoryMap[id]);
+			: (yamlCategories[id] ?? catalogCategory({}, null, registry, id));
 	// docs.json from before the Plugins tab was split by category.
 	groupPluginsTabByCategory(pluginsTab, categories, categoryOf);
 	const newEntry: DocsNavEntry =
@@ -2509,7 +2510,7 @@ export async function generatePluginDocsForEntry(
 	try {
 		category = catalogCategory(
 			docsConfig,
-			!authTypes.length && selected ? [selected] : authTypes,
+			{ source: entrySource, selected, config: plugin.authConfig },
 			readPluginCategories(root),
 			pluginId,
 		);

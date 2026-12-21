@@ -45,31 +45,38 @@ describe('plugin-categories.json', () => {
 	});
 });
 
+const noAuth = { source: '' };
+const keyed = { source: '', selected: 'api_key' };
+const oauth = { source: '', selected: 'oauth_2' };
+
 it('groups explicit public sources separately without moving mixed-access apps', () => {
 	assert.equal(
 		file.categories.find((c) => c.id === 'publicdata')?.label,
 		'Public Data APIs',
 	);
 	assert.equal(
-		catalogCategory({ credentialFree: true, category: 'developer' }, []),
+		catalogCategory({ credentialFree: true, category: 'developer' }, noAuth),
 		'publicdata',
 	);
-	assert.equal(catalogCategory({ category: 'developer' }, []), 'developer');
-	assert.equal(catalogCategory({ category: 'data' }, ['api_key']), 'data');
-	assert.equal(catalogCategory({}, []), undefined);
-	assert.equal(catalogCategory({ category: '  ' }, []), undefined);
-	assert.equal(catalogCategory({ category: ' crm ' }, ['oauth_2']), 'crm');
+	assert.equal(catalogCategory({ category: 'developer' }, noAuth), 'developer');
+	assert.equal(catalogCategory({ category: 'data' }, keyed), 'data');
+	assert.equal(catalogCategory({}, noAuth), undefined);
+	assert.equal(catalogCategory({ category: '  ' }, noAuth), undefined);
+	assert.equal(catalogCategory({ category: ' crm ' }, oauth), 'crm');
 	assert.throws(
 		() =>
-			catalogCategory({ credentialFree: true, recommendedAuth: 'managed' }, []),
+			catalogCategory(
+				{ credentialFree: true, recommendedAuth: 'managed' },
+				noAuth,
+			),
 		/account authentication/,
 	);
 	assert.throws(
-		() => catalogCategory({ credentialFree: true }, ['oauth_2']),
+		() => catalogCategory({ credentialFree: true }, oauth),
 		/account authentication/,
 	);
 	assert.throws(
-		() => catalogCategory({ category: 'publicdata', connect: {} }, []),
+		() => catalogCategory({ category: 'publicdata', connect: {} }, noAuth),
 		/account authentication/,
 	);
 });
@@ -81,12 +88,12 @@ it('checks map fallbacks and leaves unverifiable legacy entries out of the publi
 	};
 	for (const docs of [{}, { category: 'misspelled' }]) {
 		assert.throws(
-			() => catalogCategory(docs, ['api_key'], registry, 'demo'),
+			() => catalogCategory(docs, keyed, registry, 'demo'),
 			/account authentication/,
 		);
 	}
 	assert.equal(
-		catalogCategory({ category: 'crm' }, ['api_key'], registry, 'demo'),
+		catalogCategory({ category: 'crm' }, keyed, registry, 'demo'),
 		'crm',
 	);
 	assert.equal(catalogCategory({}, null, registry, 'demo'), 'other');
@@ -95,7 +102,7 @@ it('checks map fallbacks and leaves unverifiable legacy entries out of the publi
 		'other',
 	);
 	assert.equal(catalogCategory({ credentialFree: true }, null), 'other');
-	assert.equal(catalogCategory({}, [], registry, 'demo'), 'publicdata');
+	assert.equal(catalogCategory({}, noAuth, registry, 'demo'), 'publicdata');
 });
 
 it('invalid public settings return a per-plugin error before touching existing pages', async (t) => {
@@ -134,4 +141,84 @@ it('invalid public settings return a per-plugin error before touching existing p
 		fs.readFileSync(path.join(out, 'overview.mdx'), 'utf8'),
 		'original',
 	);
+});
+
+it('refuses managed and other non-display authentication in public categories', () => {
+	const registry = {
+		categories: file.categories,
+		plugins: { demo: 'publicdata' },
+	};
+	for (const auth of [
+		{ source: "type Options = {authType?: PickAuth<'managed'>}" },
+		{ source: "type Options = {authType?: PickAuth<'managed_pricing'>}" },
+		{ source: '', selected: 'managed' },
+		{ source: '', selected: 'managed_pricing' },
+		{ source: '', config: { managed: {} } },
+	]) {
+		assert.throws(
+			() => catalogCategory({ credentialFree: true }, auth),
+			/account authentication/,
+		);
+		assert.throws(
+			() => catalogCategory({}, auth, registry, 'demo'),
+			/account authentication/,
+		);
+		assert.equal(
+			catalogCategory({ category: 'data' }, auth, registry, 'demo'),
+			'data',
+		);
+	}
+	assert.equal(
+		catalogCategory(
+			{ credentialFree: true },
+			{ source: "/** Example: PickAuth<'api_key'> */" },
+		),
+		'publicdata',
+	);
+});
+
+it('does not promote a missing plugin during legacy sidebar migration', async (t) => {
+	const { syncPluginDocsJson } = await import('./generate-plugin-docs.ts');
+	const root = fs.mkdtempSync(path.join(tmpdir(), 'legacy-public-'));
+	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+	for (const dir of ['scripts', 'packages', 'docs/plugins/verified']) {
+		fs.mkdirSync(path.join(root, dir), { recursive: true });
+	}
+	fs.writeFileSync(
+		path.join(root, 'scripts/plugin-categories.json'),
+		JSON.stringify({
+			categories: file.categories,
+			plugins: { absent: 'publicdata' },
+		}),
+	);
+	fs.writeFileSync(
+		path.join(root, 'docs/plugins/verified/overview.mdx'),
+		'verified',
+	);
+	const nav = path.join(root, 'docs/docs.json');
+	fs.writeFileSync(
+		nav,
+		JSON.stringify({
+			navigation: {
+				tabs: [
+					{
+						tab: 'Plugins',
+						groups: [{ group: 'Plugins', pages: ['plugins/absent/overview'] }],
+					},
+				],
+			},
+		}),
+	);
+	syncPluginDocsJson(root, 'verified', 'Verified', undefined, 'publicdata');
+	const { anchors } = JSON.parse(fs.readFileSync(nav, 'utf8')).navigation
+		.tabs[0] as { anchors: { anchor: string; groups: object[] }[] };
+	const publicGroup = anchors.find((a) => a.anchor === 'Public Data APIs');
+	const other = anchors.find((a) => a.anchor === 'Other');
+	assert.ok(
+		JSON.stringify(publicGroup?.groups).includes('plugins/verified/overview'),
+	);
+	assert.ok(
+		!JSON.stringify(publicGroup?.groups).includes('plugins/absent/overview'),
+	);
+	assert.ok(JSON.stringify(other?.groups).includes('plugins/absent/overview'));
 });
