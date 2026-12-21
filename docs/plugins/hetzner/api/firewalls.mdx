@@ -1,0 +1,654 @@
+---
+title: "Hetzner Cloud API: Firewalls"
+sidebarTitle: "Firewalls"
+description: "Hetzner Cloud API reference for Firewalls: 11 `hetzner.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hetzner Cloud API reference](/plugins/hetzner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyFirewallToResources
+
+`firewalls.applyFirewallToResources`
+
+Apply to Resources.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hetzner.api.firewalls.applyFirewallToResources({
+	id: 1,
+	body: {
+		apply_to: [{ type: 'server' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  apply_to: {
+    type: server | label_selector,
+    server?: {
+      id: number
+    },
+    label_selector?: {
+      selector: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  id?: JsonValue | null,
+  status?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFirewall
+
+`firewalls.createFirewall`
+
+Create a Firewall.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hetzner.api.firewalls.createFirewall({
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  labels?: Record<string, JsonValue>,
+  rules?: {
+    description?: string,
+    direction: in | out,
+    source_ips?: string[],
+    destination_ips?: string[],
+    protocol: tcp | udp | icmp | esp | gre,
+    port?: string
+  }[],
+  apply_to?: {
+    type: server | label_selector,
+    server?: {
+      id: number
+    },
+    label_selector?: {
+      selector: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firewall` | `object` | Yes | — |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="firewall full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  labels?: Record<string, JsonValue> | null,
+  created?: string | null,
+  rules?: JsonValue[] | null,
+  applied_to?: JsonValue[] | null
+}
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: JsonValue | null,
+  status?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFirewall
+
+`firewalls.deleteFirewall`
+
+Delete a Firewall.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hetzner.api.firewalls.deleteFirewall({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getFirewall
+
+`firewalls.getFirewall`
+
+Get a Firewall.
+
+**Risk:** `read`
+
+```ts
+await corsair.hetzner.api.firewalls.getFirewall({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firewall` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="firewall full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  labels?: Record<string, JsonValue> | null,
+  created?: string | null,
+  rules?: JsonValue[] | null,
+  applied_to?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFirewallsAction
+
+`firewalls.getFirewallsAction`
+
+Get an Action.
+
+**Risk:** `read`
+
+```ts
+await corsair.hetzner.api.firewalls.getFirewallsAction({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  id?: number | string | null,
+  command?: string | null,
+  status?: string | null,
+  started?: string | null,
+  finished?: string | null,
+  progress?: number | string | null,
+  resources?: JsonValue[] | null,
+  error?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFirewallActions
+
+`firewalls.listFirewallActions`
+
+List Actions for a Firewall.
+
+**Risk:** `read`
+
+```ts
+await corsair.hetzner.api.firewalls.listFirewallActions({ id: 1, page: 1, per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `sort` | `(id \| id:asc \| id:desc \| command \| command:asc \| command:desc \| status \| status:asc \| status:desc \| started \| started:asc \| started:desc \| finished \| finished:asc \| finished:desc)[]` | No | — |
+| `status` | `(running \| success \| error)[]` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  id?: JsonValue | null,
+  status?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFirewalls
+
+`firewalls.listFirewalls`
+
+List Firewalls.
+
+**Risk:** `read`
+
+```ts
+await corsair.hetzner.api.firewalls.listFirewalls({ page: 1, per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `(id \| id:asc \| id:desc \| name \| name:asc \| name:desc \| created \| created:asc \| created:desc)[]` | No | — |
+| `name` | `string` | No | — |
+| `label_selector` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firewalls` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="firewalls full type">
+
+```text
+{
+  id?: JsonValue | null,
+  name?: JsonValue | null,
+  labels?: JsonValue | null,
+  created?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFirewallsActions
+
+`firewalls.listFirewallsActions`
+
+List Actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.hetzner.api.firewalls.listFirewallsActions({ page: 1, per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number[]` | No | — |
+| `sort` | `(id \| id:asc \| id:desc \| command \| command:asc \| command:desc \| status \| status:asc \| status:desc \| started \| started:asc \| started:desc \| finished \| finished:asc \| finished:desc)[]` | No | — |
+| `status` | `(running \| success \| error)[]` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  id?: JsonValue | null,
+  status?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFirewallFromResources
+
+`firewalls.removeFirewallFromResources`
+
+Remove from Resources.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hetzner.api.firewalls.removeFirewallFromResources({
+	id: 1,
+	body: {
+		remove_from: [{ type: 'server' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  remove_from: {
+    type: server | label_selector,
+    server?: {
+      id: number
+    },
+    label_selector?: {
+      selector: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  id?: JsonValue | null,
+  status?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setFirewallRules
+
+`firewalls.setFirewallRules`
+
+Set Rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hetzner.api.firewalls.setFirewallRules({
+	id: 1,
+	body: {
+		rules: [{ direction: 'in', protocol: 'tcp' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  rules: {
+    description?: string,
+    direction: in | out,
+    source_ips?: string[],
+    destination_ips?: string[],
+    protocol: tcp | udp | icmp | esp | gre,
+    port?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  id?: JsonValue | null,
+  status?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFirewall
+
+`firewalls.updateFirewall`
+
+Update a Firewall.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hetzner.api.firewalls.updateFirewall({
+	id: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  labels?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firewall` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="firewall full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  labels?: Record<string, JsonValue> | null,
+  created?: string | null,
+  rules?: JsonValue[] | null,
+  applied_to?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
