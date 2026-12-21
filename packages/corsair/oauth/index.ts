@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import type {
 	CorsairInternalConfig,
 	CorsairPlugin,
@@ -490,6 +490,7 @@ export async function processOAuthCallback(
 		plan,
 	);
 
+	const login = randomUUID();
 	const accountKm = createAccountKeyManager({
 		authType: 'oauth_2',
 		integrationName: pluginId,
@@ -501,6 +502,7 @@ export async function processOAuthCallback(
 		// base oauth_2 setters exist and extension setters throw.
 		extraAccountFields: [...(plugin.authConfig?.oauth_2?.account ?? [])],
 		...(accountId && { account: { ref: accountId } }),
+		login,
 	});
 
 	// Publish the callback grant together so a refresh never reads half of it.
@@ -535,10 +537,7 @@ export async function processOAuthCallback(
 					pluginId,
 					tenantId,
 					link: tenantLink,
-					expectedLogin: {
-						accessToken: tokens.access_token,
-						refreshToken: tokens.refresh_token,
-					},
+					expectedLogin: login,
 					authType: 'oauth_2',
 					extraAccountFields,
 					...(accountId && { accountId }),

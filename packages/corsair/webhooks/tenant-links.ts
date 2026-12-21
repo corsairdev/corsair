@@ -116,7 +116,7 @@ export async function setWebhookTenantLink(options: {
 	// The identity the write is for; the account must still answer to it.
 	accountRef?: string;
 	/** Guard a delayed OAuth resolver against a concurrent reconnect. */
-	expectedLogin?: { accessToken: string; refreshToken?: string };
+	expectedLogin?: string;
 }): Promise<void> {
 	const {
 		database,

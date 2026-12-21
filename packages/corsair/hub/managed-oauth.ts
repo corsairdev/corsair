@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createAccountKeyManager } from '../core';
 import {
 	AccountSelectionError,
@@ -211,6 +212,7 @@ export async function processManagedOAuthDelivery(
 	}
 
 	const extraAccountFields = plugin.authConfig?.[authType]?.account ?? [];
+	const login = randomUUID();
 	const accountKm = createAccountKeyManager({
 		account: account
 			? {
@@ -224,6 +226,7 @@ export async function processManagedOAuthDelivery(
 		kek: internal.kek,
 		database: internal.database,
 		extraAccountFields,
+		login,
 	});
 
 	const expiresAt = expiresIn
@@ -277,7 +280,7 @@ export async function processManagedOAuthDelivery(
 					pluginId,
 					tenantId,
 					link: tenantLink,
-					expectedLogin: { accessToken, refreshToken },
+					expectedLogin: login,
 					authType,
 					extraAccountFields,
 					accountId,

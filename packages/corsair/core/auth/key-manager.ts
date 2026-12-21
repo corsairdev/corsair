@@ -330,7 +330,9 @@ export type AccountKeyManagerOptions<T extends AuthTypes> = {
 	extraAccountFields?: readonly string[];
 	ensureProvisioned?: () => Promise<void>;
 	/** Only write a resolved webhook identity while its grant is current. */
-	expectedLogin?: { accessToken: string; refreshToken?: string };
+	expectedLogin?: string;
+	/** Names the sign-in whose tokens this manager saves. Refreshes keep the name. */
+	login?: string;
 	/** Scope to one named account. Absent = the default (oldest) account. */
 	account?: {
 		ref?: string;
@@ -739,20 +741,11 @@ export function createAccountKeyManager<T extends AuthTypes>(
 
 			// A profile lookup can finish after a reconnect. Compare under the
 			// same row lock as the write, never against the earlier lookup.
-			if (options.expectedLogin) {
-				const { accessToken, refreshToken = null } = options.expectedLogin;
-				const current = {
-					accessToken: currentConfig.access_token ?? null,
-					refreshToken: currentConfig.refresh_token ?? null,
-				};
-				// A refresh leaves proof of the tokens it replaced. A new login clears it.
-				const sameLogin =
-					locked &&
-					accessToken &&
-					(current.accessToken === accessToken ||
-						currentConfig._oauth_rotation ===
-							rotationFingerprint({ accessToken, refreshToken }, current));
-				if (!sameLogin) throw new OAuthLoginChangedError();
+			if (
+				options.expectedLogin !== undefined &&
+				(!locked || currentConfig._oauth_login !== options.expectedLogin)
+			) {
+				throw new OAuthLoginChangedError();
 			}
 			if (
 				scope?.deliveryRowId &&
@@ -925,6 +918,8 @@ export function createAccountKeyManager<T extends AuthTypes>(
 						? { refresh_token: tokens.refresh_token }
 						: {}),
 					...(tokens.scope ? { scope: tokens.scope } : {}),
+					// Only a refresh compares the grant it replaces. The rest are sign-ins.
+					...(expectedGrant ? {} : { _oauth_login: options.login ?? null }),
 				},
 				expectedGrant,
 			);
