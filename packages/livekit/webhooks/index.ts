@@ -25,13 +25,25 @@ export const events = {
 	agent_job_ended: 'events.agentJobEnded',
 } as const;
 type Event = keyof typeof events;
+const ref = z
+	.string()
+	.regex(/^[A-Za-z0-9_-]{1,150}$/)
+	.optional();
 const eventSchema = z.object({
 	event_type: z.enum(Object.keys(events) as Event[]),
+	eventId: ref,
+	roomSid: ref,
+	participantSid: ref,
 });
 function parse(body: unknown) {
 	try {
-		const data = typeof body === 'string' ? JSON.parse(body) : body;
-		return eventSchema.safeParse({ event_type: data?.event }).data;
+		const x = typeof body === 'string' ? JSON.parse(body) : body;
+		return eventSchema.safeParse({
+			event_type: x?.event,
+			eventId: x?.id,
+			roomSid: x?.room?.sid,
+			participantSid: x?.participant?.sid,
+		}).data;
 	} catch {
 		return undefined;
 	}
@@ -155,14 +167,20 @@ export function protectHooks(hooks: Hooks): Hooks {
 						action,
 						{
 							...hook,
-							before(ctx: LiveKitContext, request: WebhookRequest) {
+							async before(ctx: LiveKitContext, request: WebhookRequest) {
 								if (request.hubVerified === true || verify(request, ctx.key)) {
 									const payload = parse(request.rawBody ?? request.payload);
 									if (
 										payload &&
 										events[payload.event_type] === group + '.' + action
-									)
-										return before(ctx, { ...request, payload });
+									) {
+										const next = await before(ctx, {
+											headers: request.headers,
+											query: request.query,
+											payload,
+										});
+										return { ...next, args: request };
+									}
 								}
 								return { ctx, args: request, continue: true };
 							},

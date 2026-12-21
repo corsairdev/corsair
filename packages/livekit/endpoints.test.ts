@@ -58,7 +58,10 @@ const mock = jest
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
 function reply(data: unknown, status: number) {
-	return new Response(status === 204 ? null : JSON.stringify(data), { status });
+	return new Response(
+		status === 204 || data === null ? null : JSON.stringify(data),
+		{ status },
+	);
 }
 it('has an independent transport case for every operation', () => {
 	expect(cases.map((c) => c.id).sort()).toEqual(
@@ -91,12 +94,23 @@ it.each(cases)(
 		);
 		expect(JSON.parse(Buffer.from(b!, 'base64url').toString())).toMatchObject({
 			iss: apiId,
-			video:
-				c.id === 'rooms.list'
-					? { roomList: true }
-					: ['rooms.create', 'rooms.remove'].includes(c.id)
-						? { roomCreate: true }
-						: { roomAdmin: true, room: c.args.room },
+			...(c.id.startsWith('sip.')
+				? {
+						sip: c.id.endsWith('Participant')
+							? { call: true }
+							: { admin: true },
+					}
+				: {
+						video: c.id.startsWith('egress.')
+							? { roomRecord: true }
+							: c.id.startsWith('ingress.')
+								? { ingressAdmin: true }
+								: c.id === 'rooms.list'
+									? { roomList: true }
+									: ['rooms.create', 'rooms.remove'].includes(c.id)
+										? { roomCreate: true }
+										: { roomAdmin: true, room: c.args.room },
+					}),
 		});
 		expect(url.search).toBe('');
 		expect(JSON.parse(String(init?.body))).toEqual(c.args);
@@ -154,6 +168,26 @@ it('rejects empty success bodies', async () => {
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 });
+it('keeps vendor content and customer map keys while removing credential fields', async () => {
+	const c = cases.find((x) => x.id === 'rooms.list')!;
+	const content = {
+		description: 'sample',
+		request_body: 'request',
+		headers: { title: 'test' },
+		metadata: {
+			token: 'label',
+			'reset-password': 'notify',
+			secret: 'preference',
+		},
+		flags: { authPassword: true },
+	};
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), ...content, authPassword: key }, 200),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject(content);
+	expect(JSON.stringify(result)).not.toContain(key);
+});
 it('runs the Connect read with a temporary stored account', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
@@ -172,4 +206,14 @@ it('runs the Connect read with a temporary stored account', async () => {
 	} finally {
 		cleanup();
 	}
+});
+it('rejects a malformed credential without echoing it', async () => {
+	const bad = key + '\ninvalid';
+	const account = createCorsair({
+		plugins: [livekit({ key: bad, apiId, baseUrl })],
+	}).livekit;
+	const error = await account.api.rooms.list({}).catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });

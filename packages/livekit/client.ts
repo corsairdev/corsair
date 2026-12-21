@@ -1,10 +1,10 @@
 import { createHmac } from 'node:crypto';
 
-function sign(key: string, apiId: string, video: object) {
+function sign(key: string, apiId: string, video: object, sip?: object) {
 	const now = Math.floor(Date.now() / 1000);
 	const token = [
 		{ alg: 'HS256', typ: 'JWT' },
-		{ iss: apiId, nbf: now - 5, exp: now + 120, video },
+		{ iss: apiId, nbf: now - 5, exp: now + 120, video, sip },
 	]
 		.map((v) => Buffer.from(JSON.stringify(v)).toString('base64url'))
 		.join('.');
@@ -48,15 +48,21 @@ async function read(response: Response) {
 }
 
 const privateField =
-	/^(?:.*(?:secret|password|passphrase|authorization|private[_-]?key|api[_-]?key|access[_-]?token|auth[_-]?token|signing[_-]?key|stream[_-]?key|recovery[_-]?code)|passwd|secure_key|ws_key|wstoken|auth_pass|credentials|streamKey|api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|webhook_url|secret_key|environment_api_key|server_key|token_key)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
+	/^(?:authPassword|auth_password|password|apiKey|accessKey|secret|sessionToken|credentials|streamKey|stream_key|streamResults|stream|streamOutputs|webhooks|storage|pin|authToken|sasToken|accountKey|secretKey|__proto__|constructor|prototype)$/i;
+const userMap =
+	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields)$/;
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([k]) => !privateField.test(k))
-			.map(([k, x]) => [k, scrub(x)]),
+			.filter(
+				([k, v]) =>
+					!privateField.test(k) ||
+					v === null ||
+					(typeof v !== 'object' && typeof v !== 'string'),
+			)
+			.map(([k, v]) => [k, userMap.test(k) ? v : scrub(v)]),
 	);
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
@@ -69,12 +75,12 @@ export async function send(
 	const route = routes[id];
 	const { method, path } = route;
 	const fields = { ...args };
-	const target = path.replace(/\{(\w+)\}/g, (_, name: string) => {
+	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid LiveKit path');
 		delete fields[name];
@@ -85,6 +91,8 @@ export async function send(
 		apiId: string;
 		baseUrl: string;
 	};
+	if (!key || /[^\x21-\x7e]/.test(key))
+		throw new Error('Invalid credential characters');
 	const headers = new Headers({ Accept: 'application/json' });
 	const server = new URL(
 		(baseUrl.includes('://') ? baseUrl : 'https://' + baseUrl).replace(
@@ -95,7 +103,7 @@ export async function send(
 	if (
 		server.username ||
 		server.password ||
-		/[?#\\@]/.test(baseUrl) ||
+		/[\\@]/.test(baseUrl.split(/[?#]/)[0] ?? '') ||
 		server.pathname !== '/' ||
 		!(
 			server.protocol === 'https:' ||
@@ -105,17 +113,29 @@ export async function send(
 	)
 		throw new Error('Invalid LiveKit server');
 	const url = new URL(server.origin + target);
-	const permissions =
-		id === 'rooms.list'
-			? { roomList: true }
-			: id === 'rooms.create' || id === 'rooms.remove'
-				? { roomCreate: true }
-				: {
-						roomAdmin: true,
-						room: args.room,
-						destinationRoom: args.destinationRoom,
-					};
-	headers.set('Authorization', 'Bearer ' + sign(key, apiId, permissions));
+	const permissions = id.startsWith('egress.')
+		? { roomRecord: true }
+		: id.startsWith('ingress.')
+			? { ingressAdmin: true }
+			: id === 'sip.transferParticipant'
+				? { roomAdmin: true, room: args.roomName }
+				: id.startsWith('sip.')
+					? {}
+					: id === 'rooms.list'
+						? { roomList: true }
+						: id === 'rooms.create' || id === 'rooms.remove'
+							? { roomCreate: true }
+							: {
+									roomAdmin: true,
+									room: args.room,
+									destinationRoom: args.destinationRoom,
+								};
+	const sip = id.startsWith('sip.')
+		? id.endsWith('Participant')
+			? { call: true }
+			: { admin: true }
+		: undefined;
+	headers.set('Authorization', 'Bearer ' + sign(key, apiId, permissions, sip));
 	headers.set('Content-Type', 'application/json');
 	const body = JSON.stringify(args);
 	let response: Response;
@@ -159,9 +179,22 @@ export async function send(
 		);
 	}
 	try {
-		if (route.empty) return response.status === 204 ? null : undefined;
+		if (route.empty) {
+			const data = await read(response);
+			if (!data.trim()) return null;
+			return scrub(JSON.parse(data));
+		}
 		const text = await read(response);
-		return scrub(JSON.parse(text));
+		const value = JSON.parse(text);
+		const clean = scrub(value);
+		if (
+			id === 'ingress.create' &&
+			value.streamKey &&
+			clean &&
+			typeof clean === 'object'
+		)
+			return { ...clean, streamKey: value.streamKey };
+		return clean;
 	} catch {
 		return undefined;
 	}
