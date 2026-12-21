@@ -1,13 +1,168 @@
 ---
 title: "Apache Airflow API: Backfills"
 sidebarTitle: "Backfills"
-description: "Apache Airflow API reference for Backfills: 3 `airflow.api.*` operations with input and output types."
+description: "Apache Airflow API reference for Backfills: 8 `airflow.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Apache Airflow API reference](/plugins/airflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## cancelBackfill
+
+`backfills.cancelBackfill`
+
+Cancel Backfill.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.backfills.cancelBackfill({ backfill_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfill_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `dag_id` | `string \| null` | No | — |
+| `from_date` | `string \| null` | No | — |
+| `to_date` | `string \| null` | No | — |
+| `dag_run_conf` | `Record<string, JsonValue> \| null` | No | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `reprocess_behavior` | `string \| null` | No | — |
+| `max_active_runs` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+
+
+
+---
+
+## createBackfill
+
+`backfills.createBackfill`
+
+Create Backfill.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.backfills.createBackfill({
+	body: { dag_id: 'daily_report', from_date: '2026-01-01T00:00:00Z', to_date: '2026-01-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dag_id: string,
+  from_date: string,
+  to_date: string,
+  run_backwards?: boolean,
+  dag_run_conf?: Record<string, JsonValue> | null,
+  reprocess_behavior?: failed | completed | none,
+  max_active_runs?: number,
+  run_on_latest_version?: boolean | null,
+  drain_dag?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `dag_id` | `string \| null` | No | — |
+| `from_date` | `string \| null` | No | — |
+| `to_date` | `string \| null` | No | — |
+| `dag_run_conf` | `Record<string, JsonValue> \| null` | No | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `reprocess_behavior` | `string \| null` | No | — |
+| `max_active_runs` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+
+
+
+---
+
+## createBackfillDryRun
+
+`backfills.createBackfillDryRun`
+
+Create Backfill Dry Run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.backfills.createBackfillDryRun({
+	body: { dag_id: 'daily_report', from_date: '2026-01-01T00:00:00Z', to_date: '2026-01-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dag_id: string,
+  from_date: string,
+  to_date: string,
+  run_backwards?: boolean,
+  dag_run_conf?: Record<string, JsonValue> | null,
+  reprocess_behavior?: failed | completed | none,
+  max_active_runs?: number,
+  run_on_latest_version?: boolean | null,
+  drain_dag?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfills` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+
+
+---
 
 ## getBackfill
 
@@ -68,7 +223,7 @@ await corsair.airflow.api.backfills.listBackfillDagRuns({ backfill_id: 1, limit:
 | `backfill_id` | `number` | Yes | — |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
-| `order_by` | `string` | No | — |
+| `order_by` | `string \| string[]` | No | — |
 
 
 
@@ -111,43 +266,17 @@ List Backfills.
 **Risk:** `read`
 
 ```ts
-await corsair.airflow.api.backfills.listBackfills({ limit: 1, offset: 0 });
+await corsair.airflow.api.backfills.listBackfills({ dag_id: 'daily_report', limit: 1, offset: 0 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | No | — |
+| `dag_id` | `string` | Yes | — |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
-| `order_by` | `string` | No | — |
-| `from_date_gte` | `string` | No | — |
-| `from_date_gt` | `string` | No | — |
-| `from_date_lte` | `string` | No | — |
-| `from_date_lt` | `string` | No | — |
-| `to_date_gte` | `string` | No | — |
-| `to_date_gt` | `string` | No | — |
-| `to_date_lte` | `string` | No | — |
-| `to_date_lt` | `string` | No | — |
-| `created_at_gte` | `string` | No | — |
-| `created_at_gt` | `string` | No | — |
-| `created_at_lte` | `string` | No | — |
-| `created_at_lt` | `string` | No | — |
-| `completed_at_gte` | `string` | No | — |
-| `completed_at_gt` | `string` | No | — |
-| `completed_at_lte` | `string` | No | — |
-| `completed_at_lt` | `string` | No | — |
-| `max_active_runs_gte` | `number` | No | — |
-| `max_active_runs_gt` | `number` | No | — |
-| `max_active_runs_lte` | `number` | No | — |
-| `max_active_runs_lt` | `number` | No | — |
-| `duration_gte` | `number` | No | — |
-| `duration_gt` | `number` | No | — |
-| `duration_lte` | `number` | No | — |
-| `duration_lt` | `number` | No | — |
-| `reprocess_behavior` | `failed \| completed \| none` | No | — |
-| `active` | `boolean` | No | — |
+| `order_by` | `string \| string[]` | No | — |
 
 
 
@@ -178,6 +307,88 @@ await corsair.airflow.api.backfills.listBackfills({ limit: 1, offset: 0 });
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## pauseBackfill
+
+`backfills.pauseBackfill`
+
+Pause Backfill.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.backfills.pauseBackfill({ backfill_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfill_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `dag_id` | `string \| null` | No | — |
+| `from_date` | `string \| null` | No | — |
+| `to_date` | `string \| null` | No | — |
+| `dag_run_conf` | `Record<string, JsonValue> \| null` | No | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `reprocess_behavior` | `string \| null` | No | — |
+| `max_active_runs` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+
+
+
+---
+
+## unpauseBackfill
+
+`backfills.unpauseBackfill`
+
+Unpause Backfill.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.backfills.unpauseBackfill({ backfill_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfill_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `dag_id` | `string \| null` | No | — |
+| `from_date` | `string \| null` | No | — |
+| `to_date` | `string \| null` | No | — |
+| `dag_run_conf` | `Record<string, JsonValue> \| null` | No | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `reprocess_behavior` | `string \| null` | No | — |
+| `max_active_runs` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
 
 
 

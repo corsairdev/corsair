@@ -1,29 +1,36 @@
 displayName: Apache Airflow
 domain: airflow.apache.org
-description: "Inspect DAGs, runs, assets, task instances and backfills through Airflow\u2019s stable v2 API. Trigger\
-  \ runs and pause or resume scheduling."
+description: Manage Airflow DAGs, runs, pools, tasks, assets, backfills and scheduling
+  through the stable v2 API.
 category: developer
-readmeAuthLine: Use Apache Airflow 3.1 or later. Obtain a JWT from your configured auth manager and paste the web server
-  URL. Renew the JWT when it expires.
+readmeAuthLine: Use Apache Airflow 3.4.1 or later. Set the server root and username,
+  then put the password in the key field for auth managers that support POST /auth/token.
+  To use a pasted JWT instead, omit username and renew the token when it expires.
 recommendedAuth: api_key
 connect:
   fields:
     api_key:
-      label: JWT from your Airflow auth manager (/auth/token)
+      label: Airflow password or JWT
       required: true
     base_url:
       label: Server URL (copy the instance root, including any context path)
       required: true
       example: https://airflow.example/api/v2
+    username:
+      needed_for: Password exchange. Omit when using a JWT.
+      label: Username from your Airflow auth manager
   check:
     op: dags.getDags
     args:
       limit: 1
       offset: 0
-overviewNote: Use Apache Airflow 3.1 or later. Obtain a JWT from your configured auth manager and paste the web server
-  URL. Renew the JWT when it expires. Use HTTPS or loopback HTTP. Start with dags.getDags. Use limit and offset for paginated
-  resources. Set logical_date to null for a manual run or provide an ISO timestamp. Supply a unique dag_run_id and look
-  it up before retrying. Resuming scheduling can start queued work. See the [Apache Airflow API reference](https://airflow.apache.org/docs/apache-airflow/stable/stable-rest-api-ref.html).
+overviewNote: Use Apache Airflow 3.4.1 or later. Set the server root and username,
+  then put the password in the key field for auth managers that support POST /auth/token.
+  To use a pasted JWT instead, omit username and renew the token when it expires.
+  Use HTTPS or loopback HTTP. Start with dags.getDags. Use limit and offset for paginated
+  resources. Set logical_date to null for a manual run or provide an ISO timestamp.
+  Supply a unique dag_run_id and look it up before retrying. Resuming scheduling can
+  start queued work. See the [Apache Airflow API reference](https://airflow.apache.org/docs/apache-airflow/stable/stable-rest-api-ref.html).
 examples:
   read:
     path: dags.getDags
@@ -63,6 +70,7 @@ apiExamples:
       asset_id: 1
   backfills.listBackfills:
     args:
+      dag_id: daily_report
       limit: 1
       offset: 0
   backfills.getBackfill:
@@ -206,13 +214,6 @@ apiExamples:
     args:
       dag_id: daily_report
       task_id: aggregate
-  triggers.getTriggers:
-    args:
-      limit: 1
-      offset: 0
-  triggers.getTrigger:
-    args:
-      trigger_id: 1
   dagTags.getDagTags:
     args:
       limit: 1
@@ -261,3 +262,334 @@ apiExamples:
       dag_id: daily_report
       body:
         is_paused: true
+  assets.getAssetAlias:
+    args:
+      asset_alias_id: 1
+  assets.createAssetEvent:
+    args:
+      body:
+        asset_id: 1
+  assets.materializeAsset:
+    args:
+      asset_id: 1
+      body:
+        dag_run_id: manual__daily_report
+  assets.deleteAssetQueuedEvents:
+    args:
+      asset_id: 1
+  dags.deleteDagAssetQueuedEvents:
+    args:
+      dag_id: daily_report
+  dags.deleteDagAssetQueuedEvent:
+    args:
+      dag_id: daily_report
+      asset_id: 1
+  backfills.createBackfill:
+    args:
+      body:
+        dag_id: daily_report
+        from_date: '2026-01-01T00:00:00Z'
+        to_date: '2026-01-01T00:00:00Z'
+  backfills.pauseBackfill:
+    args:
+      backfill_id: 1
+  backfills.unpauseBackfill:
+    args:
+      backfill_id: 1
+  backfills.cancelBackfill:
+    args:
+      backfill_id: 1
+  backfills.createBackfillDryRun:
+    args:
+      body:
+        dag_id: daily_report
+        from_date: '2026-01-01T00:00:00Z'
+        to_date: '2026-01-01T00:00:00Z'
+  connections.deleteConnection:
+    args:
+      connection_id: sample
+  connections.patchConnection:
+    args:
+      connection_id: sample
+      body:
+        connection_id: sample
+        conn_type: sample
+        description: sample
+  connections.postConnection:
+    args:
+      body:
+        connection_id: sample
+        conn_type: sample
+        description: sample
+  connections.bulkConnections:
+    args:
+      body:
+        actions:
+        - {}
+  connections.createDefaultConnections:
+    args: {}
+  dags.deleteDagRun:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+  dags.patchDagRun:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      body:
+        state: queued
+  dags.bulkDagRuns:
+    args:
+      dag_id: daily_report
+      body:
+        actions:
+        - {}
+  dags.clearDagRun:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      body:
+        dry_run: true
+  dags.getListDagRunsBatch:
+    args:
+      dag_id: daily_report
+      body:
+        order_by: sample
+  dags.clearDagRuns:
+    args:
+      dag_id: daily_report
+      body:
+        partition_key: sample
+  dags.clearDagRunPartitions:
+    args:
+      dag_id: daily_report
+      body:
+        partition_key: sample
+  dagBundles.getDagBundleFiles:
+    args:
+      bundle_name: sample
+      limit: 1
+      offset: 0
+  dags.patchDags:
+    args:
+      limit: 1
+      offset: 0
+      body:
+        is_paused: true
+  dags.deleteDag:
+    args:
+      dag_id: daily_report
+  dags.getDagDetails:
+    args:
+      dag_id: daily_report
+  dags.bulkDags:
+    args:
+      body:
+        actions:
+        - {}
+  dags.favoriteDag:
+    args:
+      dag_id: daily_report
+  dags.unfavoriteDag:
+    args:
+      dag_id: daily_report
+  eventLogs.getEventLog:
+    args:
+      event_log_id: 1
+  eventLogs.getEventLogs:
+    args:
+      limit: 1
+      offset: 0
+  importErrors.getImportError:
+    args:
+      import_error_id: 1
+  importErrors.getImportErrors:
+    args:
+      limit: 1
+      offset: 0
+  plugins.getPlugins:
+    args:
+      limit: 1
+      offset: 0
+  plugins.importErrors:
+    args: {}
+  pools.deletePool:
+    args:
+      pool_name: sample
+  pools.patchPool:
+    args:
+      pool_name: sample
+      body:
+        description: sample
+  pools.postPool:
+    args:
+      body:
+        name: sample
+        slots: 1
+        description: sample
+  pools.bulkPools:
+    args:
+      body:
+        actions:
+        - {}
+  providers.getProviders:
+    args:
+      limit: 1
+      offset: 0
+  assets.clearAssetStateStore:
+    args:
+      asset_id: 1
+  assets.setAssetStateStore:
+    args:
+      key: sample
+      asset_id: 1
+      body:
+        value: {}
+  assets.deleteAssetStateStore:
+    args:
+      key: sample
+      asset_id: 1
+  dags.clearTaskStateStore:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      task_id: aggregate
+  dags.setTaskStateStore:
+    args:
+      key: sample
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      task_id: aggregate
+      body:
+        value: {}
+  dags.patchTaskStateStore:
+    args:
+      key: sample
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      task_id: aggregate
+      body:
+        value: {}
+  dags.deleteTaskStateStore:
+    args:
+      key: sample
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      task_id: aggregate
+  dags.patchTaskInstance:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      task_id: aggregate
+      body:
+        new_state: removed
+  dags.deleteTaskInstance:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      task_id: aggregate
+  dags.patchTaskInstanceByMapIndex:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      task_id: aggregate
+      map_index: 1
+      body:
+        new_state: removed
+  dags.bulkTaskInstances:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      body:
+        actions:
+        - {}
+  dags.getTaskInstancesBatch:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      body:
+        dag_ids:
+        - sample
+  dags.postClearTaskInstances:
+    args:
+      dag_id: daily_report
+      body:
+        dry_run: true
+  dags.patchTaskGroupInstances:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      group_id: sample
+      body:
+        new_state: removed
+  dags.patchTaskGroupInstancesDryRun:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      group_id: sample
+      body:
+        new_state: removed
+  dags.patchTaskInstanceDryRunByMapIndex:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      task_id: aggregate
+      map_index: 1
+      body:
+        new_state: removed
+  dags.patchTaskInstanceDryRun:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      task_id: aggregate
+      body:
+        new_state: removed
+  variables.deleteVariable:
+    args:
+      variable_key: sample
+  variables.patchVariable:
+    args:
+      variable_key: sample
+      body:
+        key: sample
+        value: {}
+        description: sample
+  variables.postVariable:
+    args:
+      body:
+        key: sample
+        value: {}
+        description: sample
+  variables.bulkVariables:
+    args:
+      body:
+        actions:
+        - {}
+  dags.getLog:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      task_id: aggregate
+      try_number: 1
+  dags.getExternalLogUrl:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      task_id: aggregate
+      try_number: 1
+  parseDagFile.reparseDagFile:
+    args:
+      file_token: sample
+  dags.updateHitlDetail:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      task_id: aggregate
+      map_index: 1
+      body:
+        chosen_options:
+        - sample
+  monitor.getHealth:
+    args: {}
+  version.getVersion:
+    args: {}

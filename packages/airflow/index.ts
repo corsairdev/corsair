@@ -16,13 +16,14 @@ import { errorHandlers } from './error-handlers';
 import { ApacheAirflowSchema } from './schema';
 
 export const airflowAuthConfig = {
-	api_key: { account: ['base_url'] },
+	api_key: { account: ['base_url', 'username'] },
 } as const satisfies PluginAuthConfig;
 
 export type ApacheAirflowPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
 	baseUrl?: string;
+	username?: string;
 	hooks?: ApacheAirflowPlugin<ApacheAirflowPluginOptions>['hooks'];
 
 	errorHandlers?: CorsairErrorHandler;
@@ -115,7 +116,11 @@ export function airflow<const T extends ApacheAirflowPluginOptions>(
 				(fallback ? options.baseUrl?.trim() : undefined);
 			if (!baseUrl || /[\r\n]/.test(baseUrl))
 				throw new AuthMissingError('airflow', 'base_url');
-			return JSON.stringify({ key, baseUrl });
+			const scope = ctx.tenantId;
+			const username =
+				(await storedValue(() => ctx.keys?.get_username?.())) ??
+				(fallback ? options.username?.trim() : undefined);
+			return JSON.stringify({ key, baseUrl, scope, username });
 		},
 	};
 }

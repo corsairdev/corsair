@@ -1,12 +1,12 @@
 import { z } from 'zod';
 
 const numeric = z.union([z.number(), z.string()]);
-const modelDagTagResponse2 = z.object({
+const modelDagTagResponse2 = z.looseObject({
 	name: z.string().nullish(),
 	dag_id: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
 });
-const modelDAGResponse1 = z.object({
+const modelDAGResponse1 = z.looseObject({
 	dag_id: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
 	is_paused: z.boolean().nullish(),
@@ -36,42 +36,40 @@ const modelDAGResponse1 = z.object({
 	allowed_run_types: z.array(z.string()).nullish(),
 	is_backfillable: z.boolean().nullish(),
 });
-const modelDAGCollectionResponse = z.object({
+const modelDAGCollectionResponse = z.looseObject({
 	dags: z.array(modelDAGResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelDagScheduleAssetReference2 = z.object({
+const modelDagScheduleAssetReference2 = z.looseObject({
 	dag_id: z.string().nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 	team_name: z.string().nullish(),
 });
-const modelTaskOutletAssetReference2 = z.object({
+const modelTaskOutletAssetReference2 = z.looseObject({
 	dag_id: z.string().nullish(),
 	task_id: z.string().nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 	team_name: z.string().nullish(),
 });
-const modelTaskInletAssetReference2 = z.object({
+const modelTaskInletAssetReference2 = z.looseObject({
 	dag_id: z.string().nullish(),
 	task_id: z.string().nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const modelAssetAliasResponse2 = z.object({
+const modelAssetAliasResponse2 = z.looseObject({
 	id: numeric.nullish(),
 	name: z.string().nullish(),
 	group: z.string().nullish(),
 });
-const modelAssetWatcherResponse2 = z.object({
+const modelAssetWatcherResponse2 = z.looseObject({
 	name: z.string().nullish(),
 	trigger_id: numeric.nullish(),
 	created_date: z.string().nullish(),
-	status: z.string().nullish(),
-	is_paused: z.boolean().nullish(),
 });
-const modelAssetResponse1 = z.object({
+const modelAssetResponse1 = z.looseObject({
 	id: numeric.nullish(),
 	name: z.string().nullish(),
 	group: z.string().nullish(),
@@ -83,23 +81,23 @@ const modelAssetResponse1 = z.object({
 	aliases: z.array(modelAssetAliasResponse2).nullish(),
 	watchers: z.array(modelAssetWatcherResponse2).nullish(),
 	last_asset_event: z
-		.object({ id: numeric.nullish(), timestamp: z.string().nullish() })
+		.looseObject({ id: numeric.nullish(), timestamp: z.string().nullish() })
 		.nullish(),
 });
-const modelAssetCollectionResponse = z.object({
+const modelAssetCollectionResponse = z.looseObject({
 	assets: z.array(modelAssetResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelAssetAliasResponse1 = z.object({
+const modelAssetAliasResponse1 = z.looseObject({
 	id: numeric.nullish(),
 	name: z.string().nullish(),
 	group: z.string().nullish(),
 });
-const modelAssetAliasCollectionResponse = z.object({
+const modelAssetAliasCollectionResponse = z.looseObject({
 	asset_aliases: z.array(modelAssetAliasResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelDagRunAssetReference2 = z.object({
+const modelDagRunAssetReference2 = z.looseObject({
 	run_id: z.string().nullish(),
 	dag_id: z.string().nullish(),
 	logical_date: z.string().nullish(),
@@ -111,7 +109,7 @@ const modelDagRunAssetReference2 = z.object({
 	partition_key: z.string().nullish(),
 	triggering: z.boolean().nullish(),
 });
-const modelAssetEventResponse1 = z.object({
+const modelAssetEventResponse1 = z.looseObject({
 	id: numeric.nullish(),
 	asset_id: numeric.nullish(),
 	name: z.string().nullish(),
@@ -127,47 +125,45 @@ const modelAssetEventResponse1 = z.object({
 	timestamp: z.string().nullish(),
 	partition_key: z.string().nullish(),
 });
-const modelAssetEventCollectionResponse = z.object({
+const modelAssetEventCollectionResponse = z.looseObject({
 	asset_events: z.array(modelAssetEventResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelQueuedEventResponse1 = z.object({
+const modelQueuedEventResponse1 = z.looseObject({
 	dag_id: z.string().nullish(),
 	asset_id: numeric.nullish(),
 	created_at: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
 });
-const modelQueuedEventCollectionResponse = z.object({
+const modelQueuedEventCollectionResponse = z.looseObject({
 	queued_events: z.array(modelQueuedEventResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelDagScheduleAssetReference1 = z.object({
+const modelDagScheduleAssetReference1 = z.looseObject({
 	dag_id: z.string().nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 	team_name: z.string().nullish(),
 });
-const modelTaskOutletAssetReference1 = z.object({
+const modelTaskOutletAssetReference1 = z.looseObject({
 	dag_id: z.string().nullish(),
 	task_id: z.string().nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 	team_name: z.string().nullish(),
 });
-const modelTaskInletAssetReference1 = z.object({
+const modelTaskInletAssetReference1 = z.looseObject({
 	dag_id: z.string().nullish(),
 	task_id: z.string().nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const modelAssetWatcherResponse1 = z.object({
+const modelAssetWatcherResponse1 = z.looseObject({
 	name: z.string().nullish(),
 	trigger_id: numeric.nullish(),
 	created_date: z.string().nullish(),
-	status: z.string().nullish(),
-	is_paused: z.boolean().nullish(),
 });
-const modelAssetResponse = z.object({
+const modelAssetResponse = z.looseObject({
 	id: numeric.nullish(),
 	name: z.string().nullish(),
 	group: z.string().nullish(),
@@ -179,16 +175,16 @@ const modelAssetResponse = z.object({
 	aliases: z.array(modelAssetAliasResponse1).nullish(),
 	watchers: z.array(modelAssetWatcherResponse1).nullish(),
 	last_asset_event: z
-		.object({ id: numeric.nullish(), timestamp: z.string().nullish() })
+		.looseObject({ id: numeric.nullish(), timestamp: z.string().nullish() })
 		.nullish(),
 });
-const modelQueuedEventResponse = z.object({
+const modelQueuedEventResponse = z.looseObject({
 	dag_id: z.string().nullish(),
 	asset_id: numeric.nullish(),
 	created_at: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
 });
-const modelBackfillResponse1 = z.object({
+const modelBackfillResponse1 = z.looseObject({
 	id: numeric.nullish(),
 	dag_id: z.string().nullish(),
 	from_date: z.string().nullish(),
@@ -201,11 +197,11 @@ const modelBackfillResponse1 = z.object({
 	updated_at: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
 });
-const modelBackfillCollectionResponse = z.object({
+const modelBackfillCollectionResponse = z.looseObject({
 	backfills: z.array(modelBackfillResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelBackfillResponse = z.object({
+const modelBackfillResponse = z.looseObject({
 	id: numeric.nullish(),
 	dag_id: z.string().nullish(),
 	from_date: z.string().nullish(),
@@ -218,7 +214,7 @@ const modelBackfillResponse = z.object({
 	updated_at: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
 });
-const modelBackfillDagRunResponse1 = z.object({
+const modelBackfillDagRunResponse1 = z.looseObject({
 	id: numeric.nullish(),
 	backfill_id: numeric.nullish(),
 	dag_id: z.string().nullish(),
@@ -229,11 +225,11 @@ const modelBackfillDagRunResponse1 = z.object({
 	exception_reason: z.string().nullish(),
 	dag_run_state: z.string().nullish(),
 });
-const modelBackfillDagRunCollectionResponse = z.object({
+const modelBackfillDagRunCollectionResponse = z.looseObject({
 	backfill_dag_runs: z.array(modelBackfillDagRunResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelDagVersionResponse1 = z.object({
+const modelDagVersionResponse1 = z.looseObject({
 	id: z.string().nullish(),
 	version_number: numeric.nullish(),
 	dag_id: z.string().nullish(),
@@ -243,7 +239,7 @@ const modelDagVersionResponse1 = z.object({
 	dag_display_name: z.string().nullish(),
 	bundle_url: z.string().nullish(),
 });
-const modelDAGRunResponse = z.object({
+const modelDAGRunResponse = z.looseObject({
 	dag_run_id: z.string().nullish(),
 	dag_id: z.string().nullish(),
 	logical_date: z.string().nullish(),
@@ -259,6 +255,7 @@ const modelDAGRunResponse = z.object({
 	state: z.string().nullish(),
 	triggered_by: z.string().nullish(),
 	triggering_user_name: z.string().nullish(),
+	note: z.string().nullish(),
 	dag_versions: z.array(modelDagVersionResponse1).nullish(),
 	bundle_version: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
@@ -266,7 +263,7 @@ const modelDAGRunResponse = z.object({
 	partition_date: z.string().nullish(),
 	team_name: z.string().nullish(),
 });
-const modelDagVersionResponse2 = z.object({
+const modelDagVersionResponse2 = z.looseObject({
 	id: z.string().nullish(),
 	version_number: numeric.nullish(),
 	dag_id: z.string().nullish(),
@@ -276,7 +273,7 @@ const modelDagVersionResponse2 = z.object({
 	dag_display_name: z.string().nullish(),
 	bundle_url: z.string().nullish(),
 });
-const modelDAGRunResponse1 = z.object({
+const modelDAGRunResponse1 = z.looseObject({
 	dag_run_id: z.string().nullish(),
 	dag_id: z.string().nullish(),
 	logical_date: z.string().nullish(),
@@ -292,6 +289,7 @@ const modelDAGRunResponse1 = z.object({
 	state: z.string().nullish(),
 	triggered_by: z.string().nullish(),
 	triggering_user_name: z.string().nullish(),
+	note: z.string().nullish(),
 	dag_versions: z.array(modelDagVersionResponse2).nullish(),
 	bundle_version: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
@@ -299,14 +297,14 @@ const modelDAGRunResponse1 = z.object({
 	partition_date: z.string().nullish(),
 	team_name: z.string().nullish(),
 });
-const modelDAGRunCollectionResponse = z.object({
+const modelDAGRunCollectionResponse = z.looseObject({
 	dag_runs: z.array(modelDAGRunResponse1).nullish(),
 	total_entries: numeric.nullish(),
 	total_entries_limit: numeric.nullish(),
 	next_cursor: z.string().nullish(),
 	previous_cursor: z.string().nullish(),
 });
-const modelDagBundleResponse1 = z.object({
+const modelDagBundleResponse1 = z.looseObject({
 	name: z.string().nullish(),
 	active: z.boolean().nullish(),
 	version: z.string().nullish(),
@@ -315,11 +313,11 @@ const modelDagBundleResponse1 = z.object({
 	team_name: z.string().nullish(),
 	import_error_count: numeric.nullish(),
 });
-const modelDagBundleCollectionResponse = z.object({
+const modelDagBundleCollectionResponse = z.looseObject({
 	dag_bundles: z.array(modelDagBundleResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelDagBundleDetailResponse = z.object({
+const modelDagBundleDetailResponse = z.looseObject({
 	name: z.string().nullish(),
 	active: z.boolean().nullish(),
 	version: z.string().nullish(),
@@ -329,34 +327,34 @@ const modelDagBundleDetailResponse = z.object({
 	import_error_count: numeric.nullish(),
 	dag_count: numeric.nullish(),
 });
-const modelDagStatsStateResponse2 = z.object({
+const modelDagStatsStateResponse2 = z.looseObject({
 	state: z.string().nullish(),
 	count: numeric.nullish(),
 });
-const modelDagStatsResponse1 = z.object({
+const modelDagStatsResponse1 = z.looseObject({
 	dag_id: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
 	stats: z.array(modelDagStatsStateResponse2).nullish(),
 });
-const modelDagStatsCollectionResponse = z.object({
+const modelDagStatsCollectionResponse = z.looseObject({
 	dags: z.array(modelDagStatsResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelDAGWarningResponse1 = z.object({
+const modelDAGWarningResponse1 = z.looseObject({
 	dag_id: z.string().nullish(),
 	timestamp: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
 });
-const modelDAGWarningCollectionResponse = z.object({
+const modelDAGWarningCollectionResponse = z.looseObject({
 	dag_warnings: z.array(modelDAGWarningResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelDagTagResponse1 = z.object({
+const modelDagTagResponse1 = z.looseObject({
 	name: z.string().nullish(),
 	dag_id: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
 });
-const modelDAGResponse = z.object({
+const modelDAGResponse = z.looseObject({
 	dag_id: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
 	is_paused: z.boolean().nullish(),
@@ -386,10 +384,10 @@ const modelDAGResponse = z.object({
 	allowed_run_types: z.array(z.string()).nullish(),
 	is_backfillable: z.boolean().nullish(),
 });
-const modelExtraLinkCollectionResponse = z.object({
+const modelExtraLinkCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
-const modelJobResponse1 = z.object({
+const modelJobResponse1 = z.looseObject({
 	id: numeric.nullish(),
 	dag_id: z.string().nullish(),
 	state: z.string().nullish(),
@@ -404,11 +402,11 @@ const modelJobResponse1 = z.object({
 	bundle_names: z.array(z.string()).nullish(),
 	dag_display_name: z.string().nullish(),
 });
-const modelJobCollectionResponse = z.object({
+const modelJobCollectionResponse = z.looseObject({
 	jobs: z.array(modelJobResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelPoolResponse = z.object({
+const modelPoolResponse = z.looseObject({
 	name: z.string().nullish(),
 	slots: numeric.nullish(),
 	include_deferred: z.boolean().nullish(),
@@ -420,7 +418,7 @@ const modelPoolResponse = z.object({
 	deferred_slots: numeric.nullish(),
 	team_name: z.string().nullish(),
 });
-const modelPoolResponse1 = z.object({
+const modelPoolResponse1 = z.looseObject({
 	name: z.string().nullish(),
 	slots: numeric.nullish(),
 	include_deferred: z.boolean().nullish(),
@@ -432,14 +430,14 @@ const modelPoolResponse1 = z.object({
 	deferred_slots: numeric.nullish(),
 	team_name: z.string().nullish(),
 });
-const modelPoolCollectionResponse = z.object({
+const modelPoolCollectionResponse = z.looseObject({
 	pools: z.array(modelPoolResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelAssetStateStoreResponse1 = z.object({
+const modelAssetStateStoreResponse1 = z.looseObject({
 	updated_at: z.string().nullish(),
 	last_updated_by: z
-		.object({
+		.looseObject({
 			kind: z.string().nullish(),
 			dag_id: z.string().nullish(),
 			run_id: z.string().nullish(),
@@ -452,14 +450,14 @@ const modelAssetStateStoreResponse1 = z.object({
 		})
 		.nullish(),
 });
-const modelAssetStateStoreCollectionResponse = z.object({
+const modelAssetStateStoreCollectionResponse = z.looseObject({
 	asset_state_store: z.array(modelAssetStateStoreResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelAssetStateStoreResponse = z.object({
+const modelAssetStateStoreResponse = z.looseObject({
 	updated_at: z.string().nullish(),
 	last_updated_by: z
-		.object({
+		.looseObject({
 			kind: z.string().nullish(),
 			dag_id: z.string().nullish(),
 			run_id: z.string().nullish(),
@@ -472,19 +470,19 @@ const modelAssetStateStoreResponse = z.object({
 		})
 		.nullish(),
 });
-const modelTaskStateStoreResponse1 = z.object({
+const modelTaskStateStoreResponse1 = z.looseObject({
 	updated_at: z.string().nullish(),
 	expires_at: z.string().nullish(),
 });
-const modelTaskStateStoreCollectionResponse = z.object({
+const modelTaskStateStoreCollectionResponse = z.looseObject({
 	task_state_store: z.array(modelTaskStateStoreResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelTaskStateStoreResponse = z.object({
+const modelTaskStateStoreResponse = z.looseObject({
 	updated_at: z.string().nullish(),
 	expires_at: z.string().nullish(),
 });
-const modelTaskInstanceResponse = z.object({
+const modelTaskInstanceResponse = z.looseObject({
 	id: z.string().nullish(),
 	task_id: z.string().nullish(),
 	dag_id: z.string().nullish(),
@@ -494,7 +492,10 @@ const modelTaskInstanceResponse = z.object({
 	region_index: numeric.nullish(),
 	in_loop: z.boolean().nullish(),
 	loop_iteration: z
-		.object({ loop_id: z.string().nullish(), iteration: numeric.nullish() })
+		.looseObject({
+			loop_id: z.string().nullish(),
+			iteration: numeric.nullish(),
+		})
 		.nullish(),
 	logical_date: z.string().nullish(),
 	run_after: z.string().nullish(),
@@ -517,19 +518,20 @@ const modelTaskInstanceResponse = z.object({
 	scheduled_when: z.string().nullish(),
 	pid: numeric.nullish(),
 	executor: z.string().nullish(),
+	note: z.string().nullish(),
 	rendered_map_index: z.string().nullish(),
 	trigger: z
-		.object({
+		.looseObject({
 			id: numeric.nullish(),
 			classpath: z.string().nullish(),
+			kwargs: z.string().nullish(),
 			created_date: z.string().nullish(),
 			queue: z.string().nullish(),
 			triggerer_id: numeric.nullish(),
-			kwargs: z.string().nullish(),
 		})
 		.nullish(),
 	triggerer_job: z
-		.object({
+		.looseObject({
 			id: numeric.nullish(),
 			dag_id: z.string().nullish(),
 			state: z.string().nullish(),
@@ -546,7 +548,7 @@ const modelTaskInstanceResponse = z.object({
 		})
 		.nullish(),
 	dag_version: z
-		.object({
+		.looseObject({
 			id: z.string().nullish(),
 			version_number: numeric.nullish(),
 			dag_id: z.string().nullish(),
@@ -561,7 +563,7 @@ const modelTaskInstanceResponse = z.object({
 	state_reason: z.string().nullish(),
 	retry_at: z.string().nullish(),
 });
-const modelTaskInstanceResponse1 = z.object({
+const modelTaskInstanceResponse1 = z.looseObject({
 	id: z.string().nullish(),
 	task_id: z.string().nullish(),
 	dag_id: z.string().nullish(),
@@ -571,7 +573,10 @@ const modelTaskInstanceResponse1 = z.object({
 	region_index: numeric.nullish(),
 	in_loop: z.boolean().nullish(),
 	loop_iteration: z
-		.object({ loop_id: z.string().nullish(), iteration: numeric.nullish() })
+		.looseObject({
+			loop_id: z.string().nullish(),
+			iteration: numeric.nullish(),
+		})
 		.nullish(),
 	logical_date: z.string().nullish(),
 	run_after: z.string().nullish(),
@@ -594,19 +599,20 @@ const modelTaskInstanceResponse1 = z.object({
 	scheduled_when: z.string().nullish(),
 	pid: numeric.nullish(),
 	executor: z.string().nullish(),
+	note: z.string().nullish(),
 	rendered_map_index: z.string().nullish(),
 	trigger: z
-		.object({
+		.looseObject({
 			id: numeric.nullish(),
 			classpath: z.string().nullish(),
+			kwargs: z.string().nullish(),
 			created_date: z.string().nullish(),
 			queue: z.string().nullish(),
 			triggerer_id: numeric.nullish(),
-			kwargs: z.string().nullish(),
 		})
 		.nullish(),
 	triggerer_job: z
-		.object({
+		.looseObject({
 			id: numeric.nullish(),
 			dag_id: z.string().nullish(),
 			state: z.string().nullish(),
@@ -623,7 +629,7 @@ const modelTaskInstanceResponse1 = z.object({
 		})
 		.nullish(),
 	dag_version: z
-		.object({
+		.looseObject({
 			id: z.string().nullish(),
 			version_number: numeric.nullish(),
 			dag_id: z.string().nullish(),
@@ -638,21 +644,21 @@ const modelTaskInstanceResponse1 = z.object({
 	state_reason: z.string().nullish(),
 	retry_at: z.string().nullish(),
 });
-const modelTaskInstanceCollectionResponse = z.object({
+const modelTaskInstanceCollectionResponse = z.looseObject({
 	task_instances: z.array(modelTaskInstanceResponse1).nullish(),
 	total_entries: numeric.nullish(),
 	total_entries_limit: numeric.nullish(),
 	next_cursor: z.string().nullish(),
 	previous_cursor: z.string().nullish(),
 });
-const modelTaskDependencyResponse1 = z.object({
+const modelTaskDependencyResponse1 = z.looseObject({
 	name: z.string().nullish(),
 	reason: z.string().nullish(),
 });
-const modelTaskDependencyCollectionResponse = z.object({
+const modelTaskDependencyCollectionResponse = z.looseObject({
 	dependencies: z.array(modelTaskDependencyResponse1).nullish(),
 });
-const modelTaskInstanceHistoryResponse1 = z.object({
+const modelTaskInstanceHistoryResponse1 = z.looseObject({
 	id: z.string().nullish(),
 	task_id: z.string().nullish(),
 	dag_id: z.string().nullish(),
@@ -661,7 +667,10 @@ const modelTaskInstanceHistoryResponse1 = z.object({
 	region_id: z.string().nullish(),
 	region_index: numeric.nullish(),
 	loop_iteration: z
-		.object({ loop_id: z.string().nullish(), iteration: numeric.nullish() })
+		.looseObject({
+			loop_id: z.string().nullish(),
+			iteration: numeric.nullish(),
+		})
 		.nullish(),
 	start_date: z.string().nullish(),
 	end_date: z.string().nullish(),
@@ -683,7 +692,7 @@ const modelTaskInstanceHistoryResponse1 = z.object({
 	pid: numeric.nullish(),
 	executor: z.string().nullish(),
 	dag_version: z
-		.object({
+		.looseObject({
 			id: z.string().nullish(),
 			version_number: numeric.nullish(),
 			dag_id: z.string().nullish(),
@@ -694,14 +703,15 @@ const modelTaskInstanceHistoryResponse1 = z.object({
 			bundle_url: z.string().nullish(),
 		})
 		.nullish(),
+	note: z.string().nullish(),
 	state_reason: z.string().nullish(),
 	retry_at: z.string().nullish(),
 });
-const modelTaskInstanceHistoryCollectionResponse = z.object({
+const modelTaskInstanceHistoryCollectionResponse = z.looseObject({
 	task_instances: z.array(modelTaskInstanceHistoryResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelTaskInstanceHistoryResponse = z.object({
+const modelTaskInstanceHistoryResponse = z.looseObject({
 	id: z.string().nullish(),
 	task_id: z.string().nullish(),
 	dag_id: z.string().nullish(),
@@ -710,7 +720,10 @@ const modelTaskInstanceHistoryResponse = z.object({
 	region_id: z.string().nullish(),
 	region_index: numeric.nullish(),
 	loop_iteration: z
-		.object({ loop_id: z.string().nullish(), iteration: numeric.nullish() })
+		.looseObject({
+			loop_id: z.string().nullish(),
+			iteration: numeric.nullish(),
+		})
 		.nullish(),
 	start_date: z.string().nullish(),
 	end_date: z.string().nullish(),
@@ -732,7 +745,7 @@ const modelTaskInstanceHistoryResponse = z.object({
 	pid: numeric.nullish(),
 	executor: z.string().nullish(),
 	dag_version: z
-		.object({
+		.looseObject({
 			id: z.string().nullish(),
 			version_number: numeric.nullish(),
 			dag_id: z.string().nullish(),
@@ -743,10 +756,11 @@ const modelTaskInstanceHistoryResponse = z.object({
 			bundle_url: z.string().nullish(),
 		})
 		.nullish(),
+	note: z.string().nullish(),
 	state_reason: z.string().nullish(),
 	retry_at: z.string().nullish(),
 });
-const modelTaskResponse1 = z.object({
+const modelTaskResponse1 = z.looseObject({
 	task_id: z.string().nullish(),
 	owner: z.string().nullish(),
 	start_date: z.string().nullish(),
@@ -759,7 +773,7 @@ const modelTaskResponse1 = z.object({
 	pool: z.string().nullish(),
 	pool_slots: numeric.nullish(),
 	execution_timeout: z
-		.object({
+		.looseObject({
 			__type: z.string().nullish(),
 			days: numeric.nullish(),
 			seconds: numeric.nullish(),
@@ -767,14 +781,14 @@ const modelTaskResponse1 = z.object({
 		})
 		.nullish(),
 	retry_delay: z
-		.object({
+		.looseObject({
 			__type: z.string().nullish(),
 			days: numeric.nullish(),
 			seconds: numeric.nullish(),
 			microseconds: numeric.nullish(),
 		})
 		.nullish(),
-	retry_exponential_backoff: numeric.nullish(),
+	retry_exponential_backoff: z.union([numeric, z.boolean()]).nullish(),
 	priority_weight: numeric.nullish(),
 	weight_rule: z.string().nullish(),
 	ui_color: z.string().nullish(),
@@ -785,11 +799,11 @@ const modelTaskResponse1 = z.object({
 	is_mapped: z.boolean().nullish(),
 	extra_links: z.array(z.string()).nullish(),
 });
-const modelTaskCollectionResponse = z.object({
+const modelTaskCollectionResponse = z.looseObject({
 	tasks: z.array(modelTaskResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelTaskResponse = z.object({
+const modelTaskResponse = z.looseObject({
 	task_id: z.string().nullish(),
 	owner: z.string().nullish(),
 	start_date: z.string().nullish(),
@@ -802,7 +816,7 @@ const modelTaskResponse = z.object({
 	pool: z.string().nullish(),
 	pool_slots: numeric.nullish(),
 	execution_timeout: z
-		.object({
+		.looseObject({
 			__type: z.string().nullish(),
 			days: numeric.nullish(),
 			seconds: numeric.nullish(),
@@ -810,14 +824,14 @@ const modelTaskResponse = z.object({
 		})
 		.nullish(),
 	retry_delay: z
-		.object({
+		.looseObject({
 			__type: z.string().nullish(),
 			days: numeric.nullish(),
 			seconds: numeric.nullish(),
 			microseconds: numeric.nullish(),
 		})
 		.nullish(),
-	retry_exponential_backoff: numeric.nullish(),
+	retry_exponential_backoff: z.union([numeric, z.boolean()]).nullish(),
 	priority_weight: numeric.nullish(),
 	weight_rule: z.string().nullish(),
 	ui_color: z.string().nullish(),
@@ -828,107 +842,15 @@ const modelTaskResponse = z.object({
 	is_mapped: z.boolean().nullish(),
 	extra_links: z.array(z.string()).nullish(),
 });
-const modelTriggerAssetWatcherReferenceResponse2 = z.object({
-	asset_id: numeric.nullish(),
-	asset_name: z.string().nullish(),
-	asset_uri: z.string().nullish(),
-	watcher_name: z.string().nullish(),
-	is_paused: z.boolean().nullish(),
-	scheduled_dag_ids: z.array(z.string()).nullish(),
-});
-const modelTriggerDetailResponse1 = z.object({
-	id: numeric.nullish(),
-	kind: z.string().nullish(),
-	classpath: z.string().nullish(),
-	created_date: z.string().nullish(),
-	queue: z.string().nullish(),
-	team_name: z.string().nullish(),
-	status: z.string().nullish(),
-	finished_at: z.string().nullish(),
-	triggerer_hostname: z.string().nullish(),
-	consecutive_failures: numeric.nullish(),
-	first_failed_at: z.string().nullish(),
-	last_failed_at: z.string().nullish(),
-	last_error: z.string().nullish(),
-	last_event_at: z.string().nullish(),
-	dag_id: z.string().nullish(),
-	task_instance: z
-		.object({
-			dag_id: z.string().nullish(),
-			dag_run_id: z.string().nullish(),
-			task_id: z.string().nullish(),
-			map_index: numeric.nullish(),
-			try_number: numeric.nullish(),
-			state: z.string().nullish(),
-		})
-		.nullish(),
-	callback: z
-		.object({
-			id: z.string().nullish(),
-			dag_id: z.string().nullish(),
-			dag_run_id: z.string().nullish(),
-			state: z.string().nullish(),
-		})
-		.nullish(),
-	asset_watchers: z.array(modelTriggerAssetWatcherReferenceResponse2).nullish(),
-});
-const modelTriggerCollectionResponse = z.object({
-	triggers: z.array(modelTriggerDetailResponse1).nullish(),
-	total_entries: numeric.nullish(),
-});
-const modelTriggerAssetWatcherReferenceResponse1 = z.object({
-	asset_id: numeric.nullish(),
-	asset_name: z.string().nullish(),
-	asset_uri: z.string().nullish(),
-	watcher_name: z.string().nullish(),
-	is_paused: z.boolean().nullish(),
-	scheduled_dag_ids: z.array(z.string()).nullish(),
-});
-const modelTriggerDetailResponse = z.object({
-	id: numeric.nullish(),
-	kind: z.string().nullish(),
-	classpath: z.string().nullish(),
-	created_date: z.string().nullish(),
-	queue: z.string().nullish(),
-	team_name: z.string().nullish(),
-	status: z.string().nullish(),
-	finished_at: z.string().nullish(),
-	triggerer_hostname: z.string().nullish(),
-	consecutive_failures: numeric.nullish(),
-	first_failed_at: z.string().nullish(),
-	last_failed_at: z.string().nullish(),
-	last_error: z.string().nullish(),
-	last_event_at: z.string().nullish(),
-	dag_id: z.string().nullish(),
-	task_instance: z
-		.object({
-			dag_id: z.string().nullish(),
-			dag_run_id: z.string().nullish(),
-			task_id: z.string().nullish(),
-			map_index: numeric.nullish(),
-			try_number: numeric.nullish(),
-			state: z.string().nullish(),
-		})
-		.nullish(),
-	callback: z
-		.object({
-			id: z.string().nullish(),
-			dag_id: z.string().nullish(),
-			dag_run_id: z.string().nullish(),
-			state: z.string().nullish(),
-		})
-		.nullish(),
-	asset_watchers: z.array(modelTriggerAssetWatcherReferenceResponse1).nullish(),
-});
-const modelDAGTagCollectionResponse = z.object({
+const modelDAGTagCollectionResponse = z.looseObject({
 	tags: z.array(z.string()).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelDagVersionDiffSerializerVersions1 = z.object({
+const modelDagVersionDiffSerializerVersions1 = z.looseObject({
 	base: numeric.nullish(),
 	target: numeric.nullish(),
 });
-const modelDagVersionDiffChangeResponse1 = z.object({
+const modelDagVersionDiffChangeResponse1 = z.looseObject({
 	path: z.string().nullish(),
 	operation: z.string().nullish(),
 	category: z.string().nullish(),
@@ -937,7 +859,7 @@ const modelDagVersionDiffChangeResponse1 = z.object({
 	before_digest: z.string().nullish(),
 	after_digest: z.string().nullish(),
 });
-const modelDagVersionDiffResponse = z.object({
+const modelDagVersionDiffResponse = z.looseObject({
 	diff_schema_version: numeric.nullish(),
 	base_version_number: numeric.nullish(),
 	target_version_number: numeric.nullish(),
@@ -949,7 +871,7 @@ const modelDagVersionDiffResponse = z.object({
 	total_changes: numeric.nullish(),
 	changes: z.array(modelDagVersionDiffChangeResponse1).nullish(),
 });
-const modelDagVersionResponse = z.object({
+const modelDagVersionResponse = z.looseObject({
 	id: z.string().nullish(),
 	version_number: numeric.nullish(),
 	dag_id: z.string().nullish(),
@@ -959,15 +881,15 @@ const modelDagVersionResponse = z.object({
 	dag_display_name: z.string().nullish(),
 	bundle_url: z.string().nullish(),
 });
-const modelDAGVersionCollectionResponse = z.object({
+const modelDAGVersionCollectionResponse = z.looseObject({
 	dag_versions: z.array(modelDagVersionResponse1).nullish(),
 	total_entries: numeric.nullish(),
 });
-const modelHITLUser1 = z.object({
+const modelHITLUser1 = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 });
-const modelHITLDetail = z.object({
+const modelHITLDetail = z.looseObject({
 	options: z.array(z.string()).nullish(),
 	subject: z.string().nullish(),
 	defaults: z.array(z.string()).nullish(),
@@ -975,14 +897,14 @@ const modelHITLDetail = z.object({
 	assigned_users: z.array(modelHITLUser1).nullish(),
 	created_at: z.string().nullish(),
 	responded_by_user: z
-		.object({ id: z.string().nullish(), name: z.string().nullish() })
+		.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
 		.nullish(),
 	responded_at: z.string().nullish(),
 	chosen_options: z.array(z.string()).nullish(),
 	response_received: z.boolean().nullish(),
 	task_instance: modelTaskInstanceResponse1.nullish(),
 });
-const modelHITLDetailHistory = z.object({
+const modelHITLDetailHistory = z.looseObject({
 	options: z.array(z.string()).nullish(),
 	subject: z.string().nullish(),
 	defaults: z.array(z.string()).nullish(),
@@ -990,18 +912,18 @@ const modelHITLDetailHistory = z.object({
 	assigned_users: z.array(modelHITLUser1).nullish(),
 	created_at: z.string().nullish(),
 	responded_by_user: z
-		.object({ id: z.string().nullish(), name: z.string().nullish() })
+		.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
 		.nullish(),
 	responded_at: z.string().nullish(),
 	chosen_options: z.array(z.string()).nullish(),
 	response_received: z.boolean().nullish(),
 	task_instance: modelTaskInstanceHistoryResponse1.nullish(),
 });
-const modelHITLUser2 = z.object({
+const modelHITLUser2 = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 });
-const modelTaskInstanceResponse2 = z.object({
+const modelTaskInstanceResponse2 = z.looseObject({
 	id: z.string().nullish(),
 	task_id: z.string().nullish(),
 	dag_id: z.string().nullish(),
@@ -1031,12 +953,13 @@ const modelTaskInstanceResponse2 = z.object({
 	scheduled_when: z.string().nullish(),
 	pid: numeric.nullish(),
 	executor: z.string().nullish(),
+	note: z.string().nullish(),
 	rendered_map_index: z.string().nullish(),
 	team_name: z.string().nullish(),
 	state_reason: z.string().nullish(),
 	retry_at: z.string().nullish(),
 });
-const modelHITLDetail1 = z.object({
+const modelHITLDetail1 = z.looseObject({
 	options: z.array(z.string()).nullish(),
 	subject: z.string().nullish(),
 	defaults: z.array(z.string()).nullish(),
@@ -1044,16 +967,522 @@ const modelHITLDetail1 = z.object({
 	assigned_users: z.array(modelHITLUser2).nullish(),
 	created_at: z.string().nullish(),
 	responded_by_user: z
-		.object({ id: z.string().nullish(), name: z.string().nullish() })
+		.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
 		.nullish(),
 	responded_at: z.string().nullish(),
 	chosen_options: z.array(z.string()).nullish(),
 	response_received: z.boolean().nullish(),
 	task_instance: modelTaskInstanceResponse2.nullish(),
 });
-const modelHITLDetailCollection = z.object({
+const modelHITLDetailCollection = z.looseObject({
 	hitl_details: z.array(modelHITLDetail1).nullish(),
 	total_entries: numeric.nullish(),
+});
+
+const jsonValue = z.json();
+const jsonObject = z.record(z.string(), jsonValue);
+const requestCreateAssetEventsBody = z.looseObject({
+	asset_id: z.number().int(),
+	partition_key: z.string().nullable().optional(),
+	extra: jsonObject.optional(),
+	access_control: jsonObject.nullable().optional(),
+});
+const responseAssetEventResponse = z.looseObject({
+	id: numeric.nullish(),
+	asset_id: numeric.nullish(),
+	uri: z.string().nullish(),
+	name: z.string().nullish(),
+	group: z.string().nullish(),
+	extra: jsonObject.nullish(),
+	source_task_id: z.string().nullish(),
+	source_dag_id: z.string().nullish(),
+	source_run_id: z.string().nullish(),
+	source_map_index: numeric.nullish(),
+	source_task_instance_id: z.string().nullish(),
+	source_region_id: z.string().nullish(),
+	source_region_index: numeric.nullish(),
+	created_dagruns: z.array(jsonObject).nullish(),
+	timestamp: z.string().nullish(),
+	partition_key: z.string().nullish(),
+});
+const requestMaterializeAssetBody = z.looseObject({
+	dag_run_id: z.string().nullable().optional(),
+	data_interval_start: z.string().nullable().optional(),
+	data_interval_end: z.string().nullable().optional(),
+	logical_date: z.string().nullable().optional(),
+	run_after: z.string().nullable().optional(),
+	conf: jsonObject.nullable().optional(),
+	note: z.string().nullable().optional(),
+	partition_key: z.string().nullable().optional(),
+	bundle_version: z.string().nullable().optional(),
+	drain_dag: z.boolean().optional(),
+});
+const responseDAGRunResponse = z.looseObject({
+	dag_run_id: z.string().nullish(),
+	dag_id: z.string().nullish(),
+	logical_date: z.string().nullish(),
+	queued_at: z.string().nullish(),
+	start_date: z.string().nullish(),
+	end_date: z.string().nullish(),
+	duration: numeric.nullish(),
+	data_interval_start: z.string().nullish(),
+	data_interval_end: z.string().nullish(),
+	run_after: z.string().nullish(),
+	last_scheduling_decision: z.string().nullish(),
+	run_type: z.string().nullish(),
+	state: z.string().nullish(),
+	triggered_by: z.string().nullish(),
+	triggering_user_name: z.string().nullish(),
+	conf: jsonObject.nullish(),
+	note: z.string().nullish(),
+	dag_versions: z.array(jsonObject).nullish(),
+	bundle_version: z.string().nullish(),
+	dag_display_name: z.string().nullish(),
+	partition_key: z.string().nullish(),
+	partition_date: z.string().nullish(),
+	team_name: z.string().nullish(),
+});
+const requestBackfillPostBody = z.looseObject({
+	dag_id: z.string(),
+	from_date: z.string(),
+	to_date: z.string(),
+	run_backwards: z.boolean().optional(),
+	dag_run_conf: jsonObject.nullable().optional(),
+	reprocess_behavior: z.enum(['failed', 'completed', 'none']).optional(),
+	max_active_runs: z.number().int().min(1.0).optional(),
+	run_on_latest_version: z.boolean().nullable().optional(),
+	drain_dag: z.boolean().optional(),
+});
+const responseBackfillResponse = z.looseObject({
+	id: numeric.nullish(),
+	dag_id: z.string().nullish(),
+	from_date: z.string().nullish(),
+	to_date: z.string().nullish(),
+	dag_run_conf: jsonObject.nullish(),
+	is_paused: z.boolean().nullish(),
+	reprocess_behavior: z.string().nullish(),
+	max_active_runs: numeric.nullish(),
+	created_at: z.string().nullish(),
+	completed_at: z.string().nullish(),
+	updated_at: z.string().nullish(),
+	dag_display_name: z.string().nullish(),
+});
+const responseDryRunBackfillCollectionResponse = z.looseObject({
+	backfills: z.array(jsonObject).nullish(),
+	total_entries: numeric.nullish(),
+});
+const requestConnectionBody = z.looseObject({
+	connection_id: z.string(),
+	conn_type: z.string(),
+	description: z.string().nullable().optional(),
+	host: z.string().nullable().optional(),
+	login: z.string().nullable().optional(),
+	schema: z.string().nullable().optional(),
+	port: z.number().int().nullable().optional(),
+	password: z.string().nullable().optional(),
+	extra: z.string().nullable().optional(),
+	team_name: z.string().nullable().optional(),
+});
+const responseConnectionResponse = z.looseObject({
+	connection_id: z.string().nullish(),
+	conn_type: z.string().nullish(),
+	description: z.string().nullish(),
+	host: z.string().nullish(),
+	login: z.string().nullish(),
+	schema: z.string().nullish(),
+	port: numeric.nullish(),
+	extra: z.string().nullish(),
+	team_name: z.string().nullish(),
+});
+const requestBulkBodyConnectionBody = z.looseObject({
+	actions: z.array(jsonValue),
+});
+const responseBulkResponse = z.looseObject({
+	create: jsonObject.nullish(),
+	update: jsonObject.nullish(),
+	delete: jsonObject.nullish(),
+});
+const requestDAGRunPatchBody = z.looseObject({
+	state: z.enum(['queued', 'success', 'failed']).nullable().optional(),
+	note: z.string().nullable().optional(),
+});
+const requestBulkBodyBulkDAGRunBody = z.looseObject({
+	actions: z.array(jsonValue),
+});
+const requestDAGRunClearBody = z.looseObject({
+	dry_run: z.boolean().optional(),
+	only_failed: z.boolean().optional(),
+	only_new: z.boolean().optional(),
+	run_on_latest_version: z.boolean().nullable().optional(),
+	note: z.string().nullable().optional(),
+});
+const requestDAGRunsBatchBody = z.looseObject({
+	order_by: z.string().nullable().optional(),
+	page_offset: z.number().int().min(0.0).optional(),
+	page_limit: z.number().int().min(0.0).optional(),
+	dag_ids: z.array(z.string()).nullable().optional(),
+	states: z
+		.array(z.enum(['queued', 'running', 'success', 'failed']))
+		.nullable()
+		.optional(),
+	run_after_gte: z.string().nullable().optional(),
+	run_after_gt: z.string().nullable().optional(),
+	run_after_lte: z.string().nullable().optional(),
+	run_after_lt: z.string().nullable().optional(),
+	logical_date_gte: z.string().nullable().optional(),
+	logical_date_gt: z.string().nullable().optional(),
+	logical_date_lte: z.string().nullable().optional(),
+	logical_date_lt: z.string().nullable().optional(),
+	start_date_gte: z.string().nullable().optional(),
+	start_date_gt: z.string().nullable().optional(),
+	start_date_lte: z.string().nullable().optional(),
+	start_date_lt: z.string().nullable().optional(),
+	end_date_gte: z.string().nullable().optional(),
+	end_date_gt: z.string().nullable().optional(),
+	end_date_lte: z.string().nullable().optional(),
+	end_date_lt: z.string().nullable().optional(),
+	duration_gte: z.number().nullable().optional(),
+	duration_gt: z.number().nullable().optional(),
+	duration_lte: z.number().nullable().optional(),
+	duration_lt: z.number().nullable().optional(),
+	conf_contains: z.string().nullable().optional(),
+});
+const responseDAGRunCollectionResponse = z.looseObject({
+	dag_runs: z.array(jsonObject).nullish(),
+	total_entries: numeric.nullish(),
+	total_entries_limit: numeric.nullish(),
+	next_cursor: z.string().nullish(),
+	previous_cursor: z.string().nullish(),
+});
+const requestBulkDAGRunClearBody = z.looseObject({
+	partition_key: z.string().nullable().optional(),
+	partition_date_start: z.string().nullable().optional(),
+	partition_date_end: z.string().nullable().optional(),
+	dry_run: z.boolean().optional(),
+	only_failed: z.boolean().optional(),
+	only_new: z.boolean().optional(),
+	run_on_latest_version: z.boolean().nullable().optional(),
+	note: z.string().nullable().optional(),
+	dag_runs: z.array(jsonObject).optional(),
+});
+const requestClearPartitionsBody = z.looseObject({
+	partition_key: z.string().nullable().optional(),
+	partition_date_start: z.string().nullable().optional(),
+	partition_date_end: z.string().nullable().optional(),
+	run_id: z.string().nullable().optional(),
+	clear_task_instances: z.boolean().optional(),
+	dry_run: z.boolean().optional(),
+});
+const responseClearPartitionsResponse = z.looseObject({
+	dag_runs_cleared: numeric.nullish(),
+	task_instances_cleared: numeric.nullish(),
+	dry_run: z.boolean().nullish(),
+});
+const responseDagBundleFileCollectionResponse = z.looseObject({
+	dag_bundle_files: z.array(jsonObject).nullish(),
+	total_entries: numeric.nullish(),
+});
+const requestDAGPatchBody = z.looseObject({
+	is_paused: z.boolean().nullable().optional(),
+	scheduling_state: z
+		.enum(['active', 'draining', 'paused'])
+		.nullable()
+		.optional(),
+});
+const responseDAGCollectionResponse = z.looseObject({
+	dags: z.array(jsonObject).nullish(),
+	total_entries: numeric.nullish(),
+});
+const responseDAGDetailsResponse = z.looseObject({
+	dag_id: z.string().nullish(),
+	dag_display_name: z.string().nullish(),
+	is_paused: z.boolean().nullish(),
+	scheduling_state: z.string().nullish(),
+	is_stale: z.boolean().nullish(),
+	last_parsed_time: z.string().nullish(),
+	last_parse_duration: numeric.nullish(),
+	last_expired: z.string().nullish(),
+	bundle_name: z.string().nullish(),
+	bundle_version: z.string().nullish(),
+	relative_fileloc: z.string().nullish(),
+	fileloc: z.string().nullish(),
+	description: z.string().nullish(),
+	timetable_summary: z.string().nullish(),
+	timetable_description: z.string().nullish(),
+	timetable_partitioned: z.boolean().nullish(),
+	timetable_periodic: z.boolean().nullish(),
+	tags: z.array(jsonObject).nullish(),
+	max_active_tasks: numeric.nullish(),
+	max_active_runs: numeric.nullish(),
+	max_consecutive_failed_dag_runs: numeric.nullish(),
+	has_task_concurrency_limits: z.boolean().nullish(),
+	has_import_errors: z.boolean().nullish(),
+	next_dagrun_logical_date: z.string().nullish(),
+	next_dagrun_data_interval_start: z.string().nullish(),
+	next_dagrun_data_interval_end: z.string().nullish(),
+	next_dagrun_run_after: z.string().nullish(),
+	allowed_run_types: z.array(z.string()).nullish(),
+	owners: z.array(z.string()).nullish(),
+	catchup: z.boolean().nullish(),
+	dag_run_timeout: z.string().nullish(),
+	asset_expression: jsonValue.nullish(),
+	doc_md: z.string().nullish(),
+	start_date: z.string().nullish(),
+	end_date: z.string().nullish(),
+	is_paused_upon_creation: z.boolean().nullish(),
+	params: jsonObject.nullish(),
+	render_template_as_native_obj: z.boolean().nullish(),
+	template_search_path: z.array(z.string()).nullish(),
+	timezone: z.string().nullish(),
+	last_parsed: z.string().nullish(),
+	default_args: jsonObject.nullish(),
+	rerun_with_latest_version: z.boolean().nullish(),
+	owner_links: jsonObject.nullish(),
+	is_favorite: z.boolean().nullish(),
+	active_runs_count: numeric.nullish(),
+	team_name: z.string().nullish(),
+	latest_dag_version: jsonObject.nullish(),
+	is_backfillable: z.boolean().nullish(),
+	concurrency: numeric.nullish(),
+});
+const requestBulkBodyBulkDAGBody = z.looseObject({
+	actions: z.array(jsonValue),
+});
+const responseEventLogResponse = z.looseObject({
+	event_log_id: numeric.nullish(),
+	when: z.string().nullish(),
+	task_instance_id: z.string().nullish(),
+	dag_id: z.string().nullish(),
+	task_id: z.string().nullish(),
+	run_id: z.string().nullish(),
+	map_index: numeric.nullish(),
+	try_number: numeric.nullish(),
+	event: z.string().nullish(),
+	logical_date: z.string().nullish(),
+	owner: z.string().nullish(),
+	owner_display_name: z.string().nullish(),
+	extra: z.string().nullish(),
+	dag_display_name: z.string().nullish(),
+	task_display_name: z.string().nullish(),
+	team_name: z.string().nullish(),
+});
+const responseEventLogCollectionResponse = z.looseObject({
+	event_logs: z.array(jsonObject).nullish(),
+	total_entries: numeric.nullish(),
+	total_entries_limit: numeric.nullish(),
+	next_cursor: z.string().nullish(),
+	previous_cursor: z.string().nullish(),
+});
+const responseImportErrorResponse = z.looseObject({
+	import_error_id: numeric.nullish(),
+	timestamp: z.string().nullish(),
+	filename: z.string().nullish(),
+	source_reference: z.string().nullish(),
+	bundle_name: z.string().nullish(),
+	stack_trace: z.string().nullish(),
+});
+const responseImportErrorCollectionResponse = z.looseObject({
+	import_errors: z.array(jsonObject).nullish(),
+	total_entries: numeric.nullish(),
+});
+const responsePluginCollectionResponse = z.looseObject({
+	plugins: z.array(jsonObject).nullish(),
+	total_entries: numeric.nullish(),
+});
+const responsePluginImportErrorCollectionResponse = z.looseObject({
+	import_errors: z.array(jsonObject).nullish(),
+	total_entries: numeric.nullish(),
+});
+const requestPoolPatchBody = z.looseObject({
+	pool: z.string().nullable().optional(),
+	slots: z.number().int().min(-1.0).nullable().optional(),
+	description: z.string().nullable().optional(),
+	include_deferred: z.boolean().nullable().optional(),
+	team_name: z.string().nullable().optional(),
+});
+const responsePoolResponse = z.looseObject({
+	name: z.string().nullish(),
+	slots: numeric.nullish(),
+	description: z.string().nullish(),
+	include_deferred: z.boolean().nullish(),
+	occupied_slots: numeric.nullish(),
+	running_slots: numeric.nullish(),
+	queued_slots: numeric.nullish(),
+	scheduled_slots: numeric.nullish(),
+	open_slots: numeric.nullish(),
+	deferred_slots: numeric.nullish(),
+	team_name: z.string().nullish(),
+});
+const requestPoolBody = z.looseObject({
+	name: z.string(),
+	slots: z.number().int().min(-1.0),
+	description: z.string().nullable().optional(),
+	include_deferred: z.boolean().optional(),
+	team_name: z.string().nullable().optional(),
+});
+const requestBulkBodyPoolBody = z.looseObject({ actions: z.array(jsonValue) });
+const responseProviderCollectionResponse = z.looseObject({
+	providers: z.array(jsonObject).nullish(),
+	total_entries: numeric.nullish(),
+});
+const requestAssetStateStoreBody = z.looseObject({ value: jsonValue });
+const requestTaskStateStoreBody = z.looseObject({
+	value: jsonValue,
+	expires_at: jsonValue.nullable().optional(),
+});
+const requestTaskStateStorePatchBody = z.looseObject({ value: jsonValue });
+const requestPatchTaskInstanceBody = z.looseObject({
+	new_state: z
+		.enum([
+			'removed',
+			'scheduled',
+			'queued',
+			'running',
+			'success',
+			'restarting',
+			'failed',
+			'up_for_retry',
+			'up_for_reschedule',
+			'upstream_failed',
+			'skipped',
+			'deferred',
+			'awaiting_input',
+		])
+		.nullable()
+		.optional(),
+	region_id: z.string().nullable().optional(),
+	region_index: z.number().int().nullable().optional(),
+	note: z.string().nullable().optional(),
+	include_upstream: z.boolean().optional(),
+	include_downstream: z.boolean().optional(),
+	include_future: z.boolean().optional(),
+	include_past: z.boolean().optional(),
+});
+const responseTaskInstanceCollectionResponse = z.looseObject({
+	task_instances: z.array(jsonObject).nullish(),
+	total_entries: numeric.nullish(),
+	total_entries_limit: numeric.nullish(),
+	next_cursor: z.string().nullish(),
+	previous_cursor: z.string().nullish(),
+});
+const requestBulkBodyBulkTaskInstanceBody = z.looseObject({
+	actions: z.array(jsonValue),
+});
+const requestTaskInstancesBatchBody = z.looseObject({
+	dag_ids: z.array(z.string()).nullable().optional(),
+	dag_run_ids: z.array(z.string()).nullable().optional(),
+	task_ids: z.array(z.string()).nullable().optional(),
+	state: z
+		.array(
+			z.enum([
+				'removed',
+				'scheduled',
+				'queued',
+				'running',
+				'success',
+				'restarting',
+				'failed',
+				'up_for_retry',
+				'up_for_reschedule',
+				'upstream_failed',
+				'skipped',
+				'deferred',
+				'awaiting_input',
+			]),
+		)
+		.nullable()
+		.optional(),
+	run_after_gte: z.string().nullable().optional(),
+	run_after_gt: z.string().nullable().optional(),
+	run_after_lte: z.string().nullable().optional(),
+	run_after_lt: z.string().nullable().optional(),
+	logical_date_gte: z.string().nullable().optional(),
+	logical_date_gt: z.string().nullable().optional(),
+	logical_date_lte: z.string().nullable().optional(),
+	logical_date_lt: z.string().nullable().optional(),
+	start_date_gte: z.string().nullable().optional(),
+	start_date_gt: z.string().nullable().optional(),
+	start_date_lte: z.string().nullable().optional(),
+	start_date_lt: z.string().nullable().optional(),
+	end_date_gte: z.string().nullable().optional(),
+	end_date_gt: z.string().nullable().optional(),
+	end_date_lte: z.string().nullable().optional(),
+	end_date_lt: z.string().nullable().optional(),
+	duration_gte: z.number().nullable().optional(),
+	duration_gt: z.number().nullable().optional(),
+	duration_lte: z.number().nullable().optional(),
+	duration_lt: z.number().nullable().optional(),
+	pool: z.array(z.string()).nullable().optional(),
+	queue: z.array(z.string()).nullable().optional(),
+	executor: z.array(z.string()).nullable().optional(),
+	page_offset: z.number().int().min(0.0).optional(),
+	page_limit: z.number().int().min(0.0).optional(),
+	order_by: z.string().nullable().optional(),
+});
+const requestClearTaskInstancesBody = z.looseObject({
+	dry_run: z.boolean().optional(),
+	start_date: z.string().nullable().optional(),
+	end_date: z.string().nullable().optional(),
+	only_failed: z.boolean().optional(),
+	only_running: z.boolean().optional(),
+	reset_dag_runs: z.boolean().optional(),
+	task_ids: z.array(jsonValue).nullable().optional(),
+	task_group_id: z.string().nullable().optional(),
+	task_instance_ids: z.array(z.string()).nullable().optional(),
+	whole_expansion_ids: z.array(z.string()).optional(),
+	include_later_loop_iterations: z.boolean().optional(),
+	dag_run_id: z.string().nullable().optional(),
+	include_upstream: z.boolean().optional(),
+	include_downstream: z.boolean().optional(),
+	include_future: z.boolean().optional(),
+	include_past: z.boolean().optional(),
+	run_on_latest_version: z.boolean().nullable().optional(),
+	prevent_running_task: z.boolean().optional(),
+	keep_task_state: z.boolean().optional(),
+	note: z.string().nullable().optional(),
+});
+const requestVariableBody = z.looseObject({
+	key: z.string(),
+	value: jsonValue,
+	description: z.string().nullable().optional(),
+	team_name: z.string().nullable().optional(),
+});
+const responseVariableResponse = z.looseObject({
+	key: z.string().nullish(),
+	value: z.string().nullish(),
+	description: z.string().nullish(),
+	is_encrypted: z.boolean().nullish(),
+	team_name: z.string().nullish(),
+});
+const requestBulkBodyVariableBody = z.looseObject({
+	actions: z.array(jsonValue),
+});
+const responseTaskInstancesLogResponse = z.looseObject({
+	content: jsonValue.nullish(),
+});
+const responseExternalLogUrlResponse = z.looseObject({
+	url: z.string().nullish(),
+});
+const requestUpdateHITLDetailPayload = z.looseObject({
+	chosen_options: z.array(z.string()),
+	params_input: jsonObject.optional(),
+	request_created_at: z.string().nullable().optional(),
+});
+const responseHITLDetailResponse = z.looseObject({
+	responded_by: jsonObject.nullish(),
+	responded_at: z.string().nullish(),
+	chosen_options: z.array(z.string()).nullish(),
+	params_input: jsonObject.nullish(),
+});
+const responseHealthInfoResponse = z.looseObject({
+	metadatabase: jsonObject.nullish(),
+	scheduler: jsonObject.nullish(),
+	triggerer: jsonObject.nullish(),
+	dag_processor: jsonObject.nullish(),
+});
+const responseVersionInfo = z.looseObject({
+	version: z.string().nullish(),
+	git_version: z.string().nullish(),
 });
 
 export const airflowEndpointInputSchemas = {
@@ -1061,9 +1490,9 @@ export const airflowEndpointInputSchemas = {
 		is_scheduled: z.boolean().optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
-		tags: z.string().min(1).optional(),
+		tags: z.union([z.string(), z.array(z.string())]).optional(),
 		tags_match_mode: z.enum(['any', 'all']).optional(),
-		owners: z.string().min(1).optional(),
+		owners: z.union([z.string(), z.array(z.string())]).optional(),
 		dag_id_pattern: z.string().min(1).optional(),
 		dag_id_prefix_pattern: z.string().min(1).optional(),
 		dag_display_name_pattern: z.string().min(1).optional(),
@@ -1086,37 +1515,35 @@ export const airflowEndpointInputSchemas = {
 		dag_run_end_date_gt: z.string().min(1).optional(),
 		dag_run_end_date_lte: z.string().min(1).optional(),
 		dag_run_end_date_lt: z.string().min(1).optional(),
-		dag_run_state: z.string().min(1).optional(),
-		order_by: z.string().min(1).optional(),
+		dag_run_state: z.union([z.string(), z.array(z.string())]).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 		is_favorite: z.boolean().optional(),
-		timetable_type: z.string().min(1).optional(),
+		timetable_type: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'assets.getAssets': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		name_pattern: z.string().min(1).optional(),
 		name_prefix_pattern: z.string().min(1).optional(),
-		uri: z.string().min(1).optional(),
+		uri: z.union([z.string(), z.array(z.string())]).optional(),
 		uri_pattern: z.string().min(1).optional(),
 		uri_prefix_pattern: z.string().min(1).optional(),
-		dag_ids: z.string().min(1).optional(),
-		trigger_id: z.number().int().optional(),
+		dag_ids: z.union([z.string(), z.array(z.string())]).optional(),
 		only_active: z.boolean().optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'assets.getAssetAliases': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		name_pattern: z.string().min(1).optional(),
 		name_prefix_pattern: z.string().min(1).optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'assets.getAssetEvents': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 		asset_id: z.number().int().optional(),
-		trigger_id: z.number().int().optional(),
 		source_dag_id: z.string().min(1).optional(),
 		source_task_id: z.string().min(1).optional(),
 		source_task_instance_id: z.string().min(1).optional(),
@@ -1126,7 +1553,7 @@ export const airflowEndpointInputSchemas = {
 		partition_key_regexp_pattern: z.string().min(1).optional(),
 		name_pattern: z.string().min(1).optional(),
 		name_prefix_pattern: z.string().min(1).optional(),
-		extra: z.string().min(1).optional(),
+		extra: z.union([z.string(), z.array(z.string())]).optional(),
 		timestamp_gte: z.string().min(1).optional(),
 		timestamp_gt: z.string().min(1).optional(),
 		timestamp_lte: z.string().min(1).optional(),
@@ -1147,36 +1574,10 @@ export const airflowEndpointInputSchemas = {
 		before: z.string().min(1).optional(),
 	}),
 	'backfills.listBackfills': z.strictObject({
-		dag_id: z.string().min(1).optional(),
+		dag_id: z.string().min(1),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
-		order_by: z.string().min(1).optional(),
-		from_date_gte: z.string().min(1).optional(),
-		from_date_gt: z.string().min(1).optional(),
-		from_date_lte: z.string().min(1).optional(),
-		from_date_lt: z.string().min(1).optional(),
-		to_date_gte: z.string().min(1).optional(),
-		to_date_gt: z.string().min(1).optional(),
-		to_date_lte: z.string().min(1).optional(),
-		to_date_lt: z.string().min(1).optional(),
-		created_at_gte: z.string().min(1).optional(),
-		created_at_gt: z.string().min(1).optional(),
-		created_at_lte: z.string().min(1).optional(),
-		created_at_lt: z.string().min(1).optional(),
-		completed_at_gte: z.string().min(1).optional(),
-		completed_at_gt: z.string().min(1).optional(),
-		completed_at_lte: z.string().min(1).optional(),
-		completed_at_lt: z.string().min(1).optional(),
-		max_active_runs_gte: z.number().int().optional(),
-		max_active_runs_gt: z.number().int().optional(),
-		max_active_runs_lte: z.number().int().optional(),
-		max_active_runs_lt: z.number().int().optional(),
-		duration_gte: z.number().optional(),
-		duration_gt: z.number().optional(),
-		duration_lte: z.number().optional(),
-		duration_lt: z.number().optional(),
-		reprocess_behavior: z.enum(['failed', 'completed', 'none']).optional(),
-		active: z.boolean().optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'backfills.getBackfill': z.strictObject({
 		backfill_id: z.number().int().min(0),
@@ -1185,7 +1586,7 @@ export const airflowEndpointInputSchemas = {
 		backfill_id: z.number().int().min(0),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'dags.getDagRun': z.strictObject({
 		dag_id: z.string().min(1),
@@ -1223,14 +1624,14 @@ export const airflowEndpointInputSchemas = {
 		updated_at_lte: z.string().min(1).optional(),
 		updated_at_lt: z.string().min(1).optional(),
 		conf_contains: z.string().min(1).optional(),
-		run_type: z.string().min(1).optional(),
-		state: z.string().min(1).optional(),
-		dag_version: z.string().min(1).optional(),
+		run_type: z.union([z.string(), z.array(z.string())]).optional(),
+		state: z.union([z.string(), z.array(z.string())]).optional(),
+		dag_version: z.union([z.string(), z.array(z.string())]).optional(),
 		bundle_version: z.string().min(1).optional(),
-		teams: z.string().min(1).optional(),
-		tags: z.string().min(1).optional(),
+		teams: z.union([z.string(), z.array(z.string())]).optional(),
+		tags: z.union([z.string(), z.array(z.string())]).optional(),
 		tags_match_mode: z.enum(['any', 'all']).optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 		run_id_pattern: z.string().min(1).optional(),
 		run_id_prefix_pattern: z.string().min(1).optional(),
 		triggering_user_name_pattern: z.string().min(1).optional(),
@@ -1248,18 +1649,18 @@ export const airflowEndpointInputSchemas = {
 	'dagBundles.getDagBundles': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'dagBundles.getDagBundle': z.strictObject({ bundle_name: z.string().min(1) }),
 	'dagStats.getDagStats': z.strictObject({
-		dag_ids: z.string().min(1).optional(),
+		dag_ids: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'dagWarnings.listDagWarnings': z.strictObject({
 		dag_id: z.string().min(1).optional(),
 		warning_type: z.string().min(1).optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'dags.getDag': z.strictObject({ dag_id: z.string().min(1) }),
 	'dags.getExtraLinks': z.strictObject({
@@ -1282,20 +1683,20 @@ export const airflowEndpointInputSchemas = {
 		end_date_lt: z.string().min(1).optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 		job_state: z.string().min(1).optional(),
 		dag_id: z.string().min(1).optional(),
 		job_type: z.string().min(1).optional(),
 		hostname: z.string().min(1).optional(),
 		executor_class: z.string().min(1).optional(),
-		teams: z.string().min(1).optional(),
+		teams: z.union([z.string(), z.array(z.string())]).optional(),
 		is_alive: z.boolean().optional(),
 	}),
 	'pools.getPool': z.strictObject({ pool_name: z.string().min(1) }),
 	'pools.getPools': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 		pool_name_pattern: z.string().min(1).optional(),
 		pool_name_prefix_pattern: z.string().min(1).optional(),
 	}),
@@ -1317,7 +1718,6 @@ export const airflowEndpointInputSchemas = {
 		region_index: z.number().int().min(-1).optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
-		include_reserved: z.boolean().optional(),
 	}),
 	'dags.getTaskStateStore': z.strictObject({
 		key: z.string().min(1),
@@ -1365,25 +1765,25 @@ export const airflowEndpointInputSchemas = {
 		duration_gt: z.number().optional(),
 		duration_lte: z.number().optional(),
 		duration_lt: z.number().optional(),
-		state: z.string().min(1).optional(),
-		pool: z.string().min(1).optional(),
+		state: z.union([z.string(), z.array(z.string())]).optional(),
+		pool: z.union([z.string(), z.array(z.string())]).optional(),
 		pool_name_pattern: z.string().min(1).optional(),
 		pool_name_prefix_pattern: z.string().min(1).optional(),
-		queue: z.string().min(1).optional(),
+		queue: z.union([z.string(), z.array(z.string())]).optional(),
 		queue_name_pattern: z.string().min(1).optional(),
 		queue_name_prefix_pattern: z.string().min(1).optional(),
-		executor: z.string().min(1).optional(),
-		version_number: z.string().min(1).optional(),
-		try_number: z.string().min(1).optional(),
-		operator: z.string().min(1).optional(),
+		executor: z.union([z.string(), z.array(z.string())]).optional(),
+		version_number: z.union([z.string(), z.array(z.string())]).optional(),
+		try_number: z.union([z.string(), z.array(z.string())]).optional(),
+		operator: z.union([z.string(), z.array(z.string())]).optional(),
 		operator_name_pattern: z.string().min(1).optional(),
 		operator_name_prefix_pattern: z.string().min(1).optional(),
-		map_index: z.string().min(1).optional(),
+		map_index: z.union([z.string(), z.array(z.string())]).optional(),
 		rendered_map_index_pattern: z.string().min(1).optional(),
 		rendered_map_index_prefix_pattern: z.string().min(1).optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'dags.getTaskInstanceDependenciesByMapIndex': z.strictObject({
 		dag_id: z.string().min(1),
@@ -1465,26 +1865,26 @@ export const airflowEndpointInputSchemas = {
 		dag_id_prefix_pattern: z.string().min(1).optional(),
 		run_id_pattern: z.string().min(1).optional(),
 		run_id_prefix_pattern: z.string().min(1).optional(),
-		state: z.string().min(1).optional(),
-		pool: z.string().min(1).optional(),
+		state: z.union([z.string(), z.array(z.string())]).optional(),
+		pool: z.union([z.string(), z.array(z.string())]).optional(),
 		pool_name_pattern: z.string().min(1).optional(),
 		pool_name_prefix_pattern: z.string().min(1).optional(),
-		queue: z.string().min(1).optional(),
+		queue: z.union([z.string(), z.array(z.string())]).optional(),
 		queue_name_pattern: z.string().min(1).optional(),
 		queue_name_prefix_pattern: z.string().min(1).optional(),
-		executor: z.string().min(1).optional(),
-		version_number: z.string().min(1).optional(),
-		teams: z.string().min(1).optional(),
-		try_number: z.string().min(1).optional(),
-		operator: z.string().min(1).optional(),
+		executor: z.union([z.string(), z.array(z.string())]).optional(),
+		version_number: z.union([z.string(), z.array(z.string())]).optional(),
+		teams: z.union([z.string(), z.array(z.string())]).optional(),
+		try_number: z.union([z.string(), z.array(z.string())]).optional(),
+		operator: z.union([z.string(), z.array(z.string())]).optional(),
 		operator_name_pattern: z.string().min(1).optional(),
 		operator_name_prefix_pattern: z.string().min(1).optional(),
-		map_index: z.string().min(1).optional(),
+		map_index: z.union([z.string(), z.array(z.string())]).optional(),
 		rendered_map_index_pattern: z.string().min(1).optional(),
 		rendered_map_index_prefix_pattern: z.string().min(1).optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'dags.getTaskInstanceTryDetails': z.strictObject({
 		dag_id: z.string().min(1),
@@ -1513,23 +1913,10 @@ export const airflowEndpointInputSchemas = {
 		task_id: z.string().min(1),
 		version_number: z.number().int().optional(),
 	}),
-	'triggers.getTriggers': z.strictObject({
-		limit: z.number().int().min(0).optional(),
-		offset: z.number().int().min(0).optional(),
-		order_by: z.string().min(1).optional(),
-		kind: z.string().min(1).optional(),
-		status: z.string().min(1).optional(),
-		triggerer_hostname: z.string().min(1).optional(),
-		dag_id: z.string().min(1).optional(),
-		asset_id: z.number().int().optional(),
-		scheduled_dag_id: z.string().min(1).optional(),
-		teams: z.string().min(1).optional(),
-	}),
-	'triggers.getTrigger': z.strictObject({ trigger_id: z.number().int() }),
 	'dagTags.getDagTags': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 		tag_name_pattern: z.string().min(1).optional(),
 		tag_name_prefix_pattern: z.string().min(1).optional(),
 	}),
@@ -1550,7 +1937,7 @@ export const airflowEndpointInputSchemas = {
 		version_number: z.number().int().optional(),
 		bundle_name: z.string().min(1).optional(),
 		bundle_version: z.string().min(1).optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'dags.getHitlDetail': z.strictObject({
 		dag_id: z.string().min(1),
@@ -1576,18 +1963,20 @@ export const airflowEndpointInputSchemas = {
 		region_index: z.number().int().min(-1).optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
-		order_by: z.string().min(1).optional(),
+		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 		dag_id_pattern: z.string().min(1).optional(),
 		dag_id_prefix_pattern: z.string().min(1).optional(),
 		task_id: z.string().min(1).optional(),
 		task_id_pattern: z.string().min(1).optional(),
 		task_id_prefix_pattern: z.string().min(1).optional(),
 		map_index: z.number().int().optional(),
-		state: z.string().min(1).optional(),
-		teams: z.string().min(1).optional(),
+		state: z.union([z.string(), z.array(z.string())]).optional(),
+		teams: z.union([z.string(), z.array(z.string())]).optional(),
 		response_received: z.boolean().optional(),
-		responded_by_user_id: z.string().min(1).optional(),
-		responded_by_user_name: z.string().min(1).optional(),
+		responded_by_user_id: z.union([z.string(), z.array(z.string())]).optional(),
+		responded_by_user_name: z
+			.union([z.string(), z.array(z.string())])
+			.optional(),
 		subject_search: z.string().min(1).optional(),
 		body_search: z.string().min(1).optional(),
 		created_at_gte: z.string().min(1).optional(),
@@ -1600,6 +1989,7 @@ export const airflowEndpointInputSchemas = {
 		body: z.strictObject({
 			logical_date: z.iso.datetime({ offset: true }).nullable(),
 			dag_run_id: z.string().min(1).optional(),
+			conf: z.record(z.string(), z.json()).optional(),
 			note: z.string().optional(),
 		}),
 	}),
@@ -1607,6 +1997,343 @@ export const airflowEndpointInputSchemas = {
 		dag_id: z.string().min(1),
 		body: z.strictObject({ is_paused: z.boolean() }),
 	}),
+	'assets.getAssetAlias': z.strictObject({ asset_alias_id: z.number().int() }),
+	'assets.createAssetEvent': z.strictObject({
+		body: requestCreateAssetEventsBody,
+	}),
+	'assets.materializeAsset': z.strictObject({
+		asset_id: z.number().int(),
+		body: requestMaterializeAssetBody,
+	}),
+	'assets.deleteAssetQueuedEvents': z.strictObject({
+		asset_id: z.number().int(),
+		before: z.string().optional(),
+	}),
+	'dags.deleteDagAssetQueuedEvents': z.strictObject({
+		dag_id: z.string().min(1),
+		before: z.string().optional(),
+	}),
+	'dags.deleteDagAssetQueuedEvent': z.strictObject({
+		dag_id: z.string().min(1),
+		asset_id: z.number().int(),
+		before: z.string().optional(),
+	}),
+	'backfills.createBackfill': z.strictObject({ body: requestBackfillPostBody }),
+	'backfills.pauseBackfill': z.strictObject({
+		backfill_id: z.number().int().min(0),
+	}),
+	'backfills.unpauseBackfill': z.strictObject({
+		backfill_id: z.number().int().min(0),
+	}),
+	'backfills.cancelBackfill': z.strictObject({
+		backfill_id: z.number().int().min(0),
+	}),
+	'backfills.createBackfillDryRun': z.strictObject({
+		body: requestBackfillPostBody,
+	}),
+	'connections.deleteConnection': z.strictObject({
+		connection_id: z.string().min(1),
+	}),
+	'connections.patchConnection': z.strictObject({
+		connection_id: z.string().min(1),
+		update_mask: z.array(z.string()).optional(),
+		body: requestConnectionBody,
+	}),
+	'connections.postConnection': z.strictObject({ body: requestConnectionBody }),
+	'connections.bulkConnections': z.strictObject({
+		body: requestBulkBodyConnectionBody,
+	}),
+	'connections.createDefaultConnections': z.strictObject({}),
+	'dags.deleteDagRun': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+	}),
+	'dags.patchDagRun': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		update_mask: z.array(z.string()).optional(),
+		body: requestDAGRunPatchBody,
+	}),
+	'dags.bulkDagRuns': z.strictObject({
+		dag_id: z.string().min(1),
+		body: requestBulkBodyBulkDAGRunBody,
+	}),
+	'dags.clearDagRun': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		body: requestDAGRunClearBody,
+	}),
+	'dags.getListDagRunsBatch': z.strictObject({
+		dag_id: z.string().min(1),
+		body: requestDAGRunsBatchBody,
+	}),
+	'dags.clearDagRuns': z.strictObject({
+		dag_id: z.string().min(1),
+		body: requestBulkDAGRunClearBody,
+	}),
+	'dags.clearDagRunPartitions': z.strictObject({
+		dag_id: z.string().min(1),
+		body: requestClearPartitionsBody,
+	}),
+	'dagBundles.getDagBundleFiles': z.strictObject({
+		bundle_name: z.string().min(1),
+		limit: z.number().int().min(0).optional(),
+		offset: z.number().int().min(0).optional(),
+	}),
+	'dags.patchDags': z.strictObject({
+		update_mask: z.array(z.string()).optional(),
+		limit: z.number().int().min(0).optional(),
+		offset: z.number().int().min(0).optional(),
+		tags: z.array(z.string()).optional(),
+		tags_match_mode: z.enum(['any', 'all']).optional(),
+		owners: z.array(z.string()).optional(),
+		dag_id_pattern: z.string().optional(),
+		dag_id_prefix_pattern: z.string().optional(),
+		exclude_stale: z.boolean().optional(),
+		paused: z.boolean().optional(),
+		body: requestDAGPatchBody,
+	}),
+	'dags.deleteDag': z.strictObject({ dag_id: z.string().min(1) }),
+	'dags.getDagDetails': z.strictObject({ dag_id: z.string().min(1) }),
+	'dags.bulkDags': z.strictObject({ body: requestBulkBodyBulkDAGBody }),
+	'dags.favoriteDag': z.strictObject({ dag_id: z.string().min(1) }),
+	'dags.unfavoriteDag': z.strictObject({ dag_id: z.string().min(1) }),
+	'eventLogs.getEventLog': z.strictObject({ event_log_id: z.number().int() }),
+	'eventLogs.getEventLogs': z.strictObject({
+		region_id: z.string().optional(),
+		region_index: z.number().int().min(-1).optional(),
+		cursor: z.string().optional(),
+		limit: z.number().int().min(0).optional(),
+		offset: z.number().int().min(0).optional(),
+		order_by: z.array(z.string()).optional(),
+		dag_id: z.string().optional(),
+		task_id: z.string().optional(),
+		task_instance_id: z.string().optional(),
+		run_id: z.string().optional(),
+		map_index: z.number().int().optional(),
+		try_number: z.number().int().optional(),
+		owner: z.string().optional(),
+		event: z.string().optional(),
+		excluded_events: z.array(z.string()).optional(),
+		included_events: z.array(z.string()).optional(),
+		before: z.string().optional(),
+		after: z.string().optional(),
+		dag_id_pattern: z.string().optional(),
+		task_id_pattern: z.string().optional(),
+		run_id_pattern: z.string().optional(),
+		owner_pattern: z.string().optional(),
+		owner_display_name_pattern: z.string().optional(),
+		event_pattern: z.string().optional(),
+		dag_id_prefix_pattern: z.string().optional(),
+		task_id_prefix_pattern: z.string().optional(),
+		run_id_prefix_pattern: z.string().optional(),
+		owner_prefix_pattern: z.string().optional(),
+		owner_display_name_prefix_pattern: z.string().optional(),
+		event_prefix_pattern: z.string().optional(),
+		teams: z.array(z.string()).optional(),
+	}),
+	'importErrors.getImportError': z.strictObject({
+		import_error_id: z.number().int(),
+	}),
+	'importErrors.getImportErrors': z.strictObject({
+		limit: z.number().int().min(0).optional(),
+		offset: z.number().int().min(0).optional(),
+		order_by: z.array(z.string()).optional(),
+		filename_pattern: z.string().optional(),
+		filename_prefix_pattern: z.string().optional(),
+		filename: z.string().optional(),
+		bundle_name: z.string().optional(),
+	}),
+	'plugins.getPlugins': z.strictObject({
+		limit: z.number().int().min(0).optional(),
+		offset: z.number().int().min(0).optional(),
+	}),
+	'plugins.importErrors': z.strictObject({}),
+	'pools.deletePool': z.strictObject({ pool_name: z.string().min(1) }),
+	'pools.patchPool': z.strictObject({
+		pool_name: z.string().min(1),
+		update_mask: z.array(z.string()).optional(),
+		body: requestPoolPatchBody,
+	}),
+	'pools.postPool': z.strictObject({ body: requestPoolBody }),
+	'pools.bulkPools': z.strictObject({ body: requestBulkBodyPoolBody }),
+	'providers.getProviders': z.strictObject({
+		limit: z.number().int().min(0).optional(),
+		offset: z.number().int().min(0).optional(),
+	}),
+	'assets.clearAssetStateStore': z.strictObject({ asset_id: z.number().int() }),
+	'assets.setAssetStateStore': z.strictObject({
+		key: z.string().min(1),
+		asset_id: z.number().int(),
+		body: requestAssetStateStoreBody,
+	}),
+	'assets.deleteAssetStateStore': z.strictObject({
+		key: z.string().min(1),
+		asset_id: z.number().int(),
+	}),
+	'dags.clearTaskStateStore': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		task_id: z.string().min(1),
+		map_index: z.number().int().min(-1).optional(),
+		region_id: z.string().optional(),
+		region_index: z.number().int().min(-1).optional(),
+		all_map_indices: z.boolean().optional(),
+	}),
+	'dags.setTaskStateStore': z.strictObject({
+		key: z.string().min(1),
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		task_id: z.string().min(1),
+		map_index: z.number().int().optional(),
+		region_id: z.string().optional(),
+		region_index: z.number().int().min(-1).optional(),
+		body: requestTaskStateStoreBody,
+	}),
+	'dags.patchTaskStateStore': z.strictObject({
+		key: z.string().min(1),
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		task_id: z.string().min(1),
+		map_index: z.number().int().optional(),
+		region_id: z.string().optional(),
+		region_index: z.number().int().min(-1).optional(),
+		body: requestTaskStateStorePatchBody,
+	}),
+	'dags.deleteTaskStateStore': z.strictObject({
+		key: z.string().min(1),
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		task_id: z.string().min(1),
+		map_index: z.number().int().optional(),
+		region_id: z.string().optional(),
+		region_index: z.number().int().min(-1).optional(),
+	}),
+	'dags.patchTaskInstance': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		task_id: z.string().min(1),
+		map_index: z.number().int().optional(),
+		update_mask: z.array(z.string()).optional(),
+		region_id: z.string().optional(),
+		region_index: z.number().int().optional(),
+		body: requestPatchTaskInstanceBody,
+	}),
+	'dags.deleteTaskInstance': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		task_id: z.string().min(1),
+		map_index: z.number().int().optional(),
+		region_id: z.string().optional(),
+		region_index: z.number().int().min(-1).optional(),
+	}),
+	'dags.patchTaskInstanceByMapIndex': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		task_id: z.string().min(1),
+		map_index: z.number().int(),
+		update_mask: z.array(z.string()).optional(),
+		region_id: z.string().optional(),
+		region_index: z.number().int().optional(),
+		body: requestPatchTaskInstanceBody,
+	}),
+	'dags.bulkTaskInstances': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		body: requestBulkBodyBulkTaskInstanceBody,
+	}),
+	'dags.getTaskInstancesBatch': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		body: requestTaskInstancesBatchBody,
+	}),
+	'dags.postClearTaskInstances': z.strictObject({
+		dag_id: z.string().min(1),
+		body: requestClearTaskInstancesBody,
+	}),
+	'dags.patchTaskGroupInstances': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		group_id: z.string().min(1),
+		update_mask: z.array(z.string()).optional(),
+		region_id: z.string().optional(),
+		region_index: z.number().int().optional(),
+		body: requestPatchTaskInstanceBody,
+	}),
+	'dags.patchTaskGroupInstancesDryRun': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		group_id: z.string().min(1),
+		region_id: z.string().optional(),
+		region_index: z.number().int().optional(),
+		body: requestPatchTaskInstanceBody,
+	}),
+	'dags.patchTaskInstanceDryRunByMapIndex': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		task_id: z.string().min(1),
+		map_index: z.number().int(),
+		update_mask: z.array(z.string()).optional(),
+		region_id: z.string().optional(),
+		region_index: z.number().int().optional(),
+		body: requestPatchTaskInstanceBody,
+	}),
+	'dags.patchTaskInstanceDryRun': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		task_id: z.string().min(1),
+		map_index: z.number().int().optional(),
+		update_mask: z.array(z.string()).optional(),
+		region_id: z.string().optional(),
+		region_index: z.number().int().optional(),
+		body: requestPatchTaskInstanceBody,
+	}),
+	'variables.deleteVariable': z.strictObject({
+		variable_key: z.string().min(1),
+	}),
+	'variables.patchVariable': z.strictObject({
+		variable_key: z.string().min(1),
+		update_mask: z.array(z.string()).optional(),
+		body: requestVariableBody,
+	}),
+	'variables.postVariable': z.strictObject({ body: requestVariableBody }),
+	'variables.bulkVariables': z.strictObject({
+		body: requestBulkBodyVariableBody,
+	}),
+	'dags.getLog': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		task_id: z.string().min(1),
+		try_number: z.number().int().min(0),
+		full_content: z.boolean().optional(),
+		token: z.string().optional(),
+		map_index: z.number().int().optional(),
+		region_id: z.string().optional(),
+		region_index: z.number().int().min(-1).optional(),
+	}),
+	'dags.getExternalLogUrl': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		task_id: z.string().min(1),
+		try_number: z.number().int(),
+		map_index: z.number().int().optional(),
+		region_id: z.string().optional(),
+		region_index: z.number().int().min(-1).optional(),
+	}),
+	'parseDagFile.reparseDagFile': z.strictObject({
+		file_token: z.string().min(1),
+	}),
+	'dags.updateHitlDetail': z.strictObject({
+		dag_id: z.string().min(1),
+		dag_run_id: z.string().min(1),
+		task_id: z.string().min(1),
+		map_index: z.number().int(),
+		region_id: z.string().optional(),
+		region_index: z.number().int().optional(),
+		body: requestUpdateHITLDetailPayload,
+	}),
+	'monitor.getHealth': z.strictObject({}),
+	'version.getVersion': z.strictObject({}),
 };
 export const airflowEndpointOutputSchemas = {
 	'dags.getDags': modelDAGCollectionResponse,
@@ -1649,8 +2376,6 @@ export const airflowEndpointOutputSchemas = {
 	'dags.getMappedTaskInstanceTryDetails': modelTaskInstanceHistoryResponse,
 	'dags.getTasks': modelTaskCollectionResponse,
 	'dags.getTask': modelTaskResponse,
-	'triggers.getTriggers': modelTriggerCollectionResponse,
-	'triggers.getTrigger': modelTriggerDetailResponse,
 	'dagTags.getDagTags': modelDAGTagCollectionResponse,
 	'dags.getDagVersionDiff': modelDagVersionDiffResponse,
 	'dags.getDagVersion': modelDagVersionResponse,
@@ -1660,4 +2385,73 @@ export const airflowEndpointOutputSchemas = {
 	'dags.getHitlDetails': modelHITLDetailCollection,
 	'runs.trigger': modelDAGRunResponse,
 	'dags.setPaused': modelDAGResponse,
+	'assets.getAssetAlias': jsonObject,
+	'assets.createAssetEvent': responseAssetEventResponse,
+	'assets.materializeAsset': responseDAGRunResponse,
+	'assets.deleteAssetQueuedEvents': z.null(),
+	'dags.deleteDagAssetQueuedEvents': z.null(),
+	'dags.deleteDagAssetQueuedEvent': z.null(),
+	'backfills.createBackfill': responseBackfillResponse,
+	'backfills.pauseBackfill': responseBackfillResponse,
+	'backfills.unpauseBackfill': responseBackfillResponse,
+	'backfills.cancelBackfill': responseBackfillResponse,
+	'backfills.createBackfillDryRun': responseDryRunBackfillCollectionResponse,
+	'connections.deleteConnection': z.null(),
+	'connections.patchConnection': responseConnectionResponse,
+	'connections.postConnection': responseConnectionResponse,
+	'connections.bulkConnections': responseBulkResponse,
+	'connections.createDefaultConnections': z.null(),
+	'dags.deleteDagRun': z.null(),
+	'dags.patchDagRun': responseDAGRunResponse,
+	'dags.bulkDagRuns': responseBulkResponse,
+	'dags.clearDagRun': jsonObject,
+	'dags.getListDagRunsBatch': responseDAGRunCollectionResponse,
+	'dags.clearDagRuns': jsonObject,
+	'dags.clearDagRunPartitions': responseClearPartitionsResponse,
+	'dagBundles.getDagBundleFiles': responseDagBundleFileCollectionResponse,
+	'dags.patchDags': responseDAGCollectionResponse,
+	'dags.deleteDag': jsonObject,
+	'dags.getDagDetails': responseDAGDetailsResponse,
+	'dags.bulkDags': responseBulkResponse,
+	'dags.favoriteDag': z.null(),
+	'dags.unfavoriteDag': z.null(),
+	'eventLogs.getEventLog': responseEventLogResponse,
+	'eventLogs.getEventLogs': responseEventLogCollectionResponse,
+	'importErrors.getImportError': responseImportErrorResponse,
+	'importErrors.getImportErrors': responseImportErrorCollectionResponse,
+	'plugins.getPlugins': responsePluginCollectionResponse,
+	'plugins.importErrors': responsePluginImportErrorCollectionResponse,
+	'pools.deletePool': z.null(),
+	'pools.patchPool': responsePoolResponse,
+	'pools.postPool': responsePoolResponse,
+	'pools.bulkPools': responseBulkResponse,
+	'providers.getProviders': responseProviderCollectionResponse,
+	'assets.clearAssetStateStore': z.null(),
+	'assets.setAssetStateStore': z.null(),
+	'assets.deleteAssetStateStore': z.null(),
+	'dags.clearTaskStateStore': z.null(),
+	'dags.setTaskStateStore': z.null(),
+	'dags.patchTaskStateStore': jsonObject,
+	'dags.deleteTaskStateStore': z.null(),
+	'dags.patchTaskInstance': responseTaskInstanceCollectionResponse,
+	'dags.deleteTaskInstance': jsonObject,
+	'dags.patchTaskInstanceByMapIndex': responseTaskInstanceCollectionResponse,
+	'dags.bulkTaskInstances': responseBulkResponse,
+	'dags.getTaskInstancesBatch': responseTaskInstanceCollectionResponse,
+	'dags.postClearTaskInstances': responseTaskInstanceCollectionResponse,
+	'dags.patchTaskGroupInstances': responseTaskInstanceCollectionResponse,
+	'dags.patchTaskGroupInstancesDryRun': responseTaskInstanceCollectionResponse,
+	'dags.patchTaskInstanceDryRunByMapIndex':
+		responseTaskInstanceCollectionResponse,
+	'dags.patchTaskInstanceDryRun': responseTaskInstanceCollectionResponse,
+	'variables.deleteVariable': z.null(),
+	'variables.patchVariable': responseVariableResponse,
+	'variables.postVariable': responseVariableResponse,
+	'variables.bulkVariables': responseBulkResponse,
+	'dags.getLog': responseTaskInstancesLogResponse,
+	'dags.getExternalLogUrl': responseExternalLogUrlResponse,
+	'parseDagFile.reparseDagFile': jsonObject,
+	'dags.updateHitlDetail': responseHITLDetailResponse,
+	'monitor.getHealth': responseHealthInfoResponse,
+	'version.getVersion': responseVersionInfo,
 };

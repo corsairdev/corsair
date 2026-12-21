@@ -23,6 +23,8 @@ if (!enabled)
 				kek: randomBytes(32).toString('base64'),
 			}).airflow;
 			await account.keys.issue_new_dek();
+			if (process.env.AIRFLOW_USERNAME)
+				await account.keys.set_username(process.env.AIRFLOW_USERNAME);
 			await account.keys.set_api_key(key!);
 			await account.keys.set_base_url(baseUrl!);
 			expect(

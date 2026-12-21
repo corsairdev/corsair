@@ -1,13 +1,151 @@
 ---
 title: "Apache Airflow API: Assets"
 sidebarTitle: "Assets"
-description: "Apache Airflow API reference for Assets: 7 `airflow.api.*` operations with input and output types."
+description: "Apache Airflow API reference for Assets: 14 `airflow.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Apache Airflow API reference](/plugins/airflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## clearAssetStateStore
+
+`assets.clearAssetStateStore`
+
+Clear Asset State Store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.assets.clearAssetStateStore({ asset_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## createAssetEvent
+
+`assets.createAssetEvent`
+
+Create Asset Event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.assets.createAssetEvent({
+	body: { asset_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asset_id: number,
+  partition_key?: string | null,
+  extra?: Record<string, JsonValue>,
+  access_control?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `asset_id` | `number \| string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `group` | `string \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+| `source_task_id` | `string \| null` | No | — |
+| `source_dag_id` | `string \| null` | No | — |
+| `source_run_id` | `string \| null` | No | — |
+| `source_map_index` | `number \| string \| null` | No | — |
+| `source_task_instance_id` | `string \| null` | No | — |
+| `source_region_id` | `string \| null` | No | — |
+| `source_region_index` | `number \| string \| null` | No | — |
+| `created_dagruns` | `Record<string, JsonValue>[] \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `partition_key` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteAssetQueuedEvents
+
+`assets.deleteAssetQueuedEvents`
+
+Delete Asset Queued Events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.assets.deleteAssetQueuedEvents({ asset_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `number` | Yes | — |
+| `before` | `string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAssetStateStore
+
+`assets.deleteAssetStateStore`
+
+Delete Asset State Store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.assets.deleteAssetStateStore({ key: 'sample', asset_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `asset_id` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
 
 ## getAsset
 
@@ -100,9 +238,7 @@ await corsair.airflow.api.assets.getAsset({ asset_id: 1 });
 {
   name?: string | null,
   trigger_id?: number | string | null,
-  created_date?: string | null,
-  status?: string | null,
-  is_paused?: boolean | null
+  created_date?: string | null
 }[] | null
 ```
 </Accordion>
@@ -118,6 +254,31 @@ await corsair.airflow.api.assets.getAsset({ asset_id: 1 });
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+## getAssetAlias
+
+`assets.getAssetAlias`
+
+Get Asset Alias.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.assets.getAssetAlias({ asset_alias_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_alias_id` | `number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
 
 
 ---
@@ -142,7 +303,7 @@ await corsair.airflow.api.assets.getAssetAliases({ limit: 1, offset: 0 });
 | `offset` | `number` | No | — |
 | `name_pattern` | `string` | No | — |
 | `name_prefix_pattern` | `string` | No | — |
-| `order_by` | `string` | No | — |
+| `order_by` | `string \| string[]` | No | — |
 
 
 
@@ -188,9 +349,8 @@ await corsair.airflow.api.assets.getAssetEvents({ limit: 1, offset: 0 });
 |------|------|----------|-------------|
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
-| `order_by` | `string` | No | — |
+| `order_by` | `string \| string[]` | No | — |
 | `asset_id` | `number` | No | — |
-| `trigger_id` | `number` | No | — |
 | `source_dag_id` | `string` | No | — |
 | `source_task_id` | `string` | No | — |
 | `source_task_instance_id` | `string` | No | — |
@@ -200,7 +360,7 @@ await corsair.airflow.api.assets.getAssetEvents({ limit: 1, offset: 0 });
 | `partition_key_regexp_pattern` | `string` | No | — |
 | `name_pattern` | `string` | No | — |
 | `name_prefix_pattern` | `string` | No | — |
-| `extra` | `string` | No | — |
+| `extra` | `string \| string[]` | No | — |
 | `timestamp_gte` | `string` | No | — |
 | `timestamp_gt` | `string` | No | — |
 | `timestamp_lte` | `string` | No | — |
@@ -320,13 +480,12 @@ await corsair.airflow.api.assets.getAssets({ limit: 1, offset: 0 });
 | `offset` | `number` | No | — |
 | `name_pattern` | `string` | No | — |
 | `name_prefix_pattern` | `string` | No | — |
-| `uri` | `string` | No | — |
+| `uri` | `string \| string[]` | No | — |
 | `uri_pattern` | `string` | No | — |
 | `uri_prefix_pattern` | `string` | No | — |
-| `dag_ids` | `string` | No | — |
-| `trigger_id` | `number` | No | — |
+| `dag_ids` | `string \| string[]` | No | — |
 | `only_active` | `boolean` | No | — |
-| `order_by` | `string` | No | — |
+| `order_by` | `string \| string[]` | No | — |
 
 
 
@@ -374,9 +533,7 @@ await corsair.airflow.api.assets.getAssets({ limit: 1, offset: 0 });
   watchers?: {
     name?: string | null,
     trigger_id?: number | string | null,
-    created_date?: string | null,
-    status?: string | null,
-    is_paused?: boolean | null
+    created_date?: string | null
   }[] | null,
   last_asset_event?: {
     id?: number | string | null,
@@ -493,6 +650,126 @@ await corsair.airflow.api.assets.listAssetStateStore({ asset_id: 1, limit: 1, of
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+## materializeAsset
+
+`assets.materializeAsset`
+
+Materialize Asset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.assets.materializeAsset({
+	asset_id: 1,
+	body: { dag_run_id: 'manual__daily_report' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dag_run_id?: string | null,
+  data_interval_start?: string | null,
+  data_interval_end?: string | null,
+  logical_date?: string | null,
+  run_after?: string | null,
+  conf?: Record<string, JsonValue> | null,
+  note?: string | null,
+  partition_key?: string | null,
+  bundle_version?: string | null,
+  drain_dag?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_run_id` | `string \| null` | No | — |
+| `dag_id` | `string \| null` | No | — |
+| `logical_date` | `string \| null` | No | — |
+| `queued_at` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `data_interval_start` | `string \| null` | No | — |
+| `data_interval_end` | `string \| null` | No | — |
+| `run_after` | `string \| null` | No | — |
+| `last_scheduling_decision` | `string \| null` | No | — |
+| `run_type` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `triggered_by` | `string \| null` | No | — |
+| `triggering_user_name` | `string \| null` | No | — |
+| `conf` | `Record<string, JsonValue> \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `dag_versions` | `Record<string, JsonValue>[] \| null` | No | — |
+| `bundle_version` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+| `partition_key` | `string \| null` | No | — |
+| `partition_date` | `string \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+
+
+
+---
+
+## setAssetStateStore
+
+`assets.setAssetStateStore`
+
+Set Asset State Store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.assets.setAssetStateStore({
+	key: 'sample',
+	asset_id: 1,
+	body: {
+		value: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `asset_id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
 
 
 ---

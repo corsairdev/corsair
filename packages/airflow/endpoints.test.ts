@@ -17,6 +17,8 @@ type Case = {
 	method: string;
 	status: number;
 	risk: string;
+	reply: string;
+	encoding: string;
 	query: Record<string, string>;
 	form: boolean;
 	location: string | null;
@@ -57,7 +59,13 @@ afterAll(() => mock.mockRestore());
 
 function reply(c: Case) {
 	return new Response(
-		c.status === 204 || c.location ? null : JSON.stringify(c.response),
+		['empty', 'created'].includes(c.reply) || c.location
+			? null
+			: c.reply === 'text'
+				? String(c.response)
+				: c.reply === 'binary'
+					? 'file'
+					: JSON.stringify(c.response),
 		{ status: c.status, headers: c.location ? { Location: c.location } : {} },
 	);
 }
@@ -72,7 +80,11 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	const [target, init] = mock.mock.calls.at(-1)!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe('https://airflow.example' + c.path);
-	expect(Object.fromEntries(url.searchParams)).toEqual(c.query);
+	expect([...new Set(url.searchParams.keys())].sort()).toEqual(
+		Object.keys(c.query).sort(),
+	);
+	for (const [k, v] of Object.entries(c.query))
+		expect(url.searchParams.getAll(k)).toEqual(Array.isArray(v) ? v : [v]);
 	expect(init).toMatchObject({
 		method: c.method,
 		redirect: 'manual',
@@ -80,14 +92,24 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	});
 	expect(
 		init?.body
-			? c.form
-				? Object.fromEntries(new URLSearchParams(String(init.body)))
-				: JSON.parse(String(init.body))
+			? ['xml', 'text'].includes(c.encoding)
+				? init.body
+				: c.form
+					? Object.fromEntries(new URLSearchParams(String(init.body)))
+					: JSON.parse(String(init.body))
 			: undefined,
-	).toEqual(c.args.body);
+	).toEqual(
+		c.form
+			? Object.fromEntries(
+					Object.entries(c.args.body as object).map(([k, v]) => [k, String(v)]),
+				)
+			: c.args.body,
+	);
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-	mock.mockResolvedValueOnce(new Response('broken'));
+	mock.mockResolvedValueOnce(
+		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
+	);
 	await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
@@ -102,6 +124,7 @@ it('resolves each field only in an implicit default scope', async () => {
 	expect(JSON.parse(await resolve(scope, keys))).toEqual({
 		...settings,
 		key: saved,
+		scope: 'default',
 	});
 	for (const s of [
 		{},
@@ -133,20 +156,18 @@ it.each([301, 401, 403, 429, 500])(
 	},
 );
 
-it.each([
-	'http://outside.example',
-	'https://name@host',
-	'https://host?x',
-	'https://host#fragment',
-])('refuses %s before transport', async (baseUrl) => {
-	const account = createCorsair({
-		plugins: [airflow({ key, ...settings, baseUrl })],
-	}).airflow;
-	await expect(
-		account.api.dags.getDags({ limit: 1, offset: 0 }),
-	).rejects.toThrow();
-	expect(mock).not.toHaveBeenCalled();
-});
+it.each(['http://outside.example', 'https://name@host'])(
+	'refuses %s before transport',
+	async (baseUrl) => {
+		const account = createCorsair({
+			plugins: [airflow({ key, ...settings, baseUrl })],
+		}).airflow;
+		await expect(
+			account.api.dags.getDags({ limit: 1, offset: 0 }),
+		).rejects.toThrow();
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
 
 it('reads through a temporary stored account and fills missing default fields independently', async () => {
 	const { db, cleanup } = createTestDatabase();
@@ -170,4 +191,107 @@ it('reads through a temporary stored account and fills missing default fields in
 	} finally {
 		cleanup();
 	}
+});
+
+it('ignores browser query and hash while preserving a real context path', async () => {
+	const c = cases[0]!;
+	for (const suffix of ['', '/api/v2']) {
+		const base = 'https://example.org/tools';
+		const account = createCorsair({
+			plugins: [
+				airflow({
+					...settings,
+					key,
+					baseUrl: base + suffix + '?tab=1#/details',
+				}),
+			],
+		}).airflow;
+
+		mock.mockResolvedValueOnce(reply(c));
+		await account.api.dags.getDags({ limit: 1, offset: 0 });
+		const url = new URL(String(mock.mock.calls.at(-1)![0]));
+		expect(url.origin + url.pathname).toBe(base + c.path);
+		expect(url.searchParams.has('tab')).toBe(false);
+		expect(url.hash).toBe('');
+	}
+});
+it('accepts a documented empty response on a different 2xx status', async () => {
+	const c = cases.find((x) => x.reply === 'empty')!;
+
+	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
+	expect(await call(c.id, c.args)).toBeNull();
+});
+it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
+	const c = cases[0]!;
+	const sample = {
+		message: 'review',
+		metadata: { secret: 'label' },
+		description: 'notes',
+		password: key,
+	};
+	const wire = Array.isArray(c.response)
+		? [sample]
+		: { ...(c.response as object), ...sample };
+
+	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
+	const value = await call(c.id, c.args);
+	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
+		message: 'review',
+		metadata: { secret: 'label' },
+		description: 'notes',
+	});
+	expect(JSON.stringify(value)).not.toContain(key);
+});
+it('shares password exchanges, retries once after a 401 and then fails closed', async () => {
+	const client = createCorsair({
+		plugins: [airflow({ key, ...settings, username: 'scheduler' })],
+	}).airflow;
+	const c = cases[0]!;
+	const issue = () =>
+		Response.json({ access_token: randomBytes(30).toString('hex') });
+	mock
+		.mockResolvedValueOnce(issue())
+		.mockResolvedValueOnce(reply(c))
+		.mockResolvedValueOnce(reply(c));
+	await Promise.all([client.api.dags.getDags({}), client.api.dags.getDags({})]);
+	expect(mock.mock.calls).toHaveLength(3);
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://airflow.example/auth/token',
+	);
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		username: 'scheduler',
+		password: key,
+	});
+	mock
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockResolvedValueOnce(issue())
+		.mockResolvedValueOnce(reply(c));
+	await client.api.dags.getDags({});
+	mock
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockResolvedValueOnce(issue())
+		.mockResolvedValueOnce(new Response(null, { status: 401 }));
+	await expect(client.api.dags.getDags({})).rejects.toMatchObject({
+		status: 401,
+	});
+	expect(mock.mock.calls).toHaveLength(9);
+});
+it('appends repeated filters and sends DAG configuration', async () => {
+	mock.mockResolvedValueOnce(reply(cases[0]!));
+	await api.dags.getDags({ tags: ['one', 'two'] });
+	expect(
+		new URL(String(mock.mock.calls[0]![0])).searchParams.getAll('tags'),
+	).toEqual(['one', 'two']);
+	mock.mockResolvedValueOnce(
+		Response.json({ dag_id: 'daily', conf: { week: 2 } }),
+	);
+	expect(
+		await api.runs.trigger({
+			dag_id: 'daily',
+			body: { logical_date: null, conf: { week: 2 } },
+		}),
+	).toMatchObject({ conf: { week: 2 } });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toMatchObject({
+		conf: { week: 2 },
+	});
 });
