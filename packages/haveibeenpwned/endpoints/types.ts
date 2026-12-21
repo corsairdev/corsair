@@ -12,6 +12,18 @@ const numeric = z.union([
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
 
+const account = z
+	.string()
+	.trim()
+	.max(320)
+	.regex(/^[^\s@]+@[^\s@]+$/);
+const domainName = z
+	.string()
+	.trim()
+	.min(1)
+	.max(253)
+	.regex(/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/i);
+
 export const haveibeenpwnedEndpointInputSchemas = {
 	'subscription.status': z.strictObject({}),
 	'domains.list': z.strictObject({}),
@@ -25,13 +37,36 @@ export const haveibeenpwnedEndpointInputSchemas = {
 	'dataClasses.list': z.strictObject({}),
 	'dataClasses.descriptions': z.strictObject({}),
 	'accounts.breaches': z.strictObject({
-		account: pathId,
+		account: account,
 		truncateResponse: z.boolean().optional(),
 		domain: z.string().min(1).optional(),
 		includeUnverified: z.boolean().optional(),
 		v1Api: z.boolean().optional(),
 	}),
-	'accounts.pastes': z.strictObject({ account: pathId }),
+	'accounts.pastes': z.strictObject({ account: account }),
+	'domains.breaches': z.strictObject({ domain: domainName }),
+	'accounts.range': z.strictObject({
+		prefix: z.string().regex(/^[a-f0-9]{6}$/i),
+	}),
+	'domains.verifyDns': z.strictObject({
+		body: z.strictObject({ DomainName: domainName }),
+	}),
+	'domains.verifyMeta': z.strictObject({
+		body: z.strictObject({ DomainName: domainName }),
+	}),
+	'domains.sendEmail': z.strictObject({
+		body: z.strictObject({
+			DomainName: domainName,
+			EmailAlias: z.enum([
+				'admin',
+				'hostmaster',
+				'info',
+				'security',
+				'webmaster',
+			]),
+		}),
+	}),
+	'domains.remove': z.strictObject({ domain: domainName }),
 };
 export const haveibeenpwnedEndpointOutputSchemas = {
 	'subscription.status': z.looseObject({
@@ -169,4 +204,12 @@ export const haveibeenpwnedEndpointOutputSchemas = {
 			EmailCount: numeric,
 		}),
 	),
+	'domains.breaches': z.record(z.string(), z.array(z.string())),
+	'accounts.range': z.array(
+		z.looseObject({ hashSuffix: z.string(), websites: z.array(z.string()) }),
+	),
+	'domains.verifyDns': z.null(),
+	'domains.verifyMeta': z.null(),
+	'domains.sendEmail': z.null(),
+	'domains.remove': z.null(),
 };

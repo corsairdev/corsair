@@ -1,6 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { routes } from './endpoints/routes';
+import { routes } from './endpoints/routes.js';
 
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
@@ -59,6 +59,10 @@ export async function send(
 	const fields = { ...args };
 	const target = path.replace(/\{(\w+)\}/g, (_, name: string) => {
 		const value = fields[name];
+		if (name === 'account' && typeof value === 'string') {
+			delete fields[name];
+			return encodeURIComponent(value);
+		}
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
@@ -128,6 +132,8 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
+		if (method !== 'GET')
+			return response.status === 200 && text === '' ? null : undefined;
 		return scrub(JSON.parse(text));
 	} catch {
 		return undefined;

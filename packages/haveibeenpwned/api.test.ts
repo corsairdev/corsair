@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
-import { haveibeenpwned } from './index';
+import { haveibeenpwned } from './index.js';
 
 const key = process.env.HAVEIBEENPWNED_API_KEY;
 

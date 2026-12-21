@@ -10,10 +10,12 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
+import { endpointMeta, endpointSchemas, endpoints } from './endpoints/index.js';
 
-import { errorHandlers } from './error-handlers';
-import { HaveIBeenPwnedSchema } from './schema';
+import { errorHandlers } from './error-handlers.js';
+import { HaveIBeenPwnedSchema as schema } from './schema';
+
+const HaveIBeenPwnedSchema = schema;
 export const haveibeenpwnedAuthConfig = {
 	api_key: {},
 } as const satisfies PluginAuthConfig;
@@ -50,7 +52,7 @@ export { endpointSchemas as haveibeenpwnedEndpointSchemas };
 export {
 	haveibeenpwnedEndpointInputSchemas,
 	haveibeenpwnedEndpointOutputSchemas,
-} from './endpoints/types';
+} from './endpoints/types.js';
 
 async function storedValue(
 	get: () => Promise<string | null | undefined> | undefined,

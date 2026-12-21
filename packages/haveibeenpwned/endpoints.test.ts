@@ -5,9 +5,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { endpointMeta, endpointSchemas } from './endpoints';
-import { routes } from './endpoints/routes';
-import { haveibeenpwned } from './index';
+import { endpointMeta, endpointSchemas } from './endpoints/index.js';
+import { routes } from './endpoints/routes.js';
+import { haveibeenpwned } from './index.js';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
@@ -52,7 +52,10 @@ const mock = jest
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
 function reply(data: unknown, status: number) {
-	return new Response(status === 204 ? null : JSON.stringify(data), { status });
+	return new Response(
+		status === 204 || data === null ? null : JSON.stringify(data),
+		{ status },
+	);
 }
 it('has an independent transport case for every operation', () => {
 	expect(cases.map((c) => c.id).sort()).toEqual(
@@ -202,4 +205,35 @@ it('checks the saved connection with the same read as the live suite', async () 
 	} finally {
 		cleanup();
 	}
+});
+
+it.each(['accounts.breaches', 'accounts.pastes'] as const)(
+	'escapes reserved mailbox characters in %s',
+	async (id) => {
+		mock.mockResolvedValueOnce(Response.json([]));
+		await call(id, { account: 'person%tag+one@example.org' });
+		expect(String(mock.mock.calls[0]![0])).toContain(
+			'person%25tag%2Bone%40example.org',
+		);
+	},
+);
+
+it('drops nested access credentials without changing numeric values', async () => {
+	const c = cases.find((c) => c.id === 'subscription.status')!;
+	const wire = {
+		...(c.response as object),
+		more: {
+			count: 123,
+			private_key: key,
+			accessToken: key,
+			clientSecret: key,
+			password: key,
+			apiKey: key,
+			authorization: key,
+		},
+	};
+	mock.mockResolvedValueOnce(Response.json(wire));
+	expect(await call(c.id, c.args)).toMatchObject({ more: { count: 123 } });
+	mock.mockResolvedValueOnce(Response.json(wire));
+	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
 });

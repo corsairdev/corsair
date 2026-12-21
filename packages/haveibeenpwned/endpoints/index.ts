@@ -1,12 +1,12 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
-import { send } from '../client';
-import type { HaveIBeenPwnedContext } from '../index';
-import { routes } from './routes';
+import { send } from '../client.js';
+import type { HaveIBeenPwnedContext } from '../index.js';
+import { routes } from './routes.js';
 import {
 	haveibeenpwnedEndpointInputSchemas as inputs,
 	haveibeenpwnedEndpointOutputSchemas as outputs,
-} from './types';
+} from './types.js';
 
 type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
@@ -49,7 +49,14 @@ export const endpointSchemas = Object.fromEntries(
 
 export const endpoints = {
 	subscription: { status: operation('subscription.status') },
-	domains: { list: operation('domains.list') },
+	domains: {
+		list: operation('domains.list'),
+		breaches: operation('domains.breaches'),
+		verifyDns: operation('domains.verifyDns'),
+		verifyMeta: operation('domains.verifyMeta'),
+		sendEmail: operation('domains.sendEmail'),
+		remove: operation('domains.remove'),
+	},
 	breaches: {
 		list: operation('breaches.list'),
 		get: operation('breaches.get'),
@@ -62,5 +69,6 @@ export const endpoints = {
 	accounts: {
 		breaches: operation('accounts.breaches'),
 		pastes: operation('accounts.pastes'),
+		range: operation('accounts.range'),
 	},
 };
