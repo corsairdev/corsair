@@ -47,6 +47,86 @@ export const endpointSchemas = Object.fromEntries(
 ) as { [K in Id]: { input: (typeof inputs)[K]; output: (typeof outputs)[K] } };
 
 export const endpoints = {
+	account: {
+		getAccountActivities: operation('account.getAccountActivities'),
+		createInvite: operation('account.createInvite'),
+		getCurrentOrganization: operation('account.getCurrentOrganization'),
+		listUserOrganizationInvitations: operation(
+			'account.listUserOrganizationInvitations',
+		),
+		getUserOrganizationInvitation: operation(
+			'account.getUserOrganizationInvitation',
+		),
+		acceptOrganizationInvitation: operation(
+			'account.acceptOrganizationInvitation',
+		),
+		declineOrganizationInvitation: operation(
+			'account.declineOrganizationInvitation',
+		),
+		listUserOrganizations: operation('account.listUserOrganizations'),
+		getCurrentUser: operation('account.getCurrentUser'),
+		updateUser: operation('account.updateUser'),
+		updateUser2: operation('account.updateUser2'),
+		getUserSettings: operation('account.getUserSettings'),
+		updateUserSettings: operation('account.updateUserSettings'),
+		updateUserV2: operation('account.updateUserV2'),
+		updateUserV22: operation('account.updateUserV22'),
+	},
+	billing: {
+		hasUnpaidInvoices: operation('billing.hasUnpaidInvoices'),
+		manage: operation('billing.manage'),
+		nextInvoice: operation('billing.nextInvoice'),
+	},
+	organizations: {
+		createOrganization: operation('organizations.createOrganization'),
+		getOrganization: operation('organizations.getOrganization'),
+		deleteOrganization: operation('organizations.deleteOrganization'),
+		updateOrganization: operation('organizations.updateOrganization'),
+		updateOrganization2: operation('organizations.updateOrganization2'),
+		deactivateOrganization: operation('organizations.deactivateOrganization'),
+		updateOrganizationDefaultProject: operation(
+			'organizations.updateOrganizationDefaultProject',
+		),
+		updateOrganizationName: operation('organizations.updateOrganizationName'),
+		updateOrganizationPlan: operation('organizations.updateOrganizationPlan'),
+		reactivateOrganization: operation('organizations.reactivateOrganization'),
+		switchOrganization: operation('organizations.switchOrganization'),
+		getBudget: operation('organizations.getBudget'),
+		deleteBudget: operation('organizations.deleteBudget'),
+		createBudget: operation('organizations.createBudget'),
+		updateBudget: operation('organizations.updateBudget'),
+		getQuotas: operation('organizations.getQuotas'),
+		getOrganizationSummary: operation('organizations.getOrganizationSummary'),
+	},
+	coupons: {
+		redeemCoupon: operation('coupons.redeemCoupon'),
+		checkCoupon: operation('coupons.checkCoupon'),
+	},
+	organizationInvitations: {
+		listOrganizationInvitations: operation(
+			'organizationInvitations.listOrganizationInvitations',
+		),
+		createOrganizationInvitation: operation(
+			'organizationInvitations.createOrganizationInvitation',
+		),
+		getOrganizationInvitation: operation(
+			'organizationInvitations.getOrganizationInvitation',
+		),
+		deleteOrganizationInvitation: operation(
+			'organizationInvitations.deleteOrganizationInvitation',
+		),
+		resendOrganizationInvitation: operation(
+			'organizationInvitations.resendOrganizationInvitation',
+		),
+	},
+	organizationMembers: {
+		listOrganizationMembers: operation(
+			'organizationMembers.listOrganizationMembers',
+		),
+		removeOrganizationMember: operation(
+			'organizationMembers.removeOrganizationMember',
+		),
+	},
 	projects: {
 		listProjects: operation('projects.listProjects'),
 		createProject: operation('projects.createProject'),
@@ -54,6 +134,17 @@ export const endpoints = {
 		deleteProject: operation('projects.deleteProject'),
 		updateProject: operation('projects.updateProject'),
 		updateProject2: operation('projects.updateProject2'),
+	},
+	subscriptions: {
+		getSubscription: operation('subscriptions.getSubscription'),
+	},
+	users: {
+		deleteUser: operation('users.deleteUser'),
+		deleteUserV2: operation('users.deleteUserV2'),
+	},
+	activities: { listActivities: operation('activities.listActivities') },
+	notifications: {
+		listNotifications: operation('notifications.listNotifications'),
 	},
 	catalog: {
 		listDatacenters: operation('catalog.listDatacenters'),
@@ -70,6 +161,8 @@ export const endpoints = {
 		reviewOrganizationCapacity: operation('quotas.reviewOrganizationCapacity'),
 		getOrganizationQuotasUsage: operation('quotas.getOrganizationQuotasUsage'),
 	},
+	search: { search: operation('search.search') },
+	appEvents: { listAppEvents: operation('appEvents.listAppEvents') },
 	apps: {
 		list: operation('apps.list'),
 		createApp: operation('apps.createApp'),
@@ -79,6 +172,12 @@ export const endpoints = {
 		updateApp2: operation('apps.updateApp2'),
 		pauseApp: operation('apps.pauseApp'),
 		resumeApp: operation('apps.resumeApp'),
+	},
+	deployment: {
+		getDeploymentScaling: operation('deployment.getDeploymentScaling'),
+	},
+	deploymentEvents: {
+		listDeploymentEvents: operation('deploymentEvents.listDeploymentEvents'),
 	},
 	deployments: {
 		listDeployments: operation('deployments.listDeployments'),
@@ -91,7 +190,11 @@ export const endpoints = {
 		getDomain: operation('domains.getDomain'),
 		deleteDomain: operation('domains.deleteDomain'),
 		updateDomain: operation('domains.updateDomain'),
-		refreshDomainStatus: operation('domains.refreshDomainStatus'),
+	},
+	instanceSnapshotEvents: {
+		listInstanceSnapshotEvents: operation(
+			'instanceSnapshotEvents.listInstanceSnapshotEvents',
+		),
 	},
 	instanceSnapshots: {
 		listInstanceSnapshots: operation('instanceSnapshots.listInstanceSnapshots'),
@@ -103,9 +206,17 @@ export const endpoints = {
 			'instanceSnapshots.deleteInstanceSnapshot',
 		),
 	},
+	instanceEvents: {
+		listInstanceEvents: operation('instanceEvents.listInstanceEvents'),
+	},
 	instances: {
 		listInstances: operation('instances.listInstances'),
 		getInstance: operation('instances.getInstance'),
+	},
+	volumeEvents: {
+		listPersistentVolumeEvents: operation(
+			'volumeEvents.listPersistentVolumeEvents',
+		),
 	},
 	volumes: {
 		listPersistentVolumes: operation('volumes.listPersistentVolumes'),
@@ -114,13 +225,15 @@ export const endpoints = {
 		deletePersistentVolume: operation('volumes.deletePersistentVolume'),
 		updatePersistentVolume: operation('volumes.updatePersistentVolume'),
 	},
-	servicePools: {
-		listClaim: operation('servicePools.listClaim'),
-		listServicePools: operation('servicePools.listServicePools'),
-		createServicePool: operation('servicePools.createServicePool'),
-		getServicePool: operation('servicePools.getServicePool'),
-		deleteServicePool: operation('servicePools.deleteServicePool'),
-		updateServicePool: operation('servicePools.updateServicePool'),
+	provisioning: {
+		createStageAttempt: operation('provisioning.createStageAttempt'),
+		declareStageProgress: operation('provisioning.declareStageProgress'),
+		declareStepProgress: operation('provisioning.declareStepProgress'),
+	},
+	regionalDeploymentEvents: {
+		listRegionalDeploymentEvents: operation(
+			'regionalDeploymentEvents.listRegionalDeploymentEvents',
+		),
 	},
 	regionalDeployments: {
 		listRegionalDeployments: operation(
@@ -129,6 +242,16 @@ export const endpoints = {
 		getRegionalDeployment: operation(
 			'regionalDeployments.getRegionalDeployment',
 		),
+	},
+	servicePools: {
+		listServicePools: operation('servicePools.listServicePools'),
+		createServicePool: operation('servicePools.createServicePool'),
+		getServicePool: operation('servicePools.getServicePool'),
+		deleteServicePool: operation('servicePools.deleteServicePool'),
+		updateServicePool: operation('servicePools.updateServicePool'),
+	},
+	serviceEvents: {
+		listServiceEvents: operation('serviceEvents.listServiceEvents'),
 	},
 	services: {
 		listServices: operation('services.listServices'),
@@ -144,6 +267,7 @@ export const endpoints = {
 		deleteServiceScaling: operation('services.deleteServiceScaling'),
 		updateServiceScaling: operation('services.updateServiceScaling'),
 	},
+	views: { queryServicesView: operation('views.queryServicesView') },
 	snapshots: {
 		listSnapshots: operation('snapshots.listSnapshots'),
 		createSnapshot: operation('snapshots.createSnapshot'),

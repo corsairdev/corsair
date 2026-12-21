@@ -101,7 +101,8 @@ export function koyeb<const T extends KoyebPluginOptions>(
 			const key =
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key?.trim() : undefined);
-			if (!key) throw new AuthMissingError('koyeb', 'api_key');
+			if (!key || /[^\x21-\x7e]/.test(key))
+				throw new AuthMissingError('koyeb', 'api_key');
 			return key;
 		},
 	};
