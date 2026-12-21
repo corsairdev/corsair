@@ -17,6 +17,8 @@ type Case = {
 	method: string;
 	status: number;
 	risk: string;
+	reply: string;
+	encoding: string;
 	query: Record<string, string>;
 	form: boolean;
 	location: string | null;
@@ -57,7 +59,13 @@ afterAll(() => mock.mockRestore());
 
 function reply(c: Case) {
 	return new Response(
-		c.status === 204 || c.location ? null : JSON.stringify(c.response),
+		['empty', 'created'].includes(c.reply) || c.location
+			? null
+			: c.reply === 'text'
+				? String(c.response)
+				: c.reply === 'binary'
+					? 'file'
+					: JSON.stringify(c.response),
 		{ status: c.status, headers: c.location ? { Location: c.location } : {} },
 	);
 }
@@ -74,7 +82,11 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	expect(url.origin + url.pathname).toBe(
 		'https://api.codecov.io/api/v2' + c.path,
 	);
-	expect(Object.fromEntries(url.searchParams)).toEqual(c.query);
+	expect([...new Set(url.searchParams.keys())].sort()).toEqual(
+		Object.keys(c.query).sort(),
+	);
+	for (const [k, v] of Object.entries(c.query))
+		expect(url.searchParams.getAll(k)).toEqual(Array.isArray(v) ? v : [v]);
 	expect(init).toMatchObject({
 		method: c.method,
 		redirect: 'manual',
@@ -82,14 +94,24 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	});
 	expect(
 		init?.body
-			? c.form
-				? Object.fromEntries(new URLSearchParams(String(init.body)))
-				: JSON.parse(String(init.body))
+			? ['xml', 'text'].includes(c.encoding)
+				? init.body
+				: c.form
+					? Object.fromEntries(new URLSearchParams(String(init.body)))
+					: JSON.parse(String(init.body))
 			: undefined,
-	).toEqual(c.args.body);
+	).toEqual(
+		c.form
+			? Object.fromEntries(
+					Object.entries(c.args.body as object).map(([k, v]) => [k, String(v)]),
+				)
+			: c.args.body,
+	);
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-	mock.mockResolvedValueOnce(new Response('broken'));
+	mock.mockResolvedValueOnce(
+		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
+	);
 	await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
@@ -158,4 +180,49 @@ it('reads through a temporary stored account and fills missing default fields in
 	} finally {
 		cleanup();
 	}
+});
+
+it('rejects a malformed key without echoing it', async () => {
+	const malformed = key + 'é';
+	const account = createCorsair({
+		plugins: [codecov({ ...settings, key: malformed })],
+	}).codecov;
+	const error = await account.api.owners
+		.list({ page: 1, page_size: 1, service: 'github' })
+		.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
+	const c = cases[0]!;
+	const sample = {
+		message: 'review',
+		metadata: { secret: 'label' },
+		description: 'notes',
+		token: key,
+	};
+	const wire = Array.isArray(c.response)
+		? [sample]
+		: { ...(c.response as object), ...sample };
+
+	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
+	const value = await call(c.id, c.args);
+	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
+		message: 'review',
+		metadata: { secret: 'label' },
+		description: 'notes',
+	});
+	expect(JSON.stringify(value)).not.toContain(key);
+});
+it('reads nested paths and retains commit state', async () => {
+	const c = cases.find((x) => x.id === 'file.reportGet')!;
+	mock.mockResolvedValueOnce(reply(c));
+	await call(c.id, { ...c.args, path: 'src/index.ts' });
+	expect(String(mock.mock.calls[0]![0])).toContain('src/index.ts');
+	const commit = cases.find((x) => x.id === 'commits.get')!;
+	mock.mockResolvedValueOnce(Response.json({ state: 'pending' }));
+	expect(await call(commit.id, commit.args)).toMatchObject({
+		state: 'pending',
+	});
 });

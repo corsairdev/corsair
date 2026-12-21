@@ -1,6 +1,6 @@
 # @corsair-dev/codecov
 
-Read Codecov coverage, compare commits, inspect pull requests and review test runs across connected repositories.
+Compare Codecov coverage, inspect commits and test results, and manage user activation.
 
 Install with `pnpm add corsair @corsair-dev/codecov zod`.
 
@@ -54,3 +54,4 @@ Set service to the Git provider, such as github or gitlab. The connection checks
 | `totals.get` | read | Commit coverage totals. |
 | `users.list` | read | User list. |
 | `users.get` | read | User detail. |
+| `service.usersPartialUpdate` | destructive | Update a user. |

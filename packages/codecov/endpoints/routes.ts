@@ -7,6 +7,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'owners.get': {
 		path: '/{service}/{owner_username}/',
@@ -16,6 +18,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'repositories.list': {
 		path: '/{service}/{owner_username}/repos/',
@@ -25,6 +29,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'repositories.get': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/',
@@ -34,6 +40,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'branches.list': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/branches/',
@@ -43,6 +51,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'branches.get': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/branches/{name}/',
@@ -52,6 +62,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'commits.list': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/commits/',
@@ -61,6 +73,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'commits.get': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/commits/{commitid}/',
@@ -70,6 +84,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'commits.uploadsList': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/commits/{commitid}/uploads/',
@@ -79,6 +95,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'compare.get': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/compare/',
@@ -88,6 +106,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'compare.componentsGet': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/compare/components',
@@ -97,6 +117,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'compare.fileGet': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/compare/file/{file_path}',
@@ -106,6 +128,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'compare.flagsGet': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/compare/flags',
@@ -115,6 +139,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'compare.impactedFilesGet': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/compare/impacted_files',
@@ -124,6 +150,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'compare.segmentsGet': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/compare/segments/{file_path}',
@@ -133,6 +161,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'components.list': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/components/',
@@ -142,6 +172,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'coverage.list': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/coverage/',
@@ -151,6 +183,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'file.reportGet': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/file_report/{path}/',
@@ -160,6 +194,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'flags.list': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/flags/',
@@ -169,6 +205,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'flags.coverageList': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/flags/{flag_name}/coverage/',
@@ -178,6 +216,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'pulls.list': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/pulls/',
@@ -187,6 +227,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'pulls.get': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/pulls/{pullid}/',
@@ -196,6 +238,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'report.get': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/report/',
@@ -205,6 +249,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'report.treeGet': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/report/tree',
@@ -214,6 +260,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'test.analyticsList': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/test-analytics/',
@@ -223,6 +271,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'test.resultsList': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/test-results/',
@@ -232,6 +282,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'test.resultsGet': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/test-results/{id}/',
@@ -241,6 +293,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'totals.get': {
 		path: '/{service}/{owner_username}/repos/{repo_name}/totals/',
@@ -250,6 +304,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'users.list': {
 		path: '/{service}/{owner_username}/users/',
@@ -259,6 +315,8 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 	'users.get': {
 		path: '/{service}/{owner_username}/users/{user_username_or_ownerid}/',
@@ -268,5 +326,18 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
+		reply: 'json',
+		encoding: 'json',
+	},
+	'service.usersPartialUpdate': {
+		path: '/{service}/{owner_username}/users/{user_username_or_ownerid}/',
+		method: 'PATCH',
+		riskLevel: 'destructive',
+		description: 'Update a user.',
+		fixed: {},
+		status: 200,
+		form: false,
+		reply: 'json',
+		encoding: 'json',
 	},
 } as const;

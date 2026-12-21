@@ -1,33 +1,33 @@
 import { z } from 'zod';
 
 const numeric = z.union([z.number(), z.string()]);
-const modelOwner1 = z.object({
+const modelOwner1 = z.looseObject({
 	username: z.string().nullish(),
 	name: z.string().nullish(),
 });
-const modelPaginatedOwnerList = z.object({
+const modelPaginatedOwnerList = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
 	previous: z.string().nullish(),
 	results: z.array(modelOwner1).nullish(),
 });
-const modelOwner = z.object({
+const modelOwner = z.looseObject({
 	username: z.string().nullish(),
 	name: z.string().nullish(),
 });
-const modelRepo1 = z.object({
+const modelRepo1 = z.looseObject({
 	name: z.string().nullish(),
 	private: z.boolean().nullish(),
 	updatestamp: z.string().nullish(),
 	author: z
-		.object({ username: z.string().nullish(), name: z.string().nullish() })
+		.looseObject({ username: z.string().nullish(), name: z.string().nullish() })
 		.nullish(),
 	language: z.string().nullish(),
 	branch: z.string().nullish(),
 	active: z.boolean().nullish(),
 	activated: z.boolean().nullish(),
 	totals: z
-		.object({
+		.looseObject({
 			files: numeric.nullish(),
 			lines: numeric.nullish(),
 			hits: numeric.nullish(),
@@ -43,25 +43,25 @@ const modelRepo1 = z.object({
 		})
 		.nullish(),
 });
-const modelPaginatedRepoList = z.object({
+const modelPaginatedRepoList = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
 	previous: z.string().nullish(),
 	results: z.array(modelRepo1).nullish(),
 });
-const modelRepo = z.object({
+const modelRepo = z.looseObject({
 	name: z.string().nullish(),
 	private: z.boolean().nullish(),
 	updatestamp: z.string().nullish(),
 	author: z
-		.object({ username: z.string().nullish(), name: z.string().nullish() })
+		.looseObject({ username: z.string().nullish(), name: z.string().nullish() })
 		.nullish(),
 	language: z.string().nullish(),
 	branch: z.string().nullish(),
 	active: z.boolean().nullish(),
 	activated: z.boolean().nullish(),
 	totals: z
-		.object({
+		.looseObject({
 			files: numeric.nullish(),
 			lines: numeric.nullish(),
 			hits: numeric.nullish(),
@@ -77,31 +77,34 @@ const modelRepo = z.object({
 		})
 		.nullish(),
 });
-const modelBranch1 = z.object({
+const modelBranch1 = z.looseObject({
 	name: z.string().nullish(),
 	updatestamp: z.string().nullish(),
 });
-const modelPaginatedBranchList = z.object({
+const modelPaginatedBranchList = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
 	previous: z.string().nullish(),
 	results: z.array(modelBranch1).nullish(),
 });
-const modelBranchDetail = z.object({
+const modelBranchDetail = z.looseObject({
 	name: z.string().nullish(),
 	updatestamp: z.string().nullish(),
 	head_commit: z
-		.object({
+		.looseObject({
 			commitid: z.string().nullish(),
 			message: z.string().nullish(),
 			timestamp: z.string().nullish(),
 			ci_passed: z.boolean().nullish(),
 			author: z
-				.object({ username: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					username: z.string().nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			branch: z.string().nullish(),
 			totals: z
-				.object({
+				.looseObject({
 					files: numeric.nullish(),
 					lines: numeric.nullish(),
 					hits: numeric.nullish(),
@@ -120,17 +123,17 @@ const modelBranchDetail = z.object({
 		})
 		.nullish(),
 });
-const modelCommit1 = z.object({
+const modelCommit1 = z.looseObject({
 	commitid: z.string().nullish(),
 	message: z.string().nullish(),
 	timestamp: z.string().nullish(),
 	ci_passed: z.boolean().nullish(),
 	author: z
-		.object({ username: z.string().nullish(), name: z.string().nullish() })
+		.looseObject({ username: z.string().nullish(), name: z.string().nullish() })
 		.nullish(),
 	branch: z.string().nullish(),
 	totals: z
-		.object({
+		.looseObject({
 			files: numeric.nullish(),
 			lines: numeric.nullish(),
 			hits: numeric.nullish(),
@@ -147,23 +150,23 @@ const modelCommit1 = z.object({
 		.nullish(),
 	parent: z.string().nullish(),
 });
-const modelPaginatedCommitList = z.object({
+const modelPaginatedCommitList = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
 	previous: z.string().nullish(),
 	results: z.array(modelCommit1).nullish(),
 });
-const modelCommitDetail = z.object({
+const modelCommitDetail = z.looseObject({
 	commitid: z.string().nullish(),
 	message: z.string().nullish(),
 	timestamp: z.string().nullish(),
 	ci_passed: z.boolean().nullish(),
 	author: z
-		.object({ username: z.string().nullish(), name: z.string().nullish() })
+		.looseObject({ username: z.string().nullish(), name: z.string().nullish() })
 		.nullish(),
 	branch: z.string().nullish(),
 	totals: z
-		.object({
+		.looseObject({
 			files: numeric.nullish(),
 			lines: numeric.nullish(),
 			hits: numeric.nullish(),
@@ -180,9 +183,9 @@ const modelCommitDetail = z.object({
 		.nullish(),
 	parent: z.string().nullish(),
 	report: z
-		.object({
+		.looseObject({
 			totals: z
-				.object({
+				.looseObject({
 					files: numeric.nullish(),
 					lines: numeric.nullish(),
 					hits: numeric.nullish(),
@@ -198,11 +201,11 @@ const modelCommitDetail = z.object({
 					complexity_ratio: numeric.nullish(),
 				})
 				.nullish(),
-			files: z.object({ name: z.string().nullish() }).nullish(),
+			files: z.looseObject({ name: z.string().nullish() }).nullish(),
 		})
 		.nullish(),
 });
-const modelUploadTotals2 = z.object({
+const modelUploadTotals2 = z.looseObject({
 	files: numeric.nullish(),
 	lines: numeric.nullish(),
 	hits: numeric.nullish(),
@@ -212,7 +215,7 @@ const modelUploadTotals2 = z.object({
 	branches: numeric.nullish(),
 	methods: numeric.nullish(),
 });
-const modelCommitUploads1 = z.object({
+const modelCommitUploads1 = z.looseObject({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 	storage_path: z.string().nullish(),
@@ -227,13 +230,13 @@ const modelCommitUploads1 = z.object({
 	upload_type: z.string().nullish(),
 	totals: modelUploadTotals2.nullish(),
 });
-const modelPaginatedCommitUploadsList = z.object({
+const modelPaginatedCommitUploadsList = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
 	previous: z.string().nullish(),
 	results: z.array(modelCommitUploads1).nullish(),
 });
-const modelReportTotals2 = z.object({
+const modelReportTotals2 = z.looseObject({
 	files: numeric.nullish(),
 	lines: numeric.nullish(),
 	hits: numeric.nullish(),
@@ -248,18 +251,18 @@ const modelReportTotals2 = z.object({
 	complexity_total: numeric.nullish(),
 	complexity_ratio: numeric.nullish(),
 });
-const modelTotalsComparison1 = z.object({
+const modelTotalsComparison1 = z.looseObject({
 	base: modelReportTotals2.nullish(),
 	head: modelReportTotals2.nullish(),
 });
-const modelComparison = z.object({
+const modelComparison = z.looseObject({
 	base_commit: z.string().nullish(),
 	head_commit: z.string().nullish(),
 	totals: modelTotalsComparison1.nullish(),
 	commit_uploads: z.array(modelCommit1).nullish(),
 	untracked: z.array(z.string()).nullish(),
 });
-const modelReportTotals1 = z.object({
+const modelReportTotals1 = z.looseObject({
 	files: numeric.nullish(),
 	lines: numeric.nullish(),
 	hits: numeric.nullish(),
@@ -274,30 +277,30 @@ const modelReportTotals1 = z.object({
 	complexity_total: numeric.nullish(),
 	complexity_ratio: numeric.nullish(),
 });
-const modelComponentComparison = z.object({
+const modelComponentComparison = z.looseObject({
 	component_id: z.string().nullish(),
 	name: z.string().nullish(),
 	base_report_totals: modelReportTotals1.nullish(),
 	head_report_totals: modelReportTotals1.nullish(),
 	diff_totals: modelReportTotals1.nullish(),
 });
-const modelLineComparison1 = z.object({
+const modelLineComparison1 = z.looseObject({
 	is_diff: z.boolean().nullish(),
 	added: z.boolean().nullish(),
 	removed: z.boolean().nullish(),
 	sessions: numeric.nullish(),
 });
-const modelFileComparison = z.object({
+const modelFileComparison = z.looseObject({
 	totals: modelTotalsComparison1.nullish(),
 	has_diff: z.boolean().nullish(),
 	lines: z.array(modelLineComparison1).nullish(),
 });
-const modelFlagComparison = z.object({
+const modelFlagComparison = z.looseObject({
 	name: z.string().nullish(),
 	head_report_totals: modelReportTotals1.nullish(),
 	diff_totals: modelReportTotals1.nullish(),
 });
-const modelImpactedFilesComparison = z.object({
+const modelImpactedFilesComparison = z.looseObject({
 	base_commit: z.string().nullish(),
 	head_commit: z.string().nullish(),
 	totals: modelTotalsComparison1.nullish(),
@@ -305,28 +308,30 @@ const modelImpactedFilesComparison = z.object({
 	untracked: z.array(z.string()).nullish(),
 	state: z.string().nullish(),
 });
-const modelImpactedFileSegments = z.object({ segments: z.string().nullish() });
-const modelComponent = z.object({
+const modelImpactedFileSegments = z.looseObject({
+	segments: z.string().nullish(),
+});
+const modelComponent = z.looseObject({
 	component_id: z.string().nullish(),
 	name: z.string().nullish(),
 	coverage: numeric.nullish(),
 });
-const modelMeasurement1 = z.object({
+const modelMeasurement1 = z.looseObject({
 	timestamp: z.string().nullish(),
 	min: numeric.nullish(),
 	max: numeric.nullish(),
 	avg: numeric.nullish(),
 });
-const modelPaginatedMeasurementList = z.object({
+const modelPaginatedMeasurementList = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
 	previous: z.string().nullish(),
 	results: z.array(modelMeasurement1).nullish(),
 });
-const modelFileReport = z.object({
+const modelFileReport = z.looseObject({
 	name: z.string().nullish(),
 	totals: z
-		.object({
+		.looseObject({
 			files: numeric.nullish(),
 			lines: numeric.nullish(),
 			hits: numeric.nullish(),
@@ -345,21 +350,21 @@ const modelFileReport = z.object({
 	commit_sha: z.string().nullish(),
 	commit_file_url: z.string().nullish(),
 });
-const modelFlag1 = z.object({
+const modelFlag1 = z.looseObject({
 	flag_name: z.string().nullish(),
 	coverage: numeric.nullish(),
 });
-const modelPaginatedFlagList = z.object({
+const modelPaginatedFlagList = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
 	previous: z.string().nullish(),
 	results: z.array(modelFlag1).nullish(),
 });
-const modelPull1 = z.object({
+const modelPull1 = z.looseObject({
 	pullid: numeric.nullish(),
 	title: z.string().nullish(),
 	base_totals: z
-		.object({
+		.looseObject({
 			files: numeric.nullish(),
 			lines: numeric.nullish(),
 			hits: numeric.nullish(),
@@ -375,7 +380,7 @@ const modelPull1 = z.object({
 		})
 		.nullish(),
 	head_totals: z
-		.object({
+		.looseObject({
 			files: numeric.nullish(),
 			lines: numeric.nullish(),
 			hits: numeric.nullish(),
@@ -393,20 +398,20 @@ const modelPull1 = z.object({
 	updatestamp: z.string().nullish(),
 	ci_passed: z.boolean().nullish(),
 	author: z
-		.object({ username: z.string().nullish(), name: z.string().nullish() })
+		.looseObject({ username: z.string().nullish(), name: z.string().nullish() })
 		.nullish(),
 });
-const modelPaginatedPullList = z.object({
+const modelPaginatedPullList = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
 	previous: z.string().nullish(),
 	results: z.array(modelPull1).nullish(),
 });
-const modelPull = z.object({
+const modelPull = z.looseObject({
 	pullid: numeric.nullish(),
 	title: z.string().nullish(),
 	base_totals: z
-		.object({
+		.looseObject({
 			files: numeric.nullish(),
 			lines: numeric.nullish(),
 			hits: numeric.nullish(),
@@ -422,7 +427,7 @@ const modelPull = z.object({
 		})
 		.nullish(),
 	head_totals: z
-		.object({
+		.looseObject({
 			files: numeric.nullish(),
 			lines: numeric.nullish(),
 			hits: numeric.nullish(),
@@ -440,12 +445,12 @@ const modelPull = z.object({
 	updatestamp: z.string().nullish(),
 	ci_passed: z.boolean().nullish(),
 	author: z
-		.object({ username: z.string().nullish(), name: z.string().nullish() })
+		.looseObject({ username: z.string().nullish(), name: z.string().nullish() })
 		.nullish(),
 });
-const modelCoverageReport = z.object({
+const modelCoverageReport = z.looseObject({
 	totals: z
-		.object({
+		.looseObject({
 			files: numeric.nullish(),
 			lines: numeric.nullish(),
 			hits: numeric.nullish(),
@@ -462,10 +467,10 @@ const modelCoverageReport = z.object({
 		})
 		.nullish(),
 	files: z
-		.object({
+		.looseObject({
 			name: z.string().nullish(),
 			totals: z
-				.object({
+				.looseObject({
 					files: numeric.nullish(),
 					lines: numeric.nullish(),
 					hits: numeric.nullish(),
@@ -485,7 +490,7 @@ const modelCoverageReport = z.object({
 		.nullish(),
 	commit_file_url: z.string().nullish(),
 });
-const modelTree = z.object({
+const modelTree = z.looseObject({
 	name: z.string().nullish(),
 	full_path: z.string().nullish(),
 	coverage: numeric.nullish(),
@@ -494,7 +499,7 @@ const modelTree = z.object({
 	partials: numeric.nullish(),
 	misses: numeric.nullish(),
 });
-const modelTestrun1 = z.object({
+const modelTestrun1 = z.looseObject({
 	test_id: z.string().nullish(),
 	name: z.string().nullish(),
 	classname: z.string().nullish(),
@@ -512,13 +517,13 @@ const modelTestrun1 = z.object({
 	upload_id: numeric.nullish(),
 	timestamp: z.string().nullish(),
 });
-const modelPaginatedTestrunList = z.object({
+const modelPaginatedTestrunList = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
 	previous: z.string().nullish(),
 	results: z.array(modelTestrun1).nullish(),
 });
-const modelTestrun = z.object({
+const modelTestrun = z.looseObject({
 	test_id: z.string().nullish(),
 	name: z.string().nullish(),
 	classname: z.string().nullish(),
@@ -536,7 +541,7 @@ const modelTestrun = z.object({
 	upload_id: numeric.nullish(),
 	timestamp: z.string().nullish(),
 });
-const modelUser1 = z.object({
+const modelUser1 = z.looseObject({
 	service: z.string().nullish(),
 	username: z.string().nullish(),
 	name: z.string().nullish(),
@@ -544,18 +549,33 @@ const modelUser1 = z.object({
 	is_admin: z.boolean().nullish(),
 	last_seen: z.string().nullish(),
 });
-const modelPaginatedUserList = z.object({
+const modelPaginatedUserList = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
 	previous: z.string().nullish(),
 	results: z.array(modelUser1).nullish(),
 });
-const modelUser = z.object({
+const modelUser = z.looseObject({
 	service: z.string().nullish(),
 	username: z.string().nullish(),
 	name: z.string().nullish(),
 	activated: z.boolean().nullish(),
 	is_admin: z.boolean().nullish(),
+	last_seen: z.string().nullish(),
+});
+
+const jsonValue = z.json();
+const jsonObject = z.record(z.string(), jsonValue);
+const requestPatchedUserUpdateActivation = z.looseObject({
+	activated: z.boolean().optional(),
+});
+const responseUser = z.looseObject({
+	service: z.string().nullish(),
+	username: z.string().nullish(),
+	name: z.string().nullish(),
+	activated: z.boolean().nullish(),
+	is_admin: z.boolean().nullish(),
+	email: z.string().nullish(),
 	last_seen: z.string().nullish(),
 });
 
@@ -585,7 +605,7 @@ export const codecovEndpointInputSchemas = {
 	}),
 	'repositories.list': z.strictObject({
 		active: z.boolean().optional(),
-		names: z.string().min(1).optional(),
+		names: z.union([z.string(), z.array(z.string())]).optional(),
 		owner_username: z.string().min(1),
 		page: z.number().int().optional(),
 		page_size: z.number().int().optional(),
@@ -1000,6 +1020,12 @@ export const codecovEndpointInputSchemas = {
 		]),
 		user_username_or_ownerid: z.string().min(1),
 	}),
+	'service.usersPartialUpdate': z.strictObject({
+		owner_username: z.string().min(1),
+		service: z.string().min(1),
+		user_username_or_ownerid: z.string().min(1),
+		body: requestPatchedUserUpdateActivation,
+	}),
 };
 export const codecovEndpointOutputSchemas = {
 	'owners.list': modelPaginatedOwnerList,
@@ -1032,4 +1058,5 @@ export const codecovEndpointOutputSchemas = {
 	'totals.get': modelCoverageReport,
 	'users.list': modelPaginatedUserList,
 	'users.get': modelUser,
+	'service.usersPartialUpdate': responseUser,
 };
