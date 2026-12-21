@@ -1,0 +1,192 @@
+displayName: ServiceTitan
+domain: servicetitan.com
+category: crm
+description: "Manage ServiceTitan customers, locations, jobs, appointments and notes. Read dispatch, pricebook, project and accounting records."
+readmeAuthLine: "Store the client ID, client secret, application key and ServiceTitan tenant ID together."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: "Client secret" }
+    client_id: { required: true, label: "Client ID" }
+    app_key: { required: true, label: "Application key" }
+    tenant_id: { required: true, label: "ServiceTitan tenant ID", example: "123456" }
+    environment: { optional: true, label: "Environment", example: production }
+  check:
+    op: customers.list
+    args: { pageSize: 1 }
+overviewNote: |
+  Register your app and connect it to a tenant in the [developer portal](https://developer.servicetitan.io/). Grant CRM Customers Read for the connection check. Each operation identifies its additional scope. Use only authorized tenants and keep access within your application under the [API terms](https://developer.servicetitan.io/uploads/servicetitan-api-terms-latest.pdf).
+
+  Use the tenant’s OAuth client secret as `key` and set `clientId`, `appKey` and `tenantId`. The ServiceTitan tenant ID is distinct from the Corsair tenant. A new connection defaults to `production`. When reconnecting, set `environment` explicitly to `production` or `integration`. Omitting it can retain a previously stored environment. Set `environment` to `integration` to use test credentials and test data. ServiceTitan uses the OAuth client credentials grant. The plugin requests and reuses short-lived access tokens and obtains a new grant before expiry.
+
+  For every create, update or delete, set `target.accountId` to the selected Corsair account row ID (`corsair_accounts.id`). Use `default` for a client with local credentials and no database. Set `target.tenantId` to the ServiceTitan tenant ID and `target.environment` to the intended environment. The plugin checks all three approval arguments against the connection before sending a write. It keeps them out of the request body.
+
+  When a tenant has multiple connections, select the intended account explicitly. Deferred execution can select the default account. If that account differs from the target, execution stops. Use the originally selected client for an approved call and verify the account before requesting another approval.
+
+  Pause calls and cancel outstanding approvals before reconnecting. After saving all fields, run `customers.list` and confirm the expected tenant’s records before resuming. Run each approval once. If a write is interrupted, check ServiceTitan before submitting it again.
+
+  Pages start at 1. Increase `page` while `hasMore` is true. Set `includeTotal` for counts where supported. Times use ISO 8601 with a UTC offset. Supply only the fields you intend to change on updates. Tag arrays replace the previous selection.
+
+  For each tenant, store the client secret, client ID, application key, tenant ID and environment together. API calls default to production, but connection status can remain partial until you store the environment. A client secret alone cannot authenticate this connection.
+
+  For manual setup, initialize the account’s encryption key once. Store the secret with `set_api_key` and the remaining fields with the matching setters. This example assumes you already initialized the account and loaded the values from your secret store.
+
+  ```ts
+  const service = corsair.withTenant('acme', {
+    accounts: { servicetitan: 'acme-service' },
+  }).servicetitan;
+  await service.keys.set_client_id(clientId);
+  await service.keys.set_api_key(clientSecret);
+  await service.keys.set_app_key(appKey);
+  await service.keys.set_tenant_id(tenantId);
+  await service.keys.set_environment(environment);
+  await service.api.customers.list({ pageSize: 1 });
+  ```
+examples:
+  read:
+    path: customers.list
+    title: "List customers. Requires tn.crm.customers:r."
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  write:
+    path: customerNotes.create
+    title: "Create a customer note. Requires tn.crm.customers:w."
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"id":123,"body":{"text":"Follow up after inspection","pinToTop":false}}
+apiExamples:
+  customers.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  customers.get:
+    args: {"id":123}
+  locations.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  locations.get:
+    args: {"id":123}
+  bookings.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  bookings.get:
+    args: {"id":123}
+  leads.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  leads.get:
+    args: {"id":123}
+  contacts.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  contacts.get:
+    args: {"id":123}
+  jobs.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  jobs.get:
+    args: {"id":123}
+  appointments.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  appointments.get:
+    args: {"id":123}
+  projects.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  projects.get:
+    args: {"id":123}
+  jobTypes.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  jobTypes.get:
+    args: {"id":123}
+  projectTypes.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  projectTypes.get:
+    args: {"id":123}
+  projectStatuses.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  projectStatuses.get:
+    args: {"id":123}
+  businessUnits.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  businessUnits.get:
+    args: {"id":123}
+  technicians.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  technicians.get:
+    args: {"id":123}
+  employees.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  employees.get:
+    args: {"id":123}
+  tagTypes.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  teams.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  teams.get:
+    args: {"id":123}
+  zones.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  zones.get:
+    args: {"id":123}
+  appointmentAssignments.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  technicianShifts.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  technicianShifts.get:
+    args: {"id":123}
+  arrivalWindows.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  arrivalWindows.get:
+    args: {"id":123}
+  invoices.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true,"statuses":["Pending","Posted"],"assignedToIds":[10,20]}
+  payments.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  paymentTypes.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  paymentTypes.get:
+    args: {"id":123}
+  services.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  services.get:
+    args: {"id":123}
+  materials.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  materials.get:
+    args: {"id":123}
+  equipment.list:
+    args: {"page":1,"pageSize":10,"includeTotal":true}
+  equipment.get:
+    args: {"id":123}
+  customerNotes.list:
+    args: {"id":123,"page":1,"pageSize":10,"includeTotal":true}
+  customerNotes.create:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"id":123,"body":{"text":"Follow up after inspection","pinToTop":false}}
+  customerNotes.delete:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"id":123,"noteId":123}
+  customerContacts.list:
+    args: {"id":123,"page":1,"pageSize":10,"includeTotal":true}
+  locationNotes.list:
+    args: {"id":123,"page":1,"pageSize":10,"includeTotal":true}
+  locationNotes.create:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"id":123,"body":{"text":"Follow up after inspection","pinToTop":false}}
+  locationNotes.delete:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"id":123,"noteId":123}
+  locationContacts.list:
+    args: {"id":123,"page":1,"pageSize":10,"includeTotal":true}
+  jobNotes.list:
+    args: {"id":123,"page":1,"pageSize":10,"includeTotal":true}
+  jobNotes.create:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"id":123,"body":{"text":"Follow up after inspection","pinToTop":false}}
+  leadNotes.list:
+    args: {"id":123,"page":1,"pageSize":10,"includeTotal":true}
+  leadNotes.create:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"id":123,"body":{"text":"Follow up after inspection","pinToTop":false}}
+  projectNotes.list:
+    args: {"id":123,"page":1,"pageSize":10,"includeTotal":true}
+  projectNotes.create:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"id":123,"body":{"text":"Follow up after inspection","pinToTop":false}}
+  customers.create:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"body":{"name":"Example Industries","type":"Commercial","address":{"street":"100 Example St","city":"New York","state":"NY","zip":"10001","country":"US"},"locations":[{"name":"Main office","address":{"street":"100 Example St","city":"New York","state":"NY","zip":"10001","country":"US"}}]}}
+  locations.create:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"body":{"customerId":123,"name":"Main office","address":{"street":"100 Example St","city":"New York","state":"NY","zip":"10001","country":"US"}}}
+  customers.update:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"id":123,"body":{"name":"East office"}}
+  locations.update:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"id":123,"body":{"name":"East office"}}
+  jobs.create:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"body":{"customerId":12,"locationId":10,"businessUnitId":3,"jobTypeId":4,"priority":"Normal","campaignId":9,"appointments":[{"start":"2030-05-10T12:00:00Z","end":"2030-05-10T14:00:00Z"}],"sendBookingConfirmation":false}}
+  jobs.update:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"id":123,"body":{"summary":"Replace fan motor"}}
+  appointments.create:
+    args: {"target":{"accountId":"acme-service","tenantId":"123456","environment":"production"},"body":{"jobId":123,"start":"2030-05-10T12:00:00Z","end":"2030-05-10T14:00:00Z"}}

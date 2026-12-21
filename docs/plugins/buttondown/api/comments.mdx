@@ -1,0 +1,794 @@
+---
+title: "Buttondown API: Comments"
+sidebarTitle: "Comments"
+description: "Buttondown API reference for Comments: 5 `buttondown.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Buttondown API reference](/plugins/buttondown/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Create Comment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buttondown.api.comments.create({
+	body: { text: 'Thanks for the update.', email_id: '612f5150-0652-4036-af81-ce72e5a17c10' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+Include at least one target in `body`. Use `email_id` to comment on an email or `parent_id` to reply to a comment. Both accept a plain UUID. You can also prefix a UUID or lowercase ULID with `em_` for an email or `com_` for a parent comment.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  parent_id?: string | null,
+  email_id?: string | null,
+  subscriber_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `creation_date` | `string \| null` | No | — |
+| `email_id` | `string \| null` | No | — |
+| `subscriber_id` | `string \| null \| null` | No | — |
+| `parent_id` | `string \| null \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `subscriber` | `object \| null` | No | — |
+| `email` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  creation_date?: string | null,
+  avatar_url?: string | null | null,
+  bounce_date?: string | null | null,
+  bounce_reason?: string | null | null,
+  churn_date?: string | null | null,
+  commenting_disabled?: boolean | null,
+  country?: string | null | null,
+  email_address?: string | null,
+  gift_subscription_end_date?: string | null | null,
+  gift_subscription_message?: string | null | null,
+  last_click_date?: string | null | null,
+  last_open_date?: string | null | null,
+  last_reply_date?: string | null | null,
+  delivered_count?: number | string | null | null,
+  open_count?: number | string | null | null,
+  clicked_count?: number | string | null | null,
+  open_rate?: number | string | null | null,
+  click_rate?: number | string | null | null,
+  metadata?: Record<string, JsonValue> | null,
+  notes?: string | null,
+  purchased_by?: string | null | null,
+  purchased_message?: string | null | null,
+  referral_code?: string | null,
+  referrer_url?: string | null,
+  risk_score?: number | string | null | null,
+  secondary_id?: number | string | null,
+  source?: string | null,
+  stripe_coupon?: {
+    coupon_id: string,
+    percent_off?: string | null | null,
+    amount_off?: number | string | null | null,
+    name?: string | null | null
+  } | null | null,
+  stripe_customer_id?: string | null | null,
+  subscriber_import_id?: string | null | null,
+  tags?: string[] | null,
+  transitions?: {
+    date: string,
+    type: string
+  }[] | null,
+  email_transitions?: {
+    date: string,
+    old_email_address?: string | null | null,
+    new_email_address: string
+  }[] | null,
+  form_id?: string | null | null,
+  firewall_reasons?: {
+    code: string,
+    reason: string
+  }[] | null,
+  type: string,
+  undeliverability_date?: string | null | null,
+  undeliverability_reason?: string | null | null,
+  unsubscription_date?: string | null | null,
+  unsubscription_reason?: string | null | null,
+  upgrade_date?: string | null | null,
+  utm_campaign?: string | null,
+  utm_medium?: string | null,
+  utm_source?: string | null,
+  stripe_customer?: Record<string, JsonValue> | null | null,
+  stripe_subscription?: Record<string, JsonValue> | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  id: string,
+  creation_date?: string | null,
+  absolute_url?: string | null,
+  analytics?: {
+    recipients?: number | string | null,
+    attempts?: number | string | null,
+    deliveries?: number | string | null,
+    opens?: number | string | null,
+    clicks?: number | string | null,
+    temporary_failures?: number | string | null,
+    permanent_failures?: number | string | null,
+    unsubscriptions?: number | string | null,
+    complaints?: number | string | null,
+    survey_responses?: number | string | null,
+    webmentions?: number | string | null,
+    page_views_lifetime?: number | string | null,
+    page_views_30?: number | string | null,
+    page_views_7?: number | string | null,
+    subscriptions?: number | string | null,
+    paid_subscriptions?: number | string | null,
+    replies?: number | string | null,
+    comments?: number | string | null,
+    social_mentions?: number | string | null,
+    temporary_failure_breakdown?: {
+      code: string,
+      count: number | string
+    }[] | null,
+    permanent_failure_breakdown?: {
+      code: string,
+      count: number | string
+    }[] | null
+  } | null | null,
+  callouts?: string[] | null,
+  attachments?: string[] | null | null,
+  body?: string | null,
+  canonical_url?: string | null,
+  commenting_mode?: string | null,
+  description?: string | null,
+  archival_mode?: string | null,
+  email_type?: string | null,
+  featured?: boolean | null,
+  filters?: {
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: string | null
+    }[] | null,
+    groups: JsonValue[],
+    predicate?: string | null
+  } | null,
+  image?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  modification_date?: string | null,
+  publish_date?: string | null | null,
+  related_email_ids?: string[] | null,
+  secondary_id?: number | string | null | null,
+  should_trigger_pay_per_email_billing?: boolean | null,
+  slug?: string | null | null,
+  source?: string | null,
+  status?: string | null,
+  subject?: string | null,
+  template?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Retrieve Comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.buttondown.api.comments.get({ id: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `creation_date` | `string \| null` | No | — |
+| `email_id` | `string \| null` | No | — |
+| `subscriber_id` | `string \| null \| null` | No | — |
+| `parent_id` | `string \| null \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `subscriber` | `object \| null` | No | — |
+| `email` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  creation_date?: string | null,
+  avatar_url?: string | null | null,
+  bounce_date?: string | null | null,
+  bounce_reason?: string | null | null,
+  churn_date?: string | null | null,
+  commenting_disabled?: boolean | null,
+  country?: string | null | null,
+  email_address?: string | null,
+  gift_subscription_end_date?: string | null | null,
+  gift_subscription_message?: string | null | null,
+  last_click_date?: string | null | null,
+  last_open_date?: string | null | null,
+  last_reply_date?: string | null | null,
+  delivered_count?: number | string | null | null,
+  open_count?: number | string | null | null,
+  clicked_count?: number | string | null | null,
+  open_rate?: number | string | null | null,
+  click_rate?: number | string | null | null,
+  metadata?: Record<string, JsonValue> | null,
+  notes?: string | null,
+  purchased_by?: string | null | null,
+  purchased_message?: string | null | null,
+  referral_code?: string | null,
+  referrer_url?: string | null,
+  risk_score?: number | string | null | null,
+  secondary_id?: number | string | null,
+  source?: string | null,
+  stripe_coupon?: {
+    coupon_id: string,
+    percent_off?: string | null | null,
+    amount_off?: number | string | null | null,
+    name?: string | null | null
+  } | null | null,
+  stripe_customer_id?: string | null | null,
+  subscriber_import_id?: string | null | null,
+  tags?: string[] | null,
+  transitions?: {
+    date: string,
+    type: string
+  }[] | null,
+  email_transitions?: {
+    date: string,
+    old_email_address?: string | null | null,
+    new_email_address: string
+  }[] | null,
+  form_id?: string | null | null,
+  firewall_reasons?: {
+    code: string,
+    reason: string
+  }[] | null,
+  type: string,
+  undeliverability_date?: string | null | null,
+  undeliverability_reason?: string | null | null,
+  unsubscription_date?: string | null | null,
+  unsubscription_reason?: string | null | null,
+  upgrade_date?: string | null | null,
+  utm_campaign?: string | null,
+  utm_medium?: string | null,
+  utm_source?: string | null,
+  stripe_customer?: Record<string, JsonValue> | null | null,
+  stripe_subscription?: Record<string, JsonValue> | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  id: string,
+  creation_date?: string | null,
+  absolute_url?: string | null,
+  analytics?: {
+    recipients?: number | string | null,
+    attempts?: number | string | null,
+    deliveries?: number | string | null,
+    opens?: number | string | null,
+    clicks?: number | string | null,
+    temporary_failures?: number | string | null,
+    permanent_failures?: number | string | null,
+    unsubscriptions?: number | string | null,
+    complaints?: number | string | null,
+    survey_responses?: number | string | null,
+    webmentions?: number | string | null,
+    page_views_lifetime?: number | string | null,
+    page_views_30?: number | string | null,
+    page_views_7?: number | string | null,
+    subscriptions?: number | string | null,
+    paid_subscriptions?: number | string | null,
+    replies?: number | string | null,
+    comments?: number | string | null,
+    social_mentions?: number | string | null,
+    temporary_failure_breakdown?: {
+      code: string,
+      count: number | string
+    }[] | null,
+    permanent_failure_breakdown?: {
+      code: string,
+      count: number | string
+    }[] | null
+  } | null | null,
+  callouts?: string[] | null,
+  attachments?: string[] | null | null,
+  body?: string | null,
+  canonical_url?: string | null,
+  commenting_mode?: string | null,
+  description?: string | null,
+  archival_mode?: string | null,
+  email_type?: string | null,
+  featured?: boolean | null,
+  filters?: {
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: string | null
+    }[] | null,
+    groups: JsonValue[],
+    predicate?: string | null
+  } | null,
+  image?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  modification_date?: string | null,
+  publish_date?: string | null | null,
+  related_email_ids?: string[] | null,
+  secondary_id?: number | string | null | null,
+  should_trigger_pay_per_email_billing?: boolean | null,
+  slug?: string | null | null,
+  source?: string | null,
+  status?: string | null,
+  subject?: string | null,
+  template?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`comments.list`
+
+List Comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.buttondown.api.comments.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date__end` | `string` | No | — |
+| `date__start` | `string` | No | — |
+| `email_id` | `string[]` | No | — |
+| `expand` | `(subscriber \| email)[]` | No | — |
+| `ordering` | `creation_date \| -creation_date \| email \| -email \| subscriber \| -subscriber` | No | — |
+| `parent_id` | `string` | No | — |
+| `status` | `(pending \| active \| spammy)[]` | No | — |
+| `subscriber_id` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `count` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  creation_date?: string | null,
+  email_id?: string | null,
+  subscriber_id?: string | null | null,
+  parent_id?: string | null | null,
+  text?: string | null,
+  status?: string | null,
+  subscriber?: {
+    id: string,
+    creation_date?: string | null,
+    avatar_url?: string | null | null,
+    bounce_date?: string | null | null,
+    bounce_reason?: string | null | null,
+    churn_date?: string | null | null,
+    commenting_disabled?: boolean | null,
+    country?: string | null | null,
+    email_address?: string | null,
+    gift_subscription_end_date?: string | null | null,
+    gift_subscription_message?: string | null | null,
+    last_click_date?: string | null | null,
+    last_open_date?: string | null | null,
+    last_reply_date?: string | null | null,
+    delivered_count?: number | string | null | null,
+    open_count?: number | string | null | null,
+    clicked_count?: number | string | null | null,
+    open_rate?: number | string | null | null,
+    click_rate?: number | string | null | null,
+    metadata?: Record<string, JsonValue> | null,
+    notes?: string | null,
+    purchased_by?: string | null | null,
+    purchased_message?: string | null | null,
+    referral_code?: string | null,
+    referrer_url?: string | null,
+    risk_score?: number | string | null | null,
+    secondary_id?: number | string | null,
+    source?: string | null,
+    stripe_coupon?: {
+      coupon_id: string,
+      percent_off?: string | null | null,
+      amount_off?: number | string | null | null,
+      name?: string | null | null
+    } | null | null,
+    stripe_customer_id?: string | null | null,
+    subscriber_import_id?: string | null | null,
+    tags?: string[] | null,
+    transitions?: {
+      date: string,
+      type: string
+    }[] | null,
+    email_transitions?: {
+      date: string,
+      old_email_address?: string | null | null,
+      new_email_address: string
+    }[] | null,
+    form_id?: string | null | null,
+    firewall_reasons?: {
+      code: string,
+      reason: string
+    }[] | null,
+    type: string,
+    undeliverability_date?: string | null | null,
+    undeliverability_reason?: string | null | null,
+    unsubscription_date?: string | null | null,
+    unsubscription_reason?: string | null | null,
+    upgrade_date?: string | null | null,
+    utm_campaign?: string | null,
+    utm_medium?: string | null,
+    utm_source?: string | null,
+    stripe_customer?: Record<string, JsonValue> | null | null,
+    stripe_subscription?: Record<string, JsonValue> | null | null
+  } | null | null,
+  email?: {
+    id: string,
+    creation_date?: string | null,
+    absolute_url?: string | null,
+    analytics?: {
+      recipients?: number | string | null,
+      attempts?: number | string | null,
+      deliveries?: number | string | null,
+      opens?: number | string | null,
+      clicks?: number | string | null,
+      temporary_failures?: number | string | null,
+      permanent_failures?: number | string | null,
+      unsubscriptions?: number | string | null,
+      complaints?: number | string | null,
+      survey_responses?: number | string | null,
+      webmentions?: number | string | null,
+      page_views_lifetime?: number | string | null,
+      page_views_30?: number | string | null,
+      page_views_7?: number | string | null,
+      subscriptions?: number | string | null,
+      paid_subscriptions?: number | string | null,
+      replies?: number | string | null,
+      comments?: number | string | null,
+      social_mentions?: number | string | null,
+      temporary_failure_breakdown?: {
+        code: string,
+        count: number | string
+      }[] | null,
+      permanent_failure_breakdown?: {
+        code: string,
+        count: number | string
+      }[] | null
+    } | null | null,
+    callouts?: string[] | null,
+    attachments?: string[] | null | null,
+    body?: string | null,
+    canonical_url?: string | null,
+    commenting_mode?: string | null,
+    description?: string | null,
+    archival_mode?: string | null,
+    email_type?: string | null,
+    featured?: boolean | null,
+    filters?: {
+      filters?: {
+        field?: string | null,
+        operator?: string | null,
+        value?: string | null
+      }[] | null,
+      groups: JsonValue[],
+      predicate?: string | null
+    } | null,
+    image?: string | null,
+    metadata?: Record<string, JsonValue> | null,
+    modification_date?: string | null,
+    publish_date?: string | null | null,
+    related_email_ids?: string[] | null,
+    secondary_id?: number | string | null | null,
+    should_trigger_pay_per_email_billing?: boolean | null,
+    slug?: string | null | null,
+    source?: string | null,
+    status?: string | null,
+    subject?: string | null,
+    template?: string | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`comments.remove`
+
+Delete Comment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buttondown.api.comments.remove({ id: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`comments.update`
+
+Update Comment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buttondown.api.comments.update({
+	id: '612f5150-0652-4036-af81-ce72e5a17c10',
+	body: { status: 'active' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: active | spammy
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `creation_date` | `string \| null` | No | — |
+| `email_id` | `string \| null` | No | — |
+| `subscriber_id` | `string \| null \| null` | No | — |
+| `parent_id` | `string \| null \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `subscriber` | `object \| null` | No | — |
+| `email` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  creation_date?: string | null,
+  avatar_url?: string | null | null,
+  bounce_date?: string | null | null,
+  bounce_reason?: string | null | null,
+  churn_date?: string | null | null,
+  commenting_disabled?: boolean | null,
+  country?: string | null | null,
+  email_address?: string | null,
+  gift_subscription_end_date?: string | null | null,
+  gift_subscription_message?: string | null | null,
+  last_click_date?: string | null | null,
+  last_open_date?: string | null | null,
+  last_reply_date?: string | null | null,
+  delivered_count?: number | string | null | null,
+  open_count?: number | string | null | null,
+  clicked_count?: number | string | null | null,
+  open_rate?: number | string | null | null,
+  click_rate?: number | string | null | null,
+  metadata?: Record<string, JsonValue> | null,
+  notes?: string | null,
+  purchased_by?: string | null | null,
+  purchased_message?: string | null | null,
+  referral_code?: string | null,
+  referrer_url?: string | null,
+  risk_score?: number | string | null | null,
+  secondary_id?: number | string | null,
+  source?: string | null,
+  stripe_coupon?: {
+    coupon_id: string,
+    percent_off?: string | null | null,
+    amount_off?: number | string | null | null,
+    name?: string | null | null
+  } | null | null,
+  stripe_customer_id?: string | null | null,
+  subscriber_import_id?: string | null | null,
+  tags?: string[] | null,
+  transitions?: {
+    date: string,
+    type: string
+  }[] | null,
+  email_transitions?: {
+    date: string,
+    old_email_address?: string | null | null,
+    new_email_address: string
+  }[] | null,
+  form_id?: string | null | null,
+  firewall_reasons?: {
+    code: string,
+    reason: string
+  }[] | null,
+  type: string,
+  undeliverability_date?: string | null | null,
+  undeliverability_reason?: string | null | null,
+  unsubscription_date?: string | null | null,
+  unsubscription_reason?: string | null | null,
+  upgrade_date?: string | null | null,
+  utm_campaign?: string | null,
+  utm_medium?: string | null,
+  utm_source?: string | null,
+  stripe_customer?: Record<string, JsonValue> | null | null,
+  stripe_subscription?: Record<string, JsonValue> | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  id: string,
+  creation_date?: string | null,
+  absolute_url?: string | null,
+  analytics?: {
+    recipients?: number | string | null,
+    attempts?: number | string | null,
+    deliveries?: number | string | null,
+    opens?: number | string | null,
+    clicks?: number | string | null,
+    temporary_failures?: number | string | null,
+    permanent_failures?: number | string | null,
+    unsubscriptions?: number | string | null,
+    complaints?: number | string | null,
+    survey_responses?: number | string | null,
+    webmentions?: number | string | null,
+    page_views_lifetime?: number | string | null,
+    page_views_30?: number | string | null,
+    page_views_7?: number | string | null,
+    subscriptions?: number | string | null,
+    paid_subscriptions?: number | string | null,
+    replies?: number | string | null,
+    comments?: number | string | null,
+    social_mentions?: number | string | null,
+    temporary_failure_breakdown?: {
+      code: string,
+      count: number | string
+    }[] | null,
+    permanent_failure_breakdown?: {
+      code: string,
+      count: number | string
+    }[] | null
+  } | null | null,
+  callouts?: string[] | null,
+  attachments?: string[] | null | null,
+  body?: string | null,
+  canonical_url?: string | null,
+  commenting_mode?: string | null,
+  description?: string | null,
+  archival_mode?: string | null,
+  email_type?: string | null,
+  featured?: boolean | null,
+  filters?: {
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: string | null
+    }[] | null,
+    groups: JsonValue[],
+    predicate?: string | null
+  } | null,
+  image?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  modification_date?: string | null,
+  publish_date?: string | null | null,
+  related_email_ids?: string[] | null,
+  secondary_id?: number | string | null | null,
+  should_trigger_pay_per_email_billing?: boolean | null,
+  slug?: string | null | null,
+  source?: string | null,
+  status?: string | null,
+  subject?: string | null,
+  template?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

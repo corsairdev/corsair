@@ -1,0 +1,185 @@
+---
+title: "Buttondown API: Notes"
+sidebarTitle: "Notes"
+description: "Buttondown API reference for Notes: 3 `buttondown.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Buttondown API reference](/plugins/buttondown/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Create Note Endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.buttondown.api.notes.create({
+	body: { body: 'weekly', model_type: 'automation', model_id: '612f5150-0652-4036-af81-ce72e5a17c10' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  body: string,
+  model_type: automation | comment | conversation | email | external_feed | invitation | socialmention | stripe_customer | subscriber | survey | tag | webmention,
+  model_id: string,
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `creation_date` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `model_type` | `string \| null` | No | — |
+| `model_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `user_id` | `string \| null \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  permissions?: {
+    subscriber?: string | null,
+    email?: string | null,
+    sending?: string | null,
+    styling?: string | null,
+    administrivia?: string | null,
+    automations?: string | null,
+    surveys?: string | null,
+    forms?: string | null
+  } | null,
+  email_address?: string | null,
+  id: string,
+  creation_date?: string | null,
+  status?: string | null,
+  last_logged_in?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+List Notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.buttondown.api.notes.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_type` | `automation \| comment \| conversation \| email \| external_feed \| invitation \| socialmention \| stripe_customer \| subscriber \| survey \| tag \| webmention` | No | — |
+| `model_id` | `string` | No | — |
+| `expand` | `user[]` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `count` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  creation_date?: string | null,
+  body?: string | null,
+  model_type?: string | null,
+  model_id?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  source?: string | null,
+  user_id?: string | null | null,
+  user?: {
+    permissions?: {
+      subscriber?: string | null,
+      email?: string | null,
+      sending?: string | null,
+      styling?: string | null,
+      administrivia?: string | null,
+      automations?: string | null,
+      surveys?: string | null,
+      forms?: string | null
+    } | null,
+    email_address?: string | null,
+    id: string,
+    creation_date?: string | null,
+    status?: string | null,
+    last_logged_in?: string | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`notes.remove`
+
+Delete Note Endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buttondown.api.notes.remove({ id: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---

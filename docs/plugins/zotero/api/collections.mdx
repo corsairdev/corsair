@@ -1,0 +1,773 @@
+---
+title: "Zotero API: Collections"
+sidebarTitle: "Collections"
+description: "Zotero API reference for Collections: 11 `zotero.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zotero API reference](/plugins/zotero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## children
+
+`collections.children`
+
+List immediate subcollections.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.collections.children({
+	libraryType: 'group',
+	libraryId: 10885,
+	collectionKey: '9KH9TNSJ',
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `collectionKey` | `string` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `sort` | `dateAdded \| dateModified \| title \| creator \| itemType \| date \| publisher \| publicationTitle \| journalAbbreviation \| language \| accessDate \| libraryCatalog \| callNumber \| rights \| addedBy` | No | — |
+| `since` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  key: string,
+  version: number,
+  library?: {
+    type: user | group,
+    id: number,
+    name?: string
+  },
+  meta?: {
+    numItems?: number,
+    numCollections?: number,
+    numChildren?: number | boolean,
+    creatorSummary?: string | null,
+    parsedDate?: string | null
+  },
+  data: {
+    name: string,
+    parentCollection?: string | false,
+    relations?: Record<string, string | string[]>,
+    key?: string,
+    version?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`collections.create`
+
+Create one to fifty collections. Check failed rows even on HTTP 200.
+
+**Risk:** `write`
+
+```ts
+await corsair.zotero.api.collections.create({
+	libraryType: 'user',
+	libraryId: 12345,
+	libraryVersion: 5,
+	records: [{ name: 'Reference', parentCollection: false }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `libraryVersion` | `number` | No | — |
+| `writeToken` | `string` | No | — |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  name: string,
+  parentCollection?: string | false,
+  relations?: Record<string, string | string[]>,
+  key?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  successful?: Record<string, {
+    key: string,
+    version: number,
+    library?: {
+      type: user | group,
+      id: number,
+      name?: string
+    },
+    meta?: {
+      numItems?: number,
+      numCollections?: number,
+      numChildren?: number | boolean,
+      creatorSummary?: string | null,
+      parsedDate?: string | null
+    },
+    data: {
+      name: string,
+      parentCollection?: string | false,
+      relations?: Record<string, string | string[]>,
+      key?: string,
+      version?: number
+    }
+  }>,
+  success?: Record<string, string>,
+  unchanged: Record<string, string>,
+  failed: Record<string, {
+    key?: string,
+    code: number | string
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`collections.delete`
+
+Permanently remove one collection at its last read version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zotero.api.collections.delete({
+	libraryType: 'user',
+	libraryId: 12345,
+	collectionKey: '9KH9TNSJ',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `collectionKey` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`collections.deleteMany`
+
+Permanently remove up to fifty collections at the last read library version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zotero.api.collections.deleteMany({
+	libraryType: 'user',
+	libraryId: 12345,
+	keys: ['9KH9TNSJ'],
+	libraryVersion: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `keys` | `string[]` | Yes | — |
+| `libraryVersion` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`collections.get`
+
+Read one collection with its current object version.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.collections.get({ libraryType: 'group', libraryId: 10885, collectionKey: '9KH9TNSJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `collectionKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  key: string,
+  version: number,
+  library?: {
+    type: user | group,
+    id: number,
+    name?: string
+  },
+  meta?: {
+    numItems?: number,
+    numCollections?: number,
+    numChildren?: number | boolean,
+    creatorSummary?: string | null,
+    parsedDate?: string | null
+  },
+  data: {
+    name: string,
+    parentCollection?: string | false,
+    relations?: Record<string, string | string[]>,
+    key?: string,
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## keys
+
+`collections.keys`
+
+List collections as object keys only.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.collections.keys({ libraryType: 'group', libraryId: 10885, since: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `sort` | `dateAdded \| dateModified \| title \| creator \| itemType \| date \| publisher \| publicationTitle \| journalAbbreviation \| language \| accessDate \| libraryCatalog \| callNumber \| rights \| addedBy` | No | — |
+| `since` | `number` | No | — |
+| `collectionKey` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+
+
+---
+
+## list
+
+`collections.list`
+
+List collections in a library.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.collections.list({ libraryType: 'group', libraryId: 10885, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `sort` | `dateAdded \| dateModified \| title \| creator \| itemType \| date \| publisher \| publicationTitle \| journalAbbreviation \| language \| accessDate \| libraryCatalog \| callNumber \| rights \| addedBy` | No | — |
+| `since` | `number` | No | — |
+| `collectionKey` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  key: string,
+  version: number,
+  library?: {
+    type: user | group,
+    id: number,
+    name?: string
+  },
+  meta?: {
+    numItems?: number,
+    numCollections?: number,
+    numChildren?: number | boolean,
+    creatorSummary?: string | null,
+    parsedDate?: string | null
+  },
+  data: {
+    name: string,
+    parentCollection?: string | false,
+    relations?: Record<string, string | string[]>,
+    key?: string,
+    version?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## top
+
+`collections.top`
+
+List top-level collections.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.collections.top({ libraryType: 'group', libraryId: 10885, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `sort` | `dateAdded \| dateModified \| title \| creator \| itemType \| date \| publisher \| publicationTitle \| journalAbbreviation \| language \| accessDate \| libraryCatalog \| callNumber \| rights \| addedBy` | No | — |
+| `since` | `number` | No | — |
+| `collectionKey` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  key: string,
+  version: number,
+  library?: {
+    type: user | group,
+    id: number,
+    name?: string
+  },
+  meta?: {
+    numItems?: number,
+    numCollections?: number,
+    numChildren?: number | boolean,
+    creatorSummary?: string | null,
+    parsedDate?: string | null
+  },
+  data: {
+    name: string,
+    parentCollection?: string | false,
+    relations?: Record<string, string | string[]>,
+    key?: string,
+    version?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`collections.update`
+
+Rename or move a collection at its last read version.
+
+**Risk:** `write`
+
+```ts
+await corsair.zotero.api.collections.update({
+	libraryType: 'user',
+	libraryId: 12345,
+	collectionKey: '9KH9TNSJ',
+	version: 3,
+	data: { name: 'Revised', parentCollection: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `collectionKey` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  parentCollection?: string | false,
+  relations?: Record<string, string | string[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+} | {
+  status: 200
+} | {
+  key: string,
+  version: number,
+  library?: {
+    type: user | group,
+    id: number,
+    name?: string
+  },
+  meta?: {
+    numItems?: number,
+    numCollections?: number,
+    numChildren?: number | boolean,
+    creatorSummary?: string | null,
+    parsedDate?: string | null
+  },
+  data: {
+    name: string,
+    parentCollection?: string | false,
+    relations?: Record<string, string | string[]>,
+    key?: string,
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`collections.updateMany`
+
+Update up to fifty collections using their individual keys and versions.
+
+**Risk:** `write`
+
+```ts
+await corsair.zotero.api.collections.updateMany({
+	libraryType: 'user',
+	libraryId: 12345,
+	records: [{
+		name: 'Revised',
+		parentCollection: false,
+		key: '9KH9TNSJ',
+		version: 3,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  name: string,
+  parentCollection?: string | false,
+  relations?: Record<string, string | string[]>,
+  key: string,
+  version: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  successful?: Record<string, {
+    key: string,
+    version: number,
+    library?: {
+      type: user | group,
+      id: number,
+      name?: string
+    },
+    meta?: {
+      numItems?: number,
+      numCollections?: number,
+      numChildren?: number | boolean,
+      creatorSummary?: string | null,
+      parsedDate?: string | null
+    },
+    data: {
+      name: string,
+      parentCollection?: string | false,
+      relations?: Record<string, string | string[]>,
+      key?: string,
+      version?: number
+    }
+  }>,
+  success?: Record<string, string>,
+  unchanged: Record<string, string>,
+  failed: Record<string, {
+    key?: string,
+    code: number | string
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions
+
+`collections.versions`
+
+List collections as a key-to-version map for incremental sync.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.collections.versions({ libraryType: 'group', libraryId: 10885, since: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `sort` | `dateAdded \| dateModified \| title \| creator \| itemType \| date \| publisher \| publicationTitle \| journalAbbreviation \| language \| accessDate \| libraryCatalog \| callNumber \| rights \| addedBy` | No | — |
+| `since` | `number` | No | — |
+| `collectionKey` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, number>` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+
+
+---

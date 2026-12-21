@@ -1,0 +1,1758 @@
+---
+title: "Wikidata API: Items"
+sidebarTitle: "Items"
+description: "Wikidata API reference for Items: 31 `wikidata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wikidata API reference](/plugins/wikidata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAliases
+
+`items.addAliases`
+
+Add aliases for one item language.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.addAliases({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	language: 'en',
+	aliases: ['Example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `language` | `string` | Yes | — |
+| `aliases` | `string[]` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## addStatement
+
+`items.addStatement`
+
+Attach a statement with optional qualifiers and references to the item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.addStatement({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	statement: {
+		property: { id: 'P31' },
+		value: { type: 'value', content: 'Q5' },
+		rank: 'normal',
+		qualifiers: [],
+		references: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `statement` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="statement full type">
+
+```text
+{
+  property: {
+    id: string
+  },
+  value: {
+    type: somevalue | novalue
+  } | {
+    type: value,
+    content: string | number | Record<string, any>
+  },
+  rank?: normal | preferred | deprecated,
+  qualifiers?: {
+    property: {
+      id: string
+    },
+    value: {
+      type: somevalue | novalue
+    } | {
+      type: value,
+      content: string | number | Record<string, any>
+    }
+  }[],
+  references?: {
+    parts: {
+      property: {
+        id: string
+      },
+      value: {
+        type: somevalue | novalue
+      } | {
+        type: value,
+        content: string | number | Record<string, any>
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property` | `object` | Yes | — |
+| `value` | `object` | Yes | — |
+| `id` | `string` | Yes | — |
+| `rank` | `normal \| preferred \| deprecated` | Yes | — |
+| `qualifiers` | `object[]` | Yes | — |
+| `references` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="property full type">
+
+```text
+{
+  id: string,
+  data_type?: string
+}
+```
+</Accordion>
+
+<Accordion title="value full type">
+
+```text
+{
+  type: string,
+  content?: any
+}
+```
+</Accordion>
+
+<Accordion title="qualifiers full type">
+
+```text
+{
+  property: {
+    id: string,
+    data_type?: string
+  },
+  value: {
+    type: string,
+    content?: any
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  parts: {
+    property: {
+      id: string,
+      data_type?: string
+    },
+    value: {
+      type: string,
+      content?: any
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aliases
+
+`items.aliases`
+
+Read all localized aliases of one item.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.aliases({ id: 'Q42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, string[]>`
+
+
+---
+
+## aliasesInLanguage
+
+`items.aliasesInLanguage`
+
+Read aliases of one item in an exact language.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.aliasesInLanguage({ id: 'Q42', language: 'mul' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## create
+
+`items.create`
+
+Create a public item with labels and optional statements.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.create({
+	item: {
+		labels: { en: 'Example' },
+	},
+	comment: 'Update example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | — |
+| `comment` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  labels: Record<string, string>,
+  descriptions?: Record<string, string>,
+  aliases?: Record<string, string[]>,
+  sitelinks?: Record<string, {
+    title: string,
+    badges?: string[]
+  }>,
+  statements?: Record<string, {
+    property: {
+      id: string
+    },
+    value: {
+      type: somevalue | novalue
+    } | {
+      type: value,
+      content: string | number | Record<string, any>
+    },
+    rank?: normal | preferred | deprecated,
+    qualifiers?: {
+      property: {
+        id: string
+      },
+      value: {
+        type: somevalue | novalue
+      } | {
+        type: value,
+        content: string | number | Record<string, any>
+      }
+    }[],
+    references?: {
+      parts: {
+        property: {
+          id: string
+        },
+        value: {
+          type: somevalue | novalue
+        } | {
+          type: value,
+          content: string | number | Record<string, any>
+        }
+      }[]
+    }[]
+  }[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `item` | Yes | — |
+| `labels` | `Record<string, string>` | Yes | — |
+| `descriptions` | `Record<string, string>` | Yes | — |
+| `aliases` | `Record<string, string[]>` | Yes | — |
+| `statements` | `object` | Yes | — |
+| `sitelinks` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="statements full type">
+
+```text
+Record<string, {
+  property: {
+    id: string,
+    data_type?: string
+  },
+  value: {
+    type: string,
+    content?: any
+  },
+  id: string,
+  rank: normal | preferred | deprecated,
+  qualifiers: {
+    property: {
+      id: string,
+      data_type?: string
+    },
+    value: {
+      type: string,
+      content?: any
+    }
+  }[],
+  references: {
+    parts: {
+      property: {
+        id: string,
+        data_type?: string
+      },
+      value: {
+        type: string,
+        content?: any
+      }
+    }[]
+  }[]
+}[]>
+```
+</Accordion>
+
+<Accordion title="sitelinks full type">
+
+```text
+Record<string, {
+  title: string,
+  badges: string[],
+  url?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## descriptionInLanguage
+
+`items.descriptionInLanguage`
+
+Read the description of one item in an exact language.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.descriptionInLanguage({ id: 'Q42', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## descriptions
+
+`items.descriptions`
+
+Read all localized descriptions of one item.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.descriptions({ id: 'Q42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## descriptionWithFallback
+
+`items.descriptionWithFallback`
+
+Read the description of one item with language fallback.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.descriptionWithFallback({ id: 'Q42', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## get
+
+`items.get`
+
+Read all labels, aliases, descriptions and statements for one item.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.get({ id: 'Q42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `item` | Yes | — |
+| `labels` | `Record<string, string>` | Yes | — |
+| `descriptions` | `Record<string, string>` | Yes | — |
+| `aliases` | `Record<string, string[]>` | Yes | — |
+| `statements` | `object` | Yes | — |
+| `sitelinks` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="statements full type">
+
+```text
+Record<string, {
+  property: {
+    id: string,
+    data_type?: string
+  },
+  value: {
+    type: string,
+    content?: any
+  },
+  id: string,
+  rank: normal | preferred | deprecated,
+  qualifiers: {
+    property: {
+      id: string,
+      data_type?: string
+    },
+    value: {
+      type: string,
+      content?: any
+    }
+  }[],
+  references: {
+    parts: {
+      property: {
+        id: string,
+        data_type?: string
+      },
+      value: {
+        type: string,
+        content?: any
+      }
+    }[]
+  }[]
+}[]>
+```
+</Accordion>
+
+<Accordion title="sitelinks full type">
+
+```text
+Record<string, {
+  title: string,
+  badges: string[],
+  url?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## labelInLanguage
+
+`items.labelInLanguage`
+
+Read the label of one item in an exact language.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.labelInLanguage({ id: 'Q42', language: 'mul' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## labels
+
+`items.labels`
+
+Read all localized labels of one item.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.labels({ id: 'Q42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## labelWithFallback
+
+`items.labelWithFallback`
+
+Read the label of one item with language fallback.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.labelWithFallback({ id: 'Q42', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## patchAliases
+
+`items.patchAliases`
+
+Update or remove aliases across item languages with a JSON Patch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.patchAliases({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	patch: [{
+		op: 'add',
+		path: '/en',
+		value: ['Example'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `patch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+(
+  {
+    op: add | replace | test,
+    path: string,
+    value: JsonValue
+  } | {
+    op: remove,
+    path: string
+  } | {
+    op: copy | move,
+    from: string,
+    path: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, string[]>`
+
+
+---
+
+## patchDescriptions
+
+`items.patchDescriptions`
+
+Apply a JSON Patch to item descriptions across languages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.patchDescriptions({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	patch: [{ op: 'add', path: '/en', value: 'Example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `patch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+(
+  {
+    op: add | replace | test,
+    path: string,
+    value: JsonValue
+  } | {
+    op: remove,
+    path: string
+  } | {
+    op: copy | move,
+    from: string,
+    path: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## patchLabels
+
+`items.patchLabels`
+
+Apply a JSON Patch to item labels across languages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.patchLabels({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	patch: [{ op: 'add', path: '/en', value: 'Example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `patch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+(
+  {
+    op: add | replace | test,
+    path: string,
+    value: JsonValue
+  } | {
+    op: remove,
+    path: string
+  } | {
+    op: copy | move,
+    from: string,
+    path: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## patchSitelinks
+
+`items.patchSitelinks`
+
+Update several site links with a JSON Patch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.patchSitelinks({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	patch: [{
+		op: 'add',
+		path: '/enwiki',
+		value: {
+			title: 'Example',
+			badges: [],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `patch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+(
+  {
+    op: add | replace | test,
+    path: string,
+    value: JsonValue
+  } | {
+    op: remove,
+    path: string
+  } | {
+    op: copy | move,
+    from: string,
+    path: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  title: string,
+  badges: string[],
+  url?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patchStatement
+
+`items.patchStatement`
+
+Update part of an item statement with a JSON Patch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.patchStatement({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	statementId: 'Q123$sample',
+	patch: [{ op: 'replace', path: '/rank', value: 'normal' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `statementId` | `string` | Yes | — |
+| `patch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+(
+  {
+    op: add | replace | test,
+    path: string,
+    value: JsonValue
+  } | {
+    op: remove,
+    path: string
+  } | {
+    op: copy | move,
+    from: string,
+    path: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property` | `object` | Yes | — |
+| `value` | `object` | Yes | — |
+| `id` | `string` | Yes | — |
+| `rank` | `normal \| preferred \| deprecated` | Yes | — |
+| `qualifiers` | `object[]` | Yes | — |
+| `references` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="property full type">
+
+```text
+{
+  id: string,
+  data_type?: string
+}
+```
+</Accordion>
+
+<Accordion title="value full type">
+
+```text
+{
+  type: string,
+  content?: any
+}
+```
+</Accordion>
+
+<Accordion title="qualifiers full type">
+
+```text
+{
+  property: {
+    id: string,
+    data_type?: string
+  },
+  value: {
+    type: string,
+    content?: any
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  parts: {
+    property: {
+      id: string,
+      data_type?: string
+    },
+    value: {
+      type: string,
+      content?: any
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeDescription
+
+`items.removeDescription`
+
+Remove an item description in one language.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.removeDescription({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	language: 'en',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `language` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## removeLabel
+
+`items.removeLabel`
+
+Remove an item label in one language.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.removeLabel({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	language: 'en',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `language` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## removeSitelink
+
+`items.removeSitelink`
+
+Remove one site link from an item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.removeSitelink({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	site: 'enwiki',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `site` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## removeStatement
+
+`items.removeStatement`
+
+Remove one item statement and its references.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.removeStatement({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	statementId: 'Q123$sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `statementId` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## replaceStatement
+
+`items.replaceStatement`
+
+Replace one complete item statement.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.replaceStatement({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	statementId: 'Q123$sample',
+	statement: {
+		property: { id: 'P31' },
+		value: { type: 'value', content: 'Q5' },
+		rank: 'normal',
+		qualifiers: [],
+		references: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `statementId` | `string` | Yes | — |
+| `statement` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="statement full type">
+
+```text
+{
+  property: {
+    id: string
+  },
+  value: {
+    type: somevalue | novalue
+  } | {
+    type: value,
+    content: string | number | Record<string, any>
+  },
+  rank?: normal | preferred | deprecated,
+  qualifiers?: {
+    property: {
+      id: string
+    },
+    value: {
+      type: somevalue | novalue
+    } | {
+      type: value,
+      content: string | number | Record<string, any>
+    }
+  }[],
+  references?: {
+    parts: {
+      property: {
+        id: string
+      },
+      value: {
+        type: somevalue | novalue
+      } | {
+        type: value,
+        content: string | number | Record<string, any>
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property` | `object` | Yes | — |
+| `value` | `object` | Yes | — |
+| `id` | `string` | Yes | — |
+| `rank` | `normal \| preferred \| deprecated` | Yes | — |
+| `qualifiers` | `object[]` | Yes | — |
+| `references` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="property full type">
+
+```text
+{
+  id: string,
+  data_type?: string
+}
+```
+</Accordion>
+
+<Accordion title="value full type">
+
+```text
+{
+  type: string,
+  content?: any
+}
+```
+</Accordion>
+
+<Accordion title="qualifiers full type">
+
+```text
+{
+  property: {
+    id: string,
+    data_type?: string
+  },
+  value: {
+    type: string,
+    content?: any
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  parts: {
+    property: {
+      id: string,
+      data_type?: string
+    },
+    value: {
+      type: string,
+      content?: any
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`items.search`
+
+Search the index of Wikidata items. Increase offset by the page size to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.search({ q: 'Douglas Adams', language: 'en', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  display-label?: {
+    language: string,
+    value: string
+  },
+  description?: {
+    language: string,
+    value: string
+  },
+  match?: {
+    type: string,
+    language: string,
+    text: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDescription
+
+`items.setDescription`
+
+Set an item description in one language.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.setDescription({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	language: 'en',
+	description: 'Example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `language` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## setLabel
+
+`items.setLabel`
+
+Set an item label in one language.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.setLabel({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	language: 'en',
+	label: 'Example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `language` | `string` | Yes | — |
+| `label` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## setSitelink
+
+`items.setSitelink`
+
+Link an item to a page on a Wikimedia site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikidata.api.items.setSitelink({
+	id: 'Q123',
+	revision: 42,
+	comment: 'Update example',
+	site: 'enwiki',
+	sitelink: {
+		title: 'Example',
+		badges: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `revision` | `number` | Yes | Expected current entity revision for the If-Match precondition. |
+| `site` | `string` | Yes | — |
+| `sitelink` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sitelink full type">
+
+```text
+{
+  title: string,
+  badges?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `badges` | `string[]` | Yes | — |
+| `url` | `string` | No | — |
+
+
+
+---
+
+## sitelink
+
+`items.sitelink`
+
+Read a single site link by database identifier, such as enwiki.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.sitelink({ id: 'Q42', site: 'enwiki' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `site` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `badges` | `string[]` | Yes | — |
+| `url` | `string` | No | — |
+
+
+
+---
+
+## sitelinks
+
+`items.sitelinks`
+
+Read every sitelink to articles about an item.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.sitelinks({ id: 'Q42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  title: string,
+  badges: string[],
+  url?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## statement
+
+`items.statement`
+
+Read a statement by its full ID under a specific item.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.statement({ id: 'Q42', statementId: 'Q42$F078E5B3-F9A8-480E-B7AC-D97778CBBEF9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `statementId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property` | `object` | Yes | — |
+| `value` | `object` | Yes | — |
+| `id` | `string` | Yes | — |
+| `rank` | `normal \| preferred \| deprecated` | Yes | — |
+| `qualifiers` | `object[]` | Yes | — |
+| `references` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="property full type">
+
+```text
+{
+  id: string,
+  data_type?: string
+}
+```
+</Accordion>
+
+<Accordion title="value full type">
+
+```text
+{
+  type: string,
+  content?: any
+}
+```
+</Accordion>
+
+<Accordion title="qualifiers full type">
+
+```text
+{
+  property: {
+    id: string,
+    data_type?: string
+  },
+  value: {
+    type: string,
+    content?: any
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  parts: {
+    property: {
+      id: string,
+      data_type?: string
+    },
+    value: {
+      type: string,
+      content?: any
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## statements
+
+`items.statements`
+
+List statements attached to a item, optionally filtered by property ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.statements({ id: 'Q42', property: 'P31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `property` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  property: {
+    id: string,
+    data_type?: string
+  },
+  value: {
+    type: string,
+    content?: any
+  },
+  id: string,
+  rank: normal | preferred | deprecated,
+  qualifiers: {
+    property: {
+      id: string,
+      data_type?: string
+    },
+    value: {
+      type: string,
+      content?: any
+    }
+  }[],
+  references: {
+    parts: {
+      property: {
+        id: string,
+        data_type?: string
+      },
+      value: {
+        type: string,
+        content?: any
+      }
+    }[]
+  }[]
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## suggest
+
+`items.suggest`
+
+Autocomplete the names of Wikidata items. Increase offset by the page size to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.wikidata.api.items.suggest({ q: 'Douglas Adams', language: 'en', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  display-label?: {
+    language: string,
+    value: string
+  },
+  description?: {
+    language: string,
+    value: string
+  },
+  match?: {
+    type: string,
+    language: string,
+    text: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

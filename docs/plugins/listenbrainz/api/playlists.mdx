@@ -1,0 +1,870 @@
+---
+title: "ListenBrainz API: Playlists"
+sidebarTitle: "Playlists"
+description: "ListenBrainz API reference for Playlists: 14 `listenbrainz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ListenBrainz API reference](/plugins/listenbrainz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## append
+
+`playlists.append`
+
+Append recordings to a playlist.
+
+**Risk:** `write`
+
+```ts
+await corsair.listenbrainz.api.playlists.append({
+	playlistId: '6735d96c-299f-4762-8ec5-05df1ff5ca4c',
+	data: {
+		playlist: {
+			track: [{
+				identifier: ['https://musicbrainz.org/recording/8f3471b5-7e6a-48da-86a9-c1c07a0f47ae'],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlistId` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  playlist: {
+    track: {
+      identifier: string[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  recording_msid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## collaborations
+
+`playlists.collaborations`
+
+Read playlists a user collaborates on.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.playlists.collaborations({ user: 'rob', count: 2, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  count: number | string,
+  offset: number | string,
+  playlist_count: number | string,
+  playlists: {
+    playlist: {
+      title: string,
+      creator?: string | null,
+      identifier?: string | null,
+      annotation?: string | null,
+      date?: string | null,
+      track?: {
+        title?: string | null,
+        identifier?: string[],
+        creator?: string | null,
+        album?: string | null,
+        duration?: number | string | null
+      }[] | null
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copy
+
+`playlists.copy`
+
+Copy a playlist into your account.
+
+**Risk:** `write`
+
+```ts
+await corsair.listenbrainz.api.playlists.copy({ playlistId: '6735d96c-299f-4762-8ec5-05df1ff5ca4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlistId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  playlist_mbid: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`playlists.create`
+
+Create a named playlist with optional recording identifiers.
+
+**Risk:** `write`
+
+```ts
+await corsair.listenbrainz.api.playlists.create({
+	data: {
+		playlist: { title: 'Favourites' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  playlist: {
+    title: string,
+    track?: {
+      identifier: string[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  playlist_mbid: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createdFor
+
+`playlists.createdFor`
+
+Read playlists made for a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.playlists.createdFor({ user: 'rob', count: 2, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  count: number | string,
+  offset: number | string,
+  playlist_count: number | string,
+  playlists: {
+    playlist: {
+      title: string,
+      creator?: string | null,
+      identifier?: string | null,
+      annotation?: string | null,
+      date?: string | null,
+      track?: {
+        title?: string | null,
+        identifier?: string[],
+        creator?: string | null,
+        album?: string | null,
+        duration?: number | string | null
+      }[] | null
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`playlists.delete`
+
+Permanently delete your playlist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listenbrainz.api.playlists.delete({ playlistId: '6735d96c-299f-4762-8ec5-05df1ff5ca4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlistId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  recording_msid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`playlists.get`
+
+Read a playlist and its recordings in JSPF format.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.playlists.get({ playlistId: '6735d96c-299f-4762-8ec5-05df1ff5ca4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlistId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  playlist: {
+    title: string,
+    creator?: string | null,
+    identifier?: string | null,
+    annotation?: string | null,
+    date?: string | null,
+    track?: {
+      title?: string | null,
+      identifier?: string[],
+      creator?: string | null,
+      album?: string | null,
+      duration?: number | string | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insert
+
+`playlists.insert`
+
+Insert recordings at a specific playlist position.
+
+**Risk:** `write`
+
+```ts
+await corsair.listenbrainz.api.playlists.insert({
+	playlistId: '6735d96c-299f-4762-8ec5-05df1ff5ca4c',
+	offset: 0,
+	data: {
+		playlist: {
+			track: [{
+				identifier: ['https://musicbrainz.org/recording/8f3471b5-7e6a-48da-86a9-c1c07a0f47ae'],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlistId` | `string` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  playlist: {
+    track: {
+      identifier: string[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  recording_msid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`playlists.list`
+
+Read playlists owned by a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.playlists.list({ user: 'rob', count: 2, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `tag` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  count: number | string,
+  offset: number | string,
+  playlist_count: number | string,
+  playlists: {
+    playlist: {
+      title: string,
+      creator?: string | null,
+      identifier?: string | null,
+      annotation?: string | null,
+      date?: string | null,
+      track?: {
+        title?: string | null,
+        identifier?: string[],
+        creator?: string | null,
+        album?: string | null,
+        duration?: number | string | null
+      }[] | null
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`playlists.move`
+
+Move one or more adjacent tracks.
+
+**Risk:** `write`
+
+```ts
+await corsair.listenbrainz.api.playlists.move({
+	playlistId: '6735d96c-299f-4762-8ec5-05df1ff5ca4c',
+	data: {
+		mbid: '8f3471b5-7e6a-48da-86a9-c1c07a0f47ae',
+		from: 0,
+		to: 2,
+		count: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlistId` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mbid: string,
+  from: number,
+  to: number,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  recording_msid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recommendations
+
+`playlists.recommendations`
+
+Read playlists recommended to a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.playlists.recommendations({ user: 'rob' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  count: number | string,
+  offset: number | string,
+  playlist_count: number | string,
+  playlists: {
+    playlist: {
+      title: string,
+      creator?: string | null,
+      identifier?: string | null,
+      annotation?: string | null,
+      date?: string | null,
+      track?: {
+        title?: string | null,
+        identifier?: string[],
+        creator?: string | null,
+        album?: string | null,
+        duration?: number | string | null
+      }[] | null
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`playlists.remove`
+
+Delete a range of tracks from your playlist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listenbrainz.api.playlists.remove({
+	playlistId: '6735d96c-299f-4762-8ec5-05df1ff5ca4c',
+	data: { index: 0, count: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlistId` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  index: number,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  recording_msid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`playlists.search`
+
+Search public playlist names and descriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.playlists.search({ query: 'jazz', count: 2, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  count: number | string,
+  offset: number | string,
+  playlist_count: number | string,
+  playlists: {
+    playlist: {
+      title: string,
+      creator?: string | null,
+      identifier?: string | null,
+      annotation?: string | null,
+      date?: string | null,
+      track?: {
+        title?: string | null,
+        identifier?: string[],
+        creator?: string | null,
+        album?: string | null,
+        duration?: number | string | null
+      }[] | null
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchUser
+
+`playlists.searchUser`
+
+Read playlists matching a title for a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.playlists.searchUser({
+	user: 'rob',
+	count: 2,
+	offset: 0,
+	query: 'jazz',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `query` | `string` | Yes | — |
+| `include_global` | `boolean` | No | — |
+| `type` | `collaborative \| owned` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  count: number | string,
+  offset: number | string,
+  playlist_count: number | string,
+  playlists: {
+    playlist: {
+      title: string,
+      creator?: string | null,
+      identifier?: string | null,
+      annotation?: string | null,
+      date?: string | null,
+      track?: {
+        title?: string | null,
+        identifier?: string[],
+        creator?: string | null,
+        album?: string | null,
+        duration?: number | string | null
+      }[] | null
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
