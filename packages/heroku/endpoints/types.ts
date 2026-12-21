@@ -224,7 +224,10 @@ export const herokuEndpointInputSchemas = {
 	}),
 	'domain.create': z.strictObject({
 		app_id_or_name: pathId,
-		body: z.strictObject({ hostname: z.string().min(1) }),
+		body: z.strictObject({
+			hostname: z.string().min(1),
+			sni_endpoint: z.string().min(1).nullable(),
+		}),
 	}),
 	'domain.remove': z.strictObject({
 		app_id_or_name: pathId,
@@ -299,7 +302,12 @@ export const herokuEndpointInputSchemas = {
 		formation_id_or_type: pathId,
 		body: z.strictObject({
 			quantity: z.number().int().nonnegative().optional(),
-			dyno_size: z.string().min(1).optional(),
+			dyno_size: z
+				.union([
+					z.strictObject({ name: z.string().min(1) }),
+					z.strictObject({ id: z.string().min(1) }),
+				])
+				.optional(),
 		}),
 	}),
 	'generation.get': z.strictObject({ stack_name_or_id: pathId }),
@@ -953,7 +961,6 @@ export const herokuEndpointOutputSchemas = {
 		namespace: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		web_url: z.string().nullish(),
-		log_input_url: z.string().nullish(),
 	}),
 	'addOnAttachment.list': z.array(
 		z.looseObject({
@@ -973,7 +980,6 @@ export const herokuEndpointOutputSchemas = {
 			namespace: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			web_url: z.string().nullish(),
-			log_input_url: z.string().nullish(),
 		}),
 	),
 	'addOnAttachment.listByAddOn': z.array(
@@ -994,7 +1000,6 @@ export const herokuEndpointOutputSchemas = {
 			namespace: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			web_url: z.string().nullish(),
-			log_input_url: z.string().nullish(),
 		}),
 	),
 	'addOnAttachment.listByApp': z.array(
@@ -1015,7 +1020,6 @@ export const herokuEndpointOutputSchemas = {
 			namespace: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			web_url: z.string().nullish(),
-			log_input_url: z.string().nullish(),
 		}),
 	),
 	'addOnAttachment.getByApp': z.looseObject({
@@ -1037,7 +1041,6 @@ export const herokuEndpointOutputSchemas = {
 		namespace: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		web_url: z.string().nullish(),
-		log_input_url: z.string().nullish(),
 	}),
 	'addOnRegionCapability.list': z.array(
 		z.looseObject({
@@ -2340,7 +2343,9 @@ export const herokuEndpointOutputSchemas = {
 		wait_for_ci: z.boolean().nullish(),
 		error_status: z.string().nullish(),
 		message: z.string().nullish(),
-		fork_repo: z.looseObject({ id: z.string() }).nullish(),
+		fork_repo: z
+			.looseObject({ id: z.union([z.string(), z.number().int()]) })
+			.nullish(),
 		pr_number: numeric.nullish(),
 	}),
 	'reviewApp.remove': z.looseObject({
@@ -2355,7 +2360,9 @@ export const herokuEndpointOutputSchemas = {
 		wait_for_ci: z.boolean().nullish(),
 		error_status: z.string().nullish(),
 		message: z.string().nullish(),
-		fork_repo: z.looseObject({ id: z.string() }).nullish(),
+		fork_repo: z
+			.looseObject({ id: z.union([z.string(), z.number().int()]) })
+			.nullish(),
 		pr_number: numeric.nullish(),
 	}),
 	'reviewApp.getReviewAppByAppId': z.looseObject({
@@ -2370,7 +2377,9 @@ export const herokuEndpointOutputSchemas = {
 		wait_for_ci: z.boolean().nullish(),
 		error_status: z.string().nullish(),
 		message: z.string().nullish(),
-		fork_repo: z.looseObject({ id: z.string() }).nullish(),
+		fork_repo: z
+			.looseObject({ id: z.union([z.string(), z.number().int()]) })
+			.nullish(),
 		pr_number: numeric.nullish(),
 	}),
 	'reviewApp.list': z.array(
@@ -2386,18 +2395,22 @@ export const herokuEndpointOutputSchemas = {
 			wait_for_ci: z.boolean().nullish(),
 			error_status: z.string().nullish(),
 			message: z.string().nullish(),
-			fork_repo: z.looseObject({ id: z.string().nullish() }).nullish(),
+			fork_repo: z
+				.looseObject({ id: z.union([z.string(), z.number().int()]).nullish() })
+				.nullish(),
 			pr_number: numeric.nullish(),
 		}),
 	),
 	'reviewApp.configurationInfo': z.looseObject({
-		repo: z.looseObject({ id: z.string() }).nullish(),
+		repo: z
+			.looseObject({ id: z.union([z.string(), z.number().int()]) })
+			.nullish(),
 		automatic_review_apps: z.boolean().nullish(),
 		deploy_target: z
 			.looseObject({ id: z.string(), type: z.string().nullish() })
 			.nullish(),
 		destroy_stale_apps: z.boolean().nullish(),
-		stale_days: z.string().nullish(),
+		stale_days: z.union([z.string(), z.number().int()]).nullish(),
 		pipeline_id: z.string().nullish(),
 		wait_for_ci: z.boolean().nullish(),
 		base_name: z.string().nullish(),
@@ -2468,7 +2481,9 @@ export const herokuEndpointOutputSchemas = {
 			generation: z
 				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
 				.nullish(),
-			supported_architectures: z.string().nullish(),
+			supported_architectures: z
+				.union([z.string(), z.array(z.string())])
+				.nullish(),
 		}),
 	),
 	'space.get': z.looseObject({
@@ -2488,7 +2503,9 @@ export const herokuEndpointOutputSchemas = {
 		generation: z
 			.looseObject({ id: z.string(), name: z.string().nullish() })
 			.nullish(),
-		supported_architectures: z.string().nullish(),
+		supported_architectures: z
+			.union([z.string(), z.array(z.string())])
+			.nullish(),
 	}),
 	'space.networkAddressTranslationInfo': z.looseObject({
 		created_at: z.string(),
@@ -2817,7 +2834,9 @@ export const herokuEndpointOutputSchemas = {
 			generation: z
 				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
 				.nullish(),
-			supported_architectures: z.string().nullish(),
+			supported_architectures: z
+				.union([z.string(), z.array(z.string())])
+				.nullish(),
 		}),
 	),
 };

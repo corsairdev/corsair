@@ -164,7 +164,7 @@ it('rejects empty reads and removes nested credentials', async () => {
 		Object.assign(item, {
 			root_password: key,
 			api_key: key,
-			nested: { private_key: key },
+			nested: { private_key: key, log_input_url: key },
 		});
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
