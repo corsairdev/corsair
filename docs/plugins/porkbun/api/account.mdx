@@ -1,0 +1,553 @@
+---
+title: "Porkbun API: Account"
+sidebarTitle: "Account"
+description: "Porkbun API reference for Account: 11 `porkbun.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAccountInvite
+
+`account.createAccountInvite`
+
+Create an account registration invite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.account.createAccountInvite({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  returnUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `inviteToken` | `string \| null` | No | — |
+| `inviteUrl` | `string \| null` | No | — |
+| `expires` | `string \| null` | No | — |
+
+
+
+---
+
+## getAccountInviteStatus
+
+`account.getAccountInviteStatus`
+
+Check account invite status.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.account.getAccountInviteStatus({ token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `inviteStatus` | `string \| null` | No | — |
+| `newAccountId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getAutoTopup
+
+`account.getAutoTopup`
+
+Read auto top-up settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.account.getAutoTopup({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `threshold` | `number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `effectiveAmount` | `number \| string \| null` | No | — |
+| `defaultAmount` | `number \| string \| null` | No | — |
+| `paymentMethodOnFile` | `boolean \| null` | No | — |
+| `cards` | `object[] \| null` | No | — |
+| `balance` | `number \| string \| null` | No | — |
+| `chargesToday` | `number \| string \| null` | No | — |
+| `chargesThisMonth` | `number \| string \| null` | No | — |
+| `maxChargesPerDay` | `number \| string \| null` | No | — |
+| `maxChargesPerMonth` | `number \| string \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cards full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBalance
+
+`account.getBalance`
+
+Get account balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.account.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `balance` | `number \| string \| null` | No | — |
+| `display` | `string \| null` | No | — |
+
+
+
+---
+
+## getInvoice
+
+`account.getInvoice`
+
+Get an invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.account.getInvoice({ orderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  state?: string | null,
+  billTo?: {
+    name?: string | null,
+    address?: string | null
+  } | null,
+  paymentMethods?: string[] | null,
+  items?: JsonValue[] | null,
+  gross_cents?: number | string | null,
+  refunded_cents?: number | string | null,
+  total_cents?: number | string | null,
+  total?: string | null,
+  currency?: string | null,
+  pdfUrl?: string | null,
+  downloadUrl?: string | null,
+  downloadExpires?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoicePdf
+
+`account.getInvoicePdf`
+
+Download an invoice PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.account.getInvoicePdf({ orderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `filename` | `string \| null` | No | — |
+| `contentType` | `string \| null` | No | — |
+| `sizeBytes` | `number \| string \| null` | No | — |
+| `contentBase64` | `string \| null` | No | — |
+| `downloadUrl` | `string \| null` | No | — |
+| `downloadExpires` | `string \| null` | No | — |
+
+
+
+---
+
+## listInvoices
+
+`account.listInvoices`
+
+List invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.account.listInvoices({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `number` | No | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `invoices` | `object[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `start` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `years` | `(number \| string)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  id?: number | string | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAutoTopup
+
+`account.setAutoTopup`
+
+Configure auto top-up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.account.setAutoTopup({
+	body: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean,
+  threshold?: number,
+  amount?: number,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `threshold` | `number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `effectiveAmount` | `number \| string \| null` | No | — |
+| `defaultAmount` | `number \| string \| null` | No | — |
+| `paymentMethodOnFile` | `boolean \| null` | No | — |
+| `cards` | `object[] \| null` | No | — |
+| `balance` | `number \| string \| null` | No | — |
+| `chargesToday` | `number \| string \| null` | No | — |
+| `chargesThisMonth` | `number \| string \| null` | No | — |
+| `maxChargesPerDay` | `number \| string \| null` | No | — |
+| `maxChargesPerMonth` | `number \| string \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cards full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topupAccountCredit
+
+`account.topupAccountCredit`
+
+Top up account credit now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.account.topupAccountCredit({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount?: number,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `charged` | `number \| string \| null` | No | — |
+| `chargedDisplay` | `string \| null` | No | — |
+| `balance` | `number \| string \| null` | No | — |
+| `balanceDisplay` | `string \| null` | No | — |
+| `orderId` | `number \| string \| null` | No | — |
+| `usedDefaultAmount` | `boolean \| null` | No | — |
+| `chargesToday` | `number \| string \| null` | No | — |
+| `chargesThisMonth` | `number \| string \| null` | No | — |
+| `simulated` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `card` | `object \| null` | No | — |
+| `usedBackup` | `boolean \| null` | No | — |
+| `declinedFirst` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  type?: string | null,
+  brand?: string | null,
+  last4?: string | null,
+  expMonth?: number | string | null,
+  expYear?: number | string | null,
+  nickname?: string | null,
+  usedBackup?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="declinedFirst full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topupCrypto
+
+`account.topupCrypto`
+
+Top up credit with USDC (x402).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.account.topupCrypto({
+	body: { amount: 100 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `checkoutId` | `string \| null` | No | — |
+| `amount_cents` | `number \| string \| null` | No | — |
+| `estimatedFee_cents` | `number \| string \| null` | No | — |
+| `estimatedCredit_cents` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `network` | `string \| null` | No | — |
+| `payUrl` | `string \| null` | No | — |
+| `x402Url` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## topupCryptoStatus
+
+`account.topupCryptoStatus`
+
+Status of a USDC top-up.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.account.topupCryptoStatus({ checkoutId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `checkoutId` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `credited` | `boolean \| null` | No | — |
+| `balance_cents` | `number \| string \| null` | No | — |
+| `balance` | `string \| null` | No | — |
+
+
+
+---
+
