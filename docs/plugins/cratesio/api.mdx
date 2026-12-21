@@ -1,0 +1,1917 @@
+---
+title: "crates.io API reference"
+sidebarTitle: "API"
+description: "API reference for the crates.io plugin in Corsair: every `cratesio.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Categories
+
+### get
+
+`categories.get`
+
+Get a category by slug with its current crate count.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.categories.get({ slug: 'game-development' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  description: string,
+  category: string,
+  crates_cnt: number,
+  created_at?: string | null,
+  parent_categories?: {
+    id: string,
+    slug: string,
+    description: string,
+    category: string,
+    crates_cnt: number,
+    created_at?: string | null
+  }[],
+  subcategories?: {
+    id: string,
+    slug: string,
+    description: string,
+    category: string,
+    crates_cnt: number,
+    created_at?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`categories.list`
+
+Browse categories alphabetically or by crate count.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.categories.list({ page: 1, per_page: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `alpha \| crates` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  description: string,
+  category: string,
+  crates_cnt: number,
+  created_at?: string | null,
+  parent_categories?: {
+    id: string,
+    slug: string,
+    description: string,
+    category: string,
+    crates_cnt: number,
+    created_at?: string | null
+  }[],
+  subcategories?: {
+    id: string,
+    slug: string,
+    description: string,
+    category: string,
+    crates_cnt: number,
+    created_at?: string | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number,
+  next_page?: string | null,
+  prev_page?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### slugs
+
+`categories.slugs`
+
+List the registry category identifiers and their descriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.categories.slugs({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_slugs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="category_slugs full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  description: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Crates
+
+### get
+
+`crates.get`
+
+Inspect a crate, its default version, keywords and categories. Select full for the complete release history.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.crates.get({ name: 'serde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `full` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crate` | `object` | Yes | — |
+| `versions` | `object[] \| null` | No | — |
+| `keywords` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="crate full type">
+
+```text
+{
+  id: string,
+  name: string,
+  max_version: string,
+  default_version?: string | null,
+  max_stable_version?: string | null,
+  newest_version?: string | null,
+  downloads: number,
+  recent_downloads?: number | null,
+  num_versions?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  homepage?: string | null,
+  documentation?: string | null,
+  repository?: string | null,
+  keywords?: string[] | null,
+  categories?: string[] | null,
+  yanked?: boolean,
+  exact_match?: boolean,
+  trustpub_only?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+  id: number,
+  crate: string,
+  num: string,
+  downloads: number,
+  checksum: string,
+  yanked: boolean,
+  yank_message?: string | null,
+  license?: string | null,
+  rust_version?: string | null,
+  homepage?: string | null,
+  documentation?: string | null,
+  repository?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  features?: Record<string, string[]>,
+  published_by?: {
+    id: number,
+    login: string,
+    kind?: string | null,
+    name?: string | null,
+    avatar?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    github_username_matches?: boolean | null
+  } | null,
+  bin_names?: string[] | null,
+  has_lib?: boolean | null,
+  edition?: string | null,
+  crate_size?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="keywords full type">
+
+```text
+{
+  id: string,
+  keyword: string,
+  crates_cnt: number,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  description: string,
+  category: string,
+  crates_cnt: number,
+  created_at?: string | null,
+  parent_categories?: {
+    id: string,
+    slug: string,
+    description: string,
+    category: string,
+    crates_cnt: number,
+    created_at?: string | null
+  }[],
+  subcategories?: {
+    id: string,
+    slug: string,
+    description: string,
+    category: string,
+    crates_cnt: number,
+    created_at?: string | null
+  }[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`crates.search`
+
+Search, sort and page crates. Filter by keyword, category, owner, first letter, or a list of crate names.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.crates.search({ q: 'serde', page: 1, per_page: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `sort` | `alphabetical \| relevance \| downloads \| recent-downloads \| recent-updates \| new` | No | — |
+| `include_yanked` | `boolean` | No | — |
+| `category` | `string` | No | — |
+| `keyword` | `string` | No | — |
+| `all_keywords` | `string` | No | — |
+| `letter` | `string` | No | — |
+| `user_id` | `number` | No | — |
+| `team_id` | `number` | No | — |
+| `ids` | `string[]` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `seek` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crates` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="crates full type">
+
+```text
+{
+  id: string,
+  name: string,
+  max_version: string,
+  default_version?: string | null,
+  max_stable_version?: string | null,
+  newest_version?: string | null,
+  downloads: number,
+  recent_downloads?: number | null,
+  num_versions?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  homepage?: string | null,
+  documentation?: string | null,
+  repository?: string | null,
+  keywords?: string[] | null,
+  categories?: string[] | null,
+  yanked?: boolean,
+  exact_match?: boolean,
+  trustpub_only?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number,
+  next_page?: string | null,
+  prev_page?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Dependencies
+
+### list
+
+`dependencies.list`
+
+Get the direct dependency requirements of one version including optional and target-specific dependencies.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.dependencies.list({ name: 'serde', version: '1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dependencies` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  id: number,
+  version_id: number,
+  crate_id: string,
+  req: string,
+  kind: string,
+  optional: boolean,
+  default_features: boolean,
+  features: string[],
+  target?: string | null,
+  downloads?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reverse
+
+`dependencies.reverse`
+
+Page through crates depending on a crate, with details of the matching releases.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.dependencies.reverse({ name: 'serde', page: 1, per_page: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dependencies` | `object[]` | Yes | — |
+| `versions` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  id: number,
+  version_id: number,
+  crate_id: string,
+  req: string,
+  kind: string,
+  optional: boolean,
+  default_features: boolean,
+  features: string[],
+  target?: string | null,
+  downloads?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+  id: number,
+  crate: string,
+  num: string,
+  downloads: number,
+  checksum: string,
+  yanked: boolean,
+  yank_message?: string | null,
+  license?: string | null,
+  rust_version?: string | null,
+  homepage?: string | null,
+  documentation?: string | null,
+  repository?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  features?: Record<string, string[]>,
+  published_by?: {
+    id: number,
+    login: string,
+    kind?: string | null,
+    name?: string | null,
+    avatar?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    github_username_matches?: boolean | null
+  } | null,
+  bin_names?: string[] | null,
+  has_lib?: boolean | null,
+  edition?: string | null,
+  crate_size?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number,
+  next_page?: string | null,
+  prev_page?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Downloads
+
+### crate
+
+`downloads.crate`
+
+See daily downloads by release plus grouped downloads for other versions over the last 90 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.downloads.crate({ name: 'serde', versions: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `versions` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version_downloads` | `object[]` | Yes | — |
+| `versions` | `object[]` | No | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="version_downloads full type">
+
+```text
+{
+  date: string,
+  downloads: number,
+  version: number
+}[]
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+  id: number,
+  crate: string,
+  num: string,
+  downloads: number,
+  checksum: string,
+  yanked: boolean,
+  yank_message?: string | null,
+  license?: string | null,
+  rust_version?: string | null,
+  homepage?: string | null,
+  documentation?: string | null,
+  repository?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  features?: Record<string, string[]>,
+  published_by?: {
+    id: number,
+    login: string,
+    kind?: string | null,
+    name?: string | null,
+    avatar?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    github_username_matches?: boolean | null
+  } | null,
+  bin_names?: string[] | null,
+  has_lib?: boolean | null,
+  edition?: string | null,
+  crate_size?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  extra_downloads: {
+    date: string,
+    downloads: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### version
+
+`downloads.version`
+
+Read the download history for one release, optionally ending before an ISO date.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.downloads.version({ name: 'serde', version: '1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `before_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version_downloads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="version_downloads full type">
+
+```text
+{
+  date: string,
+  downloads: number,
+  version: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Invitations
+
+### accept
+
+`invitations.accept`
+
+Accept a pending invitation to become a crate owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.invitations.accept({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crate_owner_invitation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="crate_owner_invitation full type">
+
+```text
+{
+  id: number,
+  state: accepted,
+  invitee_id: number,
+  inviter_id: number,
+  crate_id: number,
+  crate_name: string,
+  created_at: string,
+  expires_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### decline
+
+`invitations.decline`
+
+Decline a pending ownership invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.invitations.decline({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crate_owner_invitation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="crate_owner_invitation full type">
+
+```text
+{
+  id: number,
+  state: declined,
+  invitee_id: number,
+  inviter_id: number,
+  crate_id: number,
+  crate_name: string,
+  created_at: string,
+  expires_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### forCrate
+
+`invitations.forCrate`
+
+List pending invitations for a crate you own.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.invitations.forCrate({ crate_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crate_name` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `seek` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crate_owner_invitations` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="crate_owner_invitations full type">
+
+```text
+{
+  id: number,
+  state: pending | accepted | declined | revoked,
+  invitee_id: number,
+  inviter_id: number,
+  crate_id: number,
+  crate_name: string,
+  created_at: string,
+  expires_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_page: string | null
+}
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id: number,
+  login: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### received
+
+`invitations.received`
+
+List pending invitations for your numeric crates.io account ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.invitations.received({ invitee_id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitee_id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `seek` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crate_owner_invitations` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="crate_owner_invitations full type">
+
+```text
+{
+  id: number,
+  state: pending | accepted | declined | revoked,
+  invitee_id: number,
+  inviter_id: number,
+  crate_id: number,
+  crate_name: string,
+  created_at: string,
+  expires_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_page: string | null
+}
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id: number,
+  login: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### revoke
+
+`invitations.revoke`
+
+Withdraw a pending invitation as a crate owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.invitations.revoke({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crate_owner_invitation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="crate_owner_invitation full type">
+
+```text
+{
+  id: number,
+  state: revoked,
+  invitee_id: number,
+  inviter_id: number,
+  crate_id: number,
+  crate_name: string,
+  created_at: string,
+  expires_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Keywords
+
+### get
+
+`keywords.get`
+
+Get a keyword by keyword with its current crate count.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.keywords.get({ keyword: 'http' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="keyword full type">
+
+```text
+{
+  id: string,
+  keyword: string,
+  crates_cnt: number,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`keywords.list`
+
+Browse keywords alphabetically or by crate count.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.keywords.list({ page: 1, per_page: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `alpha \| crates` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  id: string,
+  keyword: string,
+  crates_cnt: number,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number,
+  next_page?: string | null,
+  prev_page?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Owners
+
+### add
+
+`owners.add`
+
+Invite users or add teams as crate owners.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.owners.add({
+	name: 'example',
+	owners: ['example-user'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `owners` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `msg` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`owners.list`
+
+List users and teams that own a crate.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.owners.list({ name: 'serde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id: number,
+  login: string,
+  kind?: string | null,
+  name?: string | null,
+  avatar?: string | null,
+  url?: string | null,
+  created_at?: string | null,
+  github_username_matches?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`owners.remove`
+
+Revoke ownership from users or teams.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.owners.remove({
+	name: 'example',
+	owners: ['example-user'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `owners` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `msg` | `string` | Yes | — |
+
+
+
+---
+
+### teams
+
+`owners.teams`
+
+List teams that own a crate.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.owners.teams({ name: 'serde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  id: number,
+  login: string,
+  kind?: string | null,
+  name?: string | null,
+  avatar?: string | null,
+  url?: string | null,
+  created_at?: string | null,
+  github_username_matches?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### users
+
+`owners.users`
+
+List individual users that own a crate.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.owners.users({ name: 'serde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id: number,
+  login: string,
+  kind?: string | null,
+  name?: string | null,
+  avatar?: string | null,
+  url?: string | null,
+  created_at?: string | null,
+  github_username_matches?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Registry
+
+### status
+
+`registry.status`
+
+Check the registry read-only flag and maintenance banner.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.registry.status({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `read_only` | `boolean` | Yes | — |
+| `banner_message` | `string \| null` | No | — |
+| `cdn_base` | `string \| null` | No | — |
+| `commit` | `string \| null` | No | — |
+| `deployed_sha` | `string \| null` | No | — |
+
+
+
+---
+
+### summary
+
+`registry.summary`
+
+See total crates and downloads, popular crates, new releases, keywords and categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.registry.summary({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `num_crates` | `number` | Yes | — |
+| `num_downloads` | `number` | Yes | — |
+| `new_crates` | `object[]` | Yes | — |
+| `just_updated` | `object[]` | Yes | — |
+| `most_downloaded` | `object[]` | Yes | — |
+| `most_recently_downloaded` | `object[]` | No | — |
+| `popular_keywords` | `object[]` | Yes | — |
+| `popular_categories` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="new_crates full type">
+
+```text
+{
+  id: string,
+  name: string,
+  max_version: string,
+  default_version?: string | null,
+  max_stable_version?: string | null,
+  newest_version?: string | null,
+  downloads: number,
+  recent_downloads?: number | null,
+  num_versions?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  homepage?: string | null,
+  documentation?: string | null,
+  repository?: string | null,
+  keywords?: string[] | null,
+  categories?: string[] | null,
+  yanked?: boolean,
+  exact_match?: boolean,
+  trustpub_only?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="just_updated full type">
+
+```text
+{
+  id: string,
+  name: string,
+  max_version: string,
+  default_version?: string | null,
+  max_stable_version?: string | null,
+  newest_version?: string | null,
+  downloads: number,
+  recent_downloads?: number | null,
+  num_versions?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  homepage?: string | null,
+  documentation?: string | null,
+  repository?: string | null,
+  keywords?: string[] | null,
+  categories?: string[] | null,
+  yanked?: boolean,
+  exact_match?: boolean,
+  trustpub_only?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="most_downloaded full type">
+
+```text
+{
+  id: string,
+  name: string,
+  max_version: string,
+  default_version?: string | null,
+  max_stable_version?: string | null,
+  newest_version?: string | null,
+  downloads: number,
+  recent_downloads?: number | null,
+  num_versions?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  homepage?: string | null,
+  documentation?: string | null,
+  repository?: string | null,
+  keywords?: string[] | null,
+  categories?: string[] | null,
+  yanked?: boolean,
+  exact_match?: boolean,
+  trustpub_only?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="most_recently_downloaded full type">
+
+```text
+{
+  id: string,
+  name: string,
+  max_version: string,
+  default_version?: string | null,
+  max_stable_version?: string | null,
+  newest_version?: string | null,
+  downloads: number,
+  recent_downloads?: number | null,
+  num_versions?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  homepage?: string | null,
+  documentation?: string | null,
+  repository?: string | null,
+  keywords?: string[] | null,
+  categories?: string[] | null,
+  yanked?: boolean,
+  exact_match?: boolean,
+  trustpub_only?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="popular_keywords full type">
+
+```text
+{
+  id: string,
+  keyword: string,
+  crates_cnt: number,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="popular_categories full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  description: string,
+  category: string,
+  crates_cnt: number,
+  created_at?: string | null,
+  parent_categories?: {
+    id: string,
+    slug: string,
+    description: string,
+    category: string,
+    crates_cnt: number,
+    created_at?: string | null
+  }[],
+  subcategories?: {
+    id: string,
+    slug: string,
+    description: string,
+    category: string,
+    crates_cnt: number,
+    created_at?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Teams
+
+### get
+
+`teams.get`
+
+Look up a public team by its full GitHub team login.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.teams.get({ team: 'github:rust-lang:crates-io' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  id: number,
+  login: string,
+  kind?: string | null,
+  name?: string | null,
+  avatar?: string | null,
+  url?: string | null,
+  created_at?: string | null,
+  github_username_matches?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Find a public user profile by login and inspect linked public GitHub accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.users.get({ login: 'dtolnay' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `login` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+| `linked_accounts` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  login: string,
+  kind?: string | null,
+  name?: string | null,
+  avatar?: string | null,
+  url?: string | null,
+  created_at?: string | null,
+  github_username_matches?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="linked_accounts full type">
+
+```text
+{
+  account_id: string,
+  login: string,
+  provider: string,
+  avatar?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### stats
+
+`users.stats`
+
+Get aggregate download counts for a numeric crates.io user ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.users.stats({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_downloads` | `number` | Yes | — |
+
+
+
+---
+
+## Versions
+
+### get
+
+`versions.get`
+
+Read one release including its checksum, features, Rust version, license and yank status.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.versions.get({ name: 'serde', version: '1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  id: number,
+  crate: string,
+  num: string,
+  downloads: number,
+  checksum: string,
+  yanked: boolean,
+  yank_message?: string | null,
+  license?: string | null,
+  rust_version?: string | null,
+  homepage?: string | null,
+  documentation?: string | null,
+  repository?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  features?: Record<string, string[]>,
+  published_by?: {
+    id: number,
+    login: string,
+    kind?: string | null,
+    name?: string | null,
+    avatar?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    github_username_matches?: boolean | null
+  } | null,
+  bin_names?: string[] | null,
+  has_lib?: boolean | null,
+  edition?: string | null,
+  crate_size?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`versions.list`
+
+Page through releases by date or semantic version and optionally include release track counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.cratesio.api.versions.list({ name: 'serde', tracks: true, per_page: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `sort` | `date \| semver` | No | — |
+| `tracks` | `boolean` | No | — |
+| `versions` | `string[]` | No | — |
+| `per_page` | `number` | No | — |
+| `seek` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  id: number,
+  crate: string,
+  num: string,
+  downloads: number,
+  checksum: string,
+  yanked: boolean,
+  yank_message?: string | null,
+  license?: string | null,
+  rust_version?: string | null,
+  homepage?: string | null,
+  documentation?: string | null,
+  repository?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  features?: Record<string, string[]>,
+  published_by?: {
+    id: number,
+    login: string,
+    kind?: string | null,
+    name?: string | null,
+    avatar?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    github_username_matches?: boolean | null
+  } | null,
+  bin_names?: string[] | null,
+  has_lib?: boolean | null,
+  edition?: string | null,
+  crate_size?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number,
+  next_page?: string | null,
+  prev_page?: string | null,
+  release_tracks?: Record<string, {
+    count: number,
+    highest?: string | null,
+    yanked?: boolean,
+    first_published?: string | null,
+    last_published?: string | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unyank
+
+`versions.unyank`
+
+Restore a yanked version to dependency resolution.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.versions.unyank({ name: 'example', version: '1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### yank
+
+`versions.yank`
+
+Yank a version from new dependency resolution without removing its archive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cratesio.api.versions.yank({ name: 'example', version: '1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
