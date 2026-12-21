@@ -266,6 +266,13 @@ export async function send(
 		});
 		fields.records = undefined;
 	}
+	if (Array.isArray(fields.additionalRules)) {
+		fields.additionalRules.forEach((pair, i) => {
+			url.searchParams.set('MailBox' + (i + 2), pair.MailBox);
+			url.searchParams.set('ForwardTo' + (i + 2), pair.ForwardTo);
+		});
+		fields.additionalRules = undefined;
+	}
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');

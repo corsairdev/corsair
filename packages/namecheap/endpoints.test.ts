@@ -278,3 +278,30 @@ it('rejects a malformed token without exposing its contents', async () => {
 	expect(String(e)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it('sends every replacement email rule and accepts premium and multi-domain fields', async () => {
+	const c = cases.find((c) => c.id === 'dns.setEmailForwarding')!;
+	mock.mockResolvedValueOnce(new Response(String(c.response)));
+	await call(c.id, {
+		...c.args,
+		additionalRules: [{ MailBox: 'second', ForwardTo: 'admin@example.org' }],
+	});
+	const query = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	expect(query.get('MailBox2')).toBe('second');
+	expect(query.get('ForwardTo2')).toBe('admin@example.org');
+	expect(
+		endpointSchemas['domains.renew'].input.safeParse({
+			DomainName: 'example.org',
+			Years: 1,
+			IsPremiumDomain: true,
+			PremiumPrice: '100.00',
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['ssl.editDCVMethod'].input.safeParse({
+			CertificateID: '1',
+			DNSNames: 'example.org,example.net',
+			DCVMethods: 'DNS,DNS',
+		}).success,
+	).toBe(true);
+});

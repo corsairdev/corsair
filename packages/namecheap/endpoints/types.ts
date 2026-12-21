@@ -42,6 +42,8 @@ export const namecheapEndpointInputSchemas = {
 		LockAction: z.enum(['LOCK', 'UNLOCK']),
 	}),
 	'domains.renew': z.strictObject({
+		IsPremiumDomain: z.boolean().optional(),
+		PremiumPrice: z.union([z.string(), z.number()]).optional(),
 		DomainName: z.string().min(1),
 		Years: z.number().int().positive(),
 	}),
@@ -169,6 +171,14 @@ export const namecheapEndpointInputSchemas = {
 		AuxBillingEmailAddress: z.string().min(1),
 	}),
 	'dns.setEmailForwarding': z.strictObject({
+		additionalRules: z
+			.array(
+				z.strictObject({
+					MailBox: z.string().min(1),
+					ForwardTo: z.string().min(1),
+				}),
+			)
+			.optional(),
 		DomainName: z.string().min(1),
 		MailBox1: z.string().min(1),
 		ForwardTo1: z.string().min(1),
@@ -242,10 +252,22 @@ export const namecheapEndpointInputSchemas = {
 		Type: z.string().min(1),
 		SANStoADD: z.string().min(1).optional(),
 	}),
-	'ssl.editDCVMethod': z.strictObject({
-		CertificateID: z.string().min(1),
-		DCVMethod: z.string().min(1),
-	}),
+	'ssl.editDCVMethod': z
+		.strictObject({
+			CertificateID: z.string().min(1),
+			DCVMethod: z.string().min(1).optional(),
+			DNSNames: z.string().min(1).optional(),
+			DCVMethods: z.string().min(1).optional(),
+		})
+		.refine((x) =>
+			x.DCVMethod
+				? !x.DNSNames && !x.DCVMethods
+				: Boolean(
+						x.DNSNames &&
+							x.DCVMethods &&
+							x.DNSNames.split(',').length === x.DCVMethods.split(',').length,
+					),
+		),
 	'ssl.getApproverEmailList': z.strictObject({
 		DomainName: z.string().min(1),
 		CertificateType: z.string().min(1),
