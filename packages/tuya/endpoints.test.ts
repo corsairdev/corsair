@@ -1,5 +1,9 @@
-import { createHash, createHmac } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
+import type { BoundEndpointFn } from 'corsair/core';
 import { AuthMissingError, createCorsair, runReadonly } from 'corsair/core';
+import { setupCorsair } from 'corsair/setup';
+import { createTestDatabase } from 'corsair/tests';
+import type { JSONType } from 'zod';
 import { tuya, tuyaEndpointSchemas } from './index';
 
 type Case = {
@@ -7,7 +11,7 @@ type Case = {
 	method: string;
 	path: string;
 	body?: object;
-	result: unknown;
+	result: JSONType;
 };
 const cases = require('./wire-cases.json') as Case[];
 const { apiExamples } = require('./plugin-docs.yaml') as {
@@ -27,7 +31,7 @@ function project(
 		key,
 	};
 }
-function reply(result: unknown) {
+function reply(result: JSONType) {
 	return Response.json({ success: true, result });
 }
 function token(access_token = 'test-session', expire_time = 7200) {
@@ -78,11 +82,10 @@ it.each(cases)(
 		const { api, plugin, clientId, key } = project();
 		const fetcher = stub(token(), reply(c.result));
 		const [group, method] = c.op.split('.');
+		// Splitting a fixture path loses the relationship between its method
+		// and argument type. The selected endpoint validates the example at runtime.
 		const call = (
-			api as unknown as Record<
-				string,
-				Record<string, (args: object) => Promise<unknown>>
-			>
+			api as Record<string, Record<string, BoundEndpointFn<object>>>
 		)[group!]![method!]!;
 		const actual = await call(apiExamples[c.op].args);
 		const expected =
@@ -169,7 +172,43 @@ it('rejects unknown origins, malformed IDs and invalid writes before a request',
 	).rejects.toThrow();
 	expect(f).not.toHaveBeenCalled();
 });
-it('uses stored credentials as a unit and never borrows defaults for another account', async () => {
+it('uses the three CLI setup fields for the selected tenant on the first device read', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		const client = createCorsair({
+			plugins: [tuya()],
+			multiTenancy: true,
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		const f = stub(token(), reply([]));
+		const setup = (fields: Record<string, string>) =>
+			setupCorsair(client, {
+				tenantId: 'acme',
+				caller: 'cli',
+				silent: true,
+				credentials: { tuya: fields },
+			});
+		const list = () =>
+			client.withTenant('acme').tuya.api.devices.list({ page_size: 1 });
+		await setup({ api_key: 'example-secret' });
+		await expect(list()).rejects.toBeInstanceOf(AuthMissingError);
+		await setup({
+			api_key: 'example-secret',
+			client_id: 'cli-project',
+			region: 'sg',
+		});
+		expect(f).not.toHaveBeenCalled();
+		await expect(list()).resolves.toEqual([]);
+		const [url, init] = f.mock.calls[1]!;
+		const path = '/v2.0/cloud/thing/device?page_size=1';
+		expect(url).toBe('https://openapi-sg.iotbing.com' + path);
+		signed(init!, path, 'cli-project', 'example-secret', 'test-session');
+	} finally {
+		cleanup();
+	}
+});
+it('never borrows defaults for another account or a partially configured project', async () => {
 	const plugin = tuya({
 		key: 'default-secret',
 		clientId: 'default-app',
@@ -194,7 +233,7 @@ it('uses stored credentials as a unit and never borrows defaults for another acc
 					get_client_id: async () => clientId,
 					get_region: async () => region,
 				},
-			} as unknown as Parameters<typeof build>[0],
+			} as Parameters<typeof build>[0],
 			'endpoint',
 		);
 	await expect(resolve('another', false)).rejects.toBeInstanceOf(
@@ -263,6 +302,30 @@ it('allows the live empty queue response and both report log formats', async () 
 		}),
 	).resolves.toEqual(reports);
 });
+it('sends a zero cursor on both space queries and preserves it in the result', async () => {
+	const page = { page_size: 20, last_row_key: 0, data: [] };
+	const f = stub(token(), reply(page), reply(page));
+	const { spaces } = project().api;
+	await expect(spaces.list({ last_row_key: 0 })).resolves.toEqual(page);
+	await expect(
+		spaces.resources({ space_id: 42, last_row_key: 0 }),
+	).resolves.toEqual(page);
+	expect(f.mock.calls.slice(1).map(([url]) => String(url))).toEqual([
+		'https://openapi.tuyaeu.com/v2.0/cloud/space/child?last_row_key=0',
+		'https://openapi.tuyaeu.com/v2.0/cloud/space/42/resource?last_row_key=0',
+	]);
+});
+it('keeps space IDs positive and rejects invalid cursors before sending a request', async () => {
+	const f = stub();
+	const { spaces } = project().api;
+	for (const space_id of [0, '0', '00']) {
+		await expect(spaces.resources({ space_id })).rejects.toThrow(/space_id/);
+	}
+	for (const last_row_key of [-1, 1.5, '-1', '1.5']) {
+		await expect(spaces.list({ last_row_key })).rejects.toThrow(/last_row_key/);
+	}
+	expect(f).not.toHaveBeenCalled();
+});
 it('signs decoded pagination cursors but escapes them on the wire', async () => {
 	const f = stub(token(), reply({ devices: [], total: 0 }));
 	const { api, clientId, key } = project();
@@ -321,6 +384,7 @@ it.each([302, 429, 503, 0, 1011])(
 				device_id: 'private',
 				commands: [{ code: 'switch_1', value: false }],
 			})
+			// A promise can reject with a non-Error value. Check its type below.
 			.catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(Error);
 		if (status === 429)

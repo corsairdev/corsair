@@ -1,3 +1,4 @@
+import type { UnionToIntersection } from 'corsair/core';
 import type { z } from 'zod';
 import { categories, devices } from './devices';
 import { homes, rooms } from './homes';
@@ -23,12 +24,7 @@ type Catalog = {
 		[K in keyof Operations[G] & string as `${G}.${K}`]: Operations[G][K];
 	};
 };
-type Merge<T> = (T extends unknown ? (value: T) => void : never) extends (
-	value: infer U,
-) => void
-	? U
-	: never;
-type Flat = Merge<Catalog[keyof Catalog]>;
+type Flat = UnionToIntersection<Catalog[keyof Catalog]>;
 
 const entries = Object.entries(operations).flatMap(([group, items]) =>
 	Object.entries(items).map(

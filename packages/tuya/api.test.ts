@@ -72,6 +72,8 @@ const virtual = enabled && process.env.TUYA_TEST_VIRTUAL_PLUG === '1';
 		expect(String((await api.spaces.get(space)).id) === space.space_id).toBe(
 			true,
 		);
+		const resources = await api.spaces.resources({ ...space, last_row_key: 0 });
+		expect(resources.data.length).toBeGreaterThan(0);
 		expect((await api.groups.list(space)).count).toBeGreaterThanOrEqual(0);
 		expect((await api.rules.list(space)).total).toBeGreaterThanOrEqual(0);
 	},

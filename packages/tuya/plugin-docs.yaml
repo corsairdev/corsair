@@ -12,13 +12,23 @@ connect:
     op: devices.list
     paid: true
     args: { page_size: 1 }
+factory:
+  note: |
+    **Tuya requires three fields.** The single-key example above is incomplete for Tuya. For tenant `acme`, set the Access Secret, Access ID and data center from the same project in one command.
+
+    ```bash
+    pnpm corsair setup --plugin=tuya --tenant=acme api_key="$TUYA_API_KEY" client_id="$TUYA_CLIENT_ID" region="$TUYA_REGION"
+    ```
+
+    Omit `--tenant=acme` in single-tenant mode. Setup saves each field separately. Avoid concurrent updates to the same account. If interrupted, run the full command again. Verify the saved account with the device read below before sending commands.
 overviewNote: |
   ## Link your home
 
   1. In [Tuya Cloud Development](https://platform.tuya.com/cloud/), create a project with the **Smart Home** development method. Pick the data center for your Tuya Smart or Smart Life account. For example, a US app account normally uses Western America. The region you enter in Corsair must match the project. Your project needs an active IoT Core plan.
   2. Authorize IoT Core, Authorization Token Management and Smart Home Basic Service.
   3. Open **Devices → Link App Account → Add App Account → Tuya App Account Authorization**. Scan the QR code with the app that owns your devices. Link only the devices you want Corsair to access. For control, grant device control permission.
-  4. Check **All Devices** in Tuya. In Corsair, enter the project's Access Secret as the API key, its Access ID as the client ID and its data center as the region. Corsair checks the credentials by requesting one device. The request counts toward your Tuya quota. An empty list means the project is reachable but has no visible devices.
+  4. Check **All Devices** in Tuya. In Corsair, enter the project's Access Secret as the API key, its Access ID as the client ID and its data center as the region. Personal Corsair Cloud connections can check the submitted credentials by requesting one device. CLI setup and SDK credential delivery only save the fields.
+  5. After setup or rotation, call `devices.list({ page_size: 1 })` on the intended tenant and account. Each read counts toward your Tuya quota. An empty list means the project is reachable but has no visible devices. Confirm the expected device is linked before sending a command.
 
   | Tuya data center | Region |
   | --- | --- |
@@ -37,6 +47,7 @@ overviewNote: |
   Call `devices.list` and choose the device by ID. On a full page, pass the final ID as `last_id` to read the next page. Call `devices.specification` to find supported codes and values. A plug might use `switch_1` and a bulb might use `switch_led`.
 
   Confirm the device and intended action before calling `devices.sendCommands`. Read `devices.status` to verify the result. If a device lacks a standard command, check `devices.model` for writable properties, then use `devices.setProperties` and `devices.properties`. A command can affect a physical appliance. If a request times out, check the state before retrying.
+
   ## Homes and project spaces
 
   For a linked mobile app, start with `homes.linkedDevices`. Use the device's `uid` with `homes.list`, then call `rooms.list` with the home ID. You can also find the UID under **Devices → Link App Account** in Tuya.
@@ -48,8 +59,8 @@ overviewNote: |
 examples:
   read:
     path: devices.list
-    title: Find devices in the linked project
-    args: { page_size: 10 }
+    title: Verify the saved account by listing one device
+    args: { page_size: 1 }
   write:
     path: devices.sendCommands
     title: Turn off a plug that supports switch_1

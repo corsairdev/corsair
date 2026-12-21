@@ -1,8 +1,11 @@
+import type { CorsairEndpoint } from 'corsair/core';
 import { operations } from './types';
 
 export { tuyaEndpointMeta, tuyaEndpointSchemas } from './types';
 
-function endpoints<T extends Record<string, { endpoint: unknown }>>(group: T) {
+function endpoints<T extends Record<string, { endpoint: CorsairEndpoint }>>(
+	group: T,
+) {
 	return Object.fromEntries(
 		Object.entries(group).map(([name, op]) => [name, op.endpoint]),
 	) as {

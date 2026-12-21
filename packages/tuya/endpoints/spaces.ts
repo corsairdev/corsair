@@ -13,14 +13,19 @@ import {
 
 const base = '/v2.0/cloud/space';
 const space = z.strictObject({ space_id: numericId });
+// Tuya allows zero for a page cursor and for the parent of a top-level space.
+const nonnegativeLong = z.union([
+	z.number().int().nonnegative(),
+	z.string().regex(/^\d+$/),
+]);
 const cursor = {
 	only_sub: z.boolean().optional(),
 	page_size: page.page_size,
-	last_row_key: numericId.optional(),
+	last_row_key: nonnegativeLong.optional(),
 };
 const spacePage = z.object({
 	page_size: z.number(),
-	last_row_key: numericId.nullish(),
+	last_row_key: nonnegativeLong.nullish(),
 });
 
 export const spaces = {
@@ -38,7 +43,7 @@ export const spaces = {
 		z.object({
 			id: numericId,
 			name: z.string(),
-			parent_id: z.union([numericId, z.literal(0)]).nullish(),
+			parent_id: nonnegativeLong.nullish(),
 			root_id: numericId.nullish(),
 			description: z.string().nullish(),
 		}),

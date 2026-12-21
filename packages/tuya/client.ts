@@ -64,6 +64,7 @@ const responseSchema = z.object({
 	success: z.boolean(),
 	code: z.union([z.number(), z.string()]).optional(),
 	error_code: z.string().optional(),
+	// Only the caller knows whether to validate a token, a device list or an action result.
 	result: z.unknown().optional(),
 });
 

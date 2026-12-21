@@ -10,7 +10,7 @@ export const id = z
 	.regex(/^[a-zA-Z0-9_-]+$/);
 export const numericId = z.union([
 	z.number().int().positive(),
-	z.string().regex(/^\d+$/),
+	z.string().regex(/^0*[1-9]\d*$/),
 ]);
 export const code = id.refine(
 	(value) => !['__proto__', 'constructor', 'prototype'].includes(value),
@@ -57,6 +57,8 @@ const restricted = new Set([
 	'lon',
 	'geo_name',
 ]);
+// Redaction runs before schema validation. Nested fields can contain any JSON
+// shape, and removing a key may change that shape before the endpoint parses it.
 export function visibleFields(
 	result: unknown,
 	args: { include_sensitive?: boolean },
@@ -79,6 +81,8 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 	input: I,
 	output: O,
 	request: (args: z.output<I>) => Request,
+	// Some results are encoded JSON or empty acknowledgements. Both the raw and
+	// unpacked values remain untrusted until output.safeParse succeeds.
 	unwrap: (result: unknown, args: z.output<I>) => unknown = (result) => result,
 ) {
 	const endpoint: CorsairEndpoint<

@@ -95,7 +95,7 @@ const modelProperty = z.object({
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	accessMode: z.string(),
-	typeSpec: z.record(z.string(), z.unknown()),
+	typeSpec: z.record(z.string(), z.json()),
 });
 const model = z.object({
 	services: z.array(
@@ -110,7 +110,8 @@ const model = z.object({
 });
 const withCodes = device.extend({ codes: z.array(code).min(1).optional() });
 const accepted = z.object({ success: ok });
-// The property and action APIs report success on the envelope with an empty result.
+// Property and action APIs confirm success on the envelope. Inspect the raw
+// result so a nonempty response cannot be mistaken for an acknowledgement.
 function acknowledgement(result: unknown) {
 	return result == null || z.strictObject({}).safeParse(result).success
 		? { success: true }
