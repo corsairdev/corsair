@@ -1550,6 +1550,7 @@ export const BaseProviders = [
 	'userflow',
 	'userlist',
 	'userstack',
+	'usgsearthquakes',
 	'valyu',
 	'vapi',
 	'vaquill',
@@ -3211,6 +3212,7 @@ export const ProviderDisplayNames = {
 	userflow: 'Userflow',
 	userlist: 'Userlist',
 	userstack: 'Userstack',
+	usgsearthquakes: 'USGS Earthquakes',
 	valyu: 'Valyu',
 	vapi: 'Vapi',
 	vaquill: 'Vaquill',
@@ -4879,6 +4881,7 @@ export type AllProviders =
 	| 'userflow'
 	| 'userlist'
 	| 'userstack'
+	| 'usgsearthquakes'
 	| 'valyu'
 	| 'vapi'
 	| 'vaquill'
