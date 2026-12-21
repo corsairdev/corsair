@@ -1,0 +1,108 @@
+---
+title: "Knock API: Workflows"
+sidebarTitle: "Workflows"
+description: "Knock API reference for Workflows: 2 `knock.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Knock API reference](/plugins/knock/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelWorkflowBatch
+
+`workflows.cancelWorkflowBatch`
+
+Cancel workflow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.knock.api.workflows.cancelWorkflowBatch({
+	key: 'sample',
+	body: { cancellation_key: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cancellation_key: string,
+  recipients?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## triggerWorkflow
+
+`workflows.triggerWorkflow`
+
+Trigger workflow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.knock.api.workflows.triggerWorkflow({
+	key: 'order-confirmed',
+	body: {
+		recipients: ['customer-123'],
+		data: { order: '123' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  actor?: JsonValue,
+  cancellation_key?: string,
+  data?: Record<string, JsonValue>,
+  recipients: JsonValue[],
+  settings?: {
+    sandbox_mode?: boolean,
+    skip_delay?: boolean
+  },
+  tenant?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_run_id` | `string` | Yes | — |
+
+
+
+---
+

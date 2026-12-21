@@ -1,0 +1,365 @@
+---
+title: "Knock API: Schedules"
+sidebarTitle: "Schedules"
+description: "Knock API reference for Schedules: 5 `knock.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Knock API reference](/plugins/knock/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreateSchedules
+
+`schedules.bulkCreateSchedules`
+
+Create schedules in bulk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.knock.api.schedules.bulkCreateSchedules({
+	body: {
+		schedules: [{ workflow: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schedules: {
+    actor?: Record<string, JsonValue>,
+    data?: Record<string, JsonValue>,
+    ending_at?: string,
+    recipient?: JsonValue,
+    repeats?: Record<string, JsonValue>[],
+    scheduled_at?: string,
+    tenant?: JsonValue,
+    workflow: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__typename` | `string` | Yes | — |
+| `completed_at` | `string \| null` | No | — |
+| `error_count` | `string \| number \| null` | No | — |
+| `error_items` | `object[] \| null` | No | — |
+| `estimated_total_rows` | `string \| number` | Yes | — |
+| `failed_at` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `inserted_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `processed_rows` | `string \| number` | Yes | — |
+| `progress_path` | `string \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `success_count` | `string \| number` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="error_items full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSchedules
+
+`schedules.createSchedules`
+
+Create schedules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.knock.api.schedules.createSchedules({
+	body: {
+		recipients: ['sample'],
+		workflow: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  actor?: Record<string, JsonValue>,
+  data?: Record<string, JsonValue>,
+  ending_at?: string,
+  recipients: JsonValue[],
+  repeats?: {
+    __typename?: string,
+    day_of_month?: number,
+    days?: JsonValue[],
+    frequency: daily | weekly | monthly | hourly,
+    hours?: number,
+    interval?: number,
+    minutes?: number
+  }[],
+  scheduled_at?: string,
+  tenant?: JsonValue,
+  workflow: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: JsonValue | null,
+  data?: Record<string, JsonValue> | null,
+  id?: string | null,
+  inserted_at?: string | null,
+  last_occurrence_at?: string | null,
+  next_occurrence_at?: string | null,
+  recipient?: Record<string, JsonValue> | null,
+  repeats?: Record<string, JsonValue>[] | null,
+  tenant?: string | null,
+  updated_at?: string | null,
+  workflow?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteSchedules
+
+`schedules.deleteSchedules`
+
+Delete schedules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.knock.api.schedules.deleteSchedules({
+	body: {
+		schedule_ids: ['123456789'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schedule_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: JsonValue | null,
+  data?: Record<string, JsonValue> | null,
+  id?: string | null,
+  inserted_at?: string | null,
+  last_occurrence_at?: string | null,
+  next_occurrence_at?: string | null,
+  recipient?: Record<string, JsonValue> | null,
+  repeats?: Record<string, JsonValue>[] | null,
+  tenant?: string | null,
+  updated_at?: string | null,
+  workflow?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSchedules
+
+`schedules.listSchedules`
+
+List schedules.
+
+**Risk:** `read`
+
+```ts
+await corsair.knock.api.schedules.listSchedules({ workflow: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow` | `string` | Yes | — |
+| `recipients[]` | `JsonValue[]` | No | — |
+| `tenant` | `string` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+| `page_info` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  id?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  __typename?: string | null,
+  after?: string | null,
+  before?: string | null,
+  page_size?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSchedules
+
+`schedules.updateSchedules`
+
+Update schedules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.knock.api.schedules.updateSchedules({
+	body: {
+		schedule_ids: ['123456789'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  actor?: JsonValue,
+  data?: Record<string, JsonValue>,
+  ending_at?: string,
+  repeats?: {
+    __typename?: string,
+    day_of_month?: number,
+    days?: JsonValue[],
+    frequency: daily | weekly | monthly | hourly,
+    hours?: number,
+    interval?: number,
+    minutes?: number
+  }[],
+  schedule_ids: string[],
+  scheduled_at?: string,
+  tenant?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: JsonValue | null,
+  data?: Record<string, JsonValue> | null,
+  id?: string | null,
+  inserted_at?: string | null,
+  last_occurrence_at?: string | null,
+  next_occurrence_at?: string | null,
+  recipient?: Record<string, JsonValue> | null,
+  repeats?: Record<string, JsonValue>[] | null,
+  tenant?: string | null,
+  updated_at?: string | null,
+  workflow?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
