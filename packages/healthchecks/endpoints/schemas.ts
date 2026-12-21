@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export const targetAccountId = z.string().trim().min(1);
+export const checkRef = z.string().regex(/^[a-f0-9]{64}$/);
 export const uuid = z.guid().toLowerCase();
 export const checkId = z.union([uuid, z.string().regex(/^[a-f0-9]{40}$/)]);
 const seconds = z.int().min(60).max(31536000);
@@ -34,15 +36,19 @@ export const listInput = z.strictObject({
 	tag: z.array(z.string().min(1)).optional(),
 });
 export const createInput = settings.extend({
+	targetAccountId,
 	unique: z
 		.array(z.enum(['name', 'slug', 'tags', 'timeout', 'grace']))
 		.optional(),
 });
 export const updateInput = settings
-	.extend({ uuid })
+	.extend({ targetAccountId, checkRef })
 	.refine((v) =>
 		Object.keys(v).some(
-			(k) => k !== 'uuid' && v[k as keyof typeof v] !== undefined,
+			(k) =>
+				k !== 'targetAccountId' &&
+				k !== 'checkRef' &&
+				v[k as keyof typeof v] !== undefined,
 		),
 	);
 const checkFields = z.object({
@@ -84,7 +90,8 @@ export const check = checkFields.refine(
 	(c) => Boolean(c.uuid || c.unique_key) && Boolean(c.timeout || c.schedule),
 );
 export const signal = z.strictObject({
-	uuid,
+	targetAccountId,
+	checkRef,
 	rid: uuid.optional(),
 	body: z
 		.string()

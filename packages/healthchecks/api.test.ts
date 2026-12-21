@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
-import { healthchecks } from './index';
+import { healthchecks, healthchecksCheckRef } from './index';
 
 const key = process.env.HEALTHCHECKS_API_KEY;
 const readKey = process.env.HEALTHCHECKS_READ_ONLY_API_KEY;
@@ -64,10 +64,12 @@ async function connect(key: string) {
 			account: { api },
 			cleanup,
 		} = await connect(key || '');
+		const targetAccountId = 'healthchecks-account';
 		const slug = 'corsair-' + randomUUID();
 		let uuid: string | undefined;
 		try {
 			const created = await api.checks.create({
+				targetAccountId,
 				name: 'Corsair integration test',
 				slug,
 				timeout: 3600,
@@ -76,9 +78,10 @@ async function connect(key: string) {
 			if (!created.uuid || created.slug !== slug)
 				throw new Error('Unexpected check identity');
 			uuid = created.uuid;
+			const target = { targetAccountId, checkRef: healthchecksCheckRef(uuid) };
 			expect(created.channels === '').toBe(true);
 			const result = await api.checks.update({
-				uuid,
+				...target,
 				tags: 'corsair test',
 				grace: 600,
 			});
@@ -88,17 +91,17 @@ async function connect(key: string) {
 					.length,
 			).toBe(1);
 			expect((await api.checks.get({ id: uuid })).slug === slug).toBe(true);
-			expect((await api.checks.pause({ uuid })).status).toBe('paused');
-			expect((await api.checks.resume({ uuid })).status).toBe('new');
+			expect((await api.checks.pause(target)).status).toBe('paused');
+			expect((await api.checks.resume(target)).status).toBe('new');
 			expect(Array.isArray((await api.integrations.list({})).channels)).toBe(
 				true,
 			);
 			const rid = randomUUID();
-			await api.pings.start({ uuid, rid });
-			await api.pings.log({ uuid, rid, body: 'test log' });
-			await api.pings.success({ uuid, rid });
-			await api.pings.failure({ uuid });
-			await api.pings.exit({ uuid, exitStatus: 0 });
+			await api.pings.start({ ...target, rid });
+			await api.pings.log({ ...target, rid, body: 'test log' });
+			await api.pings.success({ ...target, rid });
+			await api.pings.failure(target);
+			await api.pings.exit({ ...target, exitStatus: 0 });
 			const { pings } = await api.pings.list({ uuid });
 			expect(pings.length).toBe(5);
 			const logged = pings.find((p) => p.type === 'log');
@@ -111,7 +114,11 @@ async function connect(key: string) {
 			);
 		} finally {
 			try {
-				if (uuid) await api.checks.delete({ uuid });
+				if (uuid)
+					await api.checks.delete({
+						targetAccountId,
+						checkRef: healthchecksCheckRef(uuid),
+					});
 			} finally {
 				cleanup();
 			}

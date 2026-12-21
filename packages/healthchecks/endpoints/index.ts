@@ -8,16 +8,20 @@ import {
 	channel,
 	check,
 	checkId,
+	checkRef,
 	createInput,
 	flip,
 	listInput,
 	ping,
 	readCheck,
 	signal,
+	targetAccountId,
 	updateInput,
 	uuid,
 } from './schemas';
 
+const writeTarget = z.object({ targetAccountId });
+const checkList = z.object({ checks: z.array(readCheck) });
 function operation<I extends z.ZodType, O extends z.ZodType>(
 	description: string,
 	riskLevel: 'read' | 'destructive' | 'write',
@@ -35,7 +39,28 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			throw new Error(
 				'Invalid Healthchecks input (' + parsed.error.issues[0]?.code + ')',
 			);
-		const result = output.safeParse(await send(ctx.key, wire(parsed.data)));
+		if (riskLevel !== 'read') {
+			const selected = ctx.keys ? await ctx.$getAccountId() : 'default';
+			if (writeTarget.parse(parsed.data).targetAccountId !== selected)
+				throw new Error(
+					'Healthchecks write target does not match the selected account.',
+				);
+		}
+		const request = wire(parsed.data);
+		// Hub reports a successful endpoint as verified. The public probe by itself never authenticates a project key.
+		if (
+			'hub' in ctx &&
+			ctx.hub &&
+			'path' in request &&
+			request.path === 'status/'
+		) {
+			const verified = checkList.safeParse(
+				await send(ctx.key, { method: 'GET', path: 'checks/' }),
+			);
+			if (!verified.success)
+				throw new Error('Healthchecks could not verify the connected project.');
+		}
+		const result = output.safeParse(await send(ctx.key, request));
 		if (!result.success)
 			throw new Error(
 				'Unexpected Healthchecks response. ' +
@@ -50,7 +75,8 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 
 const nothing = z.strictObject({});
 const identified = z.strictObject({ id: checkId });
-const writable = z.strictObject({ uuid });
+const writable = z.strictObject({ targetAccountId, checkRef });
+const history = z.strictObject({ uuid });
 const pingReceipt = z.object({ status: z.literal('OK') });
 const flips = z.strictObject({
 	id: checkId,
@@ -64,7 +90,7 @@ export const operations = {
 		'List checks, optionally filtering by slug or multiple tags',
 		'read',
 		listInput,
-		z.object({ checks: z.array(readCheck) }),
+		checkList,
 		({ tag, slug }) => {
 			const query = new URLSearchParams();
 			if (slug !== undefined) query.set('slug', slug);
@@ -84,47 +110,56 @@ export const operations = {
 		'destructive',
 		createInput,
 		check,
-		(body) => ({ method: 'POST', path: 'checks/', body }),
+		({ targetAccountId: _, ...body }) => ({
+			method: 'POST',
+			path: 'checks/',
+			body,
+		}),
 	),
 	'checks.update': operation(
 		'Change a check’s schedule, notifications or ping rules',
 		'write',
 		updateInput,
 		check,
-		({ uuid, ...body }) => ({ method: 'POST', path: 'checks/' + uuid, body }),
+		({ checkRef, targetAccountId: _, ...body }) => ({
+			method: 'POST',
+			checkRef,
+			path: '',
+			body,
+		}),
 	),
 	'checks.pause': operation(
 		'Pause monitoring and alerts for a check',
 		'write',
 		writable,
 		check,
-		({ uuid }) => ({ method: 'POST', path: 'checks/' + uuid + '/pause' }),
+		({ checkRef }) => ({ method: 'POST', checkRef, path: '/pause' }),
 	),
 	'checks.resume': operation(
 		'Restart a paused check in the new state',
 		'write',
 		writable,
 		check,
-		({ uuid }) => ({ method: 'POST', path: 'checks/' + uuid + '/resume' }),
+		({ checkRef }) => ({ method: 'POST', checkRef, path: '/resume' }),
 	),
 	'checks.delete': operation(
 		'Permanently delete a check and its history',
 		'destructive',
 		writable,
 		check,
-		({ uuid }) => ({ method: 'DELETE', path: 'checks/' + uuid }),
+		({ checkRef }) => ({ method: 'DELETE', checkRef, path: '' }),
 	),
 	'pings.list': operation(
 		'List recent pings, newest first',
 		'read',
-		writable,
+		history,
 		z.object({ pings: z.array(ping) }),
 		({ uuid }) => ({ method: 'GET', path: 'checks/' + uuid + '/pings/' }),
 	),
 	'pings.getBody': operation(
 		'Read the verbatim diagnostic text recorded for a ping',
 		'read',
-		writable.extend({ n: z.int().positive() }),
+		history.extend({ n: z.int().positive() }),
 		z.string(),
 		({ uuid, n }) => ({
 			method: 'GET',
@@ -137,35 +172,45 @@ export const operations = {
 		'destructive',
 		signal,
 		pingReceipt,
-		(a) => ({ signal: { ...a, suffix: '/start' } }),
+		({ checkRef, body, rid }) => ({
+			signal: { checkRef, body, rid, suffix: '/start' },
+		}),
 	),
 	'pings.success': operation(
 		'Report successful completion of a job',
 		'destructive',
 		signal,
 		pingReceipt,
-		(a) => ({ signal: { ...a, suffix: '' } }),
+		({ checkRef, body, rid }) => ({
+			signal: { checkRef, body, rid, suffix: '' },
+		}),
 	),
 	'pings.failure': operation(
 		'Report a failed run, which can notify subscribers',
 		'destructive',
 		signal,
 		pingReceipt,
-		(a) => ({ signal: { ...a, suffix: '/fail' } }),
+		({ checkRef, body, rid }) => ({
+			signal: { checkRef, body, rid, suffix: '/fail' },
+		}),
 	),
 	'pings.log': operation(
 		'Append a diagnostic log entry without changing check status',
 		'destructive',
 		signal,
 		pingReceipt,
-		(a) => ({ signal: { ...a, suffix: '/log' } }),
+		({ checkRef, body, rid }) => ({
+			signal: { checkRef, body, rid, suffix: '/log' },
+		}),
 	),
 	'pings.exit': operation(
 		'Report a script exit code from 0 to 255',
 		'destructive',
 		pingArgs,
 		pingReceipt,
-		({ exitStatus, ...a }) => ({ signal: { ...a, suffix: '/' + exitStatus } }),
+		({ exitStatus, checkRef, body, rid }) => ({
+			signal: { checkRef, body, rid, suffix: '/' + exitStatus },
+		}),
 	),
 	'flips.list': operation(
 		'List up and down transitions by age or Unix time range',

@@ -63,6 +63,7 @@ Create or update a matching check and return its private ping identifier
 
 ```ts
 await corsair.healthchecks.api.checks.create({
+	targetAccountId: 'acme-monitoring',
 	name: 'Daily backup',
 	slug: 'db-backup',
 	schedule: '0 6 * * *',
@@ -94,6 +95,7 @@ await corsair.healthchecks.api.checks.create({
 | `filter_body` | `boolean` | No | — |
 | `filter_http_body` | `boolean` | No | — |
 | `filter_default_fail` | `boolean` | No | — |
+| `targetAccountId` | `string` | Yes | — |
 | `unique` | `(name \| slug \| tags \| timeout \| grace)[]` | No | — |
 
 
@@ -142,14 +144,15 @@ Permanently delete a check and its history
 **Risk:** `destructive`
 
 ```ts
-await corsair.healthchecks.api.checks.delete({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d' });
+await corsair.healthchecks.api.checks.delete({ targetAccountId: 'acme-monitoring', checkRef: '6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
+| `checkRef` | `string` | Yes | — |
 
 
 
@@ -320,14 +323,15 @@ Pause monitoring and alerts for a check
 **Risk:** `write`
 
 ```ts
-await corsair.healthchecks.api.checks.pause({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d' });
+await corsair.healthchecks.api.checks.pause({ targetAccountId: 'acme-monitoring', checkRef: '6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
+| `checkRef` | `string` | Yes | — |
 
 
 
@@ -375,14 +379,15 @@ Restart a paused check in the new state
 **Risk:** `write`
 
 ```ts
-await corsair.healthchecks.api.checks.resume({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d' });
+await corsair.healthchecks.api.checks.resume({ targetAccountId: 'acme-monitoring', checkRef: '6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
+| `checkRef` | `string` | Yes | — |
 
 
 
@@ -430,7 +435,12 @@ Change a check’s schedule, notifications or ping rules
 **Risk:** `write`
 
 ```ts
-await corsair.healthchecks.api.checks.update({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d', tags: 'production backup', grace: 900 });
+await corsair.healthchecks.api.checks.update({
+	targetAccountId: 'acme-monitoring',
+	checkRef: '6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c',
+	tags: 'production backup',
+	grace: 900,
+});
 ```
 
 **Input**
@@ -455,7 +465,8 @@ await corsair.healthchecks.api.checks.update({ uuid: '803f680d-e89b-492b-82ef-2b
 | `filter_body` | `boolean` | No | — |
 | `filter_http_body` | `boolean` | No | — |
 | `filter_default_fail` | `boolean` | No | — |
-| `uuid` | `string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
+| `checkRef` | `string` | Yes | — |
 
 
 
@@ -592,14 +603,15 @@ Report a script exit code from 0 to 255
 **Risk:** `destructive`
 
 ```ts
-await corsair.healthchecks.api.pings.exit({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d', exitStatus: 0 });
+await corsair.healthchecks.api.pings.exit({ targetAccountId: 'acme-monitoring', checkRef: '6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c', exitStatus: 0 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
+| `checkRef` | `string` | Yes | — |
 | `rid` | `string` | No | — |
 | `body` | `string` | No | — |
 | `exitStatus` | `number` | Yes | — |
@@ -625,14 +637,15 @@ Report a failed run, which can notify subscribers
 **Risk:** `destructive`
 
 ```ts
-await corsair.healthchecks.api.pings.failure({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d', body: 'Backup failed' });
+await corsair.healthchecks.api.pings.failure({ targetAccountId: 'acme-monitoring', checkRef: '6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c', body: 'Backup failed' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
+| `checkRef` | `string` | Yes | — |
 | `rid` | `string` | No | — |
 | `body` | `string` | No | — |
 
@@ -733,14 +746,15 @@ Append a diagnostic log entry without changing check status
 **Risk:** `destructive`
 
 ```ts
-await corsair.healthchecks.api.pings.log({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d', body: 'Copy complete' });
+await corsair.healthchecks.api.pings.log({ targetAccountId: 'acme-monitoring', checkRef: '6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c', body: 'Copy complete' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
+| `checkRef` | `string` | Yes | — |
 | `rid` | `string` | No | — |
 | `body` | `string` | No | — |
 
@@ -765,14 +779,15 @@ Report the start of a job run
 **Risk:** `destructive`
 
 ```ts
-await corsair.healthchecks.api.pings.start({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d', rid: '123e4567-e89b-12d3-a456-426614174000' });
+await corsair.healthchecks.api.pings.start({ targetAccountId: 'acme-monitoring', checkRef: '6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c', rid: '123e4567-e89b-12d3-a456-426614174000' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
+| `checkRef` | `string` | Yes | — |
 | `rid` | `string` | No | — |
 | `body` | `string` | No | — |
 
@@ -797,14 +812,15 @@ Report successful completion of a job
 **Risk:** `destructive`
 
 ```ts
-await corsair.healthchecks.api.pings.success({ uuid: '803f680d-e89b-492b-82ef-2be7b774a92d', rid: '123e4567-e89b-12d3-a456-426614174000' });
+await corsair.healthchecks.api.pings.success({ targetAccountId: 'acme-monitoring', checkRef: '6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c', rid: '123e4567-e89b-12d3-a456-426614174000' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
+| `checkRef` | `string` | Yes | — |
 | `rid` | `string` | No | — |
 | `body` | `string` | No | — |
 

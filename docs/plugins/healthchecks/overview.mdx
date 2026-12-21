@@ -10,11 +10,26 @@ Create a project API key in **Settings → API Access** at [Healthchecks.io](htt
 
 The [Management API v3](https://healthchecks.io/docs/api/) returns a unique_key for a read-only connection and a UUID for a read-write connection. The list and get operations omit UUIDs because a UUID authorizes pings. Treat `checks.create` as destructive because it can match an existing check and return its private ping identifier. Only grant access to callers trusted to report job runs. Use the read-only unique key for lookups or store the UUID securely when creating a check. For an existing check, authorized operators can obtain its UUID from the Healthchecks dashboard. For scheduled checks set schedule and tz. For interval checks set timeout in seconds. Both use grace in seconds. To filter by several tags pass an array in tag.
 
-Use pings.start and pings.success with the same run ID (rid) to measure duration. The [Pinging API](https://healthchecks.io/docs/http_api/) accepts up to five pings a minute for each check. These operations first confirm the UUID against the connected project and then send the signal without the API key. Signals can trigger real alerts. Avoid secrets in diagnostic text. Slug URLs with a separate ping key and automatic provisioning are outside this connection.
+Set `targetAccountId` on every write to the selected Corsair account row ID (`corsair_accounts.id`). A standalone client with a local key and no database uses `default`. The plugin rejects a different account before contacting Healthchecks. Cancel pending approvals before assigning a new project key to the same connection.
+
+To modify an existing check or send a ping, use `healthchecksCheckRef` locally with the check UUID from creation or the dashboard. Pass the resulting `checkRef` in the operation arguments. This reference identifies a check within a connected project and cannot be used as a ping URL. The SDK lists the project’s checks with its read-write key and requires exactly one match before dispatch. These operations therefore include a management API read.
+
+```ts
+import { healthchecksCheckRef } from '@corsair-dev/healthchecks';
+
+const accountId = 'acme-monitoring';
+const monitors = corsair.withTenant('acme', { accounts: { healthchecks: accountId } }).healthchecks;
+const checkRef = healthchecksCheckRef(process.env.HEALTHCHECKS_CHECK_UUID!);
+await monitors.api.pings.success({ targetAccountId: accountId, checkRef });
+```
+
+Approval records can include diagnostic text, and hosted review may send arguments to Hub. Never put a UUID or other secret in the diagnostic body or run ID. Use a new run ID for each job. Check the monitor’s history before resubmitting an interrupted operation.
+
+Use `pings.start` and `pings.success` with the same run ID (`rid`) to measure duration. The [Pinging API](https://healthchecks.io/docs/http_api/) accepts up to five pings a minute for each check. The SDK sends the signal without the management key. Signals can trigger real alerts. Slug URLs with a separate ping key and automatic provisioning are outside this connection.
 
 To attach notifications, use integrations.list and pass comma-separated IDs in channels. An asterisk selects all integrations. Healthchecks.io custom webhooks are configured in its dashboard and have no standard signed delivery format.
 
-Use `checks.list` to verify project credentials. The public service status endpoint only reports platform availability.
+Use `checks.list` to verify project credentials. The public service status endpoint only reports platform availability. When Hub is configured, `service.status` first verifies the key with a separate `checks.list` request.
 
 **What you get:**
 
@@ -123,6 +138,7 @@ await tenant.healthchecks.api.checks.list({
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.healthchecks.api.checks.create({
+	targetAccountId: 'acme-monitoring',
 	name: 'Hourly backup',
 	slug: 'hourly-backup',
 	timeout: 3600,

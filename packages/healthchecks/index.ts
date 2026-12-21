@@ -51,6 +51,7 @@ export type HealthchecksPlugin<T extends HealthchecksPluginOptions> =
 		typeof healthchecksAuthConfig
 	>;
 
+export { healthchecksCheckRef } from './client';
 export { healthchecksEndpointSchemas };
 
 export function healthchecks<const T extends HealthchecksPluginOptions>(
