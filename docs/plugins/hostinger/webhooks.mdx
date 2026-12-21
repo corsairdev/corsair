@@ -1,0 +1,582 @@
+---
+title: "Hostinger webhooks"
+sidebarTitle: "Webhooks"
+description: "Hostinger incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Hostinger plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/hostinger/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `fulfillment`
+  - `cancelled` (`fulfillment.cancelled`)
+  - `created` (`fulfillment.created`)
+  - `updated` (`fulfillment.updated`)
+- `order`
+  - `cancelled` (`order.cancelled`)
+  - `fulfilled` (`order.fulfilled`)
+  - `paid` (`order.paid`)
+  - `placed` (`order.placed`)
+  - `refunded` (`order.refunded`)
+- `product`
+  - `created` (`product.created`)
+  - `deleted` (`product.deleted`)
+  - `updated` (`product.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Fulfillment
+
+### Cancelled
+
+`fulfillment.cancelled`
+
+Hostinger fulfillment.cancelled notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order.placed \| order.paid \| order.cancelled \| order.refunded \| order.fulfilled \| fulfillment.created \| fulfillment.updated \| fulfillment.cancelled \| product.created \| product.updated \| product.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hostinger({
+    webhookHooks: {
+        fulfillment: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`fulfillment.created`
+
+Hostinger fulfillment.created notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order.placed \| order.paid \| order.cancelled \| order.refunded \| order.fulfilled \| fulfillment.created \| fulfillment.updated \| fulfillment.cancelled \| product.created \| product.updated \| product.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hostinger({
+    webhookHooks: {
+        fulfillment: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`fulfillment.updated`
+
+Hostinger fulfillment.updated notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order.placed \| order.paid \| order.cancelled \| order.refunded \| order.fulfilled \| fulfillment.created \| fulfillment.updated \| fulfillment.cancelled \| product.created \| product.updated \| product.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hostinger({
+    webhookHooks: {
+        fulfillment: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Order
+
+### Cancelled
+
+`order.cancelled`
+
+Hostinger order.cancelled notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order.placed \| order.paid \| order.cancelled \| order.refunded \| order.fulfilled \| fulfillment.created \| fulfillment.updated \| fulfillment.cancelled \| product.created \| product.updated \| product.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hostinger({
+    webhookHooks: {
+        order: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Fulfilled
+
+`order.fulfilled`
+
+Hostinger order.fulfilled notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order.placed \| order.paid \| order.cancelled \| order.refunded \| order.fulfilled \| fulfillment.created \| fulfillment.updated \| fulfillment.cancelled \| product.created \| product.updated \| product.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hostinger({
+    webhookHooks: {
+        order: {
+            fulfilled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paid
+
+`order.paid`
+
+Hostinger order.paid notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order.placed \| order.paid \| order.cancelled \| order.refunded \| order.fulfilled \| fulfillment.created \| fulfillment.updated \| fulfillment.cancelled \| product.created \| product.updated \| product.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hostinger({
+    webhookHooks: {
+        order: {
+            paid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Placed
+
+`order.placed`
+
+Hostinger order.placed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order.placed \| order.paid \| order.cancelled \| order.refunded \| order.fulfilled \| fulfillment.created \| fulfillment.updated \| fulfillment.cancelled \| product.created \| product.updated \| product.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hostinger({
+    webhookHooks: {
+        order: {
+            placed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refunded
+
+`order.refunded`
+
+Hostinger order.refunded notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order.placed \| order.paid \| order.cancelled \| order.refunded \| order.fulfilled \| fulfillment.created \| fulfillment.updated \| fulfillment.cancelled \| product.created \| product.updated \| product.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hostinger({
+    webhookHooks: {
+        order: {
+            refunded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Product
+
+### Created
+
+`product.created`
+
+Hostinger product.created notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order.placed \| order.paid \| order.cancelled \| order.refunded \| order.fulfilled \| fulfillment.created \| fulfillment.updated \| fulfillment.cancelled \| product.created \| product.updated \| product.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hostinger({
+    webhookHooks: {
+        product: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`product.deleted`
+
+Hostinger product.deleted notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order.placed \| order.paid \| order.cancelled \| order.refunded \| order.fulfilled \| fulfillment.created \| fulfillment.updated \| fulfillment.cancelled \| product.created \| product.updated \| product.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hostinger({
+    webhookHooks: {
+        product: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`product.updated`
+
+Hostinger product.updated notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order.placed \| order.paid \| order.cancelled \| order.refunded \| order.fulfilled \| fulfillment.created \| fulfillment.updated \| fulfillment.cancelled \| product.created \| product.updated \| product.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hostinger({
+    webhookHooks: {
+        product: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

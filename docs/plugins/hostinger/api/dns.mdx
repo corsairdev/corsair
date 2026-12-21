@@ -1,0 +1,477 @@
+---
+title: "Hostinger API: Dns"
+sidebarTitle: "Dns"
+description: "Hostinger API reference for Dns: 10 `hostinger.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dNSAddDNSRecordV1
+
+`dns.dNSAddDNSRecordV1`
+
+Add DNS record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.dns.dNSAddDNSRecordV1({
+	domain: 'example.com',
+	body: { name: 'example', type: 'A', content: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: A | AAAA | CNAME | ALIAS | MX | TXT | NS | SOA | SRV | CAA,
+  content: string,
+  ttl?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## dNSCheckDNSRecordPropagationV1
+
+`dns.dNSCheckDNSRecordPropagationV1`
+
+Check DNS record propagation.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.dns.dNSCheckDNSRecordPropagationV1({ domain: 'example.com', type: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authoritative` | `object` | Yes | — |
+| `vantage_points` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authoritative full type">
+
+```text
+{
+  zone?: string | null,
+  nameservers?: JsonValue[] | null
+}
+```
+</Accordion>
+
+<Accordion title="vantage_points full type">
+
+```text
+{
+  ip?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dNSDeleteDNSRecordsV1
+
+`dns.dNSDeleteDNSRecordsV1`
+
+Delete DNS records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.dns.dNSDeleteDNSRecordsV1({
+	domain: 'example.com',
+	body: {
+		filters: [{ name: 'example', type: 'A' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters: {
+    name: string,
+    type: A | AAAA | CNAME | ALIAS | MX | TXT | NS | SOA | SRV | CAA,
+    content?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## dNSGetDNSRecordsV1
+
+`dns.dNSGetDNSRecordsV1`
+
+Get DNS records.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.dns.dNSGetDNSRecordsV1({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  records?: JsonValue[] | null,
+  ttl?: number | string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dNSGetDNSSnapshotListV1
+
+`dns.dNSGetDNSSnapshotListV1`
+
+Get DNS snapshot list.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.dns.dNSGetDNSSnapshotListV1({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  reason?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dNSGetDNSSnapshotV1
+
+`dns.dNSGetDNSSnapshotV1`
+
+Get DNS snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.dns.dNSGetDNSSnapshotV1({ domain: 'example.com', snapshotId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `snapshotId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `reason` | `string \| null` | No | — |
+| `snapshot` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dNSResetDNSRecordsV1
+
+`dns.dNSResetDNSRecordsV1`
+
+Reset DNS records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.dns.dNSResetDNSRecordsV1({
+	domain: 'example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sync?: boolean,
+  reset_email_records?: boolean,
+  whitelisted_record_types?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## dNSRestoreDNSSnapshotV1
+
+`dns.dNSRestoreDNSSnapshotV1`
+
+Restore DNS snapshot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.dns.dNSRestoreDNSSnapshotV1({ domain: 'example.com', snapshotId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `snapshotId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## dNSUpdateOneDNSRecordV1
+
+`dns.dNSUpdateOneDNSRecordV1`
+
+Update one DNS record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.dns.dNSUpdateOneDNSRecordV1({
+	domain: 'example.com',
+	body: {
+		name: 'example',
+		type: 'A',
+		content: 'example',
+		new_content: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: A | AAAA | CNAME | ALIAS | MX | TXT | NS | SOA | SRV | CAA,
+  content: string,
+  new_content: string,
+  ttl?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## dNSValidateDNSRecordsV1
+
+`dns.dNSValidateDNSRecordsV1`
+
+Validate DNS records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.dns.dNSValidateDNSRecordsV1({
+	domain: 'example.com',
+	body: {
+		zone: [{
+			name: 'example',
+			records: [{ content: 'example' }],
+			type: 'A',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  overwrite?: boolean,
+  zone: {
+    name: string,
+    records: {
+      content: string
+    }[],
+    ttl?: number,
+    type: A | AAAA | CNAME | ALIAS | MX | TXT | NS | SOA | SRV | CAA
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
