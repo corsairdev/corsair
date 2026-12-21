@@ -1,12 +1,14 @@
 // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 // A promise may reject with any value. Check the failure before inspecting its fields.
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { executePermission } from 'corsair';
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { operations } from './endpoints';
 import { examples } from './examples';
 import {
+	CognitoFormsImportError,
 	cognitoforms,
 	cognitoformsEndpointInputSchemas,
 	cognitoformsEndpointOutputSchemas,
@@ -14,7 +16,14 @@ import {
 } from './index';
 
 const key = randomUUID();
-const plugin = cognitoforms({ key });
+const targetAccountId = 'default';
+const plugin = cognitoforms({
+	key,
+	fileStore: {
+		claim: async () => storedFile,
+		saveImportReceipt: async () => {},
+	},
+});
 const {
 	cognitoforms: { api },
 } = createCorsair({ plugins: [plugin] });
@@ -26,10 +35,17 @@ afterEach(() => jest.restoreAllMocks());
 const formId = '1',
 	entryId = '1-42';
 const ref = { formId, entryId };
-const file = {
+const storedFile = {
+	expiresAt: Date.now() + 600000,
 	base64: 'TmFtZQpBdmEK',
 	filename: 'rows.csv',
 	contentType: 'text/csv',
+};
+const file = {
+	ref: randomUUID(),
+	sha256: createHash('sha256')
+		.update(Buffer.from(storedFile.base64, 'base64'))
+		.digest('hex'),
 };
 const data = {
 	Entry: { Action: 'Submit', Role: 'Public' },
@@ -67,7 +83,7 @@ const cases: [
 	],
 	[
 		'forms.setAvailability',
-		() => api.forms.setAvailability({ formId, ...update }),
+		() => api.forms.setAvailability({ targetAccountId, formId, ...update }),
 		'POST',
 		'forms/1/public-link-availability',
 		examples['forms.setAvailability'],
@@ -76,7 +92,7 @@ const cases: [
 	['entries.get', () => api.entries.get(ref), 'GET', base, saved],
 	[
 		'entries.create',
-		() => api.entries.create({ formId, data }),
+		() => api.entries.create({ targetAccountId, formId, data }),
 		'POST',
 		'forms/1/entries',
 		saved,
@@ -84,13 +100,19 @@ const cases: [
 	],
 	[
 		'entries.update',
-		() => api.entries.update({ ...ref, data: { Topics: [] } }),
+		() => api.entries.update({ targetAccountId, ...ref, data: { Topics: [] } }),
 		'PATCH',
 		base,
 		saved,
 		{ Topics: [] },
 	],
-	['entries.delete', () => api.entries.delete(ref), 'DELETE', base, null],
+	[
+		'entries.delete',
+		() => api.entries.delete({ targetAccountId, ...ref }),
+		'DELETE',
+		base,
+		null,
+	],
 	[
 		'files.get',
 		() => api.files.get({ ...ref, fileId }),
@@ -107,7 +129,7 @@ const cases: [
 	],
 	[
 		'files.upload',
-		() => api.files.upload({ file }),
+		() => api.files.upload({ targetAccountId, file }),
 		'POST',
 		'files',
 		examples['files.upload'],
@@ -116,6 +138,7 @@ const cases: [
 		'imports.create',
 		() =>
 			api.imports.create({
+				targetAccountId,
 				formId,
 				file,
 				ImportMode: 'UpdateExisting',
@@ -227,12 +250,15 @@ it('removes bearer links and credential echoes', async () => {
 it('blocks path injection, empty patches, malformed files and invalid ranges before transport', async () => {
 	const send = mock();
 	await expect(api.entries.get({ formId, entryId: '..' })).rejects.toThrow();
-	await expect(api.entries.update({ ...ref, data: {} })).rejects.toThrow();
 	await expect(
-		api.files.upload({ file: { ...file, base64: '?' } }),
+		api.entries.update({ targetAccountId, ...ref, data: {} }),
+	).rejects.toThrow();
+	await expect(
+		api.files.upload({ targetAccountId, file: { ...file, sha256: '?' } }),
 	).rejects.toThrow();
 	await expect(
 		api.forms.setAvailability({
+			targetAccountId,
 			formId,
 			...update,
 			End: '2026-01-01T00:00:00Z',
@@ -247,8 +273,12 @@ it('rejects malformed, ambiguous and redirected responses with no replay', async
 		.mockResolvedValueOnce(new Response(null, { status: 307 }))
 		.mockResolvedValueOnce(Response.json(null));
 	for (let i = 0; i < 3; i++)
-		await expect(api.entries.create({ formId, data })).rejects.toThrow();
-	await expect(api.entries.delete(ref)).rejects.toThrow();
+		await expect(
+			api.entries.create({ targetAccountId, formId, data }),
+		).rejects.toThrow();
+	await expect(
+		api.entries.delete({ targetAccountId, ...ref }),
+	).rejects.toThrow();
 	expect(send).toHaveBeenCalledTimes(4);
 });
 it('preserves Retry-After and drops provider diagnostics', async () => {
@@ -318,7 +348,7 @@ it('keeps customer links in entries and OData while omitting role, document and 
 		},
 		AttachmentLink: publicUrl + '?sig=private',
 		access_token: key,
-		refresh_token: 'Bearer redacted',
+		refresh_token: 'Bearer ' + key,
 		echo: key,
 	};
 	const next =
@@ -335,8 +365,12 @@ it('keeps customer links in entries and OData while omitting role, document and 
 		api.odata.getEntry({ formId: 1, viewId: 2, entryId: 42 }),
 	).resolves.toEqual(record);
 	await expect(api.entries.get(ref)).resolves.toEqual(record);
-	await expect(api.entries.create({ formId, data })).resolves.toEqual(record);
-	await expect(api.entries.update({ ...ref, data })).resolves.toEqual(record);
+	await expect(
+		api.entries.create({ targetAccountId, formId, data }),
+	).resolves.toEqual(record);
+	await expect(
+		api.entries.update({ targetAccountId, ...ref, data }),
+	).resolves.toEqual(record);
 });
 it('removes provider file and import URLs without bearer parameters', async () => {
 	mock()
@@ -427,4 +461,335 @@ it('keeps form names that resemble auth schemes while removing credential fields
 		]),
 	);
 	await expect(api.forms.list({})).resolves.toEqual(forms);
+});
+it('preserves customer fields with auth-like labels in entries and OData while removing key echoes', async () => {
+	const expected = {
+		Id: entryId,
+		Authorization: 'Basic plan',
+		Section: { api_key: 'Bearer bonds', access_token: 'Basic coverage' },
+	};
+	const row = {
+		...expected,
+		refresh_token: 'Bearer ' + key,
+		Entry: { Authorization: 'Basic private' },
+	};
+	mock()
+		.mockResolvedValueOnce(Response.json(row))
+		.mockResolvedValueOnce(Response.json({ value: [row] }));
+	await expect(api.entries.get(ref)).resolves.toEqual({
+		...expected,
+		Entry: {},
+	});
+	await expect(
+		api.odata.listEntries({ formId: 1, viewId: 2 }),
+	).resolves.toEqual({ value: [{ ...expected, Entry: {} }] });
+});
+
+it.each(['original', 'replacement'])(
+	'keeps file content out of approvals and checks the %s account on replay',
+	async (login) => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await db.schema
+				.createTable('corsair_permissions')
+				.ifNotExists()
+				.addColumn('id', 'text', (c) => c.primaryKey())
+				.addColumn('created_at', 'integer', (c) => c.notNull())
+				.addColumn('updated_at', 'integer', (c) => c.notNull())
+				.addColumn('token', 'text', (c) => c.notNull())
+				.addColumn('plugin', 'text', (c) => c.notNull())
+				.addColumn('endpoint', 'text', (c) => c.notNull())
+				.addColumn('args', 'text', (c) => c.notNull())
+				.addColumn('tenant_id', 'text', (c) => c.notNull())
+				.addColumn('status', 'text', (c) => c.notNull())
+				.addColumn('expires_at', 'text', (c) => c.notNull())
+				.addColumn('error', 'text')
+				.execute();
+			await createIntegrationAndAccount(db, 'cognitoforms', 'team');
+			const targetAccountId = 'cognitoforms-account';
+			const claim = jest.fn(async () => storedFile);
+			const savedDuring: string[] = [];
+			const saveImportReceipt = jest.fn(async () => {
+				const row = await db
+					.selectFrom('corsair_permissions')
+					.select('status')
+					.where('endpoint', '=', 'imports.create')
+					.executeTakeFirstOrThrow();
+				savedDuring.push(row.status);
+			});
+			const client = createCorsair({
+				plugins: [
+					cognitoforms({
+						fileStore: { claim, saveImportReceipt },
+						permissions: {
+							mode: 'cautious',
+							overrides: { 'files.upload': 'require_approval' },
+						},
+					}),
+				],
+				database: db,
+				multiTenancy: true,
+				kek: Buffer.alloc(32, 3).toString('base64'),
+			});
+			const scoped = client.withTenant('team').cognitoforms;
+			await scoped.keys.issue_new_dek();
+			await scoped.keys.set_api_key(key);
+			jest.spyOn(console, 'log').mockImplementation(() => {});
+			const send = mock();
+			await expect(
+				scoped.api.files.upload({ targetAccountId, file }),
+			).rejects.toMatchObject({ reason: 'pending' });
+			await expect(
+				scoped.api.imports.create({
+					targetAccountId,
+					file,
+					formId,
+					ImportMode: 'CreateNew',
+				}),
+			).rejects.toMatchObject({ reason: 'pending' });
+			const rows = await db
+				.selectFrom('corsair_permissions')
+				.select(['args', 'endpoint', 'id', 'token'])
+				.execute();
+			expect(rows).toHaveLength(2);
+			expect(send).not.toHaveBeenCalled();
+			expect(claim).not.toHaveBeenCalled();
+			for (const row of rows) {
+				expect(JSON.parse(row.args).file).toEqual(file);
+				expect(row.args.includes(storedFile.base64)).toBe(false);
+				expect(row.args.includes(storedFile.filename)).toBe(false);
+			}
+			const upload = rows.find((row) => row.endpoint === 'files.upload')!;
+			const job = rows.find((row) => row.endpoint === 'imports.create')!;
+			await db
+				.updateTable('corsair_permissions')
+				.set({ status: 'denied' })
+				.where('id', '=', upload.id)
+				.execute();
+			expect(claim).not.toHaveBeenCalled();
+			await db
+				.updateTable('corsair_permissions')
+				.set({ status: 'approved' })
+				.where('id', '=', job.id)
+				.execute();
+			if (login === 'replacement') {
+				await db
+					.updateTable('corsair_accounts')
+					.set({ id: 'other-account' })
+					.where('id', '=', targetAccountId)
+					.execute();
+			}
+			send.mockResolvedValueOnce(Response.json(report));
+			const replay = await executePermission(client, job.token);
+			if (login === 'replacement') {
+				expect(replay.error).toMatch(/write target/);
+				expect(send).not.toHaveBeenCalled();
+				expect(claim).not.toHaveBeenCalled();
+				expect(saveImportReceipt).not.toHaveBeenCalled();
+				return;
+			}
+			expect(replay.result).toEqual(report);
+			expect(savedDuring).toEqual(['executing']);
+			expect(claim).toHaveBeenCalledTimes(1);
+			expect(claim).toHaveBeenCalledWith({
+				tenantId: 'team',
+				accountId: targetAccountId,
+				ref: file.ref,
+				operation: 'imports.create',
+				formId,
+			});
+			expect(saveImportReceipt).toHaveBeenCalledWith({
+				tenantId: 'team',
+				accountId: targetAccountId,
+				ref: file.ref,
+				formId,
+				importId: report.Id,
+			});
+			expect(send).toHaveBeenCalledTimes(1);
+			expect(
+				(
+					await db
+						.selectFrom('corsair_permissions')
+						.select('status')
+						.where('id', '=', job.id)
+						.executeTakeFirstOrThrow()
+				).status,
+			).toBe('completed');
+		} finally {
+			cleanup();
+		}
+	},
+);
+
+it('validates all write destinations and rejects inline file contents', async () => {
+	const send = mock();
+	const targetAccountId = 'another-account';
+	for (const write of [
+		() => api.entries.create({ targetAccountId, formId, data }),
+		() => api.entries.update({ targetAccountId, ...ref, data }),
+		() => api.entries.delete({ targetAccountId, ...ref }),
+		() => api.forms.setAvailability({ targetAccountId, formId, ...update }),
+		() => api.files.upload({ targetAccountId, file }),
+		() =>
+			api.imports.create({
+				targetAccountId,
+				formId,
+				file,
+				ImportMode: 'CreateNew',
+			}),
+	])
+		await expect(write()).rejects.toThrow(/write target/);
+	const schemas = cognitoformsEndpointInputSchemas;
+	for (const inline of [storedFile, { ...file, base64: storedFile.base64 }]) {
+		expect(
+			schemas['files.upload'].safeParse({ targetAccountId, file: inline })
+				.success,
+		).toBe(false);
+		expect(
+			schemas['imports.create'].safeParse({
+				targetAccountId,
+				formId,
+				file: inline,
+				ImportMode: 'CreateNew',
+			}).success,
+		).toBe(false);
+	}
+	expect(send).not.toHaveBeenCalled();
+});
+it('rejects expired, missing, modified or invalid files before provider dispatch', async () => {
+	const send = mock();
+	const claim = jest
+		.fn()
+		.mockResolvedValueOnce(null)
+		.mockResolvedValueOnce({ ...storedFile, expiresAt: 1 })
+		.mockResolvedValueOnce({ ...storedFile, base64: 'YQ==' })
+		.mockResolvedValueOnce({ ...storedFile, filename: 'rows.exe' })
+		.mockResolvedValueOnce({ ...storedFile, base64: 'invalid!' })
+		.mockImplementationOnce(() => {
+			throw new Error('private');
+		});
+	const client = createCorsair({
+		plugins: [
+			cognitoforms({
+				key,
+				fileStore: { claim, saveImportReceipt: async () => {} },
+			}),
+		],
+	}).cognitoforms.api;
+	for (const reason of [
+		/unavailable/,
+		/expired/,
+		/approved content/,
+		/CSV/,
+		/unavailable/,
+		/Unable to claim/,
+	]) {
+		await expect(
+			client.imports.create({
+				targetAccountId,
+				file,
+				formId,
+				ImportMode: 'CreateNew',
+			}),
+		).rejects.toThrow(reason);
+	}
+	const withoutWriter = createCorsair({
+		plugins: [cognitoforms({ key, fileStore: { claim } })],
+	}).cognitoforms.api;
+	await expect(
+		withoutWriter.imports.create({
+			targetAccountId,
+			file,
+			formId,
+			ImportMode: 'CreateNew',
+		}),
+	).rejects.toThrow(/receipt writer/);
+	expect(claim).toHaveBeenCalledTimes(6);
+	expect(send).not.toHaveBeenCalled();
+});
+it('lets one consumer claim a file and stores a pollable receipt even if the status is missing', async () => {
+	let available = true;
+	const claim = jest.fn(async () => {
+		if (!available) return null;
+		available = false;
+		return storedFile;
+	});
+	const saveImportReceipt = jest.fn(async () => {});
+	const client = createCorsair({
+		plugins: [cognitoforms({ key, fileStore: { claim, saveImportReceipt } })],
+	}).cognitoforms.api;
+	const wire = mock()
+		.mockResolvedValueOnce(
+			Response.json({ Id: report.Id, ErrorMessage: 'private' }),
+		)
+		.mockResolvedValueOnce(Response.json(report));
+	const start = () =>
+		client.imports.create({
+			targetAccountId,
+			file,
+			formId,
+			ImportMode: 'UpdateExisting',
+		});
+	const submitted = await Promise.allSettled([start(), start()]);
+	expect(submitted.every((x) => x.status === 'rejected')).toBe(true);
+	const failure = submitted.find(
+		(x) =>
+			x.status === 'rejected' && x.reason instanceof CognitoFormsImportError,
+	);
+	if (
+		failure?.status !== 'rejected' ||
+		!(failure.reason instanceof CognitoFormsImportError) ||
+		!failure.reason.receipt
+	)
+		throw new Error('Missing import receipt');
+	const receipt = failure.reason.receipt;
+	expect(saveImportReceipt).toHaveBeenCalledWith({
+		tenantId: 'default',
+		accountId: targetAccountId,
+		formId,
+		ref: file.ref,
+		importId: report.Id,
+	});
+	expect(saveImportReceipt).toHaveBeenCalledTimes(1);
+	expect(wire).toHaveBeenCalledTimes(1);
+	await expect(
+		client.imports.get({ formId: receipt.formId, importId: receipt.importId }),
+	).resolves.toEqual(report);
+});
+it('retains the import ID on a storage failure and never replays an uncertain job', async () => {
+	const saveImportReceipt = jest.fn(async () => {
+		throw new Error('private');
+	});
+	const client = createCorsair({
+		plugins: [
+			cognitoforms({
+				key,
+				fileStore: { claim: async () => storedFile, saveImportReceipt },
+			}),
+		],
+	}).cognitoforms.api;
+	const wire = mock()
+		.mockResolvedValueOnce(Response.json(report))
+		.mockResolvedValueOnce(
+			Response.json({ Id: '../unsafe', Status: 'pending' }),
+		)
+		.mockRejectedValueOnce(new Error('lost response'));
+	const start = () =>
+		client.imports.create({
+			targetAccountId,
+			file: { ...file, ref: randomUUID() },
+			formId,
+			ImportMode: 'SyncEntries',
+		});
+	await expect(start()).rejects.toMatchObject({
+		name: 'CognitoFormsImportError',
+		receipt: { accountId: targetAccountId, formId, importId: report.Id },
+	});
+	await expect(start()).rejects.toMatchObject({
+		name: 'CognitoFormsImportError',
+		receipt: undefined,
+	});
+	await expect(start()).rejects.toThrow(/before retrying/);
+	expect(saveImportReceipt).toHaveBeenCalledTimes(1);
+	expect(wire).toHaveBeenCalledTimes(3);
 });

@@ -58,6 +58,7 @@ Create an entry and optionally perform a workflow action with Entry:Read/Write
 
 ```ts
 await corsair.cognitoforms.api.entries.create({
+	targetAccountId: 'acme-forms',
 	formId: '1',
 	data: { TextboxField: 'Workshop' },
 });
@@ -68,6 +69,7 @@ await corsair.cognitoforms.api.entries.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `formId` | `number \| string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
 | `data` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -146,7 +148,7 @@ Delete an entry with Entry:Read/Write/Delete
 **Risk:** `destructive`
 
 ```ts
-await corsair.cognitoforms.api.entries.delete({ formId: '1', entryId: '12' });
+await corsair.cognitoforms.api.entries.delete({ targetAccountId: 'acme-forms', formId: '1', entryId: '12' });
 ```
 
 **Input**
@@ -155,6 +157,7 @@ await corsair.cognitoforms.api.entries.delete({ formId: '1', entryId: '12' });
 |------|------|----------|-------------|
 | `formId` | `number \| string` | Yes | — |
 | `entryId` | `number \| string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
 
 
 
@@ -245,6 +248,7 @@ Patch entry fields and optionally perform a workflow action with Entry:Read/Writ
 
 ```ts
 await corsair.cognitoforms.api.entries.update({
+	targetAccountId: 'acme-forms',
 	formId: '1',
 	entryId: '12',
 	data: { TextboxField: 'Training' },
@@ -257,6 +261,7 @@ await corsair.cognitoforms.api.entries.update({
 |------|------|----------|-------------|
 | `formId` | `number \| string` | Yes | — |
 | `entryId` | `number \| string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
 | `data` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -374,7 +379,8 @@ Upload a file for attachment within 48 hours with Entry:Read/Write
 
 ```ts
 await corsair.cognitoforms.api.files.upload({
-	file: { filename: 'rows.csv', base64: 'TmFtZQpBdmEK', contentType: 'text/csv' },
+	targetAccountId: 'acme-forms',
+	file: { ref: '5e8b9973-fdb7-42d6-9e03-2bf040160f77', sha256: 'a0b5190a934e8ef63b18efc13279b09abe3f555a36539ec61d946e8dc63f0685' },
 });
 ```
 
@@ -382,16 +388,18 @@ await corsair.cognitoforms.api.files.upload({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `targetAccountId` | `string` | Yes | — |
 | `file` | `object` | Yes | — |
+
+Stage the attachment with your application’s [file store](/plugins/cognitoforms/overview). The `file.ref` value is an opaque UUID. The `file.sha256` value identifies the approved content. Attach the returned file ID within 48 hours.
 
 <AccordionGroup>
 <Accordion title="file full type">
 
 ```text
 {
-  filename: string,
-  base64: string,
-  contentType?: string
+  ref: string,
+  sha256: string
 }
 ```
 </Accordion>
@@ -494,6 +502,7 @@ Set public link start, end and unavailable text with Form:Read/Write
 
 ```ts
 await corsair.cognitoforms.api.forms.setAvailability({
+	targetAccountId: 'acme-forms',
 	formId: '1',
 	Start: '2027-01-01T00:00:00Z',
 	End: '2027-02-01T00:00:00Z',
@@ -506,6 +515,7 @@ await corsair.cognitoforms.api.forms.setAvailability({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `formId` | `number \| string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
 | `Start` | `string` | No | — |
 | `End` | `string` | No | — |
 | `Message` | `string` | No | — |
@@ -536,8 +546,9 @@ Start a CSV or XLSX import with Form:Read and Entry:Read/Write/Delete. SyncEntri
 
 ```ts
 await corsair.cognitoforms.api.imports.create({
+	targetAccountId: 'acme-forms',
 	formId: '1',
-	file: { filename: 'rows.csv', base64: 'TmFtZQpBdmEK', contentType: 'text/csv' },
+	file: { ref: '5e8b9973-fdb7-42d6-9e03-2bf040160f77', sha256: 'a0b5190a934e8ef63b18efc13279b09abe3f555a36539ec61d946e8dc63f0685' },
 	ImportMode: 'CreateNew',
 });
 ```
@@ -547,19 +558,39 @@ await corsair.cognitoforms.api.imports.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `formId` | `number \| string` | Yes | — |
+| `targetAccountId` | `string` | Yes | — |
 | `file` | `object` | Yes | — |
 | `ImportMode` | `CreateNew \| UpdateExisting \| SyncEntries` | Yes | — |
 | `Email` | `string` | No | — |
 | `MatchEntriesUsing` | `string` | No | — |
+
+Configure the [file store and receipt writer](/plugins/cognitoforms/overview) before submitting a CSV or XLSX file. `SyncEntries` can delete entries. With multiple connections, select the original account for both operations. Use this example in place of the single-account call above, and submit once.
+
+```ts
+const accountId = 'acme-forms';
+const forms = corsair.withTenant('acme', { accounts: { cognitoforms: accountId } }).cognitoforms;
+const formId = '1';
+const job = await forms.api.imports.create({
+  targetAccountId: accountId,
+  formId,
+  file: {
+    ref: '5e8b9973-fdb7-42d6-9e03-2bf040160f77',
+    sha256: 'a0b5190a934e8ef63b18efc13279b09abe3f555a36539ec61d946e8dc63f0685',
+  },
+  ImportMode: 'CreateNew',
+});
+const status = await forms.api.imports.get({ formId, importId: job.Id });
+```
+
+When the provider returns an ID but the response is incomplete or saving fails, check `CognitoFormsImportError.receipt`. If no ID survived, verify the outcome with Cognito Forms before starting another job.
 
 <AccordionGroup>
 <Accordion title="file full type">
 
 ```text
 {
-  filename: string,
-  base64: string,
-  contentType?: string
+  ref: string,
+  sha256: string
 }
 ```
 </Accordion>
@@ -599,6 +630,18 @@ await corsair.cognitoforms.api.imports.get({ formId: '1', importId: '7' });
 |------|------|----------|-------------|
 | `formId` | `number \| string` | Yes | — |
 | `importId` | `number \| string` | Yes | — |
+
+Load the receipt saved for the file reference in your application. Use its original account even if the tenant’s default has changed.
+
+```ts
+const forms = corsair.withTenant(receipt.tenantId, {
+  accounts: { cognitoforms: receipt.accountId },
+}).cognitoforms;
+const status = await forms.api.imports.get({
+  formId: receipt.formId,
+  importId: receipt.importId,
+});
+```
 
 
 

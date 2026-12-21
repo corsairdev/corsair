@@ -6,6 +6,7 @@ export const identifier = z.union([
 	integer,
 	z.string().regex(/^[A-Za-z0-9_$~-]+$/),
 ]);
+export const targetAccountId = z.string().trim().min(1);
 export const form = z.strictObject({ formId: identifier });
 export const entry = form.extend({ entryId: identifier });
 export const formRecord = z.looseObject({
@@ -29,6 +30,7 @@ export const schema = z
 const timestamp = z.iso.datetime({ offset: true });
 export const availabilityInput = form
 	.extend({
+		targetAccountId,
 		Start: timestamp.optional(),
 		End: timestamp.optional(),
 		Message: z.string().optional(),
@@ -103,7 +105,13 @@ export const entryRecord = z.looseObject({
 		.nullish(),
 });
 
+// Only this non-secret reference and the expected digest enter the approval arguments.
 export const file = z.strictObject({
+	ref: z.uuid(),
+	sha256: z.string().regex(/^[a-f0-9]{64}$/),
+});
+export const storedFile = z.strictObject({
+	expiresAt: z.number().int().positive(),
 	filename: z
 		.string()
 		.min(1)
@@ -123,13 +131,14 @@ export const fileRecord = z.looseObject({
 });
 export const download = fileRecord.extend({ Content: z.string() });
 export const importInput = form.extend({
-	file: file.refine((f) => /\.(csv|xlsx)$/i.test(f.filename)),
+	targetAccountId,
+	file,
 	ImportMode: z.enum(['CreateNew', 'UpdateExisting', 'SyncEntries']),
 	Email: z.email().optional(),
 	MatchEntriesUsing: z.string().min(1).optional(),
 });
 export const importRecord = z.looseObject({
-	Id: numberOrString,
+	Id: identifier,
 	Status: z.string(),
 	SuccessfulEntries: numberOrString.nullish(),
 	UnsuccessfulEntries: numberOrString.nullish(),

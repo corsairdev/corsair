@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import type { Request } from '../client';
 import { send } from '../client';
+import { claimFile, recordImport } from '../files';
 import type { CognitoFormsContext } from '../index';
 import {
 	availability,
@@ -20,16 +21,27 @@ import {
 	importRecord,
 	integer,
 	schema,
+	targetAccountId,
 	view,
 	viewEntry,
 } from './schemas';
 
+const mutationTarget = z.object({ targetAccountId });
 function operation<I extends z.ZodType, O extends z.ZodType>(
 	description: string,
 	riskLevel: 'read' | 'destructive' | 'write',
 	input: I,
 	output: O,
-	wire: (args: z.output<I>) => Request,
+	wire: (
+		args: z.output<I>,
+		ctx: CognitoFormsContext,
+	) => Request | Promise<Request>,
+	// A usable import ID can arrive even if other response fields fail validation.
+	onResponse?: (
+		args: z.output<I>,
+		ctx: CognitoFormsContext,
+		response: unknown,
+	) => Promise<void>,
 ) {
 	const endpoint: CorsairEndpoint<
 		CognitoFormsContext,
@@ -41,7 +53,17 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			throw new Error(
 				'Invalid Cognito Forms input (' + parsed.error.issues[0]?.code + ')',
 			);
-		const result = output.safeParse(await send(ctx.key, wire(parsed.data)));
+		if (riskLevel !== 'read') {
+			const accountId = ctx.keys ? await ctx.$getAccountId() : 'default';
+			if (mutationTarget.parse(parsed.data).targetAccountId !== accountId)
+				throw new Error(
+					'Cognito Forms write target does not match the selected account.',
+				);
+		}
+		const request = await wire(parsed.data, ctx);
+		const response = await send(ctx.key, request);
+		await onResponse?.(parsed.data, ctx, response);
+		const result = output.safeParse(response);
 		if (!result.success)
 			throw new Error(
 				'Unexpected Cognito Forms response. ' +
@@ -89,10 +111,10 @@ export const operations = {
 		'write',
 		availabilityInput,
 		availability,
-		({ formId, ...body }) => ({
+		({ formId, Start, End, Message }) => ({
 			method: 'POST',
 			path: 'forms/' + formId + '/public-link-availability',
-			body,
+			body: { Start, End, Message },
 		}),
 	),
 	'entries.get': operation(
@@ -105,7 +127,7 @@ export const operations = {
 	'entries.create': operation(
 		'Create an entry and optionally perform a workflow action with Entry:Read/Write',
 		'destructive',
-		form.extend({ data: entryInput }),
+		form.extend({ targetAccountId, data: entryInput }),
 		entryRecord,
 		({ formId, data }) => ({
 			method: 'POST',
@@ -116,7 +138,7 @@ export const operations = {
 	'entries.update': operation(
 		'Patch entry fields and optionally perform a workflow action with Entry:Read/Write',
 		'destructive',
-		entry.extend({ data: entryInput }),
+		entry.extend({ targetAccountId, data: entryInput }),
 		entryRecord,
 		({ formId, entryId, data }) => ({
 			method: 'PATCH',
@@ -127,7 +149,7 @@ export const operations = {
 	'entries.delete': operation(
 		'Delete an entry with Entry:Read/Write/Delete',
 		'destructive',
-		entry,
+		entry.extend({ targetAccountId }),
 		z.null(),
 		({ formId, entryId }) => ({
 			method: 'DELETE',
@@ -159,20 +181,31 @@ export const operations = {
 	'files.upload': operation(
 		'Upload a file for attachment within 48 hours with Entry:Read/Write',
 		'write',
-		z.strictObject({ file }),
+		z.strictObject({ targetAccountId, file }),
 		fileRecord,
-		({ file }) => ({ method: 'POST', path: 'files', upload: { file } }),
+		async (args, ctx) => ({
+			method: 'POST',
+			path: 'files',
+			upload: { file: await claimFile(args, ctx) },
+		}),
 	),
 	'imports.create': operation(
 		'Start a CSV or XLSX import with Form:Read and Entry:Read/Write/Delete. SyncEntries can delete unmatched entries',
 		'destructive',
 		importInput,
 		importRecord,
-		({ formId, file, ...fields }) => ({
-			method: 'POST',
-			path: 'forms/' + formId + '/import-entries',
-			upload: { file, fields },
-		}),
+		async (args, ctx) => {
+			const { formId, ImportMode, Email, MatchEntriesUsing } = args;
+			return {
+				method: 'POST',
+				path: 'forms/' + formId + '/import-entries',
+				upload: {
+					file: await claimFile(args, ctx),
+					fields: { ImportMode, Email, MatchEntriesUsing },
+				},
+			};
+		},
+		recordImport,
 	),
 	'imports.get': operation(
 		'Read an import status and entry counts with Form:Read',

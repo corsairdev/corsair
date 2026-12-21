@@ -33,14 +33,16 @@ function retryAfter(response: Response) {
 	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
 
+const credentialField =
+	/^(?:access_token|authorization|api_key|refresh_token)$/i;
 // Before validation a row may be any JSON value. Only a row's own Entry
 // metadata holds role and document links. Nested sections use custom names.
-function omitWorkflowLinks(row: unknown) {
+function omitPrivateEntryMetadata(row: unknown) {
 	if (!row || typeof row !== 'object' || !('Entry' in row)) return;
 	const metadata = row.Entry;
 	if (!metadata || typeof metadata !== 'object') return;
 	for (const name of Object.keys(metadata)) {
-		if (/(?:Link$|^Document\d+$)/i.test(name))
+		if (/(?:Link$|^Document\d+$)/i.test(name) || credentialField.test(name))
 			Reflect.deleteProperty(metadata, name);
 	}
 }
@@ -107,10 +109,8 @@ export async function send(
 		const isFile = path === 'files' || /\/(files|documents)\//.test(path);
 		// A JSON reviver sees arbitrary values before the endpoint validates them.
 		const data: unknown = JSON.parse(text, (field, value: unknown) => {
-			const credentialField =
-				/^(?:access_token|authorization|api_key|refresh_token)$/i.test(field);
 			if (
-				(credentialField && !entryData && !schemaData) ||
+				(credentialField.test(field) && !entryData && !schemaData) ||
 				(isImport && /^(ImportLink|ErrorMessage)$/i.test(field))
 			)
 				return undefined;
@@ -127,8 +127,7 @@ export async function send(
 			}
 			if (typeof value === 'string') {
 				if (
-					(credentialField && /^(?:bearer|basic)\s+\S+$/i.test(value)) ||
-					value === key ||
+					value.replace(/^(?:basic|bearer)\s+/i, '') === key ||
 					(key.length >= 8 && value.includes(key))
 				)
 					return undefined;
@@ -147,11 +146,11 @@ export async function send(
 				'value' in data &&
 				Array.isArray(data.value)
 			)
-				data.value.forEach(omitWorkflowLinks);
+				data.value.forEach(omitPrivateEntryMetadata);
 		} else if (
 			/^forms\/[^/]+\/entries(?:\/[^/]+)?$|\/Entries\(\d+\)$/.test(path)
 		) {
-			omitWorkflowLinks(data);
+			omitPrivateEntryMetadata(data);
 		}
 		return data;
 	} catch {

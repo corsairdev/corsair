@@ -16,6 +16,11 @@ import {
 	cognitoformsEndpoints,
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
+import type { CognitoFormsFileStore } from './files';
+
+export type { CognitoFormsFileStore, CognitoFormsImportReceipt } from './files';
+export { CognitoFormsImportError } from './files';
+
 import { CognitoFormsSchema } from './schema';
 
 export const cognitoformsAuthConfig = {
@@ -25,6 +30,8 @@ export const cognitoformsAuthConfig = {
 export type CognitoFormsPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
+	/** Required for uploads and imports. Store file bytes separately from approval arguments. */
+	fileStore?: CognitoFormsFileStore;
 	hooks?: CognitoFormsPlugin<CognitoFormsPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof cognitoformsEndpoints>;
