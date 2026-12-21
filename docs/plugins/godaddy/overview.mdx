@@ -1,18 +1,18 @@
 ---
 title: "GoDaddy plugin"
 sidebarTitle: "Overview"
-description: "Check domain availability, manage nameservers, DNS records and renewal settings, and track domain operations with GoDaddy Domains v3."
+description: "Manage GoDaddy domains, DNS, forwarding, transfers, certificates, customer records, payments and commerce orders."
 ---
 
 Use **GoDaddy** through Corsair: one client, typed API calls.
 
-Generate a personal access token with domain read access in the GoDaddy developer dashboard. Connect lists your domains. Use the pagination token in the response to continue. Each customer must provide a token for their own account. DNS, lock and renewal changes can interrupt service or affect billing. The plugin never registers, transfers or renews domains on your behalf. Supply a new idempotencyKey for each nameserver, auto-renew or transfer-lock change. Keep the same key if you need to retry that request.
+Create a PAT in the developer dashboard or enter a classic key and secret separated by a colon. Connect lists your domains through v1. For certificates use a separate classic key connection. Domain APIs cover v1, v2 and v3. Use the customer ID for v2 forwarding, transfers and notifications. Supply a new idempotencyKey for each v3 nameserver, auto-renew or lock change. Keep it unchanged on retry. Check agreements and prices before approving checkout. Commerce GraphQL calls require the store ID and always request approval because they can contain mutations.
 
-See the [GoDaddy API reference](https://developer.godaddy.com/openapi/domains-v3.json).
+See the [GoDaddy API reference](https://developer.godaddy.com/en/docs/references/rest).
 
 **What you get:**
 
-- 16 typed API operations
+- 100 typed API operations
 
 ## Setup
 
@@ -102,19 +102,19 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**List registered domains.**
+**Retrieve a list of Domains for the specified Shopper.**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.godaddy.api.domains.list({ pageSize: 1 });
+await tenant.godaddy.api.domainsV1.list({ limit: 1 });
 ```
 
 
-**`domainNames.setAutoRenew`**
+**`certificates.addEmail`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.godaddy.api.domainNames.setAutoRenew({ 'domain-name': 'example.com', idempotencyKey: '01234567-89ab-4cde-8123-456789abcdef', body: false });
+await tenant.godaddy.api.certificates.addEmail({ certificateId: 'example', email: 'admin@example.com' });
 ```
 
 

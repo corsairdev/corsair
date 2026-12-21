@@ -28,10 +28,14 @@ const plugin = godaddy({
 
 	permissions: { mode: 'open' },
 });
-const api = createCorsair({ plugins: [plugin] }).godaddy.api;
+const certApi = createCorsair({
+	plugins: [godaddy({ key: key + ':' + key, permissions: { mode: 'open' } })],
+}).godaddy.api;
+const primary = createCorsair({ plugins: [plugin] }).godaddy.api;
 // Fixtures include deliberately malformed inputs. Resolve the public operation
 // at runtime and let its own schema validate the values and response.
 function call(id: Id, args: object): Promise<unknown> {
+	const api = id.startsWith('certificates.') ? certApi : primary;
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing fixture group');
@@ -67,9 +71,7 @@ it.each(cases)(
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
-		expect(url.origin + url.pathname).toBe(
-			'https://api.godaddy.com/v3/domains' + c.path,
-		);
+		expect(url.origin + url.pathname).toBe('https://api.godaddy.com' + c.path);
 		// Identify path variables from the template, independent of the query
 		// the transport sent. The full path is checked against the fixture above.
 		const pathNames = new Set(
@@ -82,6 +84,7 @@ it.each(cases)(
 		for (const [name, value] of Object.entries(c.args)) {
 			if (
 				name === 'idempotencyKey' ||
+				name === 'storeIdHeader' ||
 				name === 'body' ||
 				value == null ||
 				pathNames.has(name)
@@ -105,8 +108,14 @@ it.each(cases)(
 			c.args.body,
 		);
 		const h = new Headers(init?.headers);
-		expect(h.get('Authorization')).toBe('Bearer ' + key);
+		expect(h.get('Authorization')).toBe(
+			c.id.startsWith('certificates.')
+				? 'sso-key ' + key + ':' + key
+				: 'Bearer ' + key,
+		);
 		expect(h.get('Idempotency-Key')).toBe(c.args.idempotencyKey ?? null);
+		if (c.id === 'orders.execute')
+			expect(h.get('x-store-id')).toBe(c.args.storeIdHeader);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		if (c.status !== 204 && c.response !== null) {
 			mock.mockResolvedValueOnce(new Response('invalid JSON'));
@@ -116,7 +125,7 @@ it.each(cases)(
 );
 it('limits each credential fallback to an implicit default account', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
-	const resolve = (s: object, keys?: object, op = 'domains.list') =>
+	const resolve = (s: object, keys?: object, op = 'domainsV1.list') =>
 		plugin.keyBuilder!(
 			{ ...s, keys, meteredOperationId: op } as never,
 			'endpoint',
@@ -159,19 +168,23 @@ it.each(examples)('accepts the published $id response', (c) => {
 	expect(endpointSchemas[c.id].output.parse(c.response)).toBeDefined();
 });
 it('rejects empty reads and removes nested credentials', async () => {
-	const c = cases.find((item) => item.id === 'domains.list')!;
+	const c = cases.find((item) => item.id === 'domainsV1.list')!;
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow();
 	const data = structuredClone(c.response);
 	const item = Array.isArray(data) ? data[0] : data;
 	if (item && typeof item === 'object')
 		Object.assign(item, {
+			labels: { env: 'prod', token: 'label' },
 			root_password: key,
 			api_key: key,
 			nested: { private_key: key },
 		});
 	mock.mockResolvedValueOnce(reply(data, c.status));
-	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+	const received = JSON.stringify(await call(c.id, c.args));
+	expect(received).not.toContain(key);
+	if (item && typeof item === 'object')
+		expect(received).toContain('"env":"prod"');
 });
 it('requires between two and thirteen nameservers', () => {
 	const c = cases.find((item) => item.id === 'domainNames.updateNameservers')!;
@@ -183,3 +196,50 @@ it('requires between two and thirteen nameservers', () => {
 			}).success,
 		).toBe(false);
 });
+it('rejects a malformed token without exposing its contents', async () => {
+	const broken = key + '\ninvalid';
+	const e = await Promise.resolve(
+		plugin.keyBuilder!(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				keys: { get_api_key: async () => broken },
+			} as never,
+			'endpoint',
+		),
+	).catch((error: unknown) => error);
+	expect(e).toBeInstanceOf(Error);
+	expect(String(e)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('accepts encoded punctuation in identifiers and rejects traversal', async () => {
+	for (const c of cases) {
+		const id = routes[c.id].path.match(/\{([\w-]+)\}/)?.[1];
+		if (!id || typeof c.args[id] !== 'string') continue;
+		const args = { ...c.args, [id]: 'ref%?#' };
+		if (!endpointSchemas[c.id].input.safeParse(args).success) continue;
+		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		await call(c.id, args);
+		expect(String(mock.mock.calls[0]![0])).toContain('ref%25%3F%23');
+		for (const bad of ['.', '..', 'a\\b', 'a\nb'])
+			await expect(call(c.id, { ...args, [id]: bad })).rejects.toThrow();
+		expect(mock).toHaveBeenCalledTimes(1);
+		return;
+	}
+	throw new Error('Expected an operation with a string identifier');
+});
+it('accepts any successful no-content response for documented empty routes', async () => {
+	const c = cases.find((c) => c.response === null);
+	if (!c) return;
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(call(c.id, c.args)).resolves.toBeNull();
+});
+it.each(examples)(
+	'passes the published $id response through the client',
+	async (ex) => {
+		const c = cases.find((item) => item.id === ex.id)!;
+		mock.mockResolvedValueOnce(reply(ex.response, c.status));
+		const value = await call(c.id, c.args);
+		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+	},
+);

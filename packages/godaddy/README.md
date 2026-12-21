@@ -1,8 +1,8 @@
 # GoDaddy for Corsair
 
-Check domain availability, manage nameservers, DNS records and renewal settings, and track domain operations with GoDaddy Domains v3.
+Manage GoDaddy domains, DNS, forwarding, transfers, certificates, customer records, payments and commerce orders.
 
-Generate a personal access token with domain read access in the GoDaddy developer dashboard. Connect lists your domains. Use the pagination token in the response to continue. Each customer must provide a token for their own account. DNS, lock and renewal changes can interrupt service or affect billing. The plugin never registers, transfers or renews domains on your behalf. Supply a new idempotencyKey for each nameserver, auto-renew or transfer-lock change. Keep the same key if you need to retry that request.
+Create a PAT in the developer dashboard or enter a classic key and secret separated by a colon. Connect lists your domains through v1. For certificates use a separate classic key connection. Domain APIs cover v1, v2 and v3. Use the customer ID for v2 forwarding, transfers and notifications. Supply a new idempotencyKey for each v3 nameserver, auto-renew or lock change. Keep it unchanged on retry. Check agreements and prices before approving checkout. Commerce GraphQL calls require the store ID and always request approval because they can contain mutations.
 
 Install with `pnpm add corsair @corsair-dev/godaddy zod`.
 
@@ -13,9 +13,9 @@ import { godaddy } from '@corsair-dev/godaddy';
 const client = createCorsair({
   plugins: [godaddy({ key: process.env.GODADDY_API_KEY })],
 });
-const result = await client.godaddy.api.domains.list({"pageSize": 1});
+const result = await client.godaddy.api.domainsV1.list({"limit": 1});
 ```
 
 Store credentials on the account for multi-tenant use. The factory options apply only to the implicit default account.
 
-[API reference](https://developer.godaddy.com/openapi/domains-v3.json)
+[API reference](https://developer.godaddy.com/en/docs/references/rest)

@@ -25,7 +25,7 @@ if (!key)
 
 			await account.keys.set_api_key(key);
 			await expect(
-				account.api.domains.list({ pageSize: 1 }),
+				account.api.domainsV1.list({ limit: 1 }),
 			).resolves.toBeDefined();
 		} finally {
 			cleanup();

@@ -1,21 +1,21 @@
 displayName: GoDaddy
 domain: godaddy.com
-description: "Check domain availability, manage nameservers, DNS records and renewal settings, and track domain operations with GoDaddy Domains v3."
+description: "Manage GoDaddy domains, DNS, forwarding, transfers, certificates, customer records, payments and commerce orders."
 category: developer
-readmeAuthLine: "Generate a personal access token with domain read access in the GoDaddy developer dashboard."
+readmeAuthLine: "Create a PAT in the developer dashboard or enter a classic key and secret separated by a colon."
 recommendedAuth: api_key
 connect:
-  fields: {"api_key": {"required": true, "label": "Personal access token", "placeholder": "Generate a personal access token with domain read access in the GoDaddy developer dashboard"}}
-  check: {"op": "domains.list", "args": {"pageSize": 1}}
+  fields: {"api_key": {"required": true, "label": "Personal access token or classic key pair", "placeholder": "Create a PAT in the developer dashboard or enter a classic key and secret separated by a colon"}}
+  check: {"op": "domainsV1.list", "args": {"limit": 1}}
 overviewNote: |
-  Generate a personal access token with domain read access in the GoDaddy developer dashboard. Connect lists your domains. Use the pagination token in the response to continue. Each customer must provide a token for their own account. DNS, lock and renewal changes can interrupt service or affect billing. The plugin never registers, transfers or renews domains on your behalf. Supply a new idempotencyKey for each nameserver, auto-renew or transfer-lock change. Keep the same key if you need to retry that request.
+  Create a PAT in the developer dashboard or enter a classic key and secret separated by a colon. Connect lists your domains through v1. For certificates use a separate classic key connection. Domain APIs cover v1, v2 and v3. Use the customer ID for v2 forwarding, transfers and notifications. Supply a new idempotencyKey for each v3 nameserver, auto-renew or lock change. Keep it unchanged on retry. Check agreements and prices before approving checkout. Commerce GraphQL calls require the store ID and always request approval because they can contain mutations.
 
-  See the [GoDaddy API reference](https://developer.godaddy.com/openapi/domains-v3.json).
+  See the [GoDaddy API reference](https://developer.godaddy.com/en/docs/references/rest).
 examples:
   read:
-    path: domains.list
-    title: "List registered domains."
-    args: {"pageSize": 1}
+    path: domainsV1.list
+    title: "Retrieve a list of Domains for the specified Shopper."
+    args: {"limit": 1}
 apiExamples:
   suggestions.suggestDomains:
     args: {"pageSize": 1}
@@ -23,10 +23,18 @@ apiExamples:
     args: {"domain": "example.com"}
   checkAvailability.checkAvailability:
     args: {"body": {"domains": ["example.com"]}}
+  registrationQuotes.quoteDomainRegistration:
+    args: {"body": {"domain": "example.com"}}
+  registrations.registerDomain:
+    args: {"idempotencyKey": "01234567-89ab-4cde-8123-456789abcdef", "body": {"domain": "example.com", "quoteToken": "example", "consent": {"agreementTypes": ["example"], "agreedAt": "example"}}}
   registrations.getRegistration:
     args: {"registrationId": "01234567-89ab-4cde-8123-456789abcdef"}
   profileSchemas.getProfileSchema:
     args: {"tld": "example"}
+  renewalQuotes.quoteRenewal:
+    args: {"body": {"domain": "example.com"}}
+  renewals.renewDomain:
+    args: {"idempotencyKey": "01234567-89ab-4cde-8123-456789abcdef", "body": {"domain": "example.com", "quoteToken": "example", "consent": {"agreedAt": "example"}}}
   renewals.getRenewal:
     args: {"renewalId": "01234567-89ab-4cde-8123-456789abcdef"}
   domains.list:
@@ -49,3 +57,163 @@ apiExamples:
     args: {"zone": "fr-par-1", "recordId": "01234567-89ab-4cde-8123-456789abcdef"}
   operations.getOperation:
     args: {"operationId": "01234567-89ab-4cde-8123-456789abcdef"}
+  domainsV1.list:
+    args: {"limit": 1}
+  domainsV1.getAgreement:
+    args: {"tlds": ["example"], "v1-privacy": false}
+  domainsV1.available:
+    args: {"domain": "example.com"}
+  domainsV1.availableBulk:
+    args: {"body": ["example"]}
+  domainsV1.contactsValidate:
+    args: {"body": {"domains": ["example.com"]}}
+  domainsV1.purchase:
+    args: {"body": {"consent": {"agreedAt": "example", "agreedBy": "example", "agreementKeys": ["example"]}, "domain": "example.com"}}
+  domainsV1.schema:
+    args: {"tld": "example"}
+  domainsV1.validate:
+    args: {"body": {"consent": {"agreedAt": "example", "agreedBy": "example", "agreementKeys": ["example"]}, "domain": "example.com"}}
+  domainsV1.suggest:
+    args: {"limit": 1}
+  domainsV1.tlds:
+    args: {}
+  domainsV1.cancel:
+    args: {"domain": "example.com"}
+  domainsV1.get:
+    args: {"domain": "example.com"}
+  domainsV1.update:
+    args: {"domain": "example.com", "body": {}}
+  domainsV1.updateContacts:
+    args: {"domain": "example.com", "body": {"contactRegistrant": {"addressMailing": {"address1": "example", "city": "example", "country": "AC", "postalCode": "example", "state": "example"}, "email": "example", "nameFirst": "example", "nameLast": "example", "phone": "example"}}}
+  domainsV1.recordAdd:
+    args: {"domain": "example.com", "body": [{"data": "example", "name": "example", "type": "A"}]}
+  domainsV1.recordReplace:
+    args: {"domain": "example.com", "body": [{"data": "example", "name": "example", "type": "A"}]}
+  domainsV1.recordGet:
+    args: {"domain": "example.com", "type": "A", "name": "example", "offset": 1, "limit": 1}
+  domainsV1.recordReplaceTypeName:
+    args: {"domain": "example.com", "type": "A", "name": "example", "body": [{"data": "example"}]}
+  domainsV1.recordDeleteTypeName:
+    args: {"domain": "example.com", "type": "A", "name": "example"}
+  domainsV1.recordReplaceType:
+    args: {"domain": "example.com", "type": "A", "body": [{"data": "example", "name": "example"}]}
+  domainsV1.renew:
+    args: {"domain": "example.com", "body": {}}
+  domainsV1.transferIn:
+    args: {"domain": "example.com", "body": {"authCode": "example", "consent": {"agreedAt": "example", "agreedBy": "example", "agreementKeys": ["example"]}}}
+  domainsV1.verifyEmail:
+    args: {"domain": "example.com"}
+  domainsV2.deleteChangeOfRegistrant:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
+  domainsV2.getChangeOfRegistrant:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
+  domainsV2.putNameServers:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "body": {}}
+  domainsV2.postTransfer:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "body": {"authCode": "example", "consent": {"agreementKeys": ["example"], "price": 1, "currency": "example", "agreedBy": "example", "agreedAt": "example"}}}
+  domainsV2.postTransferInAccept:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "body": {"authCode": "example"}}
+  domainsV2.postTransferInCancel:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
+  domainsV2.postTransferInRestart:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
+  domainsV2.postTransferInRetry:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "body": {"authCode": "example"}}
+  domainsV2.get:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
+  domainsV2.getPrivacyForwarding:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
+  domainsV2.patchPrivacyForwarding:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "body": {"privateEmailType": "DEFAULT", "emailPreference": "EMAIL_FILTER"}}
+  domainsV2.postTransferOut:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "registrar": "example"}
+  domainsV2.postTransferOutAccept:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
+  domainsV2.postTransferOutReject:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
+  domainsV2.getActions:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
+  domainsV2.deleteActions:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "type": "AUTH_CODE_REGENERATE"}
+  domainsV2.getActionsGet:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "type": "AUTH_CODE_REGENERATE"}
+  domainsV2.domainsForwardsDelete:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "fqdn": "example"}
+  domainsV2.domainsForwardsGet:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "fqdn": "example"}
+  domainsV2.domainsForwardsPut:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "fqdn": "example", "body": {"type": "MASKED", "url": "example"}}
+  domainsV2.domainsForwardsPost:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "fqdn": "example", "body": {"type": "MASKED", "url": "example"}}
+  domainsV2.getNotifications:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef"}
+  domainsV2.getNotificationsOptIn:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef"}
+  domainsV2.putNotificationsOptIn:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "types": ["AUTH_CODE_REGENERATE"]}
+  domainsV2.getNotificationsSchemas:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "type": "AUTH_CODE_REGENERATE"}
+  domainsV2.postNotificationsAcknowledge:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "notificationId": "01234567-89ab-4cde-8123-456789abcdef"}
+  domainsV2.postRegister:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"domain": "example.com", "consent": {"agreementKeys": ["example"], "price": 1, "currency": "example", "agreedBy": "example", "agreedAt": "example"}}}
+  domainsV2.getRegisterSchema:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "tld": "example"}
+  domainsV2.postRegisterValidate:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"domain": "example.com", "consent": {"agreementKeys": ["example"], "price": 1, "currency": "example", "agreedBy": "example", "agreedAt": "example"}}}
+  domainsV2.getGet:
+    args: {"yyyymm": "example"}
+  channels.getChannels:
+    args: {"pageSize": 1, "page": 1}
+  channels.getChannelById:
+    args: {"channelId": "01234567-89ab-4cde-8123-456789abcdef"}
+  customers.customersList:
+    args: {"storeId": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "pageSize": 1}
+  customers.commerceCustomersCreate:
+    args: {"storeId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"customer": {"firstName": "example", "lastName": "example", "listKeys": ["example"]}, "source": "COMMERCE"}}
+  customers.commerceCustomersUpdate:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "storeId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"customer": {"firstName": "example", "lastName": "example", "listKeys": ["example"], "updatedAt": "example"}}}
+  customers.fetchCustomer:
+    args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "storeId": "01234567-89ab-4cde-8123-456789abcdef"}
+  payments.getPaymentRequests:
+    args: {"storeId": "01234567-89ab-4cde-8123-456789abcdef", "pageSize": 1}
+  payments.createPaymentRequest:
+    args: {"storeId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"type": "SALE"}}
+  payments.getPaymentRequestById:
+    args: {"storeId": "01234567-89ab-4cde-8123-456789abcdef", "paymentRequestId": "01234567-89ab-4cde-8123-456789abcdef"}
+  orders.execute:
+    args: {"body": {"query": "query Store { __typename }"}, "storeIdHeader": "example-store"}
+  certificates.create:
+    args: {"body": {"csr": "PEM-encoded CSR", "commonName": "example.com"}}
+  certificates.validate:
+    args: {"body": {"csr": "PEM-encoded CSR", "commonName": "example.com"}}
+  certificates.get:
+    args: {"certificateId": "example"}
+  certificates.actions:
+    args: {"certificateId": "example"}
+  certificates.resend:
+    args: {"certificateId": "example", "emailId": "example"}
+  certificates.addEmail:
+    args: {"certificateId": "example", "email": "admin@example.com"}
+  certificates.resendTo:
+    args: {"certificateId": "example", "emailId": "example", "email": "admin@example.com"}
+  certificates.history:
+    args: {"certificateId": "example"}
+  certificates.removeCallback:
+    args: {"certificateId": "example"}
+  certificates.setCallback:
+    args: {"certificateId": "example", "callbackUrl": "https://example.org/callback"}
+  certificates.cancel:
+    args: {"certificateId": "example"}
+  certificates.download:
+    args: {"certificateId": "example"}
+  certificates.reissue:
+    args: {"certificateId": "example", "body": {"csr": "PEM-encoded CSR", "commonName": "example.com"}}
+  certificates.renew:
+    args: {"certificateId": "example", "body": {"csr": "PEM-encoded CSR", "commonName": "example.com"}}
+  certificates.revoke:
+    args: {"certificateId": "example", "body": {"reason": "CESSATION_OF_OPERATION"}}
+  certificates.siteSeal:
+    args: {"certificateId": "example"}
+  certificates.verify:
+    args: {"certificateId": "example"}

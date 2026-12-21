@@ -101,7 +101,8 @@ export function godaddy<const T extends GoDaddyPluginOptions>(
 			const key =
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key?.trim() : undefined);
-			if (!key) throw new AuthMissingError('godaddy', 'api_key');
+			if (!key || /[^\x21-\x7e]/.test(key))
+				throw new AuthMissingError('godaddy', 'api_key');
 			return key;
 		},
 	};

@@ -79,7 +79,7 @@
       ]
     },
     "method": "GET",
-    "path": "/suggestions",
+    "path": "/v3/domains/suggestions",
     "status": 200,
     "risk": "read"
   },
@@ -158,7 +158,7 @@
       ]
     },
     "method": "GET",
-    "path": "/check-availability",
+    "path": "/v3/domains/check-availability",
     "status": 200,
     "risk": "read"
   },
@@ -235,9 +235,81 @@
       ]
     },
     "method": "POST",
-    "path": "/check-availability",
+    "path": "/v3/domains/check-availability",
     "status": 200,
     "risk": "read"
+  },
+  {
+    "id": "registrationQuotes.quoteDomainRegistration",
+    "args": {
+      "body": {
+        "domain": "example.com"
+      }
+    },
+    "response": {
+      "quoteToken": "example",
+      "expiresAt": "example",
+      "domain": "example.com",
+      "available": false,
+      "price": {},
+      "renewalPrice": {},
+      "period": 1,
+      "resolved": {},
+      "requiredAgreements": [],
+      "irreversible": false,
+      "inventory": "REGISTRY",
+      "fees": []
+    },
+    "method": "POST",
+    "path": "/v3/domains/registration-quotes",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "registrations.registerDomain",
+    "args": {
+      "idempotencyKey": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "domain": "example.com",
+        "quoteToken": "example",
+        "consent": {
+          "agreementTypes": ["example"],
+          "agreedAt": "example"
+        }
+      }
+    },
+    "response": {
+      "registrationId": "3a8f1c2d-7e6b-4f9a-b1c0-d2e3f4a5b6c7",
+      "domain": "example.com",
+      "period": 1,
+      "price": {
+        "currencyCode": "USD",
+        "value": 1199
+      },
+      "consent": {
+        "agreementTypes": ["API_DPA"],
+        "agreedAt": "2026-06-12T10:02:00Z",
+        "agreedBy": {
+          "type": "DIRECT",
+          "principal": "550e8400-e29b-41d4-a716-446655440000",
+          "ip": "203.0.113.7"
+        }
+      },
+      "status": "CONFIRMED",
+      "operationId": "9f1c2e7a-4b3d-4e8f-a1c2-3d4e5f6a7b8c",
+      "createdAt": "2026-06-12T10:02:05Z",
+      "updatedAt": "2026-06-12T10:02:05Z",
+      "links": [
+        {
+          "rel": "self",
+          "href": "https://api.godaddy.com/v3/domains/registrations/3a8f1c2d-7e6b-4f9a-b1c0-d2e3f4a5b6c7"
+        }
+      ]
+    },
+    "method": "POST",
+    "path": "/v3/domains/registrations",
+    "status": 202,
+    "risk": "destructive"
   },
   {
     "id": "registrations.getRegistration",
@@ -250,6 +322,7 @@
       "period": 1,
       "profileId": "01234567-89ab-4cde-8123-456789abcdef",
       "profile": {},
+      "quoteToken": "example",
       "consent": {},
       "price": {},
       "fees": [],
@@ -261,7 +334,7 @@
       "links": []
     },
     "method": "GET",
-    "path": "/registrations/01234567-89ab-4cde-8123-456789abcdef",
+    "path": "/v3/domains/registrations/01234567-89ab-4cde-8123-456789abcdef",
     "status": 200,
     "risk": "read"
   },
@@ -692,9 +765,82 @@
       }
     },
     "method": "GET",
-    "path": "/profile-schemas/example",
+    "path": "/v3/domains/profile-schemas/example",
     "status": 200,
     "risk": "read"
+  },
+  {
+    "id": "renewalQuotes.quoteRenewal",
+    "args": {
+      "body": {
+        "domain": "example.com"
+      }
+    },
+    "response": {
+      "domain": "example.com",
+      "period": 1,
+      "price": {
+        "currencyCode": "USD",
+        "value": 1159
+      },
+      "currentExpiresAt": "2027-03-15T00:00:00Z",
+      "resolvedNewExpiresAt": "2028-03-15T00:00:00Z",
+      "quoteToken": "7f3a2b1c-9d8e-4012-a5b6-c1d2e3f4a5b6",
+      "expiresAt": "2026-09-01T14:10:00Z",
+      "irreversible": true
+    },
+    "method": "POST",
+    "path": "/v3/domains/renewal-quotes",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "renewals.renewDomain",
+    "args": {
+      "idempotencyKey": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "domain": "example.com",
+        "quoteToken": "example",
+        "consent": {
+          "agreedAt": "example"
+        }
+      }
+    },
+    "response": {
+      "renewalId": "4b2f9e1a-8c7d-4a3b-b2d1-e3f4a5b6c7d8",
+      "domain": "example.com",
+      "period": 1,
+      "price": {
+        "currencyCode": "USD",
+        "value": 1159
+      },
+      "consent": {
+        "agreedAt": "2026-09-01T14:02:00Z",
+        "agreedBy": {
+          "type": "DIRECT",
+          "principal": "550e8400-e29b-41d4-a716-446655440000",
+          "ip": "203.0.113.7"
+        }
+      },
+      "status": "CONFIRMED",
+      "operationId": "9f1c2e7a-4b3d-4e8f-a1c2-3d4e5f6a7b8c",
+      "createdAt": "2026-09-01T14:02:05Z",
+      "updatedAt": "2026-09-01T14:02:05Z",
+      "links": [
+        {
+          "rel": "self",
+          "href": "/v3/domains/renewals/4b2f9e1a-8c7d-4a3b-b2d1-e3f4a5b6c7d8"
+        },
+        {
+          "rel": "operation",
+          "href": "/v3/domains/operations/9f1c2e7a-4b3d-4e8f-a1c2-3d4e5f6a7b8c"
+        }
+      ]
+    },
+    "method": "POST",
+    "path": "/v3/domains/renewals",
+    "status": 202,
+    "risk": "destructive"
   },
   {
     "id": "renewals.getRenewal",
@@ -707,6 +853,7 @@
       "orderId": "01234567-89ab-4cde-8123-456789abcdef",
       "period": 1,
       "price": {},
+      "quoteToken": "example",
       "consent": {},
       "status": "example",
       "operationId": "01234567-89ab-4cde-8123-456789abcdef",
@@ -716,7 +863,7 @@
       "links": []
     },
     "method": "GET",
-    "path": "/renewals/01234567-89ab-4cde-8123-456789abcdef",
+    "path": "/v3/domains/renewals/01234567-89ab-4cde-8123-456789abcdef",
     "status": 200,
     "risk": "read"
   },
@@ -772,7 +919,7 @@
       ]
     },
     "method": "GET",
-    "path": "/domain-names",
+    "path": "/v3/domains/domain-names",
     "status": 200,
     "risk": "read"
   },
@@ -796,7 +943,7 @@
       "links": []
     },
     "method": "GET",
-    "path": "/domain-names/example.com",
+    "path": "/v3/domains/domain-names/example.com",
     "status": 200,
     "risk": "read"
   },
@@ -821,7 +968,7 @@
       "updatedAt": "example"
     },
     "method": "PUT",
-    "path": "/domain-names/example.com/nameservers",
+    "path": "/v3/domains/domain-names/example.com/nameservers",
     "status": 202,
     "risk": "destructive"
   },
@@ -846,7 +993,7 @@
       "updatedAt": "example"
     },
     "method": "POST",
-    "path": "/domain-names/example.com/auto-renew",
+    "path": "/v3/domains/domain-names/example.com/auto-renew",
     "status": 202,
     "risk": "destructive"
   },
@@ -871,7 +1018,7 @@
       "updatedAt": "example"
     },
     "method": "POST",
-    "path": "/domain-names/example.com/transfer-lock",
+    "path": "/v3/domains/domain-names/example.com/transfer-lock",
     "status": 202,
     "risk": "destructive"
   },
@@ -925,7 +1072,7 @@
       ]
     },
     "method": "GET",
-    "path": "/zones/fr-par-1/dns-records",
+    "path": "/v3/domains/zones/fr-par-1/dns-records",
     "status": 200,
     "risk": "read"
   },
@@ -955,7 +1102,7 @@
       "tag": "example"
     },
     "method": "POST",
-    "path": "/zones/fr-par-1/dns-records",
+    "path": "/v3/domains/zones/fr-par-1/dns-records",
     "status": 201,
     "risk": "destructive"
   },
@@ -986,7 +1133,7 @@
       "tag": "example"
     },
     "method": "PUT",
-    "path": "/zones/fr-par-1/dns-records/01234567-89ab-4cde-8123-456789abcdef",
+    "path": "/v3/domains/zones/fr-par-1/dns-records/01234567-89ab-4cde-8123-456789abcdef",
     "status": 200,
     "risk": "destructive"
   },
@@ -998,7 +1145,7 @@
     },
     "response": null,
     "method": "DELETE",
-    "path": "/zones/fr-par-1/dns-records/01234567-89ab-4cde-8123-456789abcdef",
+    "path": "/v3/domains/zones/fr-par-1/dns-records/01234567-89ab-4cde-8123-456789abcdef",
     "status": 204,
     "risk": "destructive"
   },
@@ -1022,8 +1169,1380 @@
       ]
     },
     "method": "GET",
-    "path": "/operations/01234567-89ab-4cde-8123-456789abcdef",
+    "path": "/v3/domains/operations/01234567-89ab-4cde-8123-456789abcdef",
     "status": 200,
     "risk": "read"
+  },
+  {
+    "id": "domainsV1.list",
+    "args": {
+      "limit": 1
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/v1/domains",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV1.getAgreement",
+    "args": {
+      "tlds": ["example"],
+      "v1-privacy": false
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/v1/domains/agreements",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV1.available",
+    "args": {
+      "domain": "example.com"
+    },
+    "response": {
+      "available": false,
+      "currency": "example",
+      "definitive": false,
+      "domain": "example.com",
+      "period": 1,
+      "price": 1
+    },
+    "method": "GET",
+    "path": "/v1/domains/available",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV1.availableBulk",
+    "args": {
+      "body": ["example"]
+    },
+    "response": {
+      "domains": []
+    },
+    "method": "POST",
+    "path": "/v1/domains/available",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV1.contactsValidate",
+    "args": {
+      "body": {
+        "domains": ["example.com"]
+      }
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v1/domains/contacts/validate",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV1.purchase",
+    "args": {
+      "body": {
+        "consent": {
+          "agreedAt": "example",
+          "agreedBy": "example",
+          "agreementKeys": ["example"]
+        },
+        "domain": "example.com"
+      }
+    },
+    "response": {
+      "currency": "example",
+      "itemCount": 1,
+      "orderId": 1,
+      "total": 1
+    },
+    "method": "POST",
+    "path": "/v1/domains/purchase",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV1.schema",
+    "args": {
+      "tld": "example"
+    },
+    "response": {
+      "id": "01234567-89ab-4cde-8123-456789abcdef",
+      "models": [],
+      "properties": [],
+      "required": [],
+      "type": {}
+    },
+    "method": "GET",
+    "path": "/v1/domains/purchase/schema/example",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV1.validate",
+    "args": {
+      "body": {
+        "consent": {
+          "agreedAt": "example",
+          "agreedBy": "example",
+          "agreementKeys": ["example"]
+        },
+        "domain": "example.com"
+      }
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v1/domains/purchase/validate",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV1.suggest",
+    "args": {
+      "limit": 1
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/v1/domains/suggest",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV1.tlds",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/v1/domains/tlds",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV1.cancel",
+    "args": {
+      "domain": "example.com"
+    },
+    "response": null,
+    "method": "DELETE",
+    "path": "/v1/domains/example.com",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV1.get",
+    "args": {
+      "domain": "example.com"
+    },
+    "response": {
+      "contactAdmin": {},
+      "contactBilling": {},
+      "contactRegistrant": {},
+      "contactTech": {},
+      "createdAt": "example",
+      "deletedAt": "example",
+      "transferAwayEligibleAt": "example",
+      "domain": "example.com",
+      "domainId": 1,
+      "expirationProtected": false,
+      "expires": "example",
+      "exposeRegistrantOrganization": false,
+      "exposeWhois": false,
+      "holdRegistrar": false,
+      "locked": false,
+      "nameServers": [],
+      "privacy": false,
+      "registrarCreatedAt": "example",
+      "renewAuto": false,
+      "renewDeadline": "example",
+      "status": "example",
+      "subaccountId": "01234567-89ab-4cde-8123-456789abcdef",
+      "transferProtected": false,
+      "verifications": {}
+    },
+    "method": "GET",
+    "path": "/v1/domains/example.com",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV1.update",
+    "args": {
+      "domain": "example.com",
+      "body": {}
+    },
+    "response": null,
+    "method": "PATCH",
+    "path": "/v1/domains/example.com",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV1.updateContacts",
+    "args": {
+      "domain": "example.com",
+      "body": {
+        "contactRegistrant": {
+          "addressMailing": {
+            "address1": "example",
+            "city": "example",
+            "country": "AC",
+            "postalCode": "example",
+            "state": "example"
+          },
+          "email": "example",
+          "nameFirst": "example",
+          "nameLast": "example",
+          "phone": "example"
+        }
+      }
+    },
+    "response": null,
+    "method": "PATCH",
+    "path": "/v1/domains/example.com/contacts",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV1.recordAdd",
+    "args": {
+      "domain": "example.com",
+      "body": [
+        {
+          "data": "example",
+          "name": "example",
+          "type": "A"
+        }
+      ]
+    },
+    "response": null,
+    "method": "PATCH",
+    "path": "/v1/domains/example.com/records",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV1.recordReplace",
+    "args": {
+      "domain": "example.com",
+      "body": [
+        {
+          "data": "example",
+          "name": "example",
+          "type": "A"
+        }
+      ]
+    },
+    "response": null,
+    "method": "PUT",
+    "path": "/v1/domains/example.com/records",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV1.recordGet",
+    "args": {
+      "domain": "example.com",
+      "type": "A",
+      "name": "example",
+      "offset": 1,
+      "limit": 1
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/v1/domains/example.com/records/A/example",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV1.recordReplaceTypeName",
+    "args": {
+      "domain": "example.com",
+      "type": "A",
+      "name": "example",
+      "body": [
+        {
+          "data": "example"
+        }
+      ]
+    },
+    "response": null,
+    "method": "PUT",
+    "path": "/v1/domains/example.com/records/A/example",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV1.recordDeleteTypeName",
+    "args": {
+      "domain": "example.com",
+      "type": "A",
+      "name": "example"
+    },
+    "response": null,
+    "method": "DELETE",
+    "path": "/v1/domains/example.com/records/A/example",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV1.recordReplaceType",
+    "args": {
+      "domain": "example.com",
+      "type": "A",
+      "body": [
+        {
+          "data": "example",
+          "name": "example"
+        }
+      ]
+    },
+    "response": null,
+    "method": "PUT",
+    "path": "/v1/domains/example.com/records/A",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV1.renew",
+    "args": {
+      "domain": "example.com",
+      "body": {}
+    },
+    "response": {
+      "currency": "example",
+      "itemCount": 1,
+      "orderId": 1,
+      "total": 1
+    },
+    "method": "POST",
+    "path": "/v1/domains/example.com/renew",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV1.transferIn",
+    "args": {
+      "domain": "example.com",
+      "body": {
+        "authCode": "example",
+        "consent": {
+          "agreedAt": "example",
+          "agreedBy": "example",
+          "agreementKeys": ["example"]
+        }
+      }
+    },
+    "response": {
+      "currency": "example",
+      "itemCount": 1,
+      "orderId": 1,
+      "total": 1
+    },
+    "method": "POST",
+    "path": "/v1/domains/example.com/transfer",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV1.verifyEmail",
+    "args": {
+      "domain": "example.com"
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v1/domains/example.com/verifyRegistrantEmail",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.deleteChangeOfRegistrant",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com"
+    },
+    "response": null,
+    "method": "DELETE",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/changeOfRegistrant",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.getChangeOfRegistrant",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com"
+    },
+    "response": {
+      "createDate": "example",
+      "gainingContact": {},
+      "losingContact": {},
+      "otherDomainsAffected": 1,
+      "shopperEmail": "example"
+    },
+    "method": "GET",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/changeOfRegistrant",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV2.putNameServers",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com",
+      "body": {}
+    },
+    "response": null,
+    "method": "PUT",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/nameServers",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.postTransfer",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com",
+      "body": {
+        "authCode": "example",
+        "consent": {
+          "agreementKeys": ["example"],
+          "price": 1,
+          "currency": "example",
+          "agreedBy": "example",
+          "agreedAt": "example"
+        }
+      }
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/transfer",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.postTransferInAccept",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com",
+      "body": {
+        "authCode": "example"
+      }
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/transferInAccept",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.postTransferInCancel",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com"
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/transferInCancel",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.postTransferInRestart",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com"
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/transferInRestart",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.postTransferInRetry",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com",
+      "body": {
+        "authCode": "example"
+      }
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/transferInRetry",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.get",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com"
+    },
+    "response": {
+      "domainId": "example.com",
+      "domain": "example.com",
+      "subaccountId": "01234567-89ab-4cde-8123-456789abcdef",
+      "status": "ACTIVE",
+      "expiresAt": "example",
+      "expirationProtected": false,
+      "holdRegistrar": false,
+      "locked": false,
+      "privacy": false,
+      "registrarCreatedAt": "example",
+      "renewAuto": false,
+      "renewDeadline": "example",
+      "transferProtected": false,
+      "createdAt": "example",
+      "deletedAt": "example",
+      "modifiedAt": "example",
+      "transferAwayEligibleAt": "example",
+      "nameServers": [],
+      "hostnames": [],
+      "renewal": {},
+      "verifications": {},
+      "contacts": {},
+      "actions": [],
+      "dnssecRecords": [],
+      "registryStatusCodes": []
+    },
+    "method": "GET",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV2.getPrivacyForwarding",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com"
+    },
+    "response": {
+      "privateEmail": "example",
+      "forwardingEmail": "example",
+      "emailPreference": "EMAIL_FILTER"
+    },
+    "method": "GET",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/privacy/forwarding",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV2.patchPrivacyForwarding",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com",
+      "body": {
+        "privateEmailType": "DEFAULT",
+        "emailPreference": "EMAIL_FILTER"
+      }
+    },
+    "response": null,
+    "method": "PATCH",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/privacy/forwarding",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.postTransferOut",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com",
+      "registrar": "example"
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/transferOut",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.postTransferOutAccept",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com"
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/transferOutAccept",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.postTransferOutReject",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com"
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/transferOutReject",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.getActions",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/actions",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV2.deleteActions",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com",
+      "type": "AUTH_CODE_REGENERATE"
+    },
+    "response": null,
+    "method": "DELETE",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/actions/AUTH_CODE_REGENERATE",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.getActionsGet",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com",
+      "type": "AUTH_CODE_REGENERATE"
+    },
+    "response": {
+      "type": "AUTH_CODE_PURCHASE",
+      "origination": "USER",
+      "createdAt": "example",
+      "startedAt": "example",
+      "completedAt": "example",
+      "modifiedAt": "example",
+      "status": "ACCEPTED",
+      "reason": {},
+      "requestId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "GET",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/example.com/actions/AUTH_CODE_REGENERATE",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV2.domainsForwardsDelete",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "fqdn": "example"
+    },
+    "response": null,
+    "method": "DELETE",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/forwards/example",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.domainsForwardsGet",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "fqdn": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/forwards/example",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV2.domainsForwardsPut",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "fqdn": "example",
+      "body": {
+        "type": "MASKED",
+        "url": "example"
+      }
+    },
+    "response": null,
+    "method": "PUT",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/forwards/example",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.domainsForwardsPost",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "fqdn": "example",
+      "body": {
+        "type": "MASKED",
+        "url": "example"
+      }
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/forwards/example",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.getNotifications",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "notificationId": "01234567-89ab-4cde-8123-456789abcdef",
+      "type": "AUTH_CODE_REGENERATE",
+      "resource": "example",
+      "resourceType": "CONTACT",
+      "status": "AWAITING",
+      "addedAt": "example",
+      "requestId": "01234567-89ab-4cde-8123-456789abcdef",
+      "metadata": {}
+    },
+    "method": "GET",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/notifications",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV2.getNotificationsOptIn",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/notifications/optIn",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV2.putNotificationsOptIn",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "types": ["AUTH_CODE_REGENERATE"]
+    },
+    "response": null,
+    "method": "PUT",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/notifications/optIn",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.getNotificationsSchemas",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "type": "AUTH_CODE_REGENERATE"
+    },
+    "response": {
+      "id": "01234567-89ab-4cde-8123-456789abcdef",
+      "models": [],
+      "properties": [],
+      "required": [],
+      "type": {}
+    },
+    "method": "GET",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/notifications/schemas/AUTH_CODE_REGENERATE",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV2.postNotificationsAcknowledge",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "notificationId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/notifications/01234567-89ab-4cde-8123-456789abcdef/acknowledge",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.postRegister",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "domain": "example.com",
+        "consent": {
+          "agreementKeys": ["example"],
+          "price": 1,
+          "currency": "example",
+          "agreedBy": "example",
+          "agreedAt": "example"
+        }
+      }
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/register",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.getRegisterSchema",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "tld": "example"
+    },
+    "response": {
+      "id": "01234567-89ab-4cde-8123-456789abcdef",
+      "models": [],
+      "properties": [],
+      "required": [],
+      "type": {}
+    },
+    "method": "GET",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/register/schema/example",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domainsV2.postRegisterValidate",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "domain": "example.com",
+        "consent": {
+          "agreementKeys": ["example"],
+          "price": 1,
+          "currency": "example",
+          "agreedBy": "example",
+          "agreedAt": "example"
+        }
+      }
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v2/customers/01234567-89ab-4cde-8123-456789abcdef/domains/register/validate",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "domainsV2.getGet",
+    "args": {
+      "yyyymm": "example"
+    },
+    "response": {
+      "details": [],
+      "quota": 1,
+      "total": 1,
+      "yyyymm": "example"
+    },
+    "method": "GET",
+    "path": "/v2/domains/usage/example",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "channels.getChannels",
+    "args": {
+      "pageSize": 1,
+      "page": 1
+    },
+    "response": {
+      "items": [],
+      "totalItems": 1,
+      "totalPages": 1,
+      "links": []
+    },
+    "method": "GET",
+    "path": "/v1/commerce/channels",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "channels.getChannelById",
+    "args": {
+      "channelId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "channelId": "01234567-89ab-4cde-8123-456789abcdef",
+      "name": "example",
+      "type": "RETAIL",
+      "channelProviderId": "01234567-89ab-4cde-8123-456789abcdef",
+      "externalChannelId": "01234567-89ab-4cde-8123-456789abcdef",
+      "subType": "example",
+      "status": "PENDING_SETUP",
+      "registeredStores": [],
+      "location": {},
+      "links": [],
+      "createdAt": "example",
+      "updatedAt": "example"
+    },
+    "method": "GET",
+    "path": "/v1/commerce/channels/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "customers.customersList",
+    "args": {
+      "storeId": "01234567-89ab-4cde-8123-456789abcdef",
+      "page": 1,
+      "pageSize": 1
+    },
+    "response": {
+      "links": [],
+      "totalItems": 1,
+      "totalPages": 1,
+      "customers": []
+    },
+    "method": "GET",
+    "path": "/v1/commerce/stores/01234567-89ab-4cde-8123-456789abcdef/customers",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "customers.commerceCustomersCreate",
+    "args": {
+      "storeId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "customer": {
+          "firstName": "example",
+          "lastName": "example",
+          "listKeys": ["example"]
+        },
+        "source": "COMMERCE"
+      }
+    },
+    "response": {
+      "links": []
+    },
+    "method": "POST",
+    "path": "/v1/commerce/stores/01234567-89ab-4cde-8123-456789abcdef/customers",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "customers.commerceCustomersUpdate",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "storeId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "customer": {
+          "firstName": "example",
+          "lastName": "example",
+          "listKeys": ["example"],
+          "updatedAt": "example"
+        }
+      }
+    },
+    "response": {
+      "links": []
+    },
+    "method": "PATCH",
+    "path": "/v1/commerce/stores/01234567-89ab-4cde-8123-456789abcdef/customers/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "customers.fetchCustomer",
+    "args": {
+      "customerId": "01234567-89ab-4cde-8123-456789abcdef",
+      "storeId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "customer": {},
+      "links": []
+    },
+    "method": "GET",
+    "path": "/v1/commerce/stores/01234567-89ab-4cde-8123-456789abcdef/customers/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "payments.getPaymentRequests",
+    "args": {
+      "storeId": "01234567-89ab-4cde-8123-456789abcdef",
+      "pageSize": 1
+    },
+    "response": {
+      "items": [],
+      "currentPage": 1,
+      "pageSize": 1,
+      "pageToken": "example",
+      "links": []
+    },
+    "method": "GET",
+    "path": "/v1/commerce/stores/01234567-89ab-4cde-8123-456789abcdef/payment-requests",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "payments.createPaymentRequest",
+    "args": {
+      "storeId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "type": "SALE"
+      }
+    },
+    "response": {
+      "paymentRequestId": "01234567-89ab-4cde-8123-456789abcdef",
+      "type": "SALE",
+      "transactionRefNum": "example",
+      "originalTransactionId": "01234567-89ab-4cde-8123-456789abcdef",
+      "storeId": "01234567-89ab-4cde-8123-456789abcdef",
+      "deviceId": "01234567-89ab-4cde-8123-456789abcdef",
+      "amount": {},
+      "paymentInstructions": {},
+      "createdAt": "example",
+      "updatedAt": "example",
+      "status": "RECEIVED",
+      "notes": "example",
+      "references": [],
+      "transactionIds": [],
+      "links": [],
+      "activities": [],
+      "callbackConfig": {}
+    },
+    "method": "POST",
+    "path": "/v1/commerce/stores/01234567-89ab-4cde-8123-456789abcdef/payment-requests",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "payments.getPaymentRequestById",
+    "args": {
+      "storeId": "01234567-89ab-4cde-8123-456789abcdef",
+      "paymentRequestId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "paymentRequestId": "01234567-89ab-4cde-8123-456789abcdef",
+      "type": "SALE",
+      "transactionRefNum": "example",
+      "originalTransactionId": "01234567-89ab-4cde-8123-456789abcdef",
+      "storeId": "01234567-89ab-4cde-8123-456789abcdef",
+      "deviceId": "01234567-89ab-4cde-8123-456789abcdef",
+      "amount": {},
+      "paymentInstructions": {},
+      "createdAt": "example",
+      "updatedAt": "example",
+      "status": "RECEIVED",
+      "notes": "example",
+      "references": [],
+      "transactionIds": [],
+      "links": [],
+      "activities": [],
+      "callbackConfig": {}
+    },
+    "method": "GET",
+    "path": "/v1/commerce/stores/01234567-89ab-4cde-8123-456789abcdef/payment-requests/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "orders.execute",
+    "args": {
+      "body": {
+        "query": "query Store { __typename }"
+      },
+      "storeIdHeader": "example-store"
+    },
+    "response": {
+      "data": {
+        "__typename": "Query"
+      }
+    },
+    "method": "POST",
+    "path": "/v1/commerce/order-subgraph",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "certificates.create",
+    "args": {
+      "body": {
+        "csr": "PEM-encoded CSR",
+        "commonName": "example.com"
+      }
+    },
+    "response": {
+      "certificateId": "string"
+    },
+    "method": "POST",
+    "path": "/v1/certificates",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "certificates.validate",
+    "args": {
+      "body": {
+        "csr": "PEM-encoded CSR",
+        "commonName": "example.com"
+      }
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v1/certificates/validate",
+    "status": 204,
+    "risk": "read"
+  },
+  {
+    "id": "certificates.get",
+    "args": {
+      "certificateId": "example"
+    },
+    "response": {
+      "certificateId": "string",
+      "commonName": "string",
+      "contact": {
+        "email": "admin@example.com",
+        "jobTitle": "IT Director",
+        "nameFirst": "Jane",
+        "nameLast": "Doe",
+        "nameMiddle": "A",
+        "phone": "+1.4805058800",
+        "suffix": "Jr."
+      },
+      "createdAt": "string",
+      "deniedReason": "string",
+      "organization": {
+        "address": {
+          "address1": "100 S Mill Ave",
+          "address2": "Suite 1600",
+          "city": "Tempe",
+          "country": "AC",
+          "postalCode": "85281",
+          "state": "Arizona"
+        },
+        "assumedName": "string",
+        "jurisdictionOfIncorporation": {
+          "city": "string",
+          "country": "string",
+          "county": "string",
+          "state": "string"
+        },
+        "name": "string",
+        "phone": "string",
+        "registrationAgent": "string",
+        "registrationNumber": "string"
+      },
+      "period": 0,
+      "productType": "DV_SSL",
+      "progress": 0,
+      "revokedAt": "string",
+      "rootType": "GODADDY_R1",
+      "serialNumber": "string",
+      "serialNumberHex": "string",
+      "slotSize": "FIVE",
+      "status": "PENDING_ISSUANCE",
+      "subjectAlternativeNames": [
+        {
+          "status": "PENDING",
+          "subjectAlternativeName": "string"
+        }
+      ],
+      "validEnd": "string",
+      "validStart": "string"
+    },
+    "method": "GET",
+    "path": "/v1/certificates/example",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "certificates.actions",
+    "args": {
+      "certificateId": "example"
+    },
+    "response": [
+      {
+        "createdAt": "string",
+        "type": "CERTIFICATE_ISSUED"
+      }
+    ],
+    "method": "GET",
+    "path": "/v1/certificates/example/actions",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "certificates.resend",
+    "args": {
+      "certificateId": "example",
+      "emailId": "example"
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v1/certificates/example/email/example/resend",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "certificates.addEmail",
+    "args": {
+      "certificateId": "example",
+      "email": "admin@example.com"
+    },
+    "response": {
+      "id": 0,
+      "accountId": 0,
+      "templateType": "string",
+      "fromType": "string",
+      "recipients": "string",
+      "body": "string",
+      "dateEntered": "string",
+      "subject": "string"
+    },
+    "method": "POST",
+    "path": "/v1/certificates/example/email/resend/admin%40example.com",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "certificates.resendTo",
+    "args": {
+      "certificateId": "example",
+      "emailId": "example",
+      "email": "admin@example.com"
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v1/certificates/example/email/example/resend/admin%40example.com",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "certificates.history",
+    "args": {
+      "certificateId": "example"
+    },
+    "response": {
+      "id": 0,
+      "accountId": 0,
+      "templateType": "string",
+      "fromType": "string",
+      "recipients": "string",
+      "body": "string",
+      "dateEntered": "string",
+      "subject": "string"
+    },
+    "method": "GET",
+    "path": "/v1/certificates/example/email/history",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "certificates.removeCallback",
+    "args": {
+      "certificateId": "example"
+    },
+    "response": null,
+    "method": "DELETE",
+    "path": "/v1/certificates/example/callback",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "certificates.setCallback",
+    "args": {
+      "certificateId": "example",
+      "callbackUrl": "https://example.org/callback"
+    },
+    "response": null,
+    "method": "PUT",
+    "path": "/v1/certificates/example/callback",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "certificates.cancel",
+    "args": {
+      "certificateId": "example"
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v1/certificates/example/cancel",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "certificates.download",
+    "args": {
+      "certificateId": "example"
+    },
+    "response": {
+      "pems": {
+        "certificate": "string",
+        "cross": "string",
+        "intermediate": "string",
+        "root": "string"
+      },
+      "serialNumber": "string"
+    },
+    "method": "GET",
+    "path": "/v1/certificates/example/download",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "certificates.reissue",
+    "args": {
+      "certificateId": "example",
+      "body": {
+        "csr": "PEM-encoded CSR",
+        "commonName": "example.com"
+      }
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v1/certificates/example/reissue",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "certificates.renew",
+    "args": {
+      "certificateId": "example",
+      "body": {
+        "csr": "PEM-encoded CSR",
+        "commonName": "example.com"
+      }
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v1/certificates/example/renew",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "certificates.revoke",
+    "args": {
+      "certificateId": "example",
+      "body": {
+        "reason": "CESSATION_OF_OPERATION"
+      }
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v1/certificates/example/revoke",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "certificates.siteSeal",
+    "args": {
+      "certificateId": "example"
+    },
+    "response": {
+      "html": "string"
+    },
+    "method": "GET",
+    "path": "/v1/certificates/example/siteSeal",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "certificates.verify",
+    "args": {
+      "certificateId": "example"
+    },
+    "response": null,
+    "method": "POST",
+    "path": "/v1/certificates/example/verifyDomainControl",
+    "status": 204,
+    "risk": "destructive"
   }
 ]
