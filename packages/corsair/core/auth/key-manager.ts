@@ -11,11 +11,13 @@ import type { AuthTypes } from '../constants';
 import {
 	decryptConfig,
 	decryptDEK,
+	decryptWithDEK,
 	encryptConfig,
 	encryptDEK,
 	generateDEK,
 	reEncryptConfig,
 } from './encryption';
+import type { ManagedGrant, RefreshedTokens } from './oauth-token-cache';
 import { singleFlight } from './single-flight';
 import type {
 	AccountKeyContext,
@@ -286,6 +288,8 @@ export type AccountKeyManagerOptions<T extends AuthTypes> = {
 	/** Scope to one named account. Absent = the default (oldest) account. */
 	account?: {
 		ref?: string;
+		/** Named delivery must still own this row and provider ref at commit. */
+		deliveryRowId?: string;
 		/**
 		 * The full identity `ref` first resolved to, shared with the client's
 		 * entity resolver so whichever binds first binds both.
@@ -527,6 +531,22 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		return cachedDek;
 	};
 
+	// In single-account mode a reconnect can give the same row to a
+	// different provider login. Labels and other preferences can change
+	// without changing that login.
+	const managedIdentity = (id: string, ref?: string) =>
+		JSON.stringify([id, ref ?? null]);
+	const getManagedAccountId = async () => {
+		const account = await ctx.getAccount();
+		const ref = account.config.account_ref;
+		return managedIdentity(
+			account.id,
+			typeof ref === 'string'
+				? decryptWithDEK(ref, await dekOf(account))
+				: undefined,
+		);
+	};
+
 	const getDecryptedDek = async (): Promise<string> =>
 		dekOf(await ctx.getAccount());
 
@@ -576,14 +596,18 @@ export function createAccountKeyManager<T extends AuthTypes>(
 	let configWriteChain: Promise<void> = Promise.resolve();
 	const updateConfig = (
 		updates: Record<string, string | null>,
+		expectedGrant?: ManagedGrant,
 	): Promise<void> => {
-		const run = configWriteChain.then(() => doUpdateConfig(updates));
+		const run = configWriteChain.then(() =>
+			doUpdateConfig(updates, expectedGrant),
+		);
 		configWriteChain = run.catch(() => {});
 		return run;
 	};
 
 	const doUpdateConfig = async (
 		updates: Record<string, string | null>,
+		expectedGrant?: ManagedGrant,
 	): Promise<void> => {
 		// Read the row ONCE and derive both the DEK and the current config from that
 		// same snapshot. Reading them via two separate getAccount() calls lets a DEK
@@ -595,7 +619,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		// The row is read again and written in one transaction holding its lock: a
 		// name, note or default saved meanwhile (writeAccountChoices, which locks the
 		// row too) is kept, never replaced by an older copy.
-		await database.db.transaction().execute(async (trx) => {
+		const stale = await database.db.transaction().execute(async (trx) => {
 			// Touching the row first takes its write lock on Postgres (SQLite has
 			// one writer anyway) with SQL both accept, unlike FOR UPDATE.
 			await trx
@@ -603,12 +627,15 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				.set({ updated_at: new Date() })
 				.where('id', '=', located.id)
 				.execute();
-			const account =
-				(await trx
-					.selectFrom('corsair_accounts')
-					.selectAll()
-					.where('id', '=', located.id)
-					.executeTakeFirst()) ?? located;
+			const locked = await trx
+				.selectFrom('corsair_accounts')
+				.selectAll()
+				.where('id', '=', located.id)
+				.executeTakeFirst();
+			if (!locked && expectedGrant) {
+				throw new Error('Managed credentials changed during refresh');
+			}
+			const account = locked ?? located;
 			if (!account.dek) {
 				throw new Error(
 					`No DEK found for account (tenant: "${tenantId}", integration: "${integrationName}"). Initialize the account first.`,
@@ -635,6 +662,48 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				currentConfig = {};
 			}
 
+			if (
+				scope?.deliveryRowId &&
+				(locked?.id !== scope.deliveryRowId ||
+					currentConfig.account_ref !== scope.ref)
+			) {
+				throw new Error('Managed account changed during delivery');
+			}
+			if (
+				expectedGrant?.accountId !== undefined &&
+				managedIdentity(account.id, currentConfig.account_ref) !==
+					expectedGrant.accountId
+			) {
+				// Adding a second login can give an unnamed first account its
+				// provider ref. Accept only the same row with the original grant.
+				const namedExisting =
+					managedIdentity(account.id) === expectedGrant.accountId &&
+					(currentConfig.access_token ?? null) === expectedGrant.accessToken &&
+					currentConfig.refresh_token === expectedGrant.refreshToken;
+				if (!namedExisting)
+					throw new Error('Managed account changed during refresh');
+			}
+			// Compare under the lock. A different refresh token belongs to
+			// a new grant and must never be replaced by this response.
+			if (
+				expectedGrant &&
+				currentConfig.refresh_token !== expectedGrant.refreshToken
+			) {
+				throw new Error('Managed credentials changed during refresh');
+			}
+			const accessChanged =
+				expectedGrant !== undefined &&
+				(currentConfig.access_token ?? null) !== expectedGrant.accessToken;
+			if (accessChanged) {
+				// An access-only reconnect retained the exact token Hub just
+				// rotated. Advance only that token, as if delivery ran second.
+				// Never restore disconnected credentials or return the late access token.
+				if (!currentConfig.access_token || !updates.refresh_token) {
+					throw new Error('Managed credentials changed during refresh');
+				}
+				updates = { refresh_token: updates.refresh_token };
+			}
+
 			const newConfig = { ...currentConfig };
 			for (const [key, value] of Object.entries(updates)) {
 				if (value === null) {
@@ -649,9 +718,12 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				.set({ config: encryptConfig(newConfig, dek), updated_at: new Date() })
 				.where('id', '=', account.id)
 				.execute();
+			return accessChanged;
 		});
 		// A read already in flight started before this write.
 		accountRead = undefined;
+		// Reject only after committing the retained token's rotation.
+		if (stale) throw new Error('Managed credentials changed during refresh');
 	};
 
 	// Build the key manager
@@ -713,6 +785,33 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		// Auto-generated field accessors
 		...createFieldAccessors(getDecryptedConfig, updateConfig, allFields),
 	};
+
+	if (authType === 'managed') {
+		manager.getManagedAccountId = getManagedAccountId;
+		// A rotated refresh token must commit with the access token it belongs to.
+		manager.saveManagedTokens = function (
+			this: { set_expires_at: typeof manager.set_expires_at },
+			tokens: RefreshedTokens,
+			expiresAt?: string,
+			expectedGrant?: ManagedGrant,
+		) {
+			// Timely and Gumroad wrap the manager with a no-op expiry setter.
+			// Keep their non-expiring credentials out of scheduled renewal.
+			const saveExpiry =
+				!this || this.set_expires_at === manager.set_expires_at;
+			return updateConfig(
+				{
+					access_token: tokens.access_token,
+					...(expiresAt && saveExpiry ? { expires_at: expiresAt } : {}),
+					...(tokens.refresh_token
+						? { refresh_token: tokens.refresh_token }
+						: {}),
+					...(tokens.scope ? { scope: tokens.scope } : {}),
+				},
+				expectedGrant,
+			);
+		};
+	}
 
 	// Add OAuth2-specific get_integration_credentials method
 	if (authType === 'oauth_2') {
