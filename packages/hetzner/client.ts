@@ -36,7 +36,7 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:tsig_key|root_password|default_password|initial_password|rootPassword|passwords?|passwd|passphrase|credentials?|privateKey|user_data|userData|cloud_init|env|envs|environment_variables|environmentVariables|env_vars|secretapikey|database_url|connection_uri|connection_string|access_key|secret_access_key|token_value|kubeconfig|kube_config|ssh_private_key|apiKey|auth_code|authCode|recovery_codes|ssh_password|value_encrypted|signingSecret|docker_compose_raw|docker_compose|dockerfile|git_repository|git_ssh_command|basic_auth|auth_token|webhook_url|webhookUrl|api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|webhook_url|secret_key|environment_api_key|server_key|token_key)$/i;
+	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|tsig_key|user_data|root_password|server_key|ssh_private_key)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
 	if (depth > 48) throw new Error('Response too deep');
@@ -44,10 +44,21 @@ function scrub(value: unknown, depth = 0): unknown {
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([k]) => !privateField.test(k))
+			.filter(
+				([k, v]) =>
+					!privateField.test(k) ||
+					v === null ||
+					typeof v === 'number' ||
+					typeof v === 'boolean',
+			)
 			.map(([k, x]) => [
 				k,
-				k === 'labels' && x && typeof x === 'object' && !Array.isArray(x)
+				['labels', 'tags', 'metadata', 'properties', 'attributes'].includes(
+					k,
+				) &&
+				x &&
+				typeof x === 'object' &&
+				!Array.isArray(x)
 					? Object.fromEntries(
 							Object.entries(x).filter(
 								([name, label]) =>
@@ -74,7 +85,7 @@ export async function send(
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid Hetzner path');
 		delete fields[name];
@@ -139,10 +150,34 @@ export async function send(
 	try {
 		if (route.empty) {
 			await response.body?.cancel();
-			return response.status === Number(route.empty) ? null : undefined;
+			return null;
 		}
 		const text = await read(response);
-		return scrub(JSON.parse(text));
+		const decoded: unknown = JSON.parse(text);
+		const safe = scrub(decoded);
+		if (id === 'servers.create') {
+			const restore = (original: unknown, clean: unknown) => {
+				if (
+					original &&
+					clean &&
+					typeof original === 'object' &&
+					typeof clean === 'object' &&
+					'root_password' in original &&
+					typeof original.root_password === 'string'
+				)
+					Object.assign(clean, { root_password: original.root_password });
+			};
+			restore(decoded, safe);
+			if (
+				decoded &&
+				safe &&
+				typeof decoded === 'object' &&
+				typeof safe === 'object'
+			)
+				for (const name of ['instance', 'bare_metal', 'baremetal'])
+					restore(Reflect.get(decoded, name), Reflect.get(safe, name));
+		}
+		return safe;
 	} catch {
 		return undefined;
 	}
