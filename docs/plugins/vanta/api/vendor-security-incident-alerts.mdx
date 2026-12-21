@@ -1,0 +1,195 @@
+---
+title: "Vanta API: Vendor Security Incident Alerts"
+sidebarTitle: "Vendor Security Incident Alerts"
+description: "Vanta API reference for Vendor Security Incident Alerts: 2 `vanta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`vendorSecurityIncidentAlerts.get`
+
+Get vendor security incident alert by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.vendorSecurityIncidentAlerts.get({ alertId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resolutionState` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `affectedVendorIds` | `string[]` | Yes | — |
+| `relatedVendorIds` | `string[]` | Yes | — |
+| `status` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `rootCause` | `string` | Yes | — |
+| `threatActor` | `object` | Yes | — |
+| `evidence` | `object[]` | Yes | — |
+| `impact` | `object` | Yes | — |
+| `timeline` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="threatActor full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="evidence full type">
+
+```text
+{
+  id: string,
+  type: string,
+  contentCategory: string,
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="impact full type">
+
+```text
+{
+  severity: string,
+  context: string,
+  affectedParties: string[],
+  dataLeakStatus: string,
+  consequences: (
+    {
+      type: string
+    } | {
+      type: string
+    } | {
+      type: string,
+      dataCategories: string[],
+      severity: string
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="timeline full type">
+
+```text
+{
+  type: string,
+  occurredAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`vendorSecurityIncidentAlerts.list`
+
+List vendor security incident alerts
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.vendorSecurityIncidentAlerts.list({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `q` | `string` | No | — |
+| `vendorIdMatchesAny` | `string[]` | No | — |
+| `resolutionStateMatchesAny` | `(OPEN \| RESOLVED)[]` | No | — |
+| `confirmationStatusMatchesAny` | `(POTENTIAL \| CONFIRMED \| SUSPECTED)[]` | No | — |
+| `impactSeverityMatchesAny` | `(UNSPECIFIED \| CRITICAL \| HIGH \| MEDIUM \| LOW)[]` | No | — |
+| `dataLeakSeverityMatchesAny` | `(UNSPECIFIED \| CRITICAL \| HIGH \| MEDIUM \| LOW)[]` | No | — |
+| `sort` | `creationDate \| impactSeverity \| resolutionState \| confirmationStatus` | No | — |
+| `direction` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    resolutionState: string,
+    createdAt: string,
+    updatedAt: string,
+    affectedVendorIds: string[],
+    relatedVendorIds: string[],
+    status: string,
+    title: string,
+    rootCause: string,
+    threatActor: {
+      name: string
+    },
+    evidence: {
+      id: string,
+      type: string,
+      contentCategory: string,
+      url: string
+    }[],
+    impact: {
+      severity: string,
+      context: string,
+      affectedParties: string[],
+      dataLeakStatus: string,
+      consequences: (any | any | any)[]
+    },
+    timeline: {
+      type: string,
+      occurredAt: string
+    }[]
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

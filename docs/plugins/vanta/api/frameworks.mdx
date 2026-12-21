@@ -1,0 +1,245 @@
+---
+title: "Vanta API: Frameworks"
+sidebarTitle: "Frameworks"
+description: "Vanta API reference for Frameworks: 3 `vanta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`frameworks.get`
+
+Get framework by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.frameworks.get({ frameworkId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `frameworkId` | `string` | Yes | — |
+| `includeStatus` | `boolean` | No | — |
+| `includeRequirements` | `boolean` | No | — |
+| `requirementsScope` | `MY_PROGRAM \| CATALOG` | No | — |
+| `variants` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `displayName` | `string` | Yes | — |
+| `shorthandName` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `numControlsCompleted` | `number \| string` | Yes | — |
+| `numControlsTotal` | `number \| string` | Yes | — |
+| `numDocumentsPassing` | `number \| string` | Yes | — |
+| `numDocumentsTotal` | `number \| string` | Yes | — |
+| `numTestsPassing` | `number \| string` | Yes | — |
+| `numTestsTotal` | `number \| string` | Yes | — |
+| `requirementCategories` | `object[]` | Yes | — |
+| `activeVariants` | `object[] \| null` | No | — |
+| `requirements` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requirementCategories full type">
+
+```text
+{
+  id: string,
+  name: string,
+  shorthand: string | null,
+  requirements: {
+    controls: {
+      description: any,
+      name: any,
+      externalId: any | null,
+      id: any
+    }[],
+    description: string | null,
+    shorthand: string | null,
+    name: string,
+    id: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="activeVariants full type">
+
+```text
+{
+  id: string,
+  label: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  scope: string,
+  variants: string[],
+  items: {
+    id: string,
+    name: string,
+    shorthand: string | null,
+    description: string | null,
+    parentRequirementId: string | null,
+    category: {
+      name: string,
+      id: string
+    } | null,
+    controlIds: string[]
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`frameworks.list`
+
+List available frameworks
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.frameworks.list({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `includeStatus` | `boolean` | No | — |
+| `purchasedOnly` | `boolean` | No | — |
+| `includeProgress` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    displayName: string,
+    shorthandName: string,
+    description: string,
+    numControlsCompleted: number | string,
+    numControlsTotal: number | string,
+    numDocumentsPassing: number | string,
+    numDocumentsTotal: number | string,
+    numTestsPassing: number | string,
+    numTestsTotal: number | string,
+    isPurchased: boolean
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listControlsForFramework
+
+`frameworks.listControlsForFramework`
+
+List a framework's controls
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.frameworks.listControlsForFramework({ frameworkId: 'example', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `frameworkId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    externalId: string | null,
+    name: string,
+    description: string,
+    source: string,
+    domains: string[],
+    owner: {
+      id: string,
+      displayName: string,
+      emailAddress: string
+    } | null,
+    customFields: {
+      label: string,
+      value: any | any
+    }[],
+    creationDate: string | null,
+    modificationDate: string | null
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

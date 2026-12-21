@@ -1,0 +1,331 @@
+---
+title: "Vanta API: Documents"
+sidebarTitle: "Documents"
+description: "Vanta API reference for Documents: 6 `vanta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`documents.get`
+
+Get document by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.documents.get({ documentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `ownerId` | `string \| null` | Yes | — |
+| `category` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `isSensitive` | `boolean` | Yes | — |
+| `title` | `string` | Yes | — |
+| `uploadStatus` | `string` | Yes | — |
+| `uploadStatusDate` | `string \| null` | Yes | — |
+| `url` | `string \| null` | Yes | — |
+| `deactivatedStatus` | `object` | Yes | — |
+| `note` | `string \| null` | Yes | — |
+| `nextRenewalDate` | `string \| null` | Yes | — |
+| `renewalCadence` | `string` | Yes | — |
+| `reminderWindow` | `string \| null` | Yes | — |
+| `subscribers` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="deactivatedStatus full type">
+
+```text
+{
+  creationDate: string,
+  expiration: string | null,
+  reason: string | null,
+  isDeactivated: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDocumentDraftEvaluation
+
+`documents.getDocumentDraftEvaluation`
+
+Get document evaluation
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.documents.getDocumentDraftEvaluation({ documentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`documents.list`
+
+List documents
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.documents.list({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `frameworkMatchesAny` | `string[]` | No | — |
+| `statusMatchesAny` | `(Needs document \| Needs update \| Not relevant \| OK)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    ownerId: string | null,
+    category: string,
+    description: string,
+    isSensitive: boolean,
+    title: string,
+    uploadStatus: string,
+    uploadStatusDate: string | null,
+    url: string | null
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listControlsForDocument
+
+`documents.listControlsForDocument`
+
+List document's controls
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.documents.listControlsForDocument({ documentId: 'example', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    name?: string | null,
+    title?: string | null,
+    description?: string | null
+  }[],
+  pageInfo: {
+    hasNextPage: boolean,
+    endCursor?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilesForDocument
+
+`documents.listFilesForDocument`
+
+List document's uploads
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.documents.listFilesForDocument({ documentId: 'example', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    fileName: string | null,
+    title: string,
+    description: string | null,
+    mimeType: string,
+    uploadedBy: {
+      type: string,
+      id: string
+    } | null,
+    creationDate: string,
+    updatedDate: string,
+    deletionDate: string | null,
+    effectiveDate: string | null,
+    url: string
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinksForDocument
+
+`documents.listLinksForDocument`
+
+List document's links
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.documents.listLinksForDocument({ documentId: 'example', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    creationDate: string,
+    effectiveDate: string | null,
+    title: string,
+    url: string,
+    description: string
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

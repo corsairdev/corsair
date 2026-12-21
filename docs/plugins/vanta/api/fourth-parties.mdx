@@ -1,0 +1,137 @@
+---
+title: "Vanta API: Fourth Parties"
+sidebarTitle: "Fourth Parties"
+description: "Vanta API reference for Fourth Parties: 2 `vanta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`fourthParties.list`
+
+List fourth parties
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.fourthParties.list({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usedByVendorIdMatchesAny` | `string[]` | No | — |
+| `residualRiskLevelMatchesAny` | `(CRITICAL \| HIGH \| LOW \| MEDIUM \| UNSCORED)[]` | No | — |
+| `inherentRiskLevelMatchesAny` | `(CRITICAL \| HIGH \| LOW \| MEDIUM \| UNSCORED)[]` | No | — |
+| `pageCursor` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    name: string,
+    url: string | null,
+    isMatched: boolean,
+    category: string | null,
+    locations: string[],
+    sources: {
+      ingestionMethod: string,
+      url: string
+    }[],
+    dependentVendorCount: number | string
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFourthPartyVendors
+
+`fourthParties.listFourthPartyVendors`
+
+List fourth party vendors
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.fourthParties.listFourthPartyVendors({ fourthPartyId: 'example', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fourthPartyId` | `string` | Yes | — |
+| `residualRiskLevelMatchesAny` | `(CRITICAL \| HIGH \| LOW \| MEDIUM \| UNSCORED)[]` | No | — |
+| `inherentRiskLevelMatchesAny` | `(CRITICAL \| HIGH \| LOW \| MEDIUM \| UNSCORED)[]` | No | — |
+| `pageCursor` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    vendorId: string,
+    name: string,
+    usage: {
+      sources: {
+        ingestionMethod: any,
+        url: any
+      }[],
+      locations: string[],
+      category: string | null,
+      purpose: string | null
+    }
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

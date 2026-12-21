@@ -1,0 +1,359 @@
+---
+title: "Vanta API: Controls"
+sidebarTitle: "Controls"
+description: "Vanta API reference for Controls: 5 `vanta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`controls.get`
+
+Get control by an ID
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.controls.get({ controlId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `controlId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `externalId` | `string \| null` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `domains` | `string[]` | Yes | — |
+| `owner` | `object \| null` | Yes | — |
+| `role` | `string \| null` | No | — |
+| `customFields` | `object[]` | Yes | — |
+| `creationDate` | `string \| null` | Yes | — |
+| `modificationDate` | `string \| null` | Yes | — |
+| `implementationDetails` | `string \| null` | No | — |
+| `numDocumentsPassing` | `number \| string` | Yes | — |
+| `numDocumentsTotal` | `number \| string` | Yes | — |
+| `numTestsPassing` | `number \| string` | Yes | — |
+| `numTestsTotal` | `number \| string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `note` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id: string,
+  displayName: string,
+  emailAddress: string
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  label: string,
+  value: string | string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`controls.list`
+
+List controls
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.controls.list({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `frameworkMatchesAny` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    externalId: string | null,
+    name: string,
+    description: string,
+    source: string,
+    domains: string[],
+    owner: {
+      id: string,
+      displayName: string,
+      emailAddress: string
+    } | null,
+    customFields: {
+      label: string,
+      value: any | any
+    }[],
+    creationDate: string | null,
+    modificationDate: string | null
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeactivatedControls
+
+`controls.listDeactivatedControls`
+
+List deactivated controls
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.controls.listDeactivatedControls({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    externalId: string | null,
+    name: string,
+    description: string,
+    source: string,
+    domains: string[],
+    owner: {
+      id: string,
+      displayName: string,
+      emailAddress: string
+    } | null,
+    customFields: {
+      label: string,
+      value: any | any
+    }[],
+    creationDate: string | null,
+    modificationDate: string | null,
+    frameworks: {
+      id: string,
+      displayName: string,
+      shorthandName: string,
+      sections: any[]
+    }[],
+    deactivationReason: string | null
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocumentsForControl
+
+`controls.listDocumentsForControl`
+
+List a control's documents
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.controls.listDocumentsForControl({ controlId: 'example', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `controlId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    ownerId: string | null,
+    category: string,
+    description: string,
+    isSensitive: boolean,
+    title: string,
+    uploadStatus: string,
+    uploadStatusDate: string | null,
+    url: string | null
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTestsForControl
+
+`controls.listTestsForControl`
+
+List a control's tests
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.controls.listTestsForControl({ controlId: 'example', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `controlId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    name: string,
+    lastTestRunDate: string,
+    latestFlipDate: string | null,
+    description: string,
+    failureDescription: string,
+    remediationDescription: string,
+    version: {
+      minor: number | string,
+      major: number | string
+    },
+    category: string,
+    integrations: string[],
+    status: string,
+    deactivatedStatusInfo: {
+      isDeactivated: boolean,
+      deactivatedReason: string | null,
+      lastUpdatedDate: string | null
+    },
+    remediationStatusInfo: {
+      status: string,
+      soonestRemediateByDate: string | null,
+      itemCount: number | string
+    },
+    owner: {
+      id: string,
+      displayName: string,
+      emailAddress: string
+    } | null
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

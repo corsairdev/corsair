@@ -1,0 +1,247 @@
+---
+title: "Vanta API: Task Requirement Sets"
+sidebarTitle: "Task Requirement Sets"
+description: "Vanta API reference for Task Requirement Sets: 3 `vanta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`taskRequirementSets.get`
+
+Get task requirement set by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.taskRequirementSets.get({ requirementSetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requirementSetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `isReusable` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `taskRequirements` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="taskRequirements full type">
+
+```text
+{
+  onboarding: {
+    policyAcceptance: {
+      required: boolean
+    } | {
+      required: boolean,
+      acceptAll: boolean
+    } | {
+      required: boolean,
+      acceptAll: boolean,
+      policyTypes: string[]
+    },
+    backgroundCheck: {
+      required: boolean
+    } | {
+      required: boolean,
+      cutoffDate: string | null
+    },
+    securityTraining: {
+      required: boolean
+    } | {
+      required: boolean,
+      requiredCategories: string[],
+      requirementIds: string[]
+    },
+    deviceMonitoring: {
+      required: boolean
+    } | {
+      required: boolean,
+      installPrompt: string
+    },
+    custom: {
+      required: boolean
+    } | {
+      required: boolean,
+      requirements: {
+        id: any,
+        effectiveDate: any | null
+      }[]
+    }
+  },
+  offboarding: {
+    accountDeactivation: {
+      required: boolean
+    } | {
+      required: boolean,
+      accounts: {
+        deactivateAll: any
+      } | {
+        deactivateAll: any,
+        accountIds: any
+      }
+    },
+    custom: {
+      required: boolean
+    } | {
+      required: boolean,
+      requirements: {
+        id: any,
+        effectiveDate: any | null
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taskRequirementSets.list`
+
+List task requirement sets
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.taskRequirementSets.list({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `reusable` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    name: string,
+    description: string | null,
+    isReusable: boolean,
+    createdAt: string,
+    updatedAt: string,
+    taskRequirements: {
+      onboarding: {
+        policyAcceptance: any | any | any,
+        backgroundCheck: any | any,
+        securityTraining: any | any,
+        deviceMonitoring: any | any,
+        custom: any | any
+      },
+      offboarding: {
+        accountDeactivation: any | any,
+        custom: any | any
+      }
+    }
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomRequirements
+
+`taskRequirementSets.listCustomRequirements`
+
+List custom requirements
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.taskRequirementSets.listCustomRequirements({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `requirementType` | `ONBOARDING \| OFFBOARDING` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    title: string,
+    requirementType: string,
+    ownerType: string,
+    textInputLabel: string | null,
+    fileInputLabel: string | null,
+    instructions: string | null,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

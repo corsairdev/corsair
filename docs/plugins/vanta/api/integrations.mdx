@@ -1,0 +1,194 @@
+---
+title: "Vanta API: Integrations"
+sidebarTitle: "Integrations"
+description: "Vanta API reference for Integrations: 4 `vanta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`integrations.get`
+
+Get a connected integration
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.integrations.get({ integrationId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | — |
+| `displayName` | `string` | Yes | — |
+| `resourceKinds` | `string[]` | Yes | — |
+| `connections` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  connectionId: string,
+  isDisabled: boolean,
+  connectionErrorMessage: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResourceKindDetails
+
+`integrations.getResourceKindDetails`
+
+Get details for resource kind
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.integrations.getResourceKindDetails({ integrationId: 'example', resourceKind: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | — |
+| `resourceKind` | `string` | Yes | — |
+| `connectionId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | — |
+| `resourceKind` | `string` | Yes | — |
+| `isScopable` | `boolean` | Yes | — |
+| `canUpdateDescription` | `boolean` | Yes | — |
+| `canUpdateOwner` | `boolean` | Yes | — |
+| `numResources` | `number \| string` | Yes | — |
+| `numInScope` | `number \| string` | Yes | — |
+| `numOwned` | `number \| string` | Yes | — |
+| `numWithDescription` | `number \| string` | Yes | — |
+
+
+
+---
+
+## list
+
+`integrations.list`
+
+List connected integrations
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.integrations.list({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    integrationId: string,
+    displayName: string,
+    resourceKinds: string[],
+    connections: {
+      connectionId: string,
+      isDisabled: boolean,
+      connectionErrorMessage: string | null
+    }[]
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResourceKindSummaries
+
+`integrations.listResourceKindSummaries`
+
+List integration resource kinds
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.integrations.listResourceKindSummaries({ integrationId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  integrationId: string,
+  resourceKind: string,
+  isScopable: boolean,
+  canUpdateDescription: boolean,
+  canUpdateOwner: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,370 @@
+---
+title: "Vanta API: People"
+sidebarTitle: "People"
+description: "Vanta API reference for People: 2 `vanta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`people.get`
+
+Get person by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.people.get({ personId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `emailAddress` | `string` | Yes | — |
+| `employment` | `object` | Yes | — |
+| `leaveInfo` | `object \| null` | Yes | — |
+| `groupIds` | `string[]` | Yes | — |
+| `name` | `object` | Yes | — |
+| `sources` | `object` | Yes | — |
+| `tasksSummary` | `object` | Yes | — |
+| `programScopeIds` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employment full type">
+
+```text
+{
+  status: string,
+  startDate: string,
+  jobTitle: string | null,
+  endDate: string | null
+}
+```
+</Accordion>
+
+<Accordion title="leaveInfo full type">
+
+```text
+{
+  startDate: string,
+  endDate: string | null,
+  status: string
+} | null
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  first: string | null,
+  last: string | null,
+  display: string
+}
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  employment: {
+    endDate: {
+      type: string
+    } | {
+      type: string
+    } | {
+      integrationId: string,
+      resourceId: string | null,
+      type: string
+    },
+    startDate: {
+      type: string
+    } | {
+      type: string
+    } | {
+      integrationId: string,
+      resourceId: string | null,
+      type: string
+    }
+  },
+  emailAddress: {
+    type: string
+  } | {
+    type: string
+  } | {
+    integrationId: string,
+    resourceId: string | null,
+    type: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tasksSummary full type">
+
+```text
+{
+  details: {
+    completeTrainings: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null,
+      incompleteTrainings: {
+        name: string
+      }[],
+      completedTrainings: {
+        name: string
+      }[]
+    },
+    acceptPolicies: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null,
+      unacceptedPolicies: {
+        name: string
+      }[],
+      acceptedPolicies: {
+        name: string
+      }[]
+    },
+    completeCustomTasks: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null,
+      incompleteCustomTasks: {
+        name: string
+      }[],
+      completedCustomTasks: {
+        name: string
+      }[]
+    },
+    completeOffboardingCustomTasks: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null,
+      incompleteCustomOffboardingTasks: {
+        name: string
+      }[],
+      completedCustomOffboardingTasks: {
+        name: string
+      }[]
+    },
+    installDeviceMonitoring: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null
+    },
+    completeBackgroundChecks: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null
+    }
+  },
+  status: string,
+  dueDate: string | null,
+  completionDate: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`people.list`
+
+List people
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.people.list({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `tasksSummaryStatusMatchesAny` | `(COMPLETE \| DUE_SOON \| NONE \| OFFBOARDING_COMPLETE \| OFFBOARDING_DUE_SOON \| OFFBOARDING_OVERDUE \| OVERDUE \| PAUSED)[]` | No | — |
+| `taskTypeMatchesAny` | `(COMPLETE_TRAININGS \| ACCEPT_POLICIES \| COMPLETE_CUSTOM_TASKS \| COMPLETE_CUSTOM_OFFBOARDING_TASKS \| INSTALL_DEVICE_MONITORING \| COMPLETE_BACKGROUND_CHECKS)[]` | No | — |
+| `taskStatusMatchesAny` | `(COMPLETE \| DUE_SOON \| OVERDUE \| NONE)[]` | No | — |
+| `emailAndNameFilter` | `string` | No | — |
+| `groupIdsMatchesAny` | `string[]` | No | — |
+| `employmentStatus` | `UPCOMING \| CURRENT \| ON_LEAVE \| INACTIVE \| FORMER` | No | — |
+| `frameworkIdMatchesAny` | `string[]` | No | — |
+| `programScopeIdMatchesAny` | `string[]` | No | — |
+| `businessUnitIdMatchesAny` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    userId: string | null,
+    emailAddress: string,
+    employment: {
+      status: string,
+      startDate: string,
+      jobTitle: string | null,
+      endDate: string | null
+    },
+    leaveInfo: {
+      startDate: string,
+      endDate: string | null,
+      status: string
+    } | null,
+    groupIds: string[],
+    name: {
+      first: string | null,
+      last: string | null,
+      display: string
+    },
+    sources: {
+      employment: {
+        endDate: any | any | any,
+        startDate: any | any | any
+      },
+      emailAddress: {
+        type: any
+      } | {
+        type: any
+      } | {
+        integrationId: any,
+        resourceId: any | null,
+        type: any
+      }
+    },
+    tasksSummary: {
+      details: {
+        completeTrainings: {
+          taskType: any,
+          status: any,
+          dueDate: any | null,
+          completionDate: any | null,
+          disabled: any | null,
+          incompleteTrainings: any,
+          completedTrainings: any
+        },
+        acceptPolicies: {
+          taskType: any,
+          status: any,
+          dueDate: any | null,
+          completionDate: any | null,
+          disabled: any | null,
+          unacceptedPolicies: any,
+          acceptedPolicies: any
+        },
+        completeCustomTasks: {
+          taskType: any,
+          status: any,
+          dueDate: any | null,
+          completionDate: any | null,
+          disabled: any | null,
+          incompleteCustomTasks: any,
+          completedCustomTasks: any
+        },
+        completeOffboardingCustomTasks: {
+          taskType: any,
+          status: any,
+          dueDate: any | null,
+          completionDate: any | null,
+          disabled: any | null,
+          incompleteCustomOffboardingTasks: any,
+          completedCustomOffboardingTasks: any
+        },
+        installDeviceMonitoring: {
+          taskType: any,
+          status: any,
+          dueDate: any | null,
+          completionDate: any | null,
+          disabled: any | null
+        },
+        completeBackgroundChecks: {
+          taskType: any,
+          status: any,
+          dueDate: any | null,
+          completionDate: any | null,
+          disabled: any | null
+        }
+      },
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null
+    }
+  }[],
+  pageInfo: {
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
