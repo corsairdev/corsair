@@ -1,0 +1,256 @@
+displayName: Tuya
+domain: tuya.com
+category: other
+description: "Control Tuya Smart and Smart Life devices through Tuya Cloud. Find smart plugs, lights and sensors, read their status and manage homes, rooms, groups and scenes."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: Access Secret, placeholder: Client Secret from the Tuya cloud project overview }
+    client_id: { required: true, label: Access ID, placeholder: Client ID from the same project }
+    region: { required: true, label: Data center, placeholder: "us, us-east, eu, eu-west, in, sg or cn", example: eu }
+  check:
+    op: devices.list
+    paid: true
+    args: { page_size: 1 }
+factory:
+  note: |
+    **Tuya requires three fields.** The single-key example above is incomplete for Tuya. For tenant `acme`, set the Access Secret, Access ID and data center from the same project in one command.
+
+    ```bash
+    pnpm corsair setup --plugin=tuya --tenant=acme api_key="$TUYA_API_KEY" client_id="$TUYA_CLIENT_ID" region="$TUYA_REGION"
+    ```
+
+    Omit `--tenant=acme` in single-tenant mode. Setup saves each field separately. Avoid concurrent updates to the same account. If interrupted, run the full command again. Verify the saved account with the device read below before sending commands.
+overviewNote: |
+  ## Link your home
+
+  1. In [Tuya Cloud Development](https://platform.tuya.com/cloud/), create a project with the **Smart Home** development method. Pick the data center for your Tuya Smart or Smart Life account. For example, a US app account normally uses Western America. The region you enter in Corsair must match the project. Your project needs an active IoT Core plan.
+  2. Authorize IoT Core, Authorization Token Management and Smart Home Basic Service.
+  3. Open **Devices → Link App Account → Add App Account → Tuya App Account Authorization**. Scan the QR code with the app that owns your devices. Link only the devices you want Corsair to access. For control, grant device control permission.
+  4. Check **All Devices** in Tuya. In Corsair, enter the project's Access Secret as the API key, its Access ID as the client ID and its data center as the region. Personal Corsair Cloud connections can check the submitted credentials by requesting one device. CLI setup and SDK credential delivery only save the fields.
+  5. After setup or rotation, call `devices.list({ page_size: 1 })` on the intended tenant and account. Each read counts toward your Tuya quota. An empty list means the project is reachable but has no visible devices. Confirm the expected device is linked before sending a command.
+
+  | Tuya data center | Region |
+  | --- | --- |
+  | Western America | us |
+  | Eastern America | us-east |
+  | Central Europe | eu |
+  | Western Europe | eu-west |
+  | India | in |
+  | Singapore | sg |
+  | China | cn |
+
+  For a single default SDK account, pass all three options to `tuya({ key, clientId, region })`. For stored accounts, set `api_key`, `client_id` and `region` on each account. A project grants access to every device it can see. Use a separate project for each household.
+
+  ## Control a device
+
+  Call `devices.list` and choose the device by ID. On a full page, pass the final ID as `last_id` to read the next page. Call `devices.specification` to find supported codes and values. A plug might use `switch_1` and a bulb might use `switch_led`.
+
+  Confirm the device and intended action before calling `devices.sendCommands`. Read `devices.status` to verify the result. If a device lacks a standard command, check `devices.model` for writable properties, then use `devices.setProperties` and `devices.properties`. A command can affect a physical appliance. If a request times out, check the state before retrying.
+
+  ## Homes and project spaces
+
+  For a linked mobile app, start with `homes.linkedDevices`. Use the device's `uid` with `homes.list`, then call `rooms.list` with the home ID. You can also find the UID under **Devices → Link App Account** in Tuya.
+
+  For cloud project spaces, call `spaces.list`, then use a space ID with `devices.inSpaces`, `groups.list` or `rules.list`. A home ID and a space ID belong to different APIs. The `scenes`, `automations` and `timers` operations require the legacy Smart Home Scene Linkage service. Check your project's **Service API** tab for access.
+
+  ## Private fields
+
+  Device, home and room inventory calls omit local keys, IP addresses, hardware UUIDs and precise locations. To retrieve private fields for one device or home, grant only the operation you need.
+
+  - `devices.revealLocalKey` returns a device's local key, which can grant control over it on the local network.
+  - `devices.revealNetworkAndLocation` returns the IP address, hardware UUID and coordinates if available. It excludes the local key.
+  - `homes.revealLocation` returns the home's place name and coordinates if available.
+
+  Corsair treats each disclosure as `destructive` because it cannot be undone. Read-only callers cannot run these operations. In open mode they are allowed unless you deny them in `permissions.overrides`. Keep the results out of logs and agent transcripts.
+
+examples:
+  read:
+    path: devices.list
+    title: Verify the saved account by listing one device
+    args: { page_size: 1 }
+  write:
+    path: devices.sendCommands
+    title: Turn off a plug that supports switch_1
+    args: { device_id: my_plug, commands: [{ code: switch_1, value: false }] }
+apiExamples:
+  automations.create:
+    args: {"home_id": 1001, "name": "Lights off", "background": "https://images.tuyacn.com/smart/rule/cover/sport.png", "actions": [{"entity_id": "plug", "action_executor": "dpIssue", "executor_property": {"switch_1": false}}], "conditions": [{"entity_type": 1, "entity_id": "plug", "display": {"code": "switch_1", "operator": "==", "value": true}, "order_num": 1}], "match_type": 1}
+  automations.delete:
+    args: {"home_id": 1001, "automation_id": "item1"}
+  automations.get:
+    args: {"home_id": 1001, "automation_id": "item1"}
+  automations.list:
+    args: {"home_id": 1001}
+  automations.setEnabled:
+    args: {"home_id": 1001, "automation_id": "item1", "enabled": false}
+  automations.update:
+    args: {"home_id": 1001, "automation_id": "item1", "name": "Lights off", "background": "https://images.tuyacn.com/smart/rule/cover/sport.png", "actions": [{"entity_id": "plug", "action_executor": "dpIssue", "executor_property": {"switch_1": false}}], "conditions": [{"entity_type": 1, "entity_id": "plug", "display": {"code": "switch_1", "operator": "==", "value": true}, "order_num": 1}], "match_type": 1}
+  categories.functions:
+    args: {"category": "cz"}
+  categories.list:
+    args: {}
+  categories.status:
+    args: {"category": "cz"}
+  devices.batchGet:
+    args: {"device_ids": ["plug"]}
+  devices.batchStatus:
+    args: {"device_ids": ["plug", "lamp"]}
+  devices.desiredProperties:
+    args: {"device_id": "plug"}
+  devices.firmware:
+    args: {"device_id": "plug"}
+  devices.firmwareProgress:
+    args: {"device_id": "plug", "channel": 0}
+  devices.functions:
+    args: {"device_id": "plug"}
+  devices.get:
+    args: {"device_id": "plug"}
+  devices.inSpaces:
+    args: {"space_ids": ["3003"], "is_recursion": true}
+  devices.list:
+    args: {"page_size": 10, "categories": ["cz", "dj"], "last_id": "previous"}
+  devices.logs:
+    args: {"device_id": "plug", "start_time": 1735689600000, "end_time": 1735693200000, "types": [5, 7]}
+  devices.model:
+    args: {"device_id": "plug"}
+  devices.properties:
+    args: {"device_id": "plug", "codes": ["switch_1"]}
+  devices.rename:
+    args: {"device_id": "plug", "name": "Desk plug"}
+  devices.reportLogs:
+    args: {"device_id": "plug", "start_time": 1735689600000, "end_time": 1735693200000, "codes": ["switch_1"]}
+  devices.revealLocalKey:
+    args: {"device_id": "plug"}
+  devices.revealNetworkAndLocation:
+    args: {"device_id": "plug"}
+  devices.runAction:
+    args: {"device_id": "plug", "code": "set_mode", "input_params": {"mode": "eco"}}
+  devices.sendCommands:
+    args: {"device_id": "plug", "commands": [{"code": "switch_1", "value": false}]}
+  devices.setDesiredProperties:
+    args: {"device_id": "plug", "properties": {"switch_1": false}, "duration": 30}
+  devices.setProperties:
+    args: {"device_id": "plug", "properties": {"switch_1": false}}
+  devices.signal:
+    args: {"device_id": "plug", "device_type": "WiFi"}
+  devices.specification:
+    args: {"device_id": "plug"}
+  devices.state:
+    args: {"device_id": "plug"}
+  devices.status:
+    args: {"device_id": "plug"}
+  devices.subDevices:
+    args: {"device_id": "gateway"}
+  groups.addDevices:
+    args: {"group_id": "4004", "device_ids": ["plug"]}
+  groups.create:
+    args: {"space_id": "3003", "group_name": "Lamps", "device_ids": ["plug"]}
+  groups.delete:
+    args: {"group_id": "4004"}
+  groups.devices:
+    args: {"group_id": "4004"}
+  groups.forDevice:
+    args: {"device_id": "plug"}
+  groups.get:
+    args: {"group_id": "4004"}
+  groups.list:
+    args: {"space_id": "3003"}
+  groups.properties:
+    args: {"group_id": "4004"}
+  groups.removeDevices:
+    args: {"group_id": "4004", "device_ids": ["plug"]}
+  groups.setProperties:
+    args: {"group_id": "4004", "properties": {"switch_1": false}}
+  groups.status:
+    args: {"group_id": "4004"}
+  groups.task:
+    args: {"group_id": "4004", "task_id": "task1"}
+  groups.update:
+    args: {"group_id": "4004", "group_name": "Lamps"}
+  homes.create:
+    args: {"uid": "user1", "home": {"name": "Home"}, "rooms": ["Office"]}
+  homes.delete:
+    args: {"home_id": 1001}
+  homes.devices:
+    args: {"home_id": 1001}
+  homes.get:
+    args: {"home_id": 1001}
+  homes.linkedDevices:
+    args: {"size": 10}
+  homes.list:
+    args: {"uid": "user1"}
+  homes.members:
+    args: {"home_id": 1001}
+  homes.revealLocation:
+    args: {"home_id": 1001}
+  homes.update:
+    args: {"home_id": 1001, "name": "Home"}
+  homes.userDevices:
+    args: {"uid": "user1", "from": "home", "page_no": 1, "page_size": 10}
+  rooms.addDevices:
+    args: {"home_id": 1001, "room_id": 2002, "device_ids": ["plug"]}
+  rooms.create:
+    args: {"home_id": 1001, "name": "Office"}
+  rooms.delete:
+    args: {"home_id": 1001, "room_id": 2002}
+  rooms.devices:
+    args: {"home_id": 1001, "room_id": 2002}
+  rooms.list:
+    args: {"home_id": 1001}
+  rooms.removeDevices:
+    args: {"home_id": 1001, "room_id": 2002, "device_ids": ["plug"]}
+  rooms.rename:
+    args: {"home_id": 1001, "room_id": 2002, "name": "Office"}
+  rooms.replaceDevices:
+    args: {"home_id": 1001, "room_id": 2002, "device_ids": ["plug"]}
+  rules.create:
+    args: {"space_id": "3003", "name": "Lights off", "decision_expr": "or", "actions": [{"entity_id": "plug", "action_executor": "device_issue", "executor_property": {"function_code": "switch_1", "function_value": false}}], "type": "scene"}
+  rules.delete:
+    args: {"space_id": "3003", "rule_ids": ["rule1"]}
+  rules.get:
+    args: {"rule_id": "rule1"}
+  rules.list:
+    args: {"space_id": "3003"}
+  rules.setEnabled:
+    args: {"space_id": "3003", "rule_ids": ["rule2"], "enabled": false}
+  rules.trigger:
+    args: {"rule_id": "rule1"}
+  rules.update:
+    args: {"space_id": "3003", "name": "Lights off", "decision_expr": "or", "actions": [{"entity_id": "plug", "action_executor": "device_issue", "executor_property": {"function_code": "switch_1", "function_value": false}}], "rule_id": "rule1"}
+  scenes.backgrounds:
+    args: {}
+  scenes.create:
+    args: {"home_id": 1001, "name": "Lights off", "background": "https://images.tuyacn.com/smart/rule/cover/sport.png", "actions": [{"entity_id": "plug", "action_executor": "dpIssue", "executor_property": {"switch_1": false}}]}
+  scenes.delete:
+    args: {"home_id": 1001, "scene_id": "item1"}
+  scenes.list:
+    args: {"home_id": 1001}
+  scenes.trigger:
+    args: {"home_id": 1001, "scene_id": "item1"}
+  scenes.update:
+    args: {"home_id": 1001, "scene_id": "item1", "name": "Lights off", "background": "https://images.tuyacn.com/smart/rule/cover/sport.png", "actions": [{"entity_id": "plug", "action_executor": "dpIssue", "executor_property": {"switch_1": false}}]}
+  spaces.create:
+    args: {"name": "Lab"}
+  spaces.delete:
+    args: {"space_id": "3003"}
+  spaces.get:
+    args: {"space_id": "3003"}
+  spaces.isChild:
+    args: {"parent_id": 3003, "child_id": 3004}
+  spaces.list:
+    args: {"page_size": 10}
+  spaces.resources:
+    args: {"space_id": "3003"}
+  spaces.update:
+    args: {"space_id": "3003", "name": "Lab"}
+  timers.create:
+    args: {"device_id": "plug", "category": "night", "loops": "1111111", "time_zone": "+00:00", "timezone_id": "Etc/UTC", "instruct": [{"time": "22:00", "functions": [{"code": "switch_1", "value": false}]}]}
+  timers.delete:
+    args: {"device_id": "plug", "category": "night", "group_id": "timer1"}
+  timers.list:
+    args: {"device_id": "plug"}
+  timers.setEnabled:
+    args: {"device_id": "plug", "category": "night", "group_id": "timer1", "enabled": false}
+  timers.update:
+    args: {"device_id": "plug", "category": "night", "loops": "1111111", "time_zone": "+00:00", "timezone_id": "Etc/UTC", "instruct": [{"time": "22:00", "functions": [{"code": "switch_1", "value": false}]}], "group_id": "timer1"}

@@ -1,0 +1,299 @@
+---
+title: "Checkly API: Accounts"
+sidebarTitle: "Accounts"
+description: "Checkly API reference for Accounts: 4 `checkly.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Checkly API reference](/plugins/checkly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## current
+
+`accounts.current`
+
+Fetch current account details.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkly.api.accounts.current({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `runtimeId` | `string \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `planDisplayName` | `string \| null` | No | — |
+| `addons` | `object \| null` | No | — |
+| `alertSettings` | `Record<string, JsonValue> \| null` | No | — |
+| `features` | `string[] \| null` | No | — |
+| `integrations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addons full type">
+
+```text
+{
+  communicate?: {
+    tier?: string | null,
+    tierDisplayName?: string | null
+  } | null,
+  resolve?: {
+    tier?: string | null,
+    tierDisplayName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+(
+  {
+    type: string,
+    connected?: boolean | null,
+    entitled?: boolean | null
+  } | {
+    type: string,
+    connected?: boolean | null,
+    entitled?: boolean | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## entitlements
+
+`accounts.entitlements`
+
+Fetch current account entitlements.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkly.api.accounts.entitlements({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string \| null` | No | — |
+| `planDisplayName` | `string \| null` | No | — |
+| `addons` | `object \| null` | No | — |
+| `locations` | `object \| null` | No | — |
+| `entitlements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addons full type">
+
+```text
+{
+  communicate?: {
+    tier?: string | null,
+    tierDisplayName?: string | null
+  } | null,
+  resolve?: {
+    tier?: string | null,
+    tierDisplayName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  all: {
+    id: string,
+    name: string,
+    available?: boolean | null
+  }[],
+  maxPerCheck?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entitlements full type">
+
+```text
+{
+  key: string,
+  name: string,
+  description?: string | null,
+  type: string,
+  enabled?: boolean | null,
+  quantity?: number | string | null,
+  requiredPlan?: string | null,
+  requiredPlanDisplayName?: string | null,
+  requiredAddon?: {
+    name: string,
+    displayName?: string | null,
+    tier?: string | null,
+    tierDisplayName?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+Fetch user accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkly.api.accounts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  runtimeId?: string | null,
+  plan?: string | null,
+  planDisplayName?: string | null,
+  addons?: {
+    communicate?: {
+      tier?: string | null,
+      tierDisplayName?: string | null
+    } | null,
+    resolve?: {
+      tier?: string | null,
+      tierDisplayName?: string | null
+    } | null
+  } | null,
+  alertSettings?: Record<string, JsonValue> | null,
+  features?: string[] | null,
+  integrations?: (
+    {
+      type: string,
+      connected?: boolean | null,
+      entitled?: boolean | null
+    } | {
+      type: string,
+      connected?: boolean | null,
+      entitled?: boolean | null
+    }
+  )[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## members
+
+`accounts.members`
+
+List current account members and pending invites.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkly.api.accounts.members({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | — |
+| `type` | `member \| invite` | No | — |
+| `role` | `OWNER \| ADMIN \| READ_WRITE \| READ_RUN \| READ_ONLY` | No | — |
+| `status` | `ACTIVE \| PENDING \| EXPIRED` | No | — |
+| `limit` | `number` | No | — |
+| `nextId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `length` | `number \| string \| null` | No | — |
+| `nextId` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+(
+  {
+    type: string,
+    accountId?: string | null,
+    userId?: string | null,
+    name: string | null,
+    email?: string | null,
+    role?: string | null,
+    customRole?: {
+      id: string,
+      name: string
+    } | null | null,
+    status?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    isSupportMembership?: boolean | null,
+    ssoEnabled?: boolean | null,
+    mfaEnabled?: boolean | null
+  } | {
+    type: string,
+    id?: string | null,
+    accountId?: string | null,
+    email?: string | null,
+    role?: string | null,
+    customRole?: {
+      id: string,
+      name: string
+    } | null | null,
+    status?: string | null,
+    inviterEmail?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    expiresAt?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

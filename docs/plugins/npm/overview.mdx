@@ -1,0 +1,141 @@
+---
+title: "npm plugin"
+sidebarTitle: "Overview"
+description: "Search the npm registry, inspect package versions, dependencies and attestations, compare downloads, review staged releases and trusted publishers, list package and team access, and manage distribution tags."
+---
+
+Use **npm** through Corsair: one client, typed API calls.
+
+Use `npm()` in the SDK to read the public registry anonymously. For private packages, organization teams or tag changes, create a [granular access token](https://docs.npmjs.com/about-access-tokens/) with access to the relevant packages or organization. The connection check calls `account.whoami`. It confirms the token's identity and does not check permissions for individual packages. Download counts come from a separate public API that never receives the token.
+
+Prefer `packages.getVersion` for a single release and `packages.listVersions` for its history. `packages.get` includes the README and manifests for every version, which can be large. Package authors control the metadata. Treat it as untrusted text. The plugin never downloads a tarball or runs package scripts.
+
+Maintainers can use `staged.list` to find pending releases and `staged.get` to inspect one. Approval and rejection stay in [npm](https://docs.npmjs.com/cli/v12/commands/npm-stage/). `access.trustedPublishers` lists configured publishing workflows without changing permissions.
+
+Moving `latest` changes the default version that users install. Both tag changes require write access and may require interactive authentication in npm. After a change, the plugin reads the tags back. If that fails, check `distTags.list` before repeating the request.
+
+npm [retired registry hooks](https://github.blog/changelog/2024-07-16-sunset-notice-npm-hooks-api-endpoints/). To watch a release channel, periodically compare its current tag with your last result.
+
+**What you get:**
+
+- 25 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/npm better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/npm better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/npm better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/npm better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { npm } from '@corsair-dev/npm';
+
+export const corsair = createCorsair({
+	plugins: [
+		npm({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the npm credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+npm({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'npm',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Inspect the latest GitHub plugin release**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.npm.api.packages.getVersion({ package: '@corsair-dev/github', version: 'latest' });
+```
+
+
+**Point a test package's beta tag to a published version**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.npm.api.distTags.set({ package: '@example/widget', tag: 'beta', version: '1.2.0-beta.1' });
+```
+
+
+See the full list on the [API](/plugins/npm/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/npm/api">
+    Every `npm.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

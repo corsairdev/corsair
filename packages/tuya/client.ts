@@ -1,0 +1,233 @@
+import { createHash, createHmac, randomUUID } from 'node:crypto';
+import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { z } from 'zod';
+import { failure } from './error-handlers';
+
+// Tuya's data centers have distinct signing endpoints. Never accept an arbitrary origin.
+const origins = new Map([
+	['cn', 'https://openapi.tuyacn.com'],
+	['us', 'https://openapi.tuyaus.com'],
+	['us-east', 'https://openapi-ueaz.tuyaus.com'],
+	['eu', 'https://openapi.tuyaeu.com'],
+	['eu-west', 'https://openapi-weaz.tuyaeu.com'],
+	['in', 'https://openapi.tuyain.com'],
+	['sg', 'https://openapi-sg.iotbing.com'],
+]);
+const regionNames = new Map([
+	['china', 'cn'],
+	['western america', 'us'],
+	['eastern america', 'us-east'],
+	['central europe', 'eu'],
+	['western europe', 'eu-west'],
+	['india', 'in'],
+	['singapore', 'sg'],
+]);
+const field = z
+	.string()
+	.trim()
+	.regex(/^[!-~]+$/);
+export const credentials = z.object({
+	secret: field,
+	clientId: field,
+	region: z.string().trim().toLowerCase().min(1),
+});
+type Project = z.infer<typeof credentials>;
+export type Request = {
+	path: string;
+	method?: 'POST' | 'PUT' | 'DELETE';
+	query?: Record<string, string | number | boolean | undefined>;
+	body?: object;
+};
+
+function decode(key: string) {
+	try {
+		return credentials.parse(JSON.parse(key));
+	} catch {
+		throw new AuthMissingError('tuya', 'api_key');
+	}
+}
+
+function sha256(data: string) {
+	return createHash('sha256').update(data).digest('hex');
+}
+
+function retryDelay(value: string | null) {
+	if (!value) return undefined;
+	const delay = /^\d+$/.test(value)
+		? Number(value) * 1000
+		: Date.parse(value) - Date.now();
+	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
+}
+
+const responseSchema = z.object({
+	success: z.boolean(),
+	code: z.union([z.number(), z.string()]).optional(),
+	error_code: z.string().optional(),
+	// Only the caller knows whether to validate a token, a device list or an action result.
+	result: z.unknown().optional(),
+});
+
+async function signedRequest(
+	project: Project,
+	origin: string,
+	request: Request,
+	token = '',
+) {
+	const { clientId, secret } = project;
+	// Sign the decoded query. Tuya verifies the literal "=" padding on log cursors.
+	const entries = Object.entries(request.query ?? {})
+		.filter(([, v]) => v !== undefined)
+		.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+	const withQuery = (encode: (value: string) => string) =>
+		request.path +
+		(entries.length
+			? '?' + entries.map(([k, v]) => k + '=' + encode(String(v))).join('&')
+			: '');
+	const path = withQuery((v) => v);
+	const wirePath = withQuery((v) =>
+		encodeURIComponent(v).replaceAll('%2C', ','),
+	);
+	const body = request.body ? JSON.stringify(request.body) : '';
+	const method = request.method ?? (body ? 'POST' : 'GET');
+	const t = String(Date.now());
+	const nonce = randomUUID().replaceAll('-', '');
+	const canonical = [method, sha256(body), '', path].join('\n');
+	const sign = createHmac('sha256', secret)
+		.update(clientId + token + t + nonce + canonical)
+		.digest('hex')
+		.toUpperCase();
+	const caution =
+		method !== 'GET'
+			? ' Check device status before sending another command.'
+			: '';
+	let response: Response;
+	try {
+		response = await fetch(origin + wirePath, {
+			method,
+			body: body || undefined,
+			redirect: 'manual',
+			credentials: 'omit',
+			signal: AbortSignal.timeout(20000),
+			headers: {
+				client_id: clientId,
+				sign,
+				sign_method: 'HMAC-SHA256',
+				t,
+				nonce,
+				...(token ? { access_token: token } : {}),
+				'Content-Type': 'application/json',
+			},
+		});
+	} catch {
+		throw new Error('Tuya request failed.' + caution);
+	}
+	const parsed = responseSchema.safeParse(
+		await response.json().catch(() => undefined),
+	);
+	if (!response.ok || !parsed.success || !parsed.data.success) {
+		const raw = parsed.success
+			? (parsed.data.code ?? parsed.data.error_code)
+			: undefined;
+		const code = /^\d{1,9}$/.test(String(raw)) ? Number(raw) : undefined;
+		const [status, message] =
+			code === undefined
+				? ([502, 'Invalid Tuya response.'] as const)
+				: failure(code);
+		const reason =
+			code !== undefined
+				? 'Tuya ' + code + '. ' + message
+				: response.ok
+					? message
+					: 'Tuya returned HTTP ' + response.status + '.';
+		// The raw request carries signed headers, and failures can echo credentials and device data.
+		throw new ApiError(
+			{ url: origin, method },
+			{
+				url: origin,
+				status: response.ok ? status : response.status,
+				ok: false,
+				statusText: 'Tuya request failed',
+				body: { code },
+			},
+			reason + caution,
+			{ retryAfter: retryDelay(response.headers.get('retry-after')) },
+		);
+	}
+	return parsed.data.result;
+}
+
+const tokenSchema = z.object({
+	access_token: field,
+	expire_time: z.number().positive(),
+});
+type Token = { value: string; expires: number };
+const cache = new Map<string, Promise<Token>>();
+
+async function exchange(project: Project, origin: string): Promise<Token> {
+	const started = Date.now();
+	const result = await signedRequest(project, origin, {
+		path: '/v1.0/token',
+		query: { grant_type: 1 },
+	});
+	const parsed = tokenSchema.safeParse(result);
+	if (!parsed.success) throw new Error('Invalid Tuya token response.');
+	return {
+		value: parsed.data.access_token,
+		expires: started + (parsed.data.expire_time - 60) * 1000,
+	};
+}
+
+// Concurrent calls for one project share a token exchange, including during refresh.
+async function accessToken(
+	id: string,
+	project: Project,
+	origin: string,
+): Promise<Token> {
+	const previous = cache.get(id);
+	if (previous) {
+		const token = await previous;
+		if (token.expires > Date.now()) return token;
+		if (cache.get(id) !== previous) return accessToken(id, project, origin);
+	}
+	if (cache.size >= 128) {
+		const oldest = cache.keys().next().value;
+		if (oldest) cache.delete(oldest);
+	}
+	const pending = exchange(project, origin);
+	cache.set(id, pending);
+	try {
+		return await pending;
+	} catch (error) {
+		if (cache.get(id) === pending) cache.delete(id);
+		throw error;
+	}
+}
+
+export async function send(key: string, request: Request) {
+	const project = decode(key);
+	const region = project.region.replace(/ data center$/, '');
+	const origin = origins.get(regionNames.get(region) ?? region);
+	if (!origin)
+		throw new AuthMissingError(
+			'tuya',
+			'region',
+			'Use a Tuya data center name or cn, us, us-east, eu, eu-west, in or sg.',
+		);
+	const id = sha256(JSON.stringify([origin, project.clientId, project.secret]));
+	const token = await accessToken(id, project, origin);
+	const used = cache.get(id);
+	try {
+		return await signedRequest(project, origin, request, token.value);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError) ||
+			![1010, 1011, 1012].includes(error.body?.code)
+		)
+			throw error;
+		if (cache.get(id) === used) cache.delete(id);
+		if (request.method || request.body) throw error;
+		const fresh = await accessToken(id, project, origin);
+		return signedRequest(project, origin, request, fresh.value);
+	}
+}
