@@ -1,0 +1,87 @@
+displayName: Sinch
+domain: sinch.com
+category: chat
+description: "Send messages with Sinch Conversation API, manage conversations and contacts, inspect delivery and receive signed callbacks."
+recommendedAuth: api_key
+readmeAuthLine: "In Sinch Build, open Settings and create an access key for the project."
+connect:
+  fields:
+    api_key: {"required": true, "label": "Access key secret from Settings, Access keys"}
+    client_id: {"required": true, "label": "Access key ID from Settings, Access keys"}
+    project_id: {"required": true, "label": "Project ID from the Sinch dashboard", "example": "01H8MBH185PVNAHSQBR0000000"}
+    region: {"required": true, "label": "Conversation app region (us, eu or br)", "example": "us"}
+  check:
+    op: apps.listApps
+    args: {}
+overviewNote: |
+  In Sinch Build, open Settings and create an access key for the project. Set key to its secret and clientId to its ID. Copy projectId from the project overview and set region to us, eu or br to match the app. Use page_token for the next page when supplied. Connect lists project apps. Basic authentication uses the access key pair directly. Enable HMAC on the app callback. Save a unique webhook_signature per account. The plugin checks the SHA-256 HMAC over the raw body, nonce and timestamp within five minutes. Deduplicate by nonce before acting. Handlers receive the event type only. See the [API reference](https://developers.sinch.com/docs/conversation/api-reference/conversation).
+examples:
+  read:
+    path: apps.listApps
+    title: "List all apps for a given project."
+    args: {}
+apiExamples:
+  apps.listApps:
+    args: {}
+  messages.sendMessage:
+    args: {"body": {"app_id": "01H8MBH185PVNAHSQBR0000001", "recipient": {"contact_id": "01H8MBH185PVNAHSQBR0000002"}, "message": {"text_message": {"text": "Your order is ready."}}}}
+  messages.updateMessageMetadata:
+    args: {"message_id": "123456789", "body": {"metadata": "sample"}}
+  messages.getMessage:
+    args: {"message_id": "123456789"}
+  messages.listMessages:
+    args: {"page_size": 1}
+  messages.listMessagesByChannelIdentity:
+    args: {"body": {}}
+  apps.getApp:
+    args: {"app_id": "123456789"}
+  webhooks.listWebhooks:
+    args: {"app_id": "123456789"}
+  consents.getConsents:
+    args: {"app_id": "123456789", "list_type": "OPT_OUT_ALL", "page_size": 1}
+  consents.getConsentsAuditRecords:
+    args: {"app_id": "123456789", "identity": "123456789"}
+  capability.queryCapability:
+    args: {"body": {"app_id": "123456789", "recipient": {}}}
+  contacts.listContacts:
+    args: {"page_size": 1}
+  contacts.createContact:
+    args: {"body": {"channel_identities": [{"channel": "SMS", "identity": "123456789"}], "language": "AF"}}
+  contacts.getContact:
+    args: {"contact_id": "123456789"}
+  contacts.updateContact:
+    args: {"contact_id": "123456789", "body": {}}
+  contacts.mergeContact:
+    args: {"destination_id": "123456789", "body": {"source_id": "123456789"}}
+  contacts.getChannelProfile:
+    args: {"body": {"app_id": "123456789", "recipient": {}, "channel": "MESSENGER"}}
+  contacts.listIdentityConflicts:
+    args: {"page_size": 1}
+  conversations.listConversations:
+    args: {"page_size": 1}
+  conversations.createConversation:
+    args: {"body": {"app_id": "123456789", "contact_id": "123456789"}}
+  conversations.getConversation:
+    args: {"conversation_id": "123456789"}
+  conversations.updateConversation:
+    args: {"conversation_id": "123456789", "body": {}}
+  conversations.listRecentConversations:
+    args: {"app_id": "123456789", "page_size": 1}
+  events.injectEvent:
+    args: {"conversation_id": "123456789", "body": {"accept_time": "sample"}}
+  events.sendEvent:
+    args: {"body": {"app_id": "123456789", "event": {}, "recipient": {}}}
+  transcoding.transcodeMessage:
+    args: {"body": {"app_id": "123456789", "app_message": {}, "channels": ["SMS"]}}
+  webhooks.createWebhook:
+    args: {"body": {"app_id": "123456789", "target": "sample"}}
+  webhooks.getWebhook:
+    args: {"webhook_id": "123456789"}
+  webhooks.updateWebhook:
+    args: {"webhook_id": "123456789", "body": {"target": "sample"}}
+  projectSettings.getSettings:
+    args: {}
+  projectSettings.createSettings:
+    args: {"body": {}}
+  projectSettings.updateSettings:
+    args: {"body": {}}
