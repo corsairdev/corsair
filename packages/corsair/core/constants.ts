@@ -1140,6 +1140,7 @@ export const BaseProviders = [
 	'posthog',
 	'postman',
 	'printify',
+	'printnode',
 	'prisma',
 	'processstreet',
 	'procore',
@@ -2756,6 +2757,7 @@ export const ProviderDisplayNames = {
 	posthog: 'PostHog',
 	postman: 'Postman',
 	printify: 'Printify',
+	printnode: 'PrintNode',
 	prisma: 'Prisma',
 	processstreet: 'Process Street',
 	procore: 'Procore',
@@ -4379,6 +4381,7 @@ export type AllProviders =
 	| 'posthog'
 	| 'postman'
 	| 'printify'
+	| 'printnode'
 	| 'prisma'
 	| 'processstreet'
 	| 'procore'
