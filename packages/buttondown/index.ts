@@ -32,6 +32,8 @@ export type ButtondownPluginOptions = {
 	key?: string;
 	/** The Buttondown signing secret for the default tenant. */
 	webhookSecret?: string;
+	/** With Hub configured, allow direct removal only of these manually managed Buttondown receiver IDs. */
+	manualWebhookIds?: readonly string[];
 	hooks?: ButtondownPlugin<ButtondownPluginOptions>['hooks'];
 	webhookHooks?: ButtondownPlugin<ButtondownPluginOptions>['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;

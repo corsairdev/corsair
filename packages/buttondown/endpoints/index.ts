@@ -19,6 +19,19 @@ function operation<K extends Id>(
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
 		if (!input.success) throw new Error('Invalid Buttondown ' + id + ' input');
+		// Hub stores its receiver IDs outside this plugin. Only the application can
+		// identify manual receivers here. Hub removal uses the subscription contract.
+		if (id === 'webhooks.remove' && 'hub' in ctx && ctx.hub) {
+			const manual = ctx.options.manualWebhookIds;
+			if (
+				!Array.isArray(manual) ||
+				!('id' in input.data) ||
+				!manual.includes(input.data.id)
+			)
+				throw new Error(
+					'Manage registered Buttondown receivers through Hub. Only explicitly listed manual receivers can be removed directly.',
+				);
+		}
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);

@@ -360,3 +360,26 @@ it('validates and forwards each attachment ID when filtering emails', async () =
 	);
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+
+it('limits direct webhook removal on Hub clients to explicitly listed manual receivers', async () => {
+	const options = { key, manualWebhookIds: ['web_manual'] };
+	const hub = {
+		projectApiKey: 'ck_prod_' + randomBytes(24).toString('hex'),
+		signingSecret: randomBytes(32).toString('hex'),
+	};
+	const connected = createCorsair({ plugins: [buttondown(options)], hub })
+		.buttondown.api;
+	const remove = connected.webhooks.remove;
+	await expect(remove({ id: 'web_hub' })).rejects.toThrow(/through Hub/);
+	const standard = createCorsair({ plugins: [buttondown({ key })], hub })
+		.buttondown.api;
+	await expect(standard.webhooks.remove({ id: 'web_manual' })).rejects.toThrow(
+		/through Hub/,
+	);
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await expect(remove({ id: 'web_manual' })).resolves.toBeNull();
+	expect(
+		mock.mock.calls.filter(([, init]) => init?.method === 'DELETE'),
+	).toHaveLength(1);
+});

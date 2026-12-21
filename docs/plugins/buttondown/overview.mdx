@@ -16,7 +16,7 @@ See the [Buttondown API reference](https://docs.buttondown.com/openapi.json).
 
 When posting a [comment](https://docs.buttondown.com/api-comment-create), provide the email’s `email_id` or the parent comment’s `parent_id` for a reply. Use IDs from `attachments.list` for [email attachments](https://docs.buttondown.com/api-emails-update).
 
-Manage Hub receivers through Hub. Calling `webhooks.remove` directly deletes the Buttondown receiver without updating Hub’s registration and can interrupt deliveries.
+Manage Hub receivers through Hub. When Hub is configured, `webhooks.remove` refuses direct removal unless the application lists the receiver ID in `manualWebhookIds`. List only receivers that you manage outside Hub. Deleting a Hub receiver elsewhere leaves its registration stale and can interrupt delivery. Reconnecting cannot recover missed events.
 
 Automatic registration refuses to take over a webhook with the same URL. Keep the vendor ID and finish any pending removal before registering a replacement. If registration is interrupted, check Buttondown for both active and inactive receivers at that exact URL. If you lost the signing secret, remove the orphaned receiver before retrying.
 
