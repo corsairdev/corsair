@@ -1,0 +1,2515 @@
+---
+title: "TeamCity API reference"
+sidebarTitle: "API"
+description: "API reference for the TeamCity plugin in Corsair: every `teamcity.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### current
+
+`account.current`
+
+Identify the user behind the access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.account.current({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `username` | `string` | Yes | — |
+
+
+
+---
+
+## Agent Pools
+
+### agents
+
+`agentPools.agents`
+
+Get the agent of the matching agent pool.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.agentPools.agents({ agentPoolLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentPoolLocator` | `string` | Yes | — |
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  connected?: boolean | null,
+  enabled?: boolean | null,
+  authorized?: boolean | null,
+  version?: string | null,
+  href?: string | null,
+  webUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`agentPools.get`
+
+Get the agent pool matching the locator.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.agentPools.get({ agentPoolLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentPoolLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`agentPools.list`
+
+Get all agent pools.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.agentPools.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentPool` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agentPool full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### projects
+
+`agentPools.projects`
+
+Get all projects of the matching agent pool.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.agentPools.projects({ agentPoolLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentPoolLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentProjectId?: string | null,
+  archived?: boolean | null,
+  href?: string | null,
+  webUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Agents
+
+### compatibleBuildTypes
+
+`agents.compatibleBuildTypes`
+
+Get build types compatible with the matching agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.agents.compatibleBuildTypes({ agentLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildType` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buildType full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  paused?: boolean | null,
+  projectId?: string | null,
+  href?: string | null,
+  webUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`agents.get`
+
+Get agent matching the locator.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.agents.get({ agentLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `connected` | `boolean \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `authorized` | `boolean \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `webUrl` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`agents.list`
+
+Get all known agents.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.agents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  connected?: boolean | null,
+  enabled?: boolean | null,
+  authorized?: boolean | null,
+  version?: string | null,
+  href?: string | null,
+  webUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### pool
+
+`agents.pool`
+
+Get the agent pool of the matching agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.agents.pool({ agentLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## Agent Types
+
+### get
+
+`agentTypes.get`
+
+Get agent type matching the locator.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.agentTypes.get({ agentTypeLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentTypeLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+## Build Queue
+
+### add
+
+`buildQueue.add`
+
+Queue a build by build configuration ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.buildQueue.add({
+	moveToTop: false,
+	body: {
+		buildType: { id: 'Project_Build' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moveToTop` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  buildType: {
+    id: string
+  },
+  branchName?: string,
+  personal?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `buildTypeId` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `running` | `boolean \| null` | No | — |
+| `personal` | `boolean \| null` | No | — |
+| `percentageComplete` | `number \| null` | No | — |
+| `branchName` | `string \| null` | No | — |
+| `defaultBranch` | `boolean \| null` | No | — |
+| `pinned` | `boolean \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `webUrl` | `string \| null` | No | — |
+| `queuePosition` | `number \| null` | No | — |
+| `queuedDate` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `finishDate` | `string \| null` | No | — |
+
+
+
+---
+
+### compatibleAgents
+
+`buildQueue.compatibleAgents`
+
+Get compatible agents for a queued matching build.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.buildQueue.compatibleAgents({ queuedBuildLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queuedBuildLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  connected?: boolean | null,
+  enabled?: boolean | null,
+  authorized?: boolean | null,
+  version?: string | null,
+  href?: string | null,
+  webUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`buildQueue.get`
+
+Get a queued matching build.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.buildQueue.get({ queuedBuildLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queuedBuildLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vcsLabels` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vcsLabels full type">
+
+```text
+{
+  status?: string | null,
+  buildId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`buildQueue.list`
+
+Get all queued builds.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.buildQueue.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="build full type">
+
+```text
+{
+  id?: number | null,
+  buildTypeId?: string | null,
+  number?: string | null,
+  status?: string | null,
+  state?: string | null,
+  running?: boolean | null,
+  personal?: boolean | null,
+  percentageComplete?: number | null,
+  branchName?: string | null,
+  defaultBranch?: boolean | null,
+  pinned?: boolean | null,
+  href?: string | null,
+  webUrl?: string | null,
+  queuePosition?: number | null,
+  queuedDate?: string | null,
+  startDate?: string | null,
+  finishDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Builds
+
+### cancel
+
+`builds.cancel`
+
+Cancel a build and optionally queue it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.builds.cancel({
+	buildLocator: 'id:42',
+	body: { comment: 'Superseded', readdIntoQueue: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildLocator` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  comment: string,
+  readdIntoQueue: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `buildTypeId` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `running` | `boolean \| null` | No | — |
+| `personal` | `boolean \| null` | No | — |
+| `percentageComplete` | `number \| null` | No | — |
+| `branchName` | `string \| null` | No | — |
+| `defaultBranch` | `boolean \| null` | No | — |
+| `pinned` | `boolean \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `webUrl` | `string \| null` | No | — |
+| `queuePosition` | `number \| null` | No | — |
+| `queuedDate` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `finishDate` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`builds.get`
+
+Get build matching the locator.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.builds.get({ buildLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vcsLabels` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vcsLabels full type">
+
+```text
+{
+  status?: string | null,
+  buildId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`builds.list`
+
+Get all builds.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.builds.list({ locator: 'start:0,count:20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="build full type">
+
+```text
+{
+  id?: number | null,
+  buildTypeId?: string | null,
+  number?: string | null,
+  status?: string | null,
+  state?: string | null,
+  running?: boolean | null,
+  personal?: boolean | null,
+  percentageComplete?: number | null,
+  branchName?: string | null,
+  defaultBranch?: boolean | null,
+  pinned?: boolean | null,
+  href?: string | null,
+  webUrl?: string | null,
+  queuePosition?: number | null,
+  queuedDate?: string | null,
+  startDate?: string | null,
+  finishDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Build Types
+
+### builds
+
+`buildTypes.builds`
+
+Get builds of the matching build configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.buildTypes.builds({ btLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `btLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="build full type">
+
+```text
+{
+  id?: number | null,
+  buildTypeId?: string | null,
+  number?: string | null,
+  status?: string | null,
+  state?: string | null,
+  running?: boolean | null,
+  personal?: boolean | null,
+  percentageComplete?: number | null,
+  branchName?: string | null,
+  defaultBranch?: boolean | null,
+  pinned?: boolean | null,
+  href?: string | null,
+  webUrl?: string | null,
+  queuePosition?: number | null,
+  queuedDate?: string | null,
+  startDate?: string | null,
+  finishDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`buildTypes.get`
+
+Get build configuration matching the locator.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.buildTypes.get({ btLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `btLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `paused` | `boolean \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `webUrl` | `string \| null` | No | — |
+
+
+
+---
+
+### investigations
+
+`buildTypes.investigations`
+
+Get all investigations of the matching build configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.buildTypes.investigations({ btLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `btLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="investigation full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`buildTypes.list`
+
+Get all build configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.buildTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildType` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buildType full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  paused?: boolean | null,
+  projectId?: string | null,
+  href?: string | null,
+  webUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### templates
+
+`buildTypes.templates`
+
+Get all build templates of the matching build configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.buildTypes.templates({ btLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `btLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildType` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buildType full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  paused?: boolean | null,
+  projectId?: string | null,
+  href?: string | null,
+  webUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Changes
+
+### get
+
+`changes.get`
+
+Get change matching the locator.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.changes.get({ changeLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `personal` | `boolean \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `webUrl` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`changes.list`
+
+Get all changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.changes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `change` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="change full type">
+
+```text
+{
+  id?: number | null,
+  version?: string | null,
+  username?: string | null,
+  date?: string | null,
+  personal?: boolean | null,
+  href?: string | null,
+  webUrl?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Investigations
+
+### get
+
+`investigations.get`
+
+Get investigation matching the locator.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.investigations.get({ investigationLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigationLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`investigations.list`
+
+Get all investigations.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.investigations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="investigation full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Mutes
+
+### get
+
+`mutes.get`
+
+Get a muted test.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.mutes.get({ muteLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `muteLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`mutes.list`
+
+Get all muted tests.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.mutes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mute` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mute full type">
+
+```text
+{
+  id?: number | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Problem Occurrences
+
+### get
+
+`problemOccurrences.get`
+
+Get a matching build problem occurrence.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.problemOccurrences.get({ problemLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `problemLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `muted` | `boolean \| null` | No | — |
+| `newFailure` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`problemOccurrences.list`
+
+Get all build problem occurrences.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.problemOccurrences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `problemOccurrence` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="problemOccurrence full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  href?: string | null,
+  muted?: boolean | null,
+  newFailure?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Problems
+
+### get
+
+`problems.get`
+
+Get a matching build problem.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.problems.get({ problemLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `problemLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`problems.list`
+
+Get all build problems.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.problems.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `problem` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="problem full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### get
+
+`projects.get`
+
+Get project matching the locator.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.projects.get({ projectLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parentProjectId` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `webUrl` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`projects.list`
+
+Get all projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentProjectId?: string | null,
+  archived?: boolean | null,
+  href?: string | null,
+  webUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### parentProject
+
+`projects.parentProject`
+
+Get the parent project of the matching project.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.projects.parentProject({ projectLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parentProjectId` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `webUrl` | `string \| null` | No | — |
+
+
+
+---
+
+### templates
+
+`projects.templates`
+
+Get all templates of the matching project.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.projects.templates({ projectLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildType` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buildType full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  paused?: boolean | null,
+  projectId?: string | null,
+  href?: string | null,
+  webUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Roles
+
+### get
+
+`roles.get`
+
+Get a role with specified id.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.roles.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`roles.list`
+
+Get all roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.roles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Server
+
+### get
+
+`server.get`
+
+Get the server info.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.server.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | — |
+| `versionMajor` | `number \| null` | No | — |
+| `versionMinor` | `number \| null` | No | — |
+| `buildNumber` | `string \| null` | No | — |
+| `webUrl` | `string \| null` | No | — |
+
+
+
+---
+
+### nodes
+
+`server.nodes`
+
+Get all TeamCity nodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.server.nodes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="node full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### plugins
+
+`server.plugins`
+
+Get all plugins.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.server.plugins({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plugin` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plugin full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Test Occurrences
+
+### get
+
+`testOccurrences.get`
+
+Get a matching test occurrence.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.testOccurrences.get({ testLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `ignored` | `boolean \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `newFailure` | `boolean \| null` | No | — |
+| `muted` | `boolean \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`testOccurrences.list`
+
+Get all test occurrences.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.testOccurrences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testOccurrence` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="testOccurrence full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  ignored?: boolean | null,
+  duration?: number | null,
+  newFailure?: boolean | null,
+  muted?: boolean | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tests
+
+### get
+
+`tests.get`
+
+Get a matching test.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.tests.get({ testLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`tests.list`
+
+Get all tests.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.tests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="test full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## User Groups
+
+### get
+
+`userGroups.get`
+
+Get user group matching the locator.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.userGroups.get({ groupLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`userGroups.list`
+
+Get all user groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.userGroups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### roles
+
+`userGroups.roles`
+
+Get all roles of the matching user group.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.userGroups.roles({ groupLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Get user matching the locator.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.users.get({ userLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `lastLogin` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+### groups
+
+`users.groups`
+
+Get all groups of the matching user.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.users.groups({ userLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`users.list`
+
+Get all users.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  username?: string | null,
+  name?: string | null,
+  id?: number | null,
+  lastLogin?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### roles
+
+`users.roles`
+
+Get all user roles of the matching user.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.users.roles({ userLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Vcs Root Instances
+
+### get
+
+`vcsRootInstances.get`
+
+Get VCS root instance matching the locator.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.vcsRootInstances.get({ vcsRootInstanceLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vcsRootInstanceLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `vcsName` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`vcsRootInstances.list`
+
+Get all VCS root instances.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.vcsRootInstances.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vcs-root-instance` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vcs-root-instance full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  vcsName?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Vcs Roots
+
+### get
+
+`vcsRoots.get`
+
+Get root endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.vcsRoots.get({ vcsRootLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vcsRootLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `vcsName` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+### instances
+
+`vcsRoots.instances`
+
+Get all VCS root instances of the matching VCS root.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.vcsRoots.instances({ vcsRootLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vcsRootLocator` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vcs-root-instance` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vcs-root-instance full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  vcsName?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`vcsRoots.list`
+
+Get all VCS roots.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.vcsRoots.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vcs-root` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vcs-root full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  vcsName?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
