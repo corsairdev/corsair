@@ -1475,6 +1475,7 @@ export const BaseProviders = [
 	'tumblr',
 	'turbotpipes',
 	'turso',
+	'tuya',
 	'twelvedata',
 	'twentycrm',
 	'twentyfirst',
@@ -3090,6 +3091,7 @@ export const ProviderDisplayNames = {
 	tumblr: 'Tumblr',
 	turbotpipes: 'Turbot Pipes',
 	turso: 'Turso',
+	tuya: 'Tuya',
 	twelvedata: 'Twelve Data',
 	twentycrm: 'Twenty CRM',
 	twentyfirst: '21st',
@@ -4712,6 +4714,7 @@ export type AllProviders =
 	| 'tumblr'
 	| 'turbotpipes'
 	| 'turso'
+	| 'tuya'
 	| 'twelvedata'
 	| 'twentycrm'
 	| 'twentyfirst'
