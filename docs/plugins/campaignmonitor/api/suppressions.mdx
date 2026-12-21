@@ -1,0 +1,118 @@
+---
+title: "Campaign Monitor API: Suppressions"
+sidebarTitle: "Suppressions"
+description: "Campaign Monitor API reference for Suppressions: 2 `campaignmonitor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Campaign Monitor API reference](/plugins/campaignmonitor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`suppressions.add`
+
+Suppress future mail to these addresses across the client.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.campaignmonitor.api.suppressions.add({
+	clientId: '4a397ccaaa55eb4e6aa1221e1e2d7122',
+	body: {
+		EmailAddresses: ['subscriber@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EmailAddresses: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 204` | Yes | — |
+
+
+
+---
+
+## list
+
+`suppressions.list`
+
+Review suppressed addresses and reasons.
+
+**Risk:** `read`
+
+```ts
+await corsair.campaignmonitor.api.suppressions.list({
+	clientId: '4a397ccaaa55eb4e6aa1221e1e2d7122',
+	page: 1,
+	pagesize: 50,
+	orderdirection: 'desc',
+	orderfield: 'date',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | — |
+| `orderdirection` | `asc \| desc` | No | — |
+| `orderfield` | `email \| date` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Results` | `object[]` | Yes | — |
+| `ResultsOrderedBy` | `string \| null` | No | — |
+| `OrderDirection` | `string \| null` | No | — |
+| `PageNumber` | `number \| string \| null` | No | — |
+| `PageSize` | `number \| string \| null` | No | — |
+| `RecordsOnThisPage` | `number \| string \| null` | No | — |
+| `TotalNumberOfRecords` | `number \| string \| null` | No | — |
+| `NumberOfPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  EmailAddress: string,
+  SuppressionReason?: string | null,
+  Date?: string | null,
+  State?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

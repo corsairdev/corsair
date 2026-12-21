@@ -1,0 +1,538 @@
+---
+title: "Ticket Tailor API: Orders V2"
+sidebarTitle: "Orders V2"
+description: "Ticket Tailor API reference for Orders V2: 3 `tickettailor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ticket Tailor API reference](/plugins/tickettailor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`ordersV2.get`
+
+Get an order in the v2 format by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.tickettailor.api.ordersV2.get({ order_id: 'or_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `buyer_details` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `currency` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `marketing_opt_in` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1 \| null` | No | — |
+| `meta_data` | `object[] \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `referral_tag` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `status_message` | `string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+| `payment_plan` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buyer_details full type">
+
+```text
+{
+  address?: {
+    address_1?: string | null,
+    address_2?: string | null,
+    address_3?: string | null,
+    postal_code?: string | null
+  } | null,
+  custom_questions?: {
+    question?: string | null,
+    answer?: string | null
+  }[] | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  base_multiplier?: number | string | null,
+  code?: string | null,
+  symbol?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  booking_fee?: number | string | null,
+  bundle_id?: string | null,
+  description?: string | null,
+  discount_id?: string | null,
+  event_summary?: {
+    end_date?: string | null,
+    event_id?: string | null,
+    event_series_id?: string | null,
+    name?: string | null,
+    start_date?: string | null
+  } | null,
+  fulfilment?: string | null,
+  fulfilments?: {
+    reference_id?: string | null,
+    reference_name?: string | null
+  }[] | null,
+  item_id?: string | null,
+  list_booking_fee?: number | string | null,
+  list_price?: number | string | null,
+  quantity?: number | string | null,
+  store_summary?: {
+    name?: string | null,
+    store_id?: string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null,
+    label?: string | null,
+    rate?: number | string | null,
+    treatment?: string | null
+  } | null,
+  total?: number | string | null,
+  type?: string | null,
+  value?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta_data full type">
+
+```text
+{
+  key?: string | null,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  transaction_id?: string | null,
+  type?: string | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  payment_method?: string | null,
+  pending?: boolean | 0 | 1 | true | false | 0 | 1 | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_plan full type">
+
+```text
+{
+  status?: string | null,
+  currency?: string | null,
+  total?: number | string | null,
+  amount_paid?: number | string | null,
+  amount_outstanding?: number | string | null,
+  instalments?: {
+    id?: string | null,
+    sequence_number?: number | string | null,
+    amount?: number | string | null,
+    currency?: string | null,
+    due_date?: string | null,
+    status?: string | null,
+    is_deposit?: boolean | 0 | 1 | true | false | 0 | 1 | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ordersV2.list`
+
+Find v2 orders by buyer, event, store, transaction or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.tickettailor.api.ordersV2.list({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+| `created_at` | `number` | No | — |
+| `created_at.gt` | `number` | No | — |
+| `created_at.gte` | `number` | No | — |
+| `created_at.lt` | `number` | No | — |
+| `created_at.lte` | `number` | No | — |
+| `name` | `string` | No | — |
+| `email` | `string` | No | — |
+| `txn_id` | `string` | No | — |
+| `barcode` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `event_series_id` | `string` | No | — |
+| `status` | `completed \| pending \| cancelled` | No | — |
+| `store_id` | `string` | No | — |
+| `referral_tag` | `string` | No | — |
+
+Use `cancelled` for a canceled order. For the original representation, use `orders.list`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  buyer_details?: {
+    address?: {
+      address_1?: string | null,
+      address_2?: string | null,
+      address_3?: string | null,
+      postal_code?: string | null
+    } | null,
+    custom_questions?: {
+      question?: string | null,
+      answer?: string | null
+    }[] | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    name?: string | null,
+    phone?: string | null
+  } | null,
+  created_at?: string | null,
+  currency?: {
+    base_multiplier?: number | string | null,
+    code?: string | null,
+    symbol?: string | null
+  } | null,
+  line_items?: {
+    object?: string | null,
+    id?: string | null,
+    booking_fee?: number | string | null,
+    bundle_id?: string | null,
+    description?: string | null,
+    discount_id?: string | null,
+    event_summary?: {
+      end_date?: string | null,
+      event_id?: string | null,
+      event_series_id?: string | null,
+      name?: string | null,
+      start_date?: string | null
+    } | null,
+    fulfilment?: string | null,
+    fulfilments?: {
+      reference_id?: string | null,
+      reference_name?: string | null
+    }[] | null,
+    item_id?: string | null,
+    list_booking_fee?: number | string | null,
+    list_price?: number | string | null,
+    quantity?: number | string | null,
+    store_summary?: {
+      name?: string | null,
+      store_id?: string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null,
+      label?: string | null,
+      rate?: number | string | null,
+      treatment?: string | null
+    } | null,
+    total?: number | string | null,
+    type?: string | null,
+    value?: number | string | null
+  }[] | null,
+  marketing_opt_in?: boolean | 0 | 1 | true | false | 0 | 1 | null,
+  meta_data?: {
+    key?: string | null,
+    value?: any | null
+  }[] | null,
+  notes?: string | null,
+  referral_tag?: string | null,
+  status?: string | null,
+  status_message?: string | null,
+  total?: number | string | null,
+  transactions?: {
+    transaction_id?: string | null,
+    type?: string | null,
+    amount?: number | string | null,
+    currency?: string | null,
+    payment_method?: string | null,
+    pending?: boolean | 0 | 1 | true | false | 0 | 1 | null,
+    created_at?: string | null
+  }[] | null,
+  payment_plan?: {
+    status?: string | null,
+    currency?: string | null,
+    total?: number | string | null,
+    amount_paid?: number | string | null,
+    amount_outstanding?: number | string | null,
+    instalments?: {
+      id?: string | null,
+      sequence_number?: number | string | null,
+      amount?: number | string | null,
+      currency?: string | null,
+      due_date?: string | null,
+      status?: string | null,
+      is_deposit?: boolean | 0 | 1 | true | false | 0 | 1 | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ordersV2.update`
+
+Update buyer details and return the order in the v2 format.
+
+**Risk:** `write`
+
+```ts
+await corsair.tickettailor.api.ordersV2.update({
+	order_id: 'or_123',
+	body: { last_name: 'Taylor' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address_1?: string,
+  address_2?: string,
+  address_3?: string,
+  email?: string,
+  first_name?: string,
+  last_name?: string,
+  phone?: string,
+  postal_code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `buyer_details` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `currency` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `marketing_opt_in` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1 \| null` | No | — |
+| `meta_data` | `object[] \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `referral_tag` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `status_message` | `string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+| `payment_plan` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buyer_details full type">
+
+```text
+{
+  address?: {
+    address_1?: string | null,
+    address_2?: string | null,
+    address_3?: string | null,
+    postal_code?: string | null
+  } | null,
+  custom_questions?: {
+    question?: string | null,
+    answer?: string | null
+  }[] | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  base_multiplier?: number | string | null,
+  code?: string | null,
+  symbol?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  booking_fee?: number | string | null,
+  bundle_id?: string | null,
+  description?: string | null,
+  discount_id?: string | null,
+  event_summary?: {
+    end_date?: string | null,
+    event_id?: string | null,
+    event_series_id?: string | null,
+    name?: string | null,
+    start_date?: string | null
+  } | null,
+  fulfilment?: string | null,
+  fulfilments?: {
+    reference_id?: string | null,
+    reference_name?: string | null
+  }[] | null,
+  item_id?: string | null,
+  list_booking_fee?: number | string | null,
+  list_price?: number | string | null,
+  quantity?: number | string | null,
+  store_summary?: {
+    name?: string | null,
+    store_id?: string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null,
+    label?: string | null,
+    rate?: number | string | null,
+    treatment?: string | null
+  } | null,
+  total?: number | string | null,
+  type?: string | null,
+  value?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta_data full type">
+
+```text
+{
+  key?: string | null,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  transaction_id?: string | null,
+  type?: string | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  payment_method?: string | null,
+  pending?: boolean | 0 | 1 | true | false | 0 | 1 | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_plan full type">
+
+```text
+{
+  status?: string | null,
+  currency?: string | null,
+  total?: number | string | null,
+  amount_paid?: number | string | null,
+  amount_outstanding?: number | string | null,
+  instalments?: {
+    id?: string | null,
+    sequence_number?: number | string | null,
+    amount?: number | string | null,
+    currency?: string | null,
+    due_date?: string | null,
+    status?: string | null,
+    is_deposit?: boolean | 0 | 1 | true | false | 0 | 1 | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

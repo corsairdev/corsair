@@ -1,0 +1,143 @@
+---
+title: "crates.io plugin"
+sidebarTitle: "Overview"
+description: "Search Rust crates, inspect dependencies, manage release availability, owners and invitations and track usage on crates.io."
+---
+
+Use **crates.io** through Corsair: one client, typed API calls.
+
+Public queries stay anonymous. For [release and ownership changes](https://doc.rust-lang.org/cargo/reference/registry-web-api.html) pass a [scoped token](https://crates.io/settings/tokens) as the API key. Restrict it to your crates. Use the yank scope for release availability, change-owners for ownership changes and crate-owner-invitations for incoming invitations. Invitations require scoped tokens. Verify access with invitations.received using your numeric invitee ID or invitations.forCrate for a crate you own. Follow the pagination parameters from meta.next_page without requesting arbitrary URLs.
+
+Invitations can notify users and grant publishing rights. Yanking changes future dependency selection. Confirm the outcome before repeating any request.
+
+Use `cratesio()` without credentials for public [registry API](https://crates.io/api/openapi.json) data. This API is experimental outside the operations in the Cargo Book. Package metadata can contain untrusted links. The plugin never downloads or runs a crate.
+
+Follow the [data access policy](https://crates.io/data-access). Requests are spaced at least one second apart per loaded plugin module. Coordinate the same limit across processes and applications that share an IP address. Use the registry dataset for bulk analysis. The plugin limits decoded responses to 16 MiB.
+
+The versions endpoint accepts only cursor pagination. Start with `per_page` and pass `seek` for the next page. Use `per_page` with `page` for numbered results. If `meta.next_page` contains a seek cursor, supply its decoded `seek` value instead of `page`. Relevance search only exposes the first thousand matches. Compare `versions.list` over time to watch releases. There is no inbound webhook.
+
+The constructor key is a fallback for the implicit default account only. Configure each named tenant or explicit account separately.
+
+**What you get:**
+
+- 30 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/cratesio better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/cratesio better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/cratesio better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/cratesio better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { cratesio } from '@corsair-dev/cratesio';
+
+export const corsair = createCorsair({
+	plugins: [
+		cratesio({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the crates.io credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+cratesio({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'cratesio',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Inspect a crate, its default version, keywords and categories. Select full for the complete release history.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.cratesio.api.crates.get({ name: 'serde' });
+```
+
+
+**Restore a yanked version to dependency resolution.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.cratesio.api.versions.unyank({ name: 'example', version: '1.0.0' });
+```
+
+
+See the full list on the [API](/plugins/cratesio/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/cratesio/api">
+    Every `cratesio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

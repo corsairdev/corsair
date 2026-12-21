@@ -1,0 +1,466 @@
+---
+title: "Cronitor API: Issues"
+sidebarTitle: "Issues"
+description: "Cronitor API reference for Issues: 6 `cronitor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cronitor API reference](/plugins/cronitor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulk
+
+`issues.bulk`
+
+Apply an action to a batch of issues.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cronitor.api.issues.bulk({
+	body: {
+		action: 'assign_to',
+		issues: ['weekly'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: assign_to | change_state | delete,
+  issues: string[],
+  state?: unresolved | investigating | identified | monitoring | resolved | ignored | update,
+  assign_to?: string | null,
+  reset_monitors?: boolean | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reset_monitors` | `Record<string, string[]>` | Yes | — |
+
+
+
+---
+
+## create
+
+`issues.create`
+
+Create an issue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cronitor.api.issues.create({
+	body: { name: 'News' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `withAlertDetails` | `boolean` | No | — |
+| `withComponentDetails` | `boolean` | No | — |
+| `withEnvironmentDetails` | `boolean` | No | — |
+| `withMonitorDetails` | `boolean` | No | — |
+| `withStatusPageDetails` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  severity?: missing_data | operational | maintenance | degraded_performance | minor_outage | outage | string | null,
+  state?: unresolved | investigating | identified | monitoring | resolved | ignored | update,
+  updates?: {
+    message?: string,
+    key?: string,
+    timestamp?: string,
+    state?: unresolved | investigating | identified | monitoring | resolved | ignored | update,
+    created_by?: string | null
+  }[],
+  started?: string,
+  statuspages?: string[],
+  affected_components?: string[],
+  environment?: string,
+  assigned_to?: string | null,
+  reset_monitors?: boolean | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `severity` | `string \| string \| null \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `updates` | `object[] \| null` | No | — |
+| `started` | `string \| null` | No | — |
+| `ended` | `string \| null \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `statuspages` | `string[] \| null` | No | — |
+| `affected_components` | `string[] \| null` | No | — |
+| `monitors` | `object[] \| null` | Yes | — |
+| `alerts` | `Record<string, JsonValue>[] \| null \| null` | No | — |
+| `environment` | `string \| null` | No | — |
+| `created_by` | `JsonValue \| null \| null` | No | — |
+| `assigned_to` | `string \| null \| null` | No | — |
+| `listed` | `boolean \| null` | No | — |
+| `error_group_key` | `string \| null \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  key?: string | null,
+  timestamp?: string | null,
+  state?: string | null,
+  created: string,
+  updated: string,
+  created_by?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="monitors full type">
+
+```text
+{
+  key: string,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`issues.get`
+
+Fetch an issue by key.
+
+**Risk:** `read`
+
+```ts
+await corsair.cronitor.api.issues.get({ key: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `withAlertDetails` | `boolean` | No | — |
+| `withComponentDetails` | `boolean` | No | — |
+| `withEnvironmentDetails` | `boolean` | No | — |
+| `withMonitorDetails` | `boolean` | No | — |
+| `withStatusPageDetails` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `severity` | `string \| string \| null \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `updates` | `object[] \| null` | No | — |
+| `started` | `string \| null` | No | — |
+| `ended` | `string \| null \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `statuspages` | `string[] \| null` | No | — |
+| `affected_components` | `string[] \| null` | No | — |
+| `monitors` | `object[] \| null` | Yes | — |
+| `alerts` | `Record<string, JsonValue>[] \| null \| null` | No | — |
+| `environment` | `string \| null` | No | — |
+| `created_by` | `JsonValue \| null \| null` | No | — |
+| `assigned_to` | `string \| null \| null` | No | — |
+| `listed` | `boolean \| null` | No | — |
+| `error_group_key` | `string \| null \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  key?: string | null,
+  timestamp?: string | null,
+  state?: string | null,
+  created: string,
+  updated: string,
+  created_by?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="monitors full type">
+
+```text
+{
+  key: string,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`issues.list`
+
+List issues.
+
+**Risk:** `read`
+
+```ts
+await corsair.cronitor.api.issues.list({ page: 1, pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `check` | `string[]` | No | — |
+| `component` | `string[]` | No | — |
+| `env` | `string` | No | — |
+| `group` | `string[]` | No | — |
+| `heartbeat` | `string[]` | No | — |
+| `job` | `string[]` | No | — |
+| `orderBy` | `-relevance \| -started \| relevance \| started` | No | — |
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `search` | `string` | No | — |
+| `severity` | `(degraded_performance \| maintenance \| minor_outage \| missing_data \| operational \| outage \| null)[]` | No | — |
+| `site` | `string[]` | No | — |
+| `state` | `(identified \| ignored \| investigating \| monitoring \| resolved \| unresolved \| update)[]` | No | — |
+| `statuspage` | `string` | No | — |
+| `tag` | `string[]` | No | — |
+| `time` | `string` | No | — |
+| `type` | `string[]` | No | — |
+| `withAlertDetails` | `boolean` | No | — |
+| `withComponentDetails` | `boolean` | No | — |
+| `withEnvironmentDetails` | `boolean` | No | — |
+| `withMonitorDetails` | `boolean` | No | — |
+| `withStatusPageDetails` | `boolean` | No | — |
+| `withSummary` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `page_count` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key: string,
+  name: string,
+  severity?: string | string | null | null,
+  state?: string | null,
+  updates?: {
+    key?: string | null,
+    timestamp?: string | null,
+    state?: string | null,
+    created: string,
+    updated: string,
+    created_by?: string | null | null
+  }[] | null,
+  started?: string | null,
+  ended?: string | null | null,
+  duration?: number | string | null,
+  statuspages?: string[] | null,
+  affected_components?: string[] | null,
+  monitors: {
+    key: string,
+    name?: string | null
+  }[] | null,
+  alerts?: Record<string, JsonValue>[] | null | null,
+  environment?: string | null,
+  created_by?: JsonValue | null | null,
+  assigned_to?: string | null | null,
+  listed?: boolean | null,
+  error_group_key?: string | null | null,
+  created?: string | null,
+  updated?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`issues.remove`
+
+Remove an issue by key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cronitor.api.issues.remove({ key: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`issues.replace`
+
+Replace an issue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cronitor.api.issues.replace({
+	key: 'weekly',
+	body: { name: 'News' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `withAlertDetails` | `boolean` | No | — |
+| `withComponentDetails` | `boolean` | No | — |
+| `withEnvironmentDetails` | `boolean` | No | — |
+| `withMonitorDetails` | `boolean` | No | — |
+| `withStatusPageDetails` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  severity?: missing_data | operational | maintenance | degraded_performance | minor_outage | outage | string | null,
+  state?: unresolved | investigating | identified | monitoring | resolved | ignored | update,
+  updates?: {
+    message?: string,
+    key?: string,
+    timestamp?: string,
+    state?: unresolved | investigating | identified | monitoring | resolved | ignored | update,
+    created_by?: string | null
+  }[],
+  started?: string,
+  statuspages?: string[],
+  affected_components?: string[],
+  environment?: string,
+  assigned_to?: string | null,
+  reset_monitors?: boolean | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `severity` | `string \| string \| null \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `updates` | `object[] \| null` | No | — |
+| `started` | `string \| null` | No | — |
+| `ended` | `string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `statuspages` | `string[] \| null` | No | — |
+| `affected_components` | `string[] \| null` | No | — |
+| `monitors` | `string` | Yes | — |
+| `alerts` | `string \| null` | No | — |
+| `environment` | `string \| null` | No | — |
+| `created_by` | `JsonValue \| null \| null` | No | — |
+| `assigned_to` | `string \| null \| null` | No | — |
+| `listed` | `boolean \| null` | No | — |
+| `error_group_key` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `reset_monitors` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  key?: string | null,
+  timestamp?: string | null,
+  state?: string | null,
+  created: string,
+  updated: string,
+  created_by?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

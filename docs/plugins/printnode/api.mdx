@@ -1,0 +1,1028 @@
+---
+title: "PrintNode API reference"
+sidebarTitle: "API"
+description: "API reference for the PrintNode plugin in Corsair: every `printnode.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### me
+
+`account.me`
+
+Read the authenticated account and printing limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.account.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `firstname` | `string` | No | — |
+| `lastname` | `string` | No | — |
+| `email` | `string` | No | — |
+| `canCreateSubAccounts` | `boolean` | No | — |
+| `credits` | `number \| null` | No | — |
+| `numComputers` | `number` | No | — |
+| `totalPrints` | `number` | No | — |
+| `state` | `string` | No | — |
+| `permissions` | `string[]` | No | — |
+
+
+
+---
+
+## Computers
+
+### delete
+
+`computers.delete`
+
+Remove one registered computer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.printnode.api.computers.delete({ computerId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `computerId` | `number` | Yes | — |
+
+
+
+**Output:** `number[]`
+
+
+---
+
+### get
+
+`computers.get`
+
+Retrieve one computer as a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.computers.get({ computerId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `computerId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name?: string,
+  hostname?: string | null,
+  version?: string | null,
+  state?: string,
+  createTimestamp?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`computers.list`
+
+List computers.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.computers.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `number` | No | — |
+| `dir` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name?: string,
+  hostname?: string | null,
+  version?: string | null,
+  state?: string,
+  createTimestamp?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Jobs
+
+### cancel
+
+`jobs.cancel`
+
+Cancel a queued print job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.printnode.api.jobs.cancel({ jobId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `number` | Yes | — |
+
+
+
+**Output:** `number[]`
+
+
+---
+
+### cancelForPrinter
+
+`jobs.cancelForPrinter`
+
+Cancel a queued print job for a printer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.printnode.api.jobs.cancelForPrinter({ printerId: 1, jobId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `printerId` | `number` | Yes | — |
+| `jobId` | `number` | Yes | — |
+
+
+
+**Output:** `number[]`
+
+
+---
+
+### create
+
+`jobs.create`
+
+Send a print job to a printer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.printnode.api.jobs.create({
+	body: {
+		printerId: 1,
+		title: 'example',
+		contentType: 'pdf_uri',
+		content: 'https://example.org/label.pdf',
+		source: 'example',
+	},
+	idempotencyKey: 'shipping-label-42',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  printerId: number,
+  title: string,
+  contentType: pdf_uri | raw_uri | pdf_base64 | raw_base64,
+  content: string,
+  source: string,
+  qty?: number,
+  expireAfter?: number,
+  options?: {
+    copies?: number,
+    paper?: string,
+    bin?: string,
+    duplex?: string,
+    dpi?: string,
+    fit_to_page?: boolean,
+    rotate?: number,
+    color?: boolean,
+    collate?: boolean,
+    pages?: string,
+    media?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number`
+
+
+---
+
+### get
+
+`jobs.get`
+
+Retrieve one job as a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.jobs.get({ jobId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  printer?: {
+    id: number,
+    name?: string,
+    description?: string | null,
+    computer?: {
+      id: number,
+      name?: string,
+      hostname?: string | null,
+      version?: string | null,
+      state?: string,
+      createTimestamp?: string
+    },
+    default?: boolean | null,
+    capabilities?: Record<string, JsonValue> | null,
+    state?: string,
+    createTimestamp?: string
+  },
+  title?: string,
+  contentType?: string,
+  source?: string,
+  expireAt?: string | null,
+  createTimestamp?: string,
+  state?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getForPrinter
+
+`jobs.getForPrinter`
+
+Retrieve one job for a printer as a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.jobs.getForPrinter({ printerId: 1, jobId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `printerId` | `number` | Yes | — |
+| `jobId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  printer?: {
+    id: number,
+    name?: string,
+    description?: string | null,
+    computer?: {
+      id: number,
+      name?: string,
+      hostname?: string | null,
+      version?: string | null,
+      state?: string,
+      createTimestamp?: string
+    },
+    default?: boolean | null,
+    capabilities?: Record<string, JsonValue> | null,
+    state?: string,
+    createTimestamp?: string
+  },
+  title?: string,
+  contentType?: string,
+  source?: string,
+  expireAt?: string | null,
+  createTimestamp?: string,
+  state?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getStates
+
+`jobs.getStates`
+
+Read the state history of a print job.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.jobs.getStates({ jobId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  printJobId: number,
+  state: string,
+  message?: string | null,
+  clientVersion?: string | null,
+  createTimestamp?: string,
+  age?: number
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`jobs.list`
+
+List jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.jobs.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `number` | No | — |
+| `dir` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  printer?: {
+    id: number,
+    name?: string,
+    description?: string | null,
+    computer?: {
+      id: number,
+      name?: string,
+      hostname?: string | null,
+      version?: string | null,
+      state?: string,
+      createTimestamp?: string
+    },
+    default?: boolean | null,
+    capabilities?: Record<string, JsonValue> | null,
+    state?: string,
+    createTimestamp?: string
+  },
+  title?: string,
+  contentType?: string,
+  source?: string,
+  expireAt?: string | null,
+  createTimestamp?: string,
+  state?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForPrinter
+
+`jobs.listForPrinter`
+
+List jobs for a printer.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.jobs.listForPrinter({ printerId: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `printerId` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `number` | No | — |
+| `dir` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  printer?: {
+    id: number,
+    name?: string,
+    description?: string | null,
+    computer?: {
+      id: number,
+      name?: string,
+      hostname?: string | null,
+      version?: string | null,
+      state?: string,
+      createTimestamp?: string
+    },
+    default?: boolean | null,
+    capabilities?: Record<string, JsonValue> | null,
+    state?: string,
+    createTimestamp?: string
+  },
+  title?: string,
+  contentType?: string,
+  source?: string,
+  expireAt?: string | null,
+  createTimestamp?: string,
+  state?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### states
+
+`jobs.states`
+
+Read state histories grouped by print job.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.jobs.states({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `number` | No | — |
+| `dir` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  printJobId: number,
+  state: string,
+  message?: string | null,
+  clientVersion?: string | null,
+  createTimestamp?: string,
+  age?: number
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Printers
+
+### get
+
+`printers.get`
+
+Retrieve one printer as a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.printers.get({ printerId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `printerId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name?: string,
+  description?: string | null,
+  computer?: {
+    id: number,
+    name?: string,
+    hostname?: string | null,
+    version?: string | null,
+    state?: string,
+    createTimestamp?: string
+  },
+  default?: boolean | null,
+  capabilities?: Record<string, JsonValue> | null,
+  state?: string,
+  createTimestamp?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getForComputer
+
+`printers.getForComputer`
+
+Retrieve one printer for a computer as a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.printers.getForComputer({ computerId: 1, printerId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `computerId` | `number` | Yes | — |
+| `printerId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name?: string,
+  description?: string | null,
+  computer?: {
+    id: number,
+    name?: string,
+    hostname?: string | null,
+    version?: string | null,
+    state?: string,
+    createTimestamp?: string
+  },
+  default?: boolean | null,
+  capabilities?: Record<string, JsonValue> | null,
+  state?: string,
+  createTimestamp?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`printers.list`
+
+List printers.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.printers.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `number` | No | — |
+| `dir` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name?: string,
+  description?: string | null,
+  computer?: {
+    id: number,
+    name?: string,
+    hostname?: string | null,
+    version?: string | null,
+    state?: string,
+    createTimestamp?: string
+  },
+  default?: boolean | null,
+  capabilities?: Record<string, JsonValue> | null,
+  state?: string,
+  createTimestamp?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForComputer
+
+`printers.listForComputer`
+
+List printers for a computer.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.printers.listForComputer({ computerId: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `computerId` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `number` | No | — |
+| `dir` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name?: string,
+  description?: string | null,
+  computer?: {
+    id: number,
+    name?: string,
+    hostname?: string | null,
+    version?: string | null,
+    state?: string,
+    createTimestamp?: string
+  },
+  default?: boolean | null,
+  capabilities?: Record<string, JsonValue> | null,
+  state?: string,
+  createTimestamp?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Scales
+
+### byName
+
+`scales.byName`
+
+Read measurements by device name.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.scales.byName({ computerId: 1, deviceName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `computerId` | `number` | Yes | — |
+| `deviceName` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deviceName: string,
+  deviceNum: number,
+  computerId?: number,
+  measurement?: Record<string, number> | null,
+  mass?: (number | null)[],
+  port?: string | null,
+  count?: number | null,
+  vendor?: string | null,
+  product?: string | null,
+  ageOfData?: number,
+  clientReportedCreateTimestamp?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`scales.get`
+
+Read one numbered device.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.scales.get({ computerId: 1, deviceName: 'example', deviceNum: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `computerId` | `number` | Yes | — |
+| `deviceName` | `string` | Yes | — |
+| `deviceNum` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceName` | `string` | Yes | — |
+| `deviceNum` | `number` | Yes | — |
+| `computerId` | `number` | No | — |
+| `measurement` | `Record<string, number> \| null` | No | — |
+| `mass` | `(number \| null)[]` | No | — |
+| `port` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `vendor` | `string \| null` | No | — |
+| `product` | `string \| null` | No | — |
+| `ageOfData` | `number` | No | — |
+| `clientReportedCreateTimestamp` | `string` | No | — |
+
+
+
+---
+
+### list
+
+`scales.list`
+
+Read all scale measurements for a computer.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.scales.list({ computerId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `computerId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deviceName: string,
+  deviceNum: number,
+  computerId?: number,
+  measurement?: Record<string, number> | null,
+  mass?: (number | null)[],
+  port?: string | null,
+  count?: number | null,
+  vendor?: string | null,
+  product?: string | null,
+  ageOfData?: number,
+  clientReportedCreateTimestamp?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Webhooks
+
+### delete
+
+`webhooks.delete`
+
+Remove a webhook subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.printnode.api.webhooks.delete({ webhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhookId: number,
+  messages?: string[],
+  counts?: {
+    receivedEvents?: number,
+    droppedEvents?: number,
+    failedRequests?: number,
+    successfulRequests?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List webhook subscriptions and delivery counters.
+
+**Risk:** `read`
+
+```ts
+await corsair.printnode.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhookId: number,
+  messages?: string[],
+  counts?: {
+    receivedEvents?: number,
+    droppedEvents?: number,
+    failedRequests?: number,
+    successfulRequests?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
