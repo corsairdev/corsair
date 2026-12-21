@@ -184,3 +184,30 @@ it('rejects forgeries, malformed JSON, duplicate and missing signature headers',
 	expect(contract.eventName({ ...req, rawBody: '{}' })).toBeNull();
 	expect(await contract.verify({ ...req, rawBody: '{' }, secret)).toBe(false);
 });
+it('returns the provider delivery and update IDs without the URL', async () => {
+	const req = delivery('update');
+	const result = await processWebhook(
+		client,
+		{ ...req.headers, 'Pulumi-Webhook-ID': 'delivery-1' },
+		req.rawBody,
+	);
+	expect(result.response).toMatchObject({
+		success: true,
+		data: { resourceId: '42', deliveryId: 'delivery-1' },
+	});
+	expect(JSON.stringify(result.response)).not.toContain('updateUrl');
+});
+it('invokes the configured event callback through core', async () => {
+	const after = jest.fn();
+	const app = createCorsair({
+		plugins: [
+			pulumi({
+				webhookSecret: secret,
+				webhookHooks: { stack: { changed: { after } } },
+			}),
+		],
+	});
+	const req = delivery('stack');
+	await processWebhook(app, req.headers, req.rawBody);
+	expect(after).toHaveBeenCalledTimes(1);
+});

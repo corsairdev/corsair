@@ -23,6 +23,7 @@ export type PulumiPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
 	webhookSecret?: string;
+	webhookHooks?: PulumiPlugin<PulumiPluginOptions>['webhookHooks'];
 	hooks?: PulumiPlugin<PulumiPluginOptions>['hooks'];
 
 	errorHandlers?: CorsairErrorHandler;
@@ -78,6 +79,7 @@ export function pulumi<const T extends PulumiPluginOptions>(
 		hooks: options.hooks,
 
 		endpoints,
+		webhookHooks: options.webhookHooks,
 		webhooks,
 		webhookSchemas,
 		pluginWebhookMatcher: match,

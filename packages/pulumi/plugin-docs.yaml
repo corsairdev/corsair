@@ -1,7 +1,7 @@
 displayName: Pulumi
 domain: pulumi.com
-description: Inspect Pulumi Cloud stacks, deployment history, teams and policies. Start a deployment using saved settings
-  and handle signed stack notifications.
+description: Manage Pulumi Cloud stacks, deployments, organization membership, policies, teams and registry packages.
+  Receive signed infrastructure events.
 category: developer
 readmeAuthLine: In Pulumi Cloud, open Settings, Access Tokens and create a personal token. Set it as the API key.
 recommendedAuth: api_key
@@ -19,7 +19,9 @@ overviewNote: In Pulumi Cloud, open Settings, Access Tokens and create a persona
   before retrying. See the [Pulumi API reference](https://www.pulumi.com/docs/pulumi-cloud/cloud-rest-api/). Configure
   a [Pulumi webhook](https://www.pulumi.com/docs/deployments/concepts/webhooks/) with a separate shared secret for each
   receiver. Save it as `webhook_signature`, or set `webhookSecret` for local development. Corsair verifies the SHA-256
-  HMAC over the original body and returns status metadata only. Deduplicate deliveries before taking action.
+  HMAC over the original body and returns status metadata only. Deduplicate deliveries before taking action. The optional
+  delivery ID comes from the unsigned Pulumi-Webhook-ID header. Use the signed resource ID where present to correlate
+  updates.
 examples:
   read:
     path: account.current
@@ -392,3 +394,1639 @@ apiExamples:
       stackName: staging
       body:
         operation: preview
+  capabilities.capabilities:
+    args: {}
+  changeGates.listGates:
+    args:
+      orgName: acme
+  changeGates.createGate:
+    args:
+      orgName: acme
+      body:
+        enabled: true
+        name: sample
+        rule: {}
+        target: {}
+  changeGates.deleteGate:
+    args:
+      orgName: acme
+      gateID: sample
+  changeGates.readGate:
+    args:
+      orgName: acme
+      gateID: sample
+  changeGates.updateGate:
+    args:
+      orgName: acme
+      gateID: sample
+      body:
+        enabled: true
+        name: sample
+        rule: {}
+        target: {}
+  changeRequests.update:
+    args:
+      orgName: acme
+      changeRequestID: sample
+      body:
+        description: sample
+  changeRequests.apply:
+    args:
+      orgName: acme
+      changeRequestID: sample
+  changeRequests.unapprove:
+    args:
+      orgName: acme
+      changeRequestID: sample
+      body:
+        comment: sample
+  changeRequests.approve:
+    args:
+      orgName: acme
+      changeRequestID: sample
+      body:
+        comment: sample
+        revisionNumber: 1
+  changeRequests.close:
+    args:
+      orgName: acme
+      changeRequestID: sample
+      body:
+        comment: sample
+  changeRequests.addComment:
+    args:
+      orgName: acme
+      changeRequestID: sample
+      body:
+        comment: sample
+  changeRequests.submit:
+    args:
+      orgName: acme
+      changeRequestID: sample
+      body:
+        description: sample
+  deployments.getDeploymentsStatus:
+    args:
+      deploymentId: sample
+  esc.aWSSetup:
+    args:
+      orgName: acme
+      body:
+        accessKeyId: sample
+        oidcRoleName: sample
+        policyArn: sample
+        secretAccessKey: sample
+        sessionToken: sample
+  esc.aWSSSOListAccounts:
+    args:
+      orgName: acme
+  esc.aWSSSOInitiate:
+    args:
+      orgName: acme
+      body:
+        region: sample
+        startUrl: sample
+  esc.aWSSSOSetup:
+    args:
+      orgName: acme
+      body:
+        accountId: sample
+        accountRoleName: sample
+        oidcRoleName: sample
+        policyArn: sample
+        region: sample
+        sessionId: sample
+  esc.azureListAccounts:
+    args:
+      orgName: acme
+  esc.azureSetup:
+    args:
+      orgName: acme
+      body:
+        armSessionId: sample
+        azureEnvironmentInfos:
+        - {}
+        graphSessionId: sample
+  esc.completeOAuth:
+    args:
+      orgName: acme
+      body:
+        code: sample
+        provider: {}
+        sessionID: sample
+  esc.gCPListAccounts:
+    args:
+      orgName: acme
+  esc.gCPSetup:
+    args:
+      orgName: acme
+      body:
+        gcpEnvironmentInfo: {}
+        oauthSessionId: sample
+  esc.initiateOAuth:
+    args:
+      orgName: acme
+      body:
+        provider: {}
+  esc.getContextSchema:
+    args: {}
+  esc.listEnvironmentsEsc:
+    args: {}
+  esc.listOrgEnvironmentsEsc:
+    args:
+      orgName: acme
+  esc.createEnvironmentEscEnvironments:
+    args:
+      orgName: acme
+      body:
+        name: sample
+        project: sample
+  esc.restoreEnvironment:
+    args:
+      orgName: acme
+      body:
+        name: sample
+        project: sample
+        deletionTimestamp: sample
+  esc.listAllEnvironmentTagsEsc:
+    args:
+      orgName: acme
+  esc.deleteEnvironmentEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+  esc.checkEnvironmentEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+  esc.cloneEnvironment:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      body:
+        name: sample
+  esc.createEnvironmentDraft:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+  esc.updateEnvironmentDraft:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      changeRequestID: sample
+  esc.createWebhookEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      body:
+        active: true
+        displayName: sample
+        name: sample
+        organizationName: sample
+        payloadUrl: sample
+  esc.deleteWebhookEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      hookName: sample
+  esc.updateWebhookEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      hookName: sample
+      body:
+        active: true
+        displayName: sample
+        name: sample
+        organizationName: sample
+        payloadUrl: sample
+  esc.redeliverWebhookEventEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      hookName: sample
+      event: sample
+  esc.pingWebhookEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      hookName: sample
+  esc.getEnvironmentMetadataEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+  esc.reassignEnvironmentOwnership:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      body:
+        avatarUrl: sample
+        githubLogin: sample
+        name: sample
+  esc.createEnvironmentSchedule:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      body:
+        scheduleCron: sample
+  esc.deleteEnvironmentSchedule:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      scheduleID: sample
+  esc.updateEnvironmentSchedule:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      scheduleID: sample
+      body:
+        scheduleCron: sample
+  esc.listEnvironmentScheduleHistory:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      scheduleID: sample
+  esc.pauseEnvironmentSchedule:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      scheduleID: sample
+  esc.resumeEnvironmentSchedule:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      scheduleID: sample
+  esc.listEnvironmentTagsEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      count: 1
+  esc.createEnvironmentTagEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      body:
+        name: sample
+        value: sample
+  esc.deleteEnvironmentTagEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      tagName: sample
+  esc.getEnvironmentTagEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      tagName: sample
+  esc.updateEnvironmentTagEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      tagName: sample
+      body:
+        currentTag: {}
+        newTag: {}
+  esc.listRevisionTagsEscEnvironmentsVersions:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      count: 1
+  esc.createRevisionTagEscEnvironmentsVersionsTags:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      body:
+        name: sample
+  esc.deleteRevisionTagEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      tagName: sample
+  esc.readRevisionTagEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      tagName: sample
+  esc.updateRevisionTagEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      tagName: sample
+      body:
+        revision: 1
+  esc.checkEnvironmentEscEnvironmentsVersions:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      version: sample
+  esc.retractEnvironmentRevisionEscEnvironments:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      version: sample
+      body:
+        reason: sample
+  esc.listRevisionTagsEscEnvironmentsVersions2:
+    args:
+      orgName: acme
+      projectName: billing
+      envName: sample
+      version: sample
+      count: 1
+  esc.listProvidersEsc:
+    args: {}
+  esc.getProviderSchemaEsc:
+    args:
+      providerName: sample
+  esc.listRotators:
+    args: {}
+  esc.getRotatorSchema:
+    args:
+      rotatorName: sample
+  insights.getGraphQuerySchema:
+    args: {}
+  insights.graphQuery:
+    args:
+      orgName: acme
+      body:
+        anchor: {}
+  orgs.updateOrganizationSettings:
+    args:
+      orgName: acme
+      body:
+        setAiEnablement: sample
+  agentPools.createOrgAgentPool:
+    args:
+      orgName: acme
+      body:
+        description: sample
+        name: sample
+  agentPools.deleteOrgAgentPool:
+    args:
+      orgName: acme
+      poolId: sample
+  agentPools.patchOrgAgentPool:
+    args:
+      orgName: acme
+      poolId: sample
+      body:
+        description: sample
+        name: sample
+  assignments.listEntityAssignments:
+    args:
+      orgName: acme
+      body:
+        context: {}
+        id: sample
+  assignments.updateEntityAssignment:
+    args:
+      orgName: acme
+      body:
+        context: {}
+        id: sample
+        userId: sample
+  auditlogs.listAuditLogEventsHandlerV1:
+    args:
+      orgName: acme
+  auditlogs.listAuditLogEventTypes:
+    args:
+      orgName: acme
+  auditlogs.getAuditLogsReaderKind:
+    args:
+      orgName: acme
+  auditlogs.listAuditLogEventsHandlerV2:
+    args:
+      orgName: acme
+  auth.getAuthPolicy:
+    args:
+      orgName: acme
+      issuerId: sample
+  auth.updateAuthPolicy:
+    args:
+      orgName: acme
+      policyId: sample
+      body:
+        policies:
+        - {}
+  billing.startOrganizationTrial:
+    args:
+      orgName: acme
+  bulkTransfer.transferAllStacks:
+    args:
+      orgName: acme
+      body:
+        fromOrg: sample
+        toOrg: sample
+  cmk.listOrganizationKeys:
+    args:
+      orgName: acme
+  cmk.createOrganizationKey:
+    args:
+      orgName: acme
+      body:
+        keyType: aws_kms
+        name: sample
+  cmk.disableAllOrganizationKeys:
+    args:
+      orgName: acme
+  cmk.listOrganizationKeyMigrations:
+    args:
+      orgName: acme
+  cmk.retryOrganizationKeyMigrations:
+    args:
+      orgName: acme
+  cmk.setDefaultOrganizationKey:
+    args:
+      orgName: acme
+      keyID: sample
+  cmk.disableOrganizationKey:
+    args:
+      orgName: acme
+      keyID: sample
+      body:
+        destID: sample
+  coherenceWindows.createCoherenceWindowSubgroup:
+    args:
+      orgName: acme
+      windowID: sample
+      body:
+        size: 1
+  coherenceWindows.closeCoherenceWindowSubgroup:
+    args:
+      orgName: acme
+      windowID: sample
+      subgroupID: sample
+  deployments.pauseOrgDeployments:
+    args:
+      orgName: acme
+  deployments.resumeOrgDeployments:
+    args:
+      orgName: acme
+  hooks.listOrganizationWebhooks:
+    args:
+      orgName: acme
+  hooks.createOrganizationWebhook:
+    args:
+      orgName: acme
+      body:
+        active: true
+        displayName: sample
+        name: sample
+        organizationName: sample
+        payloadUrl: sample
+  hooks.deleteOrganizationWebhook:
+    args:
+      orgName: acme
+      hookName: sample
+  hooks.getOrganizationWebhook:
+    args:
+      orgName: acme
+      hookName: sample
+  hooks.updateOrganizationWebhook:
+    args:
+      orgName: acme
+      hookName: sample
+      body:
+        active: true
+        displayName: sample
+        name: sample
+        organizationName: sample
+        payloadUrl: sample
+  hooks.getOrganizationWebhookDeliveries:
+    args:
+      orgName: acme
+      hookName: sample
+  hooks.redeliverOrganizationWebhookEvent:
+    args:
+      orgName: acme
+      hookName: sample
+      event: sample
+  hooks.pingOrganizationWebhook:
+    args:
+      orgName: acme
+      hookName: sample
+  insightsScans.getUsageSummaryInsightsScans:
+    args:
+      orgName: acme
+      granularity: yearly
+  invites.batchCreateOrgInviteEmail:
+    args:
+      orgName: acme
+      body:
+        invites:
+        - {}
+  invites.createOrgInviteLink:
+    args:
+      orgName: acme
+      body:
+        role: member
+  invites.cancelOrgInvite:
+    args:
+      orgName: acme
+      inviteID: sample
+  invites.acceptOrgInvite:
+    args:
+      orgName: acme
+      inviteID: sample
+  invites.resendOrgInvite:
+    args:
+      orgName: acme
+      inviteID: sample
+      body:
+        token: sample
+  members.deleteOrganizationMember:
+    args:
+      orgName: acme
+      userLogin: sample
+  members.updateOrganizationMember:
+    args:
+      orgName: acme
+      userLogin: sample
+      body:
+        name: sample
+  members.addOrganizationMember:
+    args:
+      orgName: acme
+      userLogin: sample
+      body:
+        role: none
+  members.setSoleOrganizationAdmin:
+    args:
+      orgName: acme
+      userLogin: sample
+  metadata.getOrganizationMetadata:
+    args:
+      orgName: acme
+  neo.getOrgNeoTokenBudget:
+    args:
+      orgName: acme
+  neo.deleteNeoUsageCap:
+    args:
+      orgName: acme
+  neo.getNeoUsageCap:
+    args:
+      orgName: acme
+  neo.updateNeoUsageCap:
+    args:
+      orgName: acme
+      body:
+        capCents: 1
+  notifications.listNotificationDestinations:
+    args:
+      orgName: acme
+  oidc.listOrgsOidcIssuers:
+    args:
+      orgName: acme
+  oidc.registerOidcIssuer:
+    args:
+      orgName: acme
+      body:
+        name: sample
+        url: sample
+  oidc.deleteOidcIssuer:
+    args:
+      orgName: acme
+      issuerId: sample
+  oidc.getOidcIssuer:
+    args:
+      orgName: acme
+      issuerId: sample
+  oidc.updateOidcIssuer:
+    args:
+      orgName: acme
+      issuerId: sample
+      body:
+        name: sample
+  oidc.regenerateThumbprints:
+    args:
+      orgName: acme
+      issuerId: sample
+  policy.listPolicyExceptions:
+    args:
+      orgName: acme
+  policy.createPolicyException:
+    args:
+      orgName: acme
+      body:
+        match:
+        - {}
+        policyPack: sample
+        reason: sample
+  policy.removePolicyException:
+    args:
+      orgName: acme
+      exceptionId: sample
+  policy.getPolicyException:
+    args:
+      orgName: acme
+      exceptionId: sample
+  policy.listPolicyFindings:
+    args:
+      orgName: acme
+      body:
+        filterModel: {}
+        groupKeys:
+        - sample
+        rowGroupCols:
+        - {}
+        sortModel:
+        - {}
+        valueCols:
+        - {}
+  policy.getPolicyFindingsCompliance:
+    args:
+      orgName: acme
+      body:
+        entity: stack
+  policy.getPolicyFindingsFilters:
+    args:
+      orgName: acme
+      body:
+        field: sample
+  policy.getPolicyFindingsMetadata:
+    args:
+      orgName: acme
+  policy.listPolicyFindingsPolicies:
+    args:
+      orgName: acme
+      body:
+        filterModel: {}
+        groupKeys:
+        - sample
+        rowGroupCols:
+        - {}
+        sortModel:
+        - {}
+        valueCols:
+        - {}
+  policy.getPolicyFinding:
+    args:
+      orgName: acme
+      findingId: sample
+  policy.updatePolicyFinding:
+    args:
+      orgName: acme
+      findingId: sample
+      body:
+        assignedTo: sample
+  policygroups.newPolicyGroup:
+    args:
+      orgName: acme
+      body:
+        name: sample
+  policygroups.previewAccountMatchRule:
+    args:
+      orgName: acme
+      count: 1
+      body:
+        accountMatchRule: {}
+  policygroups.previewStackMatchRule:
+    args:
+      orgName: acme
+      count: 1
+      body:
+        stackMatchRule: {}
+  policygroups.deletePolicyGroup:
+    args:
+      orgName: acme
+      policyGroup: sample
+  policygroups.updatePolicyGroup:
+    args:
+      orgName: acme
+      policyGroup: sample
+      body:
+        addInsightsAccount: {}
+  policygroups.batchUpdatePolicyGroup:
+    args:
+      orgName: acme
+      policyGroup: sample
+      body:
+      - {}
+  policypacks.createPolicyPack:
+    args:
+      orgName: acme
+      body:
+        description: sample
+        displayName: sample
+        name: sample
+        policies:
+        - {}
+  policypacks.deletePolicyPackOrgsPolicypacks:
+    args:
+      orgName: acme
+      policyPackName: sample
+  policypacks.deletePolicyPackVersion:
+    args:
+      orgName: acme
+      policyPackName: sample
+      version: sample
+  policypacks.completePolicyPack:
+    args:
+      orgName: acme
+      policyPackName: sample
+      version: sample
+  policypacks.getPolicyPackConfigSchema:
+    args:
+      orgName: acme
+      policyPackName: sample
+      version: sample
+  registry.getOrgRegistryPolicyPack:
+    args:
+      orgName: acme
+      policyPackName: sample
+  restoreStack.listDeletedStacks:
+    args:
+      orgName: acme
+  restoreStack.restoreDeletedStack:
+    args:
+      orgName: acme
+      programID: sample
+      body:
+        stackName: staging
+  roles.createRole:
+    args:
+      orgName: acme
+      body:
+        description: sample
+        name: sample
+  roles.listAvailableScopes:
+    args:
+      orgName: acme
+  roles.deleteRole:
+    args:
+      orgName: acme
+      roleID: sample
+  roles.updateRole:
+    args:
+      orgName: acme
+      roleID: sample
+      body:
+        description: sample
+        name: sample
+  roles.updateOrganizationDefaultRole:
+    args:
+      orgName: acme
+      roleID: sample
+  saml.getSAMLOrganization:
+    args:
+      orgName: acme
+  saml.updateSAMLOrganization:
+    args:
+      orgName: acme
+      body:
+        newIdpSsoDescriptor: sample
+  saml.listSAMLOrganizationAdmins:
+    args:
+      orgName: acme
+  saml.updateSAMLOrganizationAdmins:
+    args:
+      orgName: acme
+      userLogin: sample
+  search.getResourceColumnFilterSet:
+    args:
+      orgName: acme
+  search.getResourceDashboardAggregations:
+    args:
+      orgName: acme
+  search.getNaturalLanguageQuery:
+    args:
+      orgName: acme
+  search.getOrgResourceSearchV2Query:
+    args:
+      orgName: acme
+      page: 1
+      size: 1
+  servicePrincipals.createServicePrincipal:
+    args:
+      orgName: acme
+      body:
+        name: sample
+  servicePrincipals.listServicePrincipalRoles:
+    args:
+      orgName: acme
+      userLogin: sample
+  servicePrincipals.updateServicePrincipalRoles:
+    args:
+      orgName: acme
+      userLogin: sample
+      body:
+        roleIds:
+        - sample
+  services.createService:
+    args:
+      orgName: acme
+      body:
+        description: sample
+        items:
+        - {}
+        name: sample
+        ownerName: sample
+        ownerType: team
+        properties:
+        - {}
+  services.deleteService:
+    args:
+      orgName: acme
+      ownerType: team
+      ownerName: sample
+      serviceName: sample
+  services.updateService:
+    args:
+      orgName: acme
+      ownerType: team
+      ownerName: sample
+      serviceName: sample
+      body:
+        description: sample
+        name: sample
+  services.addServiceItemsV2:
+    args:
+      orgName: acme
+      ownerType: team
+      ownerName: sample
+      serviceName: sample
+      body:
+        items:
+        - {}
+  services.removeServiceItemV2:
+    args:
+      orgName: acme
+      ownerType: team
+      ownerName: sample
+      serviceName: sample
+      itemType: environment
+      itemName: sample
+  teams.createGitHubTeam:
+    args:
+      orgName: acme
+      body:
+        githubTeamID: 1
+  teams.createPulumiTeam:
+    args:
+      orgName: acme
+      body:
+        description: sample
+        displayName: sample
+        name: sample
+  teams.deleteTeam:
+    args:
+      orgName: acme
+      teamName: platform
+  teams.updateTeam:
+    args:
+      orgName: acme
+      teamName: platform
+      body:
+        addEnvironmentPermission: {}
+  teams.enableTeamRoles:
+    args:
+      orgName: acme
+      teamName: platform
+  teams.deleteTeamRole:
+    args:
+      orgName: acme
+      teamName: platform
+      roleID: sample
+  teams.updateTeamRoles:
+    args:
+      orgName: acme
+      teamName: platform
+      roleID: sample
+  template.getProjectTemplate:
+    args:
+      orgName: acme
+  template.getOrgTemplateDownload:
+    args:
+      orgName: acme
+  template.getOrgTemplateReadme:
+    args:
+      orgName: acme
+  templates.createOrgTemplateCollection:
+    args:
+      orgName: acme
+      body:
+        name: sample
+        sourceURL: sample
+  templates.deleteOrgTemplateCollection:
+    args:
+      orgName: acme
+      templateID: sample
+  templates.updateOrgTemplateCollection:
+    args:
+      orgName: acme
+      templateID: sample
+      body:
+        name: sample
+        sourceURL: sample
+  projects.batchDecryptProjectValue:
+    args:
+      orgName: acme
+      projectName: billing
+      body: {}
+  registry.postPublishPackageVersion:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      body:
+        version: sample
+  registry.deletePublishPackageVersion:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+  registry.getPackageVersion:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+  registry.postPublishPackageVersionComplete:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+      body:
+        operationID: sample
+  registry.getPackageDocs:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+      typeToken: sample
+  registry.getPackageExamples:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+      limit: 1
+  registry.getPackageInstallation:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+  registry.getPackageNav:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+  registry.getPackageReadme:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+  registry.listPolicyPacksPost:
+    args:
+      body:
+        access: added
+  registry.listPolicyPackVersionsForRegistry:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+  registry.getPolicyPackVersionForRegistry:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+  registry.listTemplateVersions:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      limit: 1
+  registry.postPublishTemplateVersion:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      body:
+        version: sample
+  registry.deleteTemplateVersion:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+  registry.getTemplateVersion:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+  registry.postPublishTemplateVersionComplete:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+      body:
+        operationID: sample
+  registry.getTemplateReadme:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+  registry.listTerraformModuleVersions:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      limit: 1
+  registry.deleteTerraformModuleVersion:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+  registry.getTerraformModuleVersion:
+    args:
+      source: sample
+      publisher: sample
+      name: sample
+      version: sample
+  stacks.createStack:
+    args:
+      orgName: acme
+      projectName: billing
+      body:
+        stackName: staging
+  stacks.deleteStack:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.getStacksAnnotation:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      kind: sample
+  stacks.upsertStacksAnnotations:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      kind: sample
+      body: {}
+  stacks.batchDecryptValue:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        ciphertexts:
+        - - sample
+  stacks.batchEncryptValue:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        plaintexts:
+        - - sample
+  stacks.beginUpdate:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        program: {}
+        updateKind: update
+  stacks.deleteStackPermission:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      userName: sample
+  stacks.clearProjectCache:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.createScheduledDriftDeployment:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        autoRemediate: true
+  stacks.updateScheduledDriftDeployment:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      scheduleID: sample
+      body:
+        autoRemediate: true
+  stacks.pauseStackDeployments:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.resumeStackDeployments:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.createScheduledDeployment:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        request: {}
+  stacks.deleteScheduledDeployment:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      scheduleID: sample
+  stacks.updateScheduledDeployment:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      scheduleID: sample
+      body:
+        request: {}
+  stacks.pauseScheduledDeployment:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      scheduleID: sample
+  stacks.resumeScheduledDeployment:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      scheduleID: sample
+  stacks.createScheduledTTLDeployment:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        deleteAfterDestroy: true
+  stacks.updateScheduledTTLDeployment:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      scheduleID: sample
+      body:
+        deleteAfterDestroy: true
+  stacks.cancelDeployment:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      deploymentId: sample
+  stacks.createUpdateForDestroy:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        config: {}
+        description: sample
+        main: sample
+        metadata: {}
+        name: sample
+        options: {}
+        runtime: sample
+  stacks.startUpdateForDestroy:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        journalVersion: 1
+  stacks.cancelUpdateDestroy:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+  stacks.completeUpdateDestroy:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        status: not started
+  stacks.createJournalEntriesDestroy:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        entries:
+        - {}
+  stacks.appendUpdateLogEntryDestroy:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        fields: {}
+        kind: sample
+  stacks.listStackWebhooks:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.createStackWebhook:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        active: true
+        displayName: sample
+        name: sample
+        organizationName: sample
+        payloadUrl: sample
+  stacks.deleteStackWebhook:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      hookName: sample
+  stacks.getStackWebhook:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      hookName: sample
+  stacks.updateStackWebhook:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      hookName: sample
+      body:
+        active: true
+        displayName: sample
+        name: sample
+        organizationName: sample
+        payloadUrl: sample
+  stacks.getStackWebhookDeliveries:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      hookName: sample
+  stacks.redeliverStackWebhookEvent:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      hookName: sample
+      event: sample
+  stacks.pingStackWebhook:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      hookName: sample
+  stacks.reassignStackOwnership:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        avatarUrl: sample
+        githubLogin: sample
+        name: sample
+  stacks.createUpdateForPreview:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        config: {}
+        description: sample
+        main: sample
+        metadata: {}
+        name: sample
+        options: {}
+        runtime: sample
+  stacks.startUpdateForPreview:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        journalVersion: 1
+  stacks.cancelUpdatePreview:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+  stacks.completeUpdatePreview:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        status: not started
+  stacks.createJournalEntriesPreview:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        entries:
+        - {}
+  stacks.appendUpdateLogEntryPreview:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        fields: {}
+        kind: sample
+  stacks.createUpdateForRefresh:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        config: {}
+        description: sample
+        main: sample
+        metadata: {}
+        name: sample
+        options: {}
+        runtime: sample
+  stacks.startUpdateForRefresh:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        journalVersion: 1
+  stacks.cancelUpdateRefresh:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+  stacks.completeUpdateRefresh:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        status: not started
+  stacks.createJournalEntriesRefresh:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        entries:
+        - {}
+  stacks.appendUpdateLogEntryRefresh:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        fields: {}
+        kind: sample
+  stacks.renameStack:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        newName: sample
+        newProject: sample
+  stacks.updateStackTags:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body: {}
+  stacks.addStackTag:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        name: pulumi:project
+        value: sample
+  stacks.deleteStackTag:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      tagName: sample
+  stacks.updateStackTag:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      tagName: sample
+      body:
+        name: pulumi:project
+        value: sample
+  stacks.transferStack:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        toOrg: sample
+  stacks.createUpdateForUpdate:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        config: {}
+        description: sample
+        main: sample
+        metadata: {}
+        name: sample
+        options: {}
+        runtime: sample
+  stacks.startUpdateForUpdate:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        journalVersion: 1
+  stacks.cancelUpdateUpdate:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+  stacks.completeUpdateUpdate:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        status: not started
+  stacks.createJournalEntriesUpdate:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        entries:
+        - {}
+  stacks.appendUpdateLogEntryUpdate:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+      body:
+        fields: {}
+        kind: sample
+  stacks.getStackUpdates:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      page: 1
+      pageSize: 1
+  stacks.getStackStarterWorkflow:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        ciSystem: sample
+        enablePathFilters: true
+        workingDirectory: sample
+  user.listGitHubOrganizationTeams:
+    args:
+      ghOrgName: sample
+  user.getDefaultOrganization:
+    args: {}
+  user.updateDefaultOrganization:
+    args:
+      orgName: acme
+  user.deletePendingEmailChange:
+    args: {}
+  user.getLatestPendingEmailChange:
+    args: {}
+  user.listUserOrgInvites:
+    args: {}
+  user.deleteIdentityProvider:
+    args: {}
+  user.listIdentityProviderOrganizations:
+    args: {}
+  user.syncWithIdentityProvider:
+    args: {}
+  user.getUserHasVerifiedEmail:
+    args: {}
+  v2.listAgentAutomationsV2:
+    args:
+      orgName: acme
+      pageSize: 1
+  v2.createAgentAutomationV2:
+    args:
+      orgName: acme
+      body:
+        kind: sample
+        name: sample
+        task: {}
+  v2.deleteAgentAutomationV2:
+    args:
+      orgName: acme
+      automationID: sample
+  v2.getAgentAutomationV2:
+    args:
+      orgName: acme
+      automationID: sample
+  v2.updateAgentAutomationV2:
+    args:
+      orgName: acme
+      automationID: sample
+      body:
+        kind: sample
+        name: sample
+        task: {}
+  v2.updateAgentAutomationV2Paused:
+    args:
+      orgName: acme
+      automationID: sample
+      body:
+        paused: true
+  v2.runAgentAutomationV2Once:
+    args:
+      orgName: acme
+      automationID: sample
+  v2.listAgentAutomationV2Tasks:
+    args:
+      orgName: acme
+      automationID: sample
+      pageSize: 1
+  v2.rotateAgentAutomationV2TriggerSecret:
+    args:
+      orgName: acme
+      automationID: sample

@@ -16,6 +16,8 @@ export const events = {
 } as const;
 type Event = keyof typeof events;
 const normalized = z.object({
+	deliveryId: z.string().optional(),
+	resourceId: z.string().optional(),
 	kind: z.enum([
 		'stack',
 		'update',
@@ -36,6 +38,8 @@ const eventSchema = z
 		result: z.string().optional(),
 		version: z.number().optional(),
 		status: z.string().optional(),
+		updateVersion: z.number().optional(),
+		updateUrl: z.string().optional(),
 		deploymentUrl: z.string().optional(),
 		driftRunId: z.string().optional(),
 		transition: z.string().optional(),
@@ -59,8 +63,17 @@ const eventSchema = z
 			ctx.addIssue({ code: 'custom', message: 'Unknown notification' });
 			return z.NEVER;
 		}
+		const suffix = (v.updateUrl ?? v.deploymentUrl ?? v.referenceUrl)
+			?.split('/')
+			.at(-1);
+		const ref = v.driftRunId ?? suffix ?? v.updateVersion ?? v.version;
+		const resourceId =
+			ref && /^[A-Za-z0-9_-]{1,120}$/.test(String(ref))
+				? String(ref)
+				: undefined;
 		return normalized.parse({
 			kind,
+			resourceId,
 			status: v.status ?? v.result ?? v.action ?? v.transition,
 			version: v.version,
 		});
@@ -130,7 +143,12 @@ function receive(
 					statusCode: 400,
 					error: 'Invalid Pulumi event',
 				};
-			return { success: true, data };
+			const delivery = header(req.headers, 'pulumi-webhook-id');
+			const deliveryId =
+				delivery && /^[a-z0-9_-]{1,128}$/i.test(delivery)
+					? delivery
+					: undefined;
+			return { success: true, data: { ...data, deliveryId } };
 		},
 	};
 }

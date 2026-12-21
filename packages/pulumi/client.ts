@@ -11,7 +11,10 @@ function retryAfter(response: Response) {
 }
 
 async function read(response: Response) {
-	if (!response.body) return '';
+	return (await readBytes(response)).toString('utf8');
+}
+async function readBytes(response: Response) {
+	if (!response.body) return Buffer.alloc(0);
 	const reader = response.body.getReader();
 	const parts: Uint8Array[] = [];
 	let size = 0;
@@ -26,7 +29,7 @@ async function read(response: Response) {
 			}
 			parts.push(chunk.value);
 		}
-		return Buffer.concat(parts).toString('utf8');
+		return Buffer.concat(parts);
 	} finally {
 		reader.releaseLock();
 	}
@@ -47,16 +50,25 @@ export async function send(
 		delete fields[name];
 		if (typeof value !== 'string' && typeof value !== 'number')
 			throw new Error('Invalid path');
-		const parts = [String(value)];
+		const parts =
+			name === 'path' ||
+			name === 'filePath' ||
+			name === 'file_path' ||
+			name === 'subresource'
+				? String(value).split('/')
+				: [String(value)];
+		if (name === 'urn' && String(value).startsWith('urn:pulumi:'))
+			return encodeURIComponent(String(value));
 		return parts
 			.map((part) => {
-				if (!part.trim() || /^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(part))
+				if (!part.trim() || /^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(part))
 					throw new Error('Invalid path');
 				return encodeURIComponent(part);
 			})
-			.join('/job/');
+			.join('/');
 	});
 	const url = new URL('https://api.pulumi.com' + target);
+	if (/[^\x21-\x7e]/.test(key)) throw new Error('Invalid credential format');
 	const headers = new Headers({ Accept: 'application/json' });
 	headers.set('Authorization', 'token ' + key);
 	const body = fields.body;
@@ -64,10 +76,18 @@ export async function send(
 	if (body !== undefined)
 		headers.set(
 			'Content-Type',
-			route.form ? 'application/x-www-form-urlencoded' : 'application/json',
+			String(route.encoding) === 'form'
+				? 'application/x-www-form-urlencoded'
+				: String(route.encoding) === 'xml'
+					? 'application/xml'
+					: String(route.encoding) === 'text'
+						? 'text/plain'
+						: 'application/json',
 		);
 	for (const [k, v] of Object.entries(fields))
-		if (v !== undefined) url.searchParams.set(k, String(v));
+		if (v !== undefined)
+			for (const item of Array.isArray(v) ? v : [v])
+				url.searchParams.append(k, String(item));
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -76,9 +96,15 @@ export async function send(
 			body:
 				body === undefined
 					? undefined
-					: route.form
-						? new URLSearchParams(body as Record<string, string>).toString()
-						: JSON.stringify(body),
+					: ['text', 'xml'].includes(route.encoding)
+						? String(body)
+						: String(route.encoding) === 'form'
+							? new URLSearchParams(
+									Object.entries(body as Record<string, unknown>)
+										.filter(([, v]) => v !== undefined)
+										.map(([k, v]): [string, string] => [k, String(v)]),
+								).toString()
+							: JSON.stringify(body),
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(60000),
@@ -114,10 +140,67 @@ export async function send(
 		);
 	}
 	try {
-		if (Number(route.status) === 204)
-			return response.status === 204 ? null : undefined;
-		return JSON.parse(await read(response));
+		const format = String(route.reply);
+		if (format === 'optional' && response.status === 204) return null;
+		if (format === 'empty') {
+			return (await read(response)).trim() === '' ? null : undefined;
+		}
+		if (format === 'text') {
+			const value = await read(response);
+			if (!value || /^\s*<(?:!doctype|html)/i.test(value)) return;
+			return value;
+		}
+		if (format === 'binary') {
+			const data = await readBytes(response);
+			if (data.byteLength === 0 || data.byteLength > 25 * 1024 * 1024) return;
+			return { base64: Buffer.from(data).toString('base64') };
+		}
+
+		return sanitize(JSON.parse(await read(response)));
 	} catch {
 		return undefined;
 	}
+}
+
+// Drop credential-bearing fields even in nested vendor extensions.
+function sanitize(value: unknown, depth = 0): unknown {
+	if (depth > 40) throw new Error('Response nesting limit exceeded');
+	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1));
+	if (typeof value === 'string')
+		return value.replace(
+			/((?:password|token|api[_-]?key|secret|authorization)\s*[:=]\s*)[^\r\n]+/gi,
+			'$1[redacted]',
+		);
+	if (value === null || typeof value !== 'object') return value;
+	const fields = Object.entries(value);
+
+	return Object.fromEntries(
+		fields
+			.filter(([k, v]) => {
+				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
+				if (v === null || typeof v === 'boolean' || typeof v === 'number')
+					return true;
+				if (k === 'value' && Reflect.get(value, 'secret') === true)
+					return false;
+				return !/^(?:password|token|accessToken|privateKey|secret|sharedSecret|clientSecret|secretValue|ciphertext|signingSecret|environmentVariables|secretAccessKey|personalAccessToken|sessionToken|webhookUrl)$/i.test(
+					k,
+				);
+			})
+			.map(([k, v]) => [
+				k,
+				[
+					'labels',
+					'tags',
+					'metadata',
+					'preferences',
+					'attributes',
+					'properties',
+				].includes(k) &&
+				v &&
+				typeof v === 'object' &&
+				!Array.isArray(v)
+					? v
+					: sanitize(v, depth + 1),
+			]),
+	);
 }
