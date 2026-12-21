@@ -4,6 +4,11 @@ import { downloadPublicFile, toFileOutput } from 'corsair/http';
 /** The largest file downloaded: what Corsair Cloud can hold for one call. */
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
+// unknown: whatever a download threw.
+/** Whether a download failed for its size, in core's words. */
+export const isTooLarge = (error: unknown): boolean =>
+	error instanceof Error && /larger than the \d+ MB limit/.test(error.message);
+
 /**
  * Downloads a file from the public link Pexels gives for it. The files sit on
  * Pexels' CDN, take no key and don't count against the API quota.

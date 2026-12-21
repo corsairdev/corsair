@@ -1,6 +1,6 @@
 import type { PexelsEndpoints } from '..';
 import { call } from './call';
-import { download as downloadFile, MAX_FILE_BYTES } from './file';
+import { download as downloadFile, isTooLarge, MAX_FILE_BYTES } from './file';
 import type { Video } from './types';
 import {
 	PexelsEndpointInputSchemas as Inputs,
@@ -59,9 +59,8 @@ type VideoFile = NonNullable<Video['video_files']>[number];
 type Downloadable = VideoFile & { link: string };
 
 /**
- * The rendition asked for, or the largest up to the limit. Pexels sends sizes
- * but doesn't document them, so without any it is every rendition, largest
- * first, to try in turn.
+ * The rendition asked for, or every one that may fit the limit, largest first.
+ * Pexels sends sizes but doesn't document them, so one without a size may fit.
  */
 export function pickVideoFiles(
 	files: readonly VideoFile[],
@@ -82,9 +81,9 @@ export function pickVideoFiles(
 		return [asked];
 	}
 	const pixels = (file: VideoFile) => (file.width ?? 0) * (file.height ?? 0);
-	const sorted = usable.sort((a, b) => pixels(b) - pixels(a));
-	const fits = sorted.find((file) => file.size && file.size <= MAX_FILE_BYTES);
-	const picks = fits ? [fits] : sorted.filter((file) => !file.size);
+	const picks = usable
+		.filter((file) => (file.size ?? 0) <= MAX_FILE_BYTES)
+		.sort((a, b) => pixels(b) - pixels(a));
 	if (picks.length === 0) {
 		throw new Error(
 			'Pexels: this video has no file up to 25 MB. Use a link from the video_files of videos.get',
@@ -93,7 +92,11 @@ export function pickVideoFiles(
 	return picks;
 }
 
-/** Downloads the first that can be, and says which it was. */
+/**
+ * Downloads the first that fits, and says which it was. Only a file that turns
+ * out too large moves on to the next: its size is known before it is read,
+ * where a timeout would cost another 30 seconds each time.
+ */
 async function downloadFirst(files: Downloadable[]) {
 	// unknown: a rejected download can be any value; it is only thrown on.
 	let failed: unknown;
@@ -101,6 +104,7 @@ async function downloadFirst(files: Downloadable[]) {
 		try {
 			return { file, output: await downloadFile(file.link) };
 		} catch (error) {
+			if (!isTooLarge(error)) throw error;
 			failed = error;
 		}
 	}

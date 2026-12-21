@@ -167,6 +167,27 @@ describe('videos.download', () => {
 		expect(mockDownload).toHaveBeenCalledTimes(2);
 	});
 
+	it('prefers a sharper file without a size over a smaller one with it', () => {
+		const files = [
+			file(1, 360, 2 * MB),
+			file(2, 1080, null),
+			file(3, 2160, 90 * MB),
+		];
+		expect(pickVideoFiles(files).map((f) => f.id)).toEqual([2, 1]);
+	});
+
+	it('does not try another file after a timeout', async () => {
+		respond({
+			...video,
+			video_files: [file(1, 1080, null), file(2, 360, null)],
+		});
+		mockDownload.mockRejectedValueOnce(new Error('The download timed out.'));
+		await expect(Videos.download(ctx, { videoId: video.id })).rejects.toThrow(
+			'timed out',
+		);
+		expect(mockDownload).toHaveBeenCalledTimes(1);
+	});
+
 	it('skips playlists and refuses when every file is too large', () => {
 		expect(() =>
 			pickVideoFiles([file(1, 2160, 90 * MB), file(2, 2160, null, 'hls')]),
