@@ -1022,6 +1022,7 @@ export const BaseProviders = [
 	'omnisend',
 	'onedesk',
 	'onedrive',
+	'oneflow',
 	'onenote',
 	'onepassword',
 	'onesignal',
@@ -2638,6 +2639,7 @@ export const ProviderDisplayNames = {
 	omnisend: 'Omnisend',
 	onedesk: 'OneDesk',
 	onedrive: 'OneDrive',
+	oneflow: 'Oneflow',
 	onenote: 'OneNote',
 	onepassword: '1Password',
 	onesignal: 'OneSignal',
@@ -4261,6 +4263,7 @@ export type AllProviders =
 	| 'omnisend'
 	| 'onedesk'
 	| 'onedrive'
+	| 'oneflow'
 	| 'onenote'
 	| 'onepassword'
 	| 'onesignal'
