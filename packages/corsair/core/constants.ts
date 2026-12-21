@@ -1163,6 +1163,7 @@ export const BaseProviders = [
 	'polygon',
 	'polygonio',
 	'polymarket',
+	'porkbun',
 	'positionstack',
 	'postalytics',
 	'postgrid',
@@ -2838,6 +2839,7 @@ export const ProviderDisplayNames = {
 	polygon: 'Polygon OMS',
 	polygonio: 'Polygon.io',
 	polymarket: 'Polymarket',
+	porkbun: 'Porkbun',
 	positionstack: 'Positionstack',
 	postalytics: 'Postalytics',
 	postgrid: 'PostGrid',
@@ -4520,6 +4522,7 @@ export type AllProviders =
 	| 'polygon'
 	| 'polygonio'
 	| 'polymarket'
+	| 'porkbun'
 	| 'positionstack'
 	| 'postalytics'
 	| 'postgrid'

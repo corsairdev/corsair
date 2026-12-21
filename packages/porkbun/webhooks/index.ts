@@ -1,0 +1,135 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type {
+	CorsairWebhook,
+	PluginWebhookContract,
+	RawWebhookRequest,
+} from 'corsair/core';
+import { z } from 'zod';
+import type { PorkbunContext } from '../index';
+export const events = {
+	'domain.registered': 'domain.registered',
+	'domain.renewed': 'domain.renewed',
+	'domain.transfer.completed': 'domain.transferCompleted',
+	'domain.transfer.failed': 'domain.transferFailed',
+	'domain.expiring': 'domain.expiring',
+	'dns.record.created': 'dns.recordCreated',
+	'dns.record.updated': 'dns.recordUpdated',
+	'dns.record.deleted': 'dns.recordDeleted',
+	'account.verification.code_sent': 'account.verificationCodeSent',
+	'account.verification.completed': 'account.verificationCompleted',
+	'cloudflare.connect.completed': 'cloudflare.connectCompleted',
+	'cloudflare.connect.failed': 'cloudflare.connectFailed',
+} as const;
+type Event = keyof typeof events;
+const eventSchema = z.object({
+	event: z.enum(Object.keys(events) as Event[]),
+	id: z.string().uuid(),
+});
+// Webhook bodies are untrusted until the event parser has checked their shape.
+function parse(body: unknown) {
+	try {
+		const parsed = eventSchema.safeParse(
+			typeof body === 'string' ? JSON.parse(body) : body,
+		);
+		return parsed.success ? parsed.data : undefined;
+	} catch {
+		return undefined;
+	}
+}
+function header(headers: RawWebhookRequest['headers'], key: string) {
+	const matches = Object.entries(headers).filter(
+		([name]) => name.toLowerCase() === key,
+	);
+	const val = matches[0]?.[1];
+	return matches.length === 1 && typeof val === 'string' ? val : undefined;
+}
+export function match(request: RawWebhookRequest) {
+	return Boolean(
+		header(request.headers, 'x-porkbun-signature') && parse(request.body),
+	);
+}
+function verify(
+	request: { headers: RawWebhookRequest['headers']; rawBody?: string },
+	secret: string,
+) {
+	const { rawBody, headers } = request;
+	const supplied = header(headers, 'x-porkbun-signature');
+	if (!secret?.trim() || !supplied || !rawBody || !parse(rawBody)) return false;
+	const timestamp = header(headers, 'x-porkbun-webhook-timestamp');
+	if (
+		!timestamp ||
+		!/^\d{10}$/.test(timestamp) ||
+		Math.abs(Date.now() / 1000 - Number(timestamp)) > 300 ||
+		!/^sha256=[a-f0-9]{64}$/.test(supplied)
+	)
+		return false;
+	return timingSafeEqual(
+		Buffer.from(supplied.slice(7), 'hex'),
+		createHmac('sha256', secret)
+			.update(timestamp + '.' + rawBody)
+			.digest(),
+	);
+}
+export const webhookContract: PluginWebhookContract = {
+	verify,
+	eventName(req) {
+		const payload = parse(req.rawBody);
+		return payload ? events[payload.event] : null;
+	},
+};
+function receive(
+	event: Event,
+): CorsairWebhook<PorkbunContext, unknown, z.output<typeof eventSchema>> {
+	return {
+		match: (request) => parse(request.body)?.event === event,
+		handler: async (ctx, request) => {
+			if (request.hubVerified !== true && !verify(request, ctx.key))
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid Porkbun signature',
+				};
+			const data = parse(request.rawBody ?? request.payload);
+			if (!data || data.event !== event)
+				return {
+					success: false,
+					statusCode: 400,
+					error: 'Invalid Porkbun event',
+				};
+			return { success: true, data };
+		},
+	};
+}
+export const webhooks = {
+	domain: {
+		registered: receive('domain.registered'),
+		renewed: receive('domain.renewed'),
+		transferCompleted: receive('domain.transfer.completed'),
+		transferFailed: receive('domain.transfer.failed'),
+		expiring: receive('domain.expiring'),
+	},
+	dns: {
+		recordCreated: receive('dns.record.created'),
+		recordUpdated: receive('dns.record.updated'),
+		recordDeleted: receive('dns.record.deleted'),
+	},
+	account: {
+		verificationCodeSent: receive('account.verification.code_sent'),
+		verificationCompleted: receive('account.verification.completed'),
+	},
+	cloudflare: {
+		connectCompleted: receive('cloudflare.connect.completed'),
+		connectFailed: receive('cloudflare.connect.failed'),
+	},
+};
+export const webhookSchemas = Object.fromEntries(
+	Object.entries(events).map(([event, path]) => [
+		path,
+		{
+			payload: eventSchema,
+			response: eventSchema,
+			description:
+				'Porkbun ' + event + ' notification with sensitive fields omitted.',
+		},
+	]),
+);

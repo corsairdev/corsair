@@ -1,0 +1,21 @@
+# Porkbun for Corsair
+
+Manage Porkbun domains, DNS, hosting, mail, marketplace listings, Cloudflare connections, agent registrations and signed events.
+
+Create an API key pair in Account → API Access. Enter the matching secret key and enable API access on each domain. Connect lists your domains. Use the start parameter to move through results. DNS changes and purchases require approval. Store a separate webhook signing secret as webhook_signature. The receiver checks the timestamp and HMAC-SHA256 signature. Deduplicate events by ID.
+
+Install with `pnpm add corsair @corsair-dev/porkbun zod`.
+
+```ts
+import { createCorsair } from 'corsair/core';
+import { porkbun } from '@corsair-dev/porkbun';
+
+const client = createCorsair({
+  plugins: [porkbun({ key: process.env.PORKBUN_API_KEY, secretApiKey: process.env.PORKBUN_SECRET_API_KEY })],
+});
+const result = await client.porkbun.api.domain.list({});
+```
+
+Store credentials on the account for multi-tenant use. The factory options apply only to the implicit default account.
+
+[API reference](https://porkbun.com/api/json/v3/spec)
