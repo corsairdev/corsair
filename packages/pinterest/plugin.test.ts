@@ -39,7 +39,84 @@ describe('pinterest plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('oauth_2');
-		expect(plugin.authConfig).toEqual({ api_key: {}, oauth_2: {} });
+		expect(plugin.authConfig).toEqual({
+			api_key: {},
+			oauth_2: {},
+			managed: {},
+		});
+	});
+
+	it('keeps custom scopes on the caller’s app and fixes the managed grant', () => {
+		const scopes = ['billing:write'];
+		expect(pinterest({ scopes }).oauthConfig?.scopes).toEqual(scopes);
+		expect(
+			pinterest({ authType: 'managed', scopes }).oauthConfig?.scopes,
+		).toEqual([
+			'ads:read,ads:write,boards:read,boards:write,catalogs:read,catalogs:write,pins:read,pins:write,user_accounts:read',
+		]);
+	});
+
+	it('never hands a managed token to an override or falls back to a manual key', async () => {
+		const build = keyBuilderOf(
+			pinterest({
+				authType: 'managed',
+				key: 'manual',
+				baseUrl: 'https://example.org',
+			}),
+		);
+		await expect(build({}, 'endpoint')).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+		await expect(
+			build({ authType: 'managed', keys: {} }, 'endpoint'),
+		).rejects.toThrow('production API');
+	});
+
+	it('uses a fresh managed token and renews an expired one through Hub', async () => {
+		const build = keyBuilderOf(pinterest({ authType: 'managed' }));
+		const keys = {
+			get_access_token: async () => 'current',
+			get_refresh_token: async () => 'previous',
+			get_expires_at: async () => String(Date.now() / 1000 + 3600),
+			set_access_token: jest.fn(),
+			set_refresh_token: jest.fn(),
+			set_expires_at: jest.fn(),
+			set_scope: jest.fn(),
+		};
+		const ctx = {
+			authType: 'managed',
+			tenantId: 'acme',
+			keys,
+			hub: {
+				apiUrl: 'https://hub.test',
+				projectApiKey: 'test',
+				signingSecret: 'fixture',
+			},
+		};
+		const post = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			Response.json({
+				access_token: 'renewed',
+				refresh_token: 'rotated',
+				expires_in: 2592000,
+			}),
+		);
+		try {
+			await expect(build(ctx, 'endpoint')).resolves.toBe('current');
+			expect(post).not.toHaveBeenCalled();
+			keys.get_expires_at = async () => '1';
+			await expect(build(ctx, 'endpoint')).resolves.toBe('renewed');
+			expect(post).toHaveBeenCalledTimes(1);
+			const [url, init] = post.mock.calls[0]!;
+			expect(url).toBe('https://hub.test/oauth/refresh');
+			expect(JSON.parse(String(init?.body))).toEqual({
+				plugin: 'pinterest',
+				tenantId: 'acme',
+				refresh_token: 'previous',
+			});
+			expect(keys.set_refresh_token).toHaveBeenCalledWith('rotated');
+		} finally {
+			post.mockRestore();
+		}
 	});
 
 	it('prefers the key from options', async () => {

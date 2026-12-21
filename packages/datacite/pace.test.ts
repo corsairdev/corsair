@@ -1,8 +1,13 @@
-import { defer, scheduled } from './pace';
+// Fake monotonic clocks restart at zero. Give each test a fresh queue.
+function queue() {
+	jest.resetModules();
+	return jest.requireActual<typeof import('./pace')>('./pace');
+}
 
 it('serializes concurrent requests and honors backoff after a failure', async () => {
 	jest.useFakeTimers();
 	try {
+		const { defer, scheduled } = queue();
 		const start = Date.now();
 		const work = jest.fn(async () => Date.now() - start);
 		const first = scheduled(async () => {
@@ -29,6 +34,7 @@ it('serializes concurrent requests and honors backoff after a failure', async ()
 it('retains long provider cooldowns without keeping an expired call alive', async () => {
 	jest.useFakeTimers({ now: Date.now() + 60_000 });
 	try {
+		const { defer, scheduled } = queue();
 		const work = jest.fn(async () => 1);
 		defer(120_000);
 		await expect(scheduled(work)).rejects.toThrow(/queue deadline/);
@@ -45,6 +51,7 @@ it.each([false, true])(
 	async (rollback) => {
 		jest.useFakeTimers({ now: Date.now() + (rollback ? 480_000 : 240_000) });
 		try {
+			const { scheduled } = queue();
 			const work = jest.fn(async () => 1);
 			const first = scheduled(
 				() => new Promise<void>((resolve) => setTimeout(resolve, 31_000)),
@@ -56,6 +63,27 @@ it.each([false, true])(
 			await jest.advanceTimersByTimeAsync(5000);
 			await first;
 			expect(work).not.toHaveBeenCalled();
+		} finally {
+			jest.useRealTimers();
+		}
+	},
+);
+
+it.each([-60000, 60000])(
+	'keeps the cooldown across a %i ms clock correction',
+	async (shift) => {
+		jest.useFakeTimers();
+		try {
+			const { defer, scheduled } = queue();
+			const start = jest.fn(async () => 1);
+			defer(3000);
+			jest.setSystemTime(Date.now() + shift);
+			const task = scheduled(start);
+			const result = expect(task).resolves.toBe(1);
+			await jest.advanceTimersByTimeAsync(2999);
+			expect(start).not.toHaveBeenCalled();
+			await jest.advanceTimersByTimeAsync(1);
+			await result;
 		} finally {
 			jest.useRealTimers();
 		}

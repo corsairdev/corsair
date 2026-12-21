@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'December 18, 2026';
+const LAST_UPDATED = 'December 19, 2026';
 const LOG_RETENTION_PERIOD = '90 days';
 
 export default function PrivacyPolicyPage() {
@@ -225,9 +225,11 @@ export default function PrivacyPolicyPage() {
 						runtime, Corsair also retains call{' '}
 						<strong className="font-medium text-foreground">metadata</strong>{' '}
 						(such as timestamps, tenant and plugin identifiers, operation names,
-						and success or error signals) but does not log the substantive
-						payloads of third-party API requests or responses for diagnostic
-						retention.
+						and success or error signals). It does not keep third-party API
+						responses in that record. When an AI assistant makes the request,
+						Corsair also keeps what the assistant sent, as described under
+						&ldquo;Using Corsair from ChatGPT, Claude, and other
+						assistants&rdquo; in Section 4.
 					</p>
 					<p>
 						Corsair Cloud is designed so that one Customer&apos;s data is not
@@ -379,6 +381,58 @@ export default function PrivacyPolicyPage() {
 						Removing a connection deletes the files and records that came from
 						it. Corsair does not use these files for any other purpose.
 					</p>
+				</LegalSubsection>
+
+				<LegalSubsection title="Using Corsair from ChatGPT, Claude, and other assistants">
+					<p>
+						When you connect an AI assistant to Corsair, it sends us your
+						requests and we send back the results. The assistant&apos;s provider
+						handles that data under its own terms.
+					</p>
+					<ul className="list-disc space-y-2 pl-6">
+						<li>
+							<strong className="font-medium text-foreground">
+								Activity record.
+							</strong>{' '}
+							For each request we keep the tool and actions used, the time,
+							whether it worked, the IDs of the records involved, a short label
+							for what you asked, and what the assistant sent us, such as a
+							search question or a script. That can include text from your apps,
+							including Google apps, such as an email it is about to send. What
+							the assistant sent is encrypted and cut at 8 KB. We do not keep
+							the results in this record. Records older than 90 days are deleted
+							as you continue to use Corsair. For requests that use YouTube,
+							what the assistant sent is deleted within 30 days.
+						</li>
+						<li>
+							<strong className="font-medium text-foreground">
+								Files you upload.
+							</strong>{' '}
+							We hold a file you upload for up to 24 hours so your apps can use
+							it, or longer if you ask us to keep it. If your Corsair workspace
+							has a connected repo, the file is saved in that repo instead and
+							stays there until you delete it.
+						</li>
+						<li>
+							<strong className="font-medium text-foreground">
+								Feedback notes.
+							</strong>{' '}
+							If Corsair can&apos;t do something, your assistant may send us a
+							short note about it. We tell assistants not to include anything
+							from your apps, and we automatically remove email addresses and
+							keys we recognize. People at Corsair read these notes. We keep
+							them until your account is deleted.
+						</li>
+						<li>
+							<strong className="font-medium text-foreground">
+								Team board.
+							</strong>{' '}
+							If you&apos;re on a team, your teammates and their assistants can
+							read what you and your assistant post, and which actions it took.
+							A post you delete is hidden from everyone, and posts are erased
+							when the team is deleted.
+						</li>
+					</ul>
 				</LegalSubsection>
 
 				<LegalSubsection title="Workflows">
@@ -1116,6 +1170,14 @@ export default function PrivacyPolicyPage() {
 					Hosted-runtime call metadata described in Section 2 is retained with
 					the project for as long as the project remains active, unless a
 					shorter period applies under your agreement.
+				</p>
+				<p>
+					<strong className="font-medium text-foreground">
+						AI assistants:
+					</strong>{' '}
+					Activity records, uploaded files, feedback notes, and team board posts
+					are kept for the periods described under &ldquo;Using Corsair from
+					ChatGPT, Claude, and other assistants&rdquo; in Section 4.
 				</p>
 				<p>
 					<strong className="font-medium text-foreground">

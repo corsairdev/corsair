@@ -3,11 +3,11 @@
 let pending: Promise<void> = Promise.resolve();
 let nextRequest = 0;
 export function defer(ms: number) {
-	nextRequest = Math.max(nextRequest, Date.now() + ms);
+	nextRequest = Math.max(nextRequest, performance.now() + ms);
 }
 const queueTimeout = 30_000;
 export function scheduled<T>(run: () => Promise<T>): Promise<T> {
-	const deadline = Date.now() + queueTimeout;
+	const deadline = performance.now() + queueTimeout;
 	const timeout = () =>
 		new Error('DataCite queue deadline exceeded before sending');
 	return new Promise<T>((resolve, reject) => {
@@ -22,13 +22,13 @@ export function scheduled<T>(run: () => Promise<T>): Promise<T> {
 		}, queueTimeout);
 		pending = pending.then(async () => {
 			try {
-				while (!timedOut && nextRequest > Date.now()) {
+				while (!timedOut && nextRequest > performance.now()) {
 					if (nextRequest >= deadline) throw timeout();
 					await new Promise<void>((wake) =>
-						setTimeout(wake, nextRequest - Date.now()),
+						setTimeout(wake, Math.ceil(nextRequest - performance.now())),
 					);
 				}
-				if (timedOut || Date.now() >= deadline) throw timeout();
+				if (timedOut || performance.now() >= deadline) throw timeout();
 				clearTimeout(timer);
 				try {
 					resolve(await run());
