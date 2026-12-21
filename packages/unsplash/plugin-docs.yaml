@@ -10,7 +10,10 @@ connect:
     op: topics.list
 overviewNote: |
   Use an application Access Key for public photos, search, topics, and statistics. To connect an Unsplash account through Corsair Hub, set `authType` to `managed`. To use your own OAuth application, choose `oauth_2` and request the scopes your operations need.
-  Managed sign-in requests public access and permission to read and edit the connected user’s profile, photos, and collections. Unsplash access tokens do not expire. If the user revokes access, ask them to reconnect.
+  Managed sign-in requests public access and permission to read and edit the connected user’s profile, photos, and collections. Unsplash access tokens have no scheduled expiry. Ask the user to reconnect if they revoke access or if Unsplash rotates a refresh token and the SDK never receives or saves the replacement.
+
+  Each tenant stores one OAuth grant per Unsplash account. Reconnecting replaces that grant for every worker using the same account. To switch between `managed` and `oauth_2`, stop the old workers, reconnect with the new app, then restart the workers with the new setting. To keep both grants active, use separate tenants or databases.
+
   Unsplash API applications should use the hotlinked URLs in photo.urls and credit the photographer and Unsplash. When a user chooses a photo for a download-like use, pass the photo’s links.download_location to photos.trackDownload, including its original query. Display the image from photo.urls.
   List calls return pagination.nextPage when the vendor sends it. The rateLimit fields come from Unsplash’s response headers. Demo applications are limited to 50 API calls per hour.
 examples:
