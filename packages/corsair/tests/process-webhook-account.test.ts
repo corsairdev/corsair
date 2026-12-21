@@ -135,6 +135,19 @@ describe('webhooks run as the account the delivery matched', () => {
 		expect(await entityAccounts()).toEqual(['acct-a']);
 	});
 
+	it('a delivery several accounts share stores under each of them', async () => {
+		await addAccount('acct-a', 't1', 'TA');
+		await addAccount('acct-b', 't1', 'TA');
+		await addAccount('acct-c', 't2', 'TA');
+		await addAccount('acct-d', 't2', 'TB');
+		await processWebhook(corsair, headers, { team_id: 'TA' });
+		expect((await entityAccounts()).sort()).toEqual([
+			'acct-a',
+			'acct-b',
+			'acct-c',
+		]);
+	});
+
 	it('a delivery whose link matches no account for an explicit tenant behaves as today', async () => {
 		await addAccount('acct-a', 't1', 'TA');
 		await addAccount('acct-b', 't1', 'TB');

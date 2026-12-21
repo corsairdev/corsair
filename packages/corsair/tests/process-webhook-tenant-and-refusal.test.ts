@@ -57,7 +57,7 @@ async function seed(database: Db) {
 function instance(
 	database: Db,
 	seen: string[],
-	reply?: WebhookResponse,
+	reply?: WebhookResponse | ((tenantId: string) => WebhookResponse),
 	requireUniqueWebhookAccount = false,
 ) {
 	const teamOf = (request: RawWebhookRequest) =>
@@ -70,8 +70,12 @@ function instance(
 					events: {
 						message: {
 							match: () => true,
-							handler: async () => {
+							handler: async (request: { payload: { by?: string } }) => {
 								seen.push(tenantId);
+								// Another account's handler must not have left its mark.
+								if (request.payload.by) throw new Error('shared payload');
+								request.payload.by = tenantId;
+								if (typeof reply === 'function') return reply(tenantId);
 								return reply ?? { success: true };
 							},
 						},
@@ -126,8 +130,9 @@ describe('processWebhook on a multi-tenant instance', () => {
 			expect(seen).toEqual([]);
 			await processWebhook(client, headers, event, { tenantId: 'tenant_b' });
 			expect(seen).toEqual(['tenant_b']);
+			// Without the rule, everyone linked to it gets the event.
 			await processWebhook(instance(database, seen), headers, event);
-			expect(seen).toHaveLength(2);
+			expect(seen.slice(1).sort()).toEqual(['tenant_a', 'tenant_b']);
 		} finally {
 			cleanup();
 		}
@@ -146,6 +151,77 @@ describe('processWebhook on a multi-tenant instance', () => {
 		} finally {
 			cleanup();
 		}
+	});
+
+	describe('when two tenants are linked to the same external account', () => {
+		const deliver = async (
+			reply?: (tenantId: string) => WebhookResponse,
+			query?: { tenantId: string },
+		) => {
+			const { database, cleanup } = createTestDatabase();
+			try {
+				await seed(database);
+				await setWebhookTenantLink({
+					database,
+					kek: KEK,
+					pluginId: 'slack',
+					tenantId: 'tenant_a',
+					link: { linkType: 'team_id', externalId: 'T222' },
+				});
+				const seen: string[] = [];
+				const result = await processWebhook(
+					instance(database, seen, reply),
+					headers,
+					{ team_id: 'T222' },
+					query,
+				);
+				return { seen: seen.sort(), response: result.response };
+			} finally {
+				cleanup();
+			}
+		};
+		const failFor = (tenant: string, statusCode: number) => (id: string) =>
+			id === tenant
+				? { success: false, statusCode, error: `${tenant} said no` }
+				: { success: true };
+
+		it('gives the event to both', async () => {
+			expect(await deliver()).toEqual({
+				seen: ['tenant_a', 'tenant_b'],
+				response: { success: true },
+			});
+		});
+
+		it('gives it to one when the URL names it', async () => {
+			const { seen } = await deliver(undefined, { tenantId: 'tenant_b' });
+			expect(seen).toEqual(['tenant_b']);
+		});
+
+		it.each(['tenant_a', 'tenant_b'])(
+			'asks for a retry when our side failed for %s',
+			async (tenant) => {
+				const { seen, response } = await deliver(failFor(tenant, 500));
+				expect(seen).toEqual(['tenant_a', 'tenant_b']);
+				expect(response).toMatchObject({ success: false, statusCode: 500 });
+			},
+		);
+
+		it.each(['tenant_a', 'tenant_b'])(
+			'accepts it when only %s refuses the signature',
+			async (tenant) => {
+				const { response } = await deliver(failFor(tenant, 401));
+				expect(response).toEqual({ success: true });
+			},
+		);
+
+		it('reports the refusal when both refuse', async () => {
+			const { response } = await deliver(() => ({
+				success: false,
+				statusCode: 401,
+				error: 'bad signature',
+			}));
+			expect(response).toMatchObject({ success: false, statusCode: 401 });
+		});
 	});
 
 	it('keeps an explicit tenantId over the delivery', async () => {
