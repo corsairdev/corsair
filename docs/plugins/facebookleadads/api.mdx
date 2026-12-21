@@ -1,0 +1,923 @@
+---
+title: "Facebook Lead Ads API reference"
+sidebarTitle: "API"
+description: "API reference for Facebook Lead Ads: every `facebookleadads.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Connection
+
+### get
+
+`connection.get`
+
+Check the connected Page or signed-in Facebook user without reading submissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.facebookleadads.api.connection.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+
+
+
+---
+
+## Forms
+
+### create
+
+`forms.create`
+
+Create a Page lead form with a privacy policy, ordered questions and optional unchecked consent boxes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.facebookleadads.api.forms.create({
+	pageId: '153125381133',
+	name: 'Product information',
+	questions: [{ type: 'EMAIL', key: 'email' }],
+	privacy_policy: { url: 'https://example.com/privacy' },
+	follow_up_action_url: 'https://example.com/thanks',
+	custom_disclaimer: {
+		title: 'Email preferences',
+		body: { text: 'Choose how we may contact you.' },
+		checkboxes: [{ key: 'updates', text: 'Send me product news', is_required: false }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `questions` | `object[]` | Yes | — |
+| `privacy_policy` | `object` | Yes | — |
+| `follow_up_action_url` | `string` | No | — |
+| `custom_disclaimer` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+(
+  {
+    type: EMAIL | FULL_NAME | FIRST_NAME | LAST_NAME | COMPANY_NAME | PHONE | CITY | ZIP | COUNTRY | JOB_TITLE | WORK_EMAIL | STATE | WEBSITE,
+    key?: string
+  } | {
+    type: CUSTOM,
+    label: string,
+    key: string,
+    options?: {
+      key: string,
+      value: string
+    }[]
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="privacy_policy full type">
+
+```text
+{
+  url: string,
+  link_text?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_disclaimer full type">
+
+```text
+{
+  title: string,
+  body: {
+    text: string
+  },
+  checkboxes: {
+    key: string,
+    text: string,
+    is_required: boolean,
+    is_checked_by_default?: false
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+### get
+
+`forms.get`
+
+Inspect a form’s questions, field keys and answer choices.
+
+**Risk:** `read`
+
+```ts
+await corsair.facebookleadads.api.forms.get({ pageId: '153125381133', formId: '12312312312' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `formId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `leads_count` | `number \| string \| null` | No | — |
+| `is_eligible_for_in_thread_forms` | `boolean \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  key?: string | null,
+  label?: string | null,
+  options?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`forms.list`
+
+List a Page’s forms. Request Messenger eligibility to restrict the results to eligible forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.facebookleadads.api.forms.list({ pageId: '153125381133', limit: 20, after: 'cursor_2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `eligibleForMessenger` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  status?: string | null,
+  created_time?: string | null,
+  locale?: string | null,
+  leads_count?: number | string | null,
+  is_eligible_for_in_thread_forms?: boolean | null,
+  questions?: {
+    id?: string | number | null,
+    type?: string | null,
+    key?: string | null,
+    label?: string | null,
+    options?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setStatus
+
+`forms.setStatus`
+
+Archive a form or reactivate an archived form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.facebookleadads.api.forms.setStatus({ pageId: '153125381133', formId: '12312312312', status: 'ARCHIVED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `formId` | `string` | Yes | — |
+| `status` | `ARCHIVED \| ACTIVE` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| true` | Yes | — |
+
+
+
+---
+
+## Leads
+
+### disclaimers
+
+`leads.disclaimers`
+
+Read the individual checkbox responses without retrieving contact information.
+
+**Risk:** `read`
+
+```ts
+await corsair.facebookleadads.api.leads.disclaimers({ pageId: '153125381133', leadId: '1231231231' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `leadId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `custom_disclaimer_responses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_disclaimer_responses full type">
+
+```text
+{
+  checkbox_key: string,
+  is_checked: boolean | 0 | 1 | "" | true | false | 0 | 1
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`leads.get`
+
+Retrieve a lead by its leadgen_id. Use includeAnswers only for an authorized purpose.
+
+**Risk:** `read`
+
+```ts
+await corsair.facebookleadads.api.leads.get({
+	pageId: '153125381133',
+	leadId: '1231231231',
+	includeAnswers: true,
+	attribution: ['ad_id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `leadId` | `string` | Yes | — |
+| `includeAnswers` | `boolean` | No | — |
+| `attribution` | `(ad_id \| adset_id \| campaign_id \| is_organic \| platform)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `custom_disclaimer_responses` | `object[] \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `ad_id` | `string \| number \| null` | No | — |
+| `campaign_id` | `string \| number \| null` | No | — |
+| `adset_id` | `string \| number \| null` | No | — |
+| `is_organic` | `boolean \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `field_data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_disclaimer_responses full type">
+
+```text
+{
+  checkbox_key: string,
+  is_checked: boolean | 0 | 1 | "" | true | false | 0 | 1
+}[] | null
+```
+</Accordion>
+
+<Accordion title="field_data full type">
+
+```text
+{
+  name: string,
+  values: string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`leads.list`
+
+List a form’s submissions between inclusive since and exclusive until Unix seconds. Answers and attribution require explicit selection.
+
+**Risk:** `read`
+
+```ts
+await corsair.facebookleadads.api.leads.list({
+	pageId: '153125381133',
+	formId: '12312312312',
+	limit: 20,
+	after: 'cursor_2',
+	since: 1761945743,
+	until: 1762032143,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `formId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `includeAnswers` | `boolean` | No | — |
+| `attribution` | `(ad_id \| adset_id \| campaign_id \| is_organic \| platform)[]` | No | — |
+| `since` | `number` | No | — |
+| `until` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  custom_disclaimer_responses?: {
+    checkbox_key: string,
+    is_checked: boolean | 0 | 1 | "" | true | false | 0 | 1
+  }[] | null,
+  created_time?: string | null,
+  form_id?: string | number | null,
+  ad_id?: string | number | null,
+  campaign_id?: string | number | null,
+  adset_id?: string | number | null,
+  is_organic?: boolean | null,
+  platform?: string | null,
+  field_data?: {
+    name: string,
+    values: string[]
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pages
+
+### checkAccess
+
+`pages.checkAccess`
+
+Check Leads Access Manager permission for a user and optionally an app. Requires leads_retrieval.
+
+**Risk:** `read`
+
+```ts
+await corsair.facebookleadads.api.pages.checkAccess({ pageId: '153125381133', userId: '1002', appId: '7209' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `appId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `has_lead_access` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="has_lead_access full type">
+
+```text
+{
+  user_has_leads_permission: boolean,
+  app_has_leads_permission?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`pages.list`
+
+List Pages and assigned tasks for a Facebook Login user. Requires pages_show_list.
+
+**Risk:** `read`
+
+```ts
+await corsair.facebookleadads.api.pages.list({ limit: 20, after: 'cursor_2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  category?: string | null,
+  tasks?: string[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Permissions
+
+### list
+
+`permissions.list`
+
+Inspect granted and declined Facebook Login permissions for this user.
+
+**Risk:** `read`
+
+```ts
+await corsair.facebookleadads.api.permissions.list({ limit: 20, after: 'cursor_2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission: string,
+  status: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscriptions
+
+### enable
+
+`subscriptions.enable`
+
+Subscribe a dedicated Page app to leadgen. Only use this for a dedicated app because other Page subscriptions can change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.facebookleadads.api.subscriptions.enable({ pageId: '153125381133' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| true` | Yes | — |
+
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+Inspect the apps installed on a Page. Requires pages_manage_metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.facebookleadads.api.subscriptions.list({ pageId: '153125381133', limit: 20, after: 'cursor_2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  category?: string | null,
+  subscribed_fields?: string[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Test Leads
+
+### create
+
+`testLeads.create`
+
+Submit a synthetic lead. It can trigger downstream integrations and only one test lead per form is allowed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.facebookleadads.api.testLeads.create({
+	pageId: '153125381133',
+	formId: '12312312312',
+	field_data: [{
+		name: 'email',
+		values: ['test@example.com'],
+	}],
+	custom_disclaimer_responses: [{ checkbox_key: 'updates', is_checked: false }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `formId` | `string` | Yes | — |
+| `field_data` | `object[]` | No | — |
+| `custom_disclaimer_responses` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="field_data full type">
+
+```text
+{
+  name: string,
+  values: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_disclaimer_responses full type">
+
+```text
+{
+  checkbox_key: string,
+  is_checked: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`testLeads.delete`
+
+Remove a test lead owned by the caller so that the form can be tested again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.facebookleadads.api.testLeads.delete({ pageId: '153125381133', testLeadId: '1231231231' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `testLeadId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| true` | Yes | — |
+
+
+
+---
+
+### list
+
+`testLeads.list`
+
+List test submissions for a form.
+
+**Risk:** `read`
+
+```ts
+await corsair.facebookleadads.api.testLeads.list({ pageId: '153125381133', formId: '12312312312', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `formId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  custom_disclaimer_responses?: {
+    checkbox_key: string,
+    is_checked: boolean | 0 | 1 | "" | true | false | 0 | 1
+  }[] | null,
+  created_time?: string | null,
+  form_id?: string | number | null,
+  ad_id?: string | number | null,
+  campaign_id?: string | number | null,
+  adset_id?: string | number | null,
+  is_organic?: boolean | null,
+  platform?: string | null,
+  field_data?: {
+    name: string,
+    values: string[]
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

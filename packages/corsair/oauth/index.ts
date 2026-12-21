@@ -502,15 +502,13 @@ export async function processOAuthCallback(
 		...(accountId && { account: { ref: accountId } }),
 	});
 
-	await accountKm.set_access_token(tokens.access_token);
-	if (tokens.refresh_token) {
-		await accountKm.set_refresh_token(tokens.refresh_token);
-	}
-	if (tokens.expires_in) {
-		await accountKm.set_expires_at(
-			String(Math.floor(Date.now() / 1000) + tokens.expires_in),
-		);
-	}
+	// Publish the callback grant together so a refresh never reads half of it.
+	await accountKm.saveManagedTokens!(
+		{ access_token: tokens.access_token, refresh_token: tokens.refresh_token },
+		tokens.expires_in
+			? String(Math.floor(Date.now() / 1000) + tokens.expires_in)
+			: undefined,
+	);
 
 	// Ack the stored token to Hub so the grid and list_connections flip to
 	// connected. The webhook-link and subscribe blocks below only add inbound

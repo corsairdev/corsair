@@ -1,0 +1,108 @@
+displayName: Wikipedia
+domain: wikipedia.org
+category: data
+description: "Search Wikipedia, inspect articles and revisions, edit pages and sections, move pages and manage your watchlist."
+recommendedAuth: api_key
+readmeAuthLine: "Public reads are anonymous. Supply a Wikimedia OAuth 2 access token for account verification, page changes and watchlist updates."
+connect:
+  fields:
+    api_key: { label: Wikimedia OAuth 2 access token, needed_for: account verification and editing or watching pages }
+  check:
+    op: account.me
+overviewNote: |
+  Keep public reads anonymous. For a single account supply a [Wikimedia owner-only OAuth 2 access token](https://www.mediawiki.org/wiki/OAuth/Owner-only_consumers) as the API key. The `key` option applies only to the default tenant without an explicit account. For a named tenant or selected account, store the token on the connection. Choose grants for editing, creating, moving pages or updating your watchlist as needed. The connection check verifies your identity on English Wikipedia. Your rights can differ across editions.
+
+  Obtain the current revision before [editing](https://www.mediawiki.org/wiki/API:Edit). For section edits, take the numeric section index and `parse.revid` from the same `pages.sections` response. Use that revision as `baserevid` and the returned `parse.title` as the target. Edits are public and require an edit summary. The client fetches a fresh token on the selected edition and sends the change once. Check history before retrying an uncertain result. Follow each edition’s editing and bot policies. Do not use the example page as a live target.
+
+  Use `wikipedia()` for public reads. Set `lang` to an edition code such as `fr`. The default is English. Supply the entire top-level `continue` object as `cursor` with the original filters until no continuation remains. History windows run from the newer start to the older end in UTC. Missing pages may have a `missing` flag.
+
+  The [MediaWiki Action API](https://www.mediawiki.org/wiki/API:Query) returns untrusted wiki text and HTML. Sanitize content before display, attribute the article and contributors, and follow the [Wikimedia usage policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines). Avoid parallel requests and cache responses. The plugin never fetches links embedded in page content.
+
+  Send each edit once. Disable automatic retries for writes in custom handlers and client wrappers.
+
+examples:
+  read:
+    path: search.fullText
+    title: "Find matching Wikipedia pages"
+    args: {"query": "lunar orbit", "limit": 2}
+  write:
+    path: watchlist.watch
+    title: "Add a page to your watchlist."
+    args: {"title": "User:Example/sandbox", "lang": "fr"}
+apiExamples:
+  editing.move:
+    args: {"lang": "fr", "from": "User:Example/sandbox", "to": "User:Example/sandbox2", "reason": "Rename sandbox"}
+  watchlist.unwatch:
+    args: {"title": "User:Example/sandbox", "lang": "fr"}
+  watchlist.watch:
+    args: {"title": "User:Example/sandbox", "lang": "fr"}
+  editing.undo:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "revision": 122, "baserevid": 123}
+  editing.replaceSection:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "text": "Revised", "section": 1, "baserevid": 123}
+  editing.addSection:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "text": "Body", "heading": "Notes", "baserevid": 123}
+  editing.prepend:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "text": "Intro", "baserevid": 123}
+  editing.append:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "text": "Extra", "baserevid": 123}
+  editing.replace:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "text": "Updated", "baserevid": 123}
+  editing.create:
+    args: {"title": "User:Example/sandbox", "lang": "fr", "summary": "Update sandbox", "text": "Example"}
+  account.me:
+    args: {}
+  search.fullText:
+    args: {"query": "lunar orbit", "limit": 2}
+  search.prefix:
+    args: {"prefix": "Lunar", "limit": 2}
+  search.nearby:
+    args: {"latitude": 48.858, "longitude": 2.294, "limit": 2}
+  pages.list:
+    args: {"prefix": "Moon", "limit": 2}
+  pages.random:
+    args: {"limit": 2}
+  pages.info:
+    args: {"title": "Moon"}
+  pages.summary:
+    args: {"title": "Moon"}
+  pages.extract:
+    args: {"title": "Moon", "characters": 400}
+  pages.properties:
+    args: {"title": "Moon"}
+  pages.coordinates:
+    args: {"title": "Eiffel Tower"}
+  categories.info:
+    args: {"title": "Category:Physics"}
+  pages.links:
+    args: {"title": "Moon", "limit": 2}
+  pages.references:
+    args: {"title": "Moon", "limit": 2}
+  pages.languages:
+    args: {"title": "Moon", "limit": 2}
+  pages.categories:
+    args: {"title": "Moon", "limit": 2}
+  pages.templates:
+    args: {"title": "Moon", "limit": 2}
+  pages.images:
+    args: {"title": "Moon", "limit": 2}
+  pages.redirects:
+    args: {"title": "Moon", "limit": 2}
+  pages.revisions:
+    args: {"title": "Moon", "limit": 2}
+  pages.fileHistory:
+    args: {"title": "File:Example.jpg", "limit": 2}
+  pages.backlinks:
+    args: {"title": "Moon", "limit": 2}
+  categories.members:
+    args: {"title": "Category:Physics", "limit": 2}
+  activity.changes:
+    args: {"limit": 2, "namespace": 0}
+  activity.logs:
+    args: {"limit": 2, "title": "Moon"}
+  pages.sections:
+    args: {"title": "Moon"}
+  pages.source:
+    args: {"title": "Moon", "section": 0}
+  site.info:
+    args: {"lang": "de"}

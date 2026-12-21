@@ -412,3 +412,15 @@ it('does not use an old stored bearer with the configured backend after a discon
 	);
 	expect(calls).toHaveLength(0);
 });
+
+it('reads the backend from a key manager without a database', async () => {
+	const client = ctx();
+	const server = 'https://other-be.glean.com';
+	await expect(
+		baseUrlOf({
+			...client,
+			tenantId: 'check',
+			keys: { ...client.keys, get_server_url: async () => server },
+		}),
+	).resolves.toBe(server);
+});

@@ -89,7 +89,8 @@ export function validateGleanServer(value: string | undefined): string {
 async function connectionOf(ctx: GleanContext) {
 	const defaultTenant = (ctx.tenantId ?? 'default') === 'default';
 	const configured = defaultTenant ? ctx.options.serverUrl : undefined;
-	if (!ctx.database) return { base: validateGleanServer(configured) };
+	if (!ctx.keys && !ctx.database)
+		return { base: validateGleanServer(configured) };
 	const [storedKey, server, actor, issuer] = await Promise.all([
 		tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
 		tryGetStoredKey(() => ctx.keys?.get_server_url?.()),

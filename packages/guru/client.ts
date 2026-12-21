@@ -67,7 +67,7 @@ export type GuruRequest = {
 export const GURU_API_BASE = 'https://api.getguru.com';
 
 async function resolveUsername(ctx: GuruContext): Promise<string> {
-	const [storedKey, storedValue] = ctx.database
+	const [storedKey, storedValue] = ctx.keys
 		? await Promise.all([
 				tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
 				tryGetStoredKey(() => ctx.keys?.get_username?.()),
@@ -78,7 +78,7 @@ async function resolveUsername(ctx: GuruContext): Promise<string> {
 		((ctx.tenantId ?? 'default') === 'default' ? ctx.options.key : undefined);
 	const matchesBoundKey = ctx[guruBoundKeyMatches];
 	if (
-		ctx.database &&
+		(ctx.keys || ctx.database) &&
 		!(matchesBoundKey?.(selectedKey) ?? selectedKey === ctx.key)
 	) {
 		throw new Error('The Guru account credential changed during request setup');

@@ -1,0 +1,641 @@
+---
+title: "Zotero API: Tags"
+sidebarTitle: "Tags"
+description: "Zotero API reference for Tags: 10 `zotero.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zotero API reference](/plugins/zotero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteMany
+
+`tags.deleteMany`
+
+Delete one to fifty named tags across the library.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zotero.api.tags.deleteMany({
+	libraryType: 'user',
+	libraryId: 12345,
+	names: ['old', 'archived'],
+	libraryVersion: 4,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `names` | `string[]` | Yes | — |
+| `libraryVersion` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forCollectionItems
+
+`tags.forCollectionItems`
+
+List tags associated with all items in one collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.tags.forCollectionItems({
+	libraryType: 'group',
+	libraryId: 10885,
+	collectionKey: '9KH9TNSJ',
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `collectionKey` | `string` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `title \| numItems` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `contains \| startsWith` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `since` | `number` | No | — |
+| `itemQ` | `string` | No | — |
+| `itemQMode` | `contains \| startsWith` | No | — |
+| `itemTag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  tag: string,
+  type?: number,
+  meta?: {
+    type?: number,
+    numItems?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forItem
+
+`tags.forItem`
+
+List tags on a single item.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.tags.forItem({
+	libraryType: 'group',
+	libraryId: 10885,
+	itemKey: 'STWBVCMR',
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `itemKey` | `string` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `title \| numItems` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `contains \| startsWith` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `since` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  tag: string,
+  type?: number,
+  meta?: {
+    type?: number,
+    numItems?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forItems
+
+`tags.forItems`
+
+List tags associated with a library by title, creator, full text, item type or tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.tags.forItems({ libraryType: 'group', libraryId: 10885, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `title \| numItems` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `contains \| startsWith` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `since` | `number` | No | — |
+| `itemQ` | `string` | No | — |
+| `itemQMode` | `contains \| startsWith` | No | — |
+| `itemTag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  tag: string,
+  type?: number,
+  meta?: {
+    type?: number,
+    numItems?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forPublications
+
+`tags.forPublications`
+
+List tags associated with a user’s My Publications items.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.tags.forPublications({ userId: 475425, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `title \| numItems` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `contains \| startsWith` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `since` | `number` | No | — |
+| `itemQ` | `string` | No | — |
+| `itemQMode` | `contains \| startsWith` | No | — |
+| `itemTag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  tag: string,
+  type?: number,
+  meta?: {
+    type?: number,
+    numItems?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forTopCollectionItems
+
+`tags.forTopCollectionItems`
+
+List tags associated with top-level items in one collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.tags.forTopCollectionItems({
+	libraryType: 'group',
+	libraryId: 10885,
+	collectionKey: '9KH9TNSJ',
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `collectionKey` | `string` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `title \| numItems` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `contains \| startsWith` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `since` | `number` | No | — |
+| `itemQ` | `string` | No | — |
+| `itemQMode` | `contains \| startsWith` | No | — |
+| `itemTag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  tag: string,
+  type?: number,
+  meta?: {
+    type?: number,
+    numItems?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forTopItems
+
+`tags.forTopItems`
+
+List tags associated with only top-level items.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.tags.forTopItems({ libraryType: 'group', libraryId: 10885, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `title \| numItems` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `contains \| startsWith` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `since` | `number` | No | — |
+| `itemQ` | `string` | No | — |
+| `itemQMode` | `contains \| startsWith` | No | — |
+| `itemTag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  tag: string,
+  type?: number,
+  meta?: {
+    type?: number,
+    numItems?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forTrash
+
+`tags.forTrash`
+
+List tags on items in the trash.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.tags.forTrash({ libraryType: 'group', libraryId: 10885, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `title \| numItems` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `contains \| startsWith` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `since` | `number` | No | — |
+| `itemQ` | `string` | No | — |
+| `itemQMode` | `contains \| startsWith` | No | — |
+| `itemTag` | `string \| string[]` | No | — |
+| `itemType` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  tag: string,
+  type?: number,
+  meta?: {
+    type?: number,
+    numItems?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inCollection
+
+`tags.inCollection`
+
+List tags in a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.tags.inCollection({
+	libraryType: 'group',
+	libraryId: 10885,
+	collectionKey: '9KH9TNSJ',
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `collectionKey` | `string` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `title \| numItems` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `contains \| startsWith` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `since` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  tag: string,
+  type?: number,
+  meta?: {
+    type?: number,
+    numItems?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Search the library’s tags by prefix, substring or tag filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.zotero.api.tags.list({ libraryType: 'group', libraryId: 10885, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryType` | `user \| group` | Yes | — |
+| `libraryId` | `number` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `title \| numItems` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `q` | `string` | No | — |
+| `qmode` | `contains \| startsWith` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `since` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `lastModifiedVersion` | `number` | No | — |
+| `nextStart` | `number` | No | — |
+| `totalResults` | `number` | No | — |
+| `backoff` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  tag: string,
+  type?: number,
+  meta?: {
+    type?: number,
+    numItems?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

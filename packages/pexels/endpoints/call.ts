@@ -19,14 +19,17 @@ export async function call<Input extends z.ZodType, Output extends z.ZodType>(
 	options: {
 		// unknown: raw is the response body. The output schema validates
 		// whatever this returns.
-		shape?: (raw: unknown, parsed: z.output<Input>) => unknown;
+		shape?: (
+			raw: unknown,
+			parsed: z.output<Input>,
+		) => unknown | Promise<unknown>;
 		log?: (parsed: z.output<Input>, result: z.output<Output>) => LogFields;
 	} = {},
 ): Promise<z.output<Output>> {
 	const parsed = operation.input.parse(rawInput ?? {});
 	const raw = await makePexelsRequest(ctx.key, toRequest(parsed));
 	const result = operation.output.parse(
-		options.shape ? options.shape(raw, parsed) : raw,
+		options.shape ? await options.shape(raw, parsed) : raw,
 	);
 
 	await logEventFromContext(

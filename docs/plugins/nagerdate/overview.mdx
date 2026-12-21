@@ -1,0 +1,56 @@
+---
+title: "Nager.Date plugin"
+sidebarTitle: "Overview"
+description: "Look up public holidays, national and regional observances, upcoming dates and country information with the Nager.Date Community API."
+---
+
+Use **Nager.Date** through Corsair: one client, typed API calls.
+
+Use `nagerdate()` for the [Nager.Date Community v4 API](https://nagerholidays.com/scalar/). No API key is required. The [terms of service](https://nagerholidays.com/legal/termsofservice) allow private and non-profit projects and require active sponsorship for commercial use. Operating your own holiday portal with this data is prohibited.
+
+Pass a two-letter country code from `countries.list`. Check `nationalHoliday`, `subdivisionCodes` and `holidayTypes` before treating a holiday as a day off. The provider returns complete lists without pagination. A 204 from `holidays.next` means the list is empty.
+
+For `holidays.isToday`, supply a country or subdivision code and an integer UTC offset between −12 and +12 hours. The default is UTC. The date follows the service clock. Use `holidays.list` to check a specific date.
+
+**What you get:**
+
+- 6 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/nagerdate
+```
+
+```ts
+import { createCorsair } from 'corsair';
+import { nagerdate } from '@corsair-dev/nagerdate';
+
+export const corsair = createCorsair({
+	plugins: [
+		nagerdate(),
+	],
+});
+```
+
+## Example API calls
+
+**List public holidays by country and calendar year, including subdivision codes and holiday types**
+
+```ts
+await corsair.nagerdate.api.holidays.list({ countryCode: 'at', year: 2026 });
+```
+
+
+See the full list on the [API](/plugins/nagerdate/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/nagerdate/api">
+    Every `nagerdate.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

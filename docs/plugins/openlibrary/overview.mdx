@@ -1,0 +1,149 @@
+---
+title: "Open Library plugin"
+sidebarTitle: "Overview"
+description: "Find books, authors and editions, explore trending works, reading logs and catalog changes, and manage personal lists on Open Library."
+---
+
+Use **Open Library** through Corsair: one client, typed API calls.
+
+Use `openlibrary()` for human-initiated book discovery. Public reads need no key. Follow [Open Library’s usage guidelines](https://openlibrary.org/developers/api), register your application as requested there, and cache results where possible. Use their monthly data dumps for bulk needs. Avoid automated harvesting, high-volume backends and repeated single-book requests.
+
+For [personal lists](https://openlibrary.org/dev/docs/api/lists), use the Internet Archive S3 access and secret keys for your linked account. These credentials can grant broader Internet Archive access. Keep them in trusted server-side storage. Configure `openlibrary({ key: process.env.OPENLIBRARY_ACCESS, apiSecret: process.env.OPENLIBRARY_SECRET })` only for the default tenant without an explicit account. For named tenants or selected accounts, store both `api_key` and `api_secret` on the connection. The [programmatic login](https://openlibrary.org/dev/docs/restful_api) exchanges the pair for a temporary session per operation. Only the session goes to the list endpoint. The plugin never saves it or accepts browser cookies. `account.check` returns your linked username.
+
+Creating a list, changing its entries and deleting it affect your public profile. Supply the exact username from `account.check`. Changes are classified as destructive. Configure `permissions: { mode: "readonly" }` to block changes. The default transport sends a mutation once. If a call times out, check your current lists before repeating it. Use `lists.byUser` and `lists.get` to find the correct list. Omit the username to read a community list. Seeds are catalog paths such as `/works/OL45804W` or `/subjects/science_fiction`.
+
+Start with works.search or authors.search. Pass bare OL identifiers from result keys, removing any /works/, /books/ or /authors/ prefix. A work groups editions. Editions carry ISBNs and publisher details. Use limit and a zero-based offset to page through lists.
+
+Use `works.search` to resolve ISBN, OCLC or LCCN identifiers. Use one-based pages with `works.trending` and `readingLog.get`. A reading log search needs 3 to 100 characters. Omit the query to read the entire shelf one page at a time. For `changes.recent`, supply an optional year, month or date such as `2010-08-31`. It excludes raw edit details and IP addresses. The [reading log](https://openlibrary.org/dev/docs/api/mybooks) shows only public shelves.
+
+Calls are serialized locally with at least one second between requests. Each request can wait up to 30 seconds in the queue before it fails without being sent. Coordinate request limits if you use several processes. The plugin follows only a single ISBN redirect to an Open Library edition JSON record.
+
+Store the access key and secret together on the same account. Pause changes while replacing either field.
+
+**What you get:**
+
+- 27 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/openlibrary better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/openlibrary better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/openlibrary better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/openlibrary better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { openlibrary } from '@corsair-dev/openlibrary';
+
+export const corsair = createCorsair({
+	plugins: [
+		openlibrary({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Open Library credentials for the selected tenant and account. Supply `api_key`, `api_secret`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+openlibrary({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'openlibrary',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the shared title, description, author references and subjects for a work.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openlibrary.api.works.get({ workId: 'OL45804W' });
+```
+
+
+**`lists.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openlibrary.api.lists.create({
+	username: 'sample_reader',
+	name: 'Time Travel',
+	seeds: ['/works/OL45804W'],
+});
+```
+
+
+See the full list on the [API](/plugins/openlibrary/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/openlibrary/api">
+    Every `openlibrary.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

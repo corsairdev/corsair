@@ -386,3 +386,19 @@ it('resolves the stored credential and username independently', async () => {
 		testDb.cleanup();
 	}
 });
+
+it('reads the username from a key manager without a database', async () => {
+	const client = ctx();
+	reply(200, {});
+	await endpointFor('users.me')(
+		{
+			...client,
+			tenantId: 'check',
+			keys: { ...client.keys, get_username: async () => 'reader@example.com' },
+		},
+		{},
+	);
+	expect(calls[0]?.headers.authorization).toBe(
+		`Basic ${Buffer.from(`reader@example.com:${KEY}`).toString('base64')}`,
+	);
+});

@@ -1,0 +1,1138 @@
+{
+  "id": "cratesio",
+  "displayName": "crates.io",
+  "description": "Search Rust crates, inspect dependencies, manage release availability, owners and invitations and track usage on crates.io.",
+  "npmPackageName": "@corsair-dev/cratesio",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 30,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "crates.io API token",
+        "needed_for": "release yanking and owner or invitation management"
+      }
+    },
+    "check": {
+      "none": "Authenticated invitation reads require a specific crate name or your numeric user ID and the corresponding token scope."
+    }
+  },
+  "api": [
+    {
+      "path": "cratesio.api.categories.get",
+      "shortPath": "categories.get",
+      "description": "Get a category by slug with its current crate count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": false,
+            "type": "{ id: string, slug: string, description: string, category: string, crates_cnt: number, created_at?: string | null, parent_categories?: { id: string, slug: string, description: string, category: string, crates_cnt: number, created_at?: string | null }[], subcategories?: { id: string, slug: string, description: string, category: string, crates_cnt: number, created_at?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.categories.list",
+      "shortPath": "categories.list",
+      "description": "Browse categories alphabetically or by crate count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "alpha | crates"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "categories",
+            "optional": false,
+            "type": "{ id: string, slug: string, description: string, category: string, crates_cnt: number, created_at?: string | null, parent_categories?: { id: string, slug: string, description: string, category: string, crates_cnt: number, created_at?: string | null }[], subcategories?: { id: string, slug: string, description: string, category: string, crates_cnt: number, created_at?: string | null }[] }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ total: number, next_page?: string | null, prev_page?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.categories.slugs",
+      "shortPath": "categories.slugs",
+      "description": "List the registry category identifiers and their descriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category_slugs",
+            "optional": false,
+            "type": "{ id: string, slug: string, description: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.crates.get",
+      "shortPath": "crates.get",
+      "description": "Inspect a crate, its default version, keywords and categories. Select full for the complete release history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "full",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "crate",
+            "optional": false,
+            "type": "{ id: string, name: string, max_version: string, default_version?: string | null, max_stable_version?: string | null, newest_version?: string | null, downloads: number, recent_downloads?: number | null, num_versions?: number | null, created_at?: string | null, updated_at?: string | null, description?: string | null, homepage?: string | null, documentation?: string | null, repository?: string | null, keywords?: string[] | null, categories?: string[] | null, yanked?: boolean, exact_match?: boolean, trustpub_only?: boolean }"
+          },
+          {
+            "key": "versions",
+            "optional": true,
+            "type": "{ id: number, crate: string, num: string, downloads: number, checksum: string, yanked: boolean, yank_message?: string | null, license?: string | null, rust_version?: string | null, homepage?: string | null, documentation?: string | null, repository?: string | null, created_at?: string | null, updated_at?: string | null, description?: string | null, features?: Record<string, string[]>, published_by?: { id: number, login: string, kind?: string | null, name?: string | null, avatar?: string | null, url?: string | null, created_at?: string | null, github_username_matches?: boolean | null } | null, bin_names?: string[] | null, has_lib?: boolean | null, edition?: string | null, crate_size?: number | null }[] | null"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "{ id: string, keyword: string, crates_cnt: number, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ id: string, slug: string, description: string, category: string, crates_cnt: number, created_at?: string | null, parent_categories?: { id: string, slug: string, description: string, category: string, crates_cnt: number, created_at?: string | null }[], subcategories?: { id: string, slug: string, description: string, category: string, crates_cnt: number, created_at?: string | null }[] }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.crates.search",
+      "shortPath": "crates.search",
+      "description": "Search, sort and page crates. Filter by keyword, category, owner, first letter, or a list of crate names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "alphabetical | relevance | downloads | recent-downloads | recent-updates | new"
+          },
+          {
+            "key": "include_yanked",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "all_keywords",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "letter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "seek",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "crates",
+            "optional": false,
+            "type": "{ id: string, name: string, max_version: string, default_version?: string | null, max_stable_version?: string | null, newest_version?: string | null, downloads: number, recent_downloads?: number | null, num_versions?: number | null, created_at?: string | null, updated_at?: string | null, description?: string | null, homepage?: string | null, documentation?: string | null, repository?: string | null, keywords?: string[] | null, categories?: string[] | null, yanked?: boolean, exact_match?: boolean, trustpub_only?: boolean }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ total: number, next_page?: string | null, prev_page?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.dependencies.list",
+      "shortPath": "dependencies.list",
+      "description": "Get the direct dependency requirements of one version including optional and target-specific dependencies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dependencies",
+            "optional": false,
+            "type": "{ id: number, version_id: number, crate_id: string, req: string, kind: string, optional: boolean, default_features: boolean, features: string[], target?: string | null, downloads?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.dependencies.reverse",
+      "shortPath": "dependencies.reverse",
+      "description": "Page through crates depending on a crate, with details of the matching releases.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dependencies",
+            "optional": false,
+            "type": "{ id: number, version_id: number, crate_id: string, req: string, kind: string, optional: boolean, default_features: boolean, features: string[], target?: string | null, downloads?: number }[]"
+          },
+          {
+            "key": "versions",
+            "optional": false,
+            "type": "{ id: number, crate: string, num: string, downloads: number, checksum: string, yanked: boolean, yank_message?: string | null, license?: string | null, rust_version?: string | null, homepage?: string | null, documentation?: string | null, repository?: string | null, created_at?: string | null, updated_at?: string | null, description?: string | null, features?: Record<string, string[]>, published_by?: { id: number, login: string, kind?: string | null, name?: string | null, avatar?: string | null, url?: string | null, created_at?: string | null, github_username_matches?: boolean | null } | null, bin_names?: string[] | null, has_lib?: boolean | null, edition?: string | null, crate_size?: number | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ total: number, next_page?: string | null, prev_page?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.downloads.crate",
+      "shortPath": "downloads.crate",
+      "description": "See daily downloads by release plus grouped downloads for other versions over the last 90 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "versions",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version_downloads",
+            "optional": false,
+            "type": "{ date: string, downloads: number, version: number }[]"
+          },
+          {
+            "key": "versions",
+            "optional": true,
+            "type": "{ id: number, crate: string, num: string, downloads: number, checksum: string, yanked: boolean, yank_message?: string | null, license?: string | null, rust_version?: string | null, homepage?: string | null, documentation?: string | null, repository?: string | null, created_at?: string | null, updated_at?: string | null, description?: string | null, features?: Record<string, string[]>, published_by?: { id: number, login: string, kind?: string | null, name?: string | null, avatar?: string | null, url?: string | null, created_at?: string | null, github_username_matches?: boolean | null } | null, bin_names?: string[] | null, has_lib?: boolean | null, edition?: string | null, crate_size?: number | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ extra_downloads: { date: string, downloads: number }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.downloads.version",
+      "shortPath": "downloads.version",
+      "description": "Read the download history for one release, optionally ending before an ISO date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "before_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version_downloads",
+            "optional": false,
+            "type": "{ date: string, downloads: number, version: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.invitations.accept",
+      "shortPath": "invitations.accept",
+      "description": "Accept a pending invitation to become a crate owner.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "crate_owner_invitation",
+            "optional": false,
+            "type": "{ id: number, state: accepted, invitee_id: number, inviter_id: number, crate_id: number, crate_name: string, created_at: string, expires_at: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.invitations.decline",
+      "shortPath": "invitations.decline",
+      "description": "Decline a pending ownership invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "crate_owner_invitation",
+            "optional": false,
+            "type": "{ id: number, state: declined, invitee_id: number, inviter_id: number, crate_id: number, crate_name: string, created_at: string, expires_at: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.invitations.forCrate",
+      "shortPath": "invitations.forCrate",
+      "description": "List pending invitations for a crate you own.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "crate_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "seek",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "crate_owner_invitations",
+            "optional": false,
+            "type": "{ id: number, state: pending | accepted | declined | revoked, invitee_id: number, inviter_id: number, crate_id: number, crate_name: string, created_at: string, expires_at: string }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ next_page: string | null }"
+          },
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id: number, login: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.invitations.received",
+      "shortPath": "invitations.received",
+      "description": "List pending invitations for your numeric crates.io account ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitee_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "seek",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "crate_owner_invitations",
+            "optional": false,
+            "type": "{ id: number, state: pending | accepted | declined | revoked, invitee_id: number, inviter_id: number, crate_id: number, crate_name: string, created_at: string, expires_at: string }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ next_page: string | null }"
+          },
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id: number, login: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.invitations.revoke",
+      "shortPath": "invitations.revoke",
+      "description": "Withdraw a pending invitation as a crate owner.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "crate_owner_invitation",
+            "optional": false,
+            "type": "{ id: number, state: revoked, invitee_id: number, inviter_id: number, crate_id: number, crate_name: string, created_at: string, expires_at: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.keywords.get",
+      "shortPath": "keywords.get",
+      "description": "Get a keyword by keyword with its current crate count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "{ id: string, keyword: string, crates_cnt: number, created_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.keywords.list",
+      "shortPath": "keywords.list",
+      "description": "Browse keywords alphabetically or by crate count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "alpha | crates"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keywords",
+            "optional": false,
+            "type": "{ id: string, keyword: string, crates_cnt: number, created_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ total: number, next_page?: string | null, prev_page?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.owners.add",
+      "shortPath": "owners.add",
+      "description": "Invite users or add teams as crate owners.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "owners",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "msg",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.owners.list",
+      "shortPath": "owners.list",
+      "description": "List users and teams that own a crate.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id: number, login: string, kind?: string | null, name?: string | null, avatar?: string | null, url?: string | null, created_at?: string | null, github_username_matches?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.owners.remove",
+      "shortPath": "owners.remove",
+      "description": "Revoke ownership from users or teams.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "owners",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "msg",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.owners.teams",
+      "shortPath": "owners.teams",
+      "description": "List teams that own a crate.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teams",
+            "optional": false,
+            "type": "{ id: number, login: string, kind?: string | null, name?: string | null, avatar?: string | null, url?: string | null, created_at?: string | null, github_username_matches?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.owners.users",
+      "shortPath": "owners.users",
+      "description": "List individual users that own a crate.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id: number, login: string, kind?: string | null, name?: string | null, avatar?: string | null, url?: string | null, created_at?: string | null, github_username_matches?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.registry.status",
+      "shortPath": "registry.status",
+      "description": "Check the registry read-only flag and maintenance banner.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "read_only",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "banner_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cdn_base",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deployed_sha",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.registry.summary",
+      "shortPath": "registry.summary",
+      "description": "See total crates and downloads, popular crates, new releases, keywords and categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "num_crates",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "num_downloads",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "new_crates",
+            "optional": false,
+            "type": "{ id: string, name: string, max_version: string, default_version?: string | null, max_stable_version?: string | null, newest_version?: string | null, downloads: number, recent_downloads?: number | null, num_versions?: number | null, created_at?: string | null, updated_at?: string | null, description?: string | null, homepage?: string | null, documentation?: string | null, repository?: string | null, keywords?: string[] | null, categories?: string[] | null, yanked?: boolean, exact_match?: boolean, trustpub_only?: boolean }[]"
+          },
+          {
+            "key": "just_updated",
+            "optional": false,
+            "type": "{ id: string, name: string, max_version: string, default_version?: string | null, max_stable_version?: string | null, newest_version?: string | null, downloads: number, recent_downloads?: number | null, num_versions?: number | null, created_at?: string | null, updated_at?: string | null, description?: string | null, homepage?: string | null, documentation?: string | null, repository?: string | null, keywords?: string[] | null, categories?: string[] | null, yanked?: boolean, exact_match?: boolean, trustpub_only?: boolean }[]"
+          },
+          {
+            "key": "most_downloaded",
+            "optional": false,
+            "type": "{ id: string, name: string, max_version: string, default_version?: string | null, max_stable_version?: string | null, newest_version?: string | null, downloads: number, recent_downloads?: number | null, num_versions?: number | null, created_at?: string | null, updated_at?: string | null, description?: string | null, homepage?: string | null, documentation?: string | null, repository?: string | null, keywords?: string[] | null, categories?: string[] | null, yanked?: boolean, exact_match?: boolean, trustpub_only?: boolean }[]"
+          },
+          {
+            "key": "most_recently_downloaded",
+            "optional": true,
+            "type": "{ id: string, name: string, max_version: string, default_version?: string | null, max_stable_version?: string | null, newest_version?: string | null, downloads: number, recent_downloads?: number | null, num_versions?: number | null, created_at?: string | null, updated_at?: string | null, description?: string | null, homepage?: string | null, documentation?: string | null, repository?: string | null, keywords?: string[] | null, categories?: string[] | null, yanked?: boolean, exact_match?: boolean, trustpub_only?: boolean }[]"
+          },
+          {
+            "key": "popular_keywords",
+            "optional": false,
+            "type": "{ id: string, keyword: string, crates_cnt: number, created_at?: string | null }[]"
+          },
+          {
+            "key": "popular_categories",
+            "optional": false,
+            "type": "{ id: string, slug: string, description: string, category: string, crates_cnt: number, created_at?: string | null, parent_categories?: { id: string, slug: string, description: string, category: string, crates_cnt: number, created_at?: string | null }[], subcategories?: { id: string, slug: string, description: string, category: string, crates_cnt: number, created_at?: string | null }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.teams.get",
+      "shortPath": "teams.get",
+      "description": "Look up a public team by its full GitHub team login.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team",
+            "optional": false,
+            "type": "{ id: number, login: string, kind?: string | null, name?: string | null, avatar?: string | null, url?: string | null, created_at?: string | null, github_username_matches?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.users.get",
+      "shortPath": "users.get",
+      "description": "Find a public user profile by login and inspect linked public GitHub accounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "login",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, login: string, kind?: string | null, name?: string | null, avatar?: string | null, url?: string | null, created_at?: string | null, github_username_matches?: boolean | null }"
+          },
+          {
+            "key": "linked_accounts",
+            "optional": true,
+            "type": "{ account_id: string, login: string, provider: string, avatar?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.users.stats",
+      "shortPath": "users.stats",
+      "description": "Get aggregate download counts for a numeric crates.io user ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_downloads",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.versions.get",
+      "shortPath": "versions.get",
+      "description": "Read one release including its checksum, features, Rust version, license and yank status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "{ id: number, crate: string, num: string, downloads: number, checksum: string, yanked: boolean, yank_message?: string | null, license?: string | null, rust_version?: string | null, homepage?: string | null, documentation?: string | null, repository?: string | null, created_at?: string | null, updated_at?: string | null, description?: string | null, features?: Record<string, string[]>, published_by?: { id: number, login: string, kind?: string | null, name?: string | null, avatar?: string | null, url?: string | null, created_at?: string | null, github_username_matches?: boolean | null } | null, bin_names?: string[] | null, has_lib?: boolean | null, edition?: string | null, crate_size?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.versions.list",
+      "shortPath": "versions.list",
+      "description": "Page through releases by date or semantic version and optionally include release track counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "date | semver"
+          },
+          {
+            "key": "tracks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "versions",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "seek",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": false,
+            "type": "{ id: number, crate: string, num: string, downloads: number, checksum: string, yanked: boolean, yank_message?: string | null, license?: string | null, rust_version?: string | null, homepage?: string | null, documentation?: string | null, repository?: string | null, created_at?: string | null, updated_at?: string | null, description?: string | null, features?: Record<string, string[]>, published_by?: { id: number, login: string, kind?: string | null, name?: string | null, avatar?: string | null, url?: string | null, created_at?: string | null, github_username_matches?: boolean | null } | null, bin_names?: string[] | null, has_lib?: boolean | null, edition?: string | null, crate_size?: number | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ total: number, next_page?: string | null, prev_page?: string | null, release_tracks?: Record<string, { count: number, highest?: string | null, yanked?: boolean, first_published?: string | null, last_published?: string | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.versions.unyank",
+      "shortPath": "versions.unyank",
+      "description": "Restore a yanked version to dependency resolution.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cratesio.api.versions.yank",
+      "shortPath": "versions.yank",
+      "description": "Yank a version from new dependency resolution without removing its archive.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,676 @@
+---
+title: "Streak API: Tasks"
+sidebarTitle: "Tasks"
+description: "Streak API reference for Tasks: 6 `streak.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Streak API reference](/plugins/streak/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTask
+
+`tasks.createTask`
+
+Create task.
+
+**Risk:** `write`
+
+```ts
+await corsair.streak.api.tasks.createTask({
+	boxKey: '123',
+	body: { text: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boxKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  dueDate?: number | null,
+  assignedTo?: {
+    userKey?: string | null,
+    email?: string | null
+  }[] | null,
+  meetingKey?: string | null,
+  isDraft?: boolean | null,
+  teamContactKey?: string | null,
+  draft?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortOrder` | `string \| null` | No | — |
+| `key` | `string` | Yes | — |
+| `boxKey` | `string` | Yes | — |
+| `pipelineKey` | `string` | Yes | — |
+| `creatorKey` | `string` | Yes | — |
+| `creator` | `object` | Yes | — |
+| `assignedTo` | `object[]` | Yes | — |
+| `creationDate` | `number` | Yes | — |
+| `lastSavedTimestamp` | `number` | Yes | — |
+| `lastStatusChangeDate` | `number` | Yes | — |
+| `dueDate` | `number \| null` | No | — |
+| `text` | `string` | Yes | — |
+| `actions` | `object[] \| null` | No | — |
+| `status` | `NOT_DONE \| DONE` | Yes | — |
+| `reminderStatus` | `NONE \| SCHEDULED \| REMINDED \| ERROR_ON_REMINDER \| NOT_REMINDED_BECAUSE_TASK_DONE` | Yes | — |
+| `meetingKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  userKey: string,
+  email?: string | null,
+  displayName?: string | null,
+  fullName?: string | null,
+  givenName?: string | null,
+  avatarUrl?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="assignedTo full type">
+
+```text
+{
+  userKey: string,
+  email?: string | null,
+  displayName?: string | null,
+  fullName?: string | null,
+  givenName?: string | null,
+  avatarUrl?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  type: EMAIL | SCHEDULE | CALL | FOLLOW_UP,
+  value: string,
+  contact: {
+    key: string,
+    teamKey: string,
+    givenName?: string | null,
+    familyName?: string | null,
+    other?: string | null,
+    title?: string | null,
+    emailAddresses: string[],
+    phoneNumbers: string[],
+    addresses: string[],
+    domains: string[],
+    normalizedDomains: string[],
+    twitterHandle?: string | null,
+    facebookHandle?: string | null,
+    linkedinHandle?: string | null,
+    instagramHandle?: string | null,
+    photoUrl?: string | null,
+    lastSavedUserKey?: string | null,
+    creatorKey?: string | null,
+    creationDate?: number | null,
+    versionTimestamp?: number | null,
+    lastSavedTimestamp?: number | null,
+    lastEnrichmentTimestamp?: number | null,
+    contactLinks: {
+      key: string,
+      isMagicLinked: boolean,
+      creationTimestamp?: number | null
+    }[],
+    orgLinks: {
+      key: string,
+      isMagicLinked: boolean,
+      creationTimestamp?: number | null
+    }[],
+    fields: Record<string, string>
+  }
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTask
+
+`tasks.deleteTask`
+
+Delete task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.streak.api.tasks.deleteTask({ taskKey: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## getAssignedTasks
+
+`tasks.getAssignedTasks`
+
+List upcoming tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.streak.api.tasks.getAssignedTasks({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `string \| null` | No | — |
+| `includeCompleted` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `pipelineKey` | `string \| null` | No | — |
+| `sortOrder` | `string \| null` | No | — |
+| `userKeys` | `string[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasNextPage` | `boolean` | No | — |
+| `results` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  sortOrder?: string | null,
+  key: string,
+  boxKey: string,
+  pipelineKey: string,
+  creatorKey: string,
+  creator: {
+    userKey: string,
+    email?: string | null,
+    displayName?: string | null,
+    fullName?: string | null,
+    givenName?: string | null,
+    avatarUrl?: string | null
+  },
+  assignedTo: {
+    userKey: string,
+    email?: string | null,
+    displayName?: string | null,
+    fullName?: string | null,
+    givenName?: string | null,
+    avatarUrl?: string | null
+  }[],
+  creationDate: number,
+  lastSavedTimestamp: number,
+  lastStatusChangeDate: number,
+  dueDate?: number | null,
+  text: string,
+  actions?: {
+    type: EMAIL | SCHEDULE | CALL | FOLLOW_UP,
+    value: string,
+    contact: {
+      key: string,
+      teamKey: string,
+      givenName?: string | null,
+      familyName?: string | null,
+      other?: string | null,
+      title?: string | null,
+      emailAddresses: string[],
+      phoneNumbers: string[],
+      addresses: string[],
+      domains: string[],
+      normalizedDomains: string[],
+      twitterHandle?: string | null,
+      facebookHandle?: string | null,
+      linkedinHandle?: string | null,
+      instagramHandle?: string | null,
+      photoUrl?: string | null,
+      lastSavedUserKey?: string | null,
+      creatorKey?: string | null,
+      creationDate?: number | null,
+      versionTimestamp?: number | null,
+      lastSavedTimestamp?: number | null,
+      lastEnrichmentTimestamp?: number | null,
+      contactLinks: {
+        key: string,
+        isMagicLinked: boolean,
+        creationTimestamp?: number | null
+      }[],
+      orgLinks: {
+        key: string,
+        isMagicLinked: boolean,
+        creationTimestamp?: number | null
+      }[],
+      fields: Record<string, string>
+    }
+  }[] | null,
+  status: NOT_DONE | DONE,
+  reminderStatus: NONE | SCHEDULED | REMINDED | ERROR_ON_REMINDER | NOT_REMINDED_BECAUSE_TASK_DONE,
+  meetingKey?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTask
+
+`tasks.getTask`
+
+Get task.
+
+**Risk:** `read`
+
+```ts
+await corsair.streak.api.tasks.getTask({ taskKey: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortOrder` | `string \| null` | No | — |
+| `key` | `string` | Yes | — |
+| `boxKey` | `string` | Yes | — |
+| `pipelineKey` | `string` | Yes | — |
+| `creatorKey` | `string` | Yes | — |
+| `creator` | `object` | Yes | — |
+| `assignedTo` | `object[]` | Yes | — |
+| `creationDate` | `number` | Yes | — |
+| `lastSavedTimestamp` | `number` | Yes | — |
+| `lastStatusChangeDate` | `number` | Yes | — |
+| `dueDate` | `number \| null` | No | — |
+| `text` | `string` | Yes | — |
+| `actions` | `object[] \| null` | No | — |
+| `status` | `NOT_DONE \| DONE` | Yes | — |
+| `reminderStatus` | `NONE \| SCHEDULED \| REMINDED \| ERROR_ON_REMINDER \| NOT_REMINDED_BECAUSE_TASK_DONE` | Yes | — |
+| `meetingKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  userKey: string,
+  email?: string | null,
+  displayName?: string | null,
+  fullName?: string | null,
+  givenName?: string | null,
+  avatarUrl?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="assignedTo full type">
+
+```text
+{
+  userKey: string,
+  email?: string | null,
+  displayName?: string | null,
+  fullName?: string | null,
+  givenName?: string | null,
+  avatarUrl?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  type: EMAIL | SCHEDULE | CALL | FOLLOW_UP,
+  value: string,
+  contact: {
+    key: string,
+    teamKey: string,
+    givenName?: string | null,
+    familyName?: string | null,
+    other?: string | null,
+    title?: string | null,
+    emailAddresses: string[],
+    phoneNumbers: string[],
+    addresses: string[],
+    domains: string[],
+    normalizedDomains: string[],
+    twitterHandle?: string | null,
+    facebookHandle?: string | null,
+    linkedinHandle?: string | null,
+    instagramHandle?: string | null,
+    photoUrl?: string | null,
+    lastSavedUserKey?: string | null,
+    creatorKey?: string | null,
+    creationDate?: number | null,
+    versionTimestamp?: number | null,
+    lastSavedTimestamp?: number | null,
+    lastEnrichmentTimestamp?: number | null,
+    contactLinks: {
+      key: string,
+      isMagicLinked: boolean,
+      creationTimestamp?: number | null
+    }[],
+    orgLinks: {
+      key: string,
+      isMagicLinked: boolean,
+      creationTimestamp?: number | null
+    }[],
+    fields: Record<string, string>
+  }
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTasksForBox
+
+`tasks.getTasksForBox`
+
+List box tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.streak.api.tasks.getTasksForBox({ boxKey: '123', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boxKey` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasNextPage` | `boolean` | No | — |
+| `results` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  sortOrder?: string | null,
+  key: string,
+  boxKey: string,
+  pipelineKey: string,
+  creatorKey: string,
+  creator: {
+    userKey: string,
+    email?: string | null,
+    displayName?: string | null,
+    fullName?: string | null,
+    givenName?: string | null,
+    avatarUrl?: string | null
+  },
+  assignedTo: {
+    userKey: string,
+    email?: string | null,
+    displayName?: string | null,
+    fullName?: string | null,
+    givenName?: string | null,
+    avatarUrl?: string | null
+  }[],
+  creationDate: number,
+  lastSavedTimestamp: number,
+  lastStatusChangeDate: number,
+  dueDate?: number | null,
+  text: string,
+  actions?: {
+    type: EMAIL | SCHEDULE | CALL | FOLLOW_UP,
+    value: string,
+    contact: {
+      key: string,
+      teamKey: string,
+      givenName?: string | null,
+      familyName?: string | null,
+      other?: string | null,
+      title?: string | null,
+      emailAddresses: string[],
+      phoneNumbers: string[],
+      addresses: string[],
+      domains: string[],
+      normalizedDomains: string[],
+      twitterHandle?: string | null,
+      facebookHandle?: string | null,
+      linkedinHandle?: string | null,
+      instagramHandle?: string | null,
+      photoUrl?: string | null,
+      lastSavedUserKey?: string | null,
+      creatorKey?: string | null,
+      creationDate?: number | null,
+      versionTimestamp?: number | null,
+      lastSavedTimestamp?: number | null,
+      lastEnrichmentTimestamp?: number | null,
+      contactLinks: {
+        key: string,
+        isMagicLinked: boolean,
+        creationTimestamp?: number | null
+      }[],
+      orgLinks: {
+        key: string,
+        isMagicLinked: boolean,
+        creationTimestamp?: number | null
+      }[],
+      fields: Record<string, string>
+    }
+  }[] | null,
+  status: NOT_DONE | DONE,
+  reminderStatus: NONE | SCHEDULED | REMINDED | ERROR_ON_REMINDER | NOT_REMINDED_BECAUSE_TASK_DONE,
+  meetingKey?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTask
+
+`tasks.updateTask`
+
+Update task.
+
+**Risk:** `write`
+
+```ts
+await corsair.streak.api.tasks.updateTask({
+	taskKey: '123',
+	body: { text: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text?: string | null,
+  dueDate?: number | null,
+  status?: string | null,
+  assignedTo?: {
+    userKey?: string | null,
+    email?: string | null
+  }[] | null,
+  meetingKey?: string | null,
+  isDraft?: boolean | null,
+  draft?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortOrder` | `string \| null` | No | — |
+| `key` | `string` | Yes | — |
+| `boxKey` | `string` | Yes | — |
+| `pipelineKey` | `string` | Yes | — |
+| `creatorKey` | `string` | Yes | — |
+| `creator` | `object` | Yes | — |
+| `assignedTo` | `object[]` | Yes | — |
+| `creationDate` | `number` | Yes | — |
+| `lastSavedTimestamp` | `number` | Yes | — |
+| `lastStatusChangeDate` | `number` | Yes | — |
+| `dueDate` | `number \| null` | No | — |
+| `text` | `string` | Yes | — |
+| `actions` | `object[] \| null` | No | — |
+| `status` | `NOT_DONE \| DONE` | Yes | — |
+| `reminderStatus` | `NONE \| SCHEDULED \| REMINDED \| ERROR_ON_REMINDER \| NOT_REMINDED_BECAUSE_TASK_DONE` | Yes | — |
+| `meetingKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  userKey: string,
+  email?: string | null,
+  displayName?: string | null,
+  fullName?: string | null,
+  givenName?: string | null,
+  avatarUrl?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="assignedTo full type">
+
+```text
+{
+  userKey: string,
+  email?: string | null,
+  displayName?: string | null,
+  fullName?: string | null,
+  givenName?: string | null,
+  avatarUrl?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  type: EMAIL | SCHEDULE | CALL | FOLLOW_UP,
+  value: string,
+  contact: {
+    key: string,
+    teamKey: string,
+    givenName?: string | null,
+    familyName?: string | null,
+    other?: string | null,
+    title?: string | null,
+    emailAddresses: string[],
+    phoneNumbers: string[],
+    addresses: string[],
+    domains: string[],
+    normalizedDomains: string[],
+    twitterHandle?: string | null,
+    facebookHandle?: string | null,
+    linkedinHandle?: string | null,
+    instagramHandle?: string | null,
+    photoUrl?: string | null,
+    lastSavedUserKey?: string | null,
+    creatorKey?: string | null,
+    creationDate?: number | null,
+    versionTimestamp?: number | null,
+    lastSavedTimestamp?: number | null,
+    lastEnrichmentTimestamp?: number | null,
+    contactLinks: {
+      key: string,
+      isMagicLinked: boolean,
+      creationTimestamp?: number | null
+    }[],
+    orgLinks: {
+      key: string,
+      isMagicLinked: boolean,
+      creationTimestamp?: number | null
+    }[],
+    fields: Record<string, string>
+  }
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

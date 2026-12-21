@@ -1,0 +1,774 @@
+{
+  "id": "cognitoforms",
+  "displayName": "Cognito Forms",
+  "description": "Manage forms and entries, read grid views, import spreadsheets, and retrieve files and generated documents.",
+  "npmPackageName": "@corsair-dev/cognitoforms",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 16,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "forms",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "forms.list",
+      "paid": true
+    }
+  },
+  "api": [
+    {
+      "path": "cognitoforms.api.documents.get",
+      "shortPath": "documents.get",
+      "description": "Retrieve a generated document as base64 with Entry:Read",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "Name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ContentType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "Content",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cognitoforms.api.entries.create",
+      "shortPath": "entries.create",
+      "description": "Create an entry and optionally perform a workflow action with Entry:Read/Write",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ Entry?: { Action?: string, Role?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "Entry",
+            "optional": true,
+            "type": "{ DateCreated?: string | null, DateSubmitted?: string | null, DateUpdated?: string | null, Number?: number | string | null, Timestamp?: string | null, User?: { Name?: string | null, Email?: string | null } | null, Action?: string | null, Role?: string | null, Status?: string | null, Order?: { Id?: number | string | null, AmountDue?: number | string | null, AmountPaid?: number | string | null, OrderAmount?: number | string | null, PaymentStatus?: string | null, PaymentMethod?: string | null, Fees?: { Amount?: number | string | null, Name?: string | null, Description?: string | null }[] | null, LineItems?: { Amount?: number | string | null, Name?: string | null, Description?: string | null }[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cognitoforms.api.entries.delete",
+      "shortPath": "entries.delete",
+      "description": "Delete an entry with Entry:Read/Write/Delete",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "cognitoforms.api.entries.get",
+      "shortPath": "entries.get",
+      "description": "Retrieve an entry and its workflow metadata with Entry:Read",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "Entry",
+            "optional": true,
+            "type": "{ DateCreated?: string | null, DateSubmitted?: string | null, DateUpdated?: string | null, Number?: number | string | null, Timestamp?: string | null, User?: { Name?: string | null, Email?: string | null } | null, Action?: string | null, Role?: string | null, Status?: string | null, Order?: { Id?: number | string | null, AmountDue?: number | string | null, AmountPaid?: number | string | null, OrderAmount?: number | string | null, PaymentStatus?: string | null, PaymentMethod?: string | null, Fees?: { Amount?: number | string | null, Name?: string | null, Description?: string | null }[] | null, LineItems?: { Amount?: number | string | null, Name?: string | null, Description?: string | null }[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cognitoforms.api.entries.update",
+      "shortPath": "entries.update",
+      "description": "Patch entry fields and optionally perform a workflow action with Entry:Read/Write",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ Entry?: { Action?: string, Role?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "Entry",
+            "optional": true,
+            "type": "{ DateCreated?: string | null, DateSubmitted?: string | null, DateUpdated?: string | null, Number?: number | string | null, Timestamp?: string | null, User?: { Name?: string | null, Email?: string | null } | null, Action?: string | null, Role?: string | null, Status?: string | null, Order?: { Id?: number | string | null, AmountDue?: number | string | null, AmountPaid?: number | string | null, OrderAmount?: number | string | null, PaymentStatus?: string | null, PaymentMethod?: string | null, Fees?: { Amount?: number | string | null, Name?: string | null, Description?: string | null }[] | null, LineItems?: { Amount?: number | string | null, Name?: string | null, Description?: string | null }[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cognitoforms.api.files.get",
+      "shortPath": "files.get",
+      "description": "Download an entry attachment as base64 with Entry:Read",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "Name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ContentType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "Content",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cognitoforms.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a file for attachment within 48 hours with Entry:Read/Write",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ ref: string, sha256: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "Name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ContentType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cognitoforms.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "List accessible, unarchived forms with Form:Read",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Id: number | string, Name: string, InternalName?: string | null }[]"
+      }
+    },
+    {
+      "path": "cognitoforms.api.forms.schema",
+      "shortPath": "forms.schema",
+      "description": "Read the input or output JSON Schema with Form:Read",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "input",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeLinks",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "$schema",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "definitions",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cognitoforms.api.forms.setAvailability",
+      "shortPath": "forms.setAvailability",
+      "description": "Set public link start, end and unavailable text with Form:Read/Write",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "End",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "Message",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "AvailabilityStart",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "AvailabilityEnd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "NotAvailableMessage",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cognitoforms.api.imports.create",
+      "shortPath": "imports.create",
+      "description": "Start a CSV or XLSX import with Form:Read and Entry:Read/Write/Delete. SyncEntries can delete unmatched entries",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ ref: string, sha256: string }"
+          },
+          {
+            "key": "ImportMode",
+            "optional": false,
+            "type": "CreateNew | UpdateExisting | SyncEntries"
+          },
+          {
+            "key": "Email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "MatchEntriesUsing",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "SuccessfulEntries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "UnsuccessfulEntries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalEntries",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cognitoforms.api.imports.get",
+      "shortPath": "imports.get",
+      "description": "Read an import status and entry counts with Form:Read",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "importId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "SuccessfulEntries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "UnsuccessfulEntries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalEntries",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cognitoforms.api.odata.getEntry",
+      "shortPath": "odata.getEntry",
+      "description": "Retrieve one entry in a grid view with Entry:Read",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "@odata.id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cognitoforms.api.odata.getForm",
+      "shortPath": "odata.getForm",
+      "description": "Read OData form details with Form:Read",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "Name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "InternalName",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cognitoforms.api.odata.listEntries",
+      "shortPath": "odata.listEntries",
+      "description": "List entries or just IDs from a grid view with Form:Read and Entry:Read",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "Id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": false,
+            "type": "{ Id: number | string, @odata.id?: string }[]"
+          },
+          {
+            "key": "@odata.context",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "@odata.nextLink",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cognitoforms.api.odata.listForms",
+      "shortPath": "odata.listForms",
+      "description": "List OData forms with optional count using Form:Read",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": false,
+            "type": "{ Id: number | string, Name: string, InternalName?: string | null }[]"
+          },
+          {
+            "key": "@odata.context",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "@odata.nextLink",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

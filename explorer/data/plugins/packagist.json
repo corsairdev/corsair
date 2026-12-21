@@ -1,0 +1,769 @@
+{
+  "id": "packagist",
+  "displayName": "Packagist",
+  "description": "Search Composer packages, inspect releases and downloads, submit repositories, manage maintainers and refresh packages on Packagist.org.",
+  "npmPackageName": "@corsair-dev/packagist",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 18,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "username"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Packagist API token"
+      },
+      "username": {
+        "required": true,
+        "label": "Packagist username"
+      }
+    },
+    "check": {
+      "none": "All documented reads are anonymous. Every authenticated operation changes registry data, sends a notification or queues work."
+    }
+  },
+  "api": [
+    {
+      "path": "packagist.api.changes.list",
+      "shortPath": "changes.list",
+      "description": "Poll for package updates, deletions and resync notices since a previous change cursor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "{ type: update | delete | resync, package: string, time: number }[]"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.changes.start",
+      "shortPath": "changes.start",
+      "description": "Get the initial change cursor without fetching any package list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.maintainers.add",
+      "shortPath": "maintainers.add",
+      "description": "Grant maintainer access and notify the new maintainer by email. Requires the main token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.maintainers.remove",
+      "shortPath": "maintainers.remove",
+      "description": "Revoke maintainer access. Packagist emails the removed maintainer unless they remove themselves. Requires the main token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.packages.create",
+      "shortPath": "packages.create",
+      "description": "Submit a public HTTPS repository to create a Packagist listing. Requires the main token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repository",
+            "optional": false,
+            "type": "string",
+            "description": "Canonical HTTPS repository URL on GitHub, GitLab, Bitbucket, Codeberg, SourceHut or Gitee."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.packages.dependents",
+      "shortPath": "packages.dependents",
+      "description": "List packages requiring this library. Pass the next URL with the same name to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "none | downloads"
+          },
+          {
+            "key": "requires",
+            "optional": true,
+            "type": "require | require-dev | all"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "packages",
+            "optional": false,
+            "type": "{ name: string, id?: number, description?: string | null, url?: string | null, repository?: string | null, type?: string | null, language?: string | null, downloads?: number | null, favers?: number | null, abandoned?: boolean | string | 0 | 1 | null, replacementPackage?: string | null, require?: string | null, require-dev?: string | null, virtual?: boolean }[]"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unordered",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ordered_by_downloads",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.packages.directory",
+      "shortPath": "packages.directory",
+      "description": "Get repository, type and abandonment metadata for packages within a vendor or package type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vendor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "packages",
+            "optional": false,
+            "type": "Record<string, { type?: string | null, repository?: string | null, abandoned?: boolean | string | 0 | 1 | null }> | []"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.packages.edit",
+      "shortPath": "packages.edit",
+      "description": "Change the canonical source repository of a package you maintain. Requires the main token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repository",
+            "optional": false,
+            "type": "string",
+            "description": "Canonical HTTPS repository URL on GitHub, GitLab, Bitbucket, Codeberg, SourceHut or Gitee."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.packages.get",
+      "shortPath": "packages.get",
+      "description": "Inspect package metadata, maintainers, release manifests and usage statistics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "{ name: string, versions: Record<string, { name: string, version: string, version_normalized?: string | null, description?: string | null, homepage?: string | null, license?: string | string[] | null, keywords?: string[] | null, source?: { type?: string | null, url?: string | null, reference?: string | null, shasum?: string | null } | null, dist?: { type?: string | null, url?: string | null, reference?: string | null, shasum?: string | null } | null, type?: string | null, time?: string | null, published-time?: string | null, require?: Record<string, string> | [] | null, require-dev?: Record<string, string> | [] | null, replace?: Record<string, string> | [] | null, provide?: Record<string, string> | [] | null, conflict?: Record<string, string> | [] | null, suggest?: Record<string, string> | [] | null, abandoned?: boolean | string | 0 | 1 | null, default-branch?: boolean }> | [], description?: string | null, time?: string | null, repository?: string | null, language?: string | null, type?: string | null, downloads?: { total: number, monthly: number, daily: number } | null, favers?: number, github_stars?: number | null, github_forks?: number | null, github_watchers?: number | null, github_open_issues?: number | null, maintainers?: { name: string, avatar_url?: string | null }[], abandoned?: boolean | string | 0 | 1 | null, dependents?: number, suggesters?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.packages.names",
+      "shortPath": "packages.names",
+      "description": "List package names within a vendor or package type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vendor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "packageNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.packages.popular",
+      "shortPath": "packages.popular",
+      "description": "List the most downloaded packages this week with overall download counts and favorites.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "packages",
+            "optional": false,
+            "type": "{ name: string, id?: number, description?: string | null, url?: string | null, repository?: string | null, type?: string | null, language?: string | null, downloads?: number | null, favers?: number | null, abandoned?: boolean | string | 0 | 1 | null, replacementPackage?: string | null, require?: string | null, require-dev?: string | null, virtual?: boolean }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.packages.search",
+      "shortPath": "packages.search",
+      "description": "Search packages by name, tag and package type. Page with page and per_page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ name: string, id?: number, description?: string | null, url?: string | null, repository?: string | null, type?: string | null, language?: string | null, downloads?: number | null, favers?: number | null, abandoned?: boolean | string | 0 | 1 | null, replacementPackage?: string | null, require?: string | null, require-dev?: string | null, virtual?: boolean }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.packages.update",
+      "shortPath": "packages.update",
+      "description": "Queue a repository refresh by repository or Packagist package URL. Accepts a safe or main token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repository",
+            "optional": false,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "jobs",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.stats.package",
+      "shortPath": "stats.package",
+      "description": "Get daily, monthly and lifetime downloads plus available versions and the tracking start date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "downloads",
+            "optional": false,
+            "type": "{ total: number, monthly: number, daily: number }"
+          },
+          {
+            "key": "versions",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "average",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "favers",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.stats.registry",
+      "shortPath": "stats.registry",
+      "description": "Get the registry totals for downloads, packages and published versions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totals",
+            "optional": false,
+            "type": "{ downloads: number, packages?: number, versions?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.versions.delete",
+      "shortPath": "versions.delete",
+      "description": "Remove a tagged release from Composer metadata or delete a development version. Requires the main token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string",
+            "description": "Exact version as listed by Packagist, including a leading v or dev- when present."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.versions.get",
+      "shortPath": "versions.get",
+      "description": "Read an exact tagged release or branch with its expanded requirements, source and distribution details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dev",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version_normalized",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "homepage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string | string[] | null"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ type?: string | null, url?: string | null, reference?: string | null, shasum?: string | null } | null"
+          },
+          {
+            "key": "dist",
+            "optional": true,
+            "type": "{ type?: string | null, url?: string | null, reference?: string | null, shasum?: string | null } | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published-time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "require",
+            "optional": true,
+            "type": "Record<string, string> | [] | null"
+          },
+          {
+            "key": "require-dev",
+            "optional": true,
+            "type": "Record<string, string> | [] | null"
+          },
+          {
+            "key": "replace",
+            "optional": true,
+            "type": "Record<string, string> | [] | null"
+          },
+          {
+            "key": "provide",
+            "optional": true,
+            "type": "Record<string, string> | [] | null"
+          },
+          {
+            "key": "conflict",
+            "optional": true,
+            "type": "Record<string, string> | [] | null"
+          },
+          {
+            "key": "suggest",
+            "optional": true,
+            "type": "Record<string, string> | [] | null"
+          },
+          {
+            "key": "abandoned",
+            "optional": true,
+            "type": "boolean | string | 0 | 1 | null"
+          },
+          {
+            "key": "default-branch",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "packagist.api.versions.list",
+      "shortPath": "versions.list",
+      "description": "Page through expanded Composer 2 release manifests or development branches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dev",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": false,
+            "type": "{ name: string, version: string, version_normalized?: string | null, description?: string | null, homepage?: string | null, license?: string | string[] | null, keywords?: string[] | null, source?: { type?: string | null, url?: string | null, reference?: string | null, shasum?: string | null } | null, dist?: { type?: string | null, url?: string | null, reference?: string | null, shasum?: string | null } | null, type?: string | null, time?: string | null, published-time?: string | null, require?: Record<string, string> | [] | null, require-dev?: Record<string, string> | [] | null, replace?: Record<string, string> | [] | null, provide?: Record<string, string> | [] | null, conflict?: Record<string, string> | [] | null, suggest?: Record<string, string> | [] | null, abandoned?: boolean | string | 0 | 1 | null, default-branch?: boolean }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "nextOffset",
+            "optional": false,
+            "type": "number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

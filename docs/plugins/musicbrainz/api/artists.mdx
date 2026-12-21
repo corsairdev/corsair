@@ -1,0 +1,399 @@
+---
+title: "MusicBrainz API: Artists"
+sidebarTitle: "Artists"
+description: "MusicBrainz API reference for Artists: 3 `musicbrainz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MusicBrainz API reference](/plugins/musicbrainz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## browse
+
+`artists.browse`
+
+Browse artists linked to a single related entity. Choose its type in by and its ID in mbid.
+
+**Risk:** `read`
+
+```ts
+await corsair.musicbrainz.api.artists.browse({
+	by: 'recording',
+	mbid: 'b9ad642e-b012-41c7-b72a-42cf4911f9ff',
+	limit: 2,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `by` | `area \| collection \| recording \| release \| release-group \| work` | Yes | — |
+| `mbid` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `inc` | `(aliases \| annotation \| genres \| ratings \| tags \| area-rels \| artist-rels \| event-rels \| genre-rels \| instrument-rels \| label-rels \| place-rels \| recording-rels \| release-rels \| release-group-rels \| series-rels \| url-rels \| work-rels)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  artist-count: number | string,
+  artist-offset: number | string,
+  artists: {
+    id: string,
+    score?: number | string,
+    disambiguation?: string | null,
+    type?: string | null,
+    type-id?: string | null,
+    annotation?: string | null,
+    aliases?: {
+      name: string,
+      locale?: string | null
+    }[] | null,
+    tags?: {
+      name: string,
+      count?: number | string
+    }[] | null,
+    genres?: {
+      id: string,
+      name: string,
+      count?: number | string
+    }[] | null,
+    rating?: {
+      value: number | string | null,
+      votes-count?: number | string
+    } | null,
+    relations?: {
+      type: string,
+      target-type?: string | null,
+      direction?: string,
+      attributes?: string[],
+      artist?: {
+        id: string,
+        name?: string,
+        title?: string
+      } | null,
+      recording?: {
+        id: string,
+        name?: string,
+        title?: string
+      } | null,
+      work?: {
+        id: string,
+        name?: string,
+        title?: string
+      } | null,
+      url?: {
+        id: string,
+        resource: string
+      } | null
+    }[] | null,
+    life-span?: {
+      begin?: string | null,
+      end?: string | null,
+      ended?: boolean | null
+    } | null,
+    name: string,
+    sort-name?: string | null,
+    country?: string | null,
+    gender?: string | null,
+    area?: {
+      id: string,
+      name?: string,
+      title?: string
+    } | null,
+    recordings?: {
+      id: string,
+      name?: string,
+      title?: string
+    }[] | null,
+    releases?: {
+      id: string,
+      name?: string,
+      title?: string
+    }[] | null,
+    release-groups?: {
+      id: string,
+      name?: string,
+      title?: string
+    }[] | null,
+    works?: {
+      id: string,
+      name?: string,
+      title?: string
+    }[] | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`artists.get`
+
+Look up a artist by MusicBrainz ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.musicbrainz.api.artists.get({ mbid: '5b11f4ce-a62d-471e-81fc-a69a8278c7da' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mbid` | `string` | Yes | — |
+| `inc` | `(aliases \| annotation \| artist-credits \| discids \| genres \| isrcs \| media \| ratings \| recordings \| release-groups \| releases \| tags \| various-artists \| works \| area-rels \| artist-rels \| event-rels \| genre-rels \| instrument-rels \| label-rels \| place-rels \| recording-rels \| release-rels \| release-group-rels \| series-rels \| url-rels \| work-rels)[]` | No | — |
+| `type` | `(album \| single \| ep \| broadcast \| other \| audio drama \| audiobook \| compilation \| demo \| dj-mix \| field recording \| interview \| live \| mixtape/street \| remix \| soundtrack \| spokenword)[]` | No | — |
+| `status` | `(official \| promotion \| bootleg \| pseudo-release \| withdrawn \| cancelled)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  score?: number | string,
+  disambiguation?: string | null,
+  type?: string | null,
+  type-id?: string | null,
+  annotation?: string | null,
+  aliases?: {
+    name: string,
+    locale?: string | null
+  }[] | null,
+  tags?: {
+    name: string,
+    count?: number | string
+  }[] | null,
+  genres?: {
+    id: string,
+    name: string,
+    count?: number | string
+  }[] | null,
+  rating?: {
+    value: number | string | null,
+    votes-count?: number | string
+  } | null,
+  relations?: {
+    type: string,
+    target-type?: string | null,
+    direction?: string,
+    attributes?: string[],
+    artist?: {
+      id: string,
+      name?: string,
+      title?: string
+    } | null,
+    recording?: {
+      id: string,
+      name?: string,
+      title?: string
+    } | null,
+    work?: {
+      id: string,
+      name?: string,
+      title?: string
+    } | null,
+    url?: {
+      id: string,
+      resource: string
+    } | null
+  }[] | null,
+  life-span?: {
+    begin?: string | null,
+    end?: string | null,
+    ended?: boolean | null
+  } | null,
+  name: string,
+  sort-name?: string | null,
+  country?: string | null,
+  gender?: string | null,
+  area?: {
+    id: string,
+    name?: string,
+    title?: string
+  } | null,
+  recordings?: {
+    id: string,
+    name?: string,
+    title?: string
+  }[] | null,
+  releases?: {
+    id: string,
+    name?: string,
+    title?: string
+  }[] | null,
+  release-groups?: {
+    id: string,
+    name?: string,
+    title?: string
+  }[] | null,
+  works?: {
+    id: string,
+    name?: string,
+    title?: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`artists.search`
+
+Search artists with a text or fielded Lucene query.
+
+**Risk:** `read`
+
+```ts
+await corsair.musicbrainz.api.artists.search({ query: 'Fred', limit: 2, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  created?: string,
+  count: number | string,
+  offset: number | string,
+  artists: {
+    id: string,
+    score?: number | string,
+    disambiguation?: string | null,
+    type?: string | null,
+    type-id?: string | null,
+    annotation?: string | null,
+    aliases?: {
+      name: string,
+      locale?: string | null
+    }[] | null,
+    tags?: {
+      name: string,
+      count?: number | string
+    }[] | null,
+    genres?: {
+      id: string,
+      name: string,
+      count?: number | string
+    }[] | null,
+    rating?: {
+      value: number | string | null,
+      votes-count?: number | string
+    } | null,
+    relations?: {
+      type: string,
+      target-type?: string | null,
+      direction?: string,
+      attributes?: string[],
+      artist?: {
+        id: string,
+        name?: string,
+        title?: string
+      } | null,
+      recording?: {
+        id: string,
+        name?: string,
+        title?: string
+      } | null,
+      work?: {
+        id: string,
+        name?: string,
+        title?: string
+      } | null,
+      url?: {
+        id: string,
+        resource: string
+      } | null
+    }[] | null,
+    life-span?: {
+      begin?: string | null,
+      end?: string | null,
+      ended?: boolean | null
+    } | null,
+    name: string,
+    sort-name?: string | null,
+    country?: string | null,
+    gender?: string | null,
+    area?: {
+      id: string,
+      name?: string,
+      title?: string
+    } | null,
+    recordings?: {
+      id: string,
+      name?: string,
+      title?: string
+    }[] | null,
+    releases?: {
+      id: string,
+      name?: string,
+      title?: string
+    }[] | null,
+    release-groups?: {
+      id: string,
+      name?: string,
+      title?: string
+    }[] | null,
+    works?: {
+      id: string,
+      name?: string,
+      title?: string
+    }[] | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
