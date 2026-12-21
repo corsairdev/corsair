@@ -1046,6 +1046,7 @@ export const BaseProviders = [
 	'ocrspace',
 	'ocrwebservice',
 	'octen',
+	'octopusdeploy',
 	'odoo',
 	'ohdear',
 	'okendo',
@@ -2721,6 +2722,7 @@ export const ProviderDisplayNames = {
 	ocrspace: 'OCR.space',
 	ocrwebservice: 'OcrWebService',
 	octen: 'Octen',
+	octopusdeploy: 'Octopus Deploy',
 	odoo: 'Odoo',
 	ohdear: 'Oh Dear',
 	okendo: 'Okendo',
@@ -4403,6 +4405,7 @@ export type AllProviders =
 	| 'ocrspace'
 	| 'ocrwebservice'
 	| 'octen'
+	| 'octopusdeploy'
 	| 'odoo'
 	| 'ohdear'
 	| 'okendo'
