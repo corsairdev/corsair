@@ -1,0 +1,225 @@
+---
+title: "Tuya API: Scenes"
+sidebarTitle: "Scenes"
+description: "Tuya API reference for Scenes: 6 `tuya.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tuya API reference](/plugins/tuya/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## backgrounds
+
+`scenes.backgrounds`
+
+List default background images for app scenes. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.scenes.backgrounds({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+## create
+
+`scenes.create`
+
+Create a tap-to-run app scene. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.scenes.create({
+	home_id: 1001,
+	name: 'Lights off',
+	background: 'https://images.tuyacn.com/smart/rule/cover/sport.png',
+	actions: [{
+		entity_id: 'plug',
+		action_executor: 'dpIssue',
+		executor_property: { switch_1: false },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `background` | `string` | Yes | — |
+| `actions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  entity_id?: string,
+  action_executor: string,
+  executor_property?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## delete
+
+`scenes.delete`
+
+Delete a tap-to-run app scene. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.scenes.delete({ home_id: 1001, scene_id: 'item1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+| `scene_id` | `string` | Yes | — |
+
+
+
+**Output:** `true`
+
+
+---
+
+## list
+
+`scenes.list`
+
+List tap-to-run scenes in a Smart Life or Tuya Smart home. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.scenes.list({ home_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  enabled?: boolean | null,
+  background?: string | null,
+  status?: string | null,
+  actions?: Record<string, JsonValue>[] | null,
+  scene_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## trigger
+
+`scenes.trigger`
+
+Run an app scene after confirming its actions. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.scenes.trigger({ home_id: 1001, scene_id: 'item1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+| `scene_id` | `string` | Yes | — |
+
+
+
+**Output:** `true`
+
+
+---
+
+## update
+
+`scenes.update`
+
+Replace the name, background and actions of an app scene. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.scenes.update({
+	home_id: 1001,
+	scene_id: 'item1',
+	name: 'Lights off',
+	background: 'https://images.tuyacn.com/smart/rule/cover/sport.png',
+	actions: [{
+		entity_id: 'plug',
+		action_executor: 'dpIssue',
+		executor_property: { switch_1: false },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `background` | `string` | Yes | — |
+| `actions` | `object[]` | Yes | — |
+| `scene_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  entity_id?: string,
+  action_executor: string,
+  executor_property?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `true`
+
+
+---

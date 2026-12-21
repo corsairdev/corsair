@@ -468,7 +468,7 @@ export async function problemsWith(id: string): Promise<string[]> {
 	problems.push(...run.blockProblems);
 	if (!run.connect?.check)
 		problems.push(
-			'takes a key, and connect.check is missing: name a free read that needs the key (op), or say why there is none (none)',
+			'takes a key, and connect.check is missing: name a free read that needs the key (op), the cheapest one with paid: true if none is free, or say why it has neither (none)',
 		);
 	if (run.checkProblem) problems.push(`connect.check: ${run.checkProblem}`);
 	for (const [field, words] of Object.entries(run.needed))

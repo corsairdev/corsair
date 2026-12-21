@@ -1,0 +1,147 @@
+---
+title: "Packagist plugin"
+sidebarTitle: "Overview"
+description: "Search Composer packages, inspect releases and downloads, submit repositories, manage maintainers and refresh packages on Packagist.org."
+---
+
+Use **Packagist** through Corsair: one client, typed API calls.
+
+Use `packagist()` for public reads. All reads are anonymous even with a token configured. Listing package names requires a vendor or type filter to avoid a full registry scan.
+
+To manage a package, use `packagist({ username, key })` with your Packagist.org username and [profile token](https://packagist.org/profile/). Store `username` and `api_key` per account. The [API](https://packagist.org/apidoc) accepts the safe token for `packages.update` only. All other management operations require the main token. The plugin sends credentials only in the Authorization header.
+
+`packages.edit` changes the source URL. `packages.update` queues a refresh and returns job IDs. Use canonical HTTPS project URLs on github.com, gitlab.com, bitbucket.org, codeberg.org, git.sr.ht or gitee.com. Omit credentials, port, trailing slash, query and fragment. Updates also accept Packagist package URLs. The plugin sends URLs as data and never opens repositories, installs packages or runs their scripts.
+
+All six changes are classified as destructive. Configure `permissions: { mode: "readonly" }` to block changes. The default transport sends a mutation once. Check the package on Packagist.org before retrying an ambiguous failure.
+
+For a single release, call `versions.get` with its exact version including any leading v. The versions operations use Composer 2 metadata. They reconstruct inherited fields, honor the deletion marker and allow switching to development branches. Each page fetches the metadata file for one package. Package descriptions and URLs are supplied by third parties. The plugin caps decoded data at 16 MiB.
+
+Use `packages.dependents` with `order_by: "none"` to walk all results. Pass the returned `next` URL unchanged with the same package and omit the other filters. The downloads ordering stops at 500 entries. For search or popular packages, increase `page` while a next link is present.
+
+For polling, save the result of `changes.start` and send its timestamp to `changes.list`. Store the new timestamp after processing the actions. A `resync` action indicates a stale cursor. Revalidate your cached packages before resuming. Stagger scheduled jobs, poll at least daily and stay below ten concurrent requests. No inbound webhook is required.
+
+Save the username and token as a pair. A stored username cannot be combined with a token from the factory options.
+
+**What you get:**
+
+- 18 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/packagist better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/packagist better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/packagist better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/packagist better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { packagist } from '@corsair-dev/packagist';
+
+export const corsair = createCorsair({
+	plugins: [
+		packagist({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Packagist credentials for the selected tenant and account. Supply `api_key`, `username`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+packagist({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'packagist',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Inspect package metadata, maintainers, release manifests and usage statistics.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.packagist.api.packages.get({ name: 'monolog/monolog' });
+```
+
+
+**Request a metadata refresh for a package you maintain**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.packagist.api.packages.update({ repository: 'https://packagist.org/packages/acme/library' });
+```
+
+
+See the full list on the [API](/plugins/packagist/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/packagist/api">
+    Every `packagist.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

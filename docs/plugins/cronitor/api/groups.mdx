@@ -1,0 +1,365 @@
+---
+title: "Cronitor API: Groups"
+sidebarTitle: "Groups"
+description: "Cronitor API reference for Groups: 7 `cronitor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cronitor API reference](/plugins/cronitor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groups.create`
+
+Create a group.
+
+**Risk:** `write`
+
+```ts
+await corsair.cronitor.api.groups.create({
+	body: { name: 'News' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  monitors?: string[],
+  key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `monitors` | `string[] \| null` | No | — |
+| `latest_event` | `object \| null` | No | — |
+| `latest_issue` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="latest_event full type">
+
+```text
+{
+  stamp?: number | string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Retrieve one group by key.
+
+**Risk:** `read`
+
+```ts
+await corsair.cronitor.api.groups.get({ key: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `withStatus` | `boolean` | No | — |
+| `env` | `string` | No | — |
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `monitors` | `string[] \| null` | No | — |
+| `latest_event` | `object \| null` | No | — |
+| `latest_issue` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="latest_event full type">
+
+```text
+{
+  stamp?: number | string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List groups with pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.cronitor.api.groups.list({ page: 1, pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `withStatus` | `boolean` | No | — |
+| `env` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+| `count` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  key: string,
+  name: string,
+  created?: string | null,
+  status?: string | null,
+  monitors?: string[] | null,
+  latest_event?: {
+    stamp?: number | string | null,
+    state?: string | null
+  } | null,
+  latest_issue?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`groups.pause`
+
+Pause monitoring for an entire group indefinitely.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cronitor.api.groups.pause({ key: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `monitors` | `string[] \| null` | No | — |
+| `latest_event` | `object \| null` | No | — |
+| `latest_issue` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="latest_event full type">
+
+```text
+{
+  stamp?: number | string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseFor
+
+`groups.pauseFor`
+
+Pause monitoring for an entire group for a number of hours, or resume with zero.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cronitor.api.groups.pauseFor({ key: 'weekly', hours: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `hours` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `monitors` | `string[] \| null` | No | — |
+| `latest_event` | `object \| null` | No | — |
+| `latest_issue` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="latest_event full type">
+
+```text
+{
+  stamp?: number | string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`groups.remove`
+
+Delete a group by key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cronitor.api.groups.remove({ key: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`groups.update`
+
+Update a group by key.
+
+**Risk:** `write`
+
+```ts
+await corsair.cronitor.api.groups.update({
+	key: 'weekly',
+	body: { name: 'News' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  monitors?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `monitors` | `string[] \| null` | No | — |
+| `latest_event` | `object \| null` | No | — |
+| `latest_issue` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="latest_event full type">
+
+```text
+{
+  stamp?: number | string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
