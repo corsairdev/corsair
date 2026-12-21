@@ -21,14 +21,25 @@ export type ManagedAccessTokenResult = {
 	refreshed: boolean;
 };
 
+// Plugin key builders pass the same per-request context from lookup to
+// attachManagedRefreshAuth. Never bind the long-lived key manager itself.
+const resolvedAccounts = new WeakMap<ManagedAuthContext, string>();
+
 // Returns a valid access token for a managed OAuth connection.
 // Uses cached credentials when still valid; otherwise refreshes via the hub.
 export async function getManagedAccessToken(
 	ctx: ManagedAuthContext,
 	options?: { forceRefresh?: boolean },
 ): Promise<ManagedAccessTokenResult> {
+	return resolveToken(ctx, options?.forceRefresh ?? false);
+}
+
+async function resolveToken(
+	ctx: ManagedAuthContext,
+	forceRefresh: boolean,
+	expectedAccountId?: string,
+): Promise<ManagedAccessTokenResult> {
 	const { keys, hub, plugin, tenantId } = ctx;
-	const forceRefresh = options?.forceRefresh ?? false;
 
 	// Dedupe concurrent calls on this store into one flight. Keyed before any
 	// async read so two callers share a single execution — and, when a refresh is
@@ -36,12 +47,28 @@ export async function getManagedAccessToken(
 	// routine ones so a 401 retry racing an expiry refresh can't spend a rotating
 	// refresh_token twice.
 	const flightKey = `managed:${plugin}:${tenantId}`;
-	return refreshFlight(keys, flightKey, async () => {
-		const [accessToken, expiresAt, refreshToken] = await Promise.all([
-			keys.get_access_token(),
-			keys.get_expires_at(),
-			keys.get_refresh_token(),
-		]);
+	// The unscoped manager can select a new default between lookups. Bind
+	// only this request, including any rejoin, to its first account.
+	let accountId = expectedAccountId;
+	const checkAccount = (id: string) => {
+		accountId ??= id;
+		if (accountId !== id) {
+			throw new Error('Managed account changed during refresh');
+		}
+	};
+	const resolve = async (
+		selection: Promise<string> | undefined,
+	): Promise<ManagedAccessTokenResult> => {
+		const [accessToken, expiresAt, refreshToken, readId, selectedId] =
+			await Promise.all([
+				keys.get_access_token(),
+				keys.get_expires_at(),
+				keys.get_refresh_token(),
+				keys.getManagedAccountId?.(),
+				selection,
+			]);
+		if (selectedId !== undefined) checkAccount(selectedId);
+		if (readId !== undefined) checkAccount(readId);
 
 		if (!accessToken && !refreshToken) {
 			throw new AuthMissingError(plugin, 'managed');
@@ -88,13 +115,65 @@ export async function getManagedAccessToken(
 			tenantId,
 			refreshToken,
 		);
-		const nextExpiresAt = await cacheRefreshedTokens(keys, tokens, expiresAt);
+		if (!keys.saveManagedTokens) {
+			// Legacy stores have no transaction. Catch reconnects that finished
+			// during the Hub request before issuing any individual setters.
+			const [currentAccess, currentRefresh, currentId] = await Promise.all([
+				keys.get_access_token(),
+				keys.get_refresh_token(),
+				keys.getManagedAccountId?.(),
+			]);
+			if (currentId !== undefined) checkAccount(currentId);
+			if (currentRefresh !== refreshToken) {
+				throw new Error('Managed credentials changed during refresh');
+			}
+			if (currentAccess !== accessToken) {
+				// Access-only reconnects may still rely on the token Hub just
+				// spent. Only advance that token, never restore a cleared login.
+				if (currentAccess && tokens.refresh_token) {
+					await keys.set_refresh_token(tokens.refresh_token);
+				}
+				throw new Error('Managed credentials changed during refresh');
+			}
+		}
+		const nextExpiresAt = await cacheRefreshedTokens(keys, tokens, expiresAt, {
+			accountId,
+			accessToken,
+			refreshToken,
+		});
 		return {
 			accessToken: tokens.access_token,
 			expiresAt: nextExpiresAt,
 			refreshed: true,
 		};
-	});
+	};
+
+	// A 401 retry can join a routine read that only returns the cached token.
+	// Rejoin on the same key until a caller actually renews it. A separate key
+	// could spend the rotating refresh token twice.
+	const attempt = async () => {
+		// A joiner never runs its own lookup. Compare the account it selected
+		// with the one that supplied the shared result before returning or retrying.
+		const selection = keys.getManagedAccountId?.();
+		const [selectedId, shared] = await Promise.all([
+			selection,
+			refreshFlight(keys, flightKey, async () => ({
+				result: await resolve(selection),
+				accountId,
+			})),
+		]);
+		if (selectedId !== undefined) checkAccount(selectedId);
+		if (shared.accountId !== undefined) checkAccount(shared.accountId);
+		return shared.result;
+	};
+	let result = await attempt();
+	while (forceRefresh && !result.refreshed) {
+		result = await attempt();
+	}
+	if (!forceRefresh && accountId !== undefined) {
+		resolvedAccounts.set(ctx, accountId);
+	}
+	return result;
 }
 
 function isManagedConnectionMissingOnHub(message: string): boolean {
@@ -132,10 +211,11 @@ export async function attachManagedRefreshAuth(
 	ctx: Record<string, unknown>,
 	managedContext: ManagedAuthContext,
 ): Promise<void> {
-	(ctx as Record<string, unknown>)._refreshAuth = async () => {
-		const result = await getManagedAccessToken(managedContext, {
-			forceRefresh: true,
-		});
+	const accountId =
+		resolvedAccounts.get(managedContext) ??
+		(await managedContext.keys.getManagedAccountId?.());
+	ctx._refreshAuth = async () => {
+		const result = await resolveToken(managedContext, true, accountId);
 		return result.accessToken;
 	};
 }

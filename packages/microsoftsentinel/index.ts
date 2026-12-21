@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	createSentinelTokenResolver,
 	MICROSOFT_AUTHORIZE_URL,
@@ -31,7 +32,7 @@ import { errorHandlers } from './error-handlers';
 import { MicrosoftSentinelSchema } from './schema';
 
 export type MicrosoftSentinelPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/**
 	 * The default tenant's service principal (`api_key`): the Microsoft Entra
 	 * directory (tenant) id, the app's client id and a client secret. Left out,
@@ -64,7 +65,8 @@ export type MicrosoftSentinelPluginOptions = {
  * secret is the stored `api_key`, with `directory_id` and `client_id`.
  * `oauth_2` is a user's delegated sign-in to Azure Resource Manager. Both
  * store the workspace the calls go to (`subscription_id`, `resource_group`,
- * `workspace_name`).
+ * `workspace_name`). `managed` is the delegated sign-in through Corsair's
+ * Microsoft app; it stores no workspace, so each call names its own.
  */
 export const microsoftsentinelAuthConfig = {
 	api_key: {
@@ -79,6 +81,7 @@ export const microsoftsentinelAuthConfig = {
 	oauth_2: {
 		account: ['subscription_id', 'resource_group', 'workspace_name'] as const,
 	},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type MicrosoftSentinelContext = CorsairPluginContext<
@@ -186,6 +189,16 @@ export function microsoftsentinel<
 			// its own stored values.
 			const tenant = ctx.tenantId ?? 'default';
 			const local = tenant === 'default' ? options : undefined;
+			// Before `key`: a one-click account never runs as the owner of a static token.
+			// Core leaves ctx.authType out when it has no account storage.
+			if (
+				ctx.authType === 'managed' ||
+				(ctx.authType === undefined && options.authType === 'managed')
+			) {
+				if (!ctx.keys)
+					throw new AuthMissingError('microsoftsentinel', 'managed');
+				return resolveManagedAccessToken(ctx, 'microsoftsentinel');
+			}
 			if (local?.key) return local.key;
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {

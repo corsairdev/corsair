@@ -1,0 +1,1773 @@
+---
+title: "Crossref API reference"
+sidebarTitle: "API"
+description: "API reference for the Crossref plugin in Corsair: every `crossref.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Funders
+
+### get
+
+`funders.get`
+
+Retrieve a funding organization with its alternate names and hierarchy.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.funders.get({ funderId: '100000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funderId` | `string` | Yes | Numeric Funder Registry ID, without the 10.13039/ prefix. |
+
+Use the numeric part after the slash in a 10.13039 funder DOI.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  location?: string | null,
+  uri?: string | null,
+  alt-names?: string[] | null,
+  work-count?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`funders.search`
+
+Search the Funder Registry by name or limit results with a location filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.funders.search({ rows: 1, query: 'National Science Foundation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `number` | No | Rows per page. Set to zero for counts. |
+| `offset` | `number` | No | Zero-based offset. Use a cursor for long result sets. |
+| `query` | `string` | No | — |
+| `cursor` | `string` | No | Start with * and reuse message.next-cursor. Omit offset. |
+| `filter` | `string` | No | Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  total-results: number | string,
+  items-per-page?: number | string | null,
+  next-cursor?: string | null,
+  query?: {
+    start-index?: number | string | null,
+    search-terms?: string | null
+  } | null,
+  items: {
+    id: number | string,
+    name: string,
+    location?: string | null,
+    uri?: string | null,
+    alt-names?: string[] | null,
+    work-count?: number | string | null
+  }[],
+  facets?: Record<string, {
+    values?: Record<string, number | string> | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### works
+
+`funders.works`
+
+Find works acknowledging a funder, with work filters, sorting and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.funders.works({ funderId: '100000001', rows: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `number` | No | Rows per page. Set to zero for counts. |
+| `offset` | `number` | No | Zero-based offset. Use a cursor for long result sets. |
+| `query` | `string` | No | — |
+| `cursor` | `string` | No | Start with * and reuse message.next-cursor. Omit offset. |
+| `filter` | `string` | No | Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article. |
+| `author` | `string` | No | Author name for query.author. |
+| `title` | `string` | No | Title terms for query.title. |
+| `bibliographic` | `string` | No | A citation to match using query.bibliographic. |
+| `affiliation` | `string` | No | — |
+| `containerTitle` | `string` | No | — |
+| `sort` | `relevance \| score \| updated \| deposited \| indexed \| published \| published-print \| published-online \| issued \| is-referenced-by-count \| references-count \| created` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `facet` | `string` | No | Facet and bucket count, for example type-name:5. |
+| `funderId` | `string` | Yes | Numeric Funder Registry ID, without the 10.13039/ prefix. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  total-results: number | string,
+  items-per-page?: number | string | null,
+  next-cursor?: string | null,
+  query?: {
+    start-index?: number | string | null,
+    search-terms?: string | null
+  } | null,
+  items: {
+    DOI: string,
+    type: string,
+    title?: string[] | null,
+    subtitle?: string[] | null,
+    container-title?: string[] | null,
+    publisher?: string | null,
+    URL?: string | null,
+    abstract?: string | null,
+    volume?: string | null,
+    issue?: string | null,
+    page?: string | null,
+    language?: string | null,
+    author?: {
+      given?: string | null,
+      family?: string | null,
+      name?: string | null,
+      ORCID?: string | null,
+      sequence?: string | null,
+      affiliation?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    editor?: {
+      given?: string | null,
+      family?: string | null,
+      name?: string | null,
+      ORCID?: string | null,
+      sequence?: string | null,
+      affiliation?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    ISSN?: string[] | null,
+    ISBN?: string[] | null,
+    published?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    issued?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    created?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    deposited?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    indexed?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    published-online?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    published-print?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    is-referenced-by-count?: number | string | null,
+    reference-count?: number | string | null,
+    reference?: {
+      key?: string | null,
+      DOI?: string | null,
+      article-title?: string | null,
+      unstructured?: string | null
+    }[] | null,
+    funder?: {
+      name?: string | null,
+      DOI?: string | null,
+      award?: string[] | null
+    }[] | null,
+    license?: {
+      URL?: string | null,
+      start?: {
+        date-parts: (number | string | null)[][],
+        date-time?: string | null,
+        timestamp?: number | string | null
+      } | null,
+      content-version?: string | null
+    }[] | null,
+    link?: {
+      URL?: string | null,
+      content-type?: string | null
+    }[] | null
+  }[],
+  facets?: Record<string, {
+    values?: Record<string, number | string> | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Journals
+
+### get
+
+`journals.get`
+
+Retrieve a journal by print or electronic ISSN.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.journals.get({ issn: '0028-0836' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issn` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  title: string,
+  ISSN: string[],
+  publisher?: string | null,
+  counts?: {
+    total-dois?: number | string | null,
+    current-dois?: number | string | null,
+    backfile-dois?: number | string | null
+  } | null,
+  issn-type?: {
+    value: string,
+    type: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`journals.search`
+
+Search journal titles and see publishers, ISSNs and deposit totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.journals.search({ rows: 1, query: 'Nature' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `number` | No | Rows per page. Set to zero for counts. |
+| `offset` | `number` | No | Zero-based offset. Use a cursor for long result sets. |
+| `query` | `string` | No | — |
+| `cursor` | `string` | No | Start with * and reuse message.next-cursor. Omit offset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  total-results: number | string,
+  items-per-page?: number | string | null,
+  next-cursor?: string | null,
+  query?: {
+    start-index?: number | string | null,
+    search-terms?: string | null
+  } | null,
+  items: {
+    title: string,
+    ISSN: string[],
+    publisher?: string | null,
+    counts?: {
+      total-dois?: number | string | null,
+      current-dois?: number | string | null,
+      backfile-dois?: number | string | null
+    } | null,
+    issn-type?: {
+      value: string,
+      type: string
+    }[] | null
+  }[],
+  facets?: Record<string, {
+    values?: Record<string, number | string> | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### works
+
+`journals.works`
+
+Find works in one journal, with work filters, sorting and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.journals.works({ issn: '0028-0836', rows: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `number` | No | Rows per page. Set to zero for counts. |
+| `offset` | `number` | No | Zero-based offset. Use a cursor for long result sets. |
+| `query` | `string` | No | — |
+| `cursor` | `string` | No | Start with * and reuse message.next-cursor. Omit offset. |
+| `filter` | `string` | No | Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article. |
+| `author` | `string` | No | Author name for query.author. |
+| `title` | `string` | No | Title terms for query.title. |
+| `bibliographic` | `string` | No | A citation to match using query.bibliographic. |
+| `affiliation` | `string` | No | — |
+| `containerTitle` | `string` | No | — |
+| `sort` | `relevance \| score \| updated \| deposited \| indexed \| published \| published-print \| published-online \| issued \| is-referenced-by-count \| references-count \| created` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `facet` | `string` | No | Facet and bucket count, for example type-name:5. |
+| `issn` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  total-results: number | string,
+  items-per-page?: number | string | null,
+  next-cursor?: string | null,
+  query?: {
+    start-index?: number | string | null,
+    search-terms?: string | null
+  } | null,
+  items: {
+    DOI: string,
+    type: string,
+    title?: string[] | null,
+    subtitle?: string[] | null,
+    container-title?: string[] | null,
+    publisher?: string | null,
+    URL?: string | null,
+    abstract?: string | null,
+    volume?: string | null,
+    issue?: string | null,
+    page?: string | null,
+    language?: string | null,
+    author?: {
+      given?: string | null,
+      family?: string | null,
+      name?: string | null,
+      ORCID?: string | null,
+      sequence?: string | null,
+      affiliation?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    editor?: {
+      given?: string | null,
+      family?: string | null,
+      name?: string | null,
+      ORCID?: string | null,
+      sequence?: string | null,
+      affiliation?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    ISSN?: string[] | null,
+    ISBN?: string[] | null,
+    published?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    issued?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    created?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    deposited?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    indexed?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    published-online?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    published-print?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    is-referenced-by-count?: number | string | null,
+    reference-count?: number | string | null,
+    reference?: {
+      key?: string | null,
+      DOI?: string | null,
+      article-title?: string | null,
+      unstructured?: string | null
+    }[] | null,
+    funder?: {
+      name?: string | null,
+      DOI?: string | null,
+      award?: string[] | null
+    }[] | null,
+    license?: {
+      URL?: string | null,
+      start?: {
+        date-parts: (number | string | null)[][],
+        date-time?: string | null,
+        timestamp?: number | string | null
+      } | null,
+      content-version?: string | null
+    }[] | null,
+    link?: {
+      URL?: string | null,
+      content-type?: string | null
+    }[] | null
+  }[],
+  facets?: Record<string, {
+    values?: Record<string, number | string> | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Licenses
+
+### list
+
+`licenses.list`
+
+Find license URLs deposited with works and the number of works linked to each license.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.licenses.list({ rows: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `number` | No | Rows per page. Set to zero for counts. |
+| `offset` | `number` | No | Zero-based offset. Use a cursor for long result sets. |
+| `query` | `string` | No | — |
+| `cursor` | `string` | No | Start with * and reuse message.next-cursor. Omit offset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  total-results: number | string,
+  items-per-page?: number | string | null,
+  next-cursor?: string | null,
+  query?: {
+    start-index?: number | string | null,
+    search-terms?: string | null
+  } | null,
+  items: {
+    URL: string,
+    work-count: number | string
+  }[],
+  facets?: Record<string, {
+    values?: Record<string, number | string> | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Members
+
+### get
+
+`members.get`
+
+Retrieve a depositing member and its metadata coverage.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.members.get({ memberId: 120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id: number | string,
+  primary-name: string,
+  names?: string[] | null,
+  location?: string | null,
+  prefixes?: string[] | null,
+  prefix?: {
+    name?: string | null,
+    value: string
+  }[] | null,
+  counts?: {
+    total-dois?: number | string | null,
+    current-dois?: number | string | null,
+    backfile-dois?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`members.search`
+
+Search depositing organizations by name. Filter by prefix or other member criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.members.search({ rows: 1, query: 'Oxford' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `number` | No | Rows per page. Set to zero for counts. |
+| `offset` | `number` | No | Zero-based offset. Use a cursor for long result sets. |
+| `query` | `string` | No | — |
+| `cursor` | `string` | No | Start with * and reuse message.next-cursor. Omit offset. |
+| `filter` | `string` | No | Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  total-results: number | string,
+  items-per-page?: number | string | null,
+  next-cursor?: string | null,
+  query?: {
+    start-index?: number | string | null,
+    search-terms?: string | null
+  } | null,
+  items: {
+    id: number | string,
+    primary-name: string,
+    names?: string[] | null,
+    location?: string | null,
+    prefixes?: string[] | null,
+    prefix?: {
+      name?: string | null,
+      value: string
+    }[] | null,
+    counts?: {
+      total-dois?: number | string | null,
+      current-dois?: number | string | null,
+      backfile-dois?: number | string | null
+    } | null
+  }[],
+  facets?: Record<string, {
+    values?: Record<string, number | string> | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### works
+
+`members.works`
+
+Find works deposited by a member, with work filters, sorting and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.members.works({ memberId: 120, rows: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `number` | No | Rows per page. Set to zero for counts. |
+| `offset` | `number` | No | Zero-based offset. Use a cursor for long result sets. |
+| `query` | `string` | No | — |
+| `cursor` | `string` | No | Start with * and reuse message.next-cursor. Omit offset. |
+| `filter` | `string` | No | Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article. |
+| `author` | `string` | No | Author name for query.author. |
+| `title` | `string` | No | Title terms for query.title. |
+| `bibliographic` | `string` | No | A citation to match using query.bibliographic. |
+| `affiliation` | `string` | No | — |
+| `containerTitle` | `string` | No | — |
+| `sort` | `relevance \| score \| updated \| deposited \| indexed \| published \| published-print \| published-online \| issued \| is-referenced-by-count \| references-count \| created` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `facet` | `string` | No | Facet and bucket count, for example type-name:5. |
+| `memberId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  total-results: number | string,
+  items-per-page?: number | string | null,
+  next-cursor?: string | null,
+  query?: {
+    start-index?: number | string | null,
+    search-terms?: string | null
+  } | null,
+  items: {
+    DOI: string,
+    type: string,
+    title?: string[] | null,
+    subtitle?: string[] | null,
+    container-title?: string[] | null,
+    publisher?: string | null,
+    URL?: string | null,
+    abstract?: string | null,
+    volume?: string | null,
+    issue?: string | null,
+    page?: string | null,
+    language?: string | null,
+    author?: {
+      given?: string | null,
+      family?: string | null,
+      name?: string | null,
+      ORCID?: string | null,
+      sequence?: string | null,
+      affiliation?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    editor?: {
+      given?: string | null,
+      family?: string | null,
+      name?: string | null,
+      ORCID?: string | null,
+      sequence?: string | null,
+      affiliation?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    ISSN?: string[] | null,
+    ISBN?: string[] | null,
+    published?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    issued?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    created?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    deposited?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    indexed?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    published-online?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    published-print?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    is-referenced-by-count?: number | string | null,
+    reference-count?: number | string | null,
+    reference?: {
+      key?: string | null,
+      DOI?: string | null,
+      article-title?: string | null,
+      unstructured?: string | null
+    }[] | null,
+    funder?: {
+      name?: string | null,
+      DOI?: string | null,
+      award?: string[] | null
+    }[] | null,
+    license?: {
+      URL?: string | null,
+      start?: {
+        date-parts: (number | string | null)[][],
+        date-time?: string | null,
+        timestamp?: number | string | null
+      } | null,
+      content-version?: string | null
+    }[] | null,
+    link?: {
+      URL?: string | null,
+      content-type?: string | null
+    }[] | null
+  }[],
+  facets?: Record<string, {
+    values?: Record<string, number | string> | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Prefixes
+
+### get
+
+`prefixes.get`
+
+Retrieve the member associated with a DOI prefix.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.prefixes.get({ prefix: '10.1038' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  member: string,
+  name: string,
+  prefix: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### works
+
+`prefixes.works`
+
+Find works registered under a DOI prefix, with work filters, sorting and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.prefixes.works({ prefix: '10.1038', rows: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `number` | No | Rows per page. Set to zero for counts. |
+| `offset` | `number` | No | Zero-based offset. Use a cursor for long result sets. |
+| `query` | `string` | No | — |
+| `cursor` | `string` | No | Start with * and reuse message.next-cursor. Omit offset. |
+| `filter` | `string` | No | Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article. |
+| `author` | `string` | No | Author name for query.author. |
+| `title` | `string` | No | Title terms for query.title. |
+| `bibliographic` | `string` | No | A citation to match using query.bibliographic. |
+| `affiliation` | `string` | No | — |
+| `containerTitle` | `string` | No | — |
+| `sort` | `relevance \| score \| updated \| deposited \| indexed \| published \| published-print \| published-online \| issued \| is-referenced-by-count \| references-count \| created` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `facet` | `string` | No | Facet and bucket count, for example type-name:5. |
+| `prefix` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  total-results: number | string,
+  items-per-page?: number | string | null,
+  next-cursor?: string | null,
+  query?: {
+    start-index?: number | string | null,
+    search-terms?: string | null
+  } | null,
+  items: {
+    DOI: string,
+    type: string,
+    title?: string[] | null,
+    subtitle?: string[] | null,
+    container-title?: string[] | null,
+    publisher?: string | null,
+    URL?: string | null,
+    abstract?: string | null,
+    volume?: string | null,
+    issue?: string | null,
+    page?: string | null,
+    language?: string | null,
+    author?: {
+      given?: string | null,
+      family?: string | null,
+      name?: string | null,
+      ORCID?: string | null,
+      sequence?: string | null,
+      affiliation?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    editor?: {
+      given?: string | null,
+      family?: string | null,
+      name?: string | null,
+      ORCID?: string | null,
+      sequence?: string | null,
+      affiliation?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    ISSN?: string[] | null,
+    ISBN?: string[] | null,
+    published?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    issued?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    created?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    deposited?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    indexed?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    published-online?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    published-print?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    is-referenced-by-count?: number | string | null,
+    reference-count?: number | string | null,
+    reference?: {
+      key?: string | null,
+      DOI?: string | null,
+      article-title?: string | null,
+      unstructured?: string | null
+    }[] | null,
+    funder?: {
+      name?: string | null,
+      DOI?: string | null,
+      award?: string[] | null
+    }[] | null,
+    license?: {
+      URL?: string | null,
+      start?: {
+        date-parts: (number | string | null)[][],
+        date-time?: string | null,
+        timestamp?: number | string | null
+      } | null,
+      content-version?: string | null
+    }[] | null,
+    link?: {
+      URL?: string | null,
+      content-type?: string | null
+    }[] | null
+  }[],
+  facets?: Record<string, {
+    values?: Record<string, number | string> | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Types
+
+### get
+
+`types.get`
+
+Retrieve a work type and its display label.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.types.get({ typeId: 'journal-article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `typeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id: string,
+  label: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`types.list`
+
+Browse Crossref publication types and their machine-readable IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.types.list({ rows: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `number` | No | Rows per page. Set to zero for counts. |
+| `offset` | `number` | No | Zero-based offset. Use a cursor for long result sets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  total-results: number | string,
+  items-per-page?: number | string | null,
+  next-cursor?: string | null,
+  query?: {
+    start-index?: number | string | null,
+    search-terms?: string | null
+  } | null,
+  items: {
+    id: string,
+    label: string
+  }[],
+  facets?: Record<string, {
+    values?: Record<string, number | string> | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### works
+
+`types.works`
+
+Find works of a specific publication type, with work filters, sorting and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.types.works({ typeId: 'journal-article', rows: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `number` | No | Rows per page. Set to zero for counts. |
+| `offset` | `number` | No | Zero-based offset. Use a cursor for long result sets. |
+| `query` | `string` | No | — |
+| `cursor` | `string` | No | Start with * and reuse message.next-cursor. Omit offset. |
+| `filter` | `string` | No | Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article. |
+| `author` | `string` | No | Author name for query.author. |
+| `title` | `string` | No | Title terms for query.title. |
+| `bibliographic` | `string` | No | A citation to match using query.bibliographic. |
+| `affiliation` | `string` | No | — |
+| `containerTitle` | `string` | No | — |
+| `sort` | `relevance \| score \| updated \| deposited \| indexed \| published \| published-print \| published-online \| issued \| is-referenced-by-count \| references-count \| created` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `facet` | `string` | No | Facet and bucket count, for example type-name:5. |
+| `typeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  total-results: number | string,
+  items-per-page?: number | string | null,
+  next-cursor?: string | null,
+  query?: {
+    start-index?: number | string | null,
+    search-terms?: string | null
+  } | null,
+  items: {
+    DOI: string,
+    type: string,
+    title?: string[] | null,
+    subtitle?: string[] | null,
+    container-title?: string[] | null,
+    publisher?: string | null,
+    URL?: string | null,
+    abstract?: string | null,
+    volume?: string | null,
+    issue?: string | null,
+    page?: string | null,
+    language?: string | null,
+    author?: {
+      given?: string | null,
+      family?: string | null,
+      name?: string | null,
+      ORCID?: string | null,
+      sequence?: string | null,
+      affiliation?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    editor?: {
+      given?: string | null,
+      family?: string | null,
+      name?: string | null,
+      ORCID?: string | null,
+      sequence?: string | null,
+      affiliation?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    ISSN?: string[] | null,
+    ISBN?: string[] | null,
+    published?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    issued?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    created?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    deposited?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    indexed?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    published-online?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    published-print?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    is-referenced-by-count?: number | string | null,
+    reference-count?: number | string | null,
+    reference?: {
+      key?: string | null,
+      DOI?: string | null,
+      article-title?: string | null,
+      unstructured?: string | null
+    }[] | null,
+    funder?: {
+      name?: string | null,
+      DOI?: string | null,
+      award?: string[] | null
+    }[] | null,
+    license?: {
+      URL?: string | null,
+      start?: {
+        date-parts: (number | string | null)[][],
+        date-time?: string | null,
+        timestamp?: number | string | null
+      } | null,
+      content-version?: string | null
+    }[] | null,
+    link?: {
+      URL?: string | null,
+      content-type?: string | null
+    }[] | null
+  }[],
+  facets?: Record<string, {
+    values?: Record<string, number | string> | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Works
+
+### agency
+
+`works.agency`
+
+Identify the DOI registration agency before choosing a metadata service.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.works.agency({ doi: '10.1038/nature12373' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | Yes | Bare DOI, for example 10.1038/nature12373. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  DOI: string,
+  agency: {
+    id: string,
+    label: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`works.get`
+
+Look up a DOI for its publication dates, titles, contributors, references, licenses and citation counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.works.get({ doi: '10.1038/nature12373' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | Yes | Bare DOI, for example 10.1038/nature12373. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  DOI: string,
+  type: string,
+  title?: string[] | null,
+  subtitle?: string[] | null,
+  container-title?: string[] | null,
+  publisher?: string | null,
+  URL?: string | null,
+  abstract?: string | null,
+  volume?: string | null,
+  issue?: string | null,
+  page?: string | null,
+  language?: string | null,
+  author?: {
+    given?: string | null,
+    family?: string | null,
+    name?: string | null,
+    ORCID?: string | null,
+    sequence?: string | null,
+    affiliation?: {
+      name?: string | null
+    }[] | null
+  }[] | null,
+  editor?: {
+    given?: string | null,
+    family?: string | null,
+    name?: string | null,
+    ORCID?: string | null,
+    sequence?: string | null,
+    affiliation?: {
+      name?: string | null
+    }[] | null
+  }[] | null,
+  ISSN?: string[] | null,
+  ISBN?: string[] | null,
+  published?: {
+    date-parts: (number | string | null)[][],
+    date-time?: string | null,
+    timestamp?: number | string | null
+  } | null,
+  issued?: {
+    date-parts: (number | string | null)[][],
+    date-time?: string | null,
+    timestamp?: number | string | null
+  } | null,
+  created?: {
+    date-parts: (number | string | null)[][],
+    date-time?: string | null,
+    timestamp?: number | string | null
+  } | null,
+  deposited?: {
+    date-parts: (number | string | null)[][],
+    date-time?: string | null,
+    timestamp?: number | string | null
+  } | null,
+  indexed?: {
+    date-parts: (number | string | null)[][],
+    date-time?: string | null,
+    timestamp?: number | string | null
+  } | null,
+  published-online?: {
+    date-parts: (number | string | null)[][],
+    date-time?: string | null,
+    timestamp?: number | string | null
+  } | null,
+  published-print?: {
+    date-parts: (number | string | null)[][],
+    date-time?: string | null,
+    timestamp?: number | string | null
+  } | null,
+  is-referenced-by-count?: number | string | null,
+  reference-count?: number | string | null,
+  reference?: {
+    key?: string | null,
+    DOI?: string | null,
+    article-title?: string | null,
+    unstructured?: string | null
+  }[] | null,
+  funder?: {
+    name?: string | null,
+    DOI?: string | null,
+    award?: string[] | null
+  }[] | null,
+  license?: {
+    URL?: string | null,
+    start?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    content-version?: string | null
+  }[] | null,
+  link?: {
+    URL?: string | null,
+    content-type?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`works.search`
+
+Search works by citation, title, author or affiliation. Filter, facet and sort the results or count matches with zero rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.crossref.api.works.search({
+	rows: 1,
+	cursor: '*',
+	filter: 'type:journal-article',
+	title: 'thermometry',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `number` | No | Rows per page. Set to zero for counts. |
+| `offset` | `number` | No | Zero-based offset. Use a cursor for long result sets. |
+| `query` | `string` | No | — |
+| `cursor` | `string` | No | Start with * and reuse message.next-cursor. Omit offset. |
+| `filter` | `string` | No | Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article. |
+| `author` | `string` | No | Author name for query.author. |
+| `title` | `string` | No | Title terms for query.title. |
+| `bibliographic` | `string` | No | A citation to match using query.bibliographic. |
+| `affiliation` | `string` | No | — |
+| `containerTitle` | `string` | No | — |
+| `sort` | `relevance \| score \| updated \| deposited \| indexed \| published \| published-print \| published-online \| issued \| is-referenced-by-count \| references-count \| created` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `facet` | `string` | No | Facet and bucket count, for example type-name:5. |
+
+Set bibliographic to a full citation to find potential DOI matches. Check the top results before treating a match as definitive.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+| `message-type` | `string` | Yes | — |
+| `message-version` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  total-results: number | string,
+  items-per-page?: number | string | null,
+  next-cursor?: string | null,
+  query?: {
+    start-index?: number | string | null,
+    search-terms?: string | null
+  } | null,
+  items: {
+    DOI: string,
+    type: string,
+    title?: string[] | null,
+    subtitle?: string[] | null,
+    container-title?: string[] | null,
+    publisher?: string | null,
+    URL?: string | null,
+    abstract?: string | null,
+    volume?: string | null,
+    issue?: string | null,
+    page?: string | null,
+    language?: string | null,
+    author?: {
+      given?: string | null,
+      family?: string | null,
+      name?: string | null,
+      ORCID?: string | null,
+      sequence?: string | null,
+      affiliation?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    editor?: {
+      given?: string | null,
+      family?: string | null,
+      name?: string | null,
+      ORCID?: string | null,
+      sequence?: string | null,
+      affiliation?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    ISSN?: string[] | null,
+    ISBN?: string[] | null,
+    published?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    issued?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    created?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    deposited?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    indexed?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    published-online?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    published-print?: {
+      date-parts: (number | string | null)[][],
+      date-time?: string | null,
+      timestamp?: number | string | null
+    } | null,
+    is-referenced-by-count?: number | string | null,
+    reference-count?: number | string | null,
+    reference?: {
+      key?: string | null,
+      DOI?: string | null,
+      article-title?: string | null,
+      unstructured?: string | null
+    }[] | null,
+    funder?: {
+      name?: string | null,
+      DOI?: string | null,
+      award?: string[] | null
+    }[] | null,
+    license?: {
+      URL?: string | null,
+      start?: {
+        date-parts: (number | string | null)[][],
+        date-time?: string | null,
+        timestamp?: number | string | null
+      } | null,
+      content-version?: string | null
+    }[] | null,
+    link?: {
+      URL?: string | null,
+      content-type?: string | null
+    }[] | null
+  }[],
+  facets?: Record<string, {
+    values?: Record<string, number | string> | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

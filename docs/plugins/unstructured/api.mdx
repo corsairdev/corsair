@@ -1,0 +1,722 @@
+---
+title: "Unstructured API reference"
+sidebarTitle: "API"
+description: "API reference for the Unstructured plugin in Corsair: every `unstructured.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Documents
+
+### extract
+
+`documents.extract`
+
+Extract structured data from a previously uploaded document
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unstructured.api.documents.extract({
+	file_id: 'invoice-9eb6c914.pdf',
+	schema: {
+		type: 'object',
+		properties: {
+			invoice_number: { type: 'string' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `filename` | `string` | No | — |
+| `profile` | `balanced \| best` | No | — |
+| `waitSeconds` | `number` | No | — |
+| `schema` | `Record<string, JsonValue>` | Yes | — |
+| `prompt` | `string` | No | — |
+| `advanced_options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="advanced_options full type">
+
+```text
+{
+  extract_confidence: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  status: processing | completed | completed_with_warnings,
+  profile?: balanced | best | null,
+  markdown: string | null,
+  format_version: string,
+  metadata: {
+    page_count: number | null
+  } | null,
+  elements: {
+    element_id: string,
+    type: string,
+    text: string | null,
+    metadata: {
+      page_number?: number | null,
+      text_as_html?: string | null,
+      parse_confidence?: number | null
+    }
+  }[] | null,
+  extracted_data: {
+    data: JsonValue,
+    field_metadata?: Record<string, JsonValue> | null
+  }[] | null,
+  warnings?: {
+    code: string,
+    message: string
+  }[] | null,
+  source?: {
+    file_id: string | null,
+    filename: string | null,
+    mimetype: string | null,
+    expires_at: string | null
+  } | null
+} | {
+  id: string,
+  status: queued,
+  poll_url?: string | null,
+  profile?: balanced | best | null,
+  source?: {
+    file_id: string | null,
+    filename: string | null,
+    mimetype: string | null,
+    expires_at: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### parse
+
+`documents.parse`
+
+Parse a previously uploaded document
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unstructured.api.documents.parse({
+	file_id: 'invoice-9eb6c914.pdf',
+	output: 'elements',
+	include: ['table_html'],
+	profile: 'balanced',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `filename` | `string` | No | — |
+| `profile` | `balanced \| best` | No | — |
+| `waitSeconds` | `number` | No | — |
+| `output` | `markdown \| elements` | No | — |
+| `include` | `(coordinates \| table_html)[]` | No | — |
+| `advanced_options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="advanced_options full type">
+
+```text
+{
+  enrichments: {
+    image_description: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  status: processing | completed | completed_with_warnings,
+  profile?: balanced | best | null,
+  markdown: string | null,
+  format_version: string,
+  metadata: {
+    page_count: number | null
+  } | null,
+  elements: {
+    element_id: string,
+    type: string,
+    text: string | null,
+    metadata: {
+      page_number?: number | null,
+      text_as_html?: string | null,
+      parse_confidence?: number | null
+    }
+  }[] | null,
+  extracted_data: {
+    data: JsonValue,
+    field_metadata?: Record<string, JsonValue> | null
+  }[] | null,
+  warnings?: {
+    code: string,
+    message: string
+  }[] | null,
+  source?: {
+    file_id: string | null,
+    filename: string | null,
+    mimetype: string | null,
+    expires_at: string | null
+  } | null
+} | {
+  id: string,
+  status: queued,
+  poll_url?: string | null,
+  profile?: balanced | best | null,
+  source?: {
+    file_id: string | null,
+    filename: string | null,
+    mimetype: string | null,
+    expires_at: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Extractions
+
+### fromParse
+
+`extractions.fromParse`
+
+Extract fields from a completed parse using JSON Schema
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unstructured.api.extractions.fromParse({
+	parse_id: '9eb6c914-02a5-4c5d-8490-a06476946a38',
+	schema: {
+		type: 'object',
+		properties: {
+			invoice_number: { type: 'string' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parse_id` | `string` | Yes | — |
+| `schema` | `Record<string, JsonValue>` | Yes | — |
+| `prompt` | `string` | No | — |
+| `advanced_options` | `object` | No | — |
+| `waitSeconds` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="advanced_options full type">
+
+```text
+{
+  extract_confidence: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  status: processing | completed | completed_with_warnings,
+  profile?: balanced | best | null,
+  markdown: string | null,
+  format_version: string,
+  metadata: {
+    page_count: number | null
+  } | null,
+  elements: {
+    element_id: string,
+    type: string,
+    text: string | null,
+    metadata: {
+      page_number?: number | null,
+      text_as_html?: string | null,
+      parse_confidence?: number | null
+    }
+  }[] | null,
+  extracted_data: {
+    data: JsonValue,
+    field_metadata?: Record<string, JsonValue> | null
+  }[] | null,
+  warnings?: {
+    code: string,
+    message: string
+  }[] | null,
+  source?: {
+    file_id: string | null,
+    filename: string | null,
+    mimetype: string | null,
+    expires_at: string | null
+  } | null
+} | {
+  id: string,
+  status: queued,
+  poll_url?: string | null,
+  profile?: balanced | best | null,
+  source?: {
+    file_id: string | null,
+    filename: string | null,
+    mimetype: string | null,
+    expires_at: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Files
+
+### delete
+
+`files.delete`
+
+Delete an uploaded document before expiry
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unstructured.api.files.delete({ fileId: 'invoice-9eb6c914.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`files.get`
+
+Download an uploaded document as base64
+
+**Risk:** `read`
+
+```ts
+await corsair.unstructured.api.files.get({ fileId: 'invoice-9eb6c914.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base64` | `string` | Yes | — |
+| `contentType` | `string \| null` | Yes | — |
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload a document for reuse in Transform
+
+**Risk:** `write`
+
+```ts
+await corsair.unstructured.api.files.upload({ filename: 'invoice.txt', base64: 'SW52b2ljZQ==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `base64` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `mimetype` | `string` | Yes | — |
+| `expires_at` | `string \| null` | Yes | — |
+
+
+
+---
+
+## Jobs
+
+### cancel
+
+`jobs.cancel`
+
+Request cancellation of an unfinished job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unstructured.api.jobs.cancel({ jobId: '9eb6c914-02a5-4c5d-8490-a06476946a38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `queued \| processing \| failed \| completed \| completed_with_warnings \| cancelled` | Yes | — |
+| `file_id` | `string \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `request_source` | `string \| null` | No | — |
+| `parse_id` | `string \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `cancellation_requested` | `boolean \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  file_id: string | null,
+  filename: string | null,
+  mimetype: string | null,
+  expires_at: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  status: processing | completed | completed_with_warnings,
+  profile?: balanced | best | null,
+  markdown: string | null,
+  format_version: string,
+  metadata: {
+    page_count: number | null
+  } | null,
+  elements: {
+    element_id: string,
+    type: string,
+    text: string | null,
+    metadata: {
+      page_number?: number | null,
+      text_as_html?: string | null,
+      parse_confidence?: number | null
+    }
+  }[] | null,
+  extracted_data: {
+    data: JsonValue,
+    field_metadata?: Record<string, JsonValue> | null
+  }[] | null,
+  warnings?: {
+    code: string,
+    message: string
+  }[] | null,
+  source?: {
+    file_id: string | null,
+    filename: string | null,
+    mimetype: string | null,
+    expires_at: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`jobs.delete`
+
+Remove a finished job asynchronously
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unstructured.api.jobs.delete({ jobId: '9eb6c914-02a5-4c5d-8490-a06476946a38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `202` | Yes | — |
+
+
+
+---
+
+### get
+
+`jobs.get`
+
+Get job progress and the available result
+
+**Risk:** `read`
+
+```ts
+await corsair.unstructured.api.jobs.get({
+	jobId: '9eb6c914-02a5-4c5d-8490-a06476946a38',
+	output: 'elements',
+	include: ['coordinates', 'table_html'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `output` | `markdown \| elements` | No | — |
+| `include` | `(coordinates \| table_html)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `queued \| processing \| failed \| completed \| completed_with_warnings \| cancelled` | Yes | — |
+| `file_id` | `string \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `request_source` | `string \| null` | No | — |
+| `parse_id` | `string \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `cancellation_requested` | `boolean \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  file_id: string | null,
+  filename: string | null,
+  mimetype: string | null,
+  expires_at: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  status: processing | completed | completed_with_warnings,
+  profile?: balanced | best | null,
+  markdown: string | null,
+  format_version: string,
+  metadata: {
+    page_count: number | null
+  } | null,
+  elements: {
+    element_id: string,
+    type: string,
+    text: string | null,
+    metadata: {
+      page_number?: number | null,
+      text_as_html?: string | null,
+      parse_confidence?: number | null
+    }
+  }[] | null,
+  extracted_data: {
+    data: JsonValue,
+    field_metadata?: Record<string, JsonValue> | null
+  }[] | null,
+  warnings?: {
+    code: string,
+    message: string
+  }[] | null,
+  source?: {
+    file_id: string | null,
+    filename: string | null,
+    mimetype: string | null,
+    expires_at: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`jobs.list`
+
+List recent jobs by operation or status
+
+**Risk:** `read`
+
+```ts
+await corsair.unstructured.api.jobs.list({ limit: 3, operation: 'parse', status: 'completed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `queued \| processing \| failed \| completed \| completed_with_warnings \| cancelled` | No | — |
+| `operation` | `parse \| extract` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+| `total_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id: string,
+  status: queued | processing | failed | completed | completed_with_warnings | cancelled,
+  file_id?: string | null,
+  source?: {
+    file_id: string | null,
+    filename: string | null,
+    mimetype: string | null,
+    expires_at: string | null
+  } | null,
+  request_source?: string | null,
+  parse_id?: string | null,
+  page_count?: number | null,
+  operation: parse | extract,
+  created_at: string,
+  updated_at: string,
+  completed_at?: string | null,
+  result_state: not_ready | available | unavailable,
+  result_expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

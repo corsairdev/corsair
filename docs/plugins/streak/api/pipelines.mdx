@@ -1,0 +1,607 @@
+---
+title: "Streak API: Pipelines"
+sidebarTitle: "Pipelines"
+description: "Streak API reference for Pipelines: 5 `streak.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Streak API reference](/plugins/streak/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPipeline
+
+`pipelines.createPipeline`
+
+Create pipeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.streak.api.pipelines.createPipeline({
+	body: {
+		name: 'example',
+		teamKey: 'example',
+		stages: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  teamKey: string,
+  stages: string[],
+  icon?: string | null,
+  description?: string | null,
+  templateType?: string | null,
+  fields?: {
+    name: string,
+    type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+    defaultValue?: string | null
+  }[] | null,
+  defaultPermissionSetName?: string | null,
+  sharingRestrictedToTeam?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `teamKey` | `string \| null` | No | — |
+| `creatorKey` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `sharingRestrictedToTeam` | `boolean \| null` | No | — |
+| `fields` | `object[]` | Yes | — |
+| `stages` | `object` | Yes | — |
+| `stageOrder` | `string[]` | Yes | — |
+| `stageColorTheme` | `DEFAULT \| STREAK \| RAINBOW_SATURATED \| RAINBOW_FADED \| TRAFFIC_LIGHT_SATURATED \| TRAFFIC_LIGHT_FADED \| LAKESIDE_SATURATED \| LAKESIDE_FADED \| SUNSET_SATURATED \| SUNSET_FADED \| SUMMER_SATURATED \| SUMMER_FADED \| HALLOWEEN_SATURATED \| HALLOWEEN_FADED \| GREYSCALE \| BLUEGREY \| RED \| YELLOWORANGE \| GREEN \| TEAL \| CYAN \| BLUE \| INDIGO \| DEEPPURPLE \| VIOLET \| PINK` | Yes | — |
+| `creationTimestamp` | `number` | Yes | — |
+| `lastUpdatedTimestamp` | `number` | Yes | — |
+| `formulasLastUpdatedTimestamp` | `number \| null` | No | — |
+| `customPermissionSets` | `object` | Yes | — |
+| `defaultPermissionSetName` | `string` | Yes | — |
+| `aclEntries` | `object[]` | Yes | — |
+| `creationSourceType` | `HUMAN \| SYSTEM_ONBOARDING \| AI_PIPELINE_CREATOR \| TEMPLATE \| EMAIL_AI` | Yes | — |
+| `boxCount` | `number` | Yes | — |
+| `lastSavedTimestamp` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  name: string,
+  type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+  defaultValue?: JsonValue,
+  lastDefaultValueUpdatedTimestamp?: number | null,
+  lastUpdatedTimestamp?: number | null,
+  dropdownSettings?: {
+    items: {
+      key?: string | null,
+      name: string
+    }[]
+  } | null,
+  tagSettings?: {
+    tags: {
+      key: string,
+      tag: string
+    }[]
+  } | null,
+  aiSettings: {
+    prompt: string,
+    source: BOX_TIMELINE | WEB_CRAWLING
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="stages full type">
+
+```text
+Record<string, {
+  key: string,
+  name: string,
+  color: {
+    foregroundColor: string,
+    backgroundColor: string
+  },
+  isColorFromTheme: boolean,
+  boxCount: number
+}>
+```
+</Accordion>
+
+<Accordion title="customPermissionSets full type">
+
+```text
+Record<string, {
+  permissions: {
+    entityType: string,
+    action: GET | UPDATE | DELETE | CREATE | CHANGE_PERMISSIONS | CHANGE_ADMINS | SET_TEAM | RESTRICT_SHARING | OVERRIDE_SHARING_RESTRICTION | OVERRIDE_VALIDATOR | RESIZE | HIDE | FREEZE | OPTIONS | FORMAT | ORDER | SUMMARY | EXPORT | FLOW_PAUSE_RESUME | FLOW_VIEW_LOGS | GET_BOXES,
+    conditionalCheck: NONE | ASSIGNED_TO | FIELD_COMPARISON | STAGE | CREATOR | BOX_UPDATE | BOX_VIEW | UNARCHIVED,
+    params?: Record<string, string> | null
+  }[],
+  userAssignable: boolean
+}>
+```
+</Accordion>
+
+<Accordion title="aclEntries full type">
+
+```text
+{
+  userKey: string,
+  permissionSetName: string,
+  email?: string | null,
+  displayName?: string | null,
+  fullName?: string | null,
+  givenName?: string | null,
+  image?: string | null,
+  userType?: string | null,
+  isReadOnly?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePipeline
+
+`pipelines.deletePipeline`
+
+Delete pipeline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.streak.api.pipelines.deletePipeline({ pipelineKey: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## getPipeline
+
+`pipelines.getPipeline`
+
+Get pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.streak.api.pipelines.getPipeline({ pipelineKey: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `teamKey` | `string \| null` | No | — |
+| `creatorKey` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `sharingRestrictedToTeam` | `boolean \| null` | No | — |
+| `fields` | `object[]` | Yes | — |
+| `stages` | `object` | Yes | — |
+| `stageOrder` | `string[]` | Yes | — |
+| `stageColorTheme` | `DEFAULT \| STREAK \| RAINBOW_SATURATED \| RAINBOW_FADED \| TRAFFIC_LIGHT_SATURATED \| TRAFFIC_LIGHT_FADED \| LAKESIDE_SATURATED \| LAKESIDE_FADED \| SUNSET_SATURATED \| SUNSET_FADED \| SUMMER_SATURATED \| SUMMER_FADED \| HALLOWEEN_SATURATED \| HALLOWEEN_FADED \| GREYSCALE \| BLUEGREY \| RED \| YELLOWORANGE \| GREEN \| TEAL \| CYAN \| BLUE \| INDIGO \| DEEPPURPLE \| VIOLET \| PINK` | Yes | — |
+| `creationTimestamp` | `number` | Yes | — |
+| `lastUpdatedTimestamp` | `number` | Yes | — |
+| `formulasLastUpdatedTimestamp` | `number \| null` | No | — |
+| `customPermissionSets` | `object` | Yes | — |
+| `defaultPermissionSetName` | `string` | Yes | — |
+| `aclEntries` | `object[]` | Yes | — |
+| `creationSourceType` | `HUMAN \| SYSTEM_ONBOARDING \| AI_PIPELINE_CREATOR \| TEMPLATE \| EMAIL_AI` | Yes | — |
+| `boxCount` | `number` | Yes | — |
+| `lastSavedTimestamp` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  name: string,
+  type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+  defaultValue?: JsonValue,
+  lastDefaultValueUpdatedTimestamp?: number | null,
+  lastUpdatedTimestamp?: number | null,
+  dropdownSettings?: {
+    items: {
+      key?: string | null,
+      name: string
+    }[]
+  } | null,
+  tagSettings?: {
+    tags: {
+      key: string,
+      tag: string
+    }[]
+  } | null,
+  aiSettings: {
+    prompt: string,
+    source: BOX_TIMELINE | WEB_CRAWLING
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="stages full type">
+
+```text
+Record<string, {
+  key: string,
+  name: string,
+  color: {
+    foregroundColor: string,
+    backgroundColor: string
+  },
+  isColorFromTheme: boolean,
+  boxCount: number
+}>
+```
+</Accordion>
+
+<Accordion title="customPermissionSets full type">
+
+```text
+Record<string, {
+  permissions: {
+    entityType: string,
+    action: GET | UPDATE | DELETE | CREATE | CHANGE_PERMISSIONS | CHANGE_ADMINS | SET_TEAM | RESTRICT_SHARING | OVERRIDE_SHARING_RESTRICTION | OVERRIDE_VALIDATOR | RESIZE | HIDE | FREEZE | OPTIONS | FORMAT | ORDER | SUMMARY | EXPORT | FLOW_PAUSE_RESUME | FLOW_VIEW_LOGS | GET_BOXES,
+    conditionalCheck: NONE | ASSIGNED_TO | FIELD_COMPARISON | STAGE | CREATOR | BOX_UPDATE | BOX_VIEW | UNARCHIVED,
+    params?: Record<string, string> | null
+  }[],
+  userAssignable: boolean
+}>
+```
+</Accordion>
+
+<Accordion title="aclEntries full type">
+
+```text
+{
+  userKey: string,
+  permissionSetName: string,
+  email?: string | null,
+  displayName?: string | null,
+  fullName?: string | null,
+  givenName?: string | null,
+  image?: string | null,
+  userType?: string | null,
+  isReadOnly?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPipelines
+
+`pipelines.listPipelines`
+
+List pipelines.
+
+**Risk:** `read`
+
+```ts
+await corsair.streak.api.pipelines.listPipelines({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortBy` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasNextPage` | `boolean` | No | — |
+| `results` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  key: string,
+  teamKey?: string | null,
+  creatorKey: string,
+  name: string,
+  icon: string,
+  description?: string | null,
+  sharingRestrictedToTeam?: boolean | null,
+  fields: {
+    key: string,
+    name: string,
+    type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+    defaultValue?: JsonValue,
+    lastDefaultValueUpdatedTimestamp?: number | null,
+    lastUpdatedTimestamp?: number | null,
+    dropdownSettings?: {
+      items: {
+        key?: string | null,
+        name: string
+      }[]
+    } | null,
+    tagSettings?: {
+      tags: {
+        key: string,
+        tag: string
+      }[]
+    } | null,
+    aiSettings: {
+      prompt: string,
+      source: BOX_TIMELINE | WEB_CRAWLING
+    }
+  }[],
+  stages: Record<string, {
+    key: string,
+    name: string,
+    color: {
+      foregroundColor: string,
+      backgroundColor: string
+    },
+    isColorFromTheme: boolean,
+    boxCount: number
+  }>,
+  stageOrder: string[],
+  stageColorTheme: DEFAULT | STREAK | RAINBOW_SATURATED | RAINBOW_FADED | TRAFFIC_LIGHT_SATURATED | TRAFFIC_LIGHT_FADED | LAKESIDE_SATURATED | LAKESIDE_FADED | SUNSET_SATURATED | SUNSET_FADED | SUMMER_SATURATED | SUMMER_FADED | HALLOWEEN_SATURATED | HALLOWEEN_FADED | GREYSCALE | BLUEGREY | RED | YELLOWORANGE | GREEN | TEAL | CYAN | BLUE | INDIGO | DEEPPURPLE | VIOLET | PINK,
+  creationTimestamp: number,
+  lastUpdatedTimestamp: number,
+  formulasLastUpdatedTimestamp?: number | null,
+  customPermissionSets: Record<string, {
+    permissions: {
+      entityType: string,
+      action: GET | UPDATE | DELETE | CREATE | CHANGE_PERMISSIONS | CHANGE_ADMINS | SET_TEAM | RESTRICT_SHARING | OVERRIDE_SHARING_RESTRICTION | OVERRIDE_VALIDATOR | RESIZE | HIDE | FREEZE | OPTIONS | FORMAT | ORDER | SUMMARY | EXPORT | FLOW_PAUSE_RESUME | FLOW_VIEW_LOGS | GET_BOXES,
+      conditionalCheck: NONE | ASSIGNED_TO | FIELD_COMPARISON | STAGE | CREATOR | BOX_UPDATE | BOX_VIEW | UNARCHIVED,
+      params?: Record<string, string> | null
+    }[],
+    userAssignable: boolean
+  }>,
+  defaultPermissionSetName: string,
+  aclEntries: {
+    userKey: string,
+    permissionSetName: string,
+    email?: string | null,
+    displayName?: string | null,
+    fullName?: string | null,
+    givenName?: string | null,
+    image?: string | null,
+    userType?: string | null,
+    isReadOnly?: boolean | null
+  }[],
+  creationSourceType: HUMAN | SYSTEM_ONBOARDING | AI_PIPELINE_CREATOR | TEMPLATE | EMAIL_AI,
+  boxCount: number,
+  lastSavedTimestamp: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePipeline
+
+`pipelines.updatePipeline`
+
+Update pipeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.streak.api.pipelines.updatePipeline({
+	pipelineKey: '123',
+	body: { teamKey: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  teamKey?: string | null,
+  icon?: string | null,
+  name?: string | null,
+  description?: string | null,
+  sharingRestrictedToTeam?: boolean | null,
+  stageOrder?: string[] | null,
+  stageColorTheme?: string | null,
+  customPermissionSets?: Record<string, {
+    permissions: {
+      entityType: string,
+      action: GET | UPDATE | DELETE | CREATE | CHANGE_PERMISSIONS | CHANGE_ADMINS | SET_TEAM | RESTRICT_SHARING | OVERRIDE_SHARING_RESTRICTION | OVERRIDE_VALIDATOR | RESIZE | HIDE | FREEZE | OPTIONS | FORMAT | ORDER | SUMMARY | EXPORT | FLOW_PAUSE_RESUME | FLOW_VIEW_LOGS | GET_BOXES,
+      conditionalCheck: NONE | ASSIGNED_TO | FIELD_COMPARISON | STAGE | CREATOR | BOX_UPDATE | BOX_VIEW | UNARCHIVED,
+      params?: Record<string, string> | null
+    }[],
+    userAssignable?: boolean
+  }> | null,
+  defaultPermissionSetName?: string | null,
+  aclEntries?: {
+    userKey?: string | null,
+    email?: string | null,
+    permissionSetName: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `teamKey` | `string \| null` | No | — |
+| `creatorKey` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `sharingRestrictedToTeam` | `boolean \| null` | No | — |
+| `fields` | `object[]` | Yes | — |
+| `stages` | `object` | Yes | — |
+| `stageOrder` | `string[]` | Yes | — |
+| `stageColorTheme` | `DEFAULT \| STREAK \| RAINBOW_SATURATED \| RAINBOW_FADED \| TRAFFIC_LIGHT_SATURATED \| TRAFFIC_LIGHT_FADED \| LAKESIDE_SATURATED \| LAKESIDE_FADED \| SUNSET_SATURATED \| SUNSET_FADED \| SUMMER_SATURATED \| SUMMER_FADED \| HALLOWEEN_SATURATED \| HALLOWEEN_FADED \| GREYSCALE \| BLUEGREY \| RED \| YELLOWORANGE \| GREEN \| TEAL \| CYAN \| BLUE \| INDIGO \| DEEPPURPLE \| VIOLET \| PINK` | Yes | — |
+| `creationTimestamp` | `number` | Yes | — |
+| `lastUpdatedTimestamp` | `number` | Yes | — |
+| `formulasLastUpdatedTimestamp` | `number \| null` | No | — |
+| `customPermissionSets` | `object` | Yes | — |
+| `defaultPermissionSetName` | `string` | Yes | — |
+| `aclEntries` | `object[]` | Yes | — |
+| `creationSourceType` | `HUMAN \| SYSTEM_ONBOARDING \| AI_PIPELINE_CREATOR \| TEMPLATE \| EMAIL_AI` | Yes | — |
+| `boxCount` | `number` | Yes | — |
+| `lastSavedTimestamp` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  name: string,
+  type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+  defaultValue?: JsonValue,
+  lastDefaultValueUpdatedTimestamp?: number | null,
+  lastUpdatedTimestamp?: number | null,
+  dropdownSettings?: {
+    items: {
+      key?: string | null,
+      name: string
+    }[]
+  } | null,
+  tagSettings?: {
+    tags: {
+      key: string,
+      tag: string
+    }[]
+  } | null,
+  aiSettings: {
+    prompt: string,
+    source: BOX_TIMELINE | WEB_CRAWLING
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="stages full type">
+
+```text
+Record<string, {
+  key: string,
+  name: string,
+  color: {
+    foregroundColor: string,
+    backgroundColor: string
+  },
+  isColorFromTheme: boolean,
+  boxCount: number
+}>
+```
+</Accordion>
+
+<Accordion title="customPermissionSets full type">
+
+```text
+Record<string, {
+  permissions: {
+    entityType: string,
+    action: GET | UPDATE | DELETE | CREATE | CHANGE_PERMISSIONS | CHANGE_ADMINS | SET_TEAM | RESTRICT_SHARING | OVERRIDE_SHARING_RESTRICTION | OVERRIDE_VALIDATOR | RESIZE | HIDE | FREEZE | OPTIONS | FORMAT | ORDER | SUMMARY | EXPORT | FLOW_PAUSE_RESUME | FLOW_VIEW_LOGS | GET_BOXES,
+    conditionalCheck: NONE | ASSIGNED_TO | FIELD_COMPARISON | STAGE | CREATOR | BOX_UPDATE | BOX_VIEW | UNARCHIVED,
+    params?: Record<string, string> | null
+  }[],
+  userAssignable: boolean
+}>
+```
+</Accordion>
+
+<Accordion title="aclEntries full type">
+
+```text
+{
+  userKey: string,
+  permissionSetName: string,
+  email?: string | null,
+  displayName?: string | null,
+  fullName?: string | null,
+  givenName?: string | null,
+  image?: string | null,
+  userType?: string | null,
+  isReadOnly?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
