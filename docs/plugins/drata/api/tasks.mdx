@@ -1,0 +1,210 @@
+---
+title: "Drata API: Tasks"
+sidebarTitle: "Tasks"
+description: "Drata API reference for Tasks: 2 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tasks.get`
+
+Get Task
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.tasks.get({ workspaceId: 1, taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `taskId` | `number` | Yes | — |
+| `expand[]` | `(assignee \| createdBy \| controls \| risks \| policies \| schedule)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `taskType` | `string` | Yes | — |
+| `dueDate` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `assigneeId` | `number \| string \| null` | Yes | — |
+| `createdById` | `number \| string \| null` | Yes | — |
+| `isRecurring` | `boolean` | Yes | — |
+| `assignee` | `object \| null` | No | — |
+| `createdBy` | `object \| null` | No | — |
+| `controls` | `object \| null` | No | — |
+| `risks` | `object \| null` | No | — |
+| `policies` | `object \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignee full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  data: any[][],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="risks full type">
+
+```text
+{
+  data: any[][],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  data: any[][],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type: string,
+  interval: number | string,
+  start: string,
+  end: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List Tasks
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.tasks.list({ workspaceId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt \| dueDate` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `(assignee \| createdBy \| controls \| risks \| policies \| schedule)[]` | No | — |
+| `status` | `PAST_DUE \| COMPLETED \| INCOMPLETE` | No | — |
+| `assigneeId` | `number` | No | — |
+| `createdById` | `number` | No | — |
+| `dueDateFrom` | `string` | No | — |
+| `dueDateTo` | `string` | No | — |
+| `controlId` | `number` | No | — |
+| `taskType` | `POLICY_RENEWALS \| EVIDENCE \| VENDOR \| EXTERNAL_EVIDENCE \| REPORT \| GENERAL \| CONTROL \| RISK \| CONTROL_APPROVALS \| POLICY_APPROVALS` | No | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  title: string,
+  description: string | null,
+  status: string,
+  taskType: string,
+  dueDate: string,
+  completedAt: string | null,
+  createdAt: string,
+  updatedAt: string,
+  assigneeId: number | string | null,
+  createdById: number | string | null,
+  isRecurring: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

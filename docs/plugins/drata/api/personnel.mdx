@@ -1,0 +1,408 @@
+---
+title: "Drata API: Personnel"
+sidebarTitle: "Personnel"
+description: "Drata API reference for Personnel: 4 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPerson
+
+`personnel.getPerson`
+
+Get Personnel
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.personnel.getPerson({ personnelId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand[]` | `(customFields \| complianceChecks \| reasonProvider \| user)[]` | No | — |
+| `personnelId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `userId` | `number \| string` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `employmentStatus` | `string` | Yes | — |
+| `notHumanReason` | `string \| null` | No | — |
+| `reasonProvider` | `object \| null` | No | — |
+| `complianceChecks` | `object[] \| null` | No | — |
+| `startedAt` | `string \| null` | Yes | — |
+| `separatedAt` | `string \| null` | No | — |
+| `statusUpdatedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="reasonProvider full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="complianceChecks full type">
+
+```text
+{
+  id: number | string,
+  type: string,
+  status: string,
+  checkFrequency: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: number | string,
+  name: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`personnel.list`
+
+List Personnel
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.personnel.list({ size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `(customFields \| complianceChecks \| reasonProvider \| user)[]` | No | — |
+| `employmentStatus[]` | `(CURRENT_EMPLOYEE \| FORMER_EMPLOYEE \| CURRENT_CONTRACTOR \| FORMER_CONTRACTOR \| OUT_OF_SCOPE \| UNKNOWN \| SPECIAL_FORMER_EMPLOYEE \| SPECIAL_FORMER_CONTRACTOR \| FUTURE_HIRE \| SERVICE_ACCOUNT)[]` | No | — |
+| `complianceStatus[]` | `(MISCONFIGURED \| PASS \| FAIL \| EXCLUDED \| NOT_ASSESSED)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  userId: number | string,
+  employmentStatus: string,
+  startedAt: string | null,
+  statusUpdatedAt: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPersonnel
+
+`personnel.searchPersonnel`
+
+Search Personnel within a workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.personnel.searchPersonnel({ workspaceId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt \| name \| startDate` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `(customFields \| complianceChecks \| reasonProvider \| user \| groups \| idpConnection \| hrisConnection)[]` | No | — |
+| `facets[]` | `(employmentStatus \| complianceStatus \| syncStatus \| groupIds \| acceptedPoliciesStatus \| bgCheckStatus \| identityMfaStatus \| securityTrainingStatus \| hipaaTrainingStatus \| aiAwarenessTrainingStatus \| offboardingStatus \| agentInstalledStatus \| passwordManagerStatus \| diskEncryptionStatus \| antivirusStatus \| autoUpdatesStatus \| lockScreenStatus)[]` | No | — |
+| `q` | `string` | No | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `employmentStatus[]` | `(CURRENT_EMPLOYEE \| FORMER_EMPLOYEE \| CURRENT_CONTRACTOR \| FORMER_CONTRACTOR \| OUT_OF_SCOPE \| UNKNOWN \| SPECIAL_FORMER_EMPLOYEE \| SPECIAL_FORMER_CONTRACTOR \| FUTURE_HIRE \| SERVICE_ACCOUNT)[]` | No | — |
+| `complianceStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `acceptedPoliciesStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `bgCheckStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `identityMfaStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `securityTrainingStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `hipaaTrainingStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `aiAwarenessTrainingStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `offboardingStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `agentInstalledStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `passwordManagerStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `diskEncryptionStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `antivirusStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `autoUpdatesStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `lockScreenStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `groupIds[]` | `number[]` | No | — |
+| `syncStatus` | `SYNCED \| NOT_SYNCED` | No | — |
+| `idpConnectionIds[]` | `number[]` | No | — |
+| `hrisConnectionIds[]` | `number[]` | No | — |
+| `customFields` | `object[]` | No | — |
+| `customRangeFields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId?: number,
+  name?: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customRangeFields full type">
+
+```text
+{
+  customFieldId?: number,
+  name?: string,
+  gte?: string,
+  lte?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+| `facets` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  userId: number | string,
+  employmentStatus: string,
+  syncStatus: string,
+  idpConnectionId: number | string | null,
+  hrisConnectionId: number | string | null,
+  startedAt: string | null,
+  statusUpdatedAt: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPersonnelAcrossWorkspaces
+
+`personnel.searchPersonnelAcrossWorkspaces`
+
+Search Personnel across all workspaces
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.personnel.searchPersonnelAcrossWorkspaces({ size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt \| name \| startDate` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `(customFields \| complianceChecks \| reasonProvider \| user \| groups \| idpConnection \| hrisConnection)[]` | No | — |
+| `facets[]` | `(employmentStatus \| complianceStatus \| syncStatus \| groupIds \| acceptedPoliciesStatus \| bgCheckStatus \| identityMfaStatus \| securityTrainingStatus \| hipaaTrainingStatus \| aiAwarenessTrainingStatus \| offboardingStatus \| agentInstalledStatus \| passwordManagerStatus \| diskEncryptionStatus \| antivirusStatus \| autoUpdatesStatus \| lockScreenStatus)[]` | No | — |
+| `q` | `string` | No | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `employmentStatus[]` | `(CURRENT_EMPLOYEE \| FORMER_EMPLOYEE \| CURRENT_CONTRACTOR \| FORMER_CONTRACTOR \| OUT_OF_SCOPE \| UNKNOWN \| SPECIAL_FORMER_EMPLOYEE \| SPECIAL_FORMER_CONTRACTOR \| FUTURE_HIRE \| SERVICE_ACCOUNT)[]` | No | — |
+| `complianceStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `acceptedPoliciesStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `bgCheckStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `identityMfaStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `securityTrainingStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `hipaaTrainingStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `aiAwarenessTrainingStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `offboardingStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `agentInstalledStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `passwordManagerStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `diskEncryptionStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `antivirusStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `autoUpdatesStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `lockScreenStatus[]` | `(PASS \| FAIL \| MISCONFIGURED \| EXCLUDED \| OUT_OF_SCOPE \| NOT_ASSESSED)[]` | No | — |
+| `groupIds[]` | `number[]` | No | — |
+| `syncStatus` | `SYNCED \| NOT_SYNCED` | No | — |
+| `idpConnectionIds[]` | `number[]` | No | — |
+| `hrisConnectionIds[]` | `number[]` | No | — |
+| `customFields` | `object[]` | No | — |
+| `customRangeFields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId?: number,
+  name?: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customRangeFields full type">
+
+```text
+{
+  customFieldId?: number,
+  name?: string,
+  gte?: string,
+  lte?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+| `facets` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  userId: number | string,
+  employmentStatus: string,
+  syncStatus: string,
+  idpConnectionId: number | string | null,
+  hrisConnectionId: number | string | null,
+  startedAt: string | null,
+  statusUpdatedAt: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

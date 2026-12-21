@@ -1,0 +1,327 @@
+---
+title: "Drata API: Audit Requests"
+sidebarTitle: "Audit Requests"
+description: "Drata API reference for Audit Requests: 4 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`auditRequests.get`
+
+Get Audit Request
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.auditRequests.get({ workspaceId: 1, auditId: 'example', requestId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand[]` | `(owners \| messages \| controls \| dcfSuggestionsSummary \| evidenceAnalysisSummary)[]` | No | — |
+| `workspaceId` | `number` | Yes | — |
+| `auditId` | `string` | Yes | — |
+| `requestId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `code` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `auditId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `owners` | `object[] \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `controls` | `object[] \| null` | No | — |
+| `dcfSuggestionsSummary` | `object \| null` | No | — |
+| `evidenceAnalysisSummary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owners full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  id: number | string,
+  message: string,
+  sentByEmail: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  controlNumber: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dcfSuggestionsSummary full type">
+
+```text
+{
+  generationStatus: string,
+  totalCount: number | string,
+  pendingCount: number | string,
+  acceptedCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="evidenceAnalysisSummary full type">
+
+```text
+{
+  status: string,
+  fulfillment: string | null,
+  acceptedAsIs: boolean,
+  latestRunFailed: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`auditRequests.list`
+
+List Audit Requests
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.auditRequests.list({ size: 1, workspaceId: 1, auditId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `status[]` | `(OUTSTANDING \| IN_REVIEW \| ACCEPTED \| CHANGES_REQUESTED)[]` | No | — |
+| `userIds[]` | `number[]` | No | — |
+| `expand[]` | `(owners \| messages \| dcfSuggestionsSummary \| evidenceAnalysisSummary)[]` | No | — |
+| `workspaceId` | `number` | Yes | — |
+| `auditId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  title: string,
+  description: string | null,
+  status: string,
+  auditId: string,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAuditRequestControls
+
+`auditRequests.listAuditRequestControls`
+
+List Audit Request Controls
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.auditRequests.listAuditRequestControls({
+	size: 1,
+	workspaceId: 1,
+	auditId: 'example',
+	requestId: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `name` | `string` | No | — |
+| `workspaceId` | `number` | Yes | — |
+| `auditId` | `string` | Yes | — |
+| `requestId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  controlNumber: number | string | null,
+  description: string | null,
+  regularEvidenceCount: number | string,
+  specialEvidenceCount: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAuditRequestEvidence
+
+`auditRequests.listAuditRequestEvidence`
+
+List Audit Request Evidence
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.auditRequests.listAuditRequestEvidence({
+	size: 1,
+	workspaceId: 1,
+	auditId: 'example',
+	requestId: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `name` | `string` | No | — |
+| `types[]` | `(ASSETS \| BOARD_OF_DIRECTORS \| COMPANY_INFO \| CONTROL \| EVIDENCE_LIBRARY \| MISCELLANEOUS_EVIDENCE \| PERSONNEL \| POLICIES \| TEST_EVIDENCE \| VENDORS \| TERMS_OF_SERVICE_URL \| PRIVACY_POLICY_URL \| EMPLOYMENT_AGREEMENTS \| JOB_DESCRIPTION \| POLICY_ACKNOWLEDGEMENT)[]` | No | — |
+| `expand[]` | `controls[]` | No | — |
+| `workspaceId` | `number` | Yes | — |
+| `auditId` | `string` | Yes | — |
+| `requestId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  artifact: string,
+  type: string,
+  date: string,
+  sourceId: number | string | null,
+  excluded: boolean,
+  isDeletedFromLibrary: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

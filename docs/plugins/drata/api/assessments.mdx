@@ -1,0 +1,193 @@
+---
+title: "Drata API: Assessments"
+sidebarTitle: "Assessments"
+description: "Drata API reference for Assessments: 3 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`assessments.get`
+
+Get Assessment 🧪
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.assessments.get({ vendorId: 1, securityReviewId: 1, assessmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number` | Yes | — |
+| `securityReviewId` | `number` | Yes | — |
+| `assessmentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `vendorSecurityReviewId` | `number \| string` | Yes | — |
+| `vendorAssessmentCriteriaId` | `number \| string \| null` | Yes | — |
+| `criteriaName` | `string` | Yes | — |
+| `analysisSummary` | `string` | Yes | — |
+| `originalAgentStatus` | `string` | Yes | — |
+| `currentStatus` | `string` | Yes | — |
+| `severity` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `sources` | `object[]` | Yes | — |
+| `requirements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  documentId: number | string | null,
+  documentName: string,
+  documentExcerpt: string,
+  pageNumber: number | string | null,
+  referencedOn: string
+}[]
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  question: string,
+  explanation: string,
+  status: string | null,
+  sources: {
+    documentId: number | string | null,
+    documentName: string,
+    documentExcerpt: string,
+    pageNumber: number | string | null,
+    referencedOn: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAssessmentsStats
+
+`assessments.getAssessmentsStats`
+
+Get Assessments Stats 🧪
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.assessments.getAssessmentsStats({ vendorId: 1, securityReviewId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number` | Yes | — |
+| `securityReviewId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `met` | `number \| string` | Yes | — |
+| `notMet` | `number \| string` | Yes | — |
+| `partiallyMet` | `number \| string` | Yes | — |
+| `inconclusive` | `number \| string` | Yes | — |
+| `notApplicable` | `number \| string` | Yes | — |
+| `total` | `number \| string` | Yes | — |
+
+
+
+---
+
+## list
+
+`assessments.list`
+
+List Assessments 🧪
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.assessments.list({ size: 1, vendorId: 1, securityReviewId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `criteriaName` | `string` | No | — |
+| `statuses[]` | `(MET \| NOT_MET \| INCONCLUSIVE \| N_A \| PARTIALLY_MET)[]` | No | — |
+| `severities[]` | `(LOW \| MEDIUM \| HIGH)[]` | No | — |
+| `vendorId` | `number` | Yes | — |
+| `securityReviewId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  vendorSecurityReviewId: number | string,
+  vendorAssessmentCriteriaId: number | string | null,
+  criteriaName: string,
+  analysisSummary: string,
+  originalAgentStatus: string,
+  currentStatus: string,
+  severity: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

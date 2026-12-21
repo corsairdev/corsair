@@ -1,0 +1,305 @@
+---
+title: "Drata API: Audits"
+sidebarTitle: "Audits"
+description: "Drata API reference for Audits: 4 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`audits.get`
+
+Get Audit
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.audits.get({ workspaceId: 1, auditId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand[]` | `(auditors \| internalAuditors \| controls \| dcfSuggestionsSummary)[]` | No | — |
+| `workspaceId` | `number` | Yes | — |
+| `auditId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `frameworkType` | `string` | Yes | — |
+| `auditType` | `string` | Yes | — |
+| `isInternalAudit` | `boolean` | Yes | — |
+| `status` | `string` | Yes | — |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `auditors` | `object[] \| null` | No | — |
+| `internalAuditors` | `object[] \| null` | No | — |
+| `controls` | `object[] \| null` | No | — |
+| `dcfSuggestionsSummary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auditors full type">
+
+```text
+{
+  id: string,
+  name: string,
+  email: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="internalAuditors full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  controlNumber: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dcfSuggestionsSummary full type">
+
+```text
+{
+  requestsNeedingReviewCount: number | string,
+  autoAppliedCount: number | string,
+  totalCount: number | string,
+  requestsGeneratingCount: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`audits.list`
+
+List Audits
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.audits.list({ size: 1, workspaceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `expand[]` | `(auditors \| internalAuditors)[]` | No | — |
+| `workspaceId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  frameworkType: string,
+  auditType: string,
+  isInternalAudit: boolean,
+  status: string,
+  startDate: string,
+  endDate: string,
+  completedAt: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAuditPersonnel
+
+`audits.listAuditPersonnel`
+
+List Audit Personnel
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.audits.listAuditPersonnel({
+	size: 1,
+	auditPersonnelType: 'HIRED_WITHIN_DATE_RANGE',
+	workspaceId: 1,
+	auditId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `auditPersonnelType` | `HIRED_WITHIN_DATE_RANGE \| FIRED_WITHIN_DATE_RANGE \| CURRENT_WITHIN_DATE_RANGE` | Yes | — |
+| `name` | `string` | No | — |
+| `expand[]` | `user[]` | No | — |
+| `workspaceId` | `number` | Yes | — |
+| `auditId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  userId: number | string,
+  employmentStatus: string,
+  separatedAt: string | null,
+  statusUpdatedAt: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAuditRequestOwners
+
+`audits.listAuditRequestOwners`
+
+List Audit Request Owners
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.audits.listAuditRequestOwners({ size: 1, workspaceId: 1, auditId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `name` | `string` | No | — |
+| `excludeUserIds[]` | `number[]` | No | — |
+| `workspaceId` | `number` | Yes | — |
+| `auditId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

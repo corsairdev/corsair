@@ -1,0 +1,225 @@
+---
+title: "Drata API: Assets"
+sidebarTitle: "Assets"
+description: "Drata API reference for Assets: 2 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`assets.get`
+
+Get Asset
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.assets.get({ assetId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `number` | Yes | — |
+| `expand[]` | `(device \| assetClassTypes \| complianceChecks \| customFields \| identifiers \| owner)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `assetType` | `string` | Yes | — |
+| `assetProvider` | `string` | Yes | — |
+| `removedAt` | `string \| null` | Yes | — |
+| `assetClassTypes` | `object[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `notes` | `string \| null` | Yes | — |
+| `assetReferenceType` | `string \| null` | Yes | — |
+| `associatedId` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `device` | `object \| null` | Yes | — |
+| `externalId` | `string \| null` | Yes | — |
+| `externalOwnerId` | `string \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assetClassTypes full type">
+
+```text
+{
+  id: number | string,
+  assetClassType: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  id: number | string,
+  assetId: number | string | null,
+  osVersion: string | null,
+  serialNumber: string | null,
+  model: string | null,
+  macAddress: string | null,
+  lastCheckedAt: string | null,
+  sourceType: string,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null,
+  appsCount: number | string | null,
+  screenLockTime: number | string | null,
+  screenLockExplanation: Record<string, any> | null,
+  antivirusEnabled: boolean | null,
+  antivirusExplanation: Record<string, any> | null,
+  autoUpdateEnabled: boolean | null,
+  autoUpdateExplanation: Record<string, any> | null,
+  encryptionEnabled: boolean | null,
+  encryptionExplanation: Record<string, any> | null,
+  firewallEnabled: boolean | null,
+  firewallExplanation: Record<string, any> | null,
+  personnelId: number | string,
+  externalId: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: number | string,
+  name: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List Assets
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.assets.list({ size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `(device \| assetClassTypes \| complianceChecks \| customFields \| identifiers \| owner)[]` | No | — |
+| `assetClassType` | `HARDWARE \| POLICY \| DOCUMENT \| PERSONNEL \| SOFTWARE \| CODE \| CONTAINER \| COMPUTE \| NETWORKING \| DATABASE \| STORAGE` | No | — |
+| `assetType` | `PHYSICAL \| VIRTUAL` | No | — |
+| `assetProvider` | `DRATA_DEV \| AGENT \| DRATA \| GOOGLE \| MICROSOFT_365 \| JAMF \| INTUNE \| OKTA_IDENTITY \| KANDJI \| JUMPCLOUD \| HEXNODE_UEM \| RIPPLING \| AWS \| MERGEDEV_ONELOGIN \| MERGEDEV_JUMPCLOUD \| WORKSPACE_ONE \| CSV_IDP \| AWS_GOV_CLOUD \| AZURE \| GCP \| MICROSOFT_365_GCC_HIGH \| MERGEDEV_CYBERARK \| KOLIDE \| MERGEDEV_PINGONE \| AWS_ORG_UNITS \| INTUNE_GCC_HIGH \| CUSTOM_XFA \| NINJAONE` | No | — |
+| `userId` | `number` | No | — |
+| `employmentStatus` | `CURRENT_EMPLOYEE \| FORMER_EMPLOYEE \| CURRENT_CONTRACTOR \| FORMER_CONTRACTOR \| OUT_OF_SCOPE \| UNKNOWN \| SPECIAL_FORMER_EMPLOYEE \| SPECIAL_FORMER_CONTRACTOR \| FUTURE_HIRE \| SERVICE_ACCOUNT` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  description: string,
+  assetType: string,
+  assetProvider: string,
+  removedAt: string | null,
+  notes: string | null,
+  assetReferenceType: string | null,
+  associatedId: string | null,
+  createdAt: string,
+  updatedAt: string,
+  device: {
+    id: number | string,
+    assetId: number | string | null,
+    osVersion: string | null,
+    serialNumber: string | null,
+    model: string | null,
+    macAddress: string | null,
+    lastCheckedAt: string | null,
+    sourceType: string,
+    createdAt: string,
+    updatedAt: string,
+    deletedAt: string | null,
+    appsCount: number | string | null,
+    screenLockTime: number | string | null,
+    screenLockExplanation: Record<string, any> | null,
+    antivirusEnabled: boolean | null,
+    antivirusExplanation: Record<string, any> | null,
+    autoUpdateEnabled: boolean | null,
+    autoUpdateExplanation: Record<string, any> | null,
+    encryptionEnabled: boolean | null,
+    encryptionExplanation: Record<string, any> | null,
+    firewallEnabled: boolean | null,
+    firewallExplanation: Record<string, any> | null,
+    personnelId: number | string,
+    externalId: string | null
+  } | null,
+  externalId: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

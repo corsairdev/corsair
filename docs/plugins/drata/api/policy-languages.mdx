@@ -1,0 +1,264 @@
+---
+title: "Drata API: Policy Languages"
+sidebarTitle: "Policy Languages"
+description: "Drata API reference for Policy Languages: 4 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPolicyLanguageVersion
+
+`policyLanguages.getPolicyLanguageVersion`
+
+Get Policy Language Version
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.policyLanguages.getPolicyLanguageVersion({ policyLanguageVersionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand[]` | `(policyVersion \| policy \| downloadUrl \| downloadPdfUrl)[]` | No | — |
+| `policyLanguageVersionId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `language` | `string` | Yes | — |
+| `default` | `boolean` | Yes | — |
+| `hasFile` | `boolean` | Yes | — |
+| `hasPdf` | `boolean` | Yes | — |
+| `hasHtml` | `boolean` | Yes | — |
+| `originalFileName` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `policyVersion` | `object \| null` | No | — |
+| `policy` | `object \| null` | No | — |
+| `downloadUrl` | `string \| null` | No | — |
+| `downloadPdfUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policyVersion full type">
+
+```text
+{
+  id: number | string,
+  version: number | string,
+  current: boolean,
+  type: string,
+  createdAt: string,
+  updatedAt: string,
+  renewalDate: string,
+  subVersion: number | string,
+  description: string | null,
+  approvedAt: string | null,
+  changesExplanation: string | null,
+  publishedAt: string | null,
+  requiresAcknowledgment: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  description: string,
+  createdAt: string,
+  updatedAt: string,
+  policyStatus: string,
+  renewalDate: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPolicyLanguageSettings
+
+`policyLanguages.listPolicyLanguageSettings`
+
+List Policy Language Settings
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.policyLanguages.listPolicyLanguageSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  language: string,
+  default: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPolicyLanguageVersions
+
+`policyLanguages.listPolicyLanguageVersions`
+
+List Policy Language Versions
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.policyLanguages.listPolicyLanguageVersions({ size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `policyVersionId` | `number` | No | — |
+| `policyId` | `number` | No | — |
+| `statuses[]` | `(NEEDS_APPROVAL \| APPROVED \| PUBLISHED \| DRAFT \| DISCARDED)[]` | No | — |
+| `expand[]` | `(policyVersion \| policy)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  language: string,
+  default: boolean,
+  hasFile: boolean,
+  hasPdf: boolean,
+  hasHtml: boolean,
+  originalFileName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPolicyVersionLanguages
+
+`policyLanguages.listPolicyVersionLanguages`
+
+List Policy Version Languages
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.policyLanguages.listPolicyVersionLanguages({ size: 1, policyId: 1, policyVersionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `statuses[]` | `(NEEDS_APPROVAL \| APPROVED \| PUBLISHED \| DRAFT \| DISCARDED)[]` | No | — |
+| `policyId` | `number` | Yes | — |
+| `policyVersionId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  language: string,
+  default: boolean,
+  hasFile: boolean,
+  hasPdf: boolean,
+  hasHtml: boolean,
+  originalFileName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

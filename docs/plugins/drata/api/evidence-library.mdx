@@ -1,0 +1,173 @@
+---
+title: "Drata API: Evidence Library"
+sidebarTitle: "Evidence Library"
+description: "Drata API reference for Evidence Library: 2 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`evidenceLibrary.get`
+
+Get Evidence Library Item
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.evidenceLibrary.get({ workspaceId: 1, evidenceLibraryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `evidenceLibraryId` | `number` | Yes | — |
+| `expand[]` | `(user \| controls \| renewalSchemaAndVersions)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `implementationGuidance` | `string \| null` | Yes | — |
+| `evidenceTemplateCode` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `versions` | `object[] \| null` | No | — |
+| `renewalSchema` | `object \| null` | No | — |
+| `controls` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+  id: number | string,
+  source: string,
+  type: string,
+  current: boolean,
+  createdAt: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="renewalSchema full type">
+
+```text
+{
+  id: number | string,
+  renewalDate: string | null,
+  renewalScheduleType: string
+} | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`evidenceLibrary.list`
+
+List Evidence Library Items
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.evidenceLibrary.list({ workspaceId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `(user \| controls \| renewalSchemaAndVersions)[]` | No | — |
+| `name` | `string` | No | — |
+| `statuses[]` | `(NEEDS_ARTIFACT \| ERROR \| READY \| EXPIRING_SOON \| EXPIRED \| NEEDS_SOURCE \| NEEDS_ATTENTION)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  description: string | null,
+  implementationGuidance: string | null,
+  evidenceTemplateCode: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
