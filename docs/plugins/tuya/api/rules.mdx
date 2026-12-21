@@ -1,0 +1,346 @@
+---
+title: "Tuya API: Rules"
+sidebarTitle: "Rules"
+description: "Tuya API reference for Rules: 7 `tuya.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tuya API reference](/plugins/tuya/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rules.create`
+
+Create a cloud scene or automation. Automations need conditions and can control physical devices unattended.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.rules.create({
+	space_id: '3003',
+	name: 'Lights off',
+	decision_expr: 'or',
+	actions: [{
+		entity_id: 'plug',
+		action_executor: 'device_issue',
+		executor_property: { function_code: 'switch_1', function_value: false },
+	}],
+	type: 'scene',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `decision_expr` | `string` | Yes | — |
+| `conditions` | `object[]` | No | — |
+| `actions` | `object[]` | Yes | — |
+| `effective_time` | `object` | No | — |
+| `type` | `scene \| automation` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  entity_id: string,
+  entity_type: timer | weather | device_report,
+  code: number,
+  expr: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  entity_id: string,
+  action_executor: device_issue | device_group_issue | delay,
+  executor_property: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="effective_time full type">
+
+```text
+{
+  start: string,
+  end: string,
+  loops: string,
+  time_zone_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`rules.delete`
+
+Delete specified cloud rules in a space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.rules.delete({
+	space_id: '3003',
+	rule_ids: ['rule1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `rule_ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `true`
+
+
+---
+
+## get
+
+`rules.get`
+
+Read a cloud rule, including its actions and conditions.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.rules.get({ rule_id: 'rule1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `space_id` | `string` | Yes | — |
+| `type` | `scene \| automation` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `running_mode` | `string \| null` | No | — |
+| `actions` | `Record<string, JsonValue>[]` | Yes | — |
+| `conditions` | `Record<string, JsonValue>[] \| null` | No | — |
+| `effective_time` | `Record<string, JsonValue> \| null` | No | — |
+| `decision_expr` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`rules.list`
+
+List cloud tap-to-run scenes or automations in a project space.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.rules.list({ space_id: '3003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `type` | `scene \| automation` | No | — |
+| `page_no` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id: string,
+  name: string,
+  space_id: string,
+  type: scene | automation,
+  status?: string | null,
+  running_mode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEnabled
+
+`rules.setEnabled`
+
+Enable or disable cloud automation rules in a space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.rules.setEnabled({
+	space_id: '3003',
+	rule_ids: ['rule2'],
+	enabled: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | No | — |
+| `rule_ids` | `string[]` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+
+
+
+**Output:** `true`
+
+
+---
+
+## trigger
+
+`rules.trigger`
+
+Run a cloud tap-to-run scene after confirming its actions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.rules.trigger({ rule_id: 'rule1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+
+
+
+**Output:** `true`
+
+
+---
+
+## update
+
+`rules.update`
+
+Update a cloud rule and its actions, conditions or active hours.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.rules.update({
+	space_id: '3003',
+	name: 'Lights off',
+	decision_expr: 'or',
+	actions: [{
+		entity_id: 'plug',
+		action_executor: 'device_issue',
+		executor_property: { function_code: 'switch_1', function_value: false },
+	}],
+	rule_id: 'rule1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `decision_expr` | `string` | Yes | — |
+| `conditions` | `object[]` | No | — |
+| `actions` | `object[]` | Yes | — |
+| `effective_time` | `object` | No | — |
+| `rule_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  entity_id: string,
+  entity_type: timer | weather | device_report,
+  code: number,
+  expr: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  entity_id: string,
+  action_executor: device_issue | device_group_issue | delay,
+  executor_property: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="effective_time full type">
+
+```text
+{
+  start: string,
+  end: string,
+  loops: string,
+  time_zone_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `true`
+
+
+---

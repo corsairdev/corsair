@@ -20,10 +20,11 @@ overviewNote: |
 
   Every route runs on one Sentinel workspace: an Azure subscription, a resource group and the Log Analytics workspace name. Store them on the account as `subscription_id`, `resource_group` and `workspace_name`; a call can pass `subscriptionId`, `resourceGroupName` and `workspaceName` to use another workspace.
 
-  Sign-in is through Microsoft Entra ID, in one of two ways:
+  Sign-in is through Microsoft Entra ID, in one of three ways:
 
   - **Service principal** (`api_key`, the default): register an app in Microsoft Entra ID and create a client secret. Store the secret as `api_key`, the app's `client_id`, and your Entra tenant id as `directory_id`. Give the service principal an Azure role on the workspace or its resource group: Microsoft Sentinel Reader for reads, Responder to work incidents, Contributor for rules, watchlists and connectors (playbooks also need Microsoft Sentinel Automation Contributor on their resource group). The plugin requests tokens with the client credentials grant (scope `https://management.azure.com/.default`) and keeps each until five minutes before it expires.
   - **Delegated** (`oauth_2`): a user signs in with Azure Resource Manager's `user_impersonation` scope; what they can do is set by their own Azure roles.
+  - **Managed** (`managed`): the same user sign-in through Corsair's Microsoft app, when enabled in Hub. It stores no workspace, so pass `subscriptionId`, `resourceGroupName` and `workspaceName` on each call.
 
   Updates are Azure Resource Manager `PUT`s (`createOrUpdate`): they replace the resource, so read it first and send back every field to keep, with its `etag` to avoid overwriting someone else's change. Lists page with `nextLink`: pass the `nextLink` of the previous answer to read the next page. A few calls run in the background and answer `{ status: "Running", location, retryAfterSeconds }` when ARM answers 202 (watchlists.delete, fileImports.delete, alertRules.triggerRun); their descriptions say how to follow them, and a 200 from the same calls is the finished result. A write ARM answered with 2xx is never reported as an error: when the answer isn't the documented shape (a body on a route documented without one, HTML, another shape), the plugin returns `{ success: true, status, note, body }`. fileImports.create uploads the file itself, and fileImports.downloadErrorFile fetches an import's error file; the signed storage links behind them are never returned.
 

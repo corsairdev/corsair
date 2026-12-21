@@ -10,7 +10,7 @@ import {
 	PILLARS,
 } from '@/lib/home-content';
 import { FAQ_ITEMS } from '@/lib/home-faq';
-import { MANAGED_TOOLS } from '@/lib/managed-tools';
+import { CORSAIR_TOOLS, MANAGED_TOOLS } from '@/lib/managed-tools';
 import { AGENT_SIGNUP_URL, MCP_URL, SKILL_URL } from '@/lib/site-links';
 import { buildHomeMarkdown } from './home-markdown';
 
@@ -41,12 +41,20 @@ describe('buildHomeMarkdown', () => {
 		for (const tool of MANAGED_TOOLS.filter((t) => t.live)) {
 			assert.ok(markdown.includes(`- ${tool.name}:`), tool.name);
 		}
+		for (const tool of CORSAIR_TOOLS) {
+			assert.ok(markdown.includes(`- ${tool.name}: `), tool.name);
+		}
 		for (const item of BUILT_INS) {
 			assert.ok(markdown.includes(`- ${item.name}:`), item.id);
 		}
 		for (const item of FAQ_ITEMS) {
 			assert.ok(markdown.includes(`### ${item.question}`), item.id);
 		}
+	});
+
+	it('sends people to Hub to sign up, not through /start', () => {
+		assert.ok(markdown.includes('Sign up at https://hub.corsair.dev/me'));
+		assert.equal(markdown.includes('corsair.dev/start'), false);
 	});
 
 	it('has no template-string indentation left in it', () => {
