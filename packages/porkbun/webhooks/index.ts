@@ -24,6 +24,12 @@ type Event = keyof typeof events;
 const eventSchema = z.object({
 	event: z.enum(Object.keys(events) as Event[]),
 	id: z.string().uuid(),
+	data: z
+		.object({
+			domainId: z.union([z.string(), z.number()]).optional(),
+			recordId: z.union([z.string(), z.number()]).optional(),
+		})
+		.optional(),
 });
 // Webhook bodies are untrusted until the event parser has checked their shape.
 function parse(body: unknown) {
@@ -133,3 +139,56 @@ export const webhookSchemas = Object.fromEntries(
 		},
 	]),
 );
+
+import type { WebhookRequest, WebhookResponse } from 'corsair/core';
+import type { PorkbunPlugin, PorkbunPluginOptions } from '../index';
+
+type Delivery = z.output<typeof eventSchema>;
+export type DeliveryHooks = {
+	[G in keyof typeof webhooks]?: {
+		[A in keyof (typeof webhooks)[G]]?: {
+			before?: (
+				ctx: PorkbunContext,
+				request: WebhookRequest<Delivery>,
+			) => void | Promise<void>;
+			after?: (
+				ctx: PorkbunContext,
+				response: WebhookResponse<Delivery>,
+			) => void | Promise<void>;
+		};
+	};
+};
+type Hooks = PorkbunPlugin<PorkbunPluginOptions>['webhookHooks'];
+export function protectHooks(hooks: DeliveryHooks | undefined): Hooks {
+	if (!hooks) return;
+	return Object.fromEntries(
+		Object.entries(hooks).map(([group, actions]) => [
+			group,
+			Object.fromEntries(
+				Object.entries(actions ?? {}).map(([action, hook]) => [
+					action,
+					{
+						async before(ctx: PorkbunContext, request: WebhookRequest) {
+							if (request.hubVerified === true || verify(request, ctx.key)) {
+								const payload = parse(request.rawBody ?? request.payload);
+								if (payload && events[payload.event] === group + '.' + action)
+									await hook?.before?.(ctx, {
+										headers: { ...request.headers },
+										query: request.query,
+										payload,
+									});
+							}
+							return { ctx, args: request, continue: true };
+						},
+						async after(
+							ctx: PorkbunContext,
+							response: WebhookResponse<Delivery>,
+						) {
+							if (response.success) await hook?.after?.(ctx, response);
+						},
+					},
+				]),
+			),
+		]),
+	) as Hooks;
+}

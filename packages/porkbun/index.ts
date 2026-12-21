@@ -11,11 +11,16 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
-
 import { errorHandlers } from './error-handlers';
 import { PorkbunSchema } from './schema';
-
-import { match, webhookContract, webhookSchemas, webhooks } from './webhooks';
+import type { DeliveryHooks } from './webhooks';
+import {
+	match,
+	protectHooks,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 
 export const porkbunAuthConfig = {
 	api_key: { account: ['secret_api_key'] },
@@ -28,6 +33,7 @@ export type PorkbunPluginOptions = {
 	secretApiKey?: string;
 	/** Fallback signing secret for the default tenant without an explicit account. */
 	webhookSecret?: string;
+	webhookHooks?: DeliveryHooks;
 	hooks?: PorkbunPlugin<PorkbunPluginOptions>['hooks'];
 
 	errorHandlers?: CorsairErrorHandler;
@@ -81,6 +87,7 @@ export function porkbun<const T extends PorkbunPluginOptions>(
 		schema: PorkbunSchema,
 		options,
 		hooks: options.hooks,
+		webhookHooks: protectHooks(options.webhookHooks),
 
 		endpoints,
 		webhooks,
@@ -122,7 +129,8 @@ export function porkbun<const T extends PorkbunPluginOptions>(
 			const key =
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key?.trim() : undefined);
-			if (!key) throw new AuthMissingError('porkbun', 'api_key');
+			if (!key || /[^\x21-\x7e]/.test(key))
+				throw new AuthMissingError('porkbun', 'api_key');
 			return JSON.stringify({ key, secretApiKey });
 		},
 	};
