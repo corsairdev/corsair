@@ -1166,6 +1166,7 @@ export const BaseProviders = [
 	'quickenrich',
 	'quicknode',
 	'quire',
+	'quo',
 	'qwilr',
 	'radar',
 	'ragie',
@@ -2786,6 +2787,7 @@ export const ProviderDisplayNames = {
 	quickenrich: 'QuickEnrich',
 	quicknode: 'QuickNode',
 	quire: 'Quire',
+	quo: 'Quo',
 	qwilr: 'Qwilr',
 	radar: 'Radar',
 	ragie: 'Ragie',
@@ -4413,6 +4415,7 @@ export type AllProviders =
 	| 'quickenrich'
 	| 'quicknode'
 	| 'quire'
+	| 'quo'
 	| 'qwilr'
 	| 'radar'
 	| 'ragie'
