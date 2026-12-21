@@ -38,7 +38,7 @@ async function read(response: Response) {
 const privateField =
 	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|authInfo|authCode|eppCode|transferCode|transferAuthCode|secretKey|apiSecret|callbackUrl|privateKey|accessToken|refreshToken|token|privateLabelKey|apiKey)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-function scrub(value: unknown, depth = 0): unknown {
+function scrub(value: unknown, depth = 0, parent = ''): unknown {
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -46,7 +46,8 @@ function scrub(value: unknown, depth = 0): unknown {
 		Object.entries(value)
 			.filter(
 				([k, v]) =>
-					!privateField.test(k) ||
+					(!privateField.test(k) &&
+						!(parent === 'authentication' && k === 'value')) ||
 					v === null ||
 					typeof v === 'number' ||
 					typeof v === 'boolean',
@@ -64,7 +65,7 @@ function scrub(value: unknown, depth = 0): unknown {
 					'bucketInfo',
 				].includes(k)
 					? x
-					: scrub(x, depth + 1),
+					: scrub(x, depth + 1, k),
 			]),
 	);
 }
@@ -110,6 +111,14 @@ export async function send(
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {
 		if (value === undefined || value === null) continue;
+		if (
+			id === 'domains.list' &&
+			['statuses', 'lifecycleGroups'].includes(k) &&
+			Array.isArray(value)
+		) {
+			url.searchParams.set(k, value.join(','));
+			continue;
+		}
 		for (const item of Array.isArray(value) ? value : [value])
 			url.searchParams.append(
 				k,

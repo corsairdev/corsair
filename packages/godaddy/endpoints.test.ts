@@ -243,3 +243,38 @@ it.each(examples)(
 		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
 	},
 );
+
+it('keeps callback metadata but removes the authentication value', async () => {
+	const c = cases.find((c) => c.id === 'payments.getPaymentRequestById')!;
+	mock.mockResolvedValueOnce(
+		Response.json({
+			...(c.response as object),
+			callbackConfig: { authentication: { type: 'HEADER', value: key } },
+			metadata: { value: 'keep' },
+		}),
+	);
+	const data = await call(c.id, c.args);
+	expect(JSON.stringify(data)).not.toContain(key);
+	expect(data).toMatchObject({ metadata: { value: 'keep' } });
+});
+it('uses one parameter for the v3 status filter', async () => {
+	const c = cases.find((c) => c.id === 'domains.list')!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call(c.id, { statuses: ['ACTIVE', 'EXPIRED'] });
+	expect(
+		new URL(String(mock.mock.calls[0]![0])).searchParams.getAll('statuses'),
+	).toEqual(['ACTIVE,EXPIRED']);
+});
+
+it('preserves a quote for the destructive registration request', async () => {
+	const c = cases.find(
+		(c) => c.id === 'registrationQuotes.quoteDomainRegistration',
+	)!;
+	mock.mockResolvedValueOnce(
+		Response.json({ ...(c.response as object), quoteToken: key }),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ quoteToken: key });
+	expect(endpointMeta['registrations.registerDomain'].riskLevel).toBe(
+		'destructive',
+	);
+});
