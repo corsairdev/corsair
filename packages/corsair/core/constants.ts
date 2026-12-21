@@ -986,6 +986,7 @@ export const BaseProviders = [
 	'mondaymcp',
 	'moneybird',
 	'mongodbatlas',
+	'moodle',
 	'moonclerk',
 	'moosend',
 	'mopinion',
@@ -2661,6 +2662,7 @@ export const ProviderDisplayNames = {
 	mondaymcp: 'Monday MCP',
 	moneybird: 'Moneybird',
 	mongodbatlas: 'MongoDB Atlas',
+	moodle: 'Moodle',
 	moonclerk: 'MoonClerk',
 	moosend: 'Moosend',
 	mopinion: 'Mopinion',
@@ -4343,6 +4345,7 @@ export type AllProviders =
 	| 'mondaymcp'
 	| 'moneybird'
 	| 'mongodbatlas'
+	| 'moodle'
 	| 'moonclerk'
 	| 'moosend'
 	| 'mopinion'

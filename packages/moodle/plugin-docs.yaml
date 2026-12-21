@@ -1,0 +1,453 @@
+displayName: Moodle
+domain: moodle.org
+category: education
+description: "Manage Moodle courses, activities, users, cohorts, groups, messages and competencies through REST web services."
+recommendedAuth: api_key
+readmeAuthLine: "On Moodle 4.5 or later, enable web services and the REST protocol."
+connect:
+  fields:
+    api_key: {"required": true, "label": "Web service token from Site administration, Server, Web services, Manage tokens"}
+    base_url: {"required": true, "label": "Moodle site URL from your browser, including any installation subfolder", "example": "https://shop.example.org/sub/"}
+  check:
+    op: site.info
+    args: {}
+overviewNote: |
+  On Moodle 4.5 or later, enable web services and the REST protocol. Create an external service that includes core_webservice_get_site_info and the functions you want to call. Give its user the required capabilities. Set key to the service token and baseUrl to the site root, including any installation folder. Use HTTPS except on loopback. Course searches start at page 0. Inspect warnings on successful calls. Check your site’s web service documentation before writing. Moodle service administrators select the available functions. Use arrays of records for multiple values. The client encodes nested fields as bracketed form parameters. Core external functions do not define signed outbound events. Third-party webhook modules and unsigned callbacks stay out. See the [API reference](https://moodledev.io/docs/4.5/apis/subsystems/external).
+examples:
+  read:
+    path: site.info
+    title: "Read the site name and enabled service functions. Calls core_webservice_get_site_info."
+    args: {}
+apiExamples:
+  site.info:
+    args: {}
+  courses.list:
+    args: {"options": {"ids": [2]}}
+  courses.find:
+    args: {"field": "id", "value": "2"}
+  courses.search:
+    args: {"criterianame": "search", "criteriavalue": "Statistics", "page": 0, "perpage": 10}
+  courses.categories:
+    args: {}
+  courses.contents:
+    args: {"courseid": 2}
+  courses.module:
+    args: {"cmid": 7}
+  enrollments.courses:
+    args: {"userid": 3}
+  enrollments.users:
+    args: {"courseid": 2, "options": [{"name": "limitnumber", "value": "10"}]}
+  enrollments.methods:
+    args: {"courseid": 2}
+  users.find:
+    args: {"field": "id", "values": ["3"]}
+  users.search:
+    args: {"criteria": [{"key": "firstname", "value": "Alex"}]}
+  completion.course:
+    args: {"courseid": 2, "userid": 3}
+  completion.activities:
+    args: {"courseid": 2, "userid": 3}
+  groups.list:
+    args: {"courseid": 2}
+  groups.get:
+    args: {"groupids": [4]}
+  groups.members:
+    args: {"groupids": [4]}
+  groups.create:
+    args: {"groups": [{"courseid": 2, "name": "Study group"}]}
+  groups.addMembers:
+    args: {"members": [{"groupid": 4, "userid": 3}]}
+  groups.deleteMembers:
+    args: {"members": [{"groupid": 4, "userid": 3}]}
+  groups.remove:
+    args: {"groupids": [4]}
+  calendar.getCalendarMonthlyView:
+    args: {"year": 3, "month": 3, "courseid": 3, "categoryid": 3, "includenavigation": true, "mini": true, "day": 3}
+  calendar.getCalendarDayView:
+    args: {"year": 3, "month": 3, "day": 3, "courseid": 3, "categoryid": 3}
+  calendar.getCalendarUpcomingView:
+    args: {"courseid": 3, "categoryid": 3}
+  calendar.updateEventStartDay:
+    args: {"eventid": 3, "daytimestamp": 3}
+  calendar.createCalendarEvents:
+    args: {"events": [{"id": 2}]}
+  calendar.deleteCalendarEvents:
+    args: {"events": [{"id": 2}]}
+  calendar.getCalendarEvents:
+    args: {}
+  calendar.getCalendarActionEventsByTimesort:
+    args: {}
+  calendar.getCalendarActionEventsByCourse:
+    args: {"courseid": 3}
+  calendar.getCalendarActionEventsByCourses:
+    args: {"courseids": [3]}
+  calendar.getCalendarEventById:
+    args: {"eventid": 3}
+  calendar.submitCreateUpdateForm:
+    args: {"formdata": "sample"}
+  calendar.getCalendarAccessInformation:
+    args: {}
+  calendar.getAllowedEventTypes:
+    args: {}
+  cohort.addCohortMembers:
+    args: {"members": [{"id": 2}]}
+  cohort.createCohorts:
+    args: {"cohorts": [{"id": 2}]}
+  cohort.deleteCohortMembers:
+    args: {"members": [{"id": 2}]}
+  cohort.deleteCohorts:
+    args: {"cohortids": [3]}
+  cohort.getCohortMembers:
+    args: {"cohortids": [3]}
+  cohort.searchCohorts:
+    args: {"query": "sample", "context": {"id": 2}}
+  cohort.getCohorts:
+    args: {}
+  cohort.updateCohorts:
+    args: {"cohorts": [{"id": 2}]}
+  course.createCategories:
+    args: {"categories": [{"id": 2}]}
+  course.createCourses:
+    args: {"courses": [{"id": 2}]}
+  course.deleteCategories:
+    args: {"categories": [{"id": 2}]}
+  course.deleteCourses:
+    args: {"courseids": [3]}
+  course.deleteModules:
+    args: {"cmids": [3]}
+  course.duplicateCourse:
+    args: {"courseid": 3, "fullname": "sample", "shortname": "sample", "categoryid": 3}
+  course.getModule:
+    args: {}
+  course.editModule:
+    args: {}
+  course.editSection:
+    args: {}
+  course.importCourse:
+    args: {"importfrom": 3, "importto": 3}
+  course.updateCategories:
+    args: {"categories": [{"id": 2}]}
+  course.updateCourses:
+    args: {"courses": [{"id": 2}]}
+  course.viewCourse:
+    args: {"courseid": 3}
+  course.getUserNavigationOptions:
+    args: {"courseids": [3]}
+  course.checkUpdates:
+    args: {"courseid": 3, "tocheck": [{"id": 2}]}
+  course.getEnrolledCoursesByTimelineClassification:
+    args: {"classification": "sample"}
+  course.getRecentCourses:
+    args: {}
+  course.setFavouriteCourses:
+    args: {"courses": [{"id": 2}]}
+  course.getEnrolledUsersByCmid:
+    args: {"cmid": 3}
+  course.addContentItemToUserFavourites:
+    args: {"componentname": "sample", "contentitemid": 3}
+  course.removeContentItemFromUserFavourites:
+    args: {"componentname": "sample", "contentitemid": 3}
+  course.getCourseContentItems:
+    args: {"courseid": 3}
+  course.toggleActivityRecommendation:
+    args: {"area": "sample", "id": 3}
+  enrol.getEnrolledUsersWithCapability:
+    args: {"coursecapabilities": [{"id": 2}], "options": [{"id": 2}]}
+  enrol.getPotentialUsers:
+    args: {"courseid": 3, "enrolid": 3, "search": "sample", "searchanywhere": true, "page": 3, "perpage": 3}
+  enrol.searchUsers:
+    args: {"courseid": 3, "search": "sample", "searchanywhere": true, "page": 3, "perpage": 3}
+  enrol.submitUserEnrolmentForm:
+    args: {"formdata": "sample"}
+  enrol.unenrolUserEnrolment:
+    args: {"ueid": 3}
+  fetch.fetchNotifications:
+    args: {"contextid": 3}
+  files.getFiles:
+    args: {"contextid": 3, "component": "sample", "filearea": "sample", "itemid": 3, "filepath": "sample", "filename": "sample"}
+  files.upload:
+    args: {"contextid": 3, "component": "sample", "filearea": "sample", "itemid": 3, "filepath": "sample", "filename": "sample", "filecontent": "sample", "contextlevel": "sample", "instanceid": 3}
+  get.getComponentStrings:
+    args: {"component": "sample"}
+  get.getFragment:
+    args: {"component": "sample", "callback": "sample", "contextid": 3}
+  get.getString:
+    args: {"stringid": "sample"}
+  get.getStrings:
+    args: {"strings": [{"id": 2}]}
+  get.getUserDates:
+    args: {"contextid": 3, "contextlevel": "sample", "instanceid": 3, "timestamps": [{"id": 2}]}
+  group.assignGrouping:
+    args: {"assignments": [{"id": 2}]}
+  group.createGroupings:
+    args: {"groupings": [{"id": 2}]}
+  group.deleteGroupings:
+    args: {"groupingids": [3]}
+  group.getActivityAllowedGroups:
+    args: {"cmid": 3}
+  group.getActivityGroupmode:
+    args: {"cmid": 3}
+  group.getCourseGroupings:
+    args: {"courseid": 3}
+  group.getCourseUserGroups:
+    args: {}
+  group.getGroupings:
+    args: {"groupingids": [3]}
+  group.unassignGrouping:
+    args: {"unassignments": [{"id": 2}]}
+  group.updateGroupings:
+    args: {"groupings": [{"id": 2}]}
+  message.getContactRequests:
+    args: {"userid": 3}
+  message.createContactRequest:
+    args: {"userid": 3, "requesteduserid": 3}
+  message.getReceivedContactRequestsCount:
+    args: {"userid": 3}
+  message.deleteContacts:
+    args: {"userids": [3]}
+  message.deleteMessage:
+    args: {"messageid": 3, "userid": 3}
+  message.getBlockedUsers:
+    args: {"userid": 3}
+  message.dataForMessageareaSearchMessages:
+    args: {"userid": 3, "search": "sample"}
+  message.messageSearchUsers:
+    args: {"userid": 3, "search": "sample"}
+  message.getUserContacts:
+    args: {"userid": 3}
+  message.getConversations:
+    args: {"userid": 3}
+  message.getConversation:
+    args: {"userid": 3, "conversationid": 3}
+  message.getConversationBetweenUsers:
+    args: {"userid": 3, "otheruserid": 3}
+  message.getSelfConversation:
+    args: {"userid": 3}
+  message.getMessages:
+    args: {"useridto": 3}
+  message.getConversationCounts:
+    args: {"userid": 3}
+  message.getUnreadConversationCounts:
+    args: {"userid": 3}
+  message.getConversationMembers:
+    args: {"userid": 3, "conversationid": 3}
+  message.getMemberInfo:
+    args: {"referenceuserid": 3, "userids": [3]}
+  message.getUnreadConversationsCount:
+    args: {"useridto": 3}
+  message.markAllNotificationsAsRead:
+    args: {"useridto": 3, "useridfrom": 3}
+  message.markAllConversationMessagesAsRead:
+    args: {"userid": 3, "conversationid": 3}
+  message.markMessageRead:
+    args: {"messageid": 3, "timeread": 3}
+  message.markNotificationRead:
+    args: {"notificationid": 3, "timeread": 3}
+  message.messageProcessorConfigForm:
+    args: {"userid": 3, "name": "sample", "formvalues": [{"id": 2}]}
+  message.searchContacts:
+    args: {"searchtext": "sample"}
+  message.sendInstantMessages:
+    args: {}
+  message.sendMessagesToConversation:
+    args: {"conversationid": 3}
+  message.getConversationMessages:
+    args: {"currentuserid": 3, "convid": 3}
+  message.getUserNotificationPreferences:
+    args: {}
+  message.getUserMessagePreferences:
+    args: {}
+  notes.createNotes:
+    args: {}
+  notes.getCourseNotes:
+    args: {"courseid": 3}
+  notes.getNotes:
+    args: {"notes": [{"id": 2}]}
+  notes.viewNotes:
+    args: {"courseid": 3}
+  role.assignRoles:
+    args: {"assignments": [{"id": 2}]}
+  role.unassignRoles:
+    args: {"unassignments": [{"id": 2}]}
+  tag.getTagindex:
+    args: {}
+  tag.getTags:
+    args: {}
+  tag.updateTags:
+    args: {}
+  tag.getTagindexPerArea:
+    args: {}
+  tag.getTagAreas:
+    args: {}
+  tag.getTagCollections:
+    args: {}
+  tag.getTagCloud:
+    args: {}
+  update.updateInplaceEditable:
+    args: {}
+  user.addUserPrivateFiles:
+    args: {"draftid": 3}
+  user.getCourseUserProfiles:
+    args: {"userlist": [{"id": 2}]}
+  user.removeUserDevice:
+    args: {"uuid": "sample"}
+  user.updateUserPreferences:
+    args: {}
+  user.viewUserList:
+    args: {"courseid": 3}
+  user.viewUserProfile:
+    args: {"userid": 3}
+  user.getUserPreferences:
+    args: {}
+  user.updatePicture:
+    args: {"draftitemid": 3}
+  user.setUserPreferences:
+    args: {"preferences": [{"id": 2}]}
+  user.agreeSitePolicy:
+    args: {}
+  user.getPrivateFilesInfo:
+    args: {}
+  competency.createCompetencyFramework:
+    args: {"competencyframework": {"id": 2}}
+  competency.readCompetencyFramework:
+    args: {"id": 3}
+  competency.duplicateCompetencyFramework:
+    args: {"id": 3}
+  competency.deleteCompetencyFramework:
+    args: {"id": 3}
+  competency.updateCompetencyFramework:
+    args: {"competencyframework": {"id": 2}}
+  competency.listCompetencyFrameworks:
+    args: {"sort": "sample", "order": "sample", "skip": "sample", "limit": 3, "context": {"id": 2}, "includes": "sample", "onlyvisible": "sample"}
+  competency.countCompetencyFrameworks:
+    args: {"context": {"id": 2}, "includes": "sample"}
+  competency.competencyFrameworkViewed:
+    args: {"id": 3}
+  competency.createCompetency:
+    args: {"competency": {"id": 2}}
+  competency.readCompetency:
+    args: {"id": 3}
+  competency.competencyViewed:
+    args: {"id": 3}
+  competency.deleteCompetency:
+    args: {"id": 3}
+  competency.updateCompetency:
+    args: {"competency": {"id": 2}}
+  competency.listCompetencies:
+    args: {"filters": {"id": 2}, "sort": "sample", "order": "sample", "skip": "sample", "limit": 3}
+  competency.countCompetencies:
+    args: {"filters": {"id": 2}}
+  competency.searchCompetencies:
+    args: {"searchtext": "sample", "competencyframeworkid": 3}
+  competency.setParentCompetency:
+    args: {"competencyid": 3, "parentid": 3}
+  competency.listCourseModuleCompetencies:
+    args: {"cmid": 3}
+  competency.countCourseModuleCompetencies:
+    args: {"cmid": 3}
+  competency.addCompetencyToCourse:
+    args: {"courseid": 3, "competencyid": 3}
+  competency.addCompetencyToTemplate:
+    args: {"templateid": 3, "competencyid": 3}
+  competency.removeCompetencyFromCourse:
+    args: {"courseid": 3, "competencyid": 3}
+  competency.setCourseCompetencyRuleoutcome:
+    args: {"coursecompetencyid": 3, "ruleoutcome": "sample"}
+  competency.removeCompetencyFromTemplate:
+    args: {"templateid": 3, "competencyid": 3}
+  competency.reorderCourseCompetency:
+    args: {"courseid": 3, "competencyidfrom": 3, "competencyidto": "sample"}
+  competency.reorderTemplateCompetency:
+    args: {"templateid": 3, "competencyidfrom": 3, "competencyidto": "sample"}
+  competency.createTemplate:
+    args: {"template": {"id": 2}}
+  competency.duplicateTemplate:
+    args: {"id": 3}
+  competency.readTemplate:
+    args: {"id": 3}
+  competency.deleteTemplate:
+    args: {"id": 3}
+  competency.updateTemplate:
+    args: {"template": {"id": 2}}
+  competency.listTemplates:
+    args: {"sort": "sample", "order": "sample", "skip": "sample", "limit": 3, "context": {"id": 2}, "includes": "sample", "onlyvisible": "sample"}
+  competency.countTemplates:
+    args: {"context": {"id": 2}, "includes": "sample"}
+  competency.createPlan:
+    args: {"plan": {"id": 2}}
+  competency.updatePlan:
+    args: {"plan": {"id": 2}}
+  competency.completePlan:
+    args: {"planid": 3}
+  competency.reopenPlan:
+    args: {"planid": 3}
+  competency.readPlan:
+    args: {"id": 3}
+  competency.deletePlan:
+    args: {"id": 3}
+  competency.listUserPlans:
+    args: {"userid": 3}
+  competency.listPlanCompetencies:
+    args: {"id": 3}
+  competency.addCompetencyToPlan:
+    args: {"planid": 3, "competencyid": 3}
+  competency.removeCompetencyFromPlan:
+    args: {"planid": 3, "competencyid": 3}
+  competency.reorderPlanCompetency:
+    args: {"planid": 3, "competencyidfrom": 3, "competencyidto": "sample"}
+  competency.planRequestReview:
+    args: {"id": 3}
+  competency.planStartReview:
+    args: {"id": 3}
+  competency.planStopReview:
+    args: {"id": 3}
+  competency.planCancelReviewRequest:
+    args: {"id": 3}
+  competency.approvePlan:
+    args: {"id": 3}
+  competency.getScaleValues:
+    args: {"scaleid": 3}
+  competency.addRelatedCompetency:
+    args: {"competencyid": 3, "relatedcompetencyid": 3}
+  competency.removeRelatedCompetency:
+    args: {"competencyid": 3, "relatedcompetencyid": 3}
+  competency.readUserEvidence:
+    args: {"id": 3}
+  competency.deleteUserEvidence:
+    args: {"id": 3}
+  competency.createUserEvidenceCompetency:
+    args: {"userevidenceid": 3, "competencyid": 3}
+  competency.deleteUserEvidenceCompetency:
+    args: {"userevidenceid": 3, "competencyid": 3}
+  competency.userCompetencyCancelReviewRequest:
+    args: {"userid": 3, "competencyid": 3}
+  competency.userCompetencyRequestReview:
+    args: {"userid": 3, "competencyid": 3}
+  competency.userCompetencyStartReview:
+    args: {"userid": 3, "competencyid": 3}
+  competency.userCompetencyStopReview:
+    args: {"userid": 3, "competencyid": 3}
+  competency.userCompetencyViewed:
+    args: {"usercompetencyid": 3}
+  competency.userCompetencyViewedInPlan:
+    args: {"competencyid": 3, "userid": 3, "planid": 3}
+  competency.userCompetencyViewedInCourse:
+    args: {"competencyid": 3, "userid": 3, "courseid": 3}
+  competency.userCompetencyPlanViewed:
+    args: {"competencyid": 3, "userid": 3, "planid": 3}
+  competency.gradeCompetency:
+    args: {"userid": 3, "competencyid": 3, "grade": "sample"}
+  competency.gradeCompetencyInPlan:
+    args: {"planid": 3, "competencyid": 3, "grade": "sample"}
+  competency.gradeCompetencyInCourse:
+    args: {"courseid": 3, "userid": 3, "competencyid": 3, "grade": "sample"}
+  competency.unlinkPlanFromTemplate:
+    args: {"planid": 3}
+  competency.templateViewed:
+    args: {"id": 3}
+  competency.requestReviewOfUserEvidenceLinkedCompetencies:
+    args: {"id": 3}
+  competency.updateCourseCompetencySettings:
+    args: {"courseid": 3, "settings": "sample"}
+  competency.deleteEvidence:
+    args: {"id": 3}
