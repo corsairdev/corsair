@@ -1050,6 +1050,7 @@ export const BaseProviders = [
 	'openexchangerates',
 	'opengraph',
 	'openlayer',
+	'openmeteo',
 	'openrouter',
 	'opensea',
 	'openseo',
@@ -2693,6 +2694,7 @@ export const ProviderDisplayNames = {
 	openexchangerates: 'OpenExchangeRates',
 	opengraph: 'OpenGraph.io',
 	openlayer: 'Openlayer',
+	openmeteo: 'Open-Meteo',
 	openrouter: 'OpenRouter',
 	opensea: 'OpenSea',
 	openseo: 'OpenSEO',
@@ -4343,6 +4345,7 @@ export type AllProviders =
 	| 'openexchangerates'
 	| 'opengraph'
 	| 'openlayer'
+	| 'openmeteo'
 	| 'openrouter'
 	| 'opensea'
 	| 'openseo'
