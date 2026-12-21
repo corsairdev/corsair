@@ -1,0 +1,517 @@
+---
+title: "LiveKit API reference"
+sidebarTitle: "API"
+description: "API reference for the LiveKit plugin in Corsair: every `livekit.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Participants
+
+### forward
+
+`participants.forward`
+
+Forward a participant to another room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.participants.forward({ room: 'standup', identity: 'speaker', destinationRoom: 'green-room' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+| `destinationRoom` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`participants.get`
+
+Get a participant by room and identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.participants.get({ room: 'standup', identity: 'speaker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `sid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tracks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracks full type">
+
+```text
+{
+  sid: string,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`participants.list`
+
+List participants.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.participants.list({ room: 'standup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `participants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  identity: string,
+  sid?: string | null,
+  name?: string | null,
+  tracks?: {
+    sid: string,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`participants.move`
+
+Move a participant to another room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.participants.move({ room: 'standup', identity: 'speaker', destinationRoom: 'green-room' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+| `destinationRoom` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### remove
+
+`participants.remove`
+
+Disconnect a participant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.participants.remove({ room: 'standup', identity: 'speaker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### update
+
+`participants.update`
+
+Change a participant’s name, permissions or metadata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.participants.update({ room: 'standup', identity: 'speaker', name: 'Host' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `metadata` | `string` | No | — |
+| `attributes` | `Record<string, string>` | No | — |
+| `permission` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="permission full type">
+
+```text
+{
+  canPublish?: boolean,
+  canSubscribe?: boolean,
+  canPublishData?: boolean,
+  hidden?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `sid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tracks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracks full type">
+
+```text
+{
+  sid: string,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Rooms
+
+### create
+
+`rooms.create`
+
+Create a room with optional limits and metadata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.rooms.create({ name: 'standup', maxParticipants: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `emptyTimeout` | `number` | No | — |
+| `departureTimeout` | `number` | No | — |
+| `maxParticipants` | `number` | No | — |
+| `metadata` | `string` | No | — |
+| `roomPreset` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `sid` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `numParticipants` | `number \| string \| null` | No | — |
+| `creationTime` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`rooms.list`
+
+List active rooms, optionally filtering by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.rooms.list({
+	names: ['standup'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rooms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  name: string,
+  sid?: string | null,
+  metadata?: string | null,
+  numParticipants?: number | string | null,
+  creationTime?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`rooms.remove`
+
+End a room and disconnect all participants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.rooms.remove({ room: 'standup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### sendData
+
+`rooms.sendData`
+
+Send a base64 data packet. Omitting destinations broadcasts it to the room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.rooms.sendData({
+	room: 'standup',
+	data: 'SGk=',
+	kind: 'RELIABLE',
+	destinationIdentities: ['speaker'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `data` | `string` | Yes | — |
+| `kind` | `RELIABLE \| LOSSY` | Yes | — |
+| `destinationIdentities` | `string[]` | No | — |
+| `topic` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### updateMetadata
+
+`rooms.updateMetadata`
+
+Replace room metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.livekit.api.rooms.updateMetadata({ room: 'standup', metadata: 'ready' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `metadata` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `sid` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `numParticipants` | `number \| string \| null` | No | — |
+| `creationTime` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Tracks
+
+### mute
+
+`tracks.mute`
+
+Mute or unmute a published track.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.tracks.mute({
+	room: 'standup',
+	identity: 'speaker',
+	trackSid: 'TR_1',
+	muted: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+| `trackSid` | `string` | Yes | — |
+| `muted` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `track` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="track full type">
+
+```text
+{
+  sid: string,
+  muted?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateSubscriptions
+
+`tracks.updateSubscriptions`
+
+Subscribe a participant to tracks or remove subscriptions.
+
+**Risk:** `write`
+
+```ts
+await corsair.livekit.api.tracks.updateSubscriptions({
+	room: 'standup',
+	identity: 'speaker',
+	trackSids: ['TR_1'],
+	subscribe: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+| `trackSids` | `string[]` | Yes | — |
+| `subscribe` | `boolean` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
