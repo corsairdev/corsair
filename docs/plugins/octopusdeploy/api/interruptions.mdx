@@ -1,0 +1,237 @@
+---
+title: "Octopus Deploy API: Interruptions"
+sidebarTitle: "Interruptions"
+description: "Octopus Deploy API reference for Interruptions: 5 `octopusdeploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`interruptions.get`
+
+Get an Interruption by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.interruptions.get({ spaceId: 'Spaces-1', id: 'Interruptions-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Created` | `string \| null` | No | — |
+| `Id` | `string \| null` | No | — |
+| `SpaceId` | `string \| null` | No | — |
+| `TaskId` | `string \| null` | No | — |
+
+
+
+---
+
+## getInterruptionResponsibleUserBySpace
+
+`interruptions.getInterruptionResponsibleUserBySpace`
+
+Get the User that is currently responsible for this Interruption (if any).
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.interruptions.getInterruptionResponsibleUserBySpace({ spaceId: 'Spaces-1', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## list
+
+`interruptions.list`
+
+List interruptions for user attention. The results will be sorted by date from most recently to least recently created.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.interruptions.list({ spaceId: 'Spaces-1', skip: 0, take: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `ids` | `string[]` | No | — |
+| `skip` | `number` | No | — |
+| `take` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalResults` | `number \| null` | No | — |
+| `ItemsPerPage` | `number \| null` | No | — |
+| `NumberOfPages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Created?: string | null,
+  Id?: string | null,
+  SpaceId?: string | null,
+  TaskId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitInterruptionBySpace
+
+`interruptions.submitInterruptionBySpace`
+
+Submit a dictionary of form values for the interruption.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.interruptions.submitInterruptionBySpace({
+	spaceId: 'Spaces-1',
+	id: 'sample',
+	body: { Id: 'sample', SpaceId: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Guidance?: string,
+  Id: string,
+  Instructions?: string,
+  Notes?: string,
+  Result?: string,
+  SpaceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AgentResponsesPrevented` | `boolean \| null` | No | — |
+| `CanTakeResponsibility` | `boolean \| null` | No | — |
+| `CorrelationId` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Form` | `Record<string, JsonValue> \| null` | No | — |
+| `HasResponsibility` | `boolean \| null` | No | — |
+| `Id` | `string \| null` | No | — |
+| `IsLinkedToOtherInterruption` | `boolean \| null` | No | — |
+| `IsPending` | `boolean \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `PullRequests` | `Record<string, JsonValue>[] \| null` | No | — |
+| `RelatedDocumentIds` | `string[] \| null` | No | — |
+| `ResponsibleTeamIds` | `string[] \| null` | No | — |
+| `ResponsibleUserActor` | `string \| null` | No | — |
+| `ResponsibleUserActorType` | `string \| null` | No | — |
+| `ResponsibleUserId` | `string \| null` | No | — |
+| `SpaceId` | `string \| null` | No | — |
+| `TaskId` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `Type` | `string \| null` | No | — |
+
+
+
+---
+
+## takeResponsibilityForInterruptionBySpace
+
+`interruptions.takeResponsibilityForInterruptionBySpace`
+
+Allow the current user to take responsibility for this interruption.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.interruptions.takeResponsibilityForInterruptionBySpace({ spaceId: 'Spaces-1', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Created` | `string \| null` | No | — |
+| `DisplayName` | `string \| null` | No | — |
+| `EmailAddress` | `string \| null` | No | — |
+| `Id` | `string \| null` | No | — |
+| `Identities` | `Record<string, JsonValue>[] \| null` | No | — |
+| `IsActive` | `boolean \| null` | No | — |
+| `IsRequestor` | `boolean \| null` | No | — |
+| `IsService` | `boolean \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `ServiceAccountType` | `string \| null` | No | — |
+| `Username` | `string \| null` | No | — |
+
+
+
+---
+

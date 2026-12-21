@@ -3,35 +3,35 @@ import { z } from 'zod';
 const text = z.string(),
 	id = text.min(1);
 const page = <T extends z.ZodType>(item: T) =>
-	z.object({
+	z.looseObject({
 		Items: z.array(item),
 		TotalResults: z.number().nullish(),
 		ItemsPerPage: z.number().nullish(),
 		NumberOfPages: z.number().nullish(),
 	});
-const actionTemplateResource = z.object({
+const actionTemplateResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	Name: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const artifactResource = z.object({
+const artifactResource = z.looseObject({
 	Created: text.nullish(),
 	Id: text.nullish(),
 	ServerTaskId: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const certificateResource = z.object({
+const certificateResource = z.looseObject({
 	Id: text.nullish(),
 	Name: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const deploymentProcessResource = z.object({
+const deploymentProcessResource = z.looseObject({
 	Id: text.nullish(),
 	ProjectId: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const deploymentResource = z.object({
+const deploymentResource = z.looseObject({
 	ChannelId: text.nullish(),
 	Created: text.nullish(),
 	EnvironmentId: text.nullish(),
@@ -43,7 +43,7 @@ const deploymentResource = z.object({
 	TaskId: text.nullish(),
 	TenantId: text.nullish(),
 });
-const machineResource = z.object({
+const machineResource = z.looseObject({
 	Architecture: text.nullish(),
 	HealthStatus: text.nullish(),
 	Id: text.nullish(),
@@ -55,65 +55,65 @@ const machineResource = z.object({
 	Slug: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const environmentResource = z.object({
+const environmentResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	Name: text.nullish(),
 	Slug: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const feedResource = z.object({
+const feedResource = z.looseObject({
 	Id: text.nullish(),
 	Name: text.nullish(),
 	Slug: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const interruptionResource = z.object({
+const interruptionResource = z.looseObject({
 	Created: text.nullish(),
 	Id: text.nullish(),
 	SpaceId: text.nullish(),
 	TaskId: text.nullish(),
 });
-const libraryVariableSetResource = z.object({
+const libraryVariableSetResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	Name: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const lifecycleResource = z.object({
+const lifecycleResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	Name: text.nullish(),
 	Slug: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const machinePolicyResource = z.object({
+const machinePolicyResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	IsDefault: z.boolean().nullish(),
 	Name: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const packageFromBuiltInFeedResource = z.object({
+const packageFromBuiltInFeedResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	PackageId: text.nullish(),
 	Version: text.nullish(),
 });
-const packageResource = z.object({
+const packageResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	PackageId: text.nullish(),
 	Version: text.nullish(),
 });
-const projectGroupResource = z.object({
+const projectGroupResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	Name: text.nullish(),
 	Slug: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const projectResource = z.object({
+const projectResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	IsDisabled: z.boolean().nullish(),
@@ -123,7 +123,7 @@ const projectResource = z.object({
 	Slug: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const projectTriggerResource = z.object({
+const projectTriggerResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	IsDisabled: z.boolean().nullish(),
@@ -131,7 +131,7 @@ const projectTriggerResource = z.object({
 	ProjectId: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const releaseResource = z.object({
+const releaseResource = z.looseObject({
 	Assembled: text.nullish(),
 	ChannelId: text.nullish(),
 	Id: text.nullish(),
@@ -139,7 +139,7 @@ const releaseResource = z.object({
 	SpaceId: text.nullish(),
 	Version: text.nullish(),
 });
-const runbookRunResource = z.object({
+const runbookRunResource = z.looseObject({
 	Created: text.nullish(),
 	EnvironmentId: text.nullish(),
 	Id: text.nullish(),
@@ -151,7 +151,7 @@ const runbookRunResource = z.object({
 	TaskId: text.nullish(),
 	TenantId: text.nullish(),
 });
-const runbookResource = z.object({
+const runbookResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	Name: text.nullish(),
@@ -159,7 +159,7 @@ const runbookResource = z.object({
 	Slug: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const runbookSnapshotResource = z.object({
+const runbookSnapshotResource = z.looseObject({
 	Assembled: text.nullish(),
 	Id: text.nullish(),
 	Name: text.nullish(),
@@ -167,20 +167,20 @@ const runbookSnapshotResource = z.object({
 	RunbookId: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const spaceResource = z.object({
+const spaceResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	IsDefault: z.boolean().nullish(),
 	Name: text.nullish(),
 	Slug: text.nullish(),
 });
-const tagSetResource = z.object({
+const tagSetResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	Name: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const taskResource = z.object({
+const taskResource = z.looseObject({
 	Completed: text.nullish(),
 	Description: text.nullish(),
 	Id: text.nullish(),
@@ -190,14 +190,14 @@ const taskResource = z.object({
 	SpaceId: text.nullish(),
 	State: text.nullish(),
 });
-const teamResource = z.object({
+const teamResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	Name: text.nullish(),
 	Slug: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const tenantResource = z.object({
+const tenantResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	IsDisabled: z.boolean().nullish(),
@@ -205,13 +205,13 @@ const tenantResource = z.object({
 	Slug: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const userResource = z.object({
+const userResource = z.looseObject({
 	Created: text.nullish(),
 	Id: text.nullish(),
 	IsActive: z.boolean().nullish(),
 	IsService: z.boolean().nullish(),
 });
-const workerPoolResource = z.object({
+const workerPoolResource = z.looseObject({
 	Description: text.nullish(),
 	Id: text.nullish(),
 	IsDefault: z.boolean().nullish(),
@@ -219,7 +219,7 @@ const workerPoolResource = z.object({
 	Slug: text.nullish(),
 	SpaceId: text.nullish(),
 });
-const workerResource = z.object({
+const workerResource = z.looseObject({
 	Architecture: text.nullish(),
 	HealthStatus: text.nullish(),
 	Id: text.nullish(),
@@ -232,10 +232,2595 @@ const workerResource = z.object({
 	SpaceId: text.nullish(),
 });
 
+const numeric = z.union([z.number(), z.string()]);
+
+const jsonValue = z.json();
+const jsonObject = z.record(z.string(), jsonValue);
+const responseAccountResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateAccountCommand = z.looseObject({
+	Description: z.string().optional(),
+	Details: jsonObject,
+	EnvironmentIds: z.array(z.string()).optional(),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	TenantedDeploymentParticipation: z.string().optional(),
+	TenantIds: z.array(z.string()).optional(),
+	TenantTags: z.array(z.string()).optional(),
+});
+const responseAccountResource = z.looseObject({
+	AccountType: z.string().nullish(),
+	Description: z.string().nullish(),
+	EnvironmentIds: z.array(z.string()).nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	Slug: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	TenantedDeploymentParticipation: z.string().nullish(),
+	TenantIds: z.array(z.string()).nullish(),
+	TenantTags: z.array(z.string()).nullish(),
+});
+const requestModifyAccountCommand = z.looseObject({
+	AccountId: z.string(),
+	Description: z.string().optional(),
+	Details: jsonObject,
+	EnvironmentIds: z.array(z.string()).optional(),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	TenantedDeploymentParticipation: z.string().optional(),
+	TenantIds: z.array(z.string()).optional(),
+	TenantTags: z.array(z.string()).optional(),
+});
+const responseAccountUsageResource = z.looseObject({
+	CommonTenantVariables: z.array(jsonObject).nullish(),
+	DeploymentProcesses: z.array(jsonObject).nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LibraryVariableSets: z.array(jsonObject).nullish(),
+	Links: jsonObject.nullish(),
+	ProjectTenantVariables: z.array(jsonObject).nullish(),
+	ProjectVariableSets: z.array(jsonObject).nullish(),
+	Releases: z.array(jsonObject).nullish(),
+	RunbookProcesses: z.array(jsonObject).nullish(),
+	RunbookSnapshots: z.array(jsonObject).nullish(),
+	Targets: z.array(jsonObject).nullish(),
+});
+const requestCreateActionTemplateCommand = z.looseObject({
+	ActionType: z.string(),
+	CommunityActionTemplateId: z.string().optional(),
+	Description: z.string().optional(),
+	GitDependencies: z.array(jsonObject).optional(),
+	Name: z.string(),
+	Packages: z.array(jsonObject).optional(),
+	Parameters: z.array(jsonObject).optional(),
+	Properties: jsonObject.optional(),
+	SpaceId: z.string(),
+	Version: z.number().int().min(0).max(2147483647).optional(),
+});
+const responseActionTemplateResource = z.looseObject({
+	ActionType: z.string().nullish(),
+	CommunityActionTemplateId: z.string().nullish(),
+	Description: z.string().nullish(),
+	GitDependencies: z.array(jsonObject).nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	Packages: z.array(jsonObject).nullish(),
+	Parameters: z.array(jsonObject).nullish(),
+	Properties: jsonObject.nullish(),
+	SpaceId: z.string().nullish(),
+	Version: numeric.nullish(),
+});
+const requestModifyActionTemplateCommand = z.looseObject({
+	Description: z.string().optional(),
+	GitDependencies: z.array(jsonObject).optional(),
+	Id: z.string(),
+	Name: z.string(),
+	Packages: z.array(jsonObject).optional(),
+	Parameters: z.array(jsonObject).optional(),
+	Properties: jsonObject.optional(),
+	SpaceId: z.string(),
+});
+const requestUpdateActionTemplateActionsCommand = z.looseObject({
+	ActionIdsByProcessId: jsonObject.optional(),
+	ActionsToUpdate: z.array(jsonObject),
+	DefaultPropertyValues: jsonObject.optional(),
+	Id: z.string(),
+	Overrides: jsonObject.optional(),
+	SpaceId: z.string(),
+	Version: z.number().int(),
+});
+const responseGetActionTemplateByIdResponse = z.looseObject({
+	ActionTemplate: jsonObject.nullish(),
+});
+const responseApprovalRuleResourcePaginatedCollection = z.looseObject({
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateApprovalRuleCommand = z.looseObject({
+	AllowSelfApproval: z.boolean().optional(),
+	ApprovingTeamIds: z.array(z.string()).optional(),
+	ApprovingUserIds: z.array(z.string()).optional(),
+	DeploymentApprovalStrategy: z.string().optional(),
+	Description: z.string().optional(),
+	IdScopes: z.array(jsonObject).optional(),
+	IsDisabled: z.boolean().optional(),
+	MinimumApproversRequired: z.number().int().min(1).max(100).optional(),
+	Name: z.string(),
+	ScopingStrategy: z.string().optional(),
+	SpaceId: z.string(),
+	TagScopes: z.array(jsonObject).optional(),
+	TenantApprovalStrategy: z.string().optional(),
+});
+const responseApprovalRuleResource = z.looseObject({
+	AllowSelfApproval: z.boolean().nullish(),
+	ApprovingTeamIds: z.array(z.string()).nullish(),
+	ApprovingUserIds: z.array(z.string()).nullish(),
+	DeploymentApprovalStrategy: z.string().nullish(),
+	Description: z.string().nullish(),
+	Id: z.string().nullish(),
+	IdScopes: z.array(jsonObject).nullish(),
+	IsDisabled: z.boolean().nullish(),
+	MinimumApproversRequired: numeric.nullish(),
+	Name: z.string().nullish(),
+	ScopingStrategy: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	TagScopes: z.array(jsonObject).nullish(),
+	TenantApprovalStrategy: z.string().nullish(),
+});
+const requestModifyApprovalRuleCommand = z.looseObject({
+	AllowSelfApproval: z.boolean().optional(),
+	ApprovingTeamIds: z.array(z.string()).optional(),
+	ApprovingUserIds: z.array(z.string()).optional(),
+	DeploymentApprovalStrategy: z.string().optional(),
+	Description: z.string().optional(),
+	Id: z.string(),
+	IdScopes: z.array(jsonObject).optional(),
+	IsDisabled: z.boolean().optional(),
+	MinimumApproversRequired: z.number().int().min(1).max(100).optional(),
+	Name: z.string(),
+	ScopingStrategy: z.string().optional(),
+	SpaceId: z.string(),
+	TagScopes: z.array(jsonObject).optional(),
+	TenantApprovalStrategy: z.string().optional(),
+});
+const requestCreateApprovalCommand = z.looseObject({
+	ApprovalGroupId: z.string().optional(),
+	Notes: z.string(),
+	ServerTaskApprovalId: z.string(),
+	SpaceId: z.string(),
+	Status: z.string(),
+});
+const responseApprovalResource = z.looseObject({
+	ApprovalGroupId: z.string().nullish(),
+	ApproverActorType: z.string().nullish(),
+	ApproverDisplayName: z.string().nullish(),
+	ApproverEmailAddress: z.string().nullish(),
+	ApproverUsername: z.string().nullish(),
+	Id: z.string().nullish(),
+	Name: z.string().nullish(),
+	Notes: z.string().nullish(),
+	ServerTaskApprovalId: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	Status: z.string().nullish(),
+	UserId: z.string().nullish(),
+});
+const requestCreateArtifactCommand = z.looseObject({
+	Filename: z.string(),
+	LogCorrelationId: z.string().optional(),
+	ServerTaskId: z.string(),
+	Source: z.string().optional(),
+	SpaceId: z.string(),
+});
+const responseArtifactResource = z.looseObject({
+	Created: z.string().nullish(),
+	Filename: z.string().nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	LogCorrelationId: z.string().nullish(),
+	ServerTaskId: z.string().nullish(),
+	Source: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+});
+const responseOctopusPackageVersionBuildInformationMappedResourceCollection =
+	z.looseObject({
+		Id: z.string().nullish(),
+		Items: z.array(jsonObject).nullish(),
+		ItemsPerPage: numeric.nullish(),
+		ItemType: z.string().nullish(),
+		LastModifiedBy: z.string().nullish(),
+		LastModifiedOn: z.string().nullish(),
+		LastPageNumber: numeric.nullish(),
+		Links: jsonObject.nullish(),
+		NumberOfPages: numeric.nullish(),
+		TotalResults: numeric.nullish(),
+	});
+const requestCreateBuildInformationCommand = z.looseObject({
+	OctopusBuildInformation: jsonObject,
+	OverwriteMode: z
+		.enum(['FailIfExists', 'OverwriteExisting', 'IgnoreIfExists'])
+		.optional(),
+	PackageId: z.string(),
+	Replace: z.boolean().optional(),
+	SpaceId: z.string(),
+	Version: z.string(),
+});
+const responseOctopusPackageVersionBuildInformationMappedResource =
+	z.looseObject({
+		Branch: z.string().nullish(),
+		BuildEnvironment: z.string().nullish(),
+		BuildNumber: z.string().nullish(),
+		BuildUrl: z.string().nullish(),
+		Commits: z.array(jsonObject).nullish(),
+		Created: z.string().nullish(),
+		Id: z.string().nullish(),
+		IncompleteDataWarning: z.string().nullish(),
+		IssueTrackerName: z.string().nullish(),
+		LastModifiedBy: z.string().nullish(),
+		LastModifiedOn: z.string().nullish(),
+		Links: jsonObject.nullish(),
+		PackageId: z.string().nullish(),
+		VcsCommitNumber: z.string().nullish(),
+		VcsCommitUrl: z.string().nullish(),
+		VcsRoot: z.string().nullish(),
+		VcsType: z.string().nullish(),
+		Version: z.string().nullish(),
+		WorkItems: z.array(jsonObject).nullish(),
+	});
+const requestBulkDeleteBuildInformationCommand = z.looseObject({
+	Ids: z.array(z.string()),
+	SpaceId: z.string(),
+});
+const requestCreateCertificateCommand = z.looseObject({
+	CertificateData: jsonObject,
+	EnvironmentIds: z.array(z.string()).optional(),
+	Name: z.string(),
+	Notes: z.string().optional(),
+	Password: jsonObject.optional(),
+	SpaceId: z.string(),
+	TenantedDeploymentParticipation: z
+		.enum(['Untenanted', 'TenantedOrUntenanted', 'Tenanted'])
+		.optional(),
+	TenantIds: z.array(z.string()).optional(),
+	TenantTags: z.array(z.string()).optional(),
+});
+const responseCertificateResource = z.looseObject({
+	Archived: z.string().nullish(),
+	CertificateChain: z.array(jsonObject).nullish(),
+	CertificateData: jsonObject.nullish(),
+	CertificateDataFormat: z.string().nullish(),
+	EnvironmentIds: z.array(z.string()).nullish(),
+	Id: z.string().nullish(),
+	IsExpired: z.boolean().nullish(),
+	IssuerCommonName: z.string().nullish(),
+	IssuerDistinguishedName: z.string().nullish(),
+	IssuerOrganization: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	NotAfter: z.string().nullish(),
+	NotBefore: z.string().nullish(),
+	Notes: z.string().nullish(),
+	ReplacedBy: z.string().nullish(),
+	SelfSigned: z.boolean().nullish(),
+	SerialNumber: z.string().nullish(),
+	SignatureAlgorithmName: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	SubjectAlternativeNames: z.array(z.string()).nullish(),
+	SubjectCommonName: z.string().nullish(),
+	SubjectDistinguishedName: z.string().nullish(),
+	SubjectOrganization: z.string().nullish(),
+	TenantedDeploymentParticipation: z.string().nullish(),
+	TenantIds: z.array(z.string()).nullish(),
+	TenantTags: z.array(z.string()).nullish(),
+	Thumbprint: z.string().nullish(),
+	Version: numeric.nullish(),
+});
+const requestCreateSelfSignedCertificateCommand = z.looseObject({
+	EnvironmentIds: z.array(z.string()).optional(),
+	Name: z.string(),
+	Notes: z.string().optional(),
+	Password: jsonObject.optional(),
+	SelfSignedCertificateCurve: z.string().optional(),
+	SpaceId: z.string(),
+	SubjectCommonName: z.string().optional(),
+	SubjectOrganization: z.string().optional(),
+	TenantedDeploymentParticipation: z
+		.enum(['Untenanted', 'TenantedOrUntenanted', 'Tenanted'])
+		.optional(),
+	TenantIds: z.array(z.string()).optional(),
+	TenantTags: z.array(z.string()).optional(),
+});
+const responseCertificateResourcePaginatedCollection = z.looseObject({
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestModifyCertificateCommand = z.looseObject({
+	EnvironmentIds: z.array(z.string()).optional(),
+	Id: z.string(),
+	Name: z.string(),
+	Notes: z.string().optional(),
+	SpaceId: z.string(),
+	TenantedDeploymentParticipation: z
+		.enum(['Untenanted', 'TenantedOrUntenanted', 'Tenanted'])
+		.optional(),
+	TenantIds: z.array(z.string()).optional(),
+	TenantTags: z.array(z.string()).optional(),
+});
+const requestReplaceCertificateCommand = z.looseObject({
+	CertificateData: z.string(),
+	Id: z.string(),
+	Password: z.string().optional(),
+	SpaceId: z.string(),
+});
+const responseCertificateUsageResource = z.looseObject({
+	DeploymentTargetUsages: z.array(jsonObject).nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LibraryVariableSetUsages: z.array(jsonObject).nullish(),
+	Links: jsonObject.nullish(),
+	ProjectUsages: z.array(jsonObject).nullish(),
+	TenantUsages: z.array(jsonObject).nullish(),
+});
+const requestCreateChannelCommand = z.looseObject({
+	AutomaticEphemeralEnvironmentDeployments: z.boolean().optional(),
+	CustomFieldDefinitions: z.array(jsonObject).optional(),
+	Description: z.string().optional(),
+	EphemeralEnvironmentNameTemplate: z.string().optional(),
+	GitReferenceRules: z.array(z.string()).optional(),
+	GitResourceRules: z.array(jsonObject).optional(),
+	IsDefault: z.boolean().optional(),
+	LifecycleId: z.string().optional(),
+	Name: z.string(),
+	ParentEnvironmentId: z.string().optional(),
+	ProjectId: z.string(),
+	Rules: z.array(jsonObject).optional(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	TenantTags: z.array(z.string()).optional(),
+	Type: z.string().optional(),
+});
+const responseChannelResource = z.looseObject({
+	AutomaticEphemeralEnvironmentDeployments: z.boolean().nullish(),
+	CustomFieldDefinitions: z.array(jsonObject).nullish(),
+	Description: z.string().nullish(),
+	EphemeralEnvironmentNameTemplate: z.string().nullish(),
+	GitReferenceRules: z.array(z.string()).nullish(),
+	GitResourceRules: z.array(jsonObject).nullish(),
+	Id: z.string().nullish(),
+	IsDefault: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LifecycleId: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	ParentEnvironmentId: z.string().nullish(),
+	ProjectId: z.string().nullish(),
+	Rules: z.array(jsonObject).nullish(),
+	Slug: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	TenantTags: z.array(z.string()).nullish(),
+	Type: z.string().nullish(),
+});
+const responseTestChannelVersionRulesResponse = z.looseObject({
+	Errors: z.array(z.string()).nullish(),
+	SatisfiesPreReleaseTag: z.boolean().nullish(),
+	SatisfiesVersionRange: z.boolean().nullish(),
+});
+const responseTestChannelVersionRulesResponseV1 = z.looseObject({
+	Errors: z.array(z.string()).nullish(),
+	SatisfiesPreReleaseTag: z.boolean().nullish(),
+	SatisfiesVersionRange: z.boolean().nullish(),
+	SatisfiesVersionTagRegex: z.boolean().nullish(),
+});
+const requestModifyChannelCommand = z.looseObject({
+	AutomaticEphemeralEnvironmentDeployments: z.boolean().optional(),
+	CustomFieldDefinitions: z.array(jsonObject).optional(),
+	Description: z.string().optional(),
+	EphemeralEnvironmentNameTemplate: z.string().optional(),
+	GitReferenceRules: z.array(z.string()).optional(),
+	GitResourceRules: z.array(jsonObject).optional(),
+	Id: z.string(),
+	IsDefault: z.boolean().optional(),
+	LifecycleId: z.string().optional(),
+	Name: z.string(),
+	ParentEnvironmentId: z.string().optional(),
+	ProjectId: z.string(),
+	Rules: z.array(jsonObject).optional(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	TenantTags: z.array(z.string()).optional(),
+});
+const responseChannelResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const responseDashboardResource = z.looseObject({
+	Environments: z.array(jsonObject).nullish(),
+	Id: z.string().nullish(),
+	IsFiltered: z.boolean().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	ProjectGroups: z.array(jsonObject).nullish(),
+	ProjectLimit: numeric.nullish(),
+	Projects: z.array(jsonObject).nullish(),
+	Tenants: z.array(jsonObject).nullish(),
+});
+const responseDashboardConfigurationResource = z.looseObject({
+	HideInactiveProjects: z.boolean().nullish(),
+	Id: z.string().nullish(),
+	IncludedEnvironmentIds: z.array(z.string()).nullish(),
+	IncludedEnvironmentTags: z.array(z.string()).nullish(),
+	IncludedProjectGroupIds: z.array(z.string()).nullish(),
+	IncludedProjectIds: z.array(z.string()).nullish(),
+	IncludedProjectTags: z.array(z.string()).nullish(),
+	IncludedTenantIds: z.array(z.string()).nullish(),
+	IncludedTenantTags: z.array(z.string()).nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	ProjectLimit: numeric.nullish(),
+	SpaceId: z.string().nullish(),
+});
+const requestModifyDashboardConfigurationCommand = z.looseObject({
+	HideInactiveProjects: z.boolean().optional(),
+	IncludedEnvironmentIds: z.array(z.string()).optional(),
+	IncludedEnvironmentTags: z.array(z.string()).optional(),
+	IncludedProjectGroupIds: z.array(z.string()).optional(),
+	IncludedProjectIds: z.array(z.string()).optional(),
+	IncludedProjectTags: z.array(z.string()).optional(),
+	IncludedTenantIds: z.array(z.string()).optional(),
+	IncludedTenantTags: z.array(z.string()).optional(),
+	ProjectLimit: z.number().int().optional(),
+	SpaceId: z.string(),
+});
+const requestCreateDeploymentFreezeOverrideCommand = z.looseObject({
+	CreateDeploymentCommand: jsonObject,
+	FreezeIds: z.array(z.string()),
+	Reason: z.string(),
+	SpaceId: z.string(),
+});
+const responseCreateDeploymentFreezeOverrideResponse = z.looseObject({
+	Deployment: jsonObject.nullish(),
+});
+const responseReleaseTemplateResource = z.looseObject({
+	DeploymentProcessId: z.string().nullish(),
+	GitResources: z.array(jsonObject).nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastReleaseVersion: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	NextVersionIncrement: z.string().nullish(),
+	Packages: z.array(jsonObject).nullish(),
+	VersioningPackageReferenceName: z.string().nullish(),
+	VersioningPackageStepName: z.string().nullish(),
+});
+const responseDeploymentProcessResource = z.looseObject({
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastSnapshotId: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	ProjectId: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	Steps: z.array(jsonObject).nullish(),
+	Version: numeric.nullish(),
+});
+const requestModifyDeploymentProcessInDatabaseCommand = z.looseObject({
+	ChangeDescription: z.string().optional(),
+	LastSnapshotId: z.string().optional(),
+	ProjectId: z.string(),
+	SpaceId: z.string(),
+	Steps: z.array(jsonObject),
+	Version: z.number().int(),
+});
+const requestCreateDeploymentCommand = z.looseObject({
+	ChangeRequestSettings: z.array(jsonObject).optional(),
+	Changes: z.array(jsonObject).optional(),
+	ChangesMarkdown: z.string().optional(),
+	ChannelId: z.string().optional(),
+	Comments: z.string().optional(),
+	Created: z.string().optional(),
+	DebugMode: z.string().optional(),
+	DeployedBy: z.string().optional(),
+	DeployedByActorType: z
+		.enum(['Unknown', 'System', 'User', 'Agent', 'ServiceAccount'])
+		.optional(),
+	DeployedById: z.string().optional(),
+	DeployedToMachineIds: z.array(z.string()).optional(),
+	DeploymentProcessId: z.string().optional(),
+	EnvironmentId: z.string(),
+	ExcludedMachineIds: z.array(z.string()).optional(),
+	ExcludedTargetTagIds: z.array(z.string()).optional(),
+	ExecutionPlanLogContext: jsonObject.optional(),
+	FailTargetDiscovery: z.boolean().optional(),
+	FailureEncountered: z.boolean().optional(),
+	ForcePackageDownload: z.boolean().optional(),
+	ForcePackageRedeployment: z.boolean().optional(),
+	FormValues: jsonObject.optional(),
+	Id: z.string().optional(),
+	LastModifiedBy: z.string().optional(),
+	LastModifiedOn: z.string().optional(),
+	Links: jsonObject.optional(),
+	ManifestVariableSetId: z.string().optional(),
+	Name: z.string().optional(),
+	Priority: z.string().optional(),
+	ProjectId: z.string().optional(),
+	QueueTime: z.string().optional(),
+	QueueTimeExpiry: z.string().optional(),
+	ReleaseId: z.string(),
+	SkipActions: z.array(z.string()).optional(),
+	SpaceId: z.string().optional(),
+	SpecificMachineIds: z.array(z.string()).optional(),
+	SpecificTargetTagIds: z.array(z.string()).optional(),
+	TaskId: z.string().optional(),
+	TenantId: z.string().optional(),
+	TentacleRetentionPeriod: jsonObject.optional(),
+	UseGuidedFailure: z.boolean().optional(),
+});
+const responseCreateDeploymentResponse = z.looseObject({
+	Deployment: jsonObject.nullish(),
+});
+const responseDeploymentSettingsResource = z.looseObject({
+	CancelQueuedTasks: z.boolean().nullish(),
+	CancelRunningTasks: z.boolean().nullish(),
+	ConnectivityPolicy: jsonObject.nullish(),
+	DefaultGuidedFailureMode: z.string().nullish(),
+	DefaultToSkipIfAlreadyInstalled: z.boolean().nullish(),
+	DeploymentChangesTemplate: z.string().nullish(),
+	FailTargetDiscovery: z.boolean().nullish(),
+	ForcePackageDownload: z.boolean().nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	ProjectId: z.string().nullish(),
+	ReleaseNotesTemplate: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	VersioningStrategy: jsonObject.nullish(),
+});
+const requestModifyDeploymentSettingsInDatabaseCommand = z.looseObject({
+	CancelQueuedTasks: z.boolean().optional(),
+	CancelRunningTasks: z.boolean().optional(),
+	ChangeDescription: z.string().optional(),
+	ConnectivityPolicy: jsonObject.optional(),
+	DefaultGuidedFailureMode: z
+		.enum(['EnvironmentDefault', 'Off', 'On'])
+		.optional(),
+	DefaultToSkipIfAlreadyInstalled: z.boolean().optional(),
+	DeploymentChangesTemplate: z.string().optional(),
+	FailTargetDiscovery: z.boolean().optional(),
+	ForcePackageDownload: z.boolean().optional(),
+	ProjectId: z.string(),
+	ReleaseNotesTemplate: z.string().optional(),
+	SpaceId: z.string(),
+	VersioningStrategy: jsonObject.optional(),
+});
+const requestCreateDeploymentTargetCommand = z.looseObject({
+	Endpoint: jsonObject.optional(),
+	EnvironmentIds: z.array(z.string()),
+	IsDisabled: z.boolean().optional(),
+	MachinePolicyId: z.string().optional(),
+	Name: z.string(),
+	Roles: z.array(z.string()),
+	SkipInitialHealthCheck: z.boolean().optional(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	TenantedDeploymentParticipation: z
+		.enum(['Untenanted', 'TenantedOrUntenanted', 'Tenanted'])
+		.optional(),
+	TenantIds: z.array(z.string()).optional(),
+	TenantTags: z.array(z.string()).optional(),
+	Thumbprint: z.string().optional(),
+	Uri: z.string().optional(),
+});
+const responseMachineResource = z.looseObject({
+	Architecture: z.string().nullish(),
+	Endpoint: jsonObject.nullish(),
+	EnvironmentIds: z.array(z.string()).nullish(),
+	HasLatestCalamari: z.boolean().nullish(),
+	HealthStatus: z.string().nullish(),
+	Id: z.string().nullish(),
+	IsDisabled: z.boolean().nullish(),
+	IsInProcess: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	MachinePolicyId: z.string().nullish(),
+	Name: z.string().nullish(),
+	OperatingSystem: z.string().nullish(),
+	OperatingSystemVersion: z.string().nullish(),
+	Roles: z.array(z.string()).nullish(),
+	ShellName: z.string().nullish(),
+	ShellVersion: z.string().nullish(),
+	SkipInitialHealthCheck: z.boolean().nullish(),
+	Slug: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	StatusSummary: z.string().nullish(),
+	TenantedDeploymentParticipation: z.string().nullish(),
+	TenantIds: z.array(z.string()).nullish(),
+	TenantTags: z.array(z.string()).nullish(),
+	Thumbprint: z.string().nullish(),
+	Uri: z.string().nullish(),
+});
+const responseGetAllDeploymentTargetsResponse = z.looseObject({
+	DeploymentTargets: z.array(jsonObject).nullish(),
+});
+const responseGetDeploymentTargetsSummaryResponse = z.looseObject({
+	DeploymentTargetTypeSummaries: z.array(jsonObject).nullish(),
+	MachineHealthStatusSummaries: jsonObject.nullish(),
+	TotalDisabledMachines: numeric.nullish(),
+	TotalMachines: numeric.nullish(),
+});
+const responseGetDeploymentTargetsResponseV2 = z.looseObject({
+	DeploymentTargets: jsonObject.nullish(),
+	TargetCountPerHealthStatus: jsonObject.nullish(),
+});
+const responseLatestProjectDeploymentPaginatedCollection = z.looseObject({
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const responseTaskResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestModifyDeploymentTargetCommand = z.looseObject({
+	Endpoint: jsonObject.optional(),
+	EnvironmentIds: z.array(z.string()),
+	IsDisabled: z.boolean().optional(),
+	MachineId: z.string(),
+	MachinePolicyId: z.string().optional(),
+	Name: z.string(),
+	Roles: z.array(z.string()),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	TenantedDeploymentParticipation: z
+		.enum(['Untenanted', 'TenantedOrUntenanted', 'Tenanted'])
+		.optional(),
+	TenantIds: z.array(z.string()).optional(),
+	TenantTags: z.array(z.string()).optional(),
+	Thumbprint: z.string().optional(),
+	Uri: z.string().optional(),
+});
+const responseGetVariablesScopedToSingleDeploymentTargetResponse =
+	z.looseObject({ Resource: jsonObject.nullish() });
+const responseGetDeploymentTargetTagsResponse = z.looseObject({
+	Count: numeric.nullish(),
+	DeploymentTargetTags: z.array(jsonObject).nullish(),
+});
+const requestCreateDeploymentTargetTagCommand = z.looseObject({
+	SpaceId: z.string(),
+	Tag: z.string(),
+});
+const responseCreateDeploymentTargetTagResponse = z.looseObject({
+	SpaceId: z.string().nullish(),
+	Tag: z.string().nullish(),
+});
+const responseGetDeploymentTargetTagByTagResponse = z.looseObject({
+	SpaceId: z.string().nullish(),
+	Tag: z.string().nullish(),
+});
+const requestCreateEnvironmentCommand = z.looseObject({
+	AllowDynamicInfrastructure: z.boolean().optional(),
+	Description: z.string().optional(),
+	EnvironmentTags: z.array(z.string()).optional(),
+	ExtensionSettings: z.array(jsonObject).optional(),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SortOrder: z.number().int().optional(),
+	SpaceId: z.string(),
+	UseGuidedFailure: z.boolean().optional(),
+});
+const responseEnvironmentResource = z.looseObject({
+	AllowDynamicInfrastructure: z.boolean().nullish(),
+	Description: z.string().nullish(),
+	EnvironmentTags: z.array(z.string()).nullish(),
+	ExtensionSettings: z.array(jsonObject).nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	Slug: z.string().nullish(),
+	SortOrder: numeric.nullish(),
+	SpaceId: z.string().nullish(),
+	UseGuidedFailure: z.boolean().nullish(),
+});
+const responseGetAllEnvironmentsResponse = z.looseObject({
+	Environments: z.array(jsonObject).nullish(),
+});
+const responseEnvironmentsSummaryResource = z.looseObject({
+	DeploymentTargetSummaries: jsonObject.nullish(),
+	EnvironmentSummaries: z.array(jsonObject).nullish(),
+	MachineEndpointSummaries: jsonObject.nullish(),
+	MachineHealthStatusSummaries: jsonObject.nullish(),
+	MachineIdsForCalamariUpgrade: z.array(z.string()).nullish(),
+	MachineIdsForTentacleUpgrade: z.array(z.string()).nullish(),
+	MachineTenantSummaries: jsonObject.nullish(),
+	MachineTenantTagSummaries: jsonObject.nullish(),
+	TentacleUpgradesRequired: z.boolean().nullish(),
+	TotalDisabledMachines: numeric.nullish(),
+	TotalMachines: numeric.nullish(),
+});
+const responseGetEnvironmentsSummaryResponseV2 = z.looseObject({
+	DeploymentTargetSummaries: jsonObject.nullish(),
+	EnvironmentSummaries: z.array(jsonObject).nullish(),
+	MachineEndpointSummaries: jsonObject.nullish(),
+	MachineHealthStatusSummaries: jsonObject.nullish(),
+	MachineIdsForCalamariUpgrade: z.array(z.string()).nullish(),
+	MachineTenantSummaries: jsonObject.nullish(),
+	MachineTenantTagSummaries: jsonObject.nullish(),
+	TentacleUpgradesRequired: z.boolean().nullish(),
+	TotalDisabledMachines: numeric.nullish(),
+	TotalMachines: numeric.nullish(),
+});
+const responseGetEnvironmentsResponse = z.looseObject({
+	Environments: jsonObject.nullish(),
+});
+const responseBaseEnvironmentV2ResourcePaginatedCollection = z.looseObject({
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestModifyEnvironmentCommand = z.looseObject({
+	AllowDynamicInfrastructure: z.boolean().optional(),
+	Description: z.string().optional(),
+	EnvironmentId: z.string(),
+	EnvironmentTags: z.array(z.string()).optional(),
+	ExtensionSettings: z.array(jsonObject).optional(),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SortOrder: z.number().int().optional(),
+	SpaceId: z.string(),
+	UseGuidedFailure: z.boolean().optional(),
+});
+const responseVariablesScopedToDocumentResource = z.looseObject({
+	HasUnauthorizedLibraryVariableSetVariables: z.boolean().nullish(),
+	HasUnauthorizedProjectVariables: z.boolean().nullish(),
+	VariableMap: jsonObject.nullish(),
+});
+const responseMachineResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const responseBaseEnvironmentV2Resource = z.looseObject({
+	Description: z.string().nullish(),
+	EnvironmentTags: z.array(z.string()).nullish(),
+	Id: z.string().nullish(),
+	Name: z.string().nullish(),
+	Slug: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	Type: z.string().nullish(),
+});
+const responseEventResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const responseEventResource = z.looseObject({
+	Actor: z.string().nullish(),
+	ActorOAuthClient: jsonObject.nullish(),
+	ActorType: z.string().nullish(),
+	Category: z.string().nullish(),
+	ChangeDetails: jsonObject.nullish(),
+	Comments: z.string().nullish(),
+	Details: z.string().nullish(),
+	Id: z.string().nullish(),
+	IdentityEstablishedWith: z.string().nullish(),
+	IpAddress: z.string().nullish(),
+	IsService: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Message: z.string().nullish(),
+	MessageHtml: z.string().nullish(),
+	MessageReferences: z.array(jsonObject).nullish(),
+	Occurred: z.string().nullish(),
+	OnBehalfOf: z.string().nullish(),
+	RelatedDocumentIds: z.array(z.string()).nullish(),
+	ServiceAccountType: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	UserAgent: z.string().nullish(),
+	UserId: z.string().nullish(),
+	Username: z.string().nullish(),
+});
+const requestCreateFeedCommand = z.looseObject({
+	ClientVersion: jsonObject.optional(),
+	FeedType: z.enum([
+		'None',
+		'NuGet',
+		'Docker',
+		'Maven',
+		'OctopusProject',
+		'GitHub',
+		'Helm',
+		'OciRegistry',
+		'AwsElasticContainerRegistry',
+		'BuiltIn',
+		'S3',
+		'AzureContainerRegistry',
+		'GoogleContainerRegistry',
+		'ArtifactoryGeneric',
+		'Npm',
+		'GcsStorage',
+		'PyPi',
+	]),
+	Name: z.string(),
+	PackageAcquisitionLocationOptions: z
+		.array(z.enum(['Server', 'ExecutionTarget', 'NotAcquired']))
+		.optional(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+});
+const responseFeedResource = z.looseObject({
+	FeedType: z.string().nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	PackageAcquisitionLocationOptions: z.array(z.string()).nullish(),
+	Slug: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+});
+const responseBuiltInFeedStatsResource = z.looseObject({
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	TotalPackages: numeric.nullish(),
+});
+const requestModifyFeedCommand = z.looseObject({
+	ClientVersion: jsonObject.optional(),
+	FeedType: z.enum([
+		'None',
+		'NuGet',
+		'Docker',
+		'Maven',
+		'OctopusProject',
+		'GitHub',
+		'Helm',
+		'OciRegistry',
+		'AwsElasticContainerRegistry',
+		'BuiltIn',
+		'S3',
+		'AzureContainerRegistry',
+		'GoogleContainerRegistry',
+		'ArtifactoryGeneric',
+		'Npm',
+		'GcsStorage',
+		'PyPi',
+	]),
+	Id: z.string(),
+	Name: z.string(),
+	PackageAcquisitionLocationOptions: z
+		.array(z.enum(['Server', 'ExecutionTarget', 'NotAcquired']))
+		.optional(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+});
+const responseGetGitHubAppConnectionsResponse = z.looseObject({
+	Connections: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateGitHubAppConnectionCommand = z.looseObject({
+	InstallationId: z.string(),
+	RepositoryIds: z.array(z.string()),
+	SpaceId: z.string(),
+});
+const responseGetGitHubAppConnectionByIdResponse = z.looseObject({
+	Id: z.string().nullish(),
+	Installation: jsonObject.nullish(),
+	Repositories: z.array(jsonObject).nullish(),
+	SpaceId: z.string().nullish(),
+	Status: z.string().nullish(),
+	StatusUserMessage: z.string().nullish(),
+	UnknownRepositories: z.array(jsonObject).nullish(),
+});
+const requestModifyGitHubAppConnectionCommand = z.looseObject({
+	Id: z.string(),
+	RepositoryIds: z.array(z.string()),
+	SpaceId: z.string(),
+});
+const responseGetGitHubAppInstallationsForUserResponse = z.looseObject({
+	Installations: z.array(jsonObject).nullish(),
+});
+const responseInsightsReportResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateInsightsReportCommand = z.looseObject({
+	AllTenants: z.boolean().optional(),
+	ChannelIds: z.array(z.string()),
+	Description: z.string().optional(),
+	EnvironmentGroups: z.array(jsonObject),
+	Name: z.string(),
+	ProjectGroupIds: z.array(z.string()),
+	ProjectIds: z.array(z.string()),
+	SpaceId: z.string(),
+	TenantIds: z.array(z.string()),
+	TenantMode: z
+		.enum(['Untenanted', 'TenantedAndUntenanted', 'Tenanted'])
+		.optional(),
+	TenantTags: z.array(z.string()),
+	TimeZone: z.string(),
+});
+const responseInsightsReportResource = z.looseObject({
+	AllTenants: z.boolean().nullish(),
+	ChannelIds: z.array(z.string()).nullish(),
+	Description: z.string().nullish(),
+	EnvironmentGroups: z.array(jsonObject).nullish(),
+	IconColor: z.string().nullish(),
+	IconId: z.string().nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	ProjectGroupIds: z.array(z.string()).nullish(),
+	ProjectIds: z.array(z.string()).nullish(),
+	SpaceId: z.string().nullish(),
+	TenantIds: z.array(z.string()).nullish(),
+	TenantMode: z.string().nullish(),
+	TenantTags: z.array(z.string()).nullish(),
+	TimeZone: z.string().nullish(),
+});
+const responseCreateInsightsReportResponse = z.looseObject({
+	Report: jsonObject.nullish(),
+});
+const requestModifyInsightsReportCommand = z.looseObject({
+	AllTenants: z.boolean(),
+	ChannelIds: z.array(z.string()),
+	Description: z.string().optional(),
+	EnvironmentGroups: z.array(jsonObject),
+	Id: z.string(),
+	Name: z.string(),
+	ProjectGroupIds: z.array(z.string()),
+	ProjectIds: z.array(z.string()),
+	SpaceId: z.string(),
+	TenantIds: z.array(z.string()),
+	TenantMode: z.enum(['Untenanted', 'TenantedAndUntenanted', 'Tenanted']),
+	TenantTags: z.array(z.string()),
+	TimeZone: z.string(),
+});
+const responseUserResource = z.looseObject({
+	Created: z.string().nullish(),
+	DisplayName: z.string().nullish(),
+	EmailAddress: z.string().nullish(),
+	Id: z.string().nullish(),
+	Identities: z.array(jsonObject).nullish(),
+	IsActive: z.boolean().nullish(),
+	IsRequestor: z.boolean().nullish(),
+	IsService: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	ServiceAccountType: z.string().nullish(),
+	Username: z.string().nullish(),
+});
+const requestSubmitInterruptionCommand = z.looseObject({
+	Guidance: z.string().optional(),
+	Id: z.string(),
+	Instructions: z.string().optional(),
+	Notes: z.string().optional(),
+	Result: z.string().optional(),
+	SpaceId: z.string(),
+});
+const responseInterruptionResource = z.looseObject({
+	AgentResponsesPrevented: z.boolean().nullish(),
+	CanTakeResponsibility: z.boolean().nullish(),
+	CorrelationId: z.string().nullish(),
+	Created: z.string().nullish(),
+	Form: jsonObject.nullish(),
+	HasResponsibility: z.boolean().nullish(),
+	Id: z.string().nullish(),
+	IsLinkedToOtherInterruption: z.boolean().nullish(),
+	IsPending: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	PullRequests: z.array(jsonObject).nullish(),
+	RelatedDocumentIds: z.array(z.string()).nullish(),
+	ResponsibleTeamIds: z.array(z.string()).nullish(),
+	ResponsibleUserActor: z.string().nullish(),
+	ResponsibleUserActorType: z.string().nullish(),
+	ResponsibleUserId: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	TaskId: z.string().nullish(),
+	Title: z.string().nullish(),
+	Type: z.string().nullish(),
+});
+const requestCreateInvitationCommand = z.looseObject({
+	AddToTeamIds: z.array(z.string()),
+	SpaceId: z.string().optional(),
+});
+const responseInvitationResource = z.looseObject({
+	AddToTeamIds: z.array(z.string()).nullish(),
+	Expires: z.string().nullish(),
+	Id: z.string().nullish(),
+	InvitationCode: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	SpaceId: z.string().nullish(),
+});
+const requestCreateLibraryVariableSetsCommand = z.looseObject({
+	ContentType: z.enum(['Variables', 'ScriptModule']).optional(),
+	Description: z.string().optional(),
+	Name: z.string(),
+	SpaceId: z.string(),
+	Templates: z.array(jsonObject).optional(),
+});
+const responseLibraryVariableSetResource = z.looseObject({
+	ContentType: z.string().nullish(),
+	Description: z.string().nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	Templates: z.array(jsonObject).nullish(),
+	VariableSetId: z.string().nullish(),
+	Version: numeric.nullish(),
+});
+const responseGetAllLibraryVariableSetsResponse = z.looseObject({
+	LibraryVariableSets: z.array(jsonObject).nullish(),
+});
+const requestModifyLibraryVariableSetCommand = z.looseObject({
+	Description: z.string().optional(),
+	Id: z.string(),
+	Name: z.string(),
+	SpaceId: z.string(),
+	Templates: z.array(jsonObject).optional(),
+	Version: z.number().int().optional(),
+});
+const responseGetLibraryVariableSetUsageResponse = z.looseObject({
+	CountOfProjectsUserCannotSee: numeric.nullish(),
+	CountOfReleasesUserCannotSee: numeric.nullish(),
+	CountOfRunbookSnapshotsUserCannotSee: numeric.nullish(),
+	Projects: z.array(jsonObject).nullish(),
+});
+const requestCreateLifecycleCommand = z.looseObject({
+	Description: z.string().optional(),
+	Name: z.string(),
+	Phases: z.array(jsonObject).optional(),
+	ReleaseRetentionPolicy: jsonObject.optional(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	TentacleRetentionPolicy: jsonObject.optional(),
+});
+const responseLifecycleResource = z.looseObject({
+	Description: z.string().nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	Phases: z.array(jsonObject).nullish(),
+	ReleaseRetentionPolicy: jsonObject.nullish(),
+	Slug: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	TentacleRetentionPolicy: jsonObject.nullish(),
+});
+const requestModifyLifecycleCommand = z.looseObject({
+	Description: z.string().optional(),
+	Id: z.string(),
+	Name: z.string(),
+	Phases: z.array(jsonObject).optional(),
+	ReleaseRetentionPolicy: jsonObject.optional(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	TentacleRetentionPolicy: jsonObject.optional(),
+});
+const requestCreateMachinePolicyCommand = z.looseObject({
+	ConnectionConnectTimeout: z.string().optional(),
+	ConnectionRetryCountLimit: z.number().int().optional(),
+	ConnectionRetrySleepInterval: z.string().optional(),
+	ConnectionRetryTimeLimit: z.string().optional(),
+	Description: z.string().optional(),
+	IsDefault: z.boolean().optional(),
+	MachineCleanupPolicy: jsonObject.optional(),
+	MachineConnectivityPolicy: jsonObject.optional(),
+	MachineHealthCheckPolicy: jsonObject.optional(),
+	MachinePackageCacheRetentionPolicy: jsonObject.optional(),
+	MachineRpcCallRetryPolicy: jsonObject.optional(),
+	MachineUpdatePolicy: jsonObject.optional(),
+	Name: z.string(),
+	PollingRequestQueueTimeout: z.string().optional(),
+	SpaceId: z.string(),
+});
+const responseMachinePolicyResource = z.looseObject({
+	ConnectionConnectTimeout: z.string().nullish(),
+	ConnectionRetryCountLimit: numeric.nullish(),
+	ConnectionRetrySleepInterval: z.string().nullish(),
+	ConnectionRetryTimeLimit: z.string().nullish(),
+	Description: z.string().nullish(),
+	Id: z.string().nullish(),
+	IsDefault: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	MachineCleanupPolicy: jsonObject.nullish(),
+	MachineConnectivityPolicy: jsonObject.nullish(),
+	MachineHealthCheckPolicy: jsonObject.nullish(),
+	MachinePackageCacheRetentionPolicy: jsonObject.nullish(),
+	MachineRpcCallRetryPolicy: jsonObject.nullish(),
+	MachineUpdatePolicy: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	PollingRequestQueueTimeout: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+});
+const requestModifyMachinePolicyCommand = z.looseObject({
+	ConnectionConnectTimeout: z.string().optional(),
+	ConnectionRetryCountLimit: z.number().int().optional(),
+	ConnectionRetrySleepInterval: z.string().optional(),
+	ConnectionRetryTimeLimit: z.string().optional(),
+	Description: z.string().optional(),
+	Id: z.string(),
+	IsDefault: z.boolean().optional(),
+	MachineCleanupPolicy: jsonObject.optional(),
+	MachineConnectivityPolicy: jsonObject.optional(),
+	MachineHealthCheckPolicy: jsonObject.optional(),
+	MachinePackageCacheRetentionPolicy: jsonObject.optional(),
+	MachineRpcCallRetryPolicy: jsonObject.optional(),
+	MachineUpdatePolicy: jsonObject.optional(),
+	Name: z.string(),
+	PollingRequestQueueTimeout: z.string().optional(),
+	SpaceId: z.string(),
+});
+const responseWorkerResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const responseGetAllMachineRolesResponse = z.looseObject({
+	MachineRoles: z.array(z.string()).nullish(),
+});
+const responseMachineConnectionStatus = z.looseObject({
+	CurrentTentacleVersion: z.string().nullish(),
+	Id: z.string().nullish(),
+	LastChecked: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Logs: z.array(jsonObject).nullish(),
+	MachineId: z.string().nullish(),
+	Status: z.string().nullish(),
+});
+const responsePackageFromBuiltInFeedResource = z.looseObject({
+	Description: z.string().nullish(),
+	FeedId: z.string().nullish(),
+	FileExtension: z.string().nullish(),
+	Hash: z.string().nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	NuGetFeedId: z.string().nullish(),
+	NuGetPackageId: z.string().nullish(),
+	PackageId: z.string().nullish(),
+	PackageSizeBytes: numeric.nullish(),
+	PackageVersionBuildInformation: jsonObject.nullish(),
+	Published: z.string().nullish(),
+	ReleaseNotes: z.string().nullish(),
+	Summary: z.string().nullish(),
+	Title: z.string().nullish(),
+	Version: z.string().nullish(),
+});
+const requestRegisterKubernetesMonitorCommand = z.looseObject({
+	InstallationId: z.string(),
+	MachineId: z.string(),
+	PreserveAuthenticationToken: z.boolean().optional(),
+	SpaceId: z.string(),
+});
+const responseRegisterKubernetesMonitorResponse = z.looseObject({
+	CertificateThumbprint: z.string().nullish(),
+	Resource: jsonObject.nullish(),
+});
+const responseGetKubernetesMonitorByIdResponse = z.looseObject({
+	Resource: jsonObject.nullish(),
+});
+const requestBulkDeletePackagesCommand = z.looseObject({
+	Ids: z.array(z.string()),
+	SpaceId: z.string(),
+});
+const responsePackageNoteListResource = z.looseObject({
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Packages: z.array(jsonObject).nullish(),
+});
+const requestCreateParentEnvironmentCommand = z.looseObject({
+	AutomaticDeprovisioningRule: jsonObject.optional(),
+	Description: z.string().optional(),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	UseGuidedFailure: z.boolean().optional(),
+});
+const responseCreateParentEnvironmentResponse = z.looseObject({
+	Id: z.string().nullish(),
+});
+const requestModifyParentEnvironmentCommand = z.looseObject({
+	AutomaticDeprovisioningRule: jsonObject.optional(),
+	Description: z.string().optional(),
+	EnvironmentId: z.string(),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SortOrder: z.number().int().optional(),
+	SpaceId: z.string(),
+	UseGuidedFailure: z.boolean().optional(),
+});
+const responseModifyParentEnvironmentResponse = z.looseObject({
+	AutomaticDeprovisioningRule: jsonObject.nullish(),
+	Description: z.string().nullish(),
+	Id: z.string().nullish(),
+	Name: z.string().nullish(),
+	Slug: z.string().nullish(),
+	SortOrder: numeric.nullish(),
+	SpaceId: z.string().nullish(),
+	UseGuidedFailure: z.boolean().nullish(),
+});
+const responseGetParentEnvironmentResponse = z.looseObject({
+	AutomaticDeprovisioningRule: jsonObject.nullish(),
+	Description: z.string().nullish(),
+	Id: z.string().nullish(),
+	Name: z.string().nullish(),
+	Slug: z.string().nullish(),
+	SortOrder: numeric.nullish(),
+	SpaceId: z.string().nullish(),
+	UseGuidedFailure: z.boolean().nullish(),
+});
+const responseGetProcessTemplateByVersionMaskResponse = z.looseObject({
+	ProcessTemplate: jsonObject.nullish(),
+	ProcessTemplateVersion: z.string().nullish(),
+});
+const responseRunbooksDashboardItemResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const responseRunbooksProgressionResource = z.looseObject({
+	Environments: z.array(jsonObject).nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	RunbookRuns: jsonObject.nullish(),
+});
+const responseProgressionResource = z.looseObject({
+	ChannelEnvironments: jsonObject.nullish(),
+	Environments: z.array(jsonObject).nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LifecycleEnvironments: jsonObject.nullish(),
+	Links: jsonObject.nullish(),
+	Releases: z.array(jsonObject).nullish(),
+});
+const requestCreateProjectGroupCommand = z.looseObject({
+	Description: z.string().optional(),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+});
+const responseProjectGroupResource = z.looseObject({
+	Description: z.string().nullish(),
+	EnvironmentIds: z.array(z.string()).nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	RetentionPolicyId: z.string().nullish(),
+	Slug: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+});
+const requestModifyProjectGroupCommand = z.looseObject({
+	Description: z.string().optional(),
+	Id: z.string(),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+});
+const responseProjectResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateProjectCommand = z.looseObject({
+	AllowIgnoreChannelRules: z.boolean().optional(),
+	AutoCreateRelease: z.boolean().optional(),
+	AutoDeployReleaseOverrides: z.array(jsonObject).optional(),
+	Clone: z.string().optional(),
+	CombineHealthAndSyncStatusInDashboardLiveStatus: z.boolean().optional(),
+	DefaultGuidedFailureMode: z
+		.enum(['EnvironmentDefault', 'Off', 'On'])
+		.optional(),
+	DefaultToSkipIfAlreadyInstalled: z.boolean().optional(),
+	DeploymentChangesTemplate: z.string().optional(),
+	Description: z.string().optional(),
+	DiscreteChannelRelease: z.boolean().optional(),
+	ExtensionSettings: z.array(jsonObject).optional(),
+	ForcePackageDownload: z.boolean().optional(),
+	IncludedLibraryVariableSetIds: z.array(z.string()).optional(),
+	IsDisabled: z.boolean().optional(),
+	LifecycleId: z.string().optional(),
+	Name: z.string(),
+	PersistenceSettings: jsonObject.optional(),
+	ProjectConnectivityPolicy: jsonObject.optional(),
+	ProjectGroupId: z.string(),
+	ProjectTags: z.array(z.string()).optional(),
+	ReleaseCreationStrategy: jsonObject.optional(),
+	ReleaseNotesTemplate: z.string().optional(),
+	RetainTenantConnections: z.boolean().optional(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	Templates: z.array(jsonObject).optional(),
+	TenantedDeploymentMode: z
+		.enum(['Untenanted', 'TenantedOrUntenanted', 'Tenanted'])
+		.optional(),
+	VersioningStrategy: jsonObject.optional(),
+});
+const responseProjectResource = z.looseObject({
+	AllowIgnoreChannelRules: z.boolean().nullish(),
+	AutoCreateRelease: z.boolean().nullish(),
+	AutoDeployReleaseOverrides: z.array(jsonObject).nullish(),
+	ClonedFromProjectId: z.string().nullish(),
+	CombineHealthAndSyncStatusInDashboardLiveStatus: z.boolean().nullish(),
+	DefaultGuidedFailureMode: z.string().nullish(),
+	DefaultPowerShellEdition: z.string().nullish(),
+	DefaultToSkipIfAlreadyInstalled: z.boolean().nullish(),
+	DeletionRequestedAt: z.string().nullish(),
+	DeletionRequestedBy: z.string().nullish(),
+	DeploymentChangesTemplate: z.string().nullish(),
+	DeploymentProcessId: z.string().nullish(),
+	DeprovisioningRunbookId: z.string().nullish(),
+	Description: z.string().nullish(),
+	DiscreteChannelRelease: z.boolean().nullish(),
+	ExtensionSettings: z.array(jsonObject).nullish(),
+	ForcePackageDownload: z.boolean().nullish(),
+	Icon: jsonObject.nullish(),
+	Id: z.string().nullish(),
+	IncludedLibraryVariableSetIds: z.array(z.string()).nullish(),
+	IsBadgesEnabled: z.boolean().nullish(),
+	IsDisabled: z.boolean().nullish(),
+	IsVersionControlled: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LifecycleId: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	PersistenceSettings: jsonObject.nullish(),
+	ProjectConnectivityPolicy: jsonObject.nullish(),
+	ProjectGroupId: z.string().nullish(),
+	ProjectTags: z.array(z.string()).nullish(),
+	ProjectTemplateDetails: jsonObject.nullish(),
+	ProvisioningRunbookId: z.string().nullish(),
+	ReleaseCreationStrategy: jsonObject.nullish(),
+	ReleaseNotesTemplate: z.string().nullish(),
+	Slug: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	Templates: z.array(jsonObject).nullish(),
+	TenantedDeploymentMode: z.string().nullish(),
+	VariableSetId: z.string().nullish(),
+	VersioningStrategy: jsonObject.nullish(),
+});
+const requestModifyProjectCommand = z.looseObject({
+	AllowIgnoreChannelRules: z.boolean().optional(),
+	AutoCreateRelease: z.boolean().optional(),
+	AutoDeployReleaseOverrides: z.array(jsonObject).optional(),
+	ChangeDescription: z.string().optional(),
+	ClonedFromProjectId: z.string().optional(),
+	CombineHealthAndSyncStatusInDashboardLiveStatus: z.boolean().optional(),
+	DefaultGuidedFailureMode: z
+		.enum(['EnvironmentDefault', 'Off', 'On'])
+		.optional(),
+	DefaultPowerShellEdition: z.string().optional(),
+	DefaultToSkipIfAlreadyInstalled: z.boolean().optional(),
+	DeploymentChangesTemplate: z.string().optional(),
+	DeprovisioningRunbookId: z.string().optional(),
+	Description: z.string().optional(),
+	DiscreteChannelRelease: z.boolean().optional(),
+	ExtensionSettings: z.array(jsonObject).optional(),
+	ForcePackageDownload: z.boolean().optional(),
+	IncludedLibraryVariableSetIds: z.array(z.string()).optional(),
+	IsBadgesEnabled: z.boolean().optional(),
+	IsDisabled: z.boolean().optional(),
+	LifecycleId: z.string().optional(),
+	Name: z.string(),
+	PersistenceSettings: jsonObject.optional(),
+	ProjectConnectivityPolicy: jsonObject.optional(),
+	ProjectGroupId: z.string(),
+	ProjectId: z.string(),
+	ProjectTags: z.array(z.string()).optional(),
+	ProvisioningRunbookId: z.string().optional(),
+	ReleaseCreationStrategy: jsonObject.optional(),
+	ReleaseNotesTemplate: z.string().optional(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	Templates: z.array(jsonObject).optional(),
+	TenantedDeploymentMode: z
+		.enum(['Untenanted', 'TenantedOrUntenanted', 'Tenanted'])
+		.optional(),
+	VersioningStrategy: jsonObject.optional(),
+});
+const responseGetProjectSummaryInDatabaseResponse = z.looseObject({
+	HasBeenSuccessfullyDeployed: z.boolean().nullish(),
+	HasDeploymentProcess: z.boolean().nullish(),
+	HasRunbooks: z.boolean().nullish(),
+});
+const responseProjectTriggerResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateProjectTriggerCommand = z.looseObject({
+	Action: jsonObject,
+	Description: z.string().optional(),
+	Filter: jsonObject,
+	IsDisabled: z.boolean().optional(),
+	Name: z.string(),
+	ProjectId: z.string(),
+	SpaceId: z.string(),
+});
+const responseProjectTriggerResource = z.looseObject({
+	Action: jsonObject.nullish(),
+	Description: z.string().nullish(),
+	Filter: jsonObject.nullish(),
+	Id: z.string().nullish(),
+	IsDisabled: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	ProjectId: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+});
+const requestModifyProjectTriggerCommand = z.looseObject({
+	Action: jsonObject.optional(),
+	Description: z.string().optional(),
+	Filter: jsonObject.optional(),
+	Id: z.string(),
+	IsDisabled: z.boolean().optional(),
+	Name: z.string().optional(),
+	ProjectId: z.string(),
+	SpaceId: z.string(),
+});
+const responseProxyResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateProxyCommand = z.looseObject({
+	Host: z.string(),
+	Name: z.string(),
+	Password: jsonObject.optional(),
+	Port: z.number().int().min(0).max(65535),
+	ProxyType: z.string().optional(),
+	SpaceId: z.string(),
+	Username: z.string().optional(),
+});
+const responseProxyResource = z.looseObject({
+	Host: z.string().nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	Port: numeric.nullish(),
+	ProxyType: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	Username: z.string().nullish(),
+});
+const requestModifyProxyCommand = z.looseObject({
+	Host: z.string(),
+	Id: z.string(),
+	Name: z.string(),
+	Password: jsonObject.optional(),
+	Port: z.number().int().min(0).max(65535),
+	ProxyType: z.string().optional(),
+	SpaceId: z.string(),
+	Username: z.string().optional(),
+});
+const responseReleaseResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateReleaseCommandV1 = z.looseObject({
+	ChannelName: z.string().optional(),
+	CustomFields: jsonObject.optional(),
+	GitCommit: z.string().optional(),
+	GitRef: z.string().optional(),
+	GitResources: z.array(z.string()).optional(),
+	IgnoreChannelRules: z.boolean().optional(),
+	IgnoreIfAlreadyExists: z.boolean().optional(),
+	PackagePrerelease: z.string().optional(),
+	Packages: z.array(z.string()).optional(),
+	PackageVersion: z.string().optional(),
+	ProjectName: z.string(),
+	ReleaseNotes: z.string().optional(),
+	ReleaseVersion: z.string().optional(),
+	SpaceId: z.string(),
+	SpaceIdOrName: z.string(),
+});
+const responseCreateReleaseResponseV1 = z.looseObject({
+	ReleaseId: z.string().nullish(),
+	ReleaseVersion: z.string().nullish(),
+});
+const requestModifyReleaseCommand = z.looseObject({
+	ChannelId: z.string(),
+	CustomFields: jsonObject.optional(),
+	Id: z.string(),
+	IgnoreChannelRules: z.boolean().optional(),
+	ProjectId: z.string(),
+	ReleaseNotes: z.string().optional(),
+	SelectedGitResources: z.array(jsonObject).optional(),
+	SelectedPackages: z.array(jsonObject).optional(),
+	SpaceId: z.string(),
+	Version: z.string(),
+});
+const responseReleaseResource = z.looseObject({
+	Assembled: z.string().nullish(),
+	BuildInformation: z.array(jsonObject).nullish(),
+	ChannelId: z.string().nullish(),
+	CustomFields: jsonObject.nullish(),
+	Id: z.string().nullish(),
+	IgnoreChannelRules: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LibraryVariableSetSnapshotIds: z.array(z.string()).nullish(),
+	Links: jsonObject.nullish(),
+	ProjectDeploymentProcessSnapshotId: z.string().nullish(),
+	ProjectId: z.string().nullish(),
+	ProjectVariableSetSnapshotId: z.string().nullish(),
+	ReleaseNotes: z.string().nullish(),
+	SelectedGitResources: z.array(jsonObject).nullish(),
+	SelectedPackages: z.array(jsonObject).nullish(),
+	SpaceId: z.string().nullish(),
+	Version: z.string().nullish(),
+	VersionControlReference: jsonObject.nullish(),
+});
+const responseDefectResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateReleaseDefectCommand = z.looseObject({
+	Description: z.string(),
+	ReleaseId: z.string(),
+	SpaceId: z.string(),
+	Status: z.string().optional(),
+});
+const responseDefectResource = z.looseObject({
+	Description: z.string().nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Status: z.string().nullish(),
+});
+const responseDeploymentResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const responseGetMissingPackagesForReleaseResponse = z.looseObject({
+	Packages: z.array(jsonObject).nullish(),
+});
+const responseLifecycleProgressionResource = z.looseObject({
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	NextDeployments: z.array(z.string()).nullish(),
+	NextDeploymentsMinimumRequired: numeric.nullish(),
+	Phases: z.array(jsonObject).nullish(),
+});
+const requestUpdateReleaseNotesCommand = z.looseObject({
+	ReleaseId: z.string(),
+	ReleaseNotes: z.string(),
+	SpaceId: z.string(),
+});
+const requestUpdateReleaseVariablesSnapshotCommandV1 = z.looseObject({
+	ReleaseId: z.string(),
+	SpaceId: z.string(),
+	VariableSnapshotConcurrencyToken: z.string().optional(),
+});
+const responseSpaceDefaultRetentionPolicyResource = z.looseObject({
+	Id: z.string().nullish(),
+	Name: z.string().nullish(),
+	RetentionType: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+});
+const requestModifyDefaultRetentionPolicyCommand = z.looseObject({
+	Id: z.string(),
+	RetentionType: z.string(),
+	SpaceId: z.string(),
+});
+const responseRunbookProcessResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const responseRunbookProcessResource = z.looseObject({
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastSnapshotId: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	ProjectId: z.string().nullish(),
+	RunbookId: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	Steps: z.array(jsonObject).nullish(),
+	Version: numeric.nullish(),
+});
+const requestModifyRunbookProcessInDatabaseCommand = z.looseObject({
+	Id: z.string().optional(),
+	LastModifiedBy: z.string().optional(),
+	LastModifiedOn: z.string().optional(),
+	LastSnapshotId: z.string().optional(),
+	Links: jsonObject.optional(),
+	ProjectId: z.string().optional(),
+	RunbookId: z.string().optional(),
+	SpaceId: z.string().optional(),
+	Version: z.number().int(),
+});
+const responseRunbookSnapshotTemplateResource = z.looseObject({
+	GitResources: z.array(jsonObject).nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	NextNameIncrement: z.string().nullish(),
+	Packages: z.array(jsonObject).nullish(),
+	RunbookId: z.string().nullish(),
+	RunbookProcessId: z.string().nullish(),
+});
+const responseRunbookRunResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateRunbookRunCommand = z.looseObject({
+	ChangeRequestSettings: z.array(jsonObject).optional(),
+	Comments: z.string().optional(),
+	DebugMode: z.string().optional(),
+	EnvironmentId: z.string(),
+	ExcludedMachineIds: z.array(z.string()).optional(),
+	ExcludedTargetTagIds: z.array(z.string()).optional(),
+	FailTargetDiscovery: z.boolean().optional(),
+	ForcePackageDownload: z.boolean().optional(),
+	FormValues: jsonObject.optional(),
+	Priority: z.string().optional(),
+	ProjectId: z.string().optional(),
+	QueueTime: z.string().optional(),
+	QueueTimeExpiry: z.string().optional(),
+	RunbookId: z.string(),
+	RunbookSnapshotId: z.string(),
+	SkipActions: z.array(z.string()).optional(),
+	SpaceId: z.string(),
+	SpecificMachineIds: z.array(z.string()).optional(),
+	SpecificTargetTagIds: z.array(z.string()).optional(),
+	TenantId: z.string().optional(),
+	UseGuidedFailure: z.boolean().optional(),
+});
+const responseRunbookRunResource = z.looseObject({
+	ChangeRequestSettings: z.array(jsonObject).nullish(),
+	Comments: z.string().nullish(),
+	Created: z.string().nullish(),
+	DebugMode: z.string().nullish(),
+	DeployedBy: z.string().nullish(),
+	DeployedByActorType: z.string().nullish(),
+	DeployedById: z.string().nullish(),
+	DeployedToMachineIds: z.array(z.string()).nullish(),
+	EnvironmentId: z.string().nullish(),
+	ExcludedMachineIds: z.array(z.string()).nullish(),
+	ExcludedTargetTagIds: z.array(z.string()).nullish(),
+	ExecutionPlanLogContext: jsonObject.nullish(),
+	FailTargetDiscovery: z.boolean().nullish(),
+	FailureEncountered: z.boolean().nullish(),
+	ForcePackageDownload: z.boolean().nullish(),
+	FormValues: jsonObject.nullish(),
+	FrozenRunbookProcessId: z.string().nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	ManifestVariableSetId: z.string().nullish(),
+	Name: z.string().nullish(),
+	Priority: z.string().nullish(),
+	ProjectId: z.string().nullish(),
+	QueueTime: z.string().nullish(),
+	QueueTimeExpiry: z.string().nullish(),
+	RunbookId: z.string().nullish(),
+	RunbookName: z.string().nullish(),
+	RunbookSnapshotId: z.string().nullish(),
+	SkipActions: z.array(z.string()).nullish(),
+	SpaceId: z.string().nullish(),
+	SpecificMachineIds: z.array(z.string()).nullish(),
+	SpecificTargetTagIds: z.array(z.string()).nullish(),
+	TaskId: z.string().nullish(),
+	TenantId: z.string().nullish(),
+	TentacleRetentionPeriod: jsonObject.nullish(),
+	UseGuidedFailure: z.boolean().nullish(),
+});
+const requestCreateRunbookRunCommandV1 = z.looseObject({
+	DebugMode: z.string().optional(),
+	DeploymentFreezeNames: z.array(z.string()).optional(),
+	DeploymentFreezeOverrideReason: z.string().optional(),
+	EnvironmentNames: z.array(z.string()),
+	ExcludedMachineNames: z.array(z.string()).optional(),
+	ExcludedTargetTagNames: z.array(z.string()).optional(),
+	ForcePackageDownload: z.boolean().optional(),
+	NoRunAfter: z.string().optional(),
+	Priority: z.string().optional(),
+	ProjectName: z.string(),
+	RunAt: z.string().optional(),
+	RunbookName: z.string(),
+	SkipStepNames: z.array(z.string()).optional(),
+	Snapshot: z.string().optional(),
+	SpaceId: z.string(),
+	SpaceIdOrName: z.string(),
+	SpecificMachineNames: z.array(z.string()).optional(),
+	SpecificTargetTagNames: z.array(z.string()).optional(),
+	Tenants: z.array(z.string()).optional(),
+	TenantTags: z.array(z.string()).optional(),
+	UseGuidedFailure: z.boolean().optional(),
+	Variables: jsonObject.optional(),
+});
+const responseCreateRunbookRunResponseV1 = z.looseObject({
+	RunbookRunServerTasks: z.array(jsonObject).nullish(),
+});
+const responseRunbookResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateOrCloneRunbookInDatabaseCommand = z.looseObject({
+	AgentAccess: z.enum(['Allowed', 'Blocked']).optional(),
+	Clone: z.string().optional(),
+	ConnectivityPolicy: jsonObject.optional(),
+	DefaultGuidedFailureMode: z
+		.enum(['EnvironmentDefault', 'Off', 'On'])
+		.optional(),
+	Description: z.string().optional(),
+	Environments: z.array(z.string()).optional(),
+	EnvironmentScope: z
+		.enum(['All', 'Specified', 'FromProjectLifecycles'])
+		.optional(),
+	ForcePackageDownload: z.boolean().optional(),
+	MultiTenancyMode: z
+		.enum(['Untenanted', 'TenantedOrUntenanted', 'Tenanted'])
+		.optional(),
+	Name: z.string(),
+	ProjectId: z.string(),
+	PublishedRunbookSnapshotId: z.string().optional(),
+	RunbookProcessId: z.string().optional(),
+	RunbookTags: z.array(z.string()).optional(),
+	RunRetentionPolicy: jsonObject,
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+});
+const responseRunbookResource = z.looseObject({
+	AgentAccess: z.string().nullish(),
+	CancelQueuedTasks: z.boolean().nullish(),
+	CancelRunningTasks: z.boolean().nullish(),
+	ConnectivityPolicy: jsonObject.nullish(),
+	DefaultGuidedFailureMode: z.string().nullish(),
+	Description: z.string().nullish(),
+	Environments: z.array(z.string()).nullish(),
+	EnvironmentScope: z.string().nullish(),
+	FailTargetDiscovery: z.boolean().nullish(),
+	ForcePackageDownload: z.boolean().nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	MultiTenancyMode: z.string().nullish(),
+	Name: z.string().nullish(),
+	ProjectId: z.string().nullish(),
+	PublishedRunbookSnapshotId: z.string().nullish(),
+	RunbookProcessId: z.string().nullish(),
+	RunbookTags: z.array(z.string()).nullish(),
+	RunRetentionPolicy: jsonObject.nullish(),
+	Slug: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+});
+const requestModifyRunbookInDatabaseCommand = z.looseObject({
+	AgentAccess: z.enum(['Allowed', 'Blocked']).optional(),
+	CancelQueuedTasks: z.boolean().optional(),
+	CancelRunningTasks: z.boolean().optional(),
+	ConnectivityPolicy: jsonObject.optional(),
+	DefaultGuidedFailureMode: z
+		.enum(['EnvironmentDefault', 'Off', 'On'])
+		.optional(),
+	Description: z.string().optional(),
+	Environments: z.array(z.string()).optional(),
+	EnvironmentScope: z
+		.enum(['All', 'Specified', 'FromProjectLifecycles'])
+		.optional(),
+	FailTargetDiscovery: z.boolean().optional(),
+	ForcePackageDownload: z.boolean().optional(),
+	Id: z.string(),
+	MultiTenancyMode: z
+		.enum(['Untenanted', 'TenantedOrUntenanted', 'Tenanted'])
+		.optional(),
+	Name: z.string(),
+	ProjectId: z.string(),
+	PublishedRunbookSnapshotId: z.string().optional(),
+	RunbookProcessId: z.string().optional(),
+	RunbookTags: z.array(z.string()).optional(),
+	RunRetentionPolicy: jsonObject,
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+});
+const responseRunbookRunTemplateResource = z.looseObject({
+	Id: z.string().nullish(),
+	IsGitResourceModified: z.boolean().nullish(),
+	IsLibraryVariableSetModified: z.boolean().nullish(),
+	IsRunbookProcessModified: z.boolean().nullish(),
+	IsVariableSetModified: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	PromoteTo: z.array(jsonObject).nullish(),
+	TenantPromotions: z.array(jsonObject).nullish(),
+});
+const requestRunRunbookCommandV1 = z.looseObject({
+	ChangeRequestSettings: z.array(jsonObject).optional(),
+	Comments: z.string().optional(),
+	DebugMode: z.string().optional(),
+	EnvironmentId: z.string().optional(),
+	EnvironmentIds: z.array(z.string()).optional(),
+	ExcludedMachineIds: z.array(z.string()).optional(),
+	ExcludedTargetTagIds: z.array(z.string()).optional(),
+	FailTargetDiscovery: z.boolean().optional(),
+	ForcePackageDownload: z.boolean().optional(),
+	FormValues: jsonObject.optional(),
+	Priority: z.string().optional(),
+	ProjectId: z.string().optional(),
+	QueueTime: z.string().optional(),
+	QueueTimeExpiry: z.string().optional(),
+	RunbookId: z.string(),
+	RunbookSnapshotNameOrId: z.string().optional(),
+	SkipActions: z.array(z.string()).optional(),
+	SpaceId: z.string(),
+	SpecificMachineIds: z.array(z.string()).optional(),
+	SpecificTargetTagIds: z.array(z.string()).optional(),
+	TenantId: z.string().optional(),
+	TenantIds: z.array(z.string()).optional(),
+	TenantTagNames: z.array(z.string()).optional(),
+	UseDefaultSnapshot: z.boolean().optional(),
+	UseGuidedFailure: z.boolean().optional(),
+});
+const responseRunbookSnapshotResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateRunbookSnapshotCommand = z.looseObject({
+	Name: z.string(),
+	Notes: z.string().optional(),
+	ProjectId: z.string(),
+	Publish: z.string().optional(),
+	RunbookId: z.string(),
+	SelectedGitResources: z.array(jsonObject).optional(),
+	SelectedPackages: z.array(jsonObject).optional(),
+	SpaceId: z.string(),
+});
+const responseRunbookSnapshotResource = z.looseObject({
+	Assembled: z.string().nullish(),
+	FrozenProjectVariableSetId: z.string().nullish(),
+	FrozenRunbookProcessId: z.string().nullish(),
+	GitReference: jsonObject.nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LibraryVariableSetSnapshotIds: z.array(z.string()).nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	Notes: z.string().nullish(),
+	ProjectId: z.string().nullish(),
+	ProjectVariableSetSnapshotId: z.string().nullish(),
+	RunbookId: z.string().nullish(),
+	SelectedGitResources: z.array(jsonObject).nullish(),
+	SelectedPackages: z.array(jsonObject).nullish(),
+	SpaceId: z.string().nullish(),
+});
+const requestModifyRunbookSnapshotCommand = z.looseObject({
+	Id: z.string(),
+	Name: z.string(),
+	Notes: z.string().optional(),
+	ProjectId: z.string().optional(),
+	SelectedGitResources: z.array(jsonObject).optional(),
+	SelectedPackages: z.array(jsonObject).optional(),
+	SpaceId: z.string(),
+});
+const requestRefreshRunbookSnapshotVariablesCommand = z.looseObject({
+	Id: z.string(),
+	ProjectId: z.string().optional(),
+	SpaceId: z.string(),
+	VariableSnapshotConcurrencyToken: z.string().optional(),
+});
+const responseScopedUserRoleResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateScopedUserRoleCommand = z.looseObject({
+	EnvironmentIds: z.array(z.string()).optional(),
+	ProjectGroupIds: z.array(z.string()).optional(),
+	ProjectIds: z.array(z.string()).optional(),
+	SpaceId: z.string().optional(),
+	TeamId: z.string(),
+	TenantIds: z.array(z.string()).optional(),
+	UserRoleId: z.string(),
+});
+const responseScopedUserRoleResource = z.looseObject({
+	EnvironmentIds: z.array(z.string()).nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	ProjectGroupIds: z.array(z.string()).nullish(),
+	ProjectIds: z.array(z.string()).nullish(),
+	SpaceId: z.string().nullish(),
+	TeamId: z.string().nullish(),
+	TenantIds: z.array(z.string()).nullish(),
+	UserRoleId: z.string().nullish(),
+});
+const requestModifyScopedUserRoleCommand = z.looseObject({
+	EnvironmentIds: z.array(z.string()).optional(),
+	Id: z.string(),
+	ProjectGroupIds: z.array(z.string()).optional(),
+	ProjectIds: z.array(z.string()).optional(),
+	SpaceId: z.string().optional(),
+	TeamId: z.string(),
+	TenantIds: z.array(z.string()).optional(),
+	UserRoleId: z.string(),
+});
+const responseSubscriptionResourceCollection = z.looseObject({
+	Id: z.string().nullish(),
+	Items: z.array(jsonObject).nullish(),
+	ItemsPerPage: numeric.nullish(),
+	ItemType: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastPageNumber: numeric.nullish(),
+	Links: jsonObject.nullish(),
+	NumberOfPages: numeric.nullish(),
+	TotalResults: numeric.nullish(),
+});
+const requestCreateSubscriptionCommand = z.looseObject({
+	EventNotificationSubscription: jsonObject,
+	IsDisabled: z.boolean().optional(),
+	Name: z.string(),
+	SpaceId: z.string(),
+});
+const responseSubscriptionResource = z.looseObject({
+	EventNotificationSubscription: jsonObject.nullish(),
+	Id: z.string().nullish(),
+	IsDisabled: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	Type: z.string().nullish(),
+});
+const requestModifySubscriptionCommand = z.looseObject({
+	EventNotificationSubscription: jsonObject,
+	Id: z.string(),
+	IsDisabled: z.boolean().optional(),
+	Name: z.string(),
+	SpaceId: z.string(),
+	Type: z.enum(['Event']).optional(),
+});
+const requestCreateTagSetCommand = z.looseObject({
+	Description: z.string().optional(),
+	Name: z.string(),
+	Scopes: z.array(z.string()).optional(),
+	SortOrder: z.number().int().optional(),
+	SpaceId: z.string(),
+	Tags: z.array(jsonObject).optional(),
+	Type: z.string().optional(),
+});
+const responseTagSetResource = z.looseObject({
+	Description: z.string().nullish(),
+	Id: z.string().nullish(),
+	IsSystem: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	Scopes: z.array(z.string()).nullish(),
+	SortOrder: numeric.nullish(),
+	SpaceId: z.string().nullish(),
+	Tags: z.array(jsonObject).nullish(),
+	Type: z.string().nullish(),
+});
+const requestModifyTagSetCommand = z.looseObject({
+	Description: z.string().optional(),
+	Id: z.string(),
+	Name: z.string(),
+	Scopes: z.array(z.string()).optional(),
+	SortOrder: z.number().int().optional(),
+	SpaceId: z.string(),
+	Tags: z.array(jsonObject).optional(),
+	Type: z.string().optional(),
+});
+const requestCreateServerTaskCommand = z.looseObject({
+	Arguments: jsonObject.optional(),
+	Description: z.string(),
+	Name: z.string(),
+	QueueTimeExpiry: z.string().optional(),
+	SpaceId: z.string().optional(),
+	Weight: z.number().optional(),
+});
+const responseTaskResource = z.looseObject({
+	Arguments: jsonObject.nullish(),
+	CanRerun: z.boolean().nullish(),
+	Completed: z.string().nullish(),
+	CompletedTime: z.string().nullish(),
+	Description: z.string().nullish(),
+	Duration: z.string().nullish(),
+	ErrorMessage: z.string().nullish(),
+	EstimatedRemainingQueueDurationSeconds: numeric.nullish(),
+	FinishedSuccessfully: z.boolean().nullish(),
+	HasBeenPickedUpByProcessor: z.boolean().nullish(),
+	HasPendingInterruptions: z.boolean().nullish(),
+	HasPendingPreconditions: z.boolean().nullish(),
+	HasWarningsOrErrors: z.boolean().nullish(),
+	Id: z.string().nullish(),
+	IsCompleted: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LastUpdatedTime: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	PendingInterruptionTypes: z.array(z.string()).nullish(),
+	PendingPreconditionTypes: z.array(z.string()).nullish(),
+	ProjectId: z.string().nullish(),
+	QueueTime: z.string().nullish(),
+	QueueTimeExpiry: z.string().nullish(),
+	ServerNode: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	StartTime: z.string().nullish(),
+	State: z.string().nullish(),
+});
+const responseTaskDetailsResource = z.looseObject({
+	ActivityLogs: z.array(jsonObject).nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	PhysicalLogSize: numeric.nullish(),
+	Progress: jsonObject.nullish(),
+	Task: jsonObject.nullish(),
+});
+const requestModifyServerTaskStateCommand = z.looseObject({
+	Id: z.string(),
+	Reason: z.string(),
+	SpaceId: z.string().optional(),
+	State: z.enum([
+		'Queued',
+		'Executing',
+		'Failed',
+		'Canceled',
+		'TimedOut',
+		'Success',
+		'Cancelling',
+	]),
+});
+const requestGetTeamMembershipPreviewRequest = z.looseObject({
+	Description: z.string().optional(),
+	ExternalSecurityGroups: z.array(jsonObject),
+	Id: z.string().optional(),
+	MemberUserIds: z.array(z.string()),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SpaceId: z.string().optional(),
+});
+const requestCreateTeamCommand = z.looseObject({
+	Description: z.string().optional(),
+	ExternalSecurityGroups: z.array(jsonObject),
+	MemberUserIds: z.array(z.string()),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SpaceId: z.string().optional(),
+});
+const responseTeamResource = z.looseObject({
+	CanBeDeleted: z.boolean().nullish(),
+	CanBeRenamed: z.boolean().nullish(),
+	CanChangeMembers: z.boolean().nullish(),
+	CanChangeRoles: z.boolean().nullish(),
+	Description: z.string().nullish(),
+	ExternalSecurityGroups: z.array(jsonObject).nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	MemberUserIds: z.array(z.string()).nullish(),
+	Name: z.string().nullish(),
+	Slug: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+});
+const requestModifyTeamCommand = z.looseObject({
+	Description: z.string().optional(),
+	ExternalSecurityGroups: z.array(jsonObject).optional(),
+	Id: z.string(),
+	MemberUserIds: z.array(z.string()).optional(),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SpaceId: z.string().optional(),
+});
+const requestCreateTenantCommand = z.looseObject({
+	Clone: z.string().optional(),
+	Description: z.string().optional(),
+	IsDisabled: z.boolean().optional(),
+	Name: z.string(),
+	ProjectEnvironments: jsonObject.optional(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	TenantTags: z.array(z.string()).optional(),
+});
+const responseTenantResource = z.looseObject({
+	ClonedFromTenantId: z.string().nullish(),
+	CustomFields: z.array(z.string()).nullish(),
+	Description: z.string().nullish(),
+	Icon: jsonObject.nullish(),
+	Id: z.string().nullish(),
+	IsDisabled: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	ProjectEnvironments: jsonObject.nullish(),
+	Slug: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	TenantTags: z.array(z.string()).nullish(),
+});
+const responseMultiTenancyStatusResource = z.looseObject({
+	Enabled: z.boolean().nullish(),
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+});
+const requestModifyTenantCommand = z.looseObject({
+	Description: z.string().optional(),
+	Id: z.string(),
+	IsDisabled: z.boolean().optional(),
+	Name: z.string(),
+	ProjectEnvironments: jsonObject.optional(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	TenantTags: z.array(z.string()).optional(),
+});
+const responseTenantVariableResource = z.looseObject({
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	LibraryVariables: jsonObject.nullish(),
+	Links: jsonObject.nullish(),
+	ProjectVariables: jsonObject.nullish(),
+	SpaceId: z.string().nullish(),
+	TenantId: z.string().nullish(),
+	TenantName: z.string().nullish(),
+});
+const requestModifyVariablesByTenantIdCommand = z.looseObject({
+	ConcurrencyToken: z.string().optional(),
+	Id: z.string(),
+	LibraryVariables: jsonObject.optional(),
+	ProjectVariables: jsonObject.optional(),
+	SpaceId: z.string(),
+	TenantName: z.string().optional(),
+});
+const responseGetCommonVariablesByTenantIdResponse = z.looseObject({
+	MissingVariables: z.array(jsonObject).nullish(),
+	TenantId: z.string().nullish(),
+	Variables: z.array(jsonObject).nullish(),
+});
+const requestModifyCommonVariablesByTenantIdCommand = z.looseObject({
+	ConcurrencyToken: z.string().optional(),
+	SpaceId: z.string(),
+	TenantId: z.string(),
+	Variables: z.array(jsonObject),
+});
+const responseModifyCommonVariablesByTenantIdResponse = z.looseObject({
+	TenantId: z.string().nullish(),
+	Variables: z.array(jsonObject).nullish(),
+});
+const responseGetProjectVariablesByTenantIdResponse = z.looseObject({
+	MissingVariables: z.array(jsonObject).nullish(),
+	TenantId: z.string().nullish(),
+	Variables: z.array(jsonObject).nullish(),
+});
+const requestModifyProjectVariablesByTenantIdCommand = z.looseObject({
+	ConcurrencyToken: z.string().optional(),
+	SpaceId: z.string(),
+	TenantId: z.string(),
+	Variables: z.array(jsonObject),
+});
+const responseModifyProjectVariablesByTenantIdResponse = z.looseObject({
+	TenantId: z.string().nullish(),
+	Variables: z.array(jsonObject).nullish(),
+});
+const responseUserPermissionSetResource = z.looseObject({
+	Id: z.string().nullish(),
+	IsPermissionsComplete: z.boolean().nullish(),
+	IsTeamsComplete: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	SpacePermissions: jsonObject.nullish(),
+	SystemPermissions: z.array(z.string()).nullish(),
+	Teams: z.array(jsonObject).nullish(),
+});
+const responseProjectVariablesResource = z.looseObject({
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	OwnerId: z.string().nullish(),
+	ScopeValues: jsonObject.nullish(),
+	SpaceId: z.string().nullish(),
+	Variables: z.array(jsonObject).nullish(),
+	Version: numeric.nullish(),
+});
+const requestModifyProjectVariableSetInDatabaseCommand = z.looseObject({
+	ChangeDescription: z.string().optional(),
+	ProjectId: z.string(),
+	ScopeValues: jsonObject,
+	SpaceId: z.string(),
+	Variables: z.array(jsonObject),
+	Version: z.number().int().optional(),
+});
+const responseVariableSetResource = z.looseObject({
+	Id: z.string().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	OwnerId: z.string().nullish(),
+	ScopeValues: jsonObject.nullish(),
+	SpaceId: z.string().nullish(),
+	Variables: z.array(jsonObject).nullish(),
+	Version: numeric.nullish(),
+});
+const requestModifyVariableSetCommand = z.looseObject({
+	Id: z.string().optional(),
+	LastModifiedBy: z.string().optional(),
+	LastModifiedOn: z.string().optional(),
+	Links: jsonObject.optional(),
+	OwnerId: z.string().optional(),
+	ScopeValues: jsonObject.optional(),
+	SpaceId: z.string().optional(),
+	Variables: z.array(jsonObject).optional(),
+	Version: z.number().int().optional(),
+});
+const requestCreateWorkerPoolCommand = z.looseObject({
+	Description: z.string().optional(),
+	IsDefault: z.boolean().optional(),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SortOrder: z.number().int().optional(),
+	SpaceId: z.string(),
+	WorkerPoolType: z.enum(['StaticWorkerPool', 'DynamicWorkerPool']),
+	WorkerType: z.string().optional(),
+});
+const responseWorkerPoolResource = z.looseObject({
+	CanAddWorkers: z.boolean().nullish(),
+	Description: z.string().nullish(),
+	Id: z.string().nullish(),
+	IsDefault: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	Name: z.string().nullish(),
+	Slug: z.string().nullish(),
+	SortOrder: numeric.nullish(),
+	SpaceId: z.string().nullish(),
+	WorkerPoolType: z.string().nullish(),
+});
+const responseWorkerPoolDynamicWorkerTypesResource = z.looseObject({
+	Id: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	WorkerTypes: z.array(jsonObject).nullish(),
+});
+const responseWorkerPoolsSummaryResource = z.looseObject({
+	MachineEndpointSummaries: jsonObject.nullish(),
+	MachineHealthStatusSummaries: jsonObject.nullish(),
+	MachineIdsForCalamariUpgrade: z.array(z.string()).nullish(),
+	MachineIdsForTentacleUpgrade: z.array(z.string()).nullish(),
+	TentacleUpgradesRequired: z.boolean().nullish(),
+	TotalDisabledMachines: numeric.nullish(),
+	TotalMachines: numeric.nullish(),
+	WorkerPoolSummaries: z.array(jsonObject).nullish(),
+});
+const responseWorkerPoolSupportedTypesResource = z.looseObject({
+	Id: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	SupportedPoolTypes: z.array(z.string()).nullish(),
+});
+const requestModifyWorkerPoolCommand = z.looseObject({
+	Description: z.string().optional(),
+	Id: z.string(),
+	IsDefault: z.boolean(),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	WorkerType: z.string().optional(),
+});
+const requestCreateWorkerCommand = z.looseObject({
+	Endpoint: jsonObject,
+	IsDisabled: z.boolean(),
+	MachinePolicyId: z.string().optional(),
+	Name: z.string(),
+	SkipInitialHealthCheck: z.boolean().optional(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	WorkerPoolIds: z.array(z.string()),
+});
+const responseWorkerResource = z.looseObject({
+	Architecture: z.string().nullish(),
+	Endpoint: jsonObject.nullish(),
+	HasLatestCalamari: z.boolean().nullish(),
+	HealthStatus: z.string().nullish(),
+	Id: z.string().nullish(),
+	IsDisabled: z.boolean().nullish(),
+	IsInProcess: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	MachinePolicyId: z.string().nullish(),
+	Name: z.string().nullish(),
+	OperatingSystem: z.string().nullish(),
+	OperatingSystemVersion: z.string().nullish(),
+	ShellName: z.string().nullish(),
+	ShellVersion: z.string().nullish(),
+	SkipInitialHealthCheck: z.boolean().nullish(),
+	Slug: z.string().nullish(),
+	SpaceId: z.string().nullish(),
+	StatusSummary: z.string().nullish(),
+	Thumbprint: z.string().nullish(),
+	Uri: z.string().nullish(),
+	WorkerPoolIds: z.array(z.string()).nullish(),
+});
+const responseGetWorkersResponseV2 = z.looseObject({
+	WorkerCountPerHealthStatus: jsonObject.nullish(),
+	Workers: jsonObject.nullish(),
+});
+const requestModifyWorkerCommand = z.looseObject({
+	Endpoint: jsonObject,
+	Id: z.string(),
+	IsDisabled: z.boolean(),
+	MachinePolicyId: z.string().optional(),
+	Name: z.string(),
+	Slug: z.string().optional(),
+	SpaceId: z.string(),
+	WorkerPoolIds: z.array(z.string()),
+});
+const responseGetWorkerTaskLeasesResponse = z.looseObject({
+	WorkerTaskLeases: jsonObject.nullish(),
+});
+const requestModifySpaceIconCommand = z.looseObject({
+	IconColor: z.string(),
+	IconId: z.string(),
+	SpaceId: z.string(),
+});
+const responseServerStatusResource = z.looseObject({
+	Id: z.string().nullish(),
+	IsDatabaseEncrypted: z.boolean().nullish(),
+	IsInMaintenanceMode: z.boolean().nullish(),
+	IsMajorMinorUpgrade: z.boolean().nullish(),
+	IsPotentialClone: z.boolean().nullish(),
+	IsUpgradeAvailable: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	MaintenanceExpires: z.string().nullish(),
+	MaximumAvailableVersion: z.string().nullish(),
+	MaximumAvailableVersionCoveredByLicense: z.string().nullish(),
+});
+const responseServerDocumentCounts = z.looseObject({
+	Global: jsonObject.nullish(),
+	Infrastructure: jsonObject.nullish(),
+	Library: jsonObject.nullish(),
+	Project: jsonObject.nullish(),
+});
+const responseServerStatusHealthResource = z.looseObject({
+	Description: z.string().nullish(),
+	Id: z.string().nullish(),
+	IsCompliantWithLicense: z.boolean().nullish(),
+	IsEntireClusterDrainingTasks: z.boolean().nullish(),
+	IsEntireClusterReadOnly: z.boolean().nullish(),
+	IsOperatingNormally: z.boolean().nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+});
+
 export const octopusdeployEndpointInputSchemas = {
 	'users.current': z.strictObject({}),
 	'actiontemplates.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
 		take: z.number().int().nonnegative().optional(),
@@ -243,6 +2828,7 @@ export const octopusdeployEndpointInputSchemas = {
 	'actiontemplates.get': z.strictObject({ spaceId: id, id: id }),
 	'artifacts.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
 		take: z.number().int().nonnegative().optional(),
@@ -257,28 +2843,46 @@ export const octopusdeployEndpointInputSchemas = {
 	'certificates.get': z.strictObject({ spaceId: id, id: id }),
 	'deploymentprocesses.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		skip: z.number().int().nonnegative().optional(),
 		take: z.number().int().nonnegative().optional(),
 	}),
 	'deploymentprocesses.get': z.strictObject({ spaceId: id, id: id }),
 	'deployments.list': z.strictObject({
 		spaceId: id,
+		channels: z.array(id).optional(),
+		environments: z.array(id).optional(),
+		ids: z.array(id).optional(),
 		partialName: id.optional(),
+		projects: z.array(id).optional(),
 		skip: z.number().int().nonnegative().optional(),
 		take: z.number().int().nonnegative().optional(),
 		taskState: id.optional(),
+		tenants: z.array(id).optional(),
 	}),
 	'deployments.get': z.strictObject({ spaceId: id, id: id }),
 	'machines.list': z.strictObject({
 		spaceId: id,
+		commStyles: z.array(id).optional(),
+		deploymentTargetTypes: z.array(id).optional(),
+		environmentIds: z.array(id).optional(),
+		healthStatuses: z.array(id).optional(),
+		ids: z.array(id).optional(),
 		name: id.optional(),
+		operatingSystemNames: z.array(id).optional(),
 		partialName: id.optional(),
+		roles: z.array(id).optional(),
+		shellNames: z.array(id).optional(),
 		skip: z.number().int().nonnegative().optional(),
 		take: z.number().int().nonnegative().optional(),
+		targetTags: z.array(id).optional(),
+		tenantIds: z.array(id).optional(),
+		tenantTags: z.array(id).optional(),
 	}),
 	'machines.get': z.strictObject({ spaceId: id, id: id }),
 	'environments.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		name: id.optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
@@ -287,6 +2891,8 @@ export const octopusdeployEndpointInputSchemas = {
 	'environments.get': z.strictObject({ spaceId: id, id: id }),
 	'feeds.list': z.strictObject({
 		spaceId: id,
+		feedType: z.array(id).optional(),
+		ids: z.array(id).optional(),
 		name: id.optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
@@ -295,12 +2901,14 @@ export const octopusdeployEndpointInputSchemas = {
 	'feeds.get': z.strictObject({ spaceId: id, id: id }),
 	'interruptions.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		skip: z.number().int().nonnegative().optional(),
 		take: z.number().int().nonnegative().optional(),
 	}),
 	'interruptions.get': z.strictObject({ spaceId: id, id: id }),
 	'libraryvariablesets.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		name: id.optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
@@ -309,6 +2917,7 @@ export const octopusdeployEndpointInputSchemas = {
 	'libraryvariablesets.get': z.strictObject({ spaceId: id, id: id }),
 	'lifecycles.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		name: id.optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
@@ -317,6 +2926,7 @@ export const octopusdeployEndpointInputSchemas = {
 	'lifecycles.get': z.strictObject({ spaceId: id, id: id }),
 	'machinepolicies.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
 		take: z.number().int().nonnegative().optional(),
@@ -330,6 +2940,7 @@ export const octopusdeployEndpointInputSchemas = {
 	'packages.get': z.strictObject({ spaceId: id, id: id }),
 	'projectgroups.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		name: id.optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
@@ -338,6 +2949,7 @@ export const octopusdeployEndpointInputSchemas = {
 	'projectgroups.get': z.strictObject({ spaceId: id, id: id }),
 	'projects.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		name: id.optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
@@ -346,6 +2958,7 @@ export const octopusdeployEndpointInputSchemas = {
 	'projects.get': z.strictObject({ spaceId: id, projectId: id }),
 	'projecttriggers.list': z.strictObject({
 		spaceId: id,
+		runbooks: z.array(id).optional(),
 		skip: z.number().int().nonnegative().optional(),
 		take: z.number().int().nonnegative().optional(),
 	}),
@@ -358,14 +2971,20 @@ export const octopusdeployEndpointInputSchemas = {
 	'releases.get': z.strictObject({ spaceId: id, id: id }),
 	'runbookRuns.list': z.strictObject({
 		spaceId: id,
+		environments: z.array(id).optional(),
+		ids: z.array(id).optional(),
 		partialName: id.optional(),
+		projects: z.array(id).optional(),
+		runbooks: z.array(id).optional(),
 		skip: z.number().int().nonnegative().optional(),
 		take: z.number().int().nonnegative().optional(),
 		taskState: id.optional(),
+		tenants: z.array(id).optional(),
 	}),
 	'runbookRuns.get': z.strictObject({ spaceId: id, id: id }),
 	'runbooks.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
 		take: z.number().int().nonnegative().optional(),
@@ -378,6 +2997,7 @@ export const octopusdeployEndpointInputSchemas = {
 	}),
 	'runbookSnapshots.get': z.strictObject({ spaceId: id, id: id }),
 	'spaces.list': z.strictObject({
+		ids: z.array(id).optional(),
 		name: id.optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
@@ -386,22 +3006,28 @@ export const octopusdeployEndpointInputSchemas = {
 	'spaces.get': z.strictObject({ id: id }),
 	'tagsets.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		name: id.optional(),
 		partialName: id.optional(),
+		scopes: z.array(id).optional(),
 		skip: z.number().int().nonnegative().optional(),
 		take: z.number().int().nonnegative().optional(),
+		types: z.array(id).optional(),
 	}),
 	'tagsets.get': z.strictObject({ spaceId: id, id: id }),
 	'tasks.list': z.strictObject({
 		spaceId: id,
-		name: id.optional(),
+		ids: z.array(id).optional(),
+		name: z.array(id).optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
+		states: z.array(id).optional(),
 		take: z.number().int().nonnegative().optional(),
 	}),
 	'tasks.get': z.strictObject({ spaceId: id, id: id }),
 	'teams.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		name: id.optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
@@ -410,9 +3036,11 @@ export const octopusdeployEndpointInputSchemas = {
 	'teams.get': z.strictObject({ spaceId: id, id: id }),
 	'tenants.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		name: id.optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
+		tags: z.array(id).optional(),
 		take: z.number().int().nonnegative().optional(),
 	}),
 	'tenants.get': z.strictObject({ spaceId: id, id: id }),
@@ -423,6 +3051,7 @@ export const octopusdeployEndpointInputSchemas = {
 	'users.get': z.strictObject({ id: id }),
 	'workerpools.list': z.strictObject({
 		spaceId: id,
+		ids: z.array(id).optional(),
 		name: id.optional(),
 		partialName: id.optional(),
 		skip: z.number().int().nonnegative().optional(),
@@ -431,10 +3060,16 @@ export const octopusdeployEndpointInputSchemas = {
 	'workerpools.get': z.strictObject({ spaceId: id, id: id }),
 	'workers.list': z.strictObject({
 		spaceId: id,
+		commStyles: z.array(id).optional(),
+		healthStatuses: z.array(id).optional(),
+		ids: z.array(id).optional(),
 		name: id.optional(),
+		operatingSystemNames: z.array(id).optional(),
 		partialName: id.optional(),
+		shellNames: z.array(id).optional(),
 		skip: z.number().int().nonnegative().optional(),
 		take: z.number().int().nonnegative().optional(),
+		workerPoolIds: z.array(id).optional(),
 	}),
 	'workers.get': z.strictObject({ spaceId: id, id: id }),
 	'deployments.create': z.strictObject({
@@ -463,9 +3098,1820 @@ export const octopusdeployEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
+	'accounts.getAccountsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		accountType: z.array(z.string()).optional(),
+		name: z.string().optional(),
+		partialName: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'accounts.createAccountBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateAccountCommand,
+	}),
+	'accounts.getAllAccountsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'accounts.modifyAccountBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		accountId: z.string().min(1),
+		body: requestModifyAccountCommand,
+	}),
+	'accounts.getAccountByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'accounts.deleteAccountBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'accounts.getAccountCertificateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'accounts.getAzureResourceGroupsListBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'accounts.getAzureStorageAccountsListBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'accounts.getAccountUsageBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'accounts.deleteAccountV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'accounts.getAzureWebSitesListBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'actiontemplates.createActionTemplateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateActionTemplateCommand,
+	}),
+	'actiontemplates.getAllActionTemplatesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'actiontemplates.getActionTemplateCategoriesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'actiontemplates.searchActionTemplatesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		type: z.string().optional(),
+	}),
+	'actiontemplates.modifyActionTemplateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyActionTemplateCommand,
+	}),
+	'actionTemplates.deleteActionTemplateByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'actiontemplates.updateActionTemplateActionsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestUpdateActionTemplateActionsCommand,
+	}),
+	'actiontemplates.getActionTemplateLogoBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'actiontemplates.modifyActionTemplateLogoBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: z.strictObject({ filename: z.string().min(1), base64: z.base64() }),
+	}),
+	'actiontemplates.modifyActionTemplateLogoBySpaceUsingPut': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: z.strictObject({ filename: z.string().min(1), base64: z.base64() }),
+	}),
+	'actiontemplates.getActionTemplateUsagesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		branch: z.string().optional(),
+		process: z.enum(['Deployment', 'Runbook']).optional(),
+		project: z.string().optional(),
+		withUpdates: z.boolean().optional(),
+	}),
+	'actiontemplates.getActionTemplateByIdV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'actionTemplates.deleteActionTemplateByIdV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'actiontemplates.getAllActionTemplateVersionsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'approvalrules.listApprovalRulesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		partialName: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647),
+		take: z.number().int().min(0).max(2147483647),
+	}),
+	'approvalrules.createApprovalRuleBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateApprovalRuleCommand,
+	}),
+	'approvalrules.getApprovalRuleByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'approvalrules.modifyApprovalRuleBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyApprovalRuleCommand,
+	}),
+	'approvalrules.deleteApprovalRuleBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'servertaskapprovals.listApprovalsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		serverTaskApprovalId: z.string().min(1),
+	}),
+	'servertaskapprovals.createApprovalBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		serverTaskApprovalId: z.string().min(1),
+		body: requestCreateApprovalCommand,
+	}),
+	'artifacts.createArtifactBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateArtifactCommand,
+	}),
+	'artifacts.modifyArtifactBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'artifacts.deleteArtifactBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'artifacts.getArtifactContentBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'artifacts.updateArtifactContentBySpace': z.strictObject({
+		id: z.string().min(1),
+		spaceId: z.string().min(1),
+	}),
+	'buildInformation.getAllBuildInformationBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		filter: z.string().optional(),
+		includeWorkItems: z.boolean().optional(),
+		latest: z.boolean().optional(),
+		packageId: z.string().optional(),
+		partialPackageId: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'buildInformation.createBuildInformationBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateBuildInformationCommand,
+	}),
+	'buildInformation.bulkDeleteBuildInformationBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestBulkDeleteBuildInformationCommand,
+	}),
+	'buildInformation.getBuildInformationByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'buildInformation.deleteBuildInformationBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'certificates.createCertificateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateCertificateCommand,
+	}),
+	'certificates.getAllCertificatesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+	}),
+	'certificates.createSelfSignedCertificateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateSelfSignedCertificateCommand,
+	}),
+	'certificates.getCertificatesV2BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		archived: z.boolean().optional(),
+		firstResult: z.string().optional(),
+		ids: z.array(z.string()).optional(),
+		orderBy: z.string().optional(),
+		search: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647),
+		take: z.number().int().min(0).max(2147483647),
+		tenant: z.string().optional(),
+	}),
+	'certificates.modifyCertificateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyCertificateCommand,
+	}),
+	'certificates.deleteCertificateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'certificates.archiveCertificateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'certificates.exportCertificateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		format: z.enum(['Pkcs12', 'Der', 'Pem', 'Unknown']).optional(),
+		includePrivateKey: z.boolean().optional(),
+		password: z.string().optional(),
+		pemOptions: z
+			.enum(['PrimaryOnly', 'PrimaryAndChain', 'ChainOnly'])
+			.optional(),
+	}),
+	'certificates.replaceCertificateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestReplaceCertificateCommand,
+	}),
+	'certificates.unarchiveCertificateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'certificates.getCertificateUsagesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'channels.createChannel_LegacyInferProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateChannelCommand,
+	}),
+	'channels.getAllChannelsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+	}),
+	'channels.testChannelVersionRulesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		actions: z.array(z.string()).optional(),
+		feedId: z.string().optional(),
+		feedType: z
+			.enum([
+				'None',
+				'NuGet',
+				'Docker',
+				'Maven',
+				'OctopusProject',
+				'GitHub',
+				'Helm',
+				'OciRegistry',
+				'AwsElasticContainerRegistry',
+				'BuiltIn',
+				'S3',
+				'AzureContainerRegistry',
+				'GoogleContainerRegistry',
+				'ArtifactoryGeneric',
+				'Npm',
+				'GcsStorage',
+				'PyPi',
+			])
+			.optional(),
+		preReleaseTag: z.string().optional(),
+		projectId: z.string().optional(),
+		version: z.string(),
+		versionRange: z.string().optional(),
+	}),
+	'channels.testChannelVersionRulesBySpaceUsingPost': z.strictObject({
+		spaceId: z.string().min(1),
+		actions: z.array(z.string()).optional(),
+		feedId: z.string().optional(),
+		feedType: z
+			.enum([
+				'None',
+				'NuGet',
+				'Docker',
+				'Maven',
+				'OctopusProject',
+				'GitHub',
+				'Helm',
+				'OciRegistry',
+				'AwsElasticContainerRegistry',
+				'BuiltIn',
+				'S3',
+				'AzureContainerRegistry',
+				'GoogleContainerRegistry',
+				'ArtifactoryGeneric',
+				'Npm',
+				'GcsStorage',
+				'PyPi',
+			])
+			.optional(),
+		preReleaseTag: z.string().optional(),
+		projectId: z.string().optional(),
+		version: z.string(),
+		versionRange: z.string().optional(),
+	}),
+	'channels.testChannelVersionRulesV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		deploymentProcessId: z.string().optional(),
+		feedId: z.string().optional(),
+		feedType: z
+			.enum([
+				'None',
+				'NuGet',
+				'Docker',
+				'Maven',
+				'OctopusProject',
+				'GitHub',
+				'Helm',
+				'OciRegistry',
+				'AwsElasticContainerRegistry',
+				'BuiltIn',
+				'S3',
+				'AzureContainerRegistry',
+				'GoogleContainerRegistry',
+				'ArtifactoryGeneric',
+				'Npm',
+				'GcsStorage',
+				'PyPi',
+			])
+			.optional(),
+		preReleaseTagPattern: z.string().optional(),
+		stepName: z.string().optional(),
+		version: z.string(),
+		versionRange: z.string().optional(),
+		versionTagRegex: z.string().optional(),
+	}),
+	'channels.testChannelVersionRulesV1BySpaceUsingPost': z.strictObject({
+		spaceId: z.string().min(1),
+		deploymentProcessId: z.string().optional(),
+		feedId: z.string().optional(),
+		feedType: z
+			.enum([
+				'None',
+				'NuGet',
+				'Docker',
+				'Maven',
+				'OctopusProject',
+				'GitHub',
+				'Helm',
+				'OciRegistry',
+				'AwsElasticContainerRegistry',
+				'BuiltIn',
+				'S3',
+				'AzureContainerRegistry',
+				'GoogleContainerRegistry',
+				'ArtifactoryGeneric',
+				'Npm',
+				'GcsStorage',
+				'PyPi',
+			])
+			.optional(),
+		preReleaseTagPattern: z.string().optional(),
+		stepName: z.string().optional(),
+		version: z.string(),
+		versionRange: z.string().optional(),
+		versionTagRegex: z.string().optional(),
+	}),
+	'channels.modifyChannel_LegacyInferProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyChannelCommand,
+	}),
+	'channels.deleteChannel_LegacyInferProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'projects.getChannelsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		partialName: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'projects.createChannelBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		body: requestCreateChannelCommand,
+	}),
+	'dashboard.getDashboardBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		highestLatestVersionPerProjectAndEnvironment: z.boolean().optional(),
+		projectId: z.string().optional(),
+		releaseId: z.string().optional(),
+		selectedTags: z.array(z.string()).optional(),
+		selectedTenants: z.array(z.string()).optional(),
+		showAll: z.boolean().optional(),
+	}),
+	'dashboard.getDynamicDashboardBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		environments: z.array(z.string()).optional(),
+		includePrevious: z.boolean().optional(),
+		projects: z.array(z.string()).optional(),
+	}),
+	'dashboardconfiguration.getDashboardConfigurationBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'dashboardconfiguration.modifyDashboardConfigurationBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestModifyDashboardConfigurationCommand,
+	}),
+	'deployments.createDeploymentFreezeOverrideBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateDeploymentFreezeOverrideCommand,
+	}),
+	'deploymentprocesses.getReleaseSnapshotTemplateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		deploymentProcessId: z.string().min(1),
+		channel: z.string().optional(),
+		releaseId: z.string().optional(),
+	}),
+	'projects.getDeploymentProcessInDatabaseBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+	}),
+	'projects.modifyDeploymentProcessInDatabaseBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		body: requestModifyDeploymentProcessInDatabaseCommand,
+	}),
+	'deployments.createDeploymentV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateDeploymentCommand,
+	}),
+	'deployments.deleteDeploymentBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'projects.getDeploymentSettingsInDatabaseBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+	}),
+	'projects.modifyDeploymentSettingsInDatabaseBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		body: requestModifyDeploymentSettingsInDatabaseCommand,
+	}),
+	'machines.createDeploymentTargetBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateDeploymentTargetCommand,
+	}),
+	'machines.getAllDeploymentTargetsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+		thumbprint: z.string().optional(),
+	}),
+	'machines.getAllDeploymentTargetsV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+		thumbprint: z.string().optional(),
+	}),
+	'machines.getDeploymentTargetsSummaryBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		commStyles: z.array(z.string()).optional(),
+		deploymentTargetTypes: z.array(z.string()).optional(),
+		environmentIds: z.array(z.string()).optional(),
+		healthStatuses: z.array(z.string()).optional(),
+		ids: z.array(z.string()).optional(),
+		isDisabled: z.boolean().optional(),
+		operatingSystemNames: z.array(z.string()).optional(),
+		partialName: z.string().optional(),
+		roles: z.array(z.string()).optional(),
+		shellNames: z.array(z.string()).optional(),
+		targetTags: z.array(z.string()).optional(),
+		tenantIds: z.array(z.string()).optional(),
+		tenantTags: z.array(z.string()).optional(),
+	}),
+	'machines.getDeploymentTargetsV2BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		commStyles: z.array(z.string()).optional(),
+		deploymentTargetTypes: z.array(z.string()).optional(),
+		environmentIds: z.array(z.string()).optional(),
+		healthStatuses: z.array(z.string()).optional(),
+		ids: z.array(z.string()).optional(),
+		isDisabled: z.boolean().optional(),
+		name: z.string().optional(),
+		operatingSystemNames: z.array(z.string()).optional(),
+		partialName: z.string().optional(),
+		roles: z.array(z.string()).optional(),
+		shellNames: z.array(z.string()).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+		targetTags: z.array(z.string()).optional(),
+		tenantIds: z.array(z.string()).optional(),
+		tenantTags: z.array(z.string()).optional(),
+	}),
+	'machines.deleteDeploymentTargetBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'machines.getLatestDeploymentPerProjectForDeploymentTargetBySpace':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			id: z.string().min(1),
+			partialName: z.string().optional(),
+			skip: z.number().int().min(0).max(2147483647).optional(),
+			take: z.number().int().min(0).max(2147483647).optional(),
+		}),
+	'machines.getTasksForDeploymentTargetBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+		type: z.enum(['Deployment', 'RunbookRun']).optional(),
+	}),
+	'machines.modifyDeploymentTargetBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		machineid: z.string().min(1),
+		body: requestModifyDeploymentTargetCommand,
+	}),
+	'machines.getVariablesScopedToSingleDeploymentTargetBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		machineId: z.string().min(1),
+	}),
+	'deploymenttargettags.getDeploymentTargetTagsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		machineIds: z.array(z.string()).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		tags: z.array(z.string()).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'deploymenttargettags.createDeploymentTargetTagBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateDeploymentTargetTagCommand,
+	}),
+	'deploymentTargetTags.getDeploymentTargetTagByTagBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		tag: z.string().min(1),
+	}),
+	'deploymenttargettags.deleteDeploymentTargetTagBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		tag: z.string().min(1),
+	}),
+	'environments.createEnvironmentBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateEnvironmentCommand,
+	}),
+	'environments.getAllEnvironmentsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		channelId: z.string().optional(),
+		ids: z.array(z.string()).optional(),
+		projectId: z.string().optional(),
+	}),
+	'environments.getAllEnvironmentsV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		channelId: z.string().optional(),
+		ids: z.array(z.string()).optional(),
+		projectId: z.string().optional(),
+	}),
+	'environments.sortEnvironmentsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: z.array(z.string()),
+	}),
+	'environments.getEnvironmentsSummaryBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		commStyles: z.array(z.string()).optional(),
+		deploymentTargetTypes: z.array(z.string()).optional(),
+		environmentTags: z.array(z.string()).optional(),
+		healthStatuses: z.array(z.string()).optional(),
+		hideEmptyEnvironments: z.boolean().optional(),
+		ids: z.array(z.string()).optional(),
+		isDisabled: z.boolean().optional(),
+		machinePartialName: z.string().optional(),
+		partialName: z.string().optional(),
+		roles: z.array(z.string()).optional(),
+		shellNames: z.array(z.string()).optional(),
+		targetTags: z.array(z.string()).optional(),
+		tenantIds: z.array(z.string()).optional(),
+		tenantTags: z.array(z.string()).optional(),
+	}),
+	'environments.getEnvironmentsSummaryV2BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		commStyles: z.array(z.string()).optional(),
+		deploymentTargetTypes: z.array(z.string()).optional(),
+		environmentTags: z.array(z.string()).optional(),
+		healthStatuses: z.array(z.string()).optional(),
+		hideEmptyEnvironments: z.boolean().optional(),
+		ids: z.array(z.string()).optional(),
+		isDisabled: z.boolean().optional(),
+		machinePartialName: z.string().optional(),
+		partialName: z.string().optional(),
+		roles: z.array(z.string()).optional(),
+		shellNames: z.array(z.string()).optional(),
+		targetTags: z.array(z.string()).optional(),
+		tenantIds: z.array(z.string()).optional(),
+		tenantTags: z.array(z.string()).optional(),
+		type: z.array(z.string()).optional(),
+	}),
+	'environments.getEnvironmentsV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+		name: z.string().optional(),
+		partialName: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'environments.getEnvironmentsV2BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+		name: z.string().optional(),
+		partialName: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647),
+		take: z.number().int().min(0).max(2147483647),
+		type: z.array(z.string()).optional(),
+	}),
+	'environments.modifyEnvironmentBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		environmentId: z.string().min(1),
+		body: requestModifyEnvironmentCommand,
+	}),
+	'environments.getEnvironmentMetadataBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		environmentId: z.string().min(1),
+	}),
+	'environments.getVariablesScopedToSingleEnvironmentBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		environmentId: z.string().min(1),
+	}),
+	'environments.deleteDeploymentEnvironmentBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'environments.getEnvironmentMachinesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		commStyles: z.array(z.string()).optional(),
+		deploymentTargetTypes: z.array(z.string()).optional(),
+		healthStatuses: z.array(z.string()).optional(),
+		isDisabled: z.boolean().optional(),
+		partialName: z.string().optional(),
+		roles: z.array(z.string()).optional(),
+		shellNames: z.array(z.string()).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+		targetTags: z.array(z.string()).optional(),
+		tenantIds: z.array(z.string()).optional(),
+		tenantTags: z.array(z.string()).optional(),
+	}),
+	'environments.getDeploymentEnvironmentV2BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'projects.getProjectEnvironmentsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		partialName: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647),
+		take: z.number().int().min(0).max(2147483647),
+		type: z.array(z.string()).optional(),
+	}),
+	'events.getEventsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		aiEventsOnly: z.boolean().optional(),
+		apiKeyIds: z.array(z.string()).optional(),
+		asCsv: z.boolean().optional(),
+		documentTypes: z.array(z.string()).optional(),
+		environments: z.array(z.string()).optional(),
+		eventAgents: z.array(z.string()).optional(),
+		eventCategories: z.array(z.string()).optional(),
+		eventGroups: z.array(z.string()).optional(),
+		excludeDifference: z.boolean().optional(),
+		from: z.string().optional(),
+		fromAutoId: z.number().int().optional(),
+		ids: z.string().optional(),
+		includeInternalEvents: z.boolean().optional(),
+		projectGroups: z.array(z.string()).optional(),
+		projects: z.array(z.string()).optional(),
+		regarding: z.array(z.string()).optional(),
+		regardingAny: z.array(z.string()).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		tags: z.array(z.string()).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+		tenants: z.array(z.string()).optional(),
+		to: z.string().optional(),
+		toAutoId: z.number().int().optional(),
+		user: z.string().optional(),
+		users: z.array(z.string()).optional(),
+	}),
+	'events.getEventAgentsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'events.getEventCategoriesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		appliesTo: z.string().optional(),
+	}),
+	'events.getEventDocumentTypesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'events.getEventGroupsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		appliesTo: z.string().optional(),
+	}),
+	'events.getEventBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'feeds.createFeedBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateFeedCommand,
+	}),
+	'feeds.getAllFeedsBySpace': z.strictObject({ spaceId: z.string().min(1) }),
+	'feeds.getFeedStatsBySpace': z.strictObject({ spaceId: z.string().min(1) }),
+	'feeds.modifyFeedBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyFeedCommand,
+	}),
+	'feeds.deleteFeedBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'github.getGitHubAppConnectionsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		skip: z.number().int().min(0).max(2147483647),
+		take: z.number().int().min(0).max(2147483647),
+	}),
+	'github.createGitHubAppConnectionBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateGitHubAppConnectionCommand,
+	}),
+	'github.getGitHubAppConnectionByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'github.modifyGitHubAppConnectionBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyGitHubAppConnectionCommand,
+	}),
+	'github.deleteGitHubAppConnectionByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'github.getGitHubAppInstallationsForUserBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		excludeConnected: z.boolean().optional(),
+	}),
+	'insights.getInsightsReportsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'insights.createInsightsReportBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateInsightsReportCommand,
+	}),
+	'insights.createInsightsReportV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateInsightsReportCommand,
+	}),
+	'insights.getInsightsReportByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'insights.modifyInsightsReportBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyInsightsReportCommand,
+	}),
+	'insights.deleteInsightsReportBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'interruptions.getInterruptionResponsibleUserBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'interruptions.takeResponsibilityForInterruptionBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'interruptions.submitInterruptionBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestSubmitInterruptionCommand,
+	}),
+	'users.createInvitationBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateInvitationCommand,
+	}),
+	'users.getInvitationByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'libraryvariablesets.createLibraryVariableSetsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateLibraryVariableSetsCommand,
+	}),
+	'libraryvariablesets.getAllLibraryVariableSetsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		contentType: z.string().optional(),
+		ids: z.array(z.string()).optional(),
+	}),
+	'libraryvariablesets.getAllLibraryVariableSetsV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		contentType: z.string().optional(),
+		ids: z.array(z.string()).optional(),
+	}),
+	'libraryvariablesets.getAllLibraryVariableSetsV1BySpaceUsingPost':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			contentType: z.string().optional(),
+			ids: z.array(z.string()).optional(),
+		}),
+	'libraryvariablesets.modifyLibraryVariableSetBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyLibraryVariableSetCommand,
+	}),
+	'libraryvariablesets.deleteLibraryVariableSetBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'libraryvariablesets.getLibraryVariableSetUsageBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'lifecycles.createLifecycleBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateLifecycleCommand,
+	}),
+	'lifecycles.getAllLifecyclesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'lifecycles.getLifecyclePreviewsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()),
+	}),
+	'lifecycles.modifyLifecycleBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyLifecycleCommand,
+	}),
+	'lifecycles.deleteLifecycleBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'lifecycles.getLifecyclePreviewBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'lifecycles.getProjectsByLifecycleBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'machinepolicies.createMachinePolicyBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateMachinePolicyCommand,
+	}),
+	'machinepolicies.getAllMachinePoliciesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'machinepolicies.getMachinePolicyTemplateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'machinepolicies.modifyMachinePolicyBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyMachinePolicyCommand,
+	}),
+	'machinepolicies.deleteMachinePolicyBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'machinepolicies.getMachinePolicyMachinesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'machinepolicies.deleteMachinePolicyV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'machinepolicies.getMachinePolicyWorkersBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'machineroles.getAllMachineRolesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'machineroles.getAllMachineRolesV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'machines.getMachineConnectionBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'nuget.uploadNugetPackageBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: z.strictObject({ filename: z.string().min(1), base64: z.base64() }),
+	}),
+	'observability.registerKubernetesMonitorBySpace_Legacy0': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestRegisterKubernetesMonitorCommand,
+	}),
+	'observability.registerKubernetesMonitorBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestRegisterKubernetesMonitorCommand,
+	}),
+	'observability.getKubernetesMonitorByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'observability.deleteKubernetesMonitorByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'feeds.getPackagesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		feedId: z.string().min(1),
+		descriptionsOptional: z.boolean().optional(),
+		includeMultipleVersions: z.boolean().optional(),
+		includeNotes: z.boolean().optional(),
+		includePreRelease: z.boolean().optional(),
+		includeWorkItems: z.boolean().optional(),
+		packageId: z.string().optional(),
+		packageIds: z.array(z.string()).optional(),
+		partialMatch: z.boolean().optional(),
+		preReleaseTag: z.string().optional(),
+		take: z.number().int().optional(),
+		versioningStrategy: z.string().optional(),
+		versionRange: z.string().optional(),
+		versionTagRegex: z.string().optional(),
+	}),
+	'packages.bulkDeletePackagesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestBulkDeletePackagesCommand,
+	}),
+	'packages.bulkDeletePackagesV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestBulkDeletePackagesCommand,
+	}),
+	'packages.listPackageNotesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		packageIds: z.array(z.string()).optional(),
+	}),
+	'packages.deletePackageBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'packages.deletePackageV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'parentEnvironments.createParentEnvironmentBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateParentEnvironmentCommand,
+	}),
+	'parentEnvironments.modifyParentEnvironmentBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		environmentId: z.string().min(1),
+		body: requestModifyParentEnvironmentCommand,
+	}),
+	'parentEnvironments.getParentEnvironmentBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'parentEnvironments.deleteParentEnvironmentBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'processtemplates.getProcessTemplateByVersionMaskBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		slug: z.string().min(1),
+		versionMask: z.string().min(1),
+	}),
+	'progression.getRunbookProgressionTaskRunsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		actorTypes: z
+			.array(z.enum(['Unknown', 'System', 'User', 'Agent', 'ServiceAccount']))
+			.optional(),
+		environmentIds: z.array(z.string()).optional(),
+		projectIds: z.array(z.string()).optional(),
+		runbookIds: z.array(z.string()).optional(),
+		runbookTags: z.array(z.string()).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+		taskIds: z.array(z.string()).optional(),
+		tenantIds: z.array(z.string()).optional(),
+		tenantTags: z.array(z.string()).optional(),
+	}),
+	'progression.getRunbookProgressionBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		runbookId: z.string().min(1),
+	}),
+	'progression.getProjectProgressionBySpace_Legacy0': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		releaseHistoryCount: z.number().int().min(1).max(100).optional(),
+	}),
+	'projects.getProjectProgressionBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		releaseHistoryCount: z.number().int().min(1).max(100).optional(),
+	}),
+	'projectgroups.createProjectGroupBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateProjectGroupCommand,
+	}),
+	'projectgroups.getAllProjectGroupsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'projectgroups.modifyProjectGroupBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyProjectGroupCommand,
+	}),
+	'projectgroups.deleteProjectGroupBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'projectgroups.getProjectGroupProjectsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'projects.createProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateProjectCommand,
+	}),
+	'projects.getAllProjectsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+	}),
+	'projects.getProjectLogoBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'projects.modifyProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		body: requestModifyProjectCommand,
+	}),
+	'projects.deleteProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+	}),
+	'projects.modifyProjectLogoBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		body: z.strictObject({ filename: z.string().min(1), base64: z.base64() }),
+	}),
+	'projects.modifyProjectLogoBySpaceUsingPut': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		body: z.strictObject({ filename: z.string().min(1), base64: z.base64() }),
+	}),
+	'projects.getProjectSettingsMetadataBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+	}),
+	'projects.getProjectSummaryInDatabaseBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+	}),
+	'projects.getProjectByIdOrSlugBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		unusedGitRef: z.string().min(1),
+	}),
+	'projects.getProjectTriggersForProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		partialName: z.string().optional(),
+		runbooks: z.array(z.string()).optional(),
+		runbookTags: z.array(z.string()).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+		triggerActionCategory: z.enum(['Deployment', 'Runbook']).optional(),
+		triggerActionType: z
+			.enum([
+				'AutoDeploy',
+				'DeployLatestRelease',
+				'DeployNewRelease',
+				'DeployLatestReleaseToEnvironment',
+				'RunRunbook',
+				'CreateRelease',
+			])
+			.optional(),
+	}),
+	'projects.createProjectTriggerBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		body: requestCreateProjectTriggerCommand,
+	}),
+	'projecttriggers.createProjectTrigger_LegacyInferProjectBySpace':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			body: requestCreateProjectTriggerCommand,
+		}),
+	'projecttriggers.modifyProjectTrigger_LegacyInferProjectBySpace':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			id: z.string().min(1),
+			body: requestModifyProjectTriggerCommand,
+		}),
+	'projecttriggers.deleteProjectTrigger_LegacyInferProjectBySpace':
+		z.strictObject({ spaceId: z.string().min(1), id: z.string().min(1) }),
+	'proxies.getProxiesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+		partialName: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'proxies.createProxyBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateProxyCommand,
+	}),
+	'proxies.getAllProxiesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'proxies.getProxyByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'proxies.modifyProxyBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyProxyCommand,
+	}),
+	'proxies.deleteProxyBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'channels.getReleasesForChannel_LegacyInferProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		projectId: z.string().optional(),
+		searchByVersion: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'projects.getReleasesForProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		searchByVersion: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'releases.createReleaseV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateReleaseCommandV1,
+	}),
+	'releases.modifyReleaseBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyReleaseCommand,
+	}),
+	'releases.deleteReleaseByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'releases.getReleaseDefectsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		releaseId: z.string().min(1),
+	}),
+	'releases.createReleaseDefectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		releaseId: z.string().min(1),
+		body: requestCreateReleaseDefectCommand,
+	}),
+	'releases.getReleaseDeploymentsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		releaseId: z.string().min(1),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'releases.getMissingPackagesForReleaseBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		releaseId: z.string().min(1),
+	}),
+	'releases.getReleaseProgressionBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		releaseId: z.string().min(1),
+	}),
+	'releases.updateReleaseNotesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		releaseId: z.string().min(1),
+		body: requestUpdateReleaseNotesCommand,
+	}),
+	'releases.updateReleaseVariablesSnapshotBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		releaseId: z.string().min(1),
+		body: requestUpdateReleaseVariablesSnapshotCommandV1,
+	}),
+	'reporting.getDeploymentsXmlReportBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		environmentId: z.string().optional(),
+		fromCompletedTime: z.string().optional(),
+		fromStartTime: z.string().optional(),
+		projectId: z.string().optional(),
+		toCompletedTime: z.string().optional(),
+		toStartTime: z.string().optional(),
+	}),
+	'retentionpolicies.getDefaultRetentionPolicyByTypeBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		retentionType: z.string(),
+	}),
+	'retentionpolicies.modifyDefaultRetentionPolicyBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyDefaultRetentionPolicyCommand,
+	}),
+	'projects.getRunbookProcessesWithProjectIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'runbookProcesses.getRunbookProcessesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'runbookProcesses.getRunbookProcessByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'runbookProcesses.modifyRunbookProcessInDatabase_LegacyInferProjectBySpace':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			id: z.string().min(1),
+			body: requestModifyRunbookProcessInDatabaseCommand,
+		}),
+	'runbookProcesses.getRunbookProcessSnapshotTemplate_LegacyInferProjectBySpace':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			id: z.string().min(1),
+			projectId: z.string().optional(),
+			runbookSnapshotId: z.string().optional(),
+		}),
+	'projects.getRunbookRunsBySpace': z.strictObject({
+		projectId: z.string().min(1),
+		spaceId: z.string().min(1),
+		environments: z.array(z.string()).optional(),
+		ids: z.array(z.string()).optional(),
+		partialName: z.string().optional(),
+		projects: z.array(z.string()).optional(),
+		runbooks: z.array(z.string()).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+		taskState: z
+			.enum([
+				'Queued',
+				'Executing',
+				'Failed',
+				'Canceled',
+				'TimedOut',
+				'Success',
+				'Cancelling',
+			])
+			.optional(),
+		tenants: z.array(z.string()).optional(),
+	}),
+	'projects.createRunbookRunBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		body: requestCreateRunbookRunCommand,
+	}),
+	'runbookRuns.createRunbookRunV1BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateRunbookRunCommandV1,
+	}),
+	'runbookRuns.createRunbookRun_LegacyInferProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateRunbookRunCommand,
+	}),
+	'runbookruns.deleteRunbookRunBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'projects.getRunbooksForProjectInDatabaseBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		excludedRunbookTags: z.array(z.string()).optional(),
+		partialName: z.string().optional(),
+		runbookTags: z.array(z.string()).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'projects.createOrCloneRunbookInDatabaseBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		body: requestCreateOrCloneRunbookInDatabaseCommand,
+	}),
+	'runbooks.createOrCloneRunbookInDatabase_LegacyInferProjectBySpace':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			body: requestCreateOrCloneRunbookInDatabaseCommand,
+		}),
+	'runbooks.getAllRunbooksBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+		projectIds: z.array(z.string()).optional(),
+	}),
+	'runbooks.modifyRunbookInDatabase_LegacyInferProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyRunbookInDatabaseCommand,
+	}),
+	'runbooks.deleteRunbookInDatabase_LegacyInferProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'runbooks.getRunbookEnvironmentsInDatabase_LegacyInferProjectBySpace':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			id: z.string().min(1),
+			projectId: z.string().optional(),
+		}),
+	'runbooks.getRunbookTemplateInDatabase_LegacyInferProjectBySpace':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			id: z.string().min(1),
+			projectId: z.string().optional(),
+		}),
+	'runbooks.runRunbook_LegacyInferProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		runbookId: z.string().min(1),
+		body: requestRunRunbookCommandV1,
+	}),
+	'runbooks.generateRunbookSnapshotTemplateInDatabase_LegacyInferProjectBySpace':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			runbookId: z.string().min(1),
+			projectId: z.string().optional(),
+		}),
+	'projects.getRunbookSnapshotsForProjectBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		searchByName: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'projects.createRunbookSnapshotBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		body: requestCreateRunbookSnapshotCommand,
+	}),
+	'runbooks.getRunbookSnapshotsForRunbook_LegacyInferProjectBySpace':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			id: z.string().min(1),
+			projectId: z.string().optional(),
+			searchByName: z.string().optional(),
+			skip: z.number().int().min(0).max(2147483647).optional(),
+			take: z.number().int().min(0).max(2147483647).optional(),
+		}),
+	'runbookSnapshots.createRunbookSnapshot_LegacyInferProjectBySpace':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			body: requestCreateRunbookSnapshotCommand,
+		}),
+	'runbookSnapshots.modifyRunbookSnapshot_LegacyInferProjectBySpace':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			id: z.string().min(1),
+			body: requestModifyRunbookSnapshotCommand,
+		}),
+	'runbooksnapshots.deleteRunbookSnapshot_LegacyInferProjectBySpace':
+		z.strictObject({ spaceId: z.string().min(1), id: z.string().min(1) }),
+	'runbookSnapshots.getRunbookSnapshotRunbookRunsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'runbookSnapshots.refreshRunbookSnapshotVariables_LegacyInferProjectBySpace':
+		z.strictObject({
+			spaceId: z.string().min(1),
+			id: z.string().min(1),
+			body: requestRefreshRunbookSnapshotVariablesCommand,
+		}),
+	'scopeduserroles.getScopedUserRolesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'scopeduserroles.createScopedUserRoleBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateScopedUserRoleCommand,
+	}),
+	'scopeduserroles.getScopedUserRoleByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'scopeduserroles.modifyScopedUserRoleBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyScopedUserRoleCommand,
+	}),
+	'scopeduserroles.deleteScopedUserRoleBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'spaces.searchSpaceBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		keyword: z.string(),
+	}),
+	'subscriptions.getSubscriptionsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+		partialName: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'subscriptions.createSubscriptionBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateSubscriptionCommand,
+	}),
+	'subscriptions.getAllSubscriptionsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'subscriptions.getSubscriptionByIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'subscriptions.modifySubscriptionBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifySubscriptionCommand,
+	}),
+	'subscriptions.deleteSubscriptionBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'tagsets.createTagSetBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateTagSetCommand,
+	}),
+	'tagsets.getAllTagSetsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		scopes: z.array(z.string()).optional(),
+	}),
+	'tagsets.sortTagSetsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: z.array(z.string()),
+	}),
+	'tagsets.modifyTagSetBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyTagSetCommand,
+	}),
+	'tagsets.deleteTagSetBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'tasks.createServerTaskBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateServerTaskCommand,
+	}),
+	'tasks.rerunServerTaskBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'tasks.listServerTaskTypesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'tasks.abandonServerTaskBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'tasks.cancelServerTaskBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'tasks.getServerTaskDetailsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		ranges: z.string().optional(),
+		tail: z.number().int().optional(),
+		verbose: z.boolean().optional(),
+	}),
+	'tasks.prioritizeServerTaskBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'tasks.getServerTaskQueuedBehindBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'tasks.modifyServerTaskStateBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyServerTaskStateCommand,
+	}),
+	'teammembership.getTeamMembershipByUserIdBySpace_Legacy0': z.strictObject({
+		spaceId: z.string().min(1),
+		userId: z.string(),
+	}),
+	'teammembership.getTeamMembershipPreviewBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestGetTeamMembershipPreviewRequest,
+	}),
+	'users.getTeamMembershipByUserIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		userId: z.string().min(1),
+	}),
+	'teams.createTeamBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateTeamCommand,
+	}),
+	'teams.getAllTeamsBySpace': z.strictObject({ spaceId: z.string().min(1) }),
+	'teams.modifyTeamBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyTeamCommand,
+	}),
+	'teams.deleteTeamBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'teams.getTeamScopedUserRolesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'tenants.createTenantBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateTenantCommand,
+	}),
+	'tenants.getAllTenantsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+		isDisabled: z.boolean().optional(),
+		name: z.string().optional(),
+		partialName: z.string().optional(),
+		projectId: z.string().optional(),
+		tags: z.array(z.string()).optional(),
+	}),
+	'tenants.getTenantStatusBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'tenants.testTenantTagBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		tags: z.array(z.string()).optional(),
+		tenantIds: z.array(z.string()).optional(),
+	}),
+	'tenants.getTenantMissingVariablesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		environmentId: z.string().optional(),
+		includeDetails: z.boolean().optional(),
+		projectId: z.string().optional(),
+		tenantId: z.string().optional(),
+	}),
+	'tenants.modifyTenantBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyTenantCommand,
+	}),
+	'tenants.deleteTenantBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'tenants.getTenantLogoBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'tenants.modifyTenantLogoBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: z.strictObject({ filename: z.string().min(1), base64: z.base64() }),
+	}),
+	'tenants.modifyTenantLogoBySpaceUsingPut': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: z.strictObject({ filename: z.string().min(1), base64: z.base64() }),
+	}),
+	'tenants.getVariablesByTenantIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'tenants.modifyVariablesByTenantIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyVariablesByTenantIdCommand,
+	}),
+	'tenants.modifyVariablesByTenantIdBySpaceUsingPut': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyVariablesByTenantIdCommand,
+	}),
+	'tenants.getCommonVariablesByTenantIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		tenantId: z.string().min(1),
+		includeMissingVariables: z.boolean().optional(),
+	}),
+	'tenants.modifyCommonVariablesByTenantIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		tenantId: z.string().min(1),
+		body: requestModifyCommonVariablesByTenantIdCommand,
+	}),
+	'tenants.modifyCommonVariablesByTenantIdBySpaceUsingPut': z.strictObject({
+		spaceId: z.string().min(1),
+		tenantId: z.string().min(1),
+		body: requestModifyCommonVariablesByTenantIdCommand,
+	}),
+	'tenants.getProjectVariablesByTenantIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		tenantId: z.string().min(1),
+		includeMissingVariables: z.boolean().optional(),
+	}),
+	'tenants.modifyProjectVariablesByTenantIdBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		tenantId: z.string().min(1),
+		body: requestModifyProjectVariablesByTenantIdCommand,
+	}),
+	'tenants.modifyProjectVariablesByTenantIdBySpaceUsingPut': z.strictObject({
+		spaceId: z.string().min(1),
+		tenantId: z.string().min(1),
+		body: requestModifyProjectVariablesByTenantIdCommand,
+	}),
+	'tenantvariables.getAllTenantVariablesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().optional(),
+	}),
+	'users.getUserPermissionsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		includeSystem: z.boolean().optional(),
+	}),
+	'projects.getProjectVariableSetInDatabaseBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+	}),
+	'projects.modifyProjectVariableSetInDatabaseBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		projectId: z.string().min(1),
+		body: requestModifyProjectVariableSetInDatabaseCommand,
+	}),
+	'variables.getAllVariablesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+	}),
+	'variables.getVariableNamesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		gitRef: z.string().optional(),
+		project: z.string().optional(),
+		projectEnvironmentsFilter: z.array(z.string()).optional(),
+		runbook: z.string().optional(),
+	}),
+	'variables.getVariableSetPreviewBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		action: z.string().optional(),
+		channel: z.string().optional(),
+		environment: z.string().optional(),
+		gitRef: z.string().optional(),
+		machine: z.string().optional(),
+		project: z.string(),
+		role: z.string().optional(),
+		runbook: z.string().optional(),
+		tenant: z.string().optional(),
+	}),
+	'variables.getVariableSetBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'variables.modifyVariableSetBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyVariableSetCommand,
+	}),
+	'workerpools.createWorkerPoolBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateWorkerPoolCommand,
+	}),
+	'workerpools.getAllWorkerPoolsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+	}),
+	'workerpools.getDynamicWorkerTypesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'workerpools.sortWorkerPoolsBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: z.array(z.string()),
+	}),
+	'workerpools.getWorkerPoolsSummaryBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		commStyles: z.array(z.string()).optional(),
+		healthStatuses: z.array(z.string()).optional(),
+		hideEmptyWorkerPools: z.boolean().optional(),
+		ids: z.array(z.string()).optional(),
+		isDisabled: z.boolean().optional(),
+		machinePartialName: z.string().optional(),
+		partialName: z.string().optional(),
+		shellNames: z.array(z.string()).optional(),
+	}),
+	'workerpools.getWorkerPoolSupportedTypesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+	}),
+	'workerpools.modifyWorkerPoolBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyWorkerPoolCommand,
+	}),
+	'workerpools.deleteWorkerPoolBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'workerpools.getWorkersByWorkerPoolBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		commStyles: z.array(z.string()).optional(),
+		deploymentTargetTypes: z.array(z.string()).optional(),
+		healthStatuses: z.array(z.string()).optional(),
+		isDisabled: z.boolean().optional(),
+		operatingSystemNames: z.array(z.string()).optional(),
+		partialName: z.string().optional(),
+		shellNames: z.array(z.string()).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+	}),
+	'workers.createWorkerBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestCreateWorkerCommand,
+	}),
+	'workers.getAllWorkersBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		ids: z.array(z.string()).optional(),
+		thumbprint: z.string().optional(),
+	}),
+	'workers.getWorkersV2BySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		commStyles: z.array(z.string()).optional(),
+		healthStatuses: z.array(z.string()).optional(),
+		ids: z.array(z.string()).optional(),
+		isDisabled: z.boolean().optional(),
+		name: z.string().optional(),
+		operatingSystemNames: z.array(z.string()).optional(),
+		partialName: z.string().optional(),
+		shellNames: z.array(z.string()).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+		workerPoolIds: z.array(z.string()).optional(),
+	}),
+	'workers.modifyWorkerBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+		body: requestModifyWorkerCommand,
+	}),
+	'workers.deleteWorkerBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'workers.getWorkerConnectionStatusBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'workertaskleases.getWorkerTaskLeasesBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		skip: z.number().int().min(0).max(2147483647),
+		take: z.number().int().min(0).max(2147483647),
+	}),
+	'users.generateAccessToken': z.strictObject({}),
+	'spaces.modifySpaceIconBySpace': z.strictObject({
+		spaceId: z.string().min(1),
+		body: requestModifySpaceIconCommand,
+	}),
+	'users.postAzureADUserAuthentication': z.strictObject({}),
+	'users.postGenericOidcUserAuthentication': z.strictObject({}),
+	'users.postGoogleAppsUserAuthentication': z.strictObject({}),
+	'users.postOctopusIDUserAuthentication': z.strictObject({}),
+	'users.postOktaUserAuthentication': z.strictObject({}),
+	'users.getAzureADUserAuthenticatedPkce': z.strictObject({}),
+	'users.postAzureADUserAuthenticated': z.strictObject({}),
+	'users.getGenericOidcUserAuthenticatedPkce': z.strictObject({}),
+	'users.postGenericOidcUserAuthenticated': z.strictObject({}),
+	'users.getGoogleAppsUserAuthenticatedPkce': z.strictObject({}),
+	'users.postGoogleAppsUserAuthenticated': z.strictObject({}),
+	'users.getOctopusIDUserAuthenticatedPkce': z.strictObject({}),
+	'users.getOktaUserAuthenticatedPkce': z.strictObject({}),
+	'users.postOktaUserAuthenticated': z.strictObject({}),
+	'serverstatus.getServerStatus': z.strictObject({}),
+	'serverstatus.getServerDocumentCounts': z.strictObject({}),
+	'serverstatus.triggerGarbageCollection': z.strictObject({}),
+	'serverstatus.triggerGarbageCollectionV1': z.strictObject({}),
+	'serverstatus.getServerStatusHealth': z.strictObject({}),
 };
 export const octopusdeployEndpointOutputSchemas = {
-	'users.current': z.object({
+	'users.current': z.looseObject({
 		Id: text,
 		Username: text.nullish(),
 		DisplayName: text.nullish(),
@@ -528,4 +4974,483 @@ export const octopusdeployEndpointOutputSchemas = {
 	'workers.get': workerResource,
 	'deployments.create': deploymentResource,
 	'releases.create': releaseResource,
+	'accounts.getAccountsBySpace': responseAccountResourceCollection,
+	'accounts.createAccountBySpace': responseAccountResource,
+	'accounts.getAllAccountsBySpace': z.array(jsonObject),
+	'accounts.modifyAccountBySpace': responseAccountResource,
+	'accounts.getAccountByIdBySpace': responseAccountResource,
+	'accounts.deleteAccountBySpace': z.null(),
+	'accounts.getAccountCertificateBySpace': z.string(),
+	'accounts.getAzureResourceGroupsListBySpace': z.union([
+		jsonObject,
+		z.array(jsonValue),
+	]),
+	'accounts.getAzureStorageAccountsListBySpace': z.union([
+		jsonObject,
+		z.array(jsonValue),
+	]),
+	'accounts.getAccountUsageBySpace': responseAccountUsageResource,
+	'accounts.deleteAccountV1BySpace': jsonObject,
+	'accounts.getAzureWebSitesListBySpace': z.union([
+		jsonObject,
+		z.array(jsonValue),
+	]),
+	'actiontemplates.createActionTemplateBySpace': responseActionTemplateResource,
+	'actiontemplates.getAllActionTemplatesBySpace': z.array(jsonObject),
+	'actiontemplates.getActionTemplateCategoriesBySpace': z.array(jsonObject),
+	'actiontemplates.searchActionTemplatesBySpace': z.array(jsonObject),
+	'actiontemplates.modifyActionTemplateBySpace': responseActionTemplateResource,
+	'actionTemplates.deleteActionTemplateByIdBySpace': z.null(),
+	'actiontemplates.updateActionTemplateActionsBySpace': z.array(jsonObject),
+	'actiontemplates.getActionTemplateLogoBySpace': z.string(),
+	'actiontemplates.modifyActionTemplateLogoBySpace': jsonObject,
+	'actiontemplates.modifyActionTemplateLogoBySpaceUsingPut': jsonObject,
+	'actiontemplates.getActionTemplateUsagesBySpace': z.array(jsonObject),
+	'actiontemplates.getActionTemplateByIdV1BySpace':
+		responseGetActionTemplateByIdResponse,
+	'actionTemplates.deleteActionTemplateByIdV1BySpace': jsonObject,
+	'actiontemplates.getAllActionTemplateVersionsBySpace': z.array(jsonObject),
+	'approvalrules.listApprovalRulesBySpace':
+		responseApprovalRuleResourcePaginatedCollection,
+	'approvalrules.createApprovalRuleBySpace': responseApprovalRuleResource,
+	'approvalrules.getApprovalRuleByIdBySpace': responseApprovalRuleResource,
+	'approvalrules.modifyApprovalRuleBySpace': responseApprovalRuleResource,
+	'approvalrules.deleteApprovalRuleBySpace': jsonObject,
+	'servertaskapprovals.listApprovalsBySpace': z.array(jsonObject),
+	'servertaskapprovals.createApprovalBySpace': responseApprovalResource,
+	'artifacts.createArtifactBySpace': responseArtifactResource,
+	'artifacts.modifyArtifactBySpace': responseArtifactResource,
+	'artifacts.deleteArtifactBySpace': z.null(),
+	'artifacts.getArtifactContentBySpace': z.looseObject({ base64: z.string() }),
+	'artifacts.updateArtifactContentBySpace': z.null(),
+	'buildInformation.getAllBuildInformationBySpace':
+		responseOctopusPackageVersionBuildInformationMappedResourceCollection,
+	'buildInformation.createBuildInformationBySpace':
+		responseOctopusPackageVersionBuildInformationMappedResource,
+	'buildInformation.bulkDeleteBuildInformationBySpace': z.null(),
+	'buildInformation.getBuildInformationByIdBySpace':
+		responseOctopusPackageVersionBuildInformationMappedResource,
+	'buildInformation.deleteBuildInformationBySpace': z.null(),
+	'certificates.createCertificateBySpace': responseCertificateResource,
+	'certificates.getAllCertificatesBySpace': z.array(jsonObject),
+	'certificates.createSelfSignedCertificateBySpace':
+		responseCertificateResource,
+	'certificates.getCertificatesV2BySpace':
+		responseCertificateResourcePaginatedCollection,
+	'certificates.modifyCertificateBySpace': responseCertificateResource,
+	'certificates.deleteCertificateBySpace': z.null(),
+	'certificates.archiveCertificateBySpace': z.null(),
+	'certificates.exportCertificateBySpace': z.looseObject({
+		base64: z.string(),
+	}),
+	'certificates.replaceCertificateBySpace': responseCertificateResource,
+	'certificates.unarchiveCertificateBySpace': z.null(),
+	'certificates.getCertificateUsagesBySpace': responseCertificateUsageResource,
+	'channels.createChannel_LegacyInferProjectBySpace': responseChannelResource,
+	'channels.getAllChannelsBySpace': z.array(jsonObject),
+	'channels.testChannelVersionRulesBySpace':
+		responseTestChannelVersionRulesResponse,
+	'channels.testChannelVersionRulesBySpaceUsingPost':
+		responseTestChannelVersionRulesResponse,
+	'channels.testChannelVersionRulesV1BySpace':
+		responseTestChannelVersionRulesResponseV1,
+	'channels.testChannelVersionRulesV1BySpaceUsingPost':
+		responseTestChannelVersionRulesResponseV1,
+	'channels.modifyChannel_LegacyInferProjectBySpace': responseChannelResource,
+	'channels.deleteChannel_LegacyInferProjectBySpace': z.null(),
+	'projects.getChannelsBySpace': responseChannelResourceCollection,
+	'projects.createChannelBySpace': responseChannelResource,
+	'dashboard.getDashboardBySpace': responseDashboardResource,
+	'dashboard.getDynamicDashboardBySpace': responseDashboardResource,
+	'dashboardconfiguration.getDashboardConfigurationBySpace':
+		responseDashboardConfigurationResource,
+	'dashboardconfiguration.modifyDashboardConfigurationBySpace':
+		responseDashboardConfigurationResource,
+	'deployments.createDeploymentFreezeOverrideBySpace':
+		responseCreateDeploymentFreezeOverrideResponse,
+	'deploymentprocesses.getReleaseSnapshotTemplateBySpace':
+		responseReleaseTemplateResource,
+	'projects.getDeploymentProcessInDatabaseBySpace':
+		responseDeploymentProcessResource,
+	'projects.modifyDeploymentProcessInDatabaseBySpace':
+		responseDeploymentProcessResource,
+	'deployments.createDeploymentV1BySpace': responseCreateDeploymentResponse,
+	'deployments.deleteDeploymentBySpace': z.null(),
+	'projects.getDeploymentSettingsInDatabaseBySpace':
+		responseDeploymentSettingsResource,
+	'projects.modifyDeploymentSettingsInDatabaseBySpace':
+		responseDeploymentSettingsResource,
+	'machines.createDeploymentTargetBySpace': responseMachineResource,
+	'machines.getAllDeploymentTargetsBySpace': z.array(jsonObject),
+	'machines.getAllDeploymentTargetsV1BySpace':
+		responseGetAllDeploymentTargetsResponse,
+	'machines.getDeploymentTargetsSummaryBySpace':
+		responseGetDeploymentTargetsSummaryResponse,
+	'machines.getDeploymentTargetsV2BySpace':
+		responseGetDeploymentTargetsResponseV2,
+	'machines.deleteDeploymentTargetBySpace': z.null(),
+	'machines.getLatestDeploymentPerProjectForDeploymentTargetBySpace':
+		responseLatestProjectDeploymentPaginatedCollection,
+	'machines.getTasksForDeploymentTargetBySpace': responseTaskResourceCollection,
+	'machines.modifyDeploymentTargetBySpace': responseMachineResource,
+	'machines.getVariablesScopedToSingleDeploymentTargetBySpace':
+		responseGetVariablesScopedToSingleDeploymentTargetResponse,
+	'deploymenttargettags.getDeploymentTargetTagsBySpace':
+		responseGetDeploymentTargetTagsResponse,
+	'deploymenttargettags.createDeploymentTargetTagBySpace':
+		responseCreateDeploymentTargetTagResponse,
+	'deploymentTargetTags.getDeploymentTargetTagByTagBySpace':
+		responseGetDeploymentTargetTagByTagResponse,
+	'deploymenttargettags.deleteDeploymentTargetTagBySpace': z.null(),
+	'environments.createEnvironmentBySpace': responseEnvironmentResource,
+	'environments.getAllEnvironmentsBySpace': z.array(jsonObject),
+	'environments.getAllEnvironmentsV1BySpace':
+		responseGetAllEnvironmentsResponse,
+	'environments.sortEnvironmentsBySpace': z.null(),
+	'environments.getEnvironmentsSummaryBySpace':
+		responseEnvironmentsSummaryResource,
+	'environments.getEnvironmentsSummaryV2BySpace':
+		responseGetEnvironmentsSummaryResponseV2,
+	'environments.getEnvironmentsV1BySpace': responseGetEnvironmentsResponse,
+	'environments.getEnvironmentsV2BySpace':
+		responseBaseEnvironmentV2ResourcePaginatedCollection,
+	'environments.modifyEnvironmentBySpace': responseEnvironmentResource,
+	'environments.getEnvironmentMetadataBySpace': z.array(jsonObject),
+	'environments.getVariablesScopedToSingleEnvironmentBySpace':
+		responseVariablesScopedToDocumentResource,
+	'environments.deleteDeploymentEnvironmentBySpace': z.null(),
+	'environments.getEnvironmentMachinesBySpace':
+		responseMachineResourceCollection,
+	'environments.getDeploymentEnvironmentV2BySpace':
+		responseBaseEnvironmentV2Resource,
+	'projects.getProjectEnvironmentsBySpace':
+		responseBaseEnvironmentV2ResourcePaginatedCollection,
+	'events.getEventsBySpace': responseEventResourceCollection,
+	'events.getEventAgentsBySpace': z.array(jsonObject),
+	'events.getEventCategoriesBySpace': z.array(jsonObject),
+	'events.getEventDocumentTypesBySpace': z.array(jsonObject),
+	'events.getEventGroupsBySpace': z.array(jsonObject),
+	'events.getEventBySpace': responseEventResource,
+	'feeds.createFeedBySpace': responseFeedResource,
+	'feeds.getAllFeedsBySpace': z.array(jsonObject),
+	'feeds.getFeedStatsBySpace': responseBuiltInFeedStatsResource,
+	'feeds.modifyFeedBySpace': responseFeedResource,
+	'feeds.deleteFeedBySpace': z.null(),
+	'github.getGitHubAppConnectionsBySpace':
+		responseGetGitHubAppConnectionsResponse,
+	'github.createGitHubAppConnectionBySpace': z.string(),
+	'github.getGitHubAppConnectionByIdBySpace':
+		responseGetGitHubAppConnectionByIdResponse,
+	'github.modifyGitHubAppConnectionBySpace': jsonObject,
+	'github.deleteGitHubAppConnectionByIdBySpace': jsonObject,
+	'github.getGitHubAppInstallationsForUserBySpace':
+		responseGetGitHubAppInstallationsForUserResponse,
+	'insights.getInsightsReportsBySpace':
+		responseInsightsReportResourceCollection,
+	'insights.createInsightsReportBySpace': responseInsightsReportResource,
+	'insights.createInsightsReportV1BySpace':
+		responseCreateInsightsReportResponse,
+	'insights.getInsightsReportByIdBySpace': responseInsightsReportResource,
+	'insights.modifyInsightsReportBySpace': responseInsightsReportResource,
+	'insights.deleteInsightsReportBySpace': z.null(),
+	'interruptions.getInterruptionResponsibleUserBySpace': z.union([
+		jsonObject,
+		z.array(jsonValue),
+	]),
+	'interruptions.takeResponsibilityForInterruptionBySpace':
+		responseUserResource,
+	'interruptions.submitInterruptionBySpace': responseInterruptionResource,
+	'users.createInvitationBySpace': responseInvitationResource,
+	'users.getInvitationByIdBySpace': responseInvitationResource,
+	'libraryvariablesets.createLibraryVariableSetsBySpace':
+		responseLibraryVariableSetResource,
+	'libraryvariablesets.getAllLibraryVariableSetsBySpace': z.array(jsonObject),
+	'libraryvariablesets.getAllLibraryVariableSetsV1BySpace':
+		responseGetAllLibraryVariableSetsResponse,
+	'libraryvariablesets.getAllLibraryVariableSetsV1BySpaceUsingPost':
+		responseGetAllLibraryVariableSetsResponse,
+	'libraryvariablesets.modifyLibraryVariableSetBySpace':
+		responseLibraryVariableSetResource,
+	'libraryvariablesets.deleteLibraryVariableSetBySpace': z.null(),
+	'libraryvariablesets.getLibraryVariableSetUsageBySpace':
+		responseGetLibraryVariableSetUsageResponse,
+	'lifecycles.createLifecycleBySpace': responseLifecycleResource,
+	'lifecycles.getAllLifecyclesBySpace': z.array(jsonObject),
+	'lifecycles.getLifecyclePreviewsBySpace': z.array(jsonObject),
+	'lifecycles.modifyLifecycleBySpace': responseLifecycleResource,
+	'lifecycles.deleteLifecycleBySpace': jsonObject,
+	'lifecycles.getLifecyclePreviewBySpace': responseLifecycleResource,
+	'lifecycles.getProjectsByLifecycleBySpace': z.array(jsonObject),
+	'machinepolicies.createMachinePolicyBySpace': responseMachinePolicyResource,
+	'machinepolicies.getAllMachinePoliciesBySpace': z.array(jsonObject),
+	'machinepolicies.getMachinePolicyTemplateBySpace':
+		responseMachinePolicyResource,
+	'machinepolicies.modifyMachinePolicyBySpace': responseMachinePolicyResource,
+	'machinepolicies.deleteMachinePolicyBySpace': z.null(),
+	'machinepolicies.getMachinePolicyMachinesBySpace':
+		responseMachineResourceCollection,
+	'machinepolicies.deleteMachinePolicyV1BySpace': jsonObject,
+	'machinepolicies.getMachinePolicyWorkersBySpace':
+		responseWorkerResourceCollection,
+	'machineroles.getAllMachineRolesBySpace': z.array(z.string()),
+	'machineroles.getAllMachineRolesV1BySpace':
+		responseGetAllMachineRolesResponse,
+	'machines.getMachineConnectionBySpace': responseMachineConnectionStatus,
+	'nuget.uploadNugetPackageBySpace': responsePackageFromBuiltInFeedResource,
+	'observability.registerKubernetesMonitorBySpace_Legacy0':
+		responseRegisterKubernetesMonitorResponse,
+	'observability.registerKubernetesMonitorBySpace':
+		responseRegisterKubernetesMonitorResponse,
+	'observability.getKubernetesMonitorByIdBySpace':
+		responseGetKubernetesMonitorByIdResponse,
+	'observability.deleteKubernetesMonitorByIdBySpace': jsonObject,
+	'feeds.getPackagesBySpace': z.array(jsonObject),
+	'packages.bulkDeletePackagesBySpace': z.null(),
+	'packages.bulkDeletePackagesV1BySpace': jsonObject,
+	'packages.listPackageNotesBySpace': responsePackageNoteListResource,
+	'packages.deletePackageBySpace': z.null(),
+	'packages.deletePackageV1BySpace': jsonObject,
+	'parentEnvironments.createParentEnvironmentBySpace':
+		responseCreateParentEnvironmentResponse,
+	'parentEnvironments.modifyParentEnvironmentBySpace':
+		responseModifyParentEnvironmentResponse,
+	'parentEnvironments.getParentEnvironmentBySpace':
+		responseGetParentEnvironmentResponse,
+	'parentEnvironments.deleteParentEnvironmentBySpace': z.null(),
+	'processtemplates.getProcessTemplateByVersionMaskBySpace':
+		responseGetProcessTemplateByVersionMaskResponse,
+	'progression.getRunbookProgressionTaskRunsBySpace':
+		responseRunbooksDashboardItemResourceCollection,
+	'progression.getRunbookProgressionBySpace':
+		responseRunbooksProgressionResource,
+	'progression.getProjectProgressionBySpace_Legacy0':
+		responseProgressionResource,
+	'projects.getProjectProgressionBySpace': responseProgressionResource,
+	'projectgroups.createProjectGroupBySpace': responseProjectGroupResource,
+	'projectgroups.getAllProjectGroupsBySpace': z.array(jsonObject),
+	'projectgroups.modifyProjectGroupBySpace': responseProjectGroupResource,
+	'projectgroups.deleteProjectGroupBySpace': z.null(),
+	'projectgroups.getProjectGroupProjectsBySpace':
+		responseProjectResourceCollection,
+	'projects.createProjectBySpace': responseProjectResource,
+	'projects.getAllProjectsBySpace': z.array(jsonObject),
+	'projects.getProjectLogoBySpace': z.string(),
+	'projects.modifyProjectBySpace': responseProjectResource,
+	'projects.deleteProjectBySpace': z.null(),
+	'projects.modifyProjectLogoBySpace': z.null(),
+	'projects.modifyProjectLogoBySpaceUsingPut': z.null(),
+	'projects.getProjectSettingsMetadataBySpace': z.array(jsonObject),
+	'projects.getProjectSummaryInDatabaseBySpace':
+		responseGetProjectSummaryInDatabaseResponse,
+	'projects.getProjectByIdOrSlugBySpace': responseProjectResource,
+	'projects.getProjectTriggersForProjectBySpace':
+		responseProjectTriggerResourceCollection,
+	'projects.createProjectTriggerBySpace': responseProjectTriggerResource,
+	'projecttriggers.createProjectTrigger_LegacyInferProjectBySpace':
+		responseProjectTriggerResource,
+	'projecttriggers.modifyProjectTrigger_LegacyInferProjectBySpace':
+		responseProjectTriggerResource,
+	'projecttriggers.deleteProjectTrigger_LegacyInferProjectBySpace': jsonObject,
+	'proxies.getProxiesBySpace': responseProxyResourceCollection,
+	'proxies.createProxyBySpace': responseProxyResource,
+	'proxies.getAllProxiesBySpace': z.array(jsonObject),
+	'proxies.getProxyByIdBySpace': responseProxyResource,
+	'proxies.modifyProxyBySpace': responseProxyResource,
+	'proxies.deleteProxyBySpace': z.null(),
+	'channels.getReleasesForChannel_LegacyInferProjectBySpace':
+		responseReleaseResourceCollection,
+	'projects.getReleasesForProjectBySpace': responseReleaseResourceCollection,
+	'releases.createReleaseV1BySpace': responseCreateReleaseResponseV1,
+	'releases.modifyReleaseBySpace': responseReleaseResource,
+	'releases.deleteReleaseByIdBySpace': z.null(),
+	'releases.getReleaseDefectsBySpace': responseDefectResourceCollection,
+	'releases.createReleaseDefectBySpace': responseDefectResource,
+	'releases.getReleaseDeploymentsBySpace': responseDeploymentResourceCollection,
+	'releases.getMissingPackagesForReleaseBySpace':
+		responseGetMissingPackagesForReleaseResponse,
+	'releases.getReleaseProgressionBySpace': responseLifecycleProgressionResource,
+	'releases.updateReleaseNotesBySpace': responseReleaseResource,
+	'releases.updateReleaseVariablesSnapshotBySpace': responseReleaseResource,
+	'reporting.getDeploymentsXmlReportBySpace': z.string(),
+	'retentionpolicies.getDefaultRetentionPolicyByTypeBySpace':
+		responseSpaceDefaultRetentionPolicyResource,
+	'retentionpolicies.modifyDefaultRetentionPolicyBySpace':
+		responseSpaceDefaultRetentionPolicyResource,
+	'projects.getRunbookProcessesWithProjectIdBySpace':
+		responseRunbookProcessResourceCollection,
+	'runbookProcesses.getRunbookProcessesBySpace':
+		responseRunbookProcessResourceCollection,
+	'runbookProcesses.getRunbookProcessByIdBySpace':
+		responseRunbookProcessResource,
+	'runbookProcesses.modifyRunbookProcessInDatabase_LegacyInferProjectBySpace':
+		responseRunbookProcessResource,
+	'runbookProcesses.getRunbookProcessSnapshotTemplate_LegacyInferProjectBySpace':
+		responseRunbookSnapshotTemplateResource,
+	'projects.getRunbookRunsBySpace': responseRunbookRunResourceCollection,
+	'projects.createRunbookRunBySpace': responseRunbookRunResource,
+	'runbookRuns.createRunbookRunV1BySpace': responseCreateRunbookRunResponseV1,
+	'runbookRuns.createRunbookRun_LegacyInferProjectBySpace':
+		responseRunbookRunResource,
+	'runbookruns.deleteRunbookRunBySpace': z.null(),
+	'projects.getRunbooksForProjectInDatabaseBySpace':
+		responseRunbookResourceCollection,
+	'projects.createOrCloneRunbookInDatabaseBySpace': responseRunbookResource,
+	'runbooks.createOrCloneRunbookInDatabase_LegacyInferProjectBySpace':
+		responseRunbookResource,
+	'runbooks.getAllRunbooksBySpace': z.array(jsonObject),
+	'runbooks.modifyRunbookInDatabase_LegacyInferProjectBySpace':
+		responseRunbookResource,
+	'runbooks.deleteRunbookInDatabase_LegacyInferProjectBySpace': z.null(),
+	'runbooks.getRunbookEnvironmentsInDatabase_LegacyInferProjectBySpace':
+		z.array(jsonObject),
+	'runbooks.getRunbookTemplateInDatabase_LegacyInferProjectBySpace':
+		responseRunbookRunTemplateResource,
+	'runbooks.runRunbook_LegacyInferProjectBySpace': z.null(),
+	'runbooks.generateRunbookSnapshotTemplateInDatabase_LegacyInferProjectBySpace':
+		responseRunbookSnapshotTemplateResource,
+	'projects.getRunbookSnapshotsForProjectBySpace':
+		responseRunbookSnapshotResourceCollection,
+	'projects.createRunbookSnapshotBySpace': responseRunbookSnapshotResource,
+	'runbooks.getRunbookSnapshotsForRunbook_LegacyInferProjectBySpace':
+		responseRunbookSnapshotResourceCollection,
+	'runbookSnapshots.createRunbookSnapshot_LegacyInferProjectBySpace':
+		responseRunbookSnapshotResource,
+	'runbookSnapshots.modifyRunbookSnapshot_LegacyInferProjectBySpace':
+		responseRunbookSnapshotResource,
+	'runbooksnapshots.deleteRunbookSnapshot_LegacyInferProjectBySpace': z.null(),
+	'runbookSnapshots.getRunbookSnapshotRunbookRunsBySpace':
+		responseRunbookRunResourceCollection,
+	'runbookSnapshots.refreshRunbookSnapshotVariables_LegacyInferProjectBySpace':
+		responseRunbookSnapshotResource,
+	'scopeduserroles.getScopedUserRolesBySpace':
+		responseScopedUserRoleResourceCollection,
+	'scopeduserroles.createScopedUserRoleBySpace': responseScopedUserRoleResource,
+	'scopeduserroles.getScopedUserRoleByIdBySpace':
+		responseScopedUserRoleResource,
+	'scopeduserroles.modifyScopedUserRoleBySpace': responseScopedUserRoleResource,
+	'scopeduserroles.deleteScopedUserRoleBySpace': z.null(),
+	'spaces.searchSpaceBySpace': z.array(jsonObject),
+	'subscriptions.getSubscriptionsBySpace':
+		responseSubscriptionResourceCollection,
+	'subscriptions.createSubscriptionBySpace': responseSubscriptionResource,
+	'subscriptions.getAllSubscriptionsBySpace': z.array(jsonObject),
+	'subscriptions.getSubscriptionByIdBySpace': responseSubscriptionResource,
+	'subscriptions.modifySubscriptionBySpace': responseSubscriptionResource,
+	'subscriptions.deleteSubscriptionBySpace': jsonObject,
+	'tagsets.createTagSetBySpace': responseTagSetResource,
+	'tagsets.getAllTagSetsBySpace': z.array(jsonObject),
+	'tagsets.sortTagSetsBySpace': z.null(),
+	'tagsets.modifyTagSetBySpace': responseTagSetResource,
+	'tagsets.deleteTagSetBySpace': z.null(),
+	'tasks.createServerTaskBySpace': responseTaskResource,
+	'tasks.rerunServerTaskBySpace': responseTaskResource,
+	'tasks.listServerTaskTypesBySpace': z.array(jsonObject),
+	'tasks.abandonServerTaskBySpace': responseTaskResource,
+	'tasks.cancelServerTaskBySpace': responseTaskResource,
+	'tasks.getServerTaskDetailsBySpace': responseTaskDetailsResource,
+	'tasks.prioritizeServerTaskBySpace': z.null(),
+	'tasks.getServerTaskQueuedBehindBySpace': responseTaskResourceCollection,
+	'tasks.modifyServerTaskStateBySpace': responseTaskResource,
+	'teammembership.getTeamMembershipByUserIdBySpace_Legacy0':
+		z.array(jsonObject),
+	'teammembership.getTeamMembershipPreviewBySpace': z.array(jsonObject),
+	'users.getTeamMembershipByUserIdBySpace': z.array(jsonObject),
+	'teams.createTeamBySpace': responseTeamResource,
+	'teams.getAllTeamsBySpace': z.array(jsonObject),
+	'teams.modifyTeamBySpace': responseTeamResource,
+	'teams.deleteTeamBySpace': z.null(),
+	'teams.getTeamScopedUserRolesBySpace':
+		responseScopedUserRoleResourceCollection,
+	'tenants.createTenantBySpace': responseTenantResource,
+	'tenants.getAllTenantsBySpace': z.array(jsonObject),
+	'tenants.getTenantStatusBySpace': responseMultiTenancyStatusResource,
+	'tenants.testTenantTagBySpace': jsonObject,
+	'tenants.getTenantMissingVariablesBySpace': z.array(jsonObject),
+	'tenants.modifyTenantBySpace': responseTenantResource,
+	'tenants.deleteTenantBySpace': z.null(),
+	'tenants.getTenantLogoBySpace': z.string(),
+	'tenants.modifyTenantLogoBySpace': z.null(),
+	'tenants.modifyTenantLogoBySpaceUsingPut': z.null(),
+	'tenants.getVariablesByTenantIdBySpace': responseTenantVariableResource,
+	'tenants.modifyVariablesByTenantIdBySpace': responseTenantVariableResource,
+	'tenants.modifyVariablesByTenantIdBySpaceUsingPut':
+		responseTenantVariableResource,
+	'tenants.getCommonVariablesByTenantIdBySpace':
+		responseGetCommonVariablesByTenantIdResponse,
+	'tenants.modifyCommonVariablesByTenantIdBySpace':
+		responseModifyCommonVariablesByTenantIdResponse,
+	'tenants.modifyCommonVariablesByTenantIdBySpaceUsingPut':
+		responseModifyCommonVariablesByTenantIdResponse,
+	'tenants.getProjectVariablesByTenantIdBySpace':
+		responseGetProjectVariablesByTenantIdResponse,
+	'tenants.modifyProjectVariablesByTenantIdBySpace':
+		responseModifyProjectVariablesByTenantIdResponse,
+	'tenants.modifyProjectVariablesByTenantIdBySpaceUsingPut':
+		responseModifyProjectVariablesByTenantIdResponse,
+	'tenantvariables.getAllTenantVariablesBySpace': z.array(jsonObject),
+	'users.getUserPermissionsBySpace': responseUserPermissionSetResource,
+	'projects.getProjectVariableSetInDatabaseBySpace':
+		responseProjectVariablesResource,
+	'projects.modifyProjectVariableSetInDatabaseBySpace': jsonObject,
+	'variables.getAllVariablesBySpace': z.array(jsonObject),
+	'variables.getVariableNamesBySpace': z.array(z.string()),
+	'variables.getVariableSetPreviewBySpace': responseVariableSetResource,
+	'variables.getVariableSetBySpace': responseVariableSetResource,
+	'variables.modifyVariableSetBySpace': responseVariableSetResource,
+	'workerpools.createWorkerPoolBySpace': responseWorkerPoolResource,
+	'workerpools.getAllWorkerPoolsBySpace': z.array(jsonObject),
+	'workerpools.getDynamicWorkerTypesBySpace':
+		responseWorkerPoolDynamicWorkerTypesResource,
+	'workerpools.sortWorkerPoolsBySpace': z.null(),
+	'workerpools.getWorkerPoolsSummaryBySpace':
+		responseWorkerPoolsSummaryResource,
+	'workerpools.getWorkerPoolSupportedTypesBySpace':
+		responseWorkerPoolSupportedTypesResource,
+	'workerpools.modifyWorkerPoolBySpace': responseWorkerPoolResource,
+	'workerpools.deleteWorkerPoolBySpace': z.null(),
+	'workerpools.getWorkersByWorkerPoolBySpace': responseWorkerResourceCollection,
+	'workers.createWorkerBySpace': responseWorkerResource,
+	'workers.getAllWorkersBySpace': z.array(jsonObject),
+	'workers.getWorkersV2BySpace': responseGetWorkersResponseV2,
+	'workers.modifyWorkerBySpace': responseWorkerResource,
+	'workers.deleteWorkerBySpace': z.null(),
+	'workers.getWorkerConnectionStatusBySpace': responseMachineConnectionStatus,
+	'workertaskleases.getWorkerTaskLeasesBySpace':
+		responseGetWorkerTaskLeasesResponse,
+	'users.generateAccessToken': jsonObject,
+	'spaces.modifySpaceIconBySpace': jsonObject,
+	'users.postAzureADUserAuthentication': z.null(),
+	'users.postGenericOidcUserAuthentication': z.null(),
+	'users.postGoogleAppsUserAuthentication': z.null(),
+	'users.postOctopusIDUserAuthentication': z.null(),
+	'users.postOktaUserAuthentication': z.null(),
+	'users.getAzureADUserAuthenticatedPkce': z.union([
+		jsonObject,
+		z.array(jsonValue),
+	]),
+	'users.postAzureADUserAuthenticated': z.null(),
+	'users.getGenericOidcUserAuthenticatedPkce': z.union([
+		jsonObject,
+		z.array(jsonValue),
+	]),
+	'users.postGenericOidcUserAuthenticated': z.null(),
+	'users.getGoogleAppsUserAuthenticatedPkce': z.union([
+		jsonObject,
+		z.array(jsonValue),
+	]),
+	'users.postGoogleAppsUserAuthenticated': z.null(),
+	'users.getOctopusIDUserAuthenticatedPkce': z.union([
+		jsonObject,
+		z.array(jsonValue),
+	]),
+	'users.getOktaUserAuthenticatedPkce': z.union([
+		jsonObject,
+		z.array(jsonValue),
+	]),
+	'users.postOktaUserAuthenticated': z.null(),
+	'serverstatus.getServerStatus': responseServerStatusResource,
+	'serverstatus.getServerDocumentCounts': responseServerDocumentCounts,
+	'serverstatus.triggerGarbageCollection': z.null(),
+	'serverstatus.triggerGarbageCollectionV1': jsonObject,
+	'serverstatus.getServerStatusHealth': responseServerStatusHealthResource,
 };

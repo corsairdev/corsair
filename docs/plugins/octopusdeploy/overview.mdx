@@ -1,16 +1,16 @@
 ---
 title: "Octopus Deploy plugin"
 sidebarTitle: "Overview"
-description: "Inspect Octopus Deploy spaces, projects, releases, targets and tasks. Create releases and deploy them to an environment."
+description: "Manage Octopus spaces, projects, environments, releases, tenants, deployments, runbooks and workers."
 ---
 
 Use **Octopus Deploy** through Corsair: one client, typed API calls.
 
-Use Octopus Server 2027.1 or later or Octopus Cloud. In Profile, open My API Keys and create a scoped key. Paste the server root including any virtual directory. Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginated resources, advance skip by take. Supply IDs from the same space when deploying. A deployment can run production scripts. Inspect tasks before retrying a timed-out deployment. See the [Octopus Deploy API reference](https://octopus.com/docs/api-and-integration/api/how-to-create-an-api-key).
+Use Octopus Cloud or Octopus Server 2027.0 or later. The API reference comes from the Cloud 2027.1 demo. Some endpoints may require that version. In Profile, open My API Keys and create a scoped key. Paste the server root including any virtual directory. Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginated resources, advance skip by take. Supply IDs from the same space when deploying. A deployment can run production scripts. Inspect tasks before retrying a timed-out deployment. See the [Octopus Deploy API reference](https://octopus.com/docs/api-and-integration/api/how-to-create-an-api-key).
 
 **What you get:**
 
-- 59 typed API operations
+- 405 typed API operations
 
 ## Setup
 
@@ -108,13 +108,18 @@ await tenant.octopusdeploy.api.users.current({});
 ```
 
 
-**`deployments.create`**
+**`accounts.createAccountBySpace`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.octopusdeploy.api.deployments.create({
+await tenant.octopusdeploy.api.accounts.createAccountBySpace({
 	spaceId: 'Spaces-1',
-	body: { EnvironmentId: 'Environments-1', ReleaseId: 'Releases-2' },
+	body: {
+		Description: 'sample',
+		Details: {},
+		Name: 'sample',
+		SpaceId: 'sample',
+	},
 });
 ```
 
