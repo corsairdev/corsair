@@ -1,0 +1,51 @@
+displayName: Backblaze B2
+domain: backblaze.com
+description: "Manage Backblaze B2 buckets, file versions, large uploads and retention through the Native API and verify signed notifications."
+category: developer
+readmeAuthLine: "Create an application key under B2 Cloud Storage → Application Keys."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key": {"required": true, "label": "Application key", "placeholder": "Create an application key under B2 Cloud Storage → Application Keys"}, "key_id": {"required": true, "label": "Application key ID", "placeholder": "Copy the keyID beside the application key", "example": "example-id"}}
+  check: {"op": "buckets.list", "args": {"body": {}}}
+overviewNote: |
+  Create an application key under B2 Cloud Storage → Application Keys. Save the key ID and application key together. Connect authorizes the key and lists buckets, so allow listBuckets. Each call obtains the account storage endpoint from the v4 authorization response. Use nextFileName and nextFileId as the starting values on the following page. For notifications, configure a 32-character signing secret on a bucket rule and store it as webhook_signature. The receiver checks the raw HMAC-SHA256 signature and returns only event IDs, event types and timestamps. Deduplicate by event ID.
+
+  See the [Backblaze B2 API reference](https://www.backblaze.com/apidocs/b2-authorize-account).
+examples:
+  read:
+    path: buckets.list
+    title: "List buckets."
+    args: {"body": {}}
+apiExamples:
+  buckets.list:
+    args: {"body": {}}
+  buckets.create:
+    args: {"body": {"bucketName": "example-bucket", "bucketType": "allPrivate"}}
+  buckets.update:
+    args: {"body": {"bucketId": "example", "bucketType": "allPrivate"}}
+  buckets.remove:
+    args: {"body": {"bucketId": "example"}}
+  files.list:
+    args: {"bucketId": "example", "maxFileCount": 1}
+  files.versions:
+    args: {"bucketId": "example", "maxFileCount": 1}
+  files.unfinished:
+    args: {"bucketId": "example", "maxFileCount": 1}
+  files.get:
+    args: {"fileId": "example"}
+  files.parts:
+    args: {"fileId": "example", "startPartNumber": 1, "maxPartCount": 1}
+  files.removeVersion:
+    args: {"body": {"fileName": "example.txt", "fileId": "example"}}
+  files.hide:
+    args: {"body": {"bucketId": "example", "fileName": "example.txt"}}
+  files.copy:
+    args: {"body": {"sourceFileId": "example", "fileName": "example.txt"}}
+  files.cancelUpload:
+    args: {"body": {"fileId": "example"}}
+  files.legalHold:
+    args: {"body": {"fileName": "example.txt", "fileId": "example", "legalHold": "on"}}
+  files.retention:
+    args: {"body": {"fileName": "example.txt", "fileId": "example", "fileRetention": {"mode": "governance", "retainUntilTimestamp": 2000000000000}}}
+  buckets.notificationRules:
+    args: {"bucketId": "example"}

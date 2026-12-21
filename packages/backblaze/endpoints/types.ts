@@ -1,0 +1,158 @@
+// https://www.backblaze.com/apidocs/b2-authorize-account
+import { z } from 'zod';
+
+const pathId = z
+	.string()
+	.trim()
+	.min(1)
+	.max(512)
+	.refine((s) => s !== '.' && s !== '..' && !/[\\/?#%\u0000-\u001f]/.test(s));
+const numeric = z.union([
+	z.number(),
+	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
+]);
+const bucket = z.looseObject({
+	bucketId: z.string(),
+	bucketName: z.string().nullish(),
+	bucketType: z.string().nullish(),
+	revision: numeric.nullish(),
+});
+const file = z.looseObject({
+	fileId: z.string().nullable(),
+	fileName: z.string(),
+	action: z.string().nullish(),
+	contentLength: numeric.nullish(),
+	uploadTimestamp: numeric.nullish(),
+});
+
+export const backblazeEndpointInputSchemas = {
+	'buckets.list': z.strictObject({
+		body: z.strictObject({
+			bucketId: z.string().min(1).optional(),
+			bucketName: z.string().min(1).optional(),
+		}),
+	}),
+	'buckets.create': z.strictObject({
+		body: z.strictObject({
+			bucketName: z.string().min(1),
+			bucketType: z.enum(['allPrivate', 'allPublic']),
+		}),
+	}),
+	'buckets.update': z.strictObject({
+		body: z.strictObject({
+			bucketId: z.string().min(1),
+			bucketType: z.enum(['allPrivate', 'allPublic']),
+		}),
+	}),
+	'buckets.remove': z.strictObject({
+		body: z.strictObject({ bucketId: z.string().min(1) }),
+	}),
+	'files.list': z.strictObject({
+		bucketId: z.string().min(1),
+		maxFileCount: z.number().int().positive().optional(),
+		prefix: z.string().min(1).optional(),
+		startFileName: z.string().min(1).optional(),
+		delimiter: z.string().min(1).optional(),
+	}),
+	'files.versions': z.strictObject({
+		bucketId: z.string().min(1),
+		maxFileCount: z.number().int().positive().optional(),
+		prefix: z.string().min(1).optional(),
+		startFileName: z.string().min(1).optional(),
+		delimiter: z.string().min(1).optional(),
+		startFileId: z.string().min(1).optional(),
+	}),
+	'files.unfinished': z.strictObject({
+		bucketId: z.string().min(1),
+		maxFileCount: z.number().int().positive().optional(),
+		prefix: z.string().min(1).optional(),
+		startFileId: z.string().min(1).optional(),
+	}),
+	'files.get': z.strictObject({ fileId: z.string().min(1) }),
+	'files.parts': z.strictObject({
+		fileId: z.string().min(1),
+		startPartNumber: z.number().int().positive().optional(),
+		maxPartCount: z.number().int().positive().optional(),
+	}),
+	'files.removeVersion': z.strictObject({
+		body: z.strictObject({
+			fileName: z.string().min(1),
+			fileId: z.string().min(1),
+		}),
+	}),
+	'files.hide': z.strictObject({
+		body: z.strictObject({
+			bucketId: z.string().min(1),
+			fileName: z.string().min(1),
+		}),
+	}),
+	'files.copy': z.strictObject({
+		body: z.strictObject({
+			sourceFileId: z.string().min(1),
+			fileName: z.string().min(1),
+			destinationBucketId: z.string().min(1).optional(),
+		}),
+	}),
+	'files.cancelUpload': z.strictObject({
+		body: z.strictObject({ fileId: z.string().min(1) }),
+	}),
+	'files.legalHold': z.strictObject({
+		body: z.strictObject({
+			fileName: z.string().min(1),
+			fileId: z.string().min(1),
+			legalHold: z.enum(['on', 'off']),
+		}),
+	}),
+	'files.retention': z.strictObject({
+		body: z.strictObject({
+			fileName: z.string().min(1),
+			fileId: z.string().min(1),
+			fileRetention: z.strictObject({
+				mode: z.enum(['governance', 'compliance']),
+				retainUntilTimestamp: z.number().int().positive(),
+			}),
+		}),
+	}),
+	'buckets.notificationRules': z.strictObject({ bucketId: z.string().min(1) }),
+};
+export const backblazeEndpointOutputSchemas = {
+	'buckets.list': z.looseObject({ buckets: z.array(bucket) }),
+	'buckets.create': bucket,
+	'buckets.update': bucket,
+	'buckets.remove': bucket,
+	'files.list': z.looseObject({
+		files: z.array(file),
+		nextFileName: z.string().nullish(),
+		nextFileId: z.string().nullish(),
+	}),
+	'files.versions': z.looseObject({
+		files: z.array(file),
+		nextFileName: z.string().nullish(),
+		nextFileId: z.string().nullish(),
+	}),
+	'files.unfinished': z.looseObject({
+		files: z.array(file),
+		nextFileName: z.string().nullish(),
+		nextFileId: z.string().nullish(),
+	}),
+	'files.get': file,
+	'files.parts': z.looseObject({
+		parts: z.array(z.looseObject({ partNumber: numeric })),
+		nextPartNumber: numeric.nullish(),
+	}),
+	'files.removeVersion': file,
+	'files.hide': file,
+	'files.copy': file,
+	'files.cancelUpload': file,
+	'files.legalHold': file,
+	'files.retention': file,
+	'buckets.notificationRules': z.union([
+		z.array(
+			z.looseObject({
+				bucketId: z.string(),
+				eventNotificationRules: z.array(z.json()),
+			}),
+		),
+		z.looseObject({ eventNotificationRules: z.array(z.json()) }),
+	]),
+};
