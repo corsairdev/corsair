@@ -7,14 +7,11 @@ import {
 	ok,
 	operation as op,
 	page,
-	privateDevice,
-	sensitive,
 	status,
 	visibleFields,
 } from './operation';
 
 const appDevice = z.object({
-	...privateDevice,
 	id,
 	name: z.string(),
 	uid: z.string().nullish(),
@@ -24,7 +21,6 @@ const appDevice = z.object({
 	online: z.boolean(),
 	product_id: z.string().nullish(),
 	product_name: z.string().nullish(),
-	local_key: z.string().nullish(),
 	model: z.string().nullish(),
 	sub: z.boolean().nullish(),
 	node_id: z.string().nullish(),
@@ -38,8 +34,6 @@ const home = z.object({
 	home_id: numericId,
 	name: z.string(),
 	role: z.string().nullish(),
-	geo_name: z.string().nullish(),
-	...location,
 });
 const homeDetails = z.strictObject({
 	name,
@@ -59,7 +53,6 @@ export const homes = {
 		'read',
 		'Discover devices linked through app accounts. Use uid for homes.list and owner_id for the home. Pass last_row_key to continue.',
 		z.strictObject({
-			...sensitive,
 			size: z.number().int().positive().optional(),
 			last_row_key: name.optional(),
 			start_update_time: z.number().int().nonnegative().optional(),
@@ -85,7 +78,7 @@ export const homes = {
 	list: op(
 		'read',
 		'List homes of a linked Tuya Smart or Smart Life app user.',
-		z.strictObject({ uid: id, ...sensitive }),
+		z.strictObject({ uid: id }),
 		z.array(home),
 		(a) => ({ path: '/v1.0/users/' + a.uid + '/homes' }),
 		visibleFields,
@@ -93,15 +86,26 @@ export const homes = {
 	get: op(
 		'read',
 		'Get a home by its ID.',
-		homeRef.extend(sensitive),
+		homeRef,
 		home,
 		(a) => ({ path: homePath(a.home_id) }),
 		visibleFields,
 	),
+	revealLocation: op(
+		'destructive',
+		'Reveal the place name and precise location of one home if available. Keep the result private.',
+		homeRef,
+		z.object({
+			home_id: numericId,
+			geo_name: z.string().nullish(),
+			...location,
+		}),
+		(a) => ({ path: homePath(a.home_id) }),
+	),
 	devices: op(
 		'read',
 		'List devices in a home with their latest reported status.',
-		homeRef.extend(sensitive),
+		homeRef,
 		z.array(appDevice),
 		(a) => ({ path: homePath(a.home_id) + '/devices' }),
 		visibleFields,
@@ -113,7 +117,6 @@ export const homes = {
 			uid: id,
 			from: z.enum(['home', 'sharing']).optional(),
 			...page,
-			...sensitive,
 		}),
 		z.array(appDevice),
 		(a) => ({
@@ -171,7 +174,7 @@ export const rooms = {
 	list: op(
 		'read',
 		'List rooms and their IDs in a home.',
-		homeRef.extend(sensitive),
+		homeRef,
 		home.extend({
 			rooms: z.array(z.object({ room_id: numericId, name: z.string() })),
 		}),
@@ -181,7 +184,7 @@ export const rooms = {
 	devices: op(
 		'read',
 		'List devices and their current status in one room.',
-		roomRef.extend(sensitive),
+		roomRef,
 		z.array(appDevice),
 		(a) => ({ path: roomPath(a) + '/devices' }),
 		visibleFields,

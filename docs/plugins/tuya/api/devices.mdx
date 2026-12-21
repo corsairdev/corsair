@@ -1,7 +1,7 @@
 ---
 title: "Tuya API: Devices"
 sidebarTitle: "Devices"
-description: "Tuya API reference for Devices: 23 `tuya.api.*` operations with input and output types."
+description: "Tuya API reference for Devices: 25 `tuya.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -28,7 +28,6 @@ await corsair.tuya.api.devices.batchGet({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `device_ids` | `string[]` | Yes | — |
-| `include_sensitive` | `boolean` | No | Return local keys, network identifiers and precise location if available. Omitted by default. |
 
 
 
@@ -39,10 +38,6 @@ await corsair.tuya.api.devices.batchGet({
 
 ```text
 {
-  lat?: number | string | null,
-  lon?: number | string | null,
-  ip?: string | null,
-  uuid?: string | null,
   id: string,
   name: string,
   category: string,
@@ -58,7 +53,6 @@ await corsair.tuya.api.devices.batchGet({
   update_time?: number | null,
   time_zone?: string | null,
   time_zone_id?: string | null,
-  local_key?: string | null,
   bind_space_id?: string | null
 }[]
 ```
@@ -304,7 +298,6 @@ await corsair.tuya.api.devices.get({ device_id: 'plug' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `device_id` | `string` | Yes | — |
-| `include_sensitive` | `boolean` | No | Return local keys, network identifiers and precise location if available. Omitted by default. |
 
 
 
@@ -312,10 +305,6 @@ await corsair.tuya.api.devices.get({ device_id: 'plug' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `lat` | `number \| string \| null` | No | — |
-| `lon` | `number \| string \| null` | No | — |
-| `ip` | `string \| null` | No | — |
-| `uuid` | `string \| null` | No | — |
 | `id` | `string` | Yes | — |
 | `name` | `string` | Yes | — |
 | `category` | `string` | Yes | — |
@@ -331,7 +320,6 @@ await corsair.tuya.api.devices.get({ device_id: 'plug' });
 | `update_time` | `number \| null` | No | — |
 | `time_zone` | `string \| null` | No | — |
 | `time_zone_id` | `string \| null` | No | — |
-| `local_key` | `string \| null` | No | — |
 | `bind_space_id` | `string \| null` | No | — |
 
 
@@ -357,7 +345,6 @@ await corsair.tuya.api.devices.inSpaces({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `include_sensitive` | `boolean` | No | Return local keys, network identifiers and precise location if available. Omitted by default. |
 | `page_size` | `number` | No | Defaults to 20 devices. |
 | `last_id` | `string` | No | Last device ID on the previous page. |
 | `categories` | `string[]` | No | — |
@@ -374,10 +361,6 @@ await corsair.tuya.api.devices.inSpaces({
 
 ```text
 {
-  lat?: number | string | null,
-  lon?: number | string | null,
-  ip?: string | null,
-  uuid?: string | null,
   id: string,
   name: string,
   category: string,
@@ -392,7 +375,6 @@ await corsair.tuya.api.devices.inSpaces({
   createTime?: number | null,
   activeTime?: number | null,
   updateTime?: number | null,
-  localKey?: string | null,
   bindSpaceId?: string | null
 }[]
 ```
@@ -422,7 +404,6 @@ await corsair.tuya.api.devices.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `include_sensitive` | `boolean` | No | Return local keys, network identifiers and precise location if available. Omitted by default. |
 | `page_size` | `number` | No | Defaults to 20 devices. |
 | `last_id` | `string` | No | Last device ID on the previous page. |
 | `categories` | `string[]` | No | — |
@@ -437,10 +418,6 @@ await corsair.tuya.api.devices.list({
 
 ```text
 {
-  lat?: number | string | null,
-  lon?: number | string | null,
-  ip?: string | null,
-  uuid?: string | null,
   id: string,
   name: string,
   category: string,
@@ -455,7 +432,6 @@ await corsair.tuya.api.devices.list({
   createTime?: number | null,
   activeTime?: number | null,
   updateTime?: number | null,
-  localKey?: string | null,
   bindSpaceId?: string | null
 }[]
 ```
@@ -721,6 +697,71 @@ await corsair.tuya.api.devices.reportLogs({
 ```
 </Accordion>
 </AccordionGroup>
+
+
+---
+
+## revealLocalKey
+
+`devices.revealLocalKey`
+
+Reveal one device’s local key if available. It can grant control on the local network. Keep it private.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.devices.revealLocalKey({ device_id: 'plug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `local_key` | `string \| null` | No | — |
+
+
+
+---
+
+## revealNetworkAndLocation
+
+`devices.revealNetworkAndLocation`
+
+Reveal one device’s IP address, hardware UUID and precise location if available. Excludes the local key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.devices.revealNetworkAndLocation({ device_id: 'plug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `ip` | `string \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `lat` | `number \| string \| null` | No | — |
+| `lon` | `number \| string \| null` | No | — |
+
 
 
 ---

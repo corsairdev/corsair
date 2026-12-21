@@ -117,14 +117,20 @@ it.each(cases)(
 		);
 		signed(init!, c.path, clientId, key, 'test-session');
 		const risk = plugin.endpointMeta?.[c.op]?.riskLevel;
-		expect(risk === 'read').toBe(c.method === 'GET');
+		const disclosure = [
+			'devices.revealLocalKey',
+			'devices.revealNetworkAndLocation',
+			'homes.revealLocation',
+		].includes(c.op);
+		expect(risk === 'read').toBe(c.method === 'GET' && !disclosure);
 		if (
+			disclosure ||
 			c.method === 'DELETE' ||
 			c.op === 'devices.sendCommands' ||
 			c.op.endsWith('.setProperties')
 		)
 			expect(risk).toBe('destructive');
-		if (c.method !== 'GET') {
+		if (risk !== 'read') {
 			await expect(
 				runReadonly(() => call(apiExamples[c.op].args)),
 			).rejects.toThrow(/readonly/i);
@@ -340,7 +346,36 @@ it('signs decoded pagination cursors but escapes them on the wire', async () => 
 		'test-session',
 	);
 });
-it('only returns device secrets and location if requested, never forwarding the option to Tuya', async () => {
+it('rejects caller-controlled disclosure on every inventory route', async () => {
+	const f = stub();
+	const { api } = project();
+	const args = { device_id: 'plug', include_sensitive: true };
+	await expect(runReadonly(() => api.devices.get(args))).rejects.toThrow(
+		/Invalid Tuya input/,
+	);
+	for (const path of [
+		'devices.list',
+		'devices.get',
+		'devices.batchGet',
+		'devices.inSpaces',
+		'homes.linkedDevices',
+		'homes.list',
+		'homes.get',
+		'homes.devices',
+		'homes.userDevices',
+		'rooms.list',
+		'rooms.devices',
+	] as const) {
+		const example = apiExamples[path].args;
+		const input = tuyaEndpointSchemas[path].input;
+		expect(input.safeParse(example).success).toBe(true);
+		expect(
+			input.safeParse({ ...example, include_sensitive: true }).success,
+		).toBe(false);
+	}
+	expect(f).not.toHaveBeenCalled();
+});
+it('removes private fields from linked devices and nested values', async () => {
 	const data = {
 		devices: [
 			{
@@ -351,20 +386,91 @@ it('only returns device secrets and location if requested, never forwarding the 
 				lat: '1',
 				lon: '2',
 				ip: 'private',
+				status: [
+					{
+						code: 'info',
+						value: { localKey: 'private', uuid: 'private', online: true },
+					},
+				],
 			},
 		],
 		total: 1,
 	};
-	const f = stub(token(), reply(data), reply(data));
+	stub(token(), reply(data));
 	const { api } = project();
-	expect(await api.homes.linkedDevices({})).toEqual({
-		devices: [{ id: 'plug', name: 'Desk plug', online: true }],
+	expect(await runReadonly(() => api.homes.linkedDevices({}))).toEqual({
+		devices: [
+			{
+				id: 'plug',
+				name: 'Desk plug',
+				online: true,
+				status: [{ code: 'info', value: { online: true } }],
+			},
+		],
 		total: 1,
 	});
-	expect(await api.homes.linkedDevices({ include_sensitive: true })).toEqual(
-		data,
+});
+it('limits each disclosure to its own fields even on the same provider response', async () => {
+	const device = {
+		id: 'plug',
+		name: 'Desk plug',
+		category: 'cz',
+		is_online: true,
+	};
+	const network = { ip: '192.0.2.1', uuid: 'fixture', lat: 1, lon: 2 };
+	const detail = { ...device, ...network, local_key: 'fixture' };
+	const home = { home_id: 1001, name: 'Home' };
+	const location = { geo_name: 'Office', lat: 1, lon: 2 };
+	const address = { ...home, ...location };
+	stub(
+		token(),
+		reply(detail),
+		reply(detail),
+		reply(detail),
+		reply(address),
+		reply(address),
 	);
-	expect(f.mock.calls[1]![0]).toBe(f.mock.calls[2]![0]);
+	const { api } = project();
+	const ref = { device_id: device.id };
+	expect(await runReadonly(() => api.devices.get(ref))).toEqual(device);
+	expect(await api.devices.revealLocalKey(ref)).toEqual({
+		id: device.id,
+		local_key: 'fixture',
+	});
+	expect(await api.devices.revealNetworkAndLocation(ref)).toEqual({
+		id: device.id,
+		...network,
+	});
+	expect(await runReadonly(() => api.homes.get({ home_id: 1001 }))).toEqual(
+		home,
+	);
+	expect(await api.homes.revealLocation({ home_id: 1001 })).toEqual({
+		home_id: 1001,
+		...location,
+	});
+});
+it('lets an application deny local keys independently of network details', async () => {
+	const plugin = tuya({
+		key: 'fixture',
+		region: 'eu',
+		clientId: 'restricted',
+		permissions: {
+			mode: 'open',
+			overrides: { 'devices.revealLocalKey': 'deny' },
+		},
+	});
+	const { devices } = createCorsair({ plugins: [plugin] }).tuya.api;
+	const f = stub(
+		token(),
+		reply({ id: 'plug', ip: '192.0.2.1', local_key: 'private' }),
+	);
+	const ref = { device_id: 'plug' };
+	await expect(devices.revealLocalKey(ref)).rejects.toThrow(/blocked/);
+	expect(f).not.toHaveBeenCalled();
+	expect(await devices.revealNetworkAndLocation(ref)).toEqual({
+		id: 'plug',
+		ip: '192.0.2.1',
+	});
 });
 it.each([302, 429, 503, 0, 1011])(
 	'does not replay a write after error %s or expose credentials',

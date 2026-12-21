@@ -35,11 +35,13 @@ pnpm add @corsair-dev/tuya
 | `devices.properties` | `tuya.api.devices.properties` | `read` | Read the latest reported property values, optionally filtered by code. |
 | `devices.rename` | `tuya.api.devices.rename` | `write` | Change the device name. |
 | `devices.reportLogs` | `tuya.api.devices.reportLogs` | `read` | Read historical values for property codes. Pass last_row_key for the next page. |
+| `devices.revealLocalKey` | `tuya.api.devices.revealLocalKey` | `destructive` | Reveal one device’s local key if available. It can grant control on the local network. Keep it private. |
+| `devices.revealNetworkAndLocation` | `tuya.api.devices.revealNetworkAndLocation` | `destructive` | Reveal one device’s IP address, hardware UUID and precise location if available. Excludes the local key. |
 | `devices.runAction` | `tuya.api.devices.runAction` | `destructive` | Run an action from devices.model on a physical device. |
 | `devices.sendCommands` | `tuya.api.devices.sendCommands` | `destructive` | Control a physical device using codes from devices.specification. Confirm the target and action first. Read devices.status afterward. |
 | `devices.setDesiredProperties` | `tuya.api.devices.setDesiredProperties` | `destructive` | Queue property changes for when a device reconnects. Duration is in seconds. |
 | `devices.setProperties` | `tuya.api.devices.setProperties` | `destructive` | Change writable properties on an online device. Confirm the target and action first. Check devices.properties afterward. |
-| `devices.signal` | `tuya.api.devices.signal` | `read` | Get the latest available Wi-Fi or Zigbee signal measurement. |
+| `devices.signal` | `tuya.api.devices.signal` | `read` | Get Wi-Fi or Zigbee signal strength. A timestamp alone means there is no recent measurement. |
 | `devices.specification` | `tuya.api.devices.specification` | `read` | Look up supported standard commands, value types, ranges and status codes. |
 | `devices.state` | `tuya.api.devices.state` | `read` | Check whether a device is frozen (1) or unfrozen (0). |
 | `devices.status` | `tuya.api.devices.status` | `read` | Read current standard status values. |
@@ -64,6 +66,7 @@ pnpm add @corsair-dev/tuya
 | `homes.linkedDevices` | `tuya.api.homes.linkedDevices` | `read` | Discover devices linked through app accounts. Use uid for homes.list and owner_id for the home. Pass last_row_key to continue. |
 | `homes.list` | `tuya.api.homes.list` | `read` | List homes of a linked Tuya Smart or Smart Life app user. |
 | `homes.members` | `tuya.api.homes.members` | `read` | List home members and their roles. |
+| `homes.revealLocation` | `tuya.api.homes.revealLocation` | `destructive` | Reveal the place name and precise location of one home if available. Keep the result private. |
 | `homes.update` | `tuya.api.homes.update` | `write` | Update a home name and optionally its location. |
 | `homes.userDevices` | `tuya.api.homes.userDevices` | `read` | List an app user’s own or shared devices. |
 | `rooms.addDevices` | `tuya.api.rooms.addDevices` | `write` | Assign devices to a room. |
@@ -106,7 +109,7 @@ Create a Smart Home cloud project at [Tuya](https://platform.tuya.com/cloud/). A
 
 Each account needs the project's Access Secret (`api_key`), Access ID (`client_id`) and data center (`region`). For a single SDK account, use `tuya({ key, clientId, region })`. Choose `us` for Western America, `us-east` for Eastern America, `eu` for Central Europe, `eu-west` for Western Europe, `cn` for China, `in` for India or `sg` for Singapore.
 
-Start with `devices.list` and read `devices.specification` before issuing commands. Device and home reads omit local keys and exact locations unless you set `include_sensitive: true`. Treat these values as private.
+Start with `devices.list` and read `devices.specification` before issuing commands. Inventory reads exclude local keys, network identifiers and precise locations. The separate `devices.revealLocalKey`, `devices.revealNetworkAndLocation` and `homes.revealLocation` operations require destructive access. Keep their results private.
 
 ## Webhooks
 

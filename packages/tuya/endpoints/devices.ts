@@ -4,20 +4,21 @@ import {
 	command,
 	device,
 	id,
+	location,
 	name,
 	ok,
 	operation as op,
-	privateDevice,
 	properties,
-	sensitive,
 	status,
 	visibleFields,
 } from './operation';
 
 const things = '/v2.0/cloud/thing';
 const standard = '/v1.0/iot-03/devices';
+const deviceDetails = (a: z.output<typeof device>) => ({
+	path: things + '/' + a.device_id,
+});
 const summary = z.object({
-	...privateDevice,
 	id,
 	name: z.string(),
 	category: z.string(),
@@ -34,7 +35,6 @@ const listed = summary.extend({
 	createTime: z.number().nullish(),
 	activeTime: z.number().nullish(),
 	updateTime: z.number().nullish(),
-	localKey: z.string().nullish(),
 	bindSpaceId: z.string().nullish(),
 });
 const details = summary.extend({
@@ -47,11 +47,9 @@ const details = summary.extend({
 	update_time: z.number().nullish(),
 	time_zone: z.string().nullish(),
 	time_zone_id: z.string().nullish(),
-	local_key: z.string().nullish(),
 	bind_space_id: z.string().nullish(),
 });
 const list = z.strictObject({
-	...sensitive,
 	page_size: z
 		.number()
 		.int()
@@ -188,15 +186,36 @@ export const devices = {
 	get: op(
 		'read',
 		'Get a device, its product, space and online state.',
-		device.extend(sensitive),
+		device,
 		details,
-		(a) => ({ path: things + '/' + a.device_id }),
+		deviceDetails,
 		visibleFields,
+	),
+	// Disclosure is irreversible. Each operation has its own permission even
+	// though Tuya serves these fields and ordinary details on the same GET.
+	revealLocalKey: op(
+		'destructive',
+		'Reveal one device’s local key if available. It can grant control on the local network. Keep it private.',
+		device,
+		z.object({ id, local_key: z.string().nullish() }),
+		deviceDetails,
+	),
+	revealNetworkAndLocation: op(
+		'destructive',
+		'Reveal one device’s IP address, hardware UUID and precise location if available. Excludes the local key.',
+		device,
+		z.object({
+			id,
+			ip: z.string().nullish(),
+			uuid: z.string().nullish(),
+			...location,
+		}),
+		deviceDetails,
 	),
 	batchGet: op(
 		'read',
 		'Get details for up to 20 devices.',
-		batch.extend(sensitive),
+		batch,
 		z.array(details),
 		(a) => ({
 			path: things + '/batch',

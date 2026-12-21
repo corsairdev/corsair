@@ -38,11 +38,19 @@ For a linked mobile app, start with `homes.linkedDevices`. Use the device's `uid
 
 For cloud project spaces, call `spaces.list`, then use a space ID with `devices.inSpaces`, `groups.list` or `rules.list`. A home ID and a space ID belong to different APIs. The `scenes`, `automations` and `timers` operations require the legacy Smart Home Scene Linkage service. Check your project's **Service API** tab for access.
 
-Device and home reads omit local keys, IP addresses, hardware UUIDs and precise locations by default. Where supported, set `include_sensitive: true` to retrieve these fields. Keep these results private. A local key can grant control over a device on your network.
+## Private fields
+
+Device, home and room inventory calls omit local keys, IP addresses, hardware UUIDs and precise locations. To retrieve private fields for one device or home, grant only the operation you need.
+
+- `devices.revealLocalKey` returns a device's local key, which can grant control over it on the local network.
+- `devices.revealNetworkAndLocation` returns the IP address, hardware UUID and coordinates if available. It excludes the local key.
+- `homes.revealLocation` returns the home's place name and coordinates if available.
+
+Corsair treats each disclosure as `destructive` because it cannot be undone. Read-only callers cannot run these operations. In open mode they are allowed unless you deny them in `permissions.overrides`. Keep the results out of logs and agent transcripts.
 
 **What you get:**
 
-- 87 typed API operations
+- 90 typed API operations
 
 ## Setup
 

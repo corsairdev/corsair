@@ -57,7 +57,18 @@ const virtual = enabled && process.env.TUYA_TEST_VIRTUAL_PLUG === '1';
 			throw new Error('Link a virtual plug to a Tuya project space.');
 		const ref = { device_id: plug.id };
 		const space = { space_id: plug.bindSpaceId };
-		expect((await api.devices.get(ref)).id === plug.id).toBe(true);
+		const detail = await api.devices.get(ref);
+		expect(detail.id === plug.id).toBe(true);
+		expect('local_key' in detail || 'lat' in detail || 'ip' in detail).toBe(
+			false,
+		);
+		// Check only field presence so a failed assertion cannot print private data.
+		const local = await api.devices.revealLocalKey(ref);
+		expect('local_key' in local && !('lat' in local)).toBe(true);
+		const network = await api.devices.revealNetworkAndLocation(ref);
+		expect(
+			'lat' in network && 'lon' in network && !('local_key' in network),
+		).toBe(true);
 		expect(
 			(await api.devices.specification(ref)).functions.length,
 		).toBeGreaterThan(0);

@@ -29,22 +29,9 @@ export const page = {
 	page_size: z.number().int().positive().optional(),
 };
 export const ok = z.literal(true);
-export const sensitive = {
-	include_sensitive: z
-		.boolean()
-		.optional()
-		.describe(
-			'Return local keys, network identifiers and precise location if available. Omitted by default.',
-		),
-};
 export const location = {
 	lat: z.union([z.number(), z.string()]).nullish(),
 	lon: z.union([z.number(), z.string()]).nullish(),
-};
-export const privateDevice = {
-	...location,
-	ip: z.string().nullish(),
-	uuid: z.string().nullish(),
 };
 
 // Project and app endpoints use different spellings for the same fields.
@@ -59,18 +46,13 @@ const restricted = new Set([
 ]);
 // Redaction runs before schema validation. Nested fields can contain any JSON
 // shape, and removing a key may change that shape before the endpoint parses it.
-export function visibleFields(
-	result: unknown,
-	args: { include_sensitive?: boolean },
-): unknown {
-	if (args.include_sensitive === true) return result;
-	if (Array.isArray(result))
-		return result.map((item) => visibleFields(item, args));
+export function visibleFields(result: unknown): unknown {
+	if (Array.isArray(result)) return result.map(visibleFields);
 	if (result && typeof result === 'object')
 		return Object.fromEntries(
 			Object.entries(result)
 				.filter(([key]) => !restricted.has(key))
-				.map(([key, item]) => [key, visibleFields(item, args)]),
+				.map(([key, item]) => [key, visibleFields(item)]),
 		);
 	return result;
 }
@@ -83,7 +65,7 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 	request: (args: z.output<I>) => Request,
 	// Some results are encoded JSON or empty acknowledgements. Both the raw and
 	// unpacked values remain untrusted until output.safeParse succeeds.
-	unwrap: (result: unknown, args: z.output<I>) => unknown = (result) => result,
+	unwrap: (result: unknown) => unknown = (result) => result,
 ) {
 	const endpoint: CorsairEndpoint<
 		TuyaContext,
@@ -98,12 +80,10 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 					'.',
 			);
 		const wire = request(parsed.data);
-		const result = output.safeParse(
-			unwrap(await send(ctx.key, wire), parsed.data),
-		);
+		const result = output.safeParse(unwrap(await send(ctx.key, wire)));
 		if (!result.success)
 			throw new Error(
-				riskLevel === 'read'
+				!wire.method && !wire.body
 					? 'Unexpected Tuya response.'
 					: 'Tuya did not confirm the action. Check the current state before retrying.',
 			);
