@@ -1,0 +1,219 @@
+---
+title: "Duffel API: Payments"
+sidebarTitle: "Payments"
+description: "Duffel API reference for Payments: 3 `duffel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Duffel API reference](/plugins/duffel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPayment
+
+`payments.createPayment`
+
+Create a payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duffel.api.payments.createPayment({
+	body: {
+		data: {
+			payment: {
+				type: 'balance',
+				three_d_secure_session_id: '3ds_0000AWr2XsTRIF1Vp34gh5',
+				currency: 'GBP',
+				amount: '30.20',
+			},
+			order_id: 'ord_00003x8pVDGcS8y2AWCoWv',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    order_id: string,
+    payment: {
+      amount: string,
+      currency: string,
+      three_d_secure_session_id?: string,
+      type: arc_bsp_cash | balance | card
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  order_id?: string | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaymentById
+
+`payments.getPaymentById`
+
+Get a single payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.payments.getPaymentById({ id: 'xxx_00009hthhsUZ8W4LxQgkjo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  order_id?: string | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPayments
+
+`payments.getPayments`
+
+List payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.payments.getPayments({ limit: 1, order_id: 'ord_00009hthhsUZ8W4LxQgkjo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `order_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  order_id?: string | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

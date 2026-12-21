@@ -1,0 +1,663 @@
+---
+title: "Duffel API: Orders"
+sidebarTitle: "Orders"
+description: "Duffel API reference for Orders: 7 `duffel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Duffel API reference](/plugins/duffel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrder
+
+`orders.createOrder`
+
+Create an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duffel.api.orders.createOrder({
+	body: {
+		data: {
+			users: ['icu_00009htyDGjIfajdNBZRlw'],
+			type: 'instant',
+			services: [{ quantity: 1, id: 'ase_00009hj8USM7Ncg31cB123' }],
+			selected_offers: ['off_00009htyDGjIfajdNBZRlw'],
+			payments: [{
+				type: 'balance',
+				three_d_secure_session_id: '3ds_0000AWr2XsTRIF1Vp34gh5',
+				currency: 'GBP',
+				amount: '30.20',
+			}],
+			passengers: [{
+				user_id: 'icu_00009htyDGjIfajdNBZRlw',
+				title: 'mrs',
+				phone_number: '+442080160509',
+				infant_passenger_id: 'pas_00009hj8USM8Ncg32aTGHL',
+				identity_documents: [{
+					unique_identifier: '19KL56147',
+					type: 'passport',
+					issuing_country_code: 'GB',
+					expires_on: '2025-04-25',
+				}],
+				id: 'pas_00009hj8USM7Ncg31cBCLL',
+				given_name: 'Amelia',
+				gender: 'f',
+				family_name: 'Earhart',
+				email: 'amelia@duffel.com',
+				born_on: '1987-07-24',
+			}],
+			metadata: { payment_intent_id: 'pit_00009htYpSCXrwaB9DnUm2' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    metadata?: Record<string, JsonValue>,
+    passengers: {
+      born_on: string,
+      email: string,
+      family_name: string,
+      gender: m | f,
+      given_name: string,
+      id: string,
+      identity_documents?: Record<string, JsonValue>[],
+      infant_passenger_id?: string,
+      phone_number: string,
+      title: mr | ms | mrs | miss | dr,
+      user_id?: string
+    }[],
+    payments: {
+      amount: string,
+      currency: string,
+      three_d_secure_session_id?: string,
+      type: arc_bsp_cash | balance | card
+    }[],
+    selected_offers: string[],
+    services?: {
+      id: string,
+      quantity: number
+    }[],
+    type?: instant | hold,
+    users?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  slices?: JsonValue | null,
+  services?: JsonValue | null,
+  passengers?: JsonValue | null,
+  owner?: JsonValue | null,
+  metadata?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null,
+  conditions?: JsonValue | null,
+  booking_reference?: string | null,
+  base_amount?: number | string | null,
+  available_actions?: JsonValue | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrderServices
+
+`orders.createOrderServices`
+
+Add a service to an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duffel.api.orders.createOrderServices({
+	id: 'xxx_00009hthhsUZ8W4LxQgkjo',
+	body: {
+		data: {
+			payment: { type: 'balance', currency: 'GBP', amount: '30.20' },
+			add_services: [{ quantity: 1, id: 'ase_00009hj8USM7Ncg31cB123' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    add_services: {
+      id: string,
+      quantity: number
+    }[],
+    payment?: {
+      amount: string,
+      currency: string,
+      type: balance
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  slices?: JsonValue | null,
+  services?: JsonValue | null,
+  passengers?: JsonValue | null,
+  owner?: JsonValue | null,
+  metadata?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null,
+  conditions?: JsonValue | null,
+  booking_reference?: string | null,
+  base_amount?: number | string | null,
+  available_actions?: JsonValue | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrderAvailableServices
+
+`orders.getOrderAvailableServices`
+
+List available services for an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.orders.getOrderAvailableServices({ id: 'xxx_00009hthhsUZ8W4LxQgkjo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrderById
+
+`orders.getOrderById`
+
+Get a single order.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.orders.getOrderById({ id: 'xxx_00009hthhsUZ8W4LxQgkjo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  slices?: JsonValue | null,
+  services?: JsonValue | null,
+  passengers?: JsonValue | null,
+  owner?: JsonValue | null,
+  metadata?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null,
+  conditions?: JsonValue | null,
+  booking_reference?: string | null,
+  base_amount?: number | string | null,
+  available_actions?: JsonValue | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrders
+
+`orders.getOrders`
+
+List orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.orders.getOrders({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `booking_reference` | `string` | No | — |
+| `offer_id` | `string` | No | — |
+| `awaiting_payment` | `boolean` | No | — |
+| `sort` | `payment_required_by \| total_amount \| created_at \| next_departure` | No | — |
+| `owner_id[]` | `string[]` | No | — |
+| `origin_id[]` | `string[]` | No | — |
+| `destination_id[]` | `string[]` | No | — |
+| `departing_at` | `object` | No | — |
+| `arriving_at` | `object` | No | — |
+| `created_at` | `object` | No | — |
+| `passenger_name[]` | `string[]` | No | — |
+| `requires_action` | `boolean` | No | — |
+| `user_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="departing_at full type">
+
+```text
+{
+  after?: string,
+  before?: string
+}
+```
+</Accordion>
+
+<Accordion title="arriving_at full type">
+
+```text
+{
+  after?: string,
+  before?: string
+}
+```
+</Accordion>
+
+<Accordion title="created_at full type">
+
+```text
+{
+  after?: string,
+  before?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  slices?: JsonValue | null,
+  services?: JsonValue | null,
+  passengers?: JsonValue | null,
+  owner?: JsonValue | null,
+  metadata?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null,
+  conditions?: JsonValue | null,
+  booking_reference?: string | null,
+  base_amount?: number | string | null,
+  available_actions?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## priceOrder
+
+`orders.priceOrder`
+
+Price an order with an intended payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duffel.api.orders.priceOrder({
+	id: 'xxx_00009hthhsUZ8W4LxQgkjo',
+	body: {
+		data: {
+			intended_payment_methods: [{ type: 'card', card_id: 'tcd_0000A3t2sL46m5eDF45kWW' }, { type: 'airline_credit', airline_credit_id: 'acd_0000A3t2sL46m5eDF45kWW' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    intended_payment_methods: Record<string, JsonValue>[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  slices?: JsonValue | null,
+  services?: JsonValue | null,
+  passengers?: JsonValue | null,
+  owner?: JsonValue | null,
+  metadata?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null,
+  conditions?: JsonValue | null,
+  booking_reference?: string | null,
+  base_amount?: number | string | null,
+  available_actions?: JsonValue | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOrderById
+
+`orders.updateOrderById`
+
+Update a single order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duffel.api.orders.updateOrderById({
+	id: 'xxx_00009hthhsUZ8W4LxQgkjo',
+	body: {
+		data: {
+			users: ['icu_00009htyDGjIfajdNBZRlw'],
+			metadata: { customer_prefs: 'window seat', payment_intent_id: 'pit_00009htYpSCXrwaB9DnUm2' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    metadata?: Record<string, JsonValue>,
+    users?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  slices?: JsonValue | null,
+  services?: JsonValue | null,
+  passengers?: JsonValue | null,
+  owner?: JsonValue | null,
+  metadata?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null,
+  conditions?: JsonValue | null,
+  booking_reference?: string | null,
+  base_amount?: number | string | null,
+  available_actions?: JsonValue | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

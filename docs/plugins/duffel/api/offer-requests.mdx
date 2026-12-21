@@ -1,0 +1,241 @@
+---
+title: "Duffel API: Offer Requests"
+sidebarTitle: "Offer Requests"
+description: "Duffel API reference for Offer Requests: 3 `duffel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Duffel API reference](/plugins/duffel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOfferRequest
+
+`offerRequests.createOfferRequest`
+
+Create an offer request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duffel.api.offerRequests.createOfferRequest({
+	body: {
+		data: {
+			slices: [{
+				origin: 'LHR',
+				destination: 'JFK',
+				departure_time: { to: '17:00', from: '09:45' },
+				departure_date: '2020-04-24',
+				arrival_time: { to: '17:00', from: '09:45' },
+			}],
+			private_fares: {
+				QF: [{ corporate_code: 'FLX53', tracking_reference: 'ABN:2345678' }],
+				UA: [{ corporate_code: '1234', tour_code: '578DFL' }],
+			},
+			passengers: [{
+				family_name: 'Earhart',
+				given_name: 'Amelia',
+				loyalty_programme_accounts: [{ account_number: '12901014', airline_iata_code: 'BA' }],
+				type: 'adult',
+			}, { age: 14 }, { fare_type: 'student' }, { age: 5, fare_type: 'contract_bulk_child' }],
+			max_connections: 0,
+			include_split_ticket: true,
+			cabin_class: 'economy',
+			airline_credit_ids: ['acd_00009hthhsUZ8W4LxQgkjo', 'acd_0000thhsUZ8W4LxQgkjo00'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_offers` | `boolean` | No | — |
+| `supplier_timeout` | `number` | No | — |
+| `view` | `offers \| itineraries` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    airline_credit_ids?: string[],
+    cabin_class?: first | business | premium_economy | economy,
+    include_split_ticket?: boolean,
+    max_connections?: number,
+    passengers: Record<string, JsonValue>[],
+    private_fares?: JsonValue,
+    slices: {
+      arrival_time?: Record<string, JsonValue>,
+      departure_date: string,
+      departure_time?: Record<string, JsonValue>,
+      destination: string,
+      origin: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slices?: JsonValue | null,
+  passengers?: JsonValue | null,
+  offers?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOfferRequestById
+
+`offerRequests.getOfferRequestById`
+
+Get a single offer request.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.offerRequests.getOfferRequestById({ id: 'orq_00009hjdomFOCJyxHG7k7k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `view` | `offers \| itineraries` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slices?: JsonValue | null,
+  passengers?: JsonValue | null,
+  offers?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOfferRequests
+
+`offerRequests.getOfferRequests`
+
+List offer requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.offerRequests.getOfferRequests({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slices?: JsonValue | null,
+  passengers?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

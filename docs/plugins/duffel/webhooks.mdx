@@ -1,0 +1,1098 @@
+---
+title: "Duffel webhooks"
+sidebarTitle: "Webhooks"
+description: "Duffel incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Duffel plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/duffel/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `airAirlineCreditCreated` (`events.airAirlineCreditCreated`)
+  - `airAirlineCreditInvalidated` (`events.airAirlineCreditInvalidated`)
+  - `airAirlineCreditSpent` (`events.airAirlineCreditSpent`)
+  - `airOrderChanged` (`events.airOrderChanged`)
+  - `airPaymentCancelled` (`events.airPaymentCancelled`)
+  - `airPaymentFailed` (`events.airPaymentFailed`)
+  - `airPaymentPending` (`events.airPaymentPending`)
+  - `airPaymentSucceeded` (`events.airPaymentSucceeded`)
+  - `assistantConversationUpdated` (`events.assistantConversationUpdated`)
+  - `carsBookingCancelled` (`events.carsBookingCancelled`)
+  - `carsBookingCreated` (`events.carsBookingCreated`)
+  - `carsBookingCreationFailed` (`events.carsBookingCreationFailed`)
+  - `orderAirlineInitiatedChangeDetected` (`events.orderAirlineInitiatedChangeDetected`)
+  - `orderCancellationConfirmed` (`events.orderCancellationConfirmed`)
+  - `orderCancellationCreated` (`events.orderCancellationCreated`)
+  - `orderCreated` (`events.orderCreated`)
+  - `orderCreationFailed` (`events.orderCreationFailed`)
+  - `pingTriggered` (`events.pingTriggered`)
+  - `staysBookingCancelled` (`events.staysBookingCancelled`)
+  - `staysBookingCreated` (`events.staysBookingCreated`)
+  - `staysBookingCreationFailed` (`events.staysBookingCreationFailed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Air Airline Credit Created
+
+`events.airAirlineCreditCreated`
+
+Duffel air.airline_credit.created notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            airAirlineCreditCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Air Airline Credit Invalidated
+
+`events.airAirlineCreditInvalidated`
+
+Duffel air.airline_credit.invalidated notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            airAirlineCreditInvalidated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Air Airline Credit Spent
+
+`events.airAirlineCreditSpent`
+
+Duffel air.airline_credit.spent notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            airAirlineCreditSpent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Air Order Changed
+
+`events.airOrderChanged`
+
+Duffel air.order.changed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            airOrderChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Air Payment Cancelled
+
+`events.airPaymentCancelled`
+
+Duffel air.payment.cancelled notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            airPaymentCancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Air Payment Failed
+
+`events.airPaymentFailed`
+
+Duffel air.payment.failed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            airPaymentFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Air Payment Pending
+
+`events.airPaymentPending`
+
+Duffel air.payment.pending notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            airPaymentPending: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Air Payment Succeeded
+
+`events.airPaymentSucceeded`
+
+Duffel air.payment.succeeded notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            airPaymentSucceeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Assistant Conversation Updated
+
+`events.assistantConversationUpdated`
+
+Duffel assistant.conversation.updated notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            assistantConversationUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Cars Booking Cancelled
+
+`events.carsBookingCancelled`
+
+Duffel cars.booking.cancelled notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            carsBookingCancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Cars Booking Created
+
+`events.carsBookingCreated`
+
+Duffel cars.booking.created notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            carsBookingCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Cars Booking Creation Failed
+
+`events.carsBookingCreationFailed`
+
+Duffel cars.booking_creation_failed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            carsBookingCreationFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Order Airline Initiated Change Detected
+
+`events.orderAirlineInitiatedChangeDetected`
+
+Duffel order.airline_initiated_change_detected notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            orderAirlineInitiatedChangeDetected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Order Cancellation Confirmed
+
+`events.orderCancellationConfirmed`
+
+Duffel order_cancellation.confirmed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            orderCancellationConfirmed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Order Cancellation Created
+
+`events.orderCancellationCreated`
+
+Duffel order_cancellation.created notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            orderCancellationCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Order Created
+
+`events.orderCreated`
+
+Duffel order.created notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            orderCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Order Creation Failed
+
+`events.orderCreationFailed`
+
+Duffel order.creation_failed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            orderCreationFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ping Triggered
+
+`events.pingTriggered`
+
+Duffel ping.triggered notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            pingTriggered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Stays Booking Cancelled
+
+`events.staysBookingCancelled`
+
+Duffel stays.booking.cancelled notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            staysBookingCancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Stays Booking Created
+
+`events.staysBookingCreated`
+
+Duffel stays.booking.created notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            staysBookingCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Stays Booking Creation Failed
+
+`events.staysBookingCreationFailed`
+
+Duffel stays.booking_creation_failed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `air.airline_credit.created \| air.airline_credit.spent \| air.airline_credit.invalidated \| air.payment.failed \| air.payment.succeeded \| air.payment.cancelled \| air.payment.pending \| order.airline_initiated_change_detected \| order.created \| order.creation_failed \| air.order.changed \| order_cancellation.created \| order_cancellation.confirmed \| cars.booking.created \| cars.booking.cancelled \| cars.booking_creation_failed \| stays.booking_creation_failed \| stays.booking.created \| stays.booking.cancelled \| assistant.conversation.updated \| ping.triggered` | Yes | — |
+| `eventId` | `string` | No | — |
+| `objectId` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered,
+  eventId?: string,
+  objectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+duffel({
+    webhookHooks: {
+        events: {
+            staysBookingCreationFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
