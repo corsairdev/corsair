@@ -1,0 +1,1668 @@
+---
+title: "Coolify API: Applications"
+sidebarTitle: "Applications"
+description: "Coolify API reference for Applications: 27 `coolify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Coolify API reference](/plugins/coolify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cloneApplicationByUuid
+
+`applications.cloneApplicationByUuid`
+
+Clone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.cloneApplicationByUuid({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { destination_uuid: '01234567-89ab-4cde-8123-456789abcdef' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  destination_uuid: string,
+  name?: string,
+  clone_volumes?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## createApplicationDnsRecord
+
+`applications.createApplicationDnsRecord`
+
+Create Application DNS Record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.createApplicationDnsRecord({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { hostname: 'example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hostname: string,
+  integration_token_uuid?: string,
+  address?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  uuid?: string | null,
+  hostname?: string | null,
+  type?: string | null,
+  address?: string | null,
+  owned?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPreviewDeploymentByApplicationUuid
+
+`applications.createPreviewDeploymentByApplicationUuid`
+
+Create Preview Deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.createPreviewDeploymentByApplicationUuid({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { pull_request_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pull_request_id: number,
+  pull_request_html_url?: string,
+  git_type?: github | gitlab | gitea | bitbucket,
+  commit?: string,
+  docker_tag?: string,
+  force?: boolean,
+  instant_deploy?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+| `deployment_uuid` | `string \| null` | No | — |
+| `preview` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="preview full type">
+
+```text
+{
+  uuid?: string | null,
+  pull_request_id?: number | string | null,
+  git_type?: string | null,
+  status?: string | null,
+  domains?: string | null,
+  domain_port_overrides?: Record<string, JsonValue> | null,
+  docker_registry_image_tag?: string | null,
+  last_online_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPublicApplication
+
+`applications.createPublicApplication`
+
+Create (Public).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.createPublicApplication({
+	body: {
+		project_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		server_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		git_repository: 'example',
+		git_branch: 'example',
+		build_pack: 'nixpacks',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  project_uuid: string,
+  server_uuid: string,
+  environment_name?: string,
+  environment_uuid?: string,
+  git_repository: string,
+  git_branch: string,
+  git_https_username?: string,
+  git_https_password?: string,
+  build_pack: nixpacks | railpack | static | dockerfile | dockercompose,
+  ports_exposes?: string,
+  destination_uuid?: string,
+  name?: string,
+  description?: string,
+  domains?: string,
+  noindex_domains?: string[],
+  git_commit_sha?: string,
+  docker_registry_image_name?: string,
+  docker_registry_image_tag?: string,
+  is_static?: boolean,
+  is_spa?: boolean,
+  is_auto_deploy_enabled?: boolean,
+  is_force_https_enabled?: boolean,
+  is_preview_deployments_enabled?: boolean,
+  static_image?: nginx:alpine,
+  install_command?: string,
+  build_command?: string,
+  start_command?: string,
+  ports_mappings?: string,
+  base_directory?: string,
+  publish_directory?: string,
+  health_check_enabled?: boolean,
+  health_check_path?: string,
+  health_check_port?: string,
+  health_check_host?: string,
+  health_check_method?: string,
+  health_check_return_code?: number,
+  health_check_scheme?: string,
+  health_check_response_text?: string,
+  health_check_interval?: number,
+  health_check_timeout?: number,
+  health_check_retries?: number,
+  health_check_start_period?: number,
+  limits_memory?: string,
+  limits_memory_swap?: string,
+  limits_memory_swappiness?: number,
+  limits_memory_reservation?: string,
+  limits_cpus?: string,
+  limits_cpuset?: string,
+  limits_cpu_shares?: number,
+  custom_labels?: string,
+  custom_docker_run_options?: string,
+  post_deployment_command?: string,
+  post_deployment_command_container?: string,
+  pre_deployment_command?: string,
+  pre_deployment_command_container?: string,
+  manual_webhook_secret_github?: string,
+  manual_webhook_secret_gitlab?: string,
+  manual_webhook_secret_bitbucket?: string,
+  manual_webhook_secret_gitea?: string,
+  redirect?: www | non-www | both,
+  instant_deploy?: boolean,
+  dockerfile?: string,
+  dockerfile_location?: string,
+  dockerfile_target_build?: string,
+  docker_compose_location?: string,
+  docker_compose_custom_start_command?: string,
+  docker_compose_custom_build_command?: string,
+  docker_compose_domains?: {
+    name?: string,
+    domain?: string,
+    redirect?: www | non-www | both
+  }[],
+  watch_paths?: string,
+  use_build_server?: boolean,
+  use_build_secrets?: boolean,
+  is_git_submodules_enabled?: boolean,
+  is_git_lfs_enabled?: boolean,
+  is_git_shallow_clone_enabled?: boolean,
+  is_auto_cancel_queued_deployments_enabled?: boolean,
+  is_auto_cancel_building_deployments_enabled?: boolean,
+  disable_build_cache?: boolean,
+  inject_build_args_to_dockerfile?: boolean,
+  include_source_commit_in_build?: boolean,
+  include_network_hosts_in_build?: boolean,
+  is_env_sorting_enabled?: boolean,
+  redact_all_env_values_in_logs?: boolean,
+  include_coolify_default_variables?: boolean,
+  is_pr_deployments_public_enabled?: boolean,
+  stop_grace_period?: number,
+  rolling_update_drain_seconds?: number,
+  docker_images_to_keep?: number,
+  is_gzip_enabled?: boolean,
+  is_stripprefix_enabled?: boolean,
+  is_permanent_redirect_enabled?: boolean,
+  traefik_certificate_resolver?: string,
+  is_container_label_readonly_enabled?: boolean,
+  is_raw_compose_deployment_enabled?: boolean,
+  is_log_drain_enabled?: boolean,
+  is_gpu_enabled?: boolean,
+  gpu_driver?: string,
+  gpu_count?: string,
+  gpu_device_ids?: string,
+  gpu_options?: string,
+  is_consistent_container_name_enabled?: boolean,
+  is_image_scan_enabled?: boolean,
+  custom_internal_name?: string,
+  custom_container_name_prefix?: string,
+  preview_url_template?: string,
+  max_restart_count?: number,
+  is_http_basic_auth_enabled?: boolean,
+  http_basic_auth_username?: string,
+  http_basic_auth_password?: string,
+  http_basic_auth_hash_algorithm?: bcrypt | argon2id,
+  http_basic_auth_bcrypt_cost?: number,
+  http_basic_auth_argon2id_memory_cost?: number,
+  http_basic_auth_argon2id_time_cost?: number,
+  connect_to_docker_network?: boolean,
+  force_domain_override?: boolean,
+  autogenerate_domain?: boolean,
+  is_container_label_escape_enabled?: boolean,
+  tags?: string[],
+  is_preserve_repository_enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+---
+
+## createScheduledTaskByApplicationUuid
+
+`applications.createScheduledTaskByApplicationUuid`
+
+Create Task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.createScheduledTaskByApplicationUuid({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { name: 'example', command: 'example', frequency: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  command: string,
+  frequency: string,
+  container?: string,
+  timeout?: number,
+  use_shell?: boolean,
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `uuid` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `container` | `string \| null` | No | — |
+| `timeout` | `number \| string \| null` | No | — |
+| `use_shell` | `boolean \| null` | No | — |
+| `consecutive_failures` | `number \| string \| null` | No | — |
+| `failing_since` | `string \| null` | No | — |
+| `disabled_reason` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## createTagByApplicationUuid
+
+`applications.createTagByApplicationUuid`
+
+Create Tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.createTagByApplicationUuid({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tag_name?: string,
+  tag_names?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteApplicationByUuid
+
+`applications.deleteApplicationByUuid`
+
+Delete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.deleteApplicationByUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `delete_configurations` | `boolean` | No | — |
+| `delete_volumes` | `boolean` | No | — |
+| `docker_cleanup` | `boolean` | No | — |
+| `delete_connected_networks` | `boolean` | No | — |
+| `delete_backups` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## deletePreviewDeploymentByPullRequestId
+
+`applications.deletePreviewDeploymentByPullRequestId`
+
+Delete Preview Deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.deletePreviewDeploymentByPullRequestId({ uuid: '01234567-89ab-4cde-8123-456789abcdef', pull_request_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `pull_request_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## deleteScheduledTaskByApplicationUuid
+
+`applications.deleteScheduledTaskByApplicationUuid`
+
+Delete Task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.deleteScheduledTaskByApplicationUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef', task_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `task_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## getApplicationByUuid
+
+`applications.getApplicationByUuid`
+
+Get.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.applications.getApplicationByUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `repository_project_id` | `number \| string \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `fqdn` | `string \| null` | No | — |
+| `noindex_domains` | `string[] \| null` | No | — |
+| `git_branch` | `string \| null` | No | — |
+| `git_commit_sha` | `string \| null` | No | — |
+| `git_ssh_known_hosts` | `string \| null` | No | — |
+| `git_https_username` | `string \| null` | No | — |
+| `docker_registry_image_name` | `string \| null` | No | — |
+| `docker_registry_image_tag` | `string \| null` | No | — |
+| `build_pack` | `string \| null` | No | — |
+| `static_image` | `string \| null` | No | — |
+| `ports_exposes` | `string \| null` | No | — |
+| `ports_mappings` | `string \| null` | No | — |
+| `custom_network_aliases` | `string \| null` | No | — |
+| `base_directory` | `string \| null` | No | — |
+| `publish_directory` | `string \| null` | No | — |
+| `health_check_enabled` | `boolean \| null` | No | — |
+| `health_check_path` | `string \| null` | No | — |
+| `health_check_port` | `string \| null` | No | — |
+| `health_check_host` | `string \| null` | No | — |
+| `health_check_method` | `string \| null` | No | — |
+| `health_check_return_code` | `number \| string \| null` | No | — |
+| `health_check_scheme` | `string \| null` | No | — |
+| `health_check_response_text` | `string \| null` | No | — |
+| `health_check_interval` | `number \| string \| null` | No | — |
+| `health_check_timeout` | `number \| string \| null` | No | — |
+| `health_check_retries` | `number \| string \| null` | No | — |
+| `health_check_start_period` | `number \| string \| null` | No | — |
+| `health_check_type` | `string \| null` | No | — |
+| `limits_memory` | `string \| null` | No | — |
+| `limits_memory_swap` | `string \| null` | No | — |
+| `limits_memory_swappiness` | `number \| string \| null` | No | — |
+| `limits_memory_reservation` | `string \| null` | No | — |
+| `limits_cpus` | `string \| null` | No | — |
+| `limits_cpuset` | `string \| null` | No | — |
+| `limits_cpu_shares` | `number \| string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `max_restart_count` | `number \| string \| null` | No | — |
+| `destination_type` | `string \| null` | No | — |
+| `destination_id` | `number \| string \| null` | No | — |
+| `source_id` | `number \| string \| null` | No | — |
+| `environment_id` | `number \| string \| null` | No | — |
+| `swarm_replicas` | `number \| string \| null` | No | — |
+| `swarm_placement_constraints` | `string \| null` | No | — |
+| `custom_docker_run_options` | `string \| null` | No | — |
+| `watch_paths` | `string \| null` | No | — |
+| `custom_healthcheck_found` | `boolean \| null` | No | — |
+| `redirect` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `compose_parsing_version` | `string \| null` | No | — |
+| `custom_nginx_configuration` | `string \| null` | No | — |
+| `is_http_basic_auth_enabled` | `boolean \| null` | No | — |
+| `http_basic_auth_username` | `string \| null` | No | — |
+| `http_basic_auth_hash_algorithm` | `string \| null` | No | — |
+| `http_basic_auth_bcrypt_cost` | `number \| string \| null` | No | — |
+| `http_basic_auth_argon2id_memory_cost` | `number \| string \| null` | No | — |
+| `http_basic_auth_argon2id_time_cost` | `number \| string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  is_static?: boolean | null,
+  is_git_submodules_enabled?: boolean | null,
+  is_git_lfs_enabled?: boolean | null,
+  is_auto_deploy_enabled?: boolean | null,
+  is_force_https_enabled?: boolean | null,
+  is_debug_enabled?: boolean | null,
+  is_preview_deployments_enabled?: boolean | null,
+  is_log_drain_enabled?: boolean | null,
+  is_gpu_enabled?: boolean | null,
+  gpu_driver?: string | null,
+  gpu_count?: string | null,
+  gpu_device_ids?: string | null,
+  gpu_options?: string | null,
+  is_include_timestamps?: boolean | null,
+  is_swarm_only_worker_nodes?: boolean | null,
+  is_raw_compose_deployment_enabled?: boolean | null,
+  is_build_server_enabled?: boolean | null,
+  is_consistent_container_name_enabled?: boolean | null,
+  is_gzip_enabled?: boolean | null,
+  traefik_certificate_resolver?: string | null,
+  is_stripprefix_enabled?: boolean | null,
+  is_permanent_redirect_enabled?: boolean | null,
+  connect_to_docker_network?: boolean | null,
+  custom_internal_name?: string | null,
+  custom_container_name_prefix?: string | null,
+  is_container_label_escape_enabled?: boolean | null,
+  is_env_sorting_enabled?: boolean | null,
+  include_coolify_default_variables?: boolean | null,
+  is_container_label_readonly_enabled?: boolean | null,
+  is_preserve_repository_enabled?: boolean | null,
+  disable_build_cache?: boolean | null,
+  is_spa?: boolean | null,
+  is_git_shallow_clone_enabled?: boolean | null,
+  is_pr_deployments_public_enabled?: boolean | null,
+  redact_all_env_values_in_logs?: boolean | null,
+  include_source_commit_in_build?: boolean | null,
+  include_network_hosts_in_build?: boolean | null,
+  docker_images_to_keep?: number | string | null,
+  stop_grace_period?: number | string | null,
+  rolling_update_drain_seconds?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getApplicationDns
+
+`applications.getApplicationDns`
+
+Get Application DNS.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.applications.getApplicationDns({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_address` | `string \| null` | No | — |
+| `public_addresses` | `string[] \| null` | No | — |
+| `hostnames` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hostnames full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getApplicationVulnerabilities
+
+`applications.getApplicationVulnerabilities`
+
+Get application vulnerabilities.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.applications.getApplicationVulnerabilities({ uuid: '01234567-89ab-4cde-8123-456789abcdef', page: 1, per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `state` | `string` | No | — |
+| `severity` | `string` | No | — |
+| `image` | `string` | No | — |
+| `search` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `off_reason` | `string \| null` | No | — |
+| `security` | `object \| JsonValue \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `findings` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="security full type">
+
+```text
+{
+  status?: string | null
+} | JsonValue | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="findings full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPreviewDeploymentByPullRequestId
+
+`applications.getPreviewDeploymentByPullRequestId`
+
+Get Preview Deployment.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.applications.getPreviewDeploymentByPullRequestId({ uuid: '01234567-89ab-4cde-8123-456789abcdef', pull_request_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `pull_request_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `pull_request_id` | `number \| string \| null` | No | — |
+| `git_type` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `domains` | `string \| null` | No | — |
+| `domain_port_overrides` | `Record<string, JsonValue> \| null` | No | — |
+| `docker_registry_image_tag` | `string \| null` | No | — |
+| `last_online_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## listApplicationRollbackImages
+
+`applications.listApplicationRollbackImages`
+
+List Rollback Images.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.applications.listApplicationRollbackImages({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current` | `string \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApplications
+
+`applications.listApplications`
+
+List.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.applications.listApplications({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | null,
+  repository_project_id?: number | string | null,
+  uuid?: string | null,
+  name?: string | null,
+  fqdn?: string | null,
+  noindex_domains?: string[] | null,
+  git_branch?: string | null,
+  git_commit_sha?: string | null,
+  git_ssh_known_hosts?: string | null,
+  git_https_username?: string | null,
+  docker_registry_image_name?: string | null,
+  docker_registry_image_tag?: string | null,
+  build_pack?: string | null,
+  static_image?: string | null,
+  ports_exposes?: string | null,
+  ports_mappings?: string | null,
+  custom_network_aliases?: string | null,
+  base_directory?: string | null,
+  publish_directory?: string | null,
+  health_check_enabled?: boolean | null,
+  health_check_path?: string | null,
+  health_check_port?: string | null,
+  health_check_host?: string | null,
+  health_check_method?: string | null,
+  health_check_return_code?: number | string | null,
+  health_check_scheme?: string | null,
+  health_check_response_text?: string | null,
+  health_check_interval?: number | string | null,
+  health_check_timeout?: number | string | null,
+  health_check_retries?: number | string | null,
+  health_check_start_period?: number | string | null,
+  health_check_type?: string | null,
+  limits_memory?: string | null,
+  limits_memory_swap?: string | null,
+  limits_memory_swappiness?: number | string | null,
+  limits_memory_reservation?: string | null,
+  limits_cpus?: string | null,
+  limits_cpuset?: string | null,
+  limits_cpu_shares?: number | string | null,
+  status?: string | null,
+  max_restart_count?: number | string | null,
+  destination_type?: string | null,
+  destination_id?: number | string | null,
+  source_id?: number | string | null,
+  environment_id?: number | string | null,
+  swarm_replicas?: number | string | null,
+  swarm_placement_constraints?: string | null,
+  custom_docker_run_options?: string | null,
+  watch_paths?: string | null,
+  custom_healthcheck_found?: boolean | null,
+  redirect?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null,
+  compose_parsing_version?: string | null,
+  custom_nginx_configuration?: string | null,
+  is_http_basic_auth_enabled?: boolean | null,
+  http_basic_auth_username?: string | null,
+  http_basic_auth_hash_algorithm?: string | null,
+  http_basic_auth_bcrypt_cost?: number | string | null,
+  http_basic_auth_argon2id_memory_cost?: number | string | null,
+  http_basic_auth_argon2id_time_cost?: number | string | null,
+  settings?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPreviewDeploymentsByApplicationUuid
+
+`applications.listPreviewDeploymentsByApplicationUuid`
+
+List Preview Deployments.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.applications.listPreviewDeploymentsByApplicationUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  pull_request_id?: number | string | null,
+  git_type?: string | null,
+  status?: string | null,
+  domains?: string | null,
+  domain_port_overrides?: Record<string, JsonValue> | null,
+  docker_registry_image_tag?: string | null,
+  last_online_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScheduledTasksByApplicationUuid
+
+`applications.listScheduledTasksByApplicationUuid`
+
+List Tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.applications.listScheduledTasksByApplicationUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  uuid?: string | null,
+  enabled?: boolean | null,
+  name?: string | null,
+  frequency?: string | null,
+  container?: string | null,
+  timeout?: number | string | null,
+  use_shell?: boolean | null,
+  consecutive_failures?: number | string | null,
+  failing_since?: string | null,
+  disabled_reason?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTagsByApplicationUuid
+
+`applications.listTagsByApplicationUuid`
+
+List Tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.applications.listTagsByApplicationUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveApplicationByUuid
+
+`applications.moveApplicationByUuid`
+
+Move.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.moveApplicationByUuid({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { environment_uuid: '01234567-89ab-4cde-8123-456789abcdef' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  environment_uuid: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `uuid` | `string` | Yes | — |
+| `project_uuid` | `string \| null` | No | — |
+| `environment_uuid` | `string \| null` | No | — |
+
+
+
+---
+
+## releaseApplicationDnsRecord
+
+`applications.releaseApplicationDnsRecord`
+
+Release Application DNS Record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.releaseApplicationDnsRecord({ uuid: '01234567-89ab-4cde-8123-456789abcdef', hostname: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `hostname` | `string` | Yes | — |
+| `delete_record` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## replaceApplicationDnsRecord
+
+`applications.replaceApplicationDnsRecord`
+
+Replace Application DNS Record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.replaceApplicationDnsRecord({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { hostname: 'example.com', record_id: '01234567-89ab-4cde-8123-456789abcdef', current: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hostname: string,
+  integration_token_uuid?: string,
+  record_id: string,
+  current: string,
+  address?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  uuid?: string | null,
+  hostname?: string | null,
+  type?: string | null,
+  address?: string | null,
+  owned?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restartApplicationByUuid
+
+`applications.restartApplicationByUuid`
+
+Restart.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.restartApplicationByUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+| `deployment_uuid` | `string \| null` | No | — |
+
+
+
+---
+
+## rollbackApplicationByUuid
+
+`applications.rollbackApplicationByUuid`
+
+Rollback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.rollbackApplicationByUuid({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { commit: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  commit: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+| `deployment_uuid` | `string \| null` | No | — |
+
+
+
+---
+
+## startApplicationByUuid
+
+`applications.startApplicationByUuid`
+
+Start.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.startApplicationByUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `force` | `boolean` | No | — |
+| `instant_deploy` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+| `deployment_uuid` | `string \| null` | No | — |
+
+
+
+---
+
+## stopApplicationByUuid
+
+`applications.stopApplicationByUuid`
+
+Stop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.stopApplicationByUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `docker_cleanup` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## updateApplicationByUuid
+
+`applications.updateApplicationByUuid`
+
+Update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.updateApplicationByUuid({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  github_app_uuid?: string,
+  gitea_app_uuid?: string,
+  git_repository?: string,
+  git_branch?: string,
+  git_https_username?: string,
+  git_https_password?: string,
+  ports_exposes?: string,
+  build_pack?: nixpacks | railpack | static | dockerfile | dockercompose,
+  name?: string,
+  description?: string,
+  domains?: string,
+  noindex_domains?: string[],
+  git_commit_sha?: string,
+  docker_registry_image_name?: string,
+  docker_registry_image_tag?: string,
+  is_static?: boolean,
+  is_spa?: boolean,
+  is_auto_deploy_enabled?: boolean,
+  is_force_https_enabled?: boolean,
+  is_preview_deployments_enabled?: boolean,
+  install_command?: string,
+  build_command?: string,
+  start_command?: string,
+  ports_mappings?: string,
+  base_directory?: string,
+  publish_directory?: string,
+  health_check_enabled?: boolean,
+  health_check_path?: string,
+  health_check_port?: string,
+  health_check_host?: string,
+  health_check_method?: string,
+  health_check_return_code?: number,
+  health_check_scheme?: string,
+  health_check_response_text?: string,
+  health_check_interval?: number,
+  health_check_timeout?: number,
+  health_check_retries?: number,
+  health_check_start_period?: number,
+  limits_memory?: string,
+  limits_memory_swap?: string,
+  limits_memory_swappiness?: number,
+  limits_memory_reservation?: string,
+  limits_cpus?: string,
+  limits_cpuset?: string,
+  limits_cpu_shares?: number,
+  custom_labels?: string,
+  custom_docker_run_options?: string,
+  post_deployment_command?: string,
+  post_deployment_command_container?: string,
+  pre_deployment_command?: string,
+  pre_deployment_command_container?: string,
+  manual_webhook_secret_github?: string,
+  manual_webhook_secret_gitlab?: string,
+  manual_webhook_secret_bitbucket?: string,
+  manual_webhook_secret_gitea?: string,
+  redirect?: www | non-www | both,
+  instant_deploy?: boolean,
+  dockerfile?: string,
+  dockerfile_location?: string,
+  dockerfile_target_build?: string,
+  docker_compose_location?: string,
+  docker_compose_custom_start_command?: string,
+  docker_compose_custom_build_command?: string,
+  docker_compose_domains?: {
+    name?: string,
+    domain?: string,
+    redirect?: www | non-www | both
+  }[],
+  watch_paths?: string,
+  use_build_server?: boolean,
+  use_build_secrets?: boolean,
+  http_basic_auth_hash_algorithm?: bcrypt | argon2id,
+  http_basic_auth_bcrypt_cost?: number,
+  http_basic_auth_argon2id_memory_cost?: number,
+  http_basic_auth_argon2id_time_cost?: number,
+  is_git_submodules_enabled?: boolean,
+  is_git_lfs_enabled?: boolean,
+  is_git_shallow_clone_enabled?: boolean,
+  is_auto_cancel_queued_deployments_enabled?: boolean,
+  is_auto_cancel_building_deployments_enabled?: boolean,
+  disable_build_cache?: boolean,
+  inject_build_args_to_dockerfile?: boolean,
+  include_source_commit_in_build?: boolean,
+  include_network_hosts_in_build?: boolean,
+  is_env_sorting_enabled?: boolean,
+  redact_all_env_values_in_logs?: boolean,
+  include_coolify_default_variables?: boolean,
+  is_pr_deployments_public_enabled?: boolean,
+  stop_grace_period?: number,
+  rolling_update_drain_seconds?: number,
+  docker_images_to_keep?: number,
+  is_gzip_enabled?: boolean,
+  is_stripprefix_enabled?: boolean,
+  is_permanent_redirect_enabled?: boolean,
+  traefik_certificate_resolver?: string,
+  is_container_label_readonly_enabled?: boolean,
+  is_raw_compose_deployment_enabled?: boolean,
+  is_log_drain_enabled?: boolean,
+  is_gpu_enabled?: boolean,
+  gpu_driver?: string,
+  gpu_count?: string,
+  gpu_device_ids?: string,
+  gpu_options?: string,
+  is_consistent_container_name_enabled?: boolean,
+  is_image_scan_enabled?: boolean,
+  custom_internal_name?: string,
+  custom_container_name_prefix?: string,
+  preview_url_template?: string,
+  max_restart_count?: number,
+  connect_to_docker_network?: boolean,
+  force_domain_override?: boolean,
+  is_container_label_escape_enabled?: boolean,
+  is_preserve_repository_enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+---
+
+## updateScheduledTaskByApplicationUuid
+
+`applications.updateScheduledTaskByApplicationUuid`
+
+Update Task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.updateScheduledTaskByApplicationUuid({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	task_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `task_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  command?: string,
+  frequency?: string,
+  container?: string,
+  timeout?: number,
+  use_shell?: boolean,
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `uuid` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `container` | `string \| null` | No | — |
+| `timeout` | `number \| string \| null` | No | — |
+| `use_shell` | `boolean \| null` | No | — |
+| `consecutive_failures` | `number \| string \| null` | No | — |
+| `failing_since` | `string \| null` | No | — |
+| `disabled_reason` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
