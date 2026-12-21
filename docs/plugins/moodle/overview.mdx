@@ -1,0 +1,135 @@
+---
+title: "Moodle plugin"
+sidebarTitle: "Overview"
+description: "Manage Moodle courses, activities, users, cohorts, groups, messages and competencies through REST web services."
+---
+
+Use **Moodle** through Corsair: one client, typed API calls.
+
+On Moodle 4.5 or later, enable web services and the REST protocol. Create an external service that includes core_webservice_get_site_info and the functions you want to call. Give its user the required capabilities. Set key to the service token and baseUrl to the site root, including any installation folder. Use HTTPS except on loopback. Course searches start at page 0. Inspect warnings on successful calls. Check your site’s web service documentation before writing. Moodle service administrators select the available functions. Use arrays of records for multiple values. The client encodes nested fields as bracketed form parameters. Core external functions do not define signed outbound events. Third-party webhook modules and unsigned callbacks stay out. See the [API reference](https://moodledev.io/docs/4.5/apis/subsystems/external).
+
+**What you get:**
+
+- 216 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/moodle better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/moodle better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/moodle better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/moodle better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { moodle } from '@corsair-dev/moodle';
+
+export const corsair = createCorsair({
+	plugins: [
+		moodle({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Moodle credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+moodle({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'moodle',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the site name and enabled service functions. Calls core_webservice_get_site_info.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.moodle.api.site.info({});
+```
+
+
+**`calendar.createCalendarEvents`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.moodle.api.calendar.createCalendarEvents({
+	events: [{ id: 2 }],
+});
+```
+
+
+See the full list on the [API](/plugins/moodle/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/moodle/api">
+    Every `moodle.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
