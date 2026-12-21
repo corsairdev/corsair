@@ -1,0 +1,226 @@
+displayName: Streak
+domain: streak.com
+description: "Manage CRM pipelines and boxes, fields, contacts, organizations, tasks, teammates, comments and webhook subscriptions."
+category: crm
+readmeAuthLine: "Store the Streak API key for each connected account."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: "Streak API key" }
+  check:
+    op: users.getCurrentUser
+overviewNote: |
+  Create a personal Streak API key in the connected Gmail account. The client uses Basic authentication with an empty password. Retrieve the pipeline and its stage keys before creating boxes. Pass custom field keys from the same pipeline. Collection pagination varies by resource.
+
+  Webhook operations manage subscriptions. Configure the receiving endpoint separately and check the X-Streak-Webhook-Token header there. The plugin does not claim that this shared header signs the payload.
+
+  See the [Streak API reference](https://developer.streak.com/api/quickstart).
+
+examples:
+  read:
+    path: users.getCurrentUser
+    args: {}
+  write:
+    path: boxes.createBox
+    args: {"pipelineKey":"123","body":{"name":"example"}}
+apiExamples:
+  boxes.getBox:
+    args: {"boxKey":"123"}
+  boxes.updateBox:
+    args: {"boxKey":"123","body":{"notes":"example"}}
+  boxes.deleteBox:
+    args: {"boxKey":"123"}
+  boxes.listBoxFields:
+    args: {"boxKey":"123"}
+  boxes.updateFields:
+    args: {"boxKey":"123","body":[{"key":"example"}]}
+  boxes.getBoxField:
+    args: {"boxKey":"123","fieldKey":"123"}
+  boxes.updateField:
+    args: {"boxKey":"123","fieldKey":"123","body":{"value":"example"}}
+  boxes.getBoxMarkdown:
+    args: {"boxKey":"123"}
+  boxes.getRecentBoxes:
+    args: {"limit":1}
+  boxes.getTrendingBoxes:
+    args: {"limit":1}
+  boxes.getTimeline:
+    args: {"boxKey":"123","limit":1}
+  boxes.listContactBoxes:
+    args: {"contactKey":"123"}
+  boxes.listOrganizationBoxes:
+    args: {"organizationKey":"123"}
+  boxes.listBoxes:
+    args: {"pipelineKey":"123","limit":1}
+  boxes.createBox:
+    args: {"pipelineKey":"123","body":{"name":"example"}}
+  boxes.batchDeleteBoxes:
+    args: {"pipelineKey":"123","body":["example"]}
+  boxes.batchGetBoxes:
+    args: {"pipelineKey":"123","body":["example"]}
+  boxes.batchUpdateBoxes:
+    args: {"pipelineKey":"123","body":[{"boxKey":"example"}]}
+  pipelines.listPipelines:
+    args: {"limit":1}
+  pipelines.createPipeline:
+    args: {"body":{"name":"example","teamKey":"example","stages":["example"]}}
+  pipelines.getPipeline:
+    args: {"pipelineKey":"123"}
+  pipelines.updatePipeline:
+    args: {"pipelineKey":"123","body":{"teamKey":"example"}}
+  pipelines.deletePipeline:
+    args: {"pipelineKey":"123"}
+  fields.list:
+    args: {"pipelineKey":"123"}
+  fields.get:
+    args: {"fieldKey":"123","pipelineKey":"123"}
+  fields.update:
+    args: {"fieldKey":"123","pipelineKey":"123","body":{"name":"example"}}
+  fields.delete:
+    args: {"fieldKey":"123","pipelineKey":"123"}
+  fields.create:
+    args: {"pipelineKey":"123","body":{"name":"example","type":"TEXT_INPUT"}}
+  stages.list:
+    args: {"pipelineKey":"123"}
+  stages.create:
+    args: {"pipelineKey":"123","body":{"name":"example"}}
+  stages.get:
+    args: {"pipelineKey":"123","stageKey":"123"}
+  stages.update:
+    args: {"pipelineKey":"123","stageKey":"123","body":{"name":"example"}}
+  stages.delete:
+    args: {"pipelineKey":"123","stageKey":"123"}
+  tasks.getTasksForBox:
+    args: {"boxKey":"123","limit":1}
+  tasks.createTask:
+    args: {"boxKey":"123","body":{"text":"example"}}
+  tasks.getAssignedTasks:
+    args: {"limit":1}
+  tasks.getTask:
+    args: {"taskKey":"123"}
+  tasks.updateTask:
+    args: {"taskKey":"123","body":{"text":"example"}}
+  tasks.deleteTask:
+    args: {"taskKey":"123"}
+  search.query:
+    args: {"page":1}
+  users.getCurrentUser:
+    args: {}
+  users.getUser:
+    args: {"userKey":"123"}
+  users.updateUser:
+    args: {"userKey":"123","body":{"timezoneId":"123"}}
+  users.getUsersOnTeam:
+    args: {"teamKey":"123"}
+  users.getUserSettings:
+    args: {}
+  users.updateUserSettings:
+    args: {"body":{"streakIt":false}}
+  comments.getComments:
+    args: {"boxKey":"123"}
+  comments.createComment:
+    args: {"boxKey":"123","body":{"message":"example"}}
+  comments.getComment:
+    args: {"commentKey":"123"}
+  comments.updateComment:
+    args: {"commentKey":"123","body":{"message":"example"}}
+  comments.deleteComment:
+    args: {"commentKey":"123"}
+  comments.reactToComment:
+    args: {"commentKey":"123","body":{"emoji":"example"}}
+  comments.unreactToComment:
+    args: {"commentKey":"123","body":{"emoji":"example"}}
+  meetings.getMeetings:
+    args: {"boxKey":"123","limit":1}
+  meetings.createMeeting:
+    args: {"boxKey":"123","body":{"meetingType":"CALL_LOG","startTimestamp":1}}
+  meetings.getMeeting:
+    args: {"meetingKey":"123"}
+  meetings.updateMeeting:
+    args: {"meetingKey":"123","body":{"meetingType":"example"}}
+  meetings.deleteMeeting:
+    args: {"meetingKey":"123"}
+  contacts.getContacts:
+    args: {"body":["example"]}
+  contacts.getContact:
+    args: {"contactKey":"123"}
+  contacts.updateContact:
+    args: {"contactKey":"123","body":{"givenName":"example"}}
+  contacts.deleteContact:
+    args: {"contactKey":"123"}
+  contacts.listContacts:
+    args: {"teamKey":"123","limit":1}
+  contacts.createContact:
+    args: {"teamKey":"123","body":{"givenName":"example"}}
+  contacts.listContactFields:
+    args: {"teamKey":"123"}
+  contacts.createContactField:
+    args: {"teamKey":"123","body":{"name":"example","type":"TEXT_INPUT"}}
+  contacts.getContactField:
+    args: {"fieldKey":"123","teamKey":"123"}
+  contacts.updateContactField:
+    args: {"fieldKey":"123","teamKey":"123","body":{"name":"example","type":"TEXT_INPUT"}}
+  contacts.deleteContactField:
+    args: {"fieldKey":"123","teamKey":"123"}
+  contacts.updateContactFieldValue:
+    args: {"contactKey":"123","fieldKey":"123","teamKey":"123","body":{"value":"example"}}
+  organizations.getOrganizations:
+    args: {"body":["example"]}
+  organizations.getOrganization:
+    args: {"organizationKey":"123"}
+  organizations.updateOrganization:
+    args: {"organizationKey":"123","body":{"name":"example"}}
+  organizations.deleteOrganization:
+    args: {"organizationKey":"123"}
+  organizations.listOrganizations:
+    args: {"teamKey":"123","limit":1}
+  organizations.createOrganization:
+    args: {"teamKey":"123","body":{"name":"example"}}
+  organizations.listOrganizationFields:
+    args: {"teamKey":"123"}
+  organizations.createOrganizationField:
+    args: {"teamKey":"123","body":{"name":"example","type":"TEXT_INPUT"}}
+  organizations.getOrganizationField:
+    args: {"fieldKey":"123","teamKey":"123"}
+  organizations.updateOrganizationField:
+    args: {"fieldKey":"123","teamKey":"123","body":{"name":"example","type":"TEXT_INPUT"}}
+  organizations.deleteOrganizationField:
+    args: {"fieldKey":"123","teamKey":"123"}
+  organizations.updateOrganizationFieldValue:
+    args: {"fieldKey":"123","organizationKey":"123","teamKey":"123","body":{"value":"example"}}
+  snippets.listPipelineSnippets:
+    args: {"pipelineKey":"123","limit":1}
+  snippets.listSnippets:
+    args: {"limit":1}
+  snippets.createSnippet:
+    args: {"body":{"snippetName":"example"}}
+  snippets.getSnippet:
+    args: {"snippetKey":"123"}
+  snippets.updateSnippet:
+    args: {"snippetKey":"123","body":{"snippetName":"example"}}
+  snippets.deleteSnippet:
+    args: {"snippetKey":"123"}
+  webhooks.getWebHooksForPipeline:
+    args: {"pipelineKey":"123","limit":1}
+  webhooks.createWebHookForPipeline:
+    args: {"pipelineKey":"123","body":{"event":"BOX_CREATE","targetUrl":"https://example.org/callback"}}
+  webhooks.getWebHooksForTeam:
+    args: {"teamKey":"123","limit":1}
+  webhooks.createWebHookForTeam:
+    args: {"teamKey":"123","body":{"event":"BOX_CREATE","targetUrl":"https://example.org/callback"}}
+  webhooks.createWebHook:
+    args: {"body":{"event":"BOX_CREATE","targetUrl":"https://example.org/callback"}}
+  webhooks.getWebHook:
+    args: {"webHookKey":"123"}
+  webhooks.updateWebHook:
+    args: {"webHookKey":"123","body":{"event":"example"}}
+  webhooks.deleteWebHook:
+    args: {"webHookKey":"123"}
+  teams.createTeam:
+    args: {"body":{"name":"example","members":[{}]}}
+  teams.getTeam:
+    args: {"teamKey":"123"}
+  teams.updateTeam:
+    args: {"teamKey":"123","body":{"name":"example"}}
+  teams.getCurrentUserTeams:
+    args: {"limit":1}
