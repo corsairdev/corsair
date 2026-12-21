@@ -1,0 +1,226 @@
+---
+title: "Oura API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Oura API reference for Subscriptions: 6 `oura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Oura API reference](/plugins/oura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Subscription operations use the OAuth client ID and secret. They affect the entire app. Enable `allowSubscriptionManagement: true` only on a trusted server with a local OAuth integration and the default account. Replace the example verification token with a secret from your server’s configuration. The [webhook handler](/plugins/oura/webhooks) must answer a GET challenge before Oura accepts the subscription.
+
+## create
+
+`subscriptions.create`
+
+Create an Oura webhook subscription
+
+**Risk:** `write`
+
+```ts
+await corsair.oura.api.subscriptions.create({
+	verification_token: 'example-only',
+	callback_url: 'https://example.com/oura',
+	event_type: 'update',
+	data_type: 'daily_sleep',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | Yes | — |
+| `verification_token` | `string` | Yes | — |
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `tag \| enhanced_tag \| workout \| session \| sleep \| daily_sleep \| daily_readiness \| daily_activity \| daily_spo2 \| sleep_time \| rest_mode_period \| ring_configuration \| daily_stress \| daily_cardiovascular_age \| daily_resilience \| vo2_max` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `callback_url` | `string` | Yes | — |
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `tag \| enhanced_tag \| workout \| session \| sleep \| daily_sleep \| daily_readiness \| daily_activity \| daily_spo2 \| sleep_time \| rest_mode_period \| ring_configuration \| daily_stress \| daily_cardiovascular_age \| daily_resilience \| vo2_max` | Yes | — |
+| `expiration_time` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Delete an Oura webhook subscription
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.oura.api.subscriptions.delete({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Get an Oura webhook subscription
+
+**Risk:** `read`
+
+```ts
+await corsair.oura.api.subscriptions.get({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `callback_url` | `string` | Yes | — |
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `tag \| enhanced_tag \| workout \| session \| sleep \| daily_sleep \| daily_readiness \| daily_activity \| daily_spo2 \| sleep_time \| rest_mode_period \| ring_configuration \| daily_stress \| daily_cardiovascular_age \| daily_resilience \| vo2_max` | Yes | — |
+| `expiration_time` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List all Oura webhook subscriptions
+
+**Risk:** `read`
+
+```ts
+await corsair.oura.api.subscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  callback_url: string,
+  event_type: create | update | delete,
+  data_type: tag | enhanced_tag | workout | session | sleep | daily_sleep | daily_readiness | daily_activity | daily_spo2 | sleep_time | rest_mode_period | ring_configuration | daily_stress | daily_cardiovascular_age | daily_resilience | vo2_max,
+  expiration_time: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## renew
+
+`subscriptions.renew`
+
+Renew an Oura webhook subscription
+
+**Risk:** `write`
+
+```ts
+await corsair.oura.api.subscriptions.renew({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `callback_url` | `string` | Yes | — |
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `tag \| enhanced_tag \| workout \| session \| sleep \| daily_sleep \| daily_readiness \| daily_activity \| daily_spo2 \| sleep_time \| rest_mode_period \| ring_configuration \| daily_stress \| daily_cardiovascular_age \| daily_resilience \| vo2_max` | Yes | — |
+| `expiration_time` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Update an Oura webhook subscription
+
+**Risk:** `write`
+
+```ts
+await corsair.oura.api.subscriptions.update({
+	id: '00000000-0000-4000-8000-000000000001',
+	verification_token: 'example-only',
+	callback_url: 'https://example.com/oura',
+	event_type: 'update',
+	data_type: 'daily_sleep',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `verification_token` | `string` | Yes | — |
+| `callback_url` | `string \| null` | No | — |
+| `event_type` | `create \| update \| delete \| null` | No | — |
+| `data_type` | `tag \| enhanced_tag \| workout \| session \| sleep \| daily_sleep \| daily_readiness \| daily_activity \| daily_spo2 \| sleep_time \| rest_mode_period \| ring_configuration \| daily_stress \| daily_cardiovascular_age \| daily_resilience \| vo2_max \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `callback_url` | `string` | Yes | — |
+| `event_type` | `create \| update \| delete` | Yes | — |
+| `data_type` | `tag \| enhanced_tag \| workout \| session \| sleep \| daily_sleep \| daily_readiness \| daily_activity \| daily_spo2 \| sleep_time \| rest_mode_period \| ring_configuration \| daily_stress \| daily_cardiovascular_age \| daily_resilience \| vo2_max` | Yes | — |
+| `expiration_time` | `string` | Yes | — |
+
+
+
+---

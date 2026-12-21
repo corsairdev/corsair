@@ -1,0 +1,223 @@
+---
+title: "Campaign Monitor API: Fields"
+sidebarTitle: "Fields"
+description: "Campaign Monitor API reference for Fields: 5 `campaignmonitor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Campaign Monitor API reference](/plugins/campaignmonitor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fields.create`
+
+Create a list field and return its generated key.
+
+**Risk:** `write`
+
+```ts
+await corsair.campaignmonitor.api.fields.create({
+	listId: 'a58ee1d3039b8bec838e6d1482a8a965',
+	body: {
+		FieldName: 'Preference',
+		VisibleInPreferenceCenter: true,
+		DataType: 'MultiSelectOne',
+		Options: ['Daily', 'Weekly'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FieldName: string,
+  VisibleInPreferenceCenter: boolean,
+  DataType: Text | Number | MultiSelectOne | MultiSelectMany | Date | Country | USState,
+  Options?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## delete
+
+`fields.delete`
+
+Delete a custom field and its saved subscriber values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.campaignmonitor.api.fields.delete({ listId: 'a58ee1d3039b8bec838e6d1482a8a965', key: '[Preference]' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 204` | Yes | — |
+
+
+
+---
+
+## list
+
+`fields.list`
+
+List available custom field keys and their allowed options.
+
+**Risk:** `read`
+
+```ts
+await corsair.campaignmonitor.api.fields.list({ listId: 'a58ee1d3039b8bec838e6d1482a8a965' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Key: string,
+  FieldName?: string | null,
+  DataType?: string | null,
+  FieldOptions?: string[] | null,
+  VisibleInPreferenceCenter?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`fields.update`
+
+Rename a custom field and return its replacement key.
+
+**Risk:** `write`
+
+```ts
+await corsair.campaignmonitor.api.fields.update({
+	listId: 'a58ee1d3039b8bec838e6d1482a8a965',
+	key: '[Preference]',
+	body: { FieldName: 'Frequency', VisibleInPreferenceCenter: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FieldName: string,
+  VisibleInPreferenceCenter: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## updateOptions
+
+`fields.updateOptions`
+
+Add or replace options on a multi-value field.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.campaignmonitor.api.fields.updateOptions({
+	listId: 'a58ee1d3039b8bec838e6d1482a8a965',
+	key: '[Preference]',
+	body: {
+		KeepExistingOptions: true,
+		Options: ['Monthly'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  KeepExistingOptions: boolean,
+  Options: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 204` | Yes | — |
+
+
+
+---
