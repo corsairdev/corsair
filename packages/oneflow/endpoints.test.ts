@@ -262,3 +262,28 @@ it('validates signing times and email delivery addresses', () => {
 		}).success,
 	).toBe(false);
 });
+
+it('blocks a comment that could notify participants without approval in cautious mode', async () => {
+	const guarded = createCorsair({
+		plugins: [
+			oneflow({
+				key,
+				userEmail: 'operator@example.com',
+				permissions: { mode: 'cautious' },
+			}),
+		],
+	}).oneflow.api;
+	const fixture = cases.find((item) => item.op === 'contracts.createComment')!;
+	wire.mockResolvedValueOnce(Response.json(fixture.reply));
+	// Without an approval database, a call that requires approval must stop.
+	await expect(
+		guarded.contracts.createComment({
+			contract_id: 1,
+			body: { body: 'Ready for review', participants: [{ participant_id: 2 }] },
+		}),
+	).rejects.toMatchObject({
+		name: 'PermissionRequiredError',
+		reason: 'policy',
+	});
+	expect(wire).not.toHaveBeenCalled();
+});

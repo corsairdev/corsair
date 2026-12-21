@@ -116,8 +116,9 @@ export const routes = {
 		method: 'POST',
 		path: '/contracts/{contract_id}/comments',
 		status: [200],
-		description: 'Create a comment.',
-		riskLevel: 'write',
+		description:
+			'Create a contract comment and notify any listed participants.',
+		riskLevel: 'destructive',
 		asUser: true,
 	},
 	'contracts.listContractComments': {

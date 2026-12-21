@@ -23,7 +23,7 @@ pnpm add @corsair-dev/oneflow
 | `contracts.aiExtractInImportedContract` | `oneflow.api.contracts.aiExtractInImportedContract` | `destructive` | AI Extract in an imported contract by ID. |
 | `contracts.copyContract` | `oneflow.api.contracts.copyContract` | `write` | Copy a contract. |
 | `contracts.createAccessLink` | `oneflow.api.contracts.createAccessLink` | `destructive` | Create an access link. |
-| `contracts.createComment` | `oneflow.api.contracts.createComment` | `write` | Create a comment. |
+| `contracts.createComment` | `oneflow.api.contracts.createComment` | `destructive` | Create a contract comment and notify any listed participants. |
 | `contracts.createContract` | `oneflow.api.contracts.createContract` | `write` | Create a contract. |
 | `contracts.createLink` | `oneflow.api.contracts.createLink` | `destructive` | Create a link. |
 | `contracts.createParticipant` | `oneflow.api.contracts.createParticipant` | `destructive` | Create a participant. |

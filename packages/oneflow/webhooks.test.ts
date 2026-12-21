@@ -80,3 +80,41 @@ it('exposes only verified event fields to the after hook', async () => {
 		callback_id: payload.callback_id,
 	});
 });
+
+it('verifies the callback before either user hook can run', async () => {
+	const before = jest.fn();
+	const after = jest.fn();
+	const receiver = createCorsair({
+		plugins: [
+			oneflow({
+				webhookSecret: secret,
+				webhookHooks: {
+					contracts: {
+						callback: {
+							before: (ctx, args) => {
+								before(args.payload);
+								return { ctx, args, continue: true };
+							},
+							after: (_ctx, result) => {
+								after(result.data);
+							},
+						},
+					},
+				},
+			}),
+		],
+	});
+	const req = delivery('callback');
+	const changed = req.rawBody.replace('callback-test-42', 'callback-test-43');
+	await processWebhook(receiver, req.headers, changed);
+	expect(before).not.toHaveBeenCalled();
+	expect(after).not.toHaveBeenCalled();
+	await processWebhook(receiver, req.headers, req.rawBody);
+	for (const hook of [before, after]) {
+		expect(hook).toHaveBeenCalledTimes(1);
+		expect(hook).toHaveBeenCalledWith({
+			type: 'callback',
+			callback_id: 'callback-test-42',
+		});
+	}
+});
