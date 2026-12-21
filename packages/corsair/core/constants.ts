@@ -1311,6 +1311,7 @@ export const BaseProviders = [
 	'signeasy',
 	'signnow',
 	'signpath',
+	'signrequest',
 	'signwell',
 	'similarweb',
 	'simlacom',
@@ -2927,6 +2928,7 @@ export const ProviderDisplayNames = {
 	signeasy: 'Signeasy',
 	signnow: 'SignNow',
 	signpath: 'SignPath',
+	signrequest: 'SignRequest',
 	signwell: 'SignWell',
 	similarweb: 'Similarweb',
 	simlacom: 'Simla.com',
@@ -4550,6 +4552,7 @@ export type AllProviders =
 	| 'signeasy'
 	| 'signnow'
 	| 'signpath'
+	| 'signrequest'
 	| 'signwell'
 	| 'similarweb'
 	| 'simlacom'

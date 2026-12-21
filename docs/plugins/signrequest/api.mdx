@@ -1,0 +1,3483 @@
+---
+title: "SignRequest API reference"
+sidebarTitle: "API"
+description: "API reference for the SignRequest plugin in Corsair: every `signrequest.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Audit Events
+
+### list
+
+`auditEvents.list`
+
+Retrieve a list of AuditEvents.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.auditEvents.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `user_email` | `string` | No | — |
+| `user_ip` | `string` | No | — |
+| `event_type` | `string` | No | — |
+| `status` | `string` | No | — |
+| `timestamp__date__lt` | `string` | No | — |
+| `timestamp__date__lte` | `string` | No | — |
+| `timestamp__date__gt` | `string` | No | — |
+| `timestamp__date__gte` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  domain?: string,
+  user_uuid?: string,
+  user_email?: string,
+  user_ip?: string,
+  event_type?: string,
+  status?: string,
+  timestamp?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Document Attachments
+
+### create
+
+`documentAttachments.create`
+
+Create a Document Attachment.
+
+**Risk:** `write`
+
+```ts
+await corsair.signrequest.api.documentAttachments.create({
+	body: { document: 'https://example.org/callback' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  file_from_content?: string | null,
+  file_from_content_name?: string | null,
+  file_from_url?: string | null,
+  document: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | — |
+| `uuid` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `file` | `string \| null` | No | — |
+| `file_from_content` | `string \| null` | No | — |
+| `file_from_content_name` | `string \| null` | No | — |
+| `file_from_url` | `string \| null` | No | — |
+| `document` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`documentAttachments.get`
+
+Retrieve a Document Attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.documentAttachments.get({ uuid: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | — |
+| `uuid` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `file` | `string \| null` | No | — |
+| `file_from_content` | `string \| null` | No | — |
+| `file_from_content_name` | `string \| null` | No | — |
+| `file_from_url` | `string \| null` | No | — |
+| `document` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`documentAttachments.list`
+
+Retrieve a list of Document Attachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.documentAttachments.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document__uuid` | `string` | No | — |
+| `document__external_id` | `string` | No | — |
+| `created` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url?: string,
+  uuid?: string,
+  name?: string | null,
+  file?: string | null,
+  file_from_content?: string | null,
+  file_from_content_name?: string | null,
+  file_from_url?: string | null,
+  document: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Documents
+
+### create
+
+`documents.create`
+
+Create a Document.
+
+**Risk:** `write`
+
+```ts
+await corsair.signrequest.api.documents.create({
+	body: { name: 'example', file_from_url: 'https://example.org/contract.pdf', sandbox: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  external_id?: string | null,
+  file_from_url?: string | null,
+  events_callback_url?: string | null,
+  file_from_content?: string | null,
+  file_from_content_name?: string | null,
+  template?: string | null,
+  prefill_tags?: {
+    external_id?: string | null,
+    text?: string | null,
+    checkbox_value?: boolean | null,
+    date_value?: string | null
+  }[],
+  integrations?: {
+    integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+    integration_data?: Record<string, JsonValue>
+  }[],
+  file_from_sf?: {
+    object_type: string,
+    object_id: string,
+    uid?: string
+  } | null,
+  auto_delete_days?: number | null,
+  auto_expire_days?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | — |
+| `team` | `object` | No | — |
+| `uuid` | `string` | No | — |
+| `user` | `object` | No | — |
+| `file_as_pdf` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `frontend_id` | `string \| null` | No | — |
+| `file` | `string \| null` | No | — |
+| `file_from_url` | `string \| null` | No | — |
+| `events_callback_url` | `string \| null` | No | — |
+| `file_from_content` | `string \| null` | No | — |
+| `file_from_content_name` | `string \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `prefill_tags` | `object[]` | No | — |
+| `integrations` | `object[]` | No | — |
+| `file_from_sf` | `object \| null` | No | — |
+| `auto_delete_days` | `number \| null` | No | — |
+| `auto_expire_days` | `number \| null` | No | — |
+| `pdf` | `string \| null` | No | — |
+| `status` | `co \| ne \| se \| vi \| si \| do \| sd \| ca \| de \| ec \| es \| xp` | No | — |
+| `signrequest` | `object` | No | — |
+| `api_used` | `boolean` | No | — |
+| `signing_log` | `object` | No | — |
+| `attachments` | `object[]` | No | — |
+| `auto_delete_after` | `string \| null` | No | — |
+| `sandbox` | `boolean \| null` | No | — |
+| `auto_expire_after` | `string \| null` | No | — |
+| `processing` | `boolean` | No | — |
+| `short_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  name?: string,
+  subdomain?: string,
+  url?: string
+}
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  display_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="prefill_tags full type">
+
+```text
+{
+  external_id?: string | null,
+  text?: string | null,
+  checkbox_value?: boolean | null,
+  date_value?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+{
+  integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+  integration_data?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="file_from_sf full type">
+
+```text
+{
+  object_type: string,
+  object_id: string,
+  uid?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="signrequest full type">
+
+```text
+{
+  from_email?: string,
+  from_email_name?: string | null,
+  is_being_prepared?: boolean | null,
+  prepare_url?: string,
+  redirect_url?: string | null,
+  redirect_url_declined?: string | null,
+  required_attachments?: {
+    name: string,
+    uuid?: string
+  }[],
+  disable_attachments?: boolean,
+  disable_text_signatures?: boolean,
+  disable_text?: boolean,
+  disable_date?: boolean,
+  disable_emails?: boolean,
+  disable_upload_signatures?: boolean,
+  force_signature_color?: string | null,
+  disable_blockchain_proof?: boolean | null,
+  text_message_verification_locked?: boolean | null,
+  subject?: string | null,
+  message?: string | null,
+  who?: m | mo | o,
+  send_reminders?: boolean,
+  signers?: {
+    email: string,
+    display_name?: string,
+    first_name?: string,
+    last_name?: string,
+    email_viewed?: boolean,
+    viewed?: boolean,
+    signed?: boolean,
+    downloaded?: boolean,
+    signed_on?: string | null,
+    needs_to_sign?: boolean,
+    approve_only?: boolean,
+    notify_only?: boolean,
+    in_person?: boolean,
+    order?: number,
+    language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+    force_language?: boolean,
+    emailed?: boolean,
+    verify_phone_number?: string | null,
+    verify_bank_account?: string | null,
+    declined?: boolean,
+    declined_on?: string | null,
+    forwarded?: boolean,
+    forwarded_on?: string | null,
+    forwarded_to_email?: string | null,
+    forwarded_reason?: string | null,
+    message?: string | null,
+    embed_url_user_id?: string | null,
+    inputs?: {
+      type?: s | i | n | d | t | c | null,
+      page_index: number,
+      text?: string,
+      checkbox_value?: boolean | null,
+      date_value?: string | null,
+      external_id?: string | null,
+      placeholder_uuid?: string | null
+    }[],
+    use_stamp_for_approve_only?: boolean | null,
+    embed_url?: string,
+    attachments?: {
+      uuid?: string,
+      name?: string,
+      file?: string | null,
+      for_attachment?: {
+        name: string,
+        uuid?: string
+      }
+    }[],
+    redirect_url?: string | null,
+    redirect_url_declined?: string | null,
+    after_document?: string,
+    integrations?: {
+      integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+      integration_data?: Record<string, JsonValue>
+    }[]
+  }[],
+  uuid?: string
+}
+```
+</Accordion>
+
+<Accordion title="signing_log full type">
+
+```text
+{
+  pdf?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  url?: string,
+  uuid?: string,
+  name?: string | null,
+  file?: string | null,
+  file_from_content?: string | null,
+  file_from_content_name?: string | null,
+  file_from_url?: string | null,
+  document: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`documents.delete`
+
+Delete a Document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signrequest.api.documents.delete({ uuid: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`documents.get`
+
+Retrieve a Document.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.documents.get({ uuid: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | — |
+| `team` | `object` | No | — |
+| `uuid` | `string` | No | — |
+| `user` | `object` | No | — |
+| `file_as_pdf` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `frontend_id` | `string \| null` | No | — |
+| `file` | `string \| null` | No | — |
+| `file_from_url` | `string \| null` | No | — |
+| `events_callback_url` | `string \| null` | No | — |
+| `file_from_content` | `string \| null` | No | — |
+| `file_from_content_name` | `string \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `prefill_tags` | `object[]` | No | — |
+| `integrations` | `object[]` | No | — |
+| `file_from_sf` | `object \| null` | No | — |
+| `auto_delete_days` | `number \| null` | No | — |
+| `auto_expire_days` | `number \| null` | No | — |
+| `pdf` | `string \| null` | No | — |
+| `status` | `co \| ne \| se \| vi \| si \| do \| sd \| ca \| de \| ec \| es \| xp` | No | — |
+| `signrequest` | `object` | No | — |
+| `api_used` | `boolean` | No | — |
+| `signing_log` | `object` | No | — |
+| `attachments` | `object[]` | No | — |
+| `auto_delete_after` | `string \| null` | No | — |
+| `sandbox` | `boolean \| null` | No | — |
+| `auto_expire_after` | `string \| null` | No | — |
+| `processing` | `boolean` | No | — |
+| `short_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  name?: string,
+  subdomain?: string,
+  url?: string
+}
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  display_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="prefill_tags full type">
+
+```text
+{
+  external_id?: string | null,
+  text?: string | null,
+  checkbox_value?: boolean | null,
+  date_value?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+{
+  integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+  integration_data?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="file_from_sf full type">
+
+```text
+{
+  object_type: string,
+  object_id: string,
+  uid?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="signrequest full type">
+
+```text
+{
+  from_email?: string,
+  from_email_name?: string | null,
+  is_being_prepared?: boolean | null,
+  prepare_url?: string,
+  redirect_url?: string | null,
+  redirect_url_declined?: string | null,
+  required_attachments?: {
+    name: string,
+    uuid?: string
+  }[],
+  disable_attachments?: boolean,
+  disable_text_signatures?: boolean,
+  disable_text?: boolean,
+  disable_date?: boolean,
+  disable_emails?: boolean,
+  disable_upload_signatures?: boolean,
+  force_signature_color?: string | null,
+  disable_blockchain_proof?: boolean | null,
+  text_message_verification_locked?: boolean | null,
+  subject?: string | null,
+  message?: string | null,
+  who?: m | mo | o,
+  send_reminders?: boolean,
+  signers?: {
+    email: string,
+    display_name?: string,
+    first_name?: string,
+    last_name?: string,
+    email_viewed?: boolean,
+    viewed?: boolean,
+    signed?: boolean,
+    downloaded?: boolean,
+    signed_on?: string | null,
+    needs_to_sign?: boolean,
+    approve_only?: boolean,
+    notify_only?: boolean,
+    in_person?: boolean,
+    order?: number,
+    language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+    force_language?: boolean,
+    emailed?: boolean,
+    verify_phone_number?: string | null,
+    verify_bank_account?: string | null,
+    declined?: boolean,
+    declined_on?: string | null,
+    forwarded?: boolean,
+    forwarded_on?: string | null,
+    forwarded_to_email?: string | null,
+    forwarded_reason?: string | null,
+    message?: string | null,
+    embed_url_user_id?: string | null,
+    inputs?: {
+      type?: s | i | n | d | t | c | null,
+      page_index: number,
+      text?: string,
+      checkbox_value?: boolean | null,
+      date_value?: string | null,
+      external_id?: string | null,
+      placeholder_uuid?: string | null
+    }[],
+    use_stamp_for_approve_only?: boolean | null,
+    embed_url?: string,
+    attachments?: {
+      uuid?: string,
+      name?: string,
+      file?: string | null,
+      for_attachment?: {
+        name: string,
+        uuid?: string
+      }
+    }[],
+    redirect_url?: string | null,
+    redirect_url_declined?: string | null,
+    after_document?: string,
+    integrations?: {
+      integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+      integration_data?: Record<string, JsonValue>
+    }[]
+  }[],
+  uuid?: string
+}
+```
+</Accordion>
+
+<Accordion title="signing_log full type">
+
+```text
+{
+  pdf?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  url?: string,
+  uuid?: string,
+  name?: string | null,
+  file?: string | null,
+  file_from_content?: string | null,
+  file_from_content_name?: string | null,
+  file_from_url?: string | null,
+  document: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`documents.list`
+
+Retrieve a list of Documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.documents.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | No | — |
+| `signrequest__who` | `string` | No | — |
+| `signrequest__from_email` | `string` | No | — |
+| `status` | `string` | No | — |
+| `user__email` | `string` | No | — |
+| `user__first_name` | `string` | No | — |
+| `user__last_name` | `string` | No | — |
+| `created` | `string` | No | — |
+| `modified` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url?: string,
+  team?: {
+    name?: string,
+    subdomain?: string,
+    url?: string
+  },
+  uuid?: string,
+  user?: {
+    email: string,
+    first_name?: string,
+    last_name?: string,
+    display_name?: string
+  },
+  file_as_pdf?: string,
+  name?: string | null,
+  external_id?: string | null,
+  frontend_id?: string | null,
+  file?: string | null,
+  file_from_url?: string | null,
+  events_callback_url?: string | null,
+  file_from_content?: string | null,
+  file_from_content_name?: string | null,
+  template?: string | null,
+  prefill_tags?: {
+    external_id?: string | null,
+    text?: string | null,
+    checkbox_value?: boolean | null,
+    date_value?: string | null
+  }[],
+  integrations?: {
+    integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+    integration_data?: Record<string, JsonValue>
+  }[],
+  file_from_sf?: {
+    object_type: string,
+    object_id: string,
+    uid?: string
+  } | null,
+  auto_delete_days?: number | null,
+  auto_expire_days?: number | null,
+  pdf?: string | null,
+  status?: co | ne | se | vi | si | do | sd | ca | de | ec | es | xp,
+  signrequest?: {
+    from_email?: string,
+    from_email_name?: string | null,
+    is_being_prepared?: boolean | null,
+    prepare_url?: string,
+    redirect_url?: string | null,
+    redirect_url_declined?: string | null,
+    required_attachments?: {
+      name: string,
+      uuid?: string
+    }[],
+    disable_attachments?: boolean,
+    disable_text_signatures?: boolean,
+    disable_text?: boolean,
+    disable_date?: boolean,
+    disable_emails?: boolean,
+    disable_upload_signatures?: boolean,
+    force_signature_color?: string | null,
+    disable_blockchain_proof?: boolean | null,
+    text_message_verification_locked?: boolean | null,
+    subject?: string | null,
+    message?: string | null,
+    who?: m | mo | o,
+    send_reminders?: boolean,
+    signers?: {
+      email: string,
+      display_name?: string,
+      first_name?: string,
+      last_name?: string,
+      email_viewed?: boolean,
+      viewed?: boolean,
+      signed?: boolean,
+      downloaded?: boolean,
+      signed_on?: string | null,
+      needs_to_sign?: boolean,
+      approve_only?: boolean,
+      notify_only?: boolean,
+      in_person?: boolean,
+      order?: number,
+      language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+      force_language?: boolean,
+      emailed?: boolean,
+      verify_phone_number?: string | null,
+      verify_bank_account?: string | null,
+      declined?: boolean,
+      declined_on?: string | null,
+      forwarded?: boolean,
+      forwarded_on?: string | null,
+      forwarded_to_email?: string | null,
+      forwarded_reason?: string | null,
+      message?: string | null,
+      embed_url_user_id?: string | null,
+      inputs?: {
+        type?: s | i | n | d | t | c | null,
+        page_index: number,
+        text?: string,
+        checkbox_value?: boolean | null,
+        date_value?: string | null,
+        external_id?: string | null,
+        placeholder_uuid?: string | null
+      }[],
+      use_stamp_for_approve_only?: boolean | null,
+      embed_url?: string,
+      attachments?: {
+        uuid?: string,
+        name?: string,
+        file?: string | null,
+        for_attachment?: {
+          name: string,
+          uuid?: string
+        }
+      }[],
+      redirect_url?: string | null,
+      redirect_url_declined?: string | null,
+      after_document?: string,
+      integrations?: {
+        integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+        integration_data?: Record<string, JsonValue>
+      }[]
+    }[],
+    uuid?: string
+  },
+  api_used?: boolean,
+  signing_log?: {
+    pdf?: string | null
+  },
+  attachments?: {
+    url?: string,
+    uuid?: string,
+    name?: string | null,
+    file?: string | null,
+    file_from_content?: string | null,
+    file_from_content_name?: string | null,
+    file_from_url?: string | null,
+    document: string
+  }[],
+  auto_delete_after?: string | null,
+  sandbox?: boolean | null,
+  auto_expire_after?: string | null,
+  processing?: boolean,
+  short_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Documents Search
+
+### list
+
+`documentsSearch.list`
+
+Search documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.documentsSearch.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `q` | `string` | No | — |
+| `autocomplete` | `string` | No | — |
+| `name` | `string` | No | — |
+| `subdomain` | `string` | No | — |
+| `signer_emails` | `string` | No | — |
+| `status` | `string` | No | — |
+| `who` | `string` | No | — |
+| `format` | `string` | No | — |
+| `signer_data` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  from_email?: string,
+  name?: string,
+  uuid?: string,
+  who?: string,
+  status?: string,
+  created?: string,
+  autocomplete?: string,
+  nr_extra_docs?: string,
+  extra_docs?: {
+    uuid?: string,
+    name?: string,
+    status?: string,
+    status_display?: string
+  }[],
+  signer_emails?: (string | null)[],
+  status_display?: string,
+  created_timestamp?: number,
+  finished_on_timestamp?: number,
+  parent_doc?: string,
+  finished_on?: string,
+  subdomain?: string,
+  processing?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Events
+
+### get
+
+`events.get`
+
+Retrieve an Event.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.events.get({ uuid: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `status` | `ok \| error` | No | — |
+| `event_type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | No | — |
+| `delivered` | `boolean` | No | — |
+| `delivered_on` | `string \| null` | No | — |
+| `callback_status_code` | `number \| null` | No | — |
+| `timestamp` | `string` | No | — |
+| `team` | `object` | No | — |
+| `document` | `object` | No | — |
+| `signer` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  name?: string,
+  subdomain?: string,
+  url?: string
+}
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  url?: string,
+  team?: {
+    name?: string,
+    subdomain?: string,
+    url?: string
+  },
+  uuid?: string,
+  user?: {
+    email: string,
+    first_name?: string,
+    last_name?: string,
+    display_name?: string
+  },
+  file_as_pdf?: string,
+  name?: string | null,
+  external_id?: string | null,
+  frontend_id?: string | null,
+  file?: string | null,
+  file_from_url?: string | null,
+  events_callback_url?: string | null,
+  file_from_content?: string | null,
+  file_from_content_name?: string | null,
+  template?: string | null,
+  prefill_tags?: {
+    external_id?: string | null,
+    text?: string | null,
+    checkbox_value?: boolean | null,
+    date_value?: string | null
+  }[],
+  integrations?: {
+    integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+    integration_data?: Record<string, JsonValue>
+  }[],
+  file_from_sf?: {
+    object_type: string,
+    object_id: string,
+    uid?: string
+  } | null,
+  auto_delete_days?: number | null,
+  auto_expire_days?: number | null,
+  pdf?: string | null,
+  status?: co | ne | se | vi | si | do | sd | ca | de | ec | es | xp,
+  signrequest?: {
+    from_email?: string,
+    from_email_name?: string | null,
+    is_being_prepared?: boolean | null,
+    prepare_url?: string,
+    redirect_url?: string | null,
+    redirect_url_declined?: string | null,
+    required_attachments?: {
+      name: string,
+      uuid?: string
+    }[],
+    disable_attachments?: boolean,
+    disable_text_signatures?: boolean,
+    disable_text?: boolean,
+    disable_date?: boolean,
+    disable_emails?: boolean,
+    disable_upload_signatures?: boolean,
+    force_signature_color?: string | null,
+    disable_blockchain_proof?: boolean | null,
+    text_message_verification_locked?: boolean | null,
+    subject?: string | null,
+    message?: string | null,
+    who?: m | mo | o,
+    send_reminders?: boolean,
+    signers?: {
+      email: string,
+      display_name?: string,
+      first_name?: string,
+      last_name?: string,
+      email_viewed?: boolean,
+      viewed?: boolean,
+      signed?: boolean,
+      downloaded?: boolean,
+      signed_on?: string | null,
+      needs_to_sign?: boolean,
+      approve_only?: boolean,
+      notify_only?: boolean,
+      in_person?: boolean,
+      order?: number,
+      language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+      force_language?: boolean,
+      emailed?: boolean,
+      verify_phone_number?: string | null,
+      verify_bank_account?: string | null,
+      declined?: boolean,
+      declined_on?: string | null,
+      forwarded?: boolean,
+      forwarded_on?: string | null,
+      forwarded_to_email?: string | null,
+      forwarded_reason?: string | null,
+      message?: string | null,
+      embed_url_user_id?: string | null,
+      inputs?: {
+        type?: s | i | n | d | t | c | null,
+        page_index: number,
+        text?: string,
+        checkbox_value?: boolean | null,
+        date_value?: string | null,
+        external_id?: string | null,
+        placeholder_uuid?: string | null
+      }[],
+      use_stamp_for_approve_only?: boolean | null,
+      embed_url?: string,
+      attachments?: {
+        uuid?: string,
+        name?: string,
+        file?: string | null,
+        for_attachment?: {
+          name: string,
+          uuid?: string
+        }
+      }[],
+      redirect_url?: string | null,
+      redirect_url_declined?: string | null,
+      after_document?: string,
+      integrations?: {
+        integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+        integration_data?: Record<string, JsonValue>
+      }[]
+    }[],
+    uuid?: string
+  },
+  api_used?: boolean,
+  signing_log?: {
+    pdf?: string | null
+  },
+  attachments?: {
+    url?: string,
+    uuid?: string,
+    name?: string | null,
+    file?: string | null,
+    file_from_content?: string | null,
+    file_from_content_name?: string | null,
+    file_from_url?: string | null,
+    document: string
+  }[],
+  auto_delete_after?: string | null,
+  sandbox?: boolean | null,
+  auto_expire_after?: string | null,
+  processing?: boolean,
+  short_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```text
+{
+  email: string,
+  display_name?: string,
+  first_name?: string,
+  last_name?: string,
+  email_viewed?: boolean,
+  viewed?: boolean,
+  signed?: boolean,
+  downloaded?: boolean,
+  signed_on?: string | null,
+  needs_to_sign?: boolean,
+  approve_only?: boolean,
+  notify_only?: boolean,
+  in_person?: boolean,
+  order?: number,
+  language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+  force_language?: boolean,
+  emailed?: boolean,
+  verify_phone_number?: string | null,
+  verify_bank_account?: string | null,
+  declined?: boolean,
+  declined_on?: string | null,
+  forwarded?: boolean,
+  forwarded_on?: string | null,
+  forwarded_to_email?: string | null,
+  forwarded_reason?: string | null,
+  message?: string | null,
+  embed_url_user_id?: string | null,
+  inputs?: {
+    type?: s | i | n | d | t | c | null,
+    page_index: number,
+    text?: string,
+    checkbox_value?: boolean | null,
+    date_value?: string | null,
+    external_id?: string | null,
+    placeholder_uuid?: string | null
+  }[],
+  use_stamp_for_approve_only?: boolean | null,
+  embed_url?: string,
+  attachments?: {
+    uuid?: string,
+    name?: string,
+    file?: string | null,
+    for_attachment?: {
+      name: string,
+      uuid?: string
+    }
+  }[],
+  redirect_url?: string | null,
+  redirect_url_declined?: string | null,
+  after_document?: string,
+  integrations?: {
+    integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+    integration_data?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`events.list`
+
+Retrieve a list of Events.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.events.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document__uuid` | `string` | No | — |
+| `document__external_id` | `string` | No | — |
+| `document__signrequest__who` | `string` | No | — |
+| `document__signrequest__from_email` | `string` | No | — |
+| `document__status` | `string` | No | — |
+| `document__user__email` | `string` | No | — |
+| `document__user__first_name` | `string` | No | — |
+| `document__user__last_name` | `string` | No | — |
+| `delivered` | `string` | No | — |
+| `delivered_on` | `string` | No | — |
+| `timestamp` | `string` | No | — |
+| `status` | `string` | No | — |
+| `event_type` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uuid?: string,
+  status?: ok | error,
+  event_type?: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received,
+  delivered?: boolean,
+  delivered_on?: string | null,
+  callback_status_code?: number | null,
+  timestamp?: string,
+  team?: {
+    name?: string,
+    subdomain?: string,
+    url?: string
+  },
+  document?: {
+    url?: string,
+    team?: {
+      name?: string,
+      subdomain?: string,
+      url?: string
+    },
+    uuid?: string,
+    user?: {
+      email: string,
+      first_name?: string,
+      last_name?: string,
+      display_name?: string
+    },
+    file_as_pdf?: string,
+    name?: string | null,
+    external_id?: string | null,
+    frontend_id?: string | null,
+    file?: string | null,
+    file_from_url?: string | null,
+    events_callback_url?: string | null,
+    file_from_content?: string | null,
+    file_from_content_name?: string | null,
+    template?: string | null,
+    prefill_tags?: {
+      external_id?: string | null,
+      text?: string | null,
+      checkbox_value?: boolean | null,
+      date_value?: string | null
+    }[],
+    integrations?: {
+      integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+      integration_data?: Record<string, JsonValue>
+    }[],
+    file_from_sf?: {
+      object_type: string,
+      object_id: string,
+      uid?: string
+    } | null,
+    auto_delete_days?: number | null,
+    auto_expire_days?: number | null,
+    pdf?: string | null,
+    status?: co | ne | se | vi | si | do | sd | ca | de | ec | es | xp,
+    signrequest?: {
+      from_email?: string,
+      from_email_name?: string | null,
+      is_being_prepared?: boolean | null,
+      prepare_url?: string,
+      redirect_url?: string | null,
+      redirect_url_declined?: string | null,
+      required_attachments?: {
+        name: string,
+        uuid?: string
+      }[],
+      disable_attachments?: boolean,
+      disable_text_signatures?: boolean,
+      disable_text?: boolean,
+      disable_date?: boolean,
+      disable_emails?: boolean,
+      disable_upload_signatures?: boolean,
+      force_signature_color?: string | null,
+      disable_blockchain_proof?: boolean | null,
+      text_message_verification_locked?: boolean | null,
+      subject?: string | null,
+      message?: string | null,
+      who?: m | mo | o,
+      send_reminders?: boolean,
+      signers?: {
+        email: string,
+        display_name?: string,
+        first_name?: string,
+        last_name?: string,
+        email_viewed?: boolean,
+        viewed?: boolean,
+        signed?: boolean,
+        downloaded?: boolean,
+        signed_on?: string | null,
+        needs_to_sign?: boolean,
+        approve_only?: boolean,
+        notify_only?: boolean,
+        in_person?: boolean,
+        order?: number,
+        language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+        force_language?: boolean,
+        emailed?: boolean,
+        verify_phone_number?: string | null,
+        verify_bank_account?: string | null,
+        declined?: boolean,
+        declined_on?: string | null,
+        forwarded?: boolean,
+        forwarded_on?: string | null,
+        forwarded_to_email?: string | null,
+        forwarded_reason?: string | null,
+        message?: string | null,
+        embed_url_user_id?: string | null,
+        inputs?: {
+          type?: s | i | n | d | t | c | null,
+          page_index: number,
+          text?: string,
+          checkbox_value?: boolean | null,
+          date_value?: string | null,
+          external_id?: string | null,
+          placeholder_uuid?: string | null
+        }[],
+        use_stamp_for_approve_only?: boolean | null,
+        embed_url?: string,
+        attachments?: {
+          uuid?: string,
+          name?: string,
+          file?: string | null,
+          for_attachment?: {
+            name: string,
+            uuid?: string
+          }
+        }[],
+        redirect_url?: string | null,
+        redirect_url_declined?: string | null,
+        after_document?: string,
+        integrations?: {
+          integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+          integration_data?: Record<string, JsonValue>
+        }[]
+      }[],
+      uuid?: string
+    },
+    api_used?: boolean,
+    signing_log?: {
+      pdf?: string | null
+    },
+    attachments?: {
+      url?: string,
+      uuid?: string,
+      name?: string | null,
+      file?: string | null,
+      file_from_content?: string | null,
+      file_from_content_name?: string | null,
+      file_from_url?: string | null,
+      document: string
+    }[],
+    auto_delete_after?: string | null,
+    sandbox?: boolean | null,
+    auto_expire_after?: string | null,
+    processing?: boolean,
+    short_id?: string
+  },
+  signer?: {
+    email: string,
+    display_name?: string,
+    first_name?: string,
+    last_name?: string,
+    email_viewed?: boolean,
+    viewed?: boolean,
+    signed?: boolean,
+    downloaded?: boolean,
+    signed_on?: string | null,
+    needs_to_sign?: boolean,
+    approve_only?: boolean,
+    notify_only?: boolean,
+    in_person?: boolean,
+    order?: number,
+    language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+    force_language?: boolean,
+    emailed?: boolean,
+    verify_phone_number?: string | null,
+    verify_bank_account?: string | null,
+    declined?: boolean,
+    declined_on?: string | null,
+    forwarded?: boolean,
+    forwarded_on?: string | null,
+    forwarded_to_email?: string | null,
+    forwarded_reason?: string | null,
+    message?: string | null,
+    embed_url_user_id?: string | null,
+    inputs?: {
+      type?: s | i | n | d | t | c | null,
+      page_index: number,
+      text?: string,
+      checkbox_value?: boolean | null,
+      date_value?: string | null,
+      external_id?: string | null,
+      placeholder_uuid?: string | null
+    }[],
+    use_stamp_for_approve_only?: boolean | null,
+    embed_url?: string,
+    attachments?: {
+      uuid?: string,
+      name?: string,
+      file?: string | null,
+      for_attachment?: {
+        name: string,
+        uuid?: string
+      }
+    }[],
+    redirect_url?: string | null,
+    redirect_url_declined?: string | null,
+    after_document?: string,
+    integrations?: {
+      integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+      integration_data?: Record<string, JsonValue>
+    }[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Signrequest Quick Create
+
+### create
+
+`signrequestQuickCreate.create`
+
+Quick create a SignRequest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signrequest.api.signrequestQuickCreate.create({
+	body: {
+		signers: [{ email: 'person@example.com' }],
+		file_from_url: 'https://example.org/contract.pdf',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from_email?: string,
+  from_email_name?: string | null,
+  is_being_prepared?: boolean | null,
+  redirect_url?: string | null,
+  redirect_url_declined?: string | null,
+  required_attachments?: {
+    name: string
+  }[],
+  disable_attachments?: boolean,
+  disable_text_signatures?: boolean,
+  disable_text?: boolean,
+  disable_date?: boolean,
+  disable_emails?: boolean,
+  disable_upload_signatures?: boolean,
+  force_signature_color?: string | null,
+  disable_blockchain_proof?: boolean | null,
+  text_message_verification_locked?: boolean | null,
+  subject?: string | null,
+  message?: string | null,
+  who?: m | mo | o | null,
+  send_reminders?: boolean,
+  signers: {
+    email: string,
+    first_name?: string,
+    last_name?: string,
+    needs_to_sign?: boolean,
+    approve_only?: boolean,
+    notify_only?: boolean,
+    in_person?: boolean,
+    order?: number,
+    language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+    force_language?: boolean,
+    verify_phone_number?: string | null,
+    verify_bank_account?: string | null,
+    embed_url_user_id?: string | null,
+    use_stamp_for_approve_only?: boolean | null,
+    redirect_url?: string | null,
+    redirect_url_declined?: string | null,
+    after_document?: string,
+    integrations?: {
+      integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+      integration_data?: Record<string, JsonValue>
+    }[],
+    password?: string
+  }[],
+  integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+  integration_data?: Record<string, JsonValue> | null,
+  name?: string | null,
+  external_id?: string | null,
+  frontend_id?: string | null,
+  file_from_url?: string | null,
+  events_callback_url?: string | null,
+  file_from_content?: string | null,
+  file_from_content_name?: string | null,
+  template?: string | null,
+  prefill_tags?: {
+    external_id?: string | null,
+    text?: string | null,
+    checkbox_value?: boolean | null,
+    date_value?: string | null
+  }[],
+  integrations?: {
+    integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+    integration_data?: Record<string, JsonValue>
+  }[],
+  file_from_sf?: {
+    object_type: string,
+    object_id: string,
+    uid?: string
+  } | null,
+  auto_delete_days?: number | null,
+  auto_expire_days?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_email` | `string` | No | — |
+| `from_email_name` | `string \| null` | No | — |
+| `is_being_prepared` | `boolean \| null` | No | — |
+| `prepare_url` | `string` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `redirect_url_declined` | `string \| null` | No | — |
+| `required_attachments` | `object[]` | No | — |
+| `disable_attachments` | `boolean` | No | — |
+| `disable_text_signatures` | `boolean` | No | — |
+| `disable_text` | `boolean` | No | — |
+| `disable_date` | `boolean` | No | — |
+| `disable_emails` | `boolean` | No | — |
+| `disable_upload_signatures` | `boolean` | No | — |
+| `force_signature_color` | `string \| null` | No | — |
+| `disable_blockchain_proof` | `boolean \| null` | No | — |
+| `text_message_verification_locked` | `boolean \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `who` | `m \| mo \| o \| null` | No | — |
+| `send_reminders` | `boolean` | No | — |
+| `signers` | `object[]` | Yes | — |
+| `uuid` | `string` | No | — |
+| `url` | `string` | No | — |
+| `document` | `string` | No | — |
+| `integration` | `mfiles \| salesforce \| formdesk \| zapier \| microsoft-flow \| null` | No | — |
+| `integration_data` | `Record<string, JsonValue> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `frontend_id` | `string \| null` | No | — |
+| `file` | `string \| null` | No | — |
+| `file_from_url` | `string \| null` | No | — |
+| `events_callback_url` | `string \| null` | No | — |
+| `file_from_content` | `string \| null` | No | — |
+| `file_from_content_name` | `string \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `prefill_tags` | `object[]` | No | — |
+| `integrations` | `object[]` | No | — |
+| `file_from_sf` | `object \| null` | No | — |
+| `auto_delete_days` | `number \| null` | No | — |
+| `auto_expire_days` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="required_attachments full type">
+
+```text
+{
+  name: string,
+  uuid?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```text
+{
+  email: string,
+  display_name?: string,
+  first_name?: string,
+  last_name?: string,
+  email_viewed?: boolean,
+  viewed?: boolean,
+  signed?: boolean,
+  downloaded?: boolean,
+  signed_on?: string | null,
+  needs_to_sign?: boolean,
+  approve_only?: boolean,
+  notify_only?: boolean,
+  in_person?: boolean,
+  order?: number,
+  language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+  force_language?: boolean,
+  emailed?: boolean,
+  verify_phone_number?: string | null,
+  verify_bank_account?: string | null,
+  declined?: boolean,
+  declined_on?: string | null,
+  forwarded?: boolean,
+  forwarded_on?: string | null,
+  forwarded_to_email?: string | null,
+  forwarded_reason?: string | null,
+  message?: string | null,
+  embed_url_user_id?: string | null,
+  inputs?: {
+    type?: s | i | n | d | t | c | null,
+    page_index: number,
+    text?: string,
+    checkbox_value?: boolean | null,
+    date_value?: string | null,
+    external_id?: string | null,
+    placeholder_uuid?: string | null
+  }[],
+  use_stamp_for_approve_only?: boolean | null,
+  embed_url?: string,
+  attachments?: {
+    uuid?: string,
+    name?: string,
+    file?: string | null,
+    for_attachment?: {
+      name: string,
+      uuid?: string
+    }
+  }[],
+  redirect_url?: string | null,
+  redirect_url_declined?: string | null,
+  after_document?: string,
+  integrations?: {
+    integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+    integration_data?: Record<string, JsonValue>
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="prefill_tags full type">
+
+```text
+{
+  external_id?: string | null,
+  text?: string | null,
+  checkbox_value?: boolean | null,
+  date_value?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+{
+  integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+  integration_data?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="file_from_sf full type">
+
+```text
+{
+  object_type: string,
+  object_id: string,
+  uid?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Signrequests
+
+### cancelSignrequest
+
+`signrequests.cancelSignrequest`
+
+Cancel a SignRequest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signrequest.api.signrequests.cancelSignrequest({ uuid: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `detail` | `OK` | Yes | — |
+| `cancelled` | `boolean` | Yes | — |
+
+
+
+---
+
+### create
+
+`signrequests.create`
+
+Create a SignRequest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signrequest.api.signrequests.create({
+	body: {
+		signers: [{ email: 'person@example.com' }],
+		document: 'https://example.org/callback',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from_email?: string,
+  from_email_name?: string | null,
+  is_being_prepared?: boolean | null,
+  redirect_url?: string | null,
+  redirect_url_declined?: string | null,
+  required_attachments?: {
+    name: string
+  }[],
+  disable_attachments?: boolean,
+  disable_text_signatures?: boolean,
+  disable_text?: boolean,
+  disable_date?: boolean,
+  disable_emails?: boolean,
+  disable_upload_signatures?: boolean,
+  force_signature_color?: string | null,
+  disable_blockchain_proof?: boolean | null,
+  text_message_verification_locked?: boolean | null,
+  subject?: string | null,
+  message?: string | null,
+  who?: m | mo | o | null,
+  send_reminders?: boolean,
+  signers: {
+    email: string,
+    first_name?: string,
+    last_name?: string,
+    needs_to_sign?: boolean,
+    approve_only?: boolean,
+    notify_only?: boolean,
+    in_person?: boolean,
+    order?: number,
+    language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+    force_language?: boolean,
+    verify_phone_number?: string | null,
+    verify_bank_account?: string | null,
+    embed_url_user_id?: string | null,
+    use_stamp_for_approve_only?: boolean | null,
+    redirect_url?: string | null,
+    redirect_url_declined?: string | null,
+    after_document?: string,
+    integrations?: {
+      integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+      integration_data?: Record<string, JsonValue>
+    }[],
+    password?: string
+  }[],
+  document: string,
+  integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+  integration_data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_email` | `string` | No | — |
+| `from_email_name` | `string \| null` | No | — |
+| `is_being_prepared` | `boolean \| null` | No | — |
+| `prepare_url` | `string` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `redirect_url_declined` | `string \| null` | No | — |
+| `required_attachments` | `object[]` | No | — |
+| `disable_attachments` | `boolean` | No | — |
+| `disable_text_signatures` | `boolean` | No | — |
+| `disable_text` | `boolean` | No | — |
+| `disable_date` | `boolean` | No | — |
+| `disable_emails` | `boolean` | No | — |
+| `disable_upload_signatures` | `boolean` | No | — |
+| `force_signature_color` | `string \| null` | No | — |
+| `disable_blockchain_proof` | `boolean \| null` | No | — |
+| `text_message_verification_locked` | `boolean \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `who` | `m \| mo \| o \| null` | No | — |
+| `send_reminders` | `boolean` | No | — |
+| `signers` | `object[]` | Yes | — |
+| `uuid` | `string` | No | — |
+| `url` | `string` | No | — |
+| `document` | `string` | Yes | — |
+| `integration` | `mfiles \| salesforce \| formdesk \| zapier \| microsoft-flow \| null` | No | — |
+| `integration_data` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="required_attachments full type">
+
+```text
+{
+  name: string,
+  uuid?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```text
+{
+  email: string,
+  display_name?: string,
+  first_name?: string,
+  last_name?: string,
+  email_viewed?: boolean,
+  viewed?: boolean,
+  signed?: boolean,
+  downloaded?: boolean,
+  signed_on?: string | null,
+  needs_to_sign?: boolean,
+  approve_only?: boolean,
+  notify_only?: boolean,
+  in_person?: boolean,
+  order?: number,
+  language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+  force_language?: boolean,
+  emailed?: boolean,
+  verify_phone_number?: string | null,
+  verify_bank_account?: string | null,
+  declined?: boolean,
+  declined_on?: string | null,
+  forwarded?: boolean,
+  forwarded_on?: string | null,
+  forwarded_to_email?: string | null,
+  forwarded_reason?: string | null,
+  message?: string | null,
+  embed_url_user_id?: string | null,
+  inputs?: {
+    type?: s | i | n | d | t | c | null,
+    page_index: number,
+    text?: string,
+    checkbox_value?: boolean | null,
+    date_value?: string | null,
+    external_id?: string | null,
+    placeholder_uuid?: string | null
+  }[],
+  use_stamp_for_approve_only?: boolean | null,
+  embed_url?: string,
+  attachments?: {
+    uuid?: string,
+    name?: string,
+    file?: string | null,
+    for_attachment?: {
+      name: string,
+      uuid?: string
+    }
+  }[],
+  redirect_url?: string | null,
+  redirect_url_declined?: string | null,
+  after_document?: string,
+  integrations?: {
+    integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+    integration_data?: Record<string, JsonValue>
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### forwardSigner
+
+`signrequests.forwardSigner`
+
+Forward a SignRequest to a different signer by email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signrequest.api.signrequests.forwardSigner({
+	uuid: '123',
+	body: { signer_email_to_forward: 'person@example.com', signer_email_to_forward_to: 'person@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  signer_email_to_forward: string,
+  signer_email_to_forward_to: string,
+  forwarded_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_email` | `string` | No | — |
+| `from_email_name` | `string \| null` | No | — |
+| `is_being_prepared` | `boolean \| null` | No | — |
+| `prepare_url` | `string` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `redirect_url_declined` | `string \| null` | No | — |
+| `required_attachments` | `object[]` | No | — |
+| `disable_attachments` | `boolean` | No | — |
+| `disable_text_signatures` | `boolean` | No | — |
+| `disable_text` | `boolean` | No | — |
+| `disable_date` | `boolean` | No | — |
+| `disable_emails` | `boolean` | No | — |
+| `disable_upload_signatures` | `boolean` | No | — |
+| `force_signature_color` | `string \| null` | No | — |
+| `disable_blockchain_proof` | `boolean \| null` | No | — |
+| `text_message_verification_locked` | `boolean \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `who` | `m \| mo \| o \| null` | No | — |
+| `send_reminders` | `boolean` | No | — |
+| `signers` | `object[]` | Yes | — |
+| `uuid` | `string` | No | — |
+| `url` | `string` | No | — |
+| `document` | `string` | Yes | — |
+| `integration` | `mfiles \| salesforce \| formdesk \| zapier \| microsoft-flow \| null` | No | — |
+| `integration_data` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="required_attachments full type">
+
+```text
+{
+  name: string,
+  uuid?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```text
+{
+  email: string,
+  display_name?: string,
+  first_name?: string,
+  last_name?: string,
+  email_viewed?: boolean,
+  viewed?: boolean,
+  signed?: boolean,
+  downloaded?: boolean,
+  signed_on?: string | null,
+  needs_to_sign?: boolean,
+  approve_only?: boolean,
+  notify_only?: boolean,
+  in_person?: boolean,
+  order?: number,
+  language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+  force_language?: boolean,
+  emailed?: boolean,
+  verify_phone_number?: string | null,
+  verify_bank_account?: string | null,
+  declined?: boolean,
+  declined_on?: string | null,
+  forwarded?: boolean,
+  forwarded_on?: string | null,
+  forwarded_to_email?: string | null,
+  forwarded_reason?: string | null,
+  message?: string | null,
+  embed_url_user_id?: string | null,
+  inputs?: {
+    type?: s | i | n | d | t | c | null,
+    page_index: number,
+    text?: string,
+    checkbox_value?: boolean | null,
+    date_value?: string | null,
+    external_id?: string | null,
+    placeholder_uuid?: string | null
+  }[],
+  use_stamp_for_approve_only?: boolean | null,
+  embed_url?: string,
+  attachments?: {
+    uuid?: string,
+    name?: string,
+    file?: string | null,
+    for_attachment?: {
+      name: string,
+      uuid?: string
+    }
+  }[],
+  redirect_url?: string | null,
+  redirect_url_declined?: string | null,
+  after_document?: string,
+  integrations?: {
+    integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+    integration_data?: Record<string, JsonValue>
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`signrequests.get`
+
+Retrieve a SignRequest.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.signrequests.get({ uuid: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_email` | `string` | No | — |
+| `from_email_name` | `string \| null` | No | — |
+| `is_being_prepared` | `boolean \| null` | No | — |
+| `prepare_url` | `string` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `redirect_url_declined` | `string \| null` | No | — |
+| `required_attachments` | `object[]` | No | — |
+| `disable_attachments` | `boolean` | No | — |
+| `disable_text_signatures` | `boolean` | No | — |
+| `disable_text` | `boolean` | No | — |
+| `disable_date` | `boolean` | No | — |
+| `disable_emails` | `boolean` | No | — |
+| `disable_upload_signatures` | `boolean` | No | — |
+| `force_signature_color` | `string \| null` | No | — |
+| `disable_blockchain_proof` | `boolean \| null` | No | — |
+| `text_message_verification_locked` | `boolean \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `who` | `m \| mo \| o \| null` | No | — |
+| `send_reminders` | `boolean` | No | — |
+| `signers` | `object[]` | Yes | — |
+| `uuid` | `string` | No | — |
+| `url` | `string` | No | — |
+| `document` | `string` | Yes | — |
+| `integration` | `mfiles \| salesforce \| formdesk \| zapier \| microsoft-flow \| null` | No | — |
+| `integration_data` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="required_attachments full type">
+
+```text
+{
+  name: string,
+  uuid?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```text
+{
+  email: string,
+  display_name?: string,
+  first_name?: string,
+  last_name?: string,
+  email_viewed?: boolean,
+  viewed?: boolean,
+  signed?: boolean,
+  downloaded?: boolean,
+  signed_on?: string | null,
+  needs_to_sign?: boolean,
+  approve_only?: boolean,
+  notify_only?: boolean,
+  in_person?: boolean,
+  order?: number,
+  language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+  force_language?: boolean,
+  emailed?: boolean,
+  verify_phone_number?: string | null,
+  verify_bank_account?: string | null,
+  declined?: boolean,
+  declined_on?: string | null,
+  forwarded?: boolean,
+  forwarded_on?: string | null,
+  forwarded_to_email?: string | null,
+  forwarded_reason?: string | null,
+  message?: string | null,
+  embed_url_user_id?: string | null,
+  inputs?: {
+    type?: s | i | n | d | t | c | null,
+    page_index: number,
+    text?: string,
+    checkbox_value?: boolean | null,
+    date_value?: string | null,
+    external_id?: string | null,
+    placeholder_uuid?: string | null
+  }[],
+  use_stamp_for_approve_only?: boolean | null,
+  embed_url?: string,
+  attachments?: {
+    uuid?: string,
+    name?: string,
+    file?: string | null,
+    for_attachment?: {
+      name: string,
+      uuid?: string
+    }
+  }[],
+  redirect_url?: string | null,
+  redirect_url_declined?: string | null,
+  after_document?: string,
+  integrations?: {
+    integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+    integration_data?: Record<string, JsonValue>
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`signrequests.list`
+
+Retrieve a list of SignRequests.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.signrequests.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `who` | `string` | No | — |
+| `from_email` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  from_email?: string,
+  from_email_name?: string | null,
+  is_being_prepared?: boolean | null,
+  prepare_url?: string,
+  redirect_url?: string | null,
+  redirect_url_declined?: string | null,
+  required_attachments?: {
+    name: string,
+    uuid?: string
+  }[],
+  disable_attachments?: boolean,
+  disable_text_signatures?: boolean,
+  disable_text?: boolean,
+  disable_date?: boolean,
+  disable_emails?: boolean,
+  disable_upload_signatures?: boolean,
+  force_signature_color?: string | null,
+  disable_blockchain_proof?: boolean | null,
+  text_message_verification_locked?: boolean | null,
+  subject?: string | null,
+  message?: string | null,
+  who?: m | mo | o | null,
+  send_reminders?: boolean,
+  signers: {
+    email: string,
+    display_name?: string,
+    first_name?: string,
+    last_name?: string,
+    email_viewed?: boolean,
+    viewed?: boolean,
+    signed?: boolean,
+    downloaded?: boolean,
+    signed_on?: string | null,
+    needs_to_sign?: boolean,
+    approve_only?: boolean,
+    notify_only?: boolean,
+    in_person?: boolean,
+    order?: number,
+    language?: en | en-gb | nl | fr | de | he | da | fi | hu | it | no | pl | pt | es | sv | ru | ja | null,
+    force_language?: boolean,
+    emailed?: boolean,
+    verify_phone_number?: string | null,
+    verify_bank_account?: string | null,
+    declined?: boolean,
+    declined_on?: string | null,
+    forwarded?: boolean,
+    forwarded_on?: string | null,
+    forwarded_to_email?: string | null,
+    forwarded_reason?: string | null,
+    message?: string | null,
+    embed_url_user_id?: string | null,
+    inputs?: {
+      type?: s | i | n | d | t | c | null,
+      page_index: number,
+      text?: string,
+      checkbox_value?: boolean | null,
+      date_value?: string | null,
+      external_id?: string | null,
+      placeholder_uuid?: string | null
+    }[],
+    use_stamp_for_approve_only?: boolean | null,
+    embed_url?: string,
+    attachments?: {
+      uuid?: string,
+      name?: string,
+      file?: string | null,
+      for_attachment?: {
+        name: string,
+        uuid?: string
+      }
+    }[],
+    redirect_url?: string | null,
+    redirect_url_declined?: string | null,
+    after_document?: string,
+    integrations?: {
+      integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+      integration_data?: Record<string, JsonValue>
+    }[]
+  }[],
+  uuid?: string,
+  url?: string,
+  document: string,
+  integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+  integration_data?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resendSignrequestEmail
+
+`signrequests.resendSignrequestEmail`
+
+Resend a SignRequest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signrequest.api.signrequests.resendSignrequestEmail({ uuid: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `detail` | `OK` | Yes | — |
+
+
+
+---
+
+## Team Members
+
+### get
+
+`teamMembers.get`
+
+Retrieve a Team Member.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.teamMembers.get({ uuid: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `url` | `string` | No | — |
+| `user` | `object` | No | — |
+| `team` | `object` | No | — |
+| `is_admin` | `boolean` | No | — |
+| `is_active` | `boolean` | No | — |
+| `is_owner` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  display_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  name?: string,
+  subdomain?: string,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`teamMembers.list`
+
+Retrieve a list of Team Members.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.teamMembers.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_active` | `string` | No | — |
+| `is_owner` | `string` | No | — |
+| `is_admin` | `string` | No | — |
+| `user__email` | `string` | No | — |
+| `user__first_name` | `string` | No | — |
+| `user__last_name` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uuid?: string,
+  url?: string,
+  user?: {
+    email: string,
+    first_name?: string,
+    last_name?: string,
+    display_name?: string
+  },
+  team?: {
+    name?: string,
+    subdomain?: string,
+    url?: string
+  },
+  is_admin?: boolean,
+  is_active?: boolean,
+  is_owner?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Teams
+
+### create
+
+`teams.create`
+
+Create a Team.
+
+**Risk:** `write`
+
+```ts
+await corsair.signrequest.api.teams.create({
+	body: { name: 'example', subdomain: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  subdomain: string,
+  phone?: string,
+  primary_color?: string,
+  events_callback_url?: string | null,
+  documents_as_attachments?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `subdomain` | `string` | Yes | — |
+| `url` | `string` | No | — |
+| `logo` | `string \| null` | No | — |
+| `phone` | `string` | No | — |
+| `primary_color` | `string` | No | — |
+| `events_callback_url` | `string \| null` | No | — |
+| `documents_as_attachments` | `boolean \| null` | No | — |
+| `members` | `object[]` | No | — |
+| `delete_after` | `string \| null` | No | — |
+| `sandbox` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  uuid?: string,
+  url?: string,
+  user?: {
+    email: string,
+    first_name?: string,
+    last_name?: string,
+    display_name?: string
+  },
+  is_admin?: boolean,
+  is_active?: boolean,
+  is_owner?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`teams.delete`
+
+Delete a Team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signrequest.api.teams.delete({ subdomain: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`teams.get`
+
+Retrieve a Team.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.teams.get({ subdomain: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `subdomain` | `string` | Yes | — |
+| `url` | `string` | No | — |
+| `logo` | `string \| null` | No | — |
+| `phone` | `string` | No | — |
+| `primary_color` | `string` | No | — |
+| `events_callback_url` | `string \| null` | No | — |
+| `documents_as_attachments` | `boolean \| null` | No | — |
+| `members` | `object[]` | No | — |
+| `delete_after` | `string \| null` | No | — |
+| `sandbox` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  uuid?: string,
+  url?: string,
+  user?: {
+    email: string,
+    first_name?: string,
+    last_name?: string,
+    display_name?: string
+  },
+  is_admin?: boolean,
+  is_active?: boolean,
+  is_owner?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### inviteMember
+
+`teams.inviteMember`
+
+Invite a Team Member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signrequest.api.teams.inviteMember({
+	subdomain: 'example',
+	body: { email: 'person@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  is_admin?: boolean,
+  is_owner?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `is_admin` | `boolean` | No | — |
+| `is_owner` | `boolean` | No | — |
+
+
+
+---
+
+### list
+
+`teams.list`
+
+Retrieve a list of Teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.teams.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name: string,
+  subdomain: string,
+  url?: string,
+  logo?: string | null,
+  phone?: string,
+  primary_color?: string,
+  events_callback_url?: string | null,
+  documents_as_attachments?: boolean | null,
+  members?: {
+    uuid?: string,
+    url?: string,
+    user?: {
+      email: string,
+      first_name?: string,
+      last_name?: string,
+      display_name?: string
+    },
+    is_admin?: boolean,
+    is_active?: boolean,
+    is_owner?: boolean
+  }[],
+  delete_after?: string | null,
+  sandbox?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### partialUpdate
+
+`teams.partialUpdate`
+
+Update a Team.
+
+**Risk:** `write`
+
+```ts
+await corsair.signrequest.api.teams.partialUpdate({
+	subdomain: 'example',
+	body: { name: 'example', subdomain: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  subdomain: string,
+  phone?: string,
+  primary_color?: string,
+  events_callback_url?: string | null,
+  documents_as_attachments?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `subdomain` | `string` | Yes | — |
+| `url` | `string` | No | — |
+| `logo` | `string \| null` | No | — |
+| `phone` | `string` | No | — |
+| `primary_color` | `string` | No | — |
+| `events_callback_url` | `string \| null` | No | — |
+| `documents_as_attachments` | `boolean \| null` | No | — |
+| `members` | `object[]` | No | — |
+| `delete_after` | `string \| null` | No | — |
+| `sandbox` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  uuid?: string,
+  url?: string,
+  user?: {
+    email: string,
+    first_name?: string,
+    last_name?: string,
+    display_name?: string
+  },
+  is_admin?: boolean,
+  is_active?: boolean,
+  is_owner?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### get
+
+`templates.get`
+
+Retrieve a Template.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.templates.get({ uuid: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | — |
+| `name` | `string` | No | — |
+| `uuid` | `string` | No | — |
+| `user` | `object` | No | — |
+| `team` | `object` | No | — |
+| `who` | `m \| mo \| o` | No | — |
+| `signers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  display_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  name?: string,
+  subdomain?: string,
+  url?: string
+}
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```text
+{
+  signer_index?: number,
+  needs_to_sign?: boolean,
+  approve_only?: boolean,
+  notify_only?: boolean,
+  in_person?: boolean,
+  order?: number,
+  placeholders?: {
+    uuid?: string,
+    type?: s | i | n | d | t | c,
+    page_index: number,
+    prefill: boolean,
+    text?: string | null,
+    checkbox_value?: boolean | null,
+    date_value?: string | null,
+    external_id?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`templates.list`
+
+Retrieve a list of Templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.templates.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url?: string,
+  name?: string,
+  uuid?: string,
+  user?: {
+    email: string,
+    first_name?: string,
+    last_name?: string,
+    display_name?: string
+  },
+  team?: {
+    name?: string,
+    subdomain?: string,
+    url?: string
+  },
+  who?: m | mo | o,
+  signers?: {
+    signer_index?: number,
+    needs_to_sign?: boolean,
+    approve_only?: boolean,
+    notify_only?: boolean,
+    in_person?: boolean,
+    order?: number,
+    placeholders?: {
+      uuid?: string,
+      type?: s | i | n | d | t | c,
+      page_index: number,
+      prefill: boolean,
+      text?: string | null,
+      checkbox_value?: boolean | null,
+      date_value?: string | null,
+      external_id?: string | null
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Create a Webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signrequest.api.webhooks.create({
+	body: { event_type: 'convert_error', callback_url: 'https://example.org/callback' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  event_type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received | login_failed | login_successful | password_reset_request_sent | password_reset_request_error,
+  callback_url: string,
+  integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | — |
+| `uuid` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `event_type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received \| login_failed \| login_successful \| password_reset_request_sent \| password_reset_request_error` | Yes | — |
+| `callback_url` | `string` | Yes | — |
+| `integration` | `mfiles \| salesforce \| formdesk \| zapier \| microsoft-flow \| null` | No | — |
+| `team` | `object` | No | — |
+| `created` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  name?: string,
+  subdomain?: string,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a Webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signrequest.api.webhooks.delete({ uuid: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Retrieve a Webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.webhooks.get({ uuid: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | — |
+| `uuid` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `event_type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received \| login_failed \| login_successful \| password_reset_request_sent \| password_reset_request_error` | Yes | — |
+| `callback_url` | `string` | Yes | — |
+| `integration` | `mfiles \| salesforce \| formdesk \| zapier \| microsoft-flow \| null` | No | — |
+| `team` | `object` | No | — |
+| `created` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  name?: string,
+  subdomain?: string,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+Retrieve a list of Webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.signrequest.api.webhooks.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url?: string,
+  uuid?: string,
+  name?: string | null,
+  event_type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received | login_failed | login_successful | password_reset_request_sent | password_reset_request_error,
+  callback_url: string,
+  integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null,
+  team?: {
+    name?: string,
+    subdomain?: string,
+    url?: string
+  },
+  created?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### partialUpdate
+
+`webhooks.partialUpdate`
+
+Partially update a Webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signrequest.api.webhooks.partialUpdate({
+	uuid: '123',
+	body: { event_type: 'convert_error', callback_url: 'https://example.org/callback' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  event_type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received | login_failed | login_successful | password_reset_request_sent | password_reset_request_error,
+  callback_url: string,
+  integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | — |
+| `uuid` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `event_type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received \| login_failed \| login_successful \| password_reset_request_sent \| password_reset_request_error` | Yes | — |
+| `callback_url` | `string` | Yes | — |
+| `integration` | `mfiles \| salesforce \| formdesk \| zapier \| microsoft-flow \| null` | No | — |
+| `team` | `object` | No | — |
+| `created` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  name?: string,
+  subdomain?: string,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Update a Webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signrequest.api.webhooks.update({
+	uuid: '123',
+	body: { event_type: 'convert_error', callback_url: 'https://example.org/callback' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  event_type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received | login_failed | login_successful | password_reset_request_sent | password_reset_request_error,
+  callback_url: string,
+  integration?: mfiles | salesforce | formdesk | zapier | microsoft-flow | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | — |
+| `uuid` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `event_type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received \| login_failed \| login_successful \| password_reset_request_sent \| password_reset_request_error` | Yes | — |
+| `callback_url` | `string` | Yes | — |
+| `integration` | `mfiles \| salesforce \| formdesk \| zapier \| microsoft-flow \| null` | No | — |
+| `team` | `object` | No | — |
+| `created` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  name?: string,
+  subdomain?: string,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
