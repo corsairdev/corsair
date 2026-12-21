@@ -127,14 +127,6 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'addOnConfig.list': {
-		method: 'GET',
-		path: '/addons/{add_on_id_or_name}/config',
-		description:
-			"Get an add-on's config. Accessible by customers with access and by the add-on partner providing this add-on.",
-		riskLevel: 'read',
-		empty: false,
-	},
 	'addOnRegionCapability.list': {
 		method: 'GET',
 		path: '/addon-region-capabilities',

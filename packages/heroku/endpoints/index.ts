@@ -71,7 +71,6 @@ export const endpoints = {
 		listByApp: operation('addOnAttachment.listByApp'),
 		getByApp: operation('addOnAttachment.getByApp'),
 	},
-	addOnConfig: { list: operation('addOnConfig.list') },
 	addOnRegionCapability: {
 		list: operation('addOnRegionCapability.list'),
 		listByAddOnService: operation('addOnRegionCapability.listByAddOnService'),

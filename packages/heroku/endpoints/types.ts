@@ -92,13 +92,6 @@ export const herokuEndpointInputSchemas = {
 		app_id_or_name: pathId,
 		add_on_attachment_id_or_name: pathId,
 	}),
-	'addOnConfig.list': z.strictObject({
-		add_on_id_or_name: pathId,
-		range: z
-			.string()
-			.regex(/^[ -~]+$/)
-			.optional(),
-	}),
 	'addOnRegionCapability.list': z.strictObject({
 		range: z
 			.string()
@@ -1046,9 +1039,6 @@ export const herokuEndpointOutputSchemas = {
 		web_url: z.string().nullish(),
 		log_input_url: z.string().nullish(),
 	}),
-	'addOnConfig.list': z.array(
-		z.looseObject({ name: z.string(), value: z.string().nullish() }),
-	),
 	'addOnRegionCapability.list': z.array(
 		z.looseObject({
 			id: z.string(),
