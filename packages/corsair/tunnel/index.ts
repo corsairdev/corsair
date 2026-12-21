@@ -290,6 +290,7 @@ export type OAuthCallbackTunnelPayload = {
 };
 
 export type OAuthTokensTunnelPayload = {
+	accountClient?: { clientId: string; clientSecret: string };
 	plugin: string;
 	tenantId: string;
 	accessToken: string;
@@ -588,6 +589,7 @@ async function handleOAuthTokensTunnel(
 	payload: OAuthTokensTunnelPayload,
 ): Promise<TunnelAck> {
 	await processManagedOAuthDelivery(corsair, {
+		accountClient: payload.accountClient,
 		plugin: payload.plugin,
 		tenantId: payload.tenantId,
 		accessToken: payload.accessToken,

@@ -26,37 +26,29 @@ type KeyBuilder = (
 	source: 'endpoint',
 ) => Promise<string>;
 
-(live ? it : it.skip).each(['oauth_2', 'api_key'] as const)(
-	"reads the seller's marketplace participations via %s",
-	async (authType) => {
-		const plugin = amazonsellingpartner({ authType });
+(live ? it : it.skip)(
+	"reads the seller's marketplace participations",
+	async () => {
+		const plugin = amazonsellingpartner();
 		let accessToken: string | null = null;
 		const key = await (plugin.keyBuilder as unknown as KeyBuilder)(
 			{
-				authType,
+				authType: 'oauth_2',
 				meteredOperationId: 'sellers.getMarketplaceParticipations',
-				keys:
-					authType === 'api_key'
-						? {
-								get_api_key: async () => refreshToken,
-								get_client_id: async () => clientId,
-								get_client_secret: async () => clientSecret,
-								get_region: async () => region,
-							}
-						: {
-								get_integration_credentials: async () => ({
-									client_id: clientId,
-									client_secret: clientSecret,
-								}),
-								get_access_token: async () => accessToken,
-								get_expires_at: async () => null,
-								get_refresh_token: async () => refreshToken,
-								set_access_token: async (value: string) => {
-									accessToken = value;
-								},
-								set_refresh_token: async () => undefined,
-								set_expires_at: async () => undefined,
-							},
+				keys: {
+					get_integration_credentials: async () => ({
+						client_id: clientId,
+						client_secret: clientSecret,
+					}),
+					get_access_token: async () => accessToken,
+					get_expires_at: async () => null,
+					get_refresh_token: async () => refreshToken,
+					set_access_token: async (value: string) => {
+						accessToken = value;
+					},
+					set_refresh_token: async () => undefined,
+					set_expires_at: async () => undefined,
+				},
 			},
 			'endpoint',
 		);

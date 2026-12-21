@@ -9,6 +9,7 @@ import {
 	getCorsairInternal,
 	requireCorsairPlugin,
 } from '../core/utils/corsair-instance';
+import { getPluginAuthType } from '../core/utils/plugin-auth';
 import { subscribeAndStoreLink } from '../oauth/subscribe-and-store';
 import { resolveOAuthWebhookTenantLink } from '../webhooks/resolve-oauth-tenant-link';
 import { setWebhookTenantLink } from '../webhooks/tenant-links';
@@ -23,6 +24,7 @@ export type ManagedOAuthDeliveryErrorCode =
 	| 'no_database'
 	| 'plugin_not_found'
 	| 'no_access_token'
+	| 'invalid_account_client'
 	| AccountSelectionError['code'];
 
 export class ManagedOAuthDeliveryError extends Error {
@@ -46,6 +48,8 @@ export type ProcessManagedOAuthDeliveryOptions = {
 	// stored only when the plugin declares a `user_token` account field.
 	userAccessToken?: string;
 	authType?: 'managed' | 'oauth_2';
+	/** An imported grant's client, only on signed server deliveries. */
+	accountClient?: { clientId: string; clientSecret: string };
 	// Provider token-body identity (Slack team, Notion workspace_id, …) the Hub
 	// forwards so the tenant-link resolver can read it. Absent = API-call class.
 	providerData?: Record<string, unknown>;
@@ -88,20 +92,33 @@ export async function storeProviderAccountFields(
 	// after it is checked to be a string.
 	providerData: Record<string, unknown> | undefined,
 ): Promise<string[]> {
-	if (!providerData) return [];
 	const stored: string[] = [];
+	for (const [field, value] of Object.entries(
+		providerAccountFields(fields, providerData),
+	)) {
+		const set = getCallableProperty(accountKm, `set_${field}`);
+		if (!set) continue;
+		await set(value);
+		stored.push(field);
+	}
+	return stored;
+}
+
+function providerAccountFields(
+	fields: readonly string[],
+	providerData?: Record<string, unknown>,
+) {
+	const values: Record<string, string> = {};
+	if (!providerData) return values;
 	for (const field of fields) {
 		if (PROVIDER_FIELD_SKIP.has(field)) continue;
 		const value = providerData[field];
 		if (typeof value !== 'string') continue;
 		const trimmed = value.trim();
 		if (!trimmed || trimmed.length > PROVIDER_FIELD_MAX) continue;
-		const set = getCallableProperty(accountKm, `set_${field}`);
-		if (!set) continue;
-		await set(trimmed);
-		stored.push(field);
+		values[field] = trimmed;
 	}
-	return stored;
+	return values;
 }
 
 // Stores managed OAuth tokens delivered from the hub after a successful connect.
@@ -172,6 +189,23 @@ export async function processManagedOAuthDelivery(
 		(message) => new ManagedOAuthDeliveryError('plugin_not_found', message),
 	);
 
+	const client = options.accountClient;
+	if (
+		client !== undefined &&
+		(authType !== 'oauth_2' ||
+			getPluginAuthType(plugin) !== 'oauth_2' ||
+			typeof client?.clientId !== 'string' ||
+			!client.clientId.trim() ||
+			typeof client.clientSecret !== 'string' ||
+			!client.clientSecret.trim() ||
+			typeof refreshToken !== 'string' ||
+			!refreshToken.trim())
+	) {
+		throw new ManagedOAuthDeliveryError(
+			'invalid_account_client',
+			'An account OAuth client requires a complete OAuth 2 grant',
+		);
+	}
 	await ensureCorsairProvisionedForTenant(corsair, tenantId);
 
 	let accountId: string | undefined;
@@ -214,7 +248,7 @@ export async function processManagedOAuthDelivery(
 		account: account
 			? {
 					ref: account.id,
-					deliveryRowId: authType === 'managed' ? accountId : undefined,
+					deliveryRowId: accountId,
 				}
 			: undefined,
 		authType,
@@ -228,7 +262,18 @@ export async function processManagedOAuthDelivery(
 	const expiresAt = expiresIn
 		? String(Math.floor(Date.now() / 1000) + expiresIn)
 		: undefined;
-	if ('saveManagedTokens' in accountKm && accountKm.saveManagedTokens) {
+	const saveGrant =
+		'saveOAuthGrant' in accountKm ? accountKm.saveOAuthGrant : undefined;
+	if (saveGrant) {
+		await saveGrant({
+			accessToken,
+			refreshToken,
+			expiresAt,
+			scope,
+			accountClient: client,
+			fields: providerAccountFields(extraAccountFields, providerData),
+		});
+	} else if (accountKm.saveManagedTokens) {
 		// A refresh must see the complete old or new grant, even mid-delivery.
 		await accountKm.saveManagedTokens(
 			{
@@ -247,7 +292,13 @@ export async function processManagedOAuthDelivery(
 	if (userAccessToken && extraAccountFields.includes('user_token')) {
 		await getCallableProperty(accountKm, 'set_user_token')?.(userAccessToken);
 	}
-	await storeProviderAccountFields(accountKm, extraAccountFields, providerData);
+	if (!saveGrant) {
+		await storeProviderAccountFields(
+			accountKm,
+			extraAccountFields,
+			providerData,
+		);
+	}
 
 	// Ack the stored token to Hub so the grid and list_connections flip to
 	// connected. The webhook-link block below only adds inbound routing —

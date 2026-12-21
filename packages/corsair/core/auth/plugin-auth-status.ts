@@ -239,12 +239,20 @@ export async function getPluginAuthStatus(
 	const accountFields = getAccountFields(plugin, authType);
 	const fields: AuthFieldStatus[] = [];
 
+	// An imported grant supplies the effective client for just this account.
+	const client =
+		'get_integration_credentials' in accountKeyManager
+			? await accountKeyManager.get_integration_credentials().catch(() => null)
+			: null;
 	for (const field of integrationFields) {
 		fields.push({
 			name: field,
 			level: 'integration',
 			required: isRequiredIntegrationField(authType, field),
-			configured: await readFieldConfigured(integrationKeyManager, field),
+			configured:
+				client && (field === 'client_id' || field === 'client_secret')
+					? Boolean(client[field])
+					: await readFieldConfigured(integrationKeyManager, field),
 		});
 	}
 

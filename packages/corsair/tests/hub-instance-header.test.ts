@@ -50,7 +50,7 @@ describe('x-corsair-instance-key on the wire', () => {
 		it(`${verb} sends it when the instance is pinned`, async () => {
 			const sent = mockFetch();
 			await call(hub('feed'));
-			expect(sent[0]['x-corsair-instance-key']).toBe('feed');
+			expect(sent[0]!['x-corsair-instance-key']).toBe('feed');
 		});
 
 		// Absent, not empty: every self-hosted consumer sets no instance key, and
@@ -58,7 +58,7 @@ describe('x-corsair-instance-key on the wire', () => {
 		it(`${verb} omits it entirely when unpinned`, async () => {
 			const sent = mockFetch();
 			await call(hub(undefined));
-			expect('x-corsair-instance-key' in sent[0]).toBe(false);
+			expect('x-corsair-instance-key' in sent[0]!).toBe(false);
 		});
 	}
 });
@@ -76,7 +76,9 @@ describe('x-corsair-capabilities on the wire', () => {
 		const sent = mockFetch();
 		await post(hub(undefined, true));
 		expect(sent[0]?.['x-corsair-capabilities']).toBe(CORSAIR_SDK_CAPABILITIES);
-		expect(CORSAIR_SDK_CAPABILITIES).toBe('multi-account,key-accounts');
+		expect(CORSAIR_SDK_CAPABILITIES).toBe(
+			'multi-account,key-accounts,oauth-account-client',
+		);
 	});
 
 	it('is absent by default', async () => {

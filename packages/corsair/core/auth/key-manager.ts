@@ -698,12 +698,29 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				// An access-only reconnect retained the exact token Hub just
 				// rotated. Advance only that token, as if delivery ran second.
 				// Never restore disconnected credentials or return the late access token.
-				if (!currentConfig.access_token || !updates.refresh_token) {
+				if (
+					authType === 'oauth_2' ||
+					!currentConfig.access_token ||
+					!updates.refresh_token
+				) {
 					throw new Error('Managed credentials changed during refresh');
 				}
 				updates = { refresh_token: updates.refresh_token };
 			}
 
+			// A redirect grant may omit a refresh token. Never retain one from
+			// a different, account-owned client when switching back to it.
+			if (
+				updates.__oauth_client_id === null &&
+				currentConfig.__oauth_client_id
+			) {
+				updates = {
+					refresh_token: null,
+					expires_at: null,
+					scope: null,
+					...updates,
+				};
+			}
 			const newConfig = { ...currentConfig };
 			for (const [key, value] of Object.entries(updates)) {
 				if (value === null) {
@@ -786,7 +803,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		...createFieldAccessors(getDecryptedConfig, updateConfig, allFields),
 	};
 
-	if (authType === 'managed') {
+	if (authType === 'managed' || authType === 'oauth_2') {
 		manager.getManagedAccountId = getManagedAccountId;
 		// A rotated refresh token must commit with the access token it belongs to.
 		manager.saveManagedTokens = function (
@@ -815,9 +832,57 @@ export function createAccountKeyManager<T extends AuthTypes>(
 
 	// Add OAuth2-specific get_integration_credentials method
 	if (authType === 'oauth_2') {
+		// These are private account keys. They are never declared as plugin fields
+		// and cannot be populated by a provider token response.
+		const saveGrant: NonNullable<
+			AccountKeyManagerFor<'oauth_2'>['saveOAuthGrant']
+		> = (grant) => {
+			const client = grant.accountClient;
+			if (
+				client &&
+				(!client.clientId?.trim() ||
+					!client.clientSecret?.trim() ||
+					!grant.refreshToken?.trim())
+			) {
+				throw new Error('Incomplete account OAuth grant');
+			}
+			return updateConfig({
+				...Object.fromEntries(
+					Object.entries(grant.fields ?? {}).filter(([name]) =>
+						extraAccountFields.includes(name),
+					),
+				),
+				__oauth_client_id: client?.clientId ?? null,
+				__oauth_client_secret: client?.clientSecret ?? null,
+				access_token: grant.accessToken,
+				...(grant.refreshToken && { refresh_token: grant.refreshToken }),
+				...(client || grant.expiresAt
+					? { expires_at: grant.expiresAt ?? null }
+					: {}),
+				...(client || grant.scope ? { scope: grant.scope ?? null } : {}),
+			});
+		};
+		manager.saveOAuthGrant = saveGrant;
 		manager.get_integration_credentials =
 			async (): Promise<OAuth2IntegrationCredentials> => {
+				const account = await ctx.getAccount();
 				const config = await getDecryptedIntegrationConfig();
+				if (
+					'__oauth_client_id' in account.config ||
+					'__oauth_client_secret' in account.config
+				) {
+					const dek = await dekOf(account);
+					const id = account.config.__oauth_client_id;
+					const secret = account.config.__oauth_client_secret;
+					if (typeof id !== 'string' || typeof secret !== 'string')
+						throw new Error('Incomplete account OAuth client');
+					return {
+						...config,
+						client_id: decryptWithDEK(id, dek),
+						client_secret: decryptWithDEK(secret, dek),
+						redirect_url: null,
+					};
+				}
 
 				return {
 					// Pass extension integration fields through (e.g. gmail's

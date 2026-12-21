@@ -29,14 +29,19 @@ export type OAuthAccessOptions = {
 
 // Single acquisition path for an oauth_2 access token. Dispatches on where the
 // client_secret lives: absent locally ⇒ the secret is in the hub (BYO+Hub), so
-// refresh round-trips the refresh_token through the hub; present ⇒ inline/no-Hub,
+// refresh round-trips the refresh_token through the hub; present ⇒ local or account-owned client,
 // so refresh runs locally against the provider. Sets ctx._refreshAuth for 401
 // retries. Returns the raw access token (callers add any scheme prefix).
 export async function getOAuthAccessToken(
 	ctx: OAuthAccessContext,
 	opts: OAuthAccessOptions,
 ): Promise<string> {
-	const credentials = await ctx.keys.get_integration_credentials();
+	// All three getters share the account row read in flight.
+	const [credentials, accessToken, expiresAt] = await Promise.all([
+		ctx.keys.get_integration_credentials(),
+		ctx.keys.get_access_token(),
+		ctx.keys.get_expires_at(),
+	]);
 	const flightKey = `${opts.plugin}:${ctx.tenantId}`;
 
 	if (!credentials.client_secret) {
@@ -65,18 +70,11 @@ export async function getOAuthAccessToken(
 			);
 		(ctx as Record<string, unknown>)._refreshAuth = () => runHubRefresh(true);
 
-		const [accessToken, expiresAt] = await Promise.all([
-			ctx.keys.get_access_token(),
-			ctx.keys.get_expires_at(),
-		]);
 		if (isAccessTokenFresh({ accessToken, expiresAt })) {
 			return accessToken as string;
 		}
 		return runHubRefresh(false);
 	}
-
-	const clientSecret = credentials.client_secret;
-	const clientId = credentials.client_id;
 
 	// force ⇒ a 401 retry: the token can look locally fresh but be revoked at the
 	// provider, so skip the freshness re-check and mint unconditionally. Force and
@@ -87,11 +85,15 @@ export async function getOAuthAccessToken(
 	// shortcut hit means a concurrent refresh already minted a fresh token.
 	const runRefresh = (force: boolean): Promise<string> =>
 		refreshFlight(ctx.keys, flightKey, async () => {
-			const [currentAccess, expiresAt, refreshToken] = await Promise.all([
-				ctx.keys.get_access_token(),
-				ctx.keys.get_expires_at(),
-				ctx.keys.get_refresh_token(),
-			]);
+			// Read the client alongside its refresh token. A reconnect can replace both.
+			const [currentAccess, expiresAt, refreshToken, client, accountId] =
+				await Promise.all([
+					ctx.keys.get_access_token(),
+					ctx.keys.get_expires_at(),
+					ctx.keys.get_refresh_token(),
+					ctx.keys.get_integration_credentials(),
+					ctx.keys.getManagedAccountId?.(),
+				]);
 			// Re-check under the single-flight: a concurrent caller may have just
 			// refreshed and persisted a token while we waited.
 			if (
@@ -100,7 +102,7 @@ export async function getOAuthAccessToken(
 			) {
 				return currentAccess as string;
 			}
-			if (!refreshToken) {
+			if (!refreshToken || !client.client_secret) {
 				throw new AuthMissingError(opts.plugin, 'oauth_2');
 			}
 			let tokens: Awaited<ReturnType<typeof refreshOAuthTokensLocal>>;
@@ -110,8 +112,8 @@ export async function getOAuthAccessToken(
 					tokenAuthMethod: opts.tokenAuthMethod,
 					bodyFormat: opts.bodyFormat,
 					extraParams: opts.extraParams,
-					clientId,
-					clientSecret,
+					clientId: client.client_id,
+					clientSecret: client.client_secret,
 					refreshToken,
 				});
 			} catch (error) {
@@ -126,16 +128,16 @@ export async function getOAuthAccessToken(
 				}
 				throw error;
 			}
-			await cacheRefreshedTokens(ctx.keys, tokens, expiresAt);
+			await cacheRefreshedTokens(ctx.keys, tokens, expiresAt, {
+				accountId,
+				accessToken: currentAccess,
+				refreshToken,
+			});
 			return tokens.access_token;
 		});
 
 	(ctx as Record<string, unknown>)._refreshAuth = () => runRefresh(true);
 
-	const [accessToken, expiresAt] = await Promise.all([
-		ctx.keys.get_access_token(),
-		ctx.keys.get_expires_at(),
-	]);
 	if (isAccessTokenFresh({ accessToken, expiresAt })) {
 		return accessToken as string;
 	}

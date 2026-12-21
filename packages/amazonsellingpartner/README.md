@@ -375,7 +375,7 @@ pnpm add @corsair-dev/amazonsellingpartner
 
 ## Auth
 
-Login with Amazon. With the default `oauth_2`, the integration holds the LWA client credentials. For a seller-owned app, use `authType: 'api_key'` and store `client_id`, `client_secret`, `api_key` (the seller refresh token) and `region` on the same account. India uses `eu`.
+Auth: OAuth 2.0. Corsair prompts your tenant for credentials on first use.
 
 ## Webhooks
 

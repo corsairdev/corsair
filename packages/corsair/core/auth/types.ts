@@ -222,7 +222,7 @@ export type AccountKeyManagerFor<
 	 */
 	single_flight?: <R>(name: string, run: () => Promise<R>) => Promise<R>;
 } & AllFieldAccessors<AccountFieldNames<T, Config>> &
-	(T extends 'managed' ? ManagedTokenStore : {}) &
+	(T extends 'managed' | 'oauth_2' ? ManagedTokenStore : {}) &
 	(T extends 'oauth_2'
 		? {
 				/**
@@ -230,6 +230,15 @@ export type AccountKeyManagerFor<
 				 * Useful for token refresh flows that need access to both account and integration secrets.
 				 */
 				get_integration_credentials: () => Promise<OAuth2IntegrationCredentials>;
+				/** Replace a grant and its optional account-owned OAuth client in one write. */
+				saveOAuthGrant?: (grant: {
+					accessToken: string;
+					refreshToken?: string;
+					expiresAt?: string;
+					scope?: string;
+					accountClient?: { clientId: string; clientSecret: string };
+					fields?: Record<string, string>;
+				}) => Promise<void>;
 			}
 		: {});
 

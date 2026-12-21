@@ -160,6 +160,8 @@ export async function refreshOAuthTokensLocal(
 	const response = await bounded(
 		fetch(tokenUrl, {
 			method: 'POST',
+			// A 307/308 must not forward the client secret and grant to another host.
+			redirect: 'error',
 			headers,
 			body:
 				bodyFormat === 'json'
