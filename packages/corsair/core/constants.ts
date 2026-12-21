@@ -101,6 +101,7 @@ export const BaseProviders = [
 	'appointo',
 	'appveyor',
 	'appwrite',
+	'argocd',
 	'artificialanalysis',
 	'arxiv',
 	'aryn',
@@ -1776,6 +1777,7 @@ export const ProviderDisplayNames = {
 	appointo: 'Appointo',
 	appveyor: 'AppVeyor',
 	appwrite: 'Appwrite',
+	argocd: 'Argo CD',
 	artificialanalysis: 'Artificial Analysis',
 	arxiv: 'arXiv',
 	aryn: 'Aryn',
@@ -3458,6 +3460,7 @@ export type AllProviders =
 	| 'appointo'
 	| 'appveyor'
 	| 'appwrite'
+	| 'argocd'
 	| 'artificialanalysis'
 	| 'arxiv'
 	| 'aryn'

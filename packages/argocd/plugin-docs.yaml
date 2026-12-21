@@ -1,0 +1,88 @@
+displayName: Argo CD
+domain: argoproj.io
+description: Check application health and sync status, inspect projects and clusters, and start or roll back a deployment.
+category: developer
+readmeAuthLine: Use Argo CD 3.2 or later. Generate a token in User Info for an account with apiKey capability. Enter
+  the server URL, including any reverse proxy prefix.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API token (User Info, Generate New Token)
+      required: true
+    base_url:
+      label: Server URL (copy the instance root, including any context path)
+      required: true
+      example: https://cd.example/argo/applications
+  check:
+    op: session.current
+    args: {}
+overviewNote: Use Argo CD 3.2 or later. Generate a token in User Info for an account with apiKey capability. Enter the
+  server URL, including any reverse proxy prefix. Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage.
+  Start with `applications.list` and check the target project and namespace before a sync. Check the current operation
+  after a timeout. A rollback requires a deployment history ID. See the [Argo CD API reference](https://argo-cd.readthedocs.io/en/stable/developer-guide/api-docs/).
+examples:
+  read:
+    path: session.current
+    title: Verify the signed-in account.
+    args: {}
+apiExamples:
+  session.current:
+    args: {}
+  applications.list:
+    args:
+      appNamespace: argocd
+  applications.get:
+    args:
+      name: frontend
+      appNamespace: argocd
+  applications.events:
+    args:
+      name: frontend
+      appNamespace: argocd
+  applications.resources:
+    args:
+      applicationName: frontend
+      appNamespace: argocd
+  projects.list:
+    args: {}
+  projects.get:
+    args:
+      name: frontend
+  projects.events:
+    args:
+      name: frontend
+  applicationSets.list:
+    args: {}
+  applicationSets.get:
+    args:
+      name: frontend
+  applicationSets.events:
+    args:
+      name: frontend
+  applicationSets.resources:
+    args:
+      name: frontend
+  accounts.list:
+    args: {}
+  accounts.get:
+    args:
+      name: frontend
+  clusters.list:
+    args: {}
+  accounts.canI:
+    args:
+      resource: frontend
+      action: frontend
+      subresource: frontend
+  applications.sync:
+    args:
+      name: frontend
+      body:
+        revision: main
+        prune: false
+  applications.rollback:
+    args:
+      name: frontend
+      body:
+        id: 1

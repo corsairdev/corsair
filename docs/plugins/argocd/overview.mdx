@@ -1,0 +1,136 @@
+---
+title: "Argo CD plugin"
+sidebarTitle: "Overview"
+description: "Check application health and sync status, inspect projects and clusters, and start or roll back a deployment."
+---
+
+Use **Argo CD** through Corsair: one client, typed API calls.
+
+Use Argo CD 3.2 or later. Generate a token in User Info for an account with apiKey capability. Enter the server URL, including any reverse proxy prefix. Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start with `applications.list` and check the target project and namespace before a sync. Check the current operation after a timeout. A rollback requires a deployment history ID. See the [Argo CD API reference](https://argo-cd.readthedocs.io/en/stable/developer-guide/api-docs/).
+
+**What you get:**
+
+- 18 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/argocd better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/argocd better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/argocd better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/argocd better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { argocd } from '@corsair-dev/argocd';
+
+export const corsair = createCorsair({
+	plugins: [
+		argocd({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Argo CD credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+argocd({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'argocd',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Verify the signed-in account.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.argocd.api.session.current({});
+```
+
+
+**`applications.rollback`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.argocd.api.applications.rollback({
+	name: 'frontend',
+	body: { id: 1 },
+});
+```
+
+
+See the full list on the [API](/plugins/argocd/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/argocd/api">
+    Every `argocd.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
