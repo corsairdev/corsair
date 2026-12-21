@@ -492,6 +492,7 @@ export const BaseProviders = [
 	'esputnik',
 	'etermin',
 	'etsy',
+	'eurostat',
 	'evenium',
 	'eventbrite',
 	'eventee',
@@ -2128,6 +2129,7 @@ export const ProviderDisplayNames = {
 	esputnik: 'eSputnik',
 	etermin: 'ETermin',
 	etsy: 'Etsy',
+	eurostat: 'Eurostat',
 	evenium: 'Evenium',
 	eventbrite: 'Eventbrite',
 	eventee: 'Eventee',
@@ -3771,6 +3773,7 @@ export type AllProviders =
 	| 'esputnik'
 	| 'etermin'
 	| 'etsy'
+	| 'eurostat'
 	| 'evenium'
 	| 'eventbrite'
 	| 'eventee'
