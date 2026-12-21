@@ -212,15 +212,13 @@ function statisticsBody<T extends { calculations?: Calculations }>(body: T) {
 				},
 			]),
 		);
-	return new Blob(
-		[
-			JSON.stringify({ ...body, calculations }).replace(
-				/"@float:(-?[\d.]+(?:e[-+]?\d+)?)"/g,
-				'$1',
-			),
-		],
-		{ type: 'application/json' },
-	);
+	return {
+		body,
+		json: JSON.stringify({ ...body, calculations }).replace(
+			/"@float:(-?[\d.]+(?:e[-+]?\d+)?)"/g,
+			'$1',
+		),
+	};
 }
 
 // NaN stands for an interval without valid pixels, and JSON carries it as text.
@@ -314,7 +312,7 @@ export const imagery = {
 			...hub,
 			path: '/statistics/v1',
 			method: 'POST',
-			body: statisticsBody(body),
+			...statisticsBody(body),
 			timeout: rendering,
 		}),
 	),
@@ -615,7 +613,7 @@ export const batchStatistics = {
 			...hub,
 			path: '/statistics/batch/v1',
 			method: 'POST',
-			body: statisticsBody(body),
+			...statisticsBody(body),
 		}),
 	),
 	get: operation(

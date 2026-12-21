@@ -59,7 +59,7 @@ pnpm add @corsair-dev/copernicus
 | `openeo.listProcesses` | `copernicus.api.openeo.listProcesses` | `read` | List the processes a graph can use, by ID and summary. Use openeo.getProcess for the parameters. No account needed. |
 | `openeo.listQueryables` | `copernicus.api.openeo.listQueryables` | `read` | List the properties load_collection can filter an openEO collection on. No account needed. |
 | `openeo.listUdfRuntimes` | `copernicus.api.openeo.listUdfRuntimes` | `read` | List the languages and libraries for your own openEO functions. No account needed. |
-| `openeo.run` | `copernicus.api.openeo.run` | `write` | Run a small process graph and wait for its result file. Uses openEO credits. Use jobs.create for anything that takes over a few minutes. |
+| `openeo.run` | `copernicus.api.openeo.run` | `destructive` | Run a small process graph and wait for its result file. Uses openEO credits. Use jobs.create for anything that takes over a few minutes. |
 | `openeo.validate` | `copernicus.api.openeo.validate` | `read` | Check a process graph for mistakes without running it. |
 | `ownData.copyTiles` | `copernicus.api.ownData.copyTiles` | `write` | Copy every tile record from one of your collections to another. |
 | `ownData.createCollection` | `copernicus.api.ownData.createCollection` | `write` | Register your own GeoTIFFs in an S3 bucket as a collection that imagery.render can use. |

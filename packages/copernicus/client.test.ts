@@ -163,19 +163,23 @@ describe('sign-in', () => {
 
 describe('replies', () => {
 	test('waits for the milliseconds Sentinel Hub asks for', async () => {
-		let refused = 0;
+		const sent: number[] = [];
 		serve((url) => {
 			if (isToken(url)) return token();
-			return refused++ === 0
+			sent.push(Date.now());
+			return sent.length === 1
 				? Response.json(
 						{ error: { message: 'You have exceeded your rate limit' } },
-						{ status: 429, headers: { 'Retry-After': '20' } },
+						{ status: 429, headers: { 'Retry-After': '60' } },
 					)
 				: Response.json({ data: [] });
 		});
-		const started = Date.now();
 		await expect(send(newKey(), grids)).resolves.toEqual({ data: [] });
-		expect(Date.now() - started).toBeLessThan(2000);
+		expect(sent).toHaveLength(2);
+		const waited = sent[1]! - sent[0]!;
+		// Timers can fire a millisecond early.
+		expect(waited).toBeGreaterThanOrEqual(58);
+		expect(waited).toBeLessThan(2000);
 	});
 
 	test('reports a long wait at once, in milliseconds', async () => {
@@ -248,6 +252,37 @@ describe('replies', () => {
 		expect(withoutSecrets({ request: [{ s3 }] })).toEqual({
 			request: [{ s3: { url: 's3://b' } }],
 		});
+	});
+
+	test('keeps storage keys out of batch statistics errors', async () => {
+		serve((url) =>
+			isToken(url)
+				? token()
+				: Response.json(
+						{ error: { message: 'Bad key AKIA2 shh2' } },
+						{ status: 400 },
+					),
+		);
+		const s3 = { url: 's3://b/x', accessKey: 'AKIA2', secretAccessKey: 'shh2' };
+		const error = await failure(
+			operations.batchStatistics.create.endpoint(
+				{ key: newKey() } as CopernicusContext,
+				{
+					input: { features: { s3 }, data: [{ type: 'sentinel-2-l2a' }] },
+					aggregation: {
+						timeRange: {
+							from: '2026-06-01T00:00:00Z',
+							to: '2026-06-02T00:00:00Z',
+						},
+						aggregationInterval: { of: 'P1D' },
+						evalscript: '//VERSION=3',
+					},
+					output: { s3 },
+				},
+			),
+		);
+		expect(error.message).toContain('[REDACTED]');
+		expect(JSON.stringify(error) + error.message).not.toMatch(/AKIA2|shh2/);
 	});
 
 	test('refuses a reply that does not match', async () => {
@@ -413,6 +448,8 @@ describe('plugin', () => {
 					get_client_id: async () => ctx.id ?? null,
 					get_api_key: async () => ctx.secret ?? null,
 				},
+				// keyBuilder reads only these fields. The full context needs a database and an
+				// encryption key, which would test the SDK's key store and not this plugin.
 			} as unknown as Parameters<Build>[0],
 			'endpoint',
 		);

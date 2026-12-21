@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
-import type { ApiRequestOptions, BinaryResponse } from 'corsair/http';
+import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import { z } from 'zod';
 
@@ -27,8 +27,9 @@ export type Request = {
 	path: string;
 	method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	query?: Record<string, QueryValue>;
-	/** A Blob goes out as it is, for JSON that needs exact number formatting. */
-	body?: object | Blob;
+	body?: object;
+	/** Exact JSON to send for `body`, when number formatting matters. Secrets are still read from `body`. */
+	json?: string;
 	/** Runs without an account. */
 	public?: true;
 	/** Returns the bytes and media type instead of JSON. */
@@ -44,7 +45,10 @@ const secretFields = new Set([
 	'NotificationEpPassword',
 ]);
 
-/** Batch tasks repeat the request they were created with, storage keys included. */
+/**
+ * Batch tasks repeat the request they were created with, storage keys included.
+ * Takes `unknown` because it walks a provider reply before a schema has checked it.
+ */
 export function withoutSecrets(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(withoutSecrets);
 	if (value && typeof value === 'object')
@@ -56,8 +60,9 @@ export function withoutSecrets(value: unknown): unknown {
 	return value;
 }
 
+// `unknown` because it recurses through every value of a request body, whatever its type.
 function secretsIn(value: unknown): string[] {
-	if (!value || typeof value !== 'object' || value instanceof Blob) return [];
+	if (!value || typeof value !== 'object') return [];
 	return Object.entries(value).flatMap(([key, item]) =>
 		secretFields.has(key) && typeof item === 'string'
 			? [item]
@@ -170,6 +175,7 @@ function describe(
 const longestWait = 10_000;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
+// Returns `unknown`: a reply is untrusted until the operation's output schema has parsed it.
 async function call(
 	origin: string,
 	options: ApiRequestOptions,
@@ -294,7 +300,7 @@ function readCredentials(key: string): Credentials {
 	}
 }
 
-// Core hands back geo+json and schema+json bodies as text.
+// Core hands back geo+json and schema+json bodies as text. `unknown` in and out, as nothing has checked them yet.
 function decode(wire: Request, answer: unknown): unknown {
 	if (typeof answer !== 'string' || wire.binary || wire.header) return answer;
 	try {
@@ -304,24 +310,24 @@ function decode(wire: Request, answer: unknown): unknown {
 	}
 }
 
+// `unknown` is what a catch clause gives.
 const refusedToken = (error: unknown) =>
 	error instanceof ApiError &&
 	(error.status === 401 ||
 		(error.status === 403 && error.body?.code === 'TokenInvalid'));
 
-export async function send(
-	key: string,
-	wire: Request,
-): Promise<unknown | BinaryResponse> {
+// The operation's schema parses the reply, so its type stays open here.
+export async function send(key: string, wire: Request): Promise<unknown> {
 	const method = wire.method ?? 'GET';
 	const options: ApiRequestOptions = {
 		method,
 		url: wire.path,
 		query: wire.query,
-		body: wire.body,
-		...(wire.body && !(wire.body instanceof Blob)
-			? { mediaType: 'application/json' }
-			: {}),
+		// A Blob goes out as it is. Core would run a string through JSON.stringify again.
+		body: wire.json
+			? new Blob([wire.json], { type: 'application/json' })
+			: wire.body,
+		...(wire.body && !wire.json ? { mediaType: 'application/json' } : {}),
 		...(wire.binary ? { responseType: 'binary' as const } : {}),
 		...(wire.header ? { responseHeader: wire.header } : {}),
 	};

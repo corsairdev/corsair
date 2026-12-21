@@ -51,6 +51,7 @@ const short = z.object({
 /** The full lists run past 200 KB, so they are cut to what a caller picks from. */
 function pick(key: 'collections' | 'processes') {
 	const list = z.object({ [key]: z.array(short) });
+	// `unknown` because the reply is unchecked until the parse below.
 	return (result: unknown, { query }: { query?: string }) => {
 		const parsed = list.safeParse(result);
 		if (!parsed.success) return result;
@@ -174,7 +175,7 @@ export const openeo = {
 		}),
 	),
 	run: file(
-		'write',
+		'destructive',
 		'Run a small process graph and wait for its result file. Uses openEO credits. Use jobs.create for anything that takes over a few minutes.',
 		z.strictObject({ processGraph: graph, jobOptions: record.optional() }),
 		(args) => ({

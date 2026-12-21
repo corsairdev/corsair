@@ -8,6 +8,7 @@ import type { CopernicusContext } from '../index';
 
 type Risk = 'read' | 'write' | 'destructive';
 
+// `unknown` because this is where callers' input and provider replies are first checked.
 function check<S extends z.ZodType>(
 	schema: S,
 	value: unknown,
@@ -21,6 +22,7 @@ function check<S extends z.ZodType>(
 	);
 }
 
+// `run` returns `unknown` because the output schema, not the request, decides the result's type.
 function define<I extends z.ZodType, O extends z.ZodType>(
 	riskLevel: Risk,
 	description: string,
@@ -46,7 +48,7 @@ function define<I extends z.ZodType, O extends z.ZodType>(
 	return { endpoint, input, output, riskLevel, description };
 }
 
-/** An operation that answers with JSON. */
+/** An operation that answers with JSON. `unwrap` reshapes a reply that no schema has checked yet, so it takes `unknown`. */
 export function operation<I extends z.ZodType, O extends z.ZodType>(
 	riskLevel: Risk,
 	description: string,
@@ -89,6 +91,7 @@ export function file<I extends z.ZodType>(
 		input,
 		FileOutputSchema,
 		async (key, args): Promise<FileOutput> => {
+			// `binary` makes core return this shape for every successful reply.
 			const answer = (await send(key, {
 				...request(args),
 				binary: request(args).binary ?? {},

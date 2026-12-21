@@ -145,7 +145,8 @@ const checksum = z.looseObject({
 });
 const attribute = z.looseObject({
 	Name: z.string(),
-	Value: z.unknown(),
+	// Text, a number, a date or true or false, by ValueType.
+	Value: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 	ValueType: z.string().nullish(),
 });
 const asset = z.looseObject({
@@ -261,7 +262,7 @@ const productPage = {
 		.describe('Also count every match. Slower on broad searches.'),
 	includeAttributes: z.boolean().optional(),
 };
-const onePlace = (args: { point?: unknown; bbox?: unknown; wkt?: unknown }) =>
+const onePlace = (args: { point?: object; bbox?: number[]; wkt?: string }) =>
 	[args.point, args.bbox, args.wkt].filter(Boolean).length <= 1;
 const onePlaceMessage = 'Use one of point, bbox or wkt.';
 type Where = z.output<z.ZodObject<typeof productWhere>>;
@@ -303,6 +304,7 @@ function where(args: Where, extra: (string | false | undefined)[] = []) {
 }
 
 const odataList = z.object({
+	// Each operation's output schema checks the entries.
 	value: z.array(z.unknown()),
 	'@odata.count': z.number().optional(),
 	'@odata.nextLink': z.string().optional(),
@@ -432,6 +434,7 @@ export const products = {
 			path: `/Products(${productId})/${path.map((name) => `Nodes(${segment(name)})/`).join('')}Nodes`,
 		}),
 		(result) => {
+			// The output schema checks the entries.
 			const parsed = z.object({ result: z.unknown() }).safeParse(result);
 			return { files: parsed.success ? parsed.data.result : undefined };
 		},
@@ -498,6 +501,7 @@ const trace = z.looseObject({
 	}),
 });
 const traceList = z.object({ traces: z.array(trace) });
+// `unknown` because traceList checks the reply right after.
 const asTraces = (traces: unknown) => ({ traces });
 const tracing = { host: 'traces', public: true } as const;
 const productName = id.describe(

@@ -83,6 +83,7 @@ export const stacItem = z.looseObject({
 });
 export const queryables = z.looseObject({
 	title: z.string().nullish(),
+	// Each value is a JSON Schema of any draft, passed on as it is.
 	properties: z.record(z.string(), z.unknown()).nullish(),
 });
 export const stacWhere = {
@@ -109,7 +110,7 @@ export const stacWhere = {
 		})
 		.optional(),
 };
-export const oneArea = (args: { bbox?: unknown; intersects?: unknown }) =>
+export const oneArea = (args: { bbox?: number[]; intersects?: object }) =>
 	!(args.bbox && args.intersects);
 export const oneAreaMessage = 'Use bbox or intersects, not both.';
 export const cql = (filter: object | undefined) =>

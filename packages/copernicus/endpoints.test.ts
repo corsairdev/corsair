@@ -515,6 +515,20 @@ const files = new Set([
 	'imagery.render',
 	'openeo.run',
 ]);
+/** Writes that Copernicus takes without a body. */
+const bodyless = new Set([
+	'subscriptions.acknowledge',
+	'batch.analyse',
+	'batch.start',
+	'batch.stop',
+	'batchStatistics.analyse',
+	'batchStatistics.start',
+	'batchStatistics.stop',
+	'ownData.copyTiles',
+	'ownData.reingestTile',
+	'zarr.reingestCollection',
+	'jobs.start',
+]);
 const pathIds = new Set([
 	'taskId',
 	'requestId',
@@ -572,7 +586,11 @@ test.each(all)('%s', async (path, op) => {
 	expect(sent).toHaveLength(1);
 	expect(sent[0]!.call).toBe(spec.call);
 	expect(sent[0]!.signed).toBe(!op.description.includes('No account needed'));
-	if (sent[0]!.body !== undefined) {
+	const method = sent[0]!.call.split(' ')[0]!;
+	const needsBody =
+		['POST', 'PUT', 'PATCH'].includes(method) && !bodyless.has(path);
+	expect(sent[0]!.body !== undefined).toBe(needsBody);
+	if (needsBody) {
 		const own = Object.fromEntries(
 			Object.entries(args).filter(([name]) => !pathIds.has(name)),
 		);
@@ -603,6 +621,7 @@ test('risk levels follow the operation', () => {
 		'batch.start',
 		'batchStatistics.start',
 		'jobs.start',
+		'openeo.run',
 		'subscriptions.acknowledge',
 	])
 		expect([path, risk[path]]).toEqual([path, 'destructive']);
