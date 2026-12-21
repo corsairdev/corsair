@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 import { routes } from './endpoints/routes';
 
 const cache = new Map<string, { token: string; expires: number }>();
@@ -35,7 +36,12 @@ async function acquire(region: string, body: Record<string, string>) {
 			'Drata authorization failed',
 			{ retryAfter: retryAfter(response) },
 		);
-	const data = await response.json().catch(() => null);
+	const data = z
+		.object({
+			access_token: z.string(),
+			expires_in: z.number().optional().default(0),
+		})
+		.safeParse(await response.json().catch(() => null)).data;
 	if (
 		typeof data?.access_token !== 'string' ||
 		!/^[!-~]+$/.test(data.access_token)
