@@ -919,6 +919,7 @@ export const BaseProviders = [
 	'make',
 	'malwarebytes',
 	'manatal',
+	'mandrill',
 	'manychat',
 	'mapbox',
 	'maritime',
@@ -2590,6 +2591,7 @@ export const ProviderDisplayNames = {
 	make: 'Make',
 	malwarebytes: 'Malwarebytes',
 	manatal: 'Manatal',
+	mandrill: 'Mailchimp Transactional',
 	manychat: 'Manychat',
 	mapbox: 'Mapbox',
 	maritime: 'Maritime',
@@ -4268,6 +4270,7 @@ export type AllProviders =
 	| 'make'
 	| 'malwarebytes'
 	| 'manatal'
+	| 'mandrill'
 	| 'manychat'
 	| 'mapbox'
 	| 'maritime'
