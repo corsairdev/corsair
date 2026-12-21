@@ -7,7 +7,6 @@ import { rotationFingerprint } from './oauth-token-cache';
 export const HUB_REFRESH_TIMEOUT_MS = OAUTH_REFRESH_TIMEOUT_MS + 10_000;
 
 export type RefreshClaim =
-	| { reconnect: true }
 	| { lease: string; accountId: string }
 	| {
 			successor: {
@@ -63,15 +62,20 @@ export function inspectRefresh(
 		}
 		throw new Error(`${kind} credentials changed during refresh`);
 	}
-	if (config._oauth_lease?.endsWith(':unknown')) return { reconnect: true };
-	const waitUntil = leaseExpiry(config._oauth_lease ?? '');
-	if (waitUntil > Date.now()) {
-		if (config._oauth_lease?.endsWith(':failed'))
-			throw new Error('OAuth refresh did not complete');
+	const current = config._oauth_lease ?? '';
+	const waitUntil = leaseExpiry(current);
+	const failed = current.endsWith(':failed');
+	const unknown = current.endsWith(':unknown');
+	// A waiter shares the owner's outcome. Only a new request may try again.
+	if (waiting && (failed || unknown || waitUntil <= Date.now()))
+		throw new Error('OAuth refresh did not complete');
+	if (waitUntil > Date.now() && !failed) {
+		// The first request can still reach the provider. Let it settle before
+		// sending the token again. If the provider did rotate it, that reply is
+		// already lost and only its refusal can tell us to ask for a reconnect.
+		if (unknown) throw new Error('OAuth refresh did not complete');
 		return { waitUntil };
 	}
-	// A waiter must never replay an exchange with an unknown outcome.
-	if (waiting) throw new Error('OAuth refresh did not complete');
 	const lease = `${Date.now() + HUB_REFRESH_TIMEOUT_MS + 5_000}:${randomUUID()}`;
 	return { lease, accountId };
 }

@@ -47,7 +47,7 @@ If your custom manager returns an ID from `getManagedAccountId()`, implement `sa
 
 Managers that only provide individual setters need exclusive access during refresh. Without shared leases, calls coordinate only through the same manager object or its `single_flight` implementation. To coordinate workers, implement `claimOAuthRefresh` and `failOAuthRefresh` alongside the atomic save.
 
-When the SDK aborts a refresh at its deadline, the provider may already have rotated the token. The built-in manager blocks further exchanges of that token and asks for a reconnect. Custom lease implementations should persist the `unknown` outcome until the refresh token changes and return `{ reconnect: true }` on a new claim. A rate limit or server error can be retried after the lease expires.
+`failOAuthRefresh` receives one of two outcomes. After `failed`, Hub or the provider refused the exchange and the next request can claim a new lease at once. After `unknown`, no reply arrived because of a timeout or a dropped connection. Reject new claims until that lease expires, then allow another exchange. Neither outcome asks the user to reconnect. If the provider did rotate the token, it refuses the retry and the SDK reports that refusal as a reconnect.
 
 ## Contributing
 

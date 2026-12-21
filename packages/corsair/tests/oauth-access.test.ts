@@ -5,6 +5,8 @@ import {
 	encryptDEK,
 	generateDEK,
 } from '../core/auth/encryption';
+import { AuthMissingError } from '../core/auth/errors/auth-missing';
+import { ReconnectRequiredError } from '../core/auth/errors/reconnect-required';
 import { createAccountKeyManager } from '../core/auth/key-manager';
 import { getOAuthAccessToken } from '../core/auth/oauth-access';
 import { resolveManagedAccessToken } from '../hub/managed-auth';
@@ -538,35 +540,59 @@ describe('getOAuthAccessToken switchboard', () => {
 				? { client_id: 'fixture', client_secret: 'fixture' }
 				: {};
 
-		it('does not retry a token after losing the refresh response at the SDK deadline', async () => {
-			const { database, cleanup } = createTestDatabase();
-			const controller = new AbortController();
-			const timeout = jest
-				.spyOn(AbortSignal, 'timeout')
-				.mockReturnValueOnce(controller.signal);
-			const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.now());
-			try {
-				await seed(database, app, {
-					access_token: 'old',
-					refresh_token: 'original',
-					expires_at: '1',
-				});
-				const renew = () => getOAuthAccessToken(request({ ...database }), opts);
-				global.fetch = jest.fn(async () => {
-					await Promise.resolve();
-					controller.abort();
-					throw controller.signal.reason;
-				});
-				await expect(renew()).rejects.toThrow(/Reconnect/);
-				clock.mockReturnValue(Date.now() + 46_000);
-				await expect(renew()).rejects.toThrow(/Reconnect/);
-				expect(global.fetch).toHaveBeenCalledTimes(1);
-			} finally {
-				timeout.mockRestore();
-				clock.mockRestore();
-				cleanup();
-			}
-		});
+		it.each(['kept', 'rotated'])(
+			'retries after a lost response once the lease expires (provider %s the token)',
+			async (provider) => {
+				const { database, cleanup } = createTestDatabase();
+				const controller = new AbortController();
+				const timeout = jest
+					.spyOn(AbortSignal, 'timeout')
+					.mockReturnValueOnce(controller.signal);
+				const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.now());
+				try {
+					await seed(database, app, {
+						access_token: 'old',
+						refresh_token: 'original',
+						expires_at: '1',
+					});
+					const renew = () =>
+						getOAuthAccessToken(request({ ...database }), opts);
+					const mint = jest.fn(async () => {
+						if (provider === 'kept')
+							return Response.json({ access_token: 'fresh', expires_in: 3600 });
+						// The replacement went out with the reply we lost.
+						return Response.json(
+							mode === 'local'
+								? { error: 'invalid_grant' }
+								: { error: 'rejected', errorType: 'reconnect_required' },
+							{ status: mode === 'local' ? 400 : 401 },
+						);
+					});
+					mint.mockImplementationOnce(async () => {
+						await Promise.resolve();
+						controller.abort();
+						throw controller.signal.reason;
+					});
+					global.fetch = mint;
+					await expect(renew()).rejects.toThrow(/timed out/);
+					await expect(renew()).rejects.toThrow(/did not complete/);
+					expect(mint).toHaveBeenCalledTimes(1);
+					clock.mockReturnValue(Date.now() + 46_000);
+					if (provider === 'kept') {
+						await expect(renew()).resolves.toBe('fresh');
+					} else {
+						await expect(renew()).rejects.toBeInstanceOf(
+							mode === 'local' ? AuthMissingError : ReconnectRequiredError,
+						);
+					}
+					expect(mint).toHaveBeenCalledTimes(2);
+				} finally {
+					timeout.mockRestore();
+					clock.mockRestore();
+					cleanup();
+				}
+			},
+		);
 
 		it.each(['before retry', 'during exchange'])(
 			'rejects a different login on the same row %s',

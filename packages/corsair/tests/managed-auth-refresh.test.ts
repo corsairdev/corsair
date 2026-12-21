@@ -7,6 +7,7 @@ import {
 } from '../core/auth/encryption';
 import { AuthMissingError } from '../core/auth/errors/auth-missing';
 import { createAccountKeyManager } from '../core/auth/key-manager';
+import { OAuthRefreshTimeoutError } from '../core/auth/oauth-refresh-local';
 import {
 	getManagedAccessToken,
 	resolveManagedAccessToken,
@@ -681,7 +682,7 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 	});
 
 	it.each(['deadline', 429, 504] as const)(
-		'only blocks reuse after the SDK aborts a Hub refresh (outcome %s)',
+		'keeps the login after one failed Hub refresh (outcome %s)',
 		async (outcome) => {
 			const { database, cleanup } = createTestDatabase();
 			const now = Date.now();
@@ -717,19 +718,18 @@ describe('getManagedAccessToken — stateless refresh (B4)', () => {
 				});
 				global.fetch = mint;
 				if (outcome === 'deadline')
-					await expect(request()).rejects.toBeInstanceOf(AuthMissingError);
+					await expect(request()).rejects.toBeInstanceOf(
+						OAuthRefreshTimeoutError,
+					);
 				else await expect(request()).rejects.toMatchObject({ status: outcome });
 				expect(timeout).toHaveBeenCalledWith(40_000);
-				clock.mockReturnValue(now + 46_000);
 				if (outcome === 'deadline') {
-					await managedKeys(database).set_access_token('updated');
-					await expect(request()).rejects.toBeInstanceOf(AuthMissingError);
+					// The aborted request may still be on its way to the provider.
+					await expect(request()).rejects.toThrow(/did not complete/);
 					expect(mint).toHaveBeenCalledTimes(1);
-					await managedKeys(database).saveManagedTokens!({
-						access_token: 'replacement',
-						refresh_token: 'replacement-rt',
-					});
+					clock.mockReturnValue(now + 46_000);
 				}
+				// Hub's own refusal is final, so the next call may retry at once.
 				await expect(request()).resolves.toMatchObject({
 					accessToken: 'fresh',
 				});

@@ -58,7 +58,7 @@ export function rotationFingerprint(
 export type ManagedTokenStore = {
 	/** Coordinate workers sharing the account database before spending a refresh token. */
 	claimOAuthRefresh?: (expected: ManagedGrant) => Promise<RefreshClaim>;
-	/** An unknown outcome must block reuse of that token even after expiry. */
+	/** After `failed` a new request may claim at once. After `unknown` it waits for the lease to expire. */
 	failOAuthRefresh?: (
 		expected: ManagedGrant,
 		outcome?: 'failed' | 'unknown',

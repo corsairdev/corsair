@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { AuthMissingError } from './errors/auth-missing';
+import { ReconnectRequiredError } from './errors/reconnect-required';
 import { OAuthRefreshTimeoutError } from './oauth-refresh-local';
 import type { ManagedGrant, RefreshedTokens } from './oauth-token-cache';
 import { cacheRefreshedTokens, isAccessTokenFresh } from './oauth-token-cache';
@@ -38,6 +39,18 @@ function assertSameGrant(kind: string, expected: Grant, current: Grant) {
 	}
 }
 
+// Hub and the local exchange attach the HTTP status to a refusal. Without one
+// the reply was lost, so the provider may or may not have seen the token.
+function answered(error: unknown): boolean {
+	return (
+		error instanceof AuthMissingError ||
+		error instanceof ReconnectRequiredError ||
+		(error instanceof Error &&
+			'status' in error &&
+			typeof error.status === 'number')
+	);
+}
+
 export type ByoTokenOptions = {
 	forceRefresh?: boolean;
 	/** The endpoint request that will retry a 401, never the shared manager. */
@@ -67,14 +80,6 @@ export async function oauthGrant(
 		throw new Error(`${kind} account changed during refresh`);
 	let grant = snapshot;
 
-	const reconnect = () =>
-		new AuthMissingError(
-			plugin,
-			authType,
-			'OAuth refresh timed out. Reconnect to obtain a new refresh token.',
-			{ connectUrl: null, tenantId },
-		);
-
 	const attempt = async (expected: Grant) => {
 		const { accountId, accessToken, refreshToken, expiresAt } = expected;
 		if (!refreshToken) throw new AuthMissingError(plugin, authType);
@@ -93,7 +98,6 @@ export async function oauthGrant(
 				const original: ManagedGrant = { accountId, accessToken, refreshToken };
 				if (keys.claimOAuthRefresh && keys.saveManagedTokens) {
 					const claim = await keys.claimOAuthRefresh(original);
-					if ('reconnect' in claim) throw reconnect();
 					if ('successor' in claim) return { successor: claim.successor };
 					original.lease = claim.lease;
 					original.accountId = claim.accountId;
@@ -137,15 +141,16 @@ export async function oauthGrant(
 						},
 					};
 				} catch (error) {
-					if (error instanceof OAuthRefreshTimeoutError) {
-						// A reconnect may already have replaced the grant. In that
-						// case propagate the conflict instead of requesting another login.
-						if (original.lease)
-							await keys.failOAuthRefresh?.(original, 'unknown');
-						throw reconnect();
+					if (original.lease) {
+						const marked = keys.failOAuthRefresh?.(
+							original,
+							answered(error) ? 'failed' : 'unknown',
+						);
+						// A reconnect can replace the grant while we wait. Report that
+						// conflict instead of the timeout of a request nobody needs.
+						if (error instanceof OAuthRefreshTimeoutError) await marked;
+						else await marked?.catch(() => {});
 					}
-					if (original.lease)
-						await keys.failOAuthRefresh?.(original, 'failed').catch(() => {});
 					throw error;
 				}
 			},

@@ -842,8 +842,8 @@ export function createAccountKeyManager<T extends AuthTypes>(
 
 	if (authType === 'managed' || authType === 'oauth_2') {
 		manager.claimOAuthRefresh = claimOAuthRefresh;
-		// A timeout can leave the provider with the only copy of a rotation.
-		// Keep that outcome attached to the token until a new grant replaces it.
+		// 'failed': the exchange was refused, so the next request may try again.
+		// 'unknown': no reply arrived, so the next request waits for the lease.
 		manager.failOAuthRefresh = (
 			expected: ManagedGrant,
 			outcome: 'failed' | 'unknown' = 'failed',

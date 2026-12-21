@@ -1,4 +1,5 @@
 import { singleFlight } from '../core/auth/single-flight';
+import type { ManagedAccessTokenResult } from '../hub/managed-auth';
 import {
 	getManagedAccessToken,
 	resolveManagedAccessToken,
@@ -112,7 +113,9 @@ describe('resolveManagedAccessToken', () => {
 				{ keys, hub, tenantId: 't', plugin: 'supabase' },
 				{ forceRefresh: true },
 			);
-		let second: Promise<unknown> | undefined;
+		let second:
+			| Promise<PromiseSettledResult<ManagedAccessTokenResult>[]>
+			| undefined;
 		const mint = jest.fn(async () =>
 			Response.json({ access_token: 'duplicate' }),
 		);
