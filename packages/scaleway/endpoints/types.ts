@@ -900,961 +900,868 @@ export const scalewayEndpointInputSchemas = {
 export const scalewayEndpointOutputSchemas = {
 	'blockMigration.checkBlockMigrationOrganizationQuotas': z.null(),
 	'dashboard.getDashboard': z.looseObject({
-		dashboard: z
-			.looseObject({
-				volumes_count: numeric.nullish(),
-				running_servers_count: numeric.nullish(),
-				servers_by_types: z.looseObject({}).nullish(),
-				images_count: numeric.nullish(),
-				snapshots_count: numeric.nullish(),
-				servers_count: numeric.nullish(),
-				security_groups_count: numeric.nullish(),
-				volumes_l_ssd_count: numeric.nullish(),
-				volumes_l_ssd_total_size: numeric.nullish(),
-				private_nics_count: numeric.nullish(),
-				placement_groups_count: numeric.nullish(),
-				volumes_scratch_count: numeric.nullish(),
-				volumes_b_ssd_count: numeric.nullish(),
-				volumes_b_ssd_total_size: numeric.nullish(),
-			})
-			.nullish(),
+		dashboard: z.looseObject({
+			volumes_count: numeric.nullish(),
+			running_servers_count: numeric.nullish(),
+			servers_by_types: z.looseObject({}).nullish(),
+			images_count: numeric.nullish(),
+			snapshots_count: numeric.nullish(),
+			servers_count: numeric.nullish(),
+			security_groups_count: numeric.nullish(),
+			volumes_l_ssd_count: numeric.nullish(),
+			volumes_l_ssd_total_size: numeric.nullish(),
+			private_nics_count: numeric.nullish(),
+			placement_groups_count: numeric.nullish(),
+			volumes_scratch_count: numeric.nullish(),
+			volumes_b_ssd_count: numeric.nullish(),
+			volumes_b_ssd_total_size: numeric.nullish(),
+		}),
 	}),
 	'images.listImages': z.looseObject({
-		images: z
-			.array(
-				z.looseObject({
-					id: z.json().nullish(),
-					name: z.json().nullish(),
-					state: z.json().nullish(),
-				}),
-			)
-			.nullish(),
+		images: z.array(
+			z.looseObject({
+				id: z.string().nullish(),
+				name: z.string().nullish(),
+				state: z.string().nullish(),
+			}),
+		),
 	}),
 	'images.createImage': z.looseObject({
-		image: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				arch: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				default_bootscript: z.looseObject({ id: z.json().nullish() }).nullish(),
-				extra_volumes: z.looseObject({}).nullish(),
-				from_server: z.string().nullish(),
-				organization: z.string().nullish(),
-				public: z.boolean().nullish(),
-				root_volume: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				state: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		image: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			arch: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			default_bootscript: z.looseObject({ id: z.string().nullish() }).nullish(),
+			extra_volumes: z.looseObject({}).nullish(),
+			from_server: z.string().nullish(),
+			organization: z.string().nullish(),
+			public: z.boolean().nullish(),
+			root_volume: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			state: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'images.setImage': z.looseObject({
-		image: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				arch: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				default_bootscript: z.looseObject({ id: z.json().nullish() }).nullish(),
-				extra_volumes: z.looseObject({}).nullish(),
-				from_server: z.string().nullish(),
-				organization: z.string().nullish(),
-				public: z.boolean().nullish(),
-				root_volume: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				state: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		image: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			arch: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			default_bootscript: z.looseObject({ id: z.string().nullish() }).nullish(),
+			extra_volumes: z.looseObject({}).nullish(),
+			from_server: z.string().nullish(),
+			organization: z.string().nullish(),
+			public: z.boolean().nullish(),
+			root_volume: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			state: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'images.getImage': z.looseObject({
-		image: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				arch: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				default_bootscript: z.looseObject({ id: z.json().nullish() }).nullish(),
-				extra_volumes: z.looseObject({}).nullish(),
-				from_server: z.string().nullish(),
-				organization: z.string().nullish(),
-				public: z.boolean().nullish(),
-				root_volume: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				state: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		image: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			arch: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			default_bootscript: z.looseObject({ id: z.string().nullish() }).nullish(),
+			extra_volumes: z.looseObject({}).nullish(),
+			from_server: z.string().nullish(),
+			organization: z.string().nullish(),
+			public: z.boolean().nullish(),
+			root_volume: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			state: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'images.updateImage': z.looseObject({
-		image: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				arch: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				default_bootscript: z.looseObject({ id: z.json().nullish() }).nullish(),
-				extra_volumes: z.looseObject({}).nullish(),
-				from_server: z.string().nullish(),
-				organization: z.string().nullish(),
-				public: z.boolean().nullish(),
-				root_volume: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				state: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		image: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			arch: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			default_bootscript: z.looseObject({ id: z.string().nullish() }).nullish(),
+			extra_volumes: z.looseObject({}).nullish(),
+			from_server: z.string().nullish(),
+			organization: z.string().nullish(),
+			public: z.boolean().nullish(),
+			root_volume: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			state: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'images.deleteImage': z.null(),
 	'ips.listIps': z.looseObject({
-		ips: z
-			.array(
-				z.looseObject({
-					id: z.json().nullish(),
-					address: z.json().nullish(),
-					type: z.json().nullish(),
-					state: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'ips.createIp': z.looseObject({
-		ip: z
-			.looseObject({
+		ips: z.array(
+			z.looseObject({
 				id: z.string().nullish(),
 				address: z.string().nullish(),
-				reverse: z.string().nullish(),
-				server: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				organization: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				project: z.string().nullish(),
 				type: z.string().nullish(),
 				state: z.string().nullish(),
-				prefix: z.string().nullish(),
-				ipam_id: z.string().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+			}),
+		),
+	}),
+	'ips.createIp': z.looseObject({
+		ip: z.looseObject({
+			id: z.string().nullish(),
+			address: z.string().nullish(),
+			reverse: z.string().nullish(),
+			server: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			organization: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			project: z.string().nullish(),
+			type: z.string().nullish(),
+			state: z.string().nullish(),
+			prefix: z.string().nullish(),
+			ipam_id: z.string().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'ips.releaseIpToIpam': z.null(),
 	'ips.getIp': z.looseObject({
-		ip: z
-			.looseObject({
-				id: z.string().nullish(),
-				address: z.string().nullish(),
-				reverse: z.string().nullish(),
-				server: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				organization: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				project: z.string().nullish(),
-				type: z.string().nullish(),
-				state: z.string().nullish(),
-				prefix: z.string().nullish(),
-				ipam_id: z.string().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		ip: z.looseObject({
+			id: z.string().nullish(),
+			address: z.string().nullish(),
+			reverse: z.string().nullish(),
+			server: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			organization: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			project: z.string().nullish(),
+			type: z.string().nullish(),
+			state: z.string().nullish(),
+			prefix: z.string().nullish(),
+			ipam_id: z.string().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'ips.updateIp': z.looseObject({
-		ip: z
-			.looseObject({
-				id: z.string().nullish(),
-				address: z.string().nullish(),
-				reverse: z.string().nullish(),
-				server: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				organization: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				project: z.string().nullish(),
-				type: z.string().nullish(),
-				state: z.string().nullish(),
-				prefix: z.string().nullish(),
-				ipam_id: z.string().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		ip: z.looseObject({
+			id: z.string().nullish(),
+			address: z.string().nullish(),
+			reverse: z.string().nullish(),
+			server: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			organization: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			project: z.string().nullish(),
+			type: z.string().nullish(),
+			state: z.string().nullish(),
+			prefix: z.string().nullish(),
+			ipam_id: z.string().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'ips.deleteIp': z.null(),
 	'placementGroups.listPlacementGroups': z.looseObject({
-		placement_groups: z
-			.array(
-				z.looseObject({ id: z.json().nullish(), name: z.json().nullish() }),
-			)
-			.nullish(),
+		placement_groups: z.array(
+			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+		),
 	}),
 	'placementGroups.createPlacementGroup': z.looseObject({
-		placement_group: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				policy_mode: z.string().nullish(),
-				policy_type: z.string().nullish(),
-				policy_respected: z.boolean().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		placement_group: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			policy_mode: z.string().nullish(),
+			policy_type: z.string().nullish(),
+			policy_respected: z.boolean().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'placementGroups.getPlacementGroup': z.looseObject({
-		placement_group: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				policy_mode: z.string().nullish(),
-				policy_type: z.string().nullish(),
-				policy_respected: z.boolean().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		placement_group: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			policy_mode: z.string().nullish(),
+			policy_type: z.string().nullish(),
+			policy_respected: z.boolean().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'placementGroups.setPlacementGroup': z.looseObject({
-		placement_group: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				policy_mode: z.string().nullish(),
-				policy_type: z.string().nullish(),
-				policy_respected: z.boolean().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		placement_group: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			policy_mode: z.string().nullish(),
+			policy_type: z.string().nullish(),
+			policy_respected: z.boolean().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'placementGroups.updatePlacementGroup': z.looseObject({
-		placement_group: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				policy_mode: z.string().nullish(),
-				policy_type: z.string().nullish(),
-				policy_respected: z.boolean().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		placement_group: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			policy_mode: z.string().nullish(),
+			policy_type: z.string().nullish(),
+			policy_respected: z.boolean().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'placementGroups.deletePlacementGroup': z.null(),
 	'placementGroups.getPlacementGroupServers': z.looseObject({
-		servers: z
-			.array(
-				z.looseObject({ id: z.json().nullish(), name: z.json().nullish() }),
-			)
-			.nullish(),
+		servers: z.array(
+			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+		),
 	}),
 	'placementGroups.setPlacementGroupServers': z.looseObject({
-		servers: z
-			.array(
-				z.looseObject({ id: z.json().nullish(), name: z.json().nullish() }),
-			)
-			.nullish(),
+		servers: z.array(
+			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+		),
 	}),
 	'placementGroups.updatePlacementGroupServers': z.looseObject({
-		servers: z
-			.array(
-				z.looseObject({ id: z.json().nullish(), name: z.json().nullish() }),
-			)
-			.nullish(),
+		servers: z.array(
+			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+		),
 	}),
 	'products.listServersTypes': z.looseObject({
-		servers: z
-			.looseObject({ '<serverKey>': z.looseObject({}).nullish() })
-			.nullish(),
+		servers: z.looseObject({ '<serverKey>': z.looseObject({}).nullish() }),
 	}),
 	'products.getServerTypesAvailability': z.looseObject({
-		servers: z
-			.looseObject({ '<serverKey>': z.looseObject({}).nullish() })
-			.nullish(),
+		servers: z.looseObject({ '<serverKey>': z.looseObject({}).nullish() }),
 	}),
 	'products.listVolumesTypes': z.looseObject({
-		volumes: z
-			.looseObject({ '<volumeKey>': z.looseObject({}).nullish() })
-			.nullish(),
+		volumes: z.looseObject({ '<volumeKey>': z.looseObject({}).nullish() }),
 	}),
 	'securityGroups.listSecurityGroups': z.looseObject({
-		security_groups: z
-			.array(
-				z.looseObject({
-					id: z.json().nullish(),
-					name: z.json().nullish(),
-					state: z.json().nullish(),
-				}),
-			)
-			.nullish(),
+		security_groups: z.array(
+			z.looseObject({
+				id: z.string().nullish(),
+				name: z.string().nullish(),
+				state: z.string().nullish(),
+			}),
+		),
 	}),
 	'securityGroups.createSecurityGroup': z.looseObject({
-		security_group: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				description: z.string().nullish(),
-				enable_default_security: z.boolean().nullish(),
-				inbound_default_policy: z.string().nullish(),
-				outbound_default_policy: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				organization_default: z.boolean().nullish(),
-				project_default: z.boolean().nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				servers: z.array(z.json()).nullish(),
-				stateful: z.boolean().nullish(),
-				state: z.string().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		security_group: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+			enable_default_security: z.boolean().nullish(),
+			inbound_default_policy: z.string().nullish(),
+			outbound_default_policy: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			organization_default: z.boolean().nullish(),
+			project_default: z.boolean().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			servers: z.array(z.json()).nullish(),
+			stateful: z.boolean().nullish(),
+			state: z.string().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'securityGroups.setSecurityGroup': z.looseObject({
-		security_group: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				description: z.string().nullish(),
-				enable_default_security: z.boolean().nullish(),
-				inbound_default_policy: z.string().nullish(),
-				outbound_default_policy: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				organization_default: z.boolean().nullish(),
-				project_default: z.boolean().nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				servers: z.array(z.json()).nullish(),
-				stateful: z.boolean().nullish(),
-				state: z.string().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		security_group: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+			enable_default_security: z.boolean().nullish(),
+			inbound_default_policy: z.string().nullish(),
+			outbound_default_policy: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			organization_default: z.boolean().nullish(),
+			project_default: z.boolean().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			servers: z.array(z.json()).nullish(),
+			stateful: z.boolean().nullish(),
+			state: z.string().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'securityGroups.getSecurityGroup': z.looseObject({
-		security_group: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				description: z.string().nullish(),
-				enable_default_security: z.boolean().nullish(),
-				inbound_default_policy: z.string().nullish(),
-				outbound_default_policy: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				organization_default: z.boolean().nullish(),
-				project_default: z.boolean().nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				servers: z.array(z.json()).nullish(),
-				stateful: z.boolean().nullish(),
-				state: z.string().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		security_group: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+			enable_default_security: z.boolean().nullish(),
+			inbound_default_policy: z.string().nullish(),
+			outbound_default_policy: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			organization_default: z.boolean().nullish(),
+			project_default: z.boolean().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			servers: z.array(z.json()).nullish(),
+			stateful: z.boolean().nullish(),
+			state: z.string().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'securityGroups.updateSecurityGroup': z.looseObject({
-		security_group: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				description: z.string().nullish(),
-				enable_default_security: z.boolean().nullish(),
-				inbound_default_policy: z.string().nullish(),
-				outbound_default_policy: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				organization_default: z.boolean().nullish(),
-				project_default: z.boolean().nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				servers: z.array(z.json()).nullish(),
-				stateful: z.boolean().nullish(),
-				state: z.string().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		security_group: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+			enable_default_security: z.boolean().nullish(),
+			inbound_default_policy: z.string().nullish(),
+			outbound_default_policy: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			organization_default: z.boolean().nullish(),
+			project_default: z.boolean().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			servers: z.array(z.json()).nullish(),
+			stateful: z.boolean().nullish(),
+			state: z.string().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'securityGroups.deleteSecurityGroup': z.null(),
 	'securityGroups.listSecurityGroupRules': z.looseObject({
-		rules: z.array(z.looseObject({ id: z.json().nullish() })).nullish(),
+		rules: z.array(z.looseObject({ id: z.string().nullish() })),
 	}),
 	'securityGroups.createSecurityGroupRule': z.looseObject({
-		rule: z
-			.looseObject({
-				id: z.string().nullish(),
-				protocol: z.string().nullish(),
-				direction: z.string().nullish(),
-				action: z.string().nullish(),
-				ip_range: z.string().nullish(),
-				dest_port_from: numeric.nullish(),
-				dest_port_to: numeric.nullish(),
-				position: numeric.nullish(),
-				editable: z.boolean().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		rule: z.looseObject({
+			id: z.string().nullish(),
+			protocol: z.string().nullish(),
+			direction: z.string().nullish(),
+			action: z.string().nullish(),
+			ip_range: z.string().nullish(),
+			dest_port_from: numeric.nullish(),
+			dest_port_to: numeric.nullish(),
+			position: numeric.nullish(),
+			editable: z.boolean().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'securityGroups.setSecurityGroupRules': z.looseObject({
-		rules: z.array(z.looseObject({ id: z.json().nullish() })).nullish(),
+		rules: z.array(z.looseObject({ id: z.string().nullish() })),
 	}),
 	'securityGroups.getSecurityGroupRule': z.looseObject({
-		rule: z
-			.looseObject({
-				id: z.string().nullish(),
-				protocol: z.string().nullish(),
-				direction: z.string().nullish(),
-				action: z.string().nullish(),
-				ip_range: z.string().nullish(),
-				dest_port_from: numeric.nullish(),
-				dest_port_to: numeric.nullish(),
-				position: numeric.nullish(),
-				editable: z.boolean().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		rule: z.looseObject({
+			id: z.string().nullish(),
+			protocol: z.string().nullish(),
+			direction: z.string().nullish(),
+			action: z.string().nullish(),
+			ip_range: z.string().nullish(),
+			dest_port_from: numeric.nullish(),
+			dest_port_to: numeric.nullish(),
+			position: numeric.nullish(),
+			editable: z.boolean().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'securityGroups.setSecurityGroupRule': z.looseObject({
-		rule: z
-			.looseObject({
-				id: z.string().nullish(),
-				protocol: z.string().nullish(),
-				direction: z.string().nullish(),
-				action: z.string().nullish(),
-				ip_range: z.string().nullish(),
-				dest_port_from: numeric.nullish(),
-				dest_port_to: numeric.nullish(),
-				position: numeric.nullish(),
-				editable: z.boolean().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		rule: z.looseObject({
+			id: z.string().nullish(),
+			protocol: z.string().nullish(),
+			direction: z.string().nullish(),
+			action: z.string().nullish(),
+			ip_range: z.string().nullish(),
+			dest_port_from: numeric.nullish(),
+			dest_port_to: numeric.nullish(),
+			position: numeric.nullish(),
+			editable: z.boolean().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'securityGroups.updateSecurityGroupRule': z.looseObject({
-		rule: z
-			.looseObject({
-				id: z.string().nullish(),
-				protocol: z.string().nullish(),
-				direction: z.string().nullish(),
-				action: z.string().nullish(),
-				ip_range: z.string().nullish(),
-				dest_port_from: numeric.nullish(),
-				dest_port_to: numeric.nullish(),
-				position: numeric.nullish(),
-				editable: z.boolean().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		rule: z.looseObject({
+			id: z.string().nullish(),
+			protocol: z.string().nullish(),
+			direction: z.string().nullish(),
+			action: z.string().nullish(),
+			ip_range: z.string().nullish(),
+			dest_port_from: numeric.nullish(),
+			dest_port_to: numeric.nullish(),
+			position: numeric.nullish(),
+			editable: z.boolean().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'securityGroups.deleteSecurityGroupRule': z.null(),
 	'securityGroups.listDefaultSecurityGroupRules': z.looseObject({
-		rules: z.array(z.looseObject({ id: z.json().nullish() })).nullish(),
+		rules: z.array(z.looseObject({ id: z.string().nullish() })),
 	}),
 	'servers.list': z.looseObject({
-		servers: z
-			.array(
-				z.looseObject({
-					id: z.json().nullish(),
-					name: z.json().nullish(),
-					state: z.json().nullish(),
-				}),
-			)
-			.nullish(),
+		servers: z.array(
+			z.looseObject({
+				id: z.string().nullish(),
+				name: z.string().nullish(),
+				state: z.string().nullish(),
+			}),
+		),
 	}),
 	'servers.createServer': z.looseObject({
-		server: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				allowed_actions: z.array(z.json()).nullish(),
-				tags: z.array(z.json()).nullish(),
-				commercial_type: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				dynamic_ip_required: z.boolean().nullish(),
-				routed_ip_enabled: z.boolean().nullish(),
-				enable_ipv6: z.boolean().nullish(),
-				hostname: z.string().nullish(),
-				image: z
-					.looseObject({
-						id: z.json().nullish(),
-						name: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				protected: z.boolean().nullish(),
-				private_ip: z.string().nullish(),
-				public_ip: z
-					.looseObject({
-						id: z.json().nullish(),
-						address: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				public_ips: z.array(z.json()).nullish(),
-				mac_address: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				state: z.string().nullish(),
-				location: z.looseObject({}).nullish(),
-				ipv6: z.looseObject({ address: z.json().nullish() }).nullish(),
-				boot_type: z.string().nullish(),
-				volumes: z.looseObject({}).nullish(),
-				security_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				maintenances: z.array(z.json()).nullish(),
-				state_detail: z.string().nullish(),
-				arch: z.string().nullish(),
-				placement_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				private_nics: z.array(z.json()).nullish(),
-				zone: z.string().nullish(),
-				admin_password_encryption_ssh_key_id: z.string().nullish(),
-				admin_password_encrypted_value: z.string().nullish(),
-				filesystems: z.array(z.json()).nullish(),
-				end_of_service: z.boolean().nullish(),
-				dns: z.string().nullish(),
-			})
-			.nullish(),
+		server: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			allowed_actions: z.array(z.string()).nullish(),
+			tags: z.array(z.string()).nullish(),
+			commercial_type: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			dynamic_ip_required: z.boolean().nullish(),
+			routed_ip_enabled: z.boolean().nullish(),
+			enable_ipv6: z.boolean().nullish(),
+			hostname: z.string().nullish(),
+			image: z
+				.looseObject({
+					id: z.string().nullish(),
+					name: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			protected: z.boolean().nullish(),
+			private_ip: z.string().nullish(),
+			public_ip: z
+				.looseObject({
+					id: z.string().nullish(),
+					address: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			public_ips: z.array(z.json()).nullish(),
+			mac_address: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			state: z.string().nullish(),
+			location: z.looseObject({}).nullish(),
+			ipv6: z.looseObject({ address: z.string().nullish() }).nullish(),
+			boot_type: z.string().nullish(),
+			volumes: z.looseObject({}).nullish(),
+			security_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			maintenances: z.array(z.json()).nullish(),
+			state_detail: z.string().nullish(),
+			arch: z.string().nullish(),
+			placement_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			private_nics: z.array(z.json()).nullish(),
+			zone: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			filesystems: z.array(z.json()).nullish(),
+			end_of_service: z.boolean().nullish(),
+			dns: z.string().nullish(),
+		}),
 	}),
 	'servers.getServer': z.looseObject({
-		server: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				allowed_actions: z.array(z.json()).nullish(),
-				tags: z.array(z.json()).nullish(),
-				commercial_type: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				dynamic_ip_required: z.boolean().nullish(),
-				routed_ip_enabled: z.boolean().nullish(),
-				enable_ipv6: z.boolean().nullish(),
-				hostname: z.string().nullish(),
-				image: z
-					.looseObject({
-						id: z.json().nullish(),
-						name: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				protected: z.boolean().nullish(),
-				private_ip: z.string().nullish(),
-				public_ip: z
-					.looseObject({
-						id: z.json().nullish(),
-						address: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				public_ips: z.array(z.json()).nullish(),
-				mac_address: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				state: z.string().nullish(),
-				location: z.looseObject({}).nullish(),
-				ipv6: z.looseObject({ address: z.json().nullish() }).nullish(),
-				boot_type: z.string().nullish(),
-				volumes: z.looseObject({}).nullish(),
-				security_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				maintenances: z.array(z.json()).nullish(),
-				state_detail: z.string().nullish(),
-				arch: z.string().nullish(),
-				placement_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				private_nics: z.array(z.json()).nullish(),
-				zone: z.string().nullish(),
-				admin_password_encryption_ssh_key_id: z.string().nullish(),
-				admin_password_encrypted_value: z.string().nullish(),
-				filesystems: z.array(z.json()).nullish(),
-				end_of_service: z.boolean().nullish(),
-				dns: z.string().nullish(),
-			})
-			.nullish(),
+		server: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			allowed_actions: z.array(z.string()).nullish(),
+			tags: z.array(z.string()).nullish(),
+			commercial_type: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			dynamic_ip_required: z.boolean().nullish(),
+			routed_ip_enabled: z.boolean().nullish(),
+			enable_ipv6: z.boolean().nullish(),
+			hostname: z.string().nullish(),
+			image: z
+				.looseObject({
+					id: z.string().nullish(),
+					name: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			protected: z.boolean().nullish(),
+			private_ip: z.string().nullish(),
+			public_ip: z
+				.looseObject({
+					id: z.string().nullish(),
+					address: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			public_ips: z.array(z.json()).nullish(),
+			mac_address: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			state: z.string().nullish(),
+			location: z.looseObject({}).nullish(),
+			ipv6: z.looseObject({ address: z.string().nullish() }).nullish(),
+			boot_type: z.string().nullish(),
+			volumes: z.looseObject({}).nullish(),
+			security_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			maintenances: z.array(z.json()).nullish(),
+			state_detail: z.string().nullish(),
+			arch: z.string().nullish(),
+			placement_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			private_nics: z.array(z.json()).nullish(),
+			zone: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			filesystems: z.array(z.json()).nullish(),
+			end_of_service: z.boolean().nullish(),
+			dns: z.string().nullish(),
+		}),
 	}),
 	'servers.updateServer': z.looseObject({
-		server: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				allowed_actions: z.array(z.json()).nullish(),
-				tags: z.array(z.json()).nullish(),
-				commercial_type: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				dynamic_ip_required: z.boolean().nullish(),
-				routed_ip_enabled: z.boolean().nullish(),
-				enable_ipv6: z.boolean().nullish(),
-				hostname: z.string().nullish(),
-				image: z
-					.looseObject({
-						id: z.json().nullish(),
-						name: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				protected: z.boolean().nullish(),
-				private_ip: z.string().nullish(),
-				public_ip: z
-					.looseObject({
-						id: z.json().nullish(),
-						address: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				public_ips: z.array(z.json()).nullish(),
-				mac_address: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				state: z.string().nullish(),
-				location: z.looseObject({}).nullish(),
-				ipv6: z.looseObject({ address: z.json().nullish() }).nullish(),
-				boot_type: z.string().nullish(),
-				volumes: z.looseObject({}).nullish(),
-				security_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				maintenances: z.array(z.json()).nullish(),
-				state_detail: z.string().nullish(),
-				arch: z.string().nullish(),
-				placement_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				private_nics: z.array(z.json()).nullish(),
-				zone: z.string().nullish(),
-				admin_password_encryption_ssh_key_id: z.string().nullish(),
-				admin_password_encrypted_value: z.string().nullish(),
-				filesystems: z.array(z.json()).nullish(),
-				end_of_service: z.boolean().nullish(),
-				dns: z.string().nullish(),
-			})
-			.nullish(),
+		server: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			allowed_actions: z.array(z.string()).nullish(),
+			tags: z.array(z.string()).nullish(),
+			commercial_type: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			dynamic_ip_required: z.boolean().nullish(),
+			routed_ip_enabled: z.boolean().nullish(),
+			enable_ipv6: z.boolean().nullish(),
+			hostname: z.string().nullish(),
+			image: z
+				.looseObject({
+					id: z.string().nullish(),
+					name: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			protected: z.boolean().nullish(),
+			private_ip: z.string().nullish(),
+			public_ip: z
+				.looseObject({
+					id: z.string().nullish(),
+					address: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			public_ips: z.array(z.json()).nullish(),
+			mac_address: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			state: z.string().nullish(),
+			location: z.looseObject({}).nullish(),
+			ipv6: z.looseObject({ address: z.string().nullish() }).nullish(),
+			boot_type: z.string().nullish(),
+			volumes: z.looseObject({}).nullish(),
+			security_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			maintenances: z.array(z.json()).nullish(),
+			state_detail: z.string().nullish(),
+			arch: z.string().nullish(),
+			placement_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			private_nics: z.array(z.json()).nullish(),
+			zone: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			filesystems: z.array(z.json()).nullish(),
+			end_of_service: z.boolean().nullish(),
+			dns: z.string().nullish(),
+		}),
 	}),
 	'servers.deleteServer': z.null(),
-	'servers.listServerActions': z.looseObject({
-		actions: z.array(z.string()).nullish(),
-	}),
+	'servers.listServerActions': z.looseObject({ actions: z.array(z.string()) }),
 	'servers.serverAction': z.looseObject({
-		task: z
-			.looseObject({
-				id: z.string().nullish(),
-				description: z.string().nullish(),
-				progress: numeric.nullish(),
-				started_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				status: z.string().nullish(),
-				href_from: z.string().nullish(),
-				href_result: z.string().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		task: z.looseObject({
+			id: z.string().nullish(),
+			description: z.string().nullish(),
+			progress: numeric.nullish(),
+			started_at: z.string().nullish(),
+			terminated_at: z.string().nullish(),
+			status: z.string().nullish(),
+			href_from: z.string().nullish(),
+			href_result: z.string().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'servers.attachServerFileSystem': z.looseObject({
-		server: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				allowed_actions: z.array(z.json()).nullish(),
-				tags: z.array(z.json()).nullish(),
-				commercial_type: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				dynamic_ip_required: z.boolean().nullish(),
-				routed_ip_enabled: z.boolean().nullish(),
-				enable_ipv6: z.boolean().nullish(),
-				hostname: z.string().nullish(),
-				image: z
-					.looseObject({
-						id: z.json().nullish(),
-						name: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				protected: z.boolean().nullish(),
-				private_ip: z.string().nullish(),
-				public_ip: z
-					.looseObject({
-						id: z.json().nullish(),
-						address: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				public_ips: z.array(z.json()).nullish(),
-				mac_address: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				state: z.string().nullish(),
-				location: z.looseObject({}).nullish(),
-				ipv6: z.looseObject({ address: z.json().nullish() }).nullish(),
-				boot_type: z.string().nullish(),
-				volumes: z.looseObject({}).nullish(),
-				security_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				maintenances: z.array(z.json()).nullish(),
-				state_detail: z.string().nullish(),
-				arch: z.string().nullish(),
-				placement_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				private_nics: z.array(z.json()).nullish(),
-				zone: z.string().nullish(),
-				admin_password_encryption_ssh_key_id: z.string().nullish(),
-				admin_password_encrypted_value: z.string().nullish(),
-				filesystems: z.array(z.json()).nullish(),
-				end_of_service: z.boolean().nullish(),
-				dns: z.string().nullish(),
-			})
-			.nullish(),
+		server: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			allowed_actions: z.array(z.string()).nullish(),
+			tags: z.array(z.string()).nullish(),
+			commercial_type: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			dynamic_ip_required: z.boolean().nullish(),
+			routed_ip_enabled: z.boolean().nullish(),
+			enable_ipv6: z.boolean().nullish(),
+			hostname: z.string().nullish(),
+			image: z
+				.looseObject({
+					id: z.string().nullish(),
+					name: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			protected: z.boolean().nullish(),
+			private_ip: z.string().nullish(),
+			public_ip: z
+				.looseObject({
+					id: z.string().nullish(),
+					address: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			public_ips: z.array(z.json()).nullish(),
+			mac_address: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			state: z.string().nullish(),
+			location: z.looseObject({}).nullish(),
+			ipv6: z.looseObject({ address: z.string().nullish() }).nullish(),
+			boot_type: z.string().nullish(),
+			volumes: z.looseObject({}).nullish(),
+			security_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			maintenances: z.array(z.json()).nullish(),
+			state_detail: z.string().nullish(),
+			arch: z.string().nullish(),
+			placement_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			private_nics: z.array(z.json()).nullish(),
+			zone: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			filesystems: z.array(z.json()).nullish(),
+			end_of_service: z.boolean().nullish(),
+			dns: z.string().nullish(),
+		}),
 	}),
 	'servers.attachServerVolume': z.looseObject({
-		server: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				allowed_actions: z.array(z.json()).nullish(),
-				tags: z.array(z.json()).nullish(),
-				commercial_type: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				dynamic_ip_required: z.boolean().nullish(),
-				routed_ip_enabled: z.boolean().nullish(),
-				enable_ipv6: z.boolean().nullish(),
-				hostname: z.string().nullish(),
-				image: z
-					.looseObject({
-						id: z.json().nullish(),
-						name: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				protected: z.boolean().nullish(),
-				private_ip: z.string().nullish(),
-				public_ip: z
-					.looseObject({
-						id: z.json().nullish(),
-						address: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				public_ips: z.array(z.json()).nullish(),
-				mac_address: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				state: z.string().nullish(),
-				location: z.looseObject({}).nullish(),
-				ipv6: z.looseObject({ address: z.json().nullish() }).nullish(),
-				boot_type: z.string().nullish(),
-				volumes: z.looseObject({}).nullish(),
-				security_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				maintenances: z.array(z.json()).nullish(),
-				state_detail: z.string().nullish(),
-				arch: z.string().nullish(),
-				placement_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				private_nics: z.array(z.json()).nullish(),
-				zone: z.string().nullish(),
-				admin_password_encryption_ssh_key_id: z.string().nullish(),
-				admin_password_encrypted_value: z.string().nullish(),
-				filesystems: z.array(z.json()).nullish(),
-				end_of_service: z.boolean().nullish(),
-				dns: z.string().nullish(),
-			})
-			.nullish(),
+		server: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			allowed_actions: z.array(z.string()).nullish(),
+			tags: z.array(z.string()).nullish(),
+			commercial_type: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			dynamic_ip_required: z.boolean().nullish(),
+			routed_ip_enabled: z.boolean().nullish(),
+			enable_ipv6: z.boolean().nullish(),
+			hostname: z.string().nullish(),
+			image: z
+				.looseObject({
+					id: z.string().nullish(),
+					name: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			protected: z.boolean().nullish(),
+			private_ip: z.string().nullish(),
+			public_ip: z
+				.looseObject({
+					id: z.string().nullish(),
+					address: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			public_ips: z.array(z.json()).nullish(),
+			mac_address: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			state: z.string().nullish(),
+			location: z.looseObject({}).nullish(),
+			ipv6: z.looseObject({ address: z.string().nullish() }).nullish(),
+			boot_type: z.string().nullish(),
+			volumes: z.looseObject({}).nullish(),
+			security_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			maintenances: z.array(z.json()).nullish(),
+			state_detail: z.string().nullish(),
+			arch: z.string().nullish(),
+			placement_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			private_nics: z.array(z.json()).nullish(),
+			zone: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			filesystems: z.array(z.json()).nullish(),
+			end_of_service: z.boolean().nullish(),
+			dns: z.string().nullish(),
+		}),
 	}),
 	'servers.getServerCompatibleTypes': z.looseObject({
-		compatible_types: z.array(z.string()).nullish(),
+		compatible_types: z.array(z.string()),
 	}),
 	'servers.detachServerFileSystem': z.looseObject({
-		server: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				allowed_actions: z.array(z.json()).nullish(),
-				tags: z.array(z.json()).nullish(),
-				commercial_type: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				dynamic_ip_required: z.boolean().nullish(),
-				routed_ip_enabled: z.boolean().nullish(),
-				enable_ipv6: z.boolean().nullish(),
-				hostname: z.string().nullish(),
-				image: z
-					.looseObject({
-						id: z.json().nullish(),
-						name: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				protected: z.boolean().nullish(),
-				private_ip: z.string().nullish(),
-				public_ip: z
-					.looseObject({
-						id: z.json().nullish(),
-						address: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				public_ips: z.array(z.json()).nullish(),
-				mac_address: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				state: z.string().nullish(),
-				location: z.looseObject({}).nullish(),
-				ipv6: z.looseObject({ address: z.json().nullish() }).nullish(),
-				boot_type: z.string().nullish(),
-				volumes: z.looseObject({}).nullish(),
-				security_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				maintenances: z.array(z.json()).nullish(),
-				state_detail: z.string().nullish(),
-				arch: z.string().nullish(),
-				placement_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				private_nics: z.array(z.json()).nullish(),
-				zone: z.string().nullish(),
-				admin_password_encryption_ssh_key_id: z.string().nullish(),
-				admin_password_encrypted_value: z.string().nullish(),
-				filesystems: z.array(z.json()).nullish(),
-				end_of_service: z.boolean().nullish(),
-				dns: z.string().nullish(),
-			})
-			.nullish(),
+		server: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			allowed_actions: z.array(z.string()).nullish(),
+			tags: z.array(z.string()).nullish(),
+			commercial_type: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			dynamic_ip_required: z.boolean().nullish(),
+			routed_ip_enabled: z.boolean().nullish(),
+			enable_ipv6: z.boolean().nullish(),
+			hostname: z.string().nullish(),
+			image: z
+				.looseObject({
+					id: z.string().nullish(),
+					name: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			protected: z.boolean().nullish(),
+			private_ip: z.string().nullish(),
+			public_ip: z
+				.looseObject({
+					id: z.string().nullish(),
+					address: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			public_ips: z.array(z.json()).nullish(),
+			mac_address: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			state: z.string().nullish(),
+			location: z.looseObject({}).nullish(),
+			ipv6: z.looseObject({ address: z.string().nullish() }).nullish(),
+			boot_type: z.string().nullish(),
+			volumes: z.looseObject({}).nullish(),
+			security_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			maintenances: z.array(z.json()).nullish(),
+			state_detail: z.string().nullish(),
+			arch: z.string().nullish(),
+			placement_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			private_nics: z.array(z.json()).nullish(),
+			zone: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			filesystems: z.array(z.json()).nullish(),
+			end_of_service: z.boolean().nullish(),
+			dns: z.string().nullish(),
+		}),
 	}),
 	'servers.detachServerVolume': z.looseObject({
-		server: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				allowed_actions: z.array(z.json()).nullish(),
-				tags: z.array(z.json()).nullish(),
-				commercial_type: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				dynamic_ip_required: z.boolean().nullish(),
-				routed_ip_enabled: z.boolean().nullish(),
-				enable_ipv6: z.boolean().nullish(),
-				hostname: z.string().nullish(),
-				image: z
-					.looseObject({
-						id: z.json().nullish(),
-						name: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				protected: z.boolean().nullish(),
-				private_ip: z.string().nullish(),
-				public_ip: z
-					.looseObject({
-						id: z.json().nullish(),
-						address: z.json().nullish(),
-						state: z.json().nullish(),
-					})
-					.nullish(),
-				public_ips: z.array(z.json()).nullish(),
-				mac_address: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				state: z.string().nullish(),
-				location: z.looseObject({}).nullish(),
-				ipv6: z.looseObject({ address: z.json().nullish() }).nullish(),
-				boot_type: z.string().nullish(),
-				volumes: z.looseObject({}).nullish(),
-				security_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				maintenances: z.array(z.json()).nullish(),
-				state_detail: z.string().nullish(),
-				arch: z.string().nullish(),
-				placement_group: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				private_nics: z.array(z.json()).nullish(),
-				zone: z.string().nullish(),
-				admin_password_encryption_ssh_key_id: z.string().nullish(),
-				admin_password_encrypted_value: z.string().nullish(),
-				filesystems: z.array(z.json()).nullish(),
-				end_of_service: z.boolean().nullish(),
-				dns: z.string().nullish(),
-			})
-			.nullish(),
+		server: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			allowed_actions: z.array(z.string()).nullish(),
+			tags: z.array(z.string()).nullish(),
+			commercial_type: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			dynamic_ip_required: z.boolean().nullish(),
+			routed_ip_enabled: z.boolean().nullish(),
+			enable_ipv6: z.boolean().nullish(),
+			hostname: z.string().nullish(),
+			image: z
+				.looseObject({
+					id: z.string().nullish(),
+					name: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			protected: z.boolean().nullish(),
+			private_ip: z.string().nullish(),
+			public_ip: z
+				.looseObject({
+					id: z.string().nullish(),
+					address: z.string().nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+			public_ips: z.array(z.json()).nullish(),
+			mac_address: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			state: z.string().nullish(),
+			location: z.looseObject({}).nullish(),
+			ipv6: z.looseObject({ address: z.string().nullish() }).nullish(),
+			boot_type: z.string().nullish(),
+			volumes: z.looseObject({}).nullish(),
+			security_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			maintenances: z.array(z.json()).nullish(),
+			state_detail: z.string().nullish(),
+			arch: z.string().nullish(),
+			placement_group: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			private_nics: z.array(z.json()).nullish(),
+			zone: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			filesystems: z.array(z.json()).nullish(),
+			end_of_service: z.boolean().nullish(),
+			dns: z.string().nullish(),
+		}),
 	}),
 	'servers.listPrivateNICs': z.looseObject({
-		private_nics: z
-			.array(
-				z.looseObject({ id: z.json().nullish(), state: z.json().nullish() }),
-			)
-			.nullish(),
+		private_nics: z.array(
+			z.looseObject({ id: z.string().nullish(), state: z.string().nullish() }),
+		),
 		total_count: numeric.nullish(),
 	}),
 	'servers.createPrivateNIC': z.looseObject({
-		private_nic: z
-			.looseObject({
-				id: z.string().nullish(),
-				server_id: z.string().nullish(),
-				private_network_id: z.string().nullish(),
-				mac_address: z.string().nullish(),
-				state: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				creation_date: z.string().nullish(),
-				zone: z.string().nullish(),
-				ipam_ip_ids: z.array(z.json()).nullish(),
-			})
-			.nullish(),
+		private_nic: z.looseObject({
+			id: z.string().nullish(),
+			server_id: z.string().nullish(),
+			private_network_id: z.string().nullish(),
+			mac_address: z.string().nullish(),
+			state: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			creation_date: z.string().nullish(),
+			zone: z.string().nullish(),
+			ipam_ip_ids: z.array(z.string()).nullish(),
+		}),
 	}),
 	'servers.getPrivateNIC': z.looseObject({
-		private_nic: z
-			.looseObject({
-				id: z.string().nullish(),
-				server_id: z.string().nullish(),
-				private_network_id: z.string().nullish(),
-				mac_address: z.string().nullish(),
-				state: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				creation_date: z.string().nullish(),
-				zone: z.string().nullish(),
-				ipam_ip_ids: z.array(z.json()).nullish(),
-			})
-			.nullish(),
+		private_nic: z.looseObject({
+			id: z.string().nullish(),
+			server_id: z.string().nullish(),
+			private_network_id: z.string().nullish(),
+			mac_address: z.string().nullish(),
+			state: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			creation_date: z.string().nullish(),
+			zone: z.string().nullish(),
+			ipam_ip_ids: z.array(z.string()).nullish(),
+		}),
 	}),
 	'servers.updatePrivateNIC': z.looseObject({
 		id: z.string(),
@@ -1869,36 +1776,32 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'servers.deletePrivateNIC': z.null(),
 	'snapshots.listSnapshots': z.looseObject({
-		snapshots: z
-			.array(
-				z.looseObject({
-					id: z.json().nullish(),
-					name: z.json().nullish(),
-					state: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'snapshots.createSnapshot': z.looseObject({
-		snapshot: z
-			.looseObject({
+		snapshots: z.array(
+			z.looseObject({
 				id: z.string().nullish(),
 				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				volume_type: z.string().nullish(),
-				size: numeric.nullish(),
 				state: z.string().nullish(),
-				base_volume: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				zone: z.string().nullish(),
-				error_reason: z.string().nullish(),
-			})
-			.nullish(),
+			}),
+		),
+	}),
+	'snapshots.createSnapshot': z.looseObject({
+		snapshot: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			volume_type: z.string().nullish(),
+			size: numeric.nullish(),
+			state: z.string().nullish(),
+			base_volume: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			zone: z.string().nullish(),
+			error_reason: z.string().nullish(),
+		}),
 		task: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -1914,178 +1817,160 @@ export const scalewayEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'snapshots.getSnapshot': z.looseObject({
-		snapshot: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				volume_type: z.string().nullish(),
-				size: numeric.nullish(),
-				state: z.string().nullish(),
-				base_volume: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				zone: z.string().nullish(),
-				error_reason: z.string().nullish(),
-			})
-			.nullish(),
+		snapshot: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			volume_type: z.string().nullish(),
+			size: numeric.nullish(),
+			state: z.string().nullish(),
+			base_volume: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			zone: z.string().nullish(),
+			error_reason: z.string().nullish(),
+		}),
 	}),
 	'snapshots.setSnapshot': z.looseObject({
-		snapshot: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				volume_type: z.string().nullish(),
-				size: numeric.nullish(),
-				state: z.string().nullish(),
-				base_volume: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				zone: z.string().nullish(),
-				error_reason: z.string().nullish(),
-			})
-			.nullish(),
+		snapshot: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			volume_type: z.string().nullish(),
+			size: numeric.nullish(),
+			state: z.string().nullish(),
+			base_volume: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			zone: z.string().nullish(),
+			error_reason: z.string().nullish(),
+		}),
 	}),
 	'snapshots.updateSnapshot': z.looseObject({
-		snapshot: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				volume_type: z.string().nullish(),
-				size: numeric.nullish(),
-				state: z.string().nullish(),
-				base_volume: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				zone: z.string().nullish(),
-				error_reason: z.string().nullish(),
-			})
-			.nullish(),
+		snapshot: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			volume_type: z.string().nullish(),
+			size: numeric.nullish(),
+			state: z.string().nullish(),
+			base_volume: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			zone: z.string().nullish(),
+			error_reason: z.string().nullish(),
+		}),
 	}),
 	'snapshots.deleteSnapshot': z.null(),
 	'snapshots.exportSnapshot': z.looseObject({
-		task: z
-			.looseObject({
-				id: z.string().nullish(),
-				description: z.string().nullish(),
-				progress: numeric.nullish(),
-				started_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				status: z.string().nullish(),
-				href_from: z.string().nullish(),
-				href_result: z.string().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		task: z.looseObject({
+			id: z.string().nullish(),
+			description: z.string().nullish(),
+			progress: numeric.nullish(),
+			started_at: z.string().nullish(),
+			terminated_at: z.string().nullish(),
+			status: z.string().nullish(),
+			href_from: z.string().nullish(),
+			href_result: z.string().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'volumes.listVolumes': z.looseObject({
-		volumes: z
-			.array(
-				z.looseObject({
-					id: z.json().nullish(),
-					name: z.json().nullish(),
-					state: z.json().nullish(),
-				}),
-			)
-			.nullish(),
+		volumes: z.array(
+			z.looseObject({
+				id: z.string().nullish(),
+				name: z.string().nullish(),
+				state: z.string().nullish(),
+			}),
+		),
 	}),
 	'volumes.createVolume': z.looseObject({
-		volume: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				export_uri: z.string().nullish(),
-				size: numeric.nullish(),
-				volume_type: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				server: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				state: z.string().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		volume: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			export_uri: z.string().nullish(),
+			size: numeric.nullish(),
+			volume_type: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			server: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			state: z.string().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'volumes.setVolume': z.looseObject({
-		volume: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				export_uri: z.string().nullish(),
-				size: numeric.nullish(),
-				volume_type: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				server: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				state: z.string().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		volume: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			export_uri: z.string().nullish(),
+			size: numeric.nullish(),
+			volume_type: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			server: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			state: z.string().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'volumes.getVolume': z.looseObject({
-		volume: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				export_uri: z.string().nullish(),
-				size: numeric.nullish(),
-				volume_type: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				server: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				state: z.string().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		volume: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			export_uri: z.string().nullish(),
+			size: numeric.nullish(),
+			volume_type: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			server: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			state: z.string().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'volumes.updateVolume': z.looseObject({
-		volume: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				export_uri: z.string().nullish(),
-				size: numeric.nullish(),
-				volume_type: z.string().nullish(),
-				creation_date: z.string().nullish(),
-				modification_date: z.string().nullish(),
-				organization: z.string().nullish(),
-				project: z.string().nullish(),
-				tags: z.array(z.json()).nullish(),
-				server: z
-					.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
-					.nullish(),
-				state: z.string().nullish(),
-				zone: z.string().nullish(),
-			})
-			.nullish(),
+		volume: z.looseObject({
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			export_uri: z.string().nullish(),
+			size: numeric.nullish(),
+			volume_type: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			server: z
+				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			state: z.string().nullish(),
+			zone: z.string().nullish(),
+		}),
 	}),
 	'volumes.deleteVolume': z.null(),
 };
