@@ -6,7 +6,9 @@ const pathId = z
 	.trim()
 	.min(1)
 	.max(512)
-	.refine((s) => s !== '.' && s !== '..' && !/[\\/?#%\u0000-\u001f]/.test(s));
+	.refine(
+		(s) => s !== '.' && s !== '..' && !/[\\/\u0000-\u001f\u007f]/.test(s),
+	);
 const numeric = z.union([
 	z.number(),
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
@@ -40,27 +42,26 @@ export const scalewayEndpointInputSchemas = {
 			root_volume: z.string(),
 			arch: z.enum(['unknown_arch', 'x86_64', 'arm', 'arm64']),
 			extra_volumes: z
-				.strictObject({
-					'<extra_volumeKey>': z
-						.strictObject({
-							id: z.string().optional(),
-							name: z.string().optional(),
-							size: z.number().int().optional(),
-							volume_type: z
-								.enum([
-									'l_ssd',
-									'b_ssd',
-									'unified',
-									'scratch',
-									'sbs_volume',
-									'sbs_snapshot',
-								])
-								.optional(),
-							organization: z.string().optional(),
-							project: z.string().optional(),
-						})
-						.optional(),
-				})
+				.record(
+					z.string(),
+					z.strictObject({
+						id: z.string().optional(),
+						name: z.string().optional(),
+						size: z.number().int().optional(),
+						volume_type: z
+							.enum([
+								'l_ssd',
+								'b_ssd',
+								'unified',
+								'scratch',
+								'sbs_volume',
+								'sbs_snapshot',
+							])
+							.optional(),
+						organization: z.string().optional(),
+						project: z.string().optional(),
+					}),
+				)
 				.optional(),
 			organization: z.string().optional(),
 			project: z.string().optional(),
@@ -95,50 +96,49 @@ export const scalewayEndpointInputSchemas = {
 				})
 				.optional(),
 			extra_volumes: z
-				.strictObject({
-					'<extra_volumeKey>': z
-						.strictObject({
-							id: z.string().optional(),
-							name: z.string().optional(),
-							export_uri: z.string().optional(),
-							size: z.number().int().optional(),
-							volume_type: z
-								.enum([
-									'l_ssd',
-									'b_ssd',
-									'unified',
-									'scratch',
-									'sbs_volume',
-									'sbs_snapshot',
-								])
-								.optional(),
-							creation_date: z.string().optional(),
-							modification_date: z.string().optional(),
-							organization: z.string().optional(),
-							project: z.string().optional(),
-							tags: z.array(z.string()).optional(),
-							server: z
-								.strictObject({
-									id: z.string().optional(),
-									name: z.string().optional(),
-								})
-								.optional(),
-							state: z
-								.enum([
-									'available',
-									'snapshotting',
-									'fetching',
-									'saving',
-									'attaching',
-									'resizing',
-									'hotsyncing',
-									'error',
-								])
-								.optional(),
-							zone: z.string().optional(),
-						})
-						.optional(),
-				})
+				.record(
+					z.string(),
+					z.strictObject({
+						id: z.string().optional(),
+						name: z.string().optional(),
+						export_uri: z.string().optional(),
+						size: z.number().int().optional(),
+						volume_type: z
+							.enum([
+								'l_ssd',
+								'b_ssd',
+								'unified',
+								'scratch',
+								'sbs_volume',
+								'sbs_snapshot',
+							])
+							.optional(),
+						creation_date: z.string().optional(),
+						modification_date: z.string().optional(),
+						organization: z.string().optional(),
+						project: z.string().optional(),
+						tags: z.array(z.string()).optional(),
+						server: z
+							.strictObject({
+								id: z.string().optional(),
+								name: z.string().optional(),
+							})
+							.optional(),
+						state: z
+							.enum([
+								'available',
+								'snapshotting',
+								'fetching',
+								'saving',
+								'attaching',
+								'resizing',
+								'hotsyncing',
+								'error',
+							])
+							.optional(),
+						zone: z.string().optional(),
+					}),
+				)
 				.optional(),
 			from_server: z.string().optional(),
 			organization: z.string().optional(),
@@ -173,9 +173,7 @@ export const scalewayEndpointInputSchemas = {
 			name: z.string().optional(),
 			arch: z.enum(['unknown_arch', 'x86_64', 'arm', 'arm64']).optional(),
 			extra_volumes: z
-				.strictObject({
-					'<extra_volumeKey>': z.strictObject({ id: z.string() }).optional(),
-				})
+				.record(z.string(), z.strictObject({ id: z.string() }))
 				.optional(),
 			tags: z.array(z.json()).optional(),
 			public: z.boolean().optional(),
@@ -529,29 +527,28 @@ export const scalewayEndpointInputSchemas = {
 			commercial_type: z.string(),
 			image: z.string().optional(),
 			volumes: z
-				.strictObject({
-					'<volumeKey>': z
-						.strictObject({
-							id: z.string().optional(),
-							boot: z.boolean().optional(),
-							name: z.string().optional(),
-							size: z.number().int().optional(),
-							volume_type: z
-								.enum([
-									'l_ssd',
-									'b_ssd',
-									'unified',
-									'scratch',
-									'sbs_volume',
-									'sbs_snapshot',
-								])
-								.optional(),
-							base_snapshot: z.string().optional(),
-							organization: z.string().optional(),
-							project: z.string().optional(),
-						})
-						.optional(),
-				})
+				.record(
+					z.string(),
+					z.strictObject({
+						id: z.string().optional(),
+						boot: z.boolean().optional(),
+						name: z.string().optional(),
+						size: z.number().int().optional(),
+						volume_type: z
+							.enum([
+								'l_ssd',
+								'b_ssd',
+								'unified',
+								'scratch',
+								'sbs_volume',
+								'sbs_snapshot',
+							])
+							.optional(),
+						base_snapshot: z.string().optional(),
+						organization: z.string().optional(),
+						project: z.string().optional(),
+					}),
+				)
 				.optional(),
 			enable_ipv6: z.boolean().optional(),
 			public_ip: z.string().optional(),
@@ -575,29 +572,28 @@ export const scalewayEndpointInputSchemas = {
 			boot_type: z.enum(['local', 'bootscript', 'rescue']).optional(),
 			tags: z.array(z.json()).optional(),
 			volumes: z
-				.strictObject({
-					'<volumeKey>': z
-						.strictObject({
-							id: z.string().optional(),
-							boot: z.boolean().optional(),
-							name: z.string().optional(),
-							size: z.number().int().optional(),
-							volume_type: z
-								.enum([
-									'l_ssd',
-									'b_ssd',
-									'unified',
-									'scratch',
-									'sbs_volume',
-									'sbs_snapshot',
-								])
-								.optional(),
-							base_snapshot: z.string().optional(),
-							organization: z.string().optional(),
-							project: z.string().optional(),
-						})
-						.optional(),
-				})
+				.record(
+					z.string(),
+					z.strictObject({
+						id: z.string().optional(),
+						boot: z.boolean().optional(),
+						name: z.string().optional(),
+						size: z.number().int().optional(),
+						volume_type: z
+							.enum([
+								'l_ssd',
+								'b_ssd',
+								'unified',
+								'scratch',
+								'sbs_volume',
+								'sbs_snapshot',
+							])
+							.optional(),
+						base_snapshot: z.string().optional(),
+						organization: z.string().optional(),
+						project: z.string().optional(),
+					}),
+				)
 				.optional(),
 			dynamic_ip_required: z.boolean().optional(),
 			routed_ip_enabled: z.boolean().optional(),
@@ -638,15 +634,14 @@ export const scalewayEndpointInputSchemas = {
 				.optional(),
 			name: z.string().optional(),
 			volumes: z
-				.strictObject({
-					'<volumeKey>': z
-						.strictObject({
-							volume_type: z
-								.enum(['unknown_volume_type', 'l_ssd', 'b_ssd', 'unified'])
-								.optional(),
-						})
-						.optional(),
-				})
+				.record(
+					z.string(),
+					z.strictObject({
+						volume_type: z
+							.enum(['unknown_volume_type', 'l_ssd', 'b_ssd', 'unified'])
+							.optional(),
+					}),
+				)
 				.optional(),
 			disable_ipv6: z.boolean().optional(),
 		}),
@@ -1151,13 +1146,13 @@ export const scalewayEndpointOutputSchemas = {
 		),
 	}),
 	'products.listServersTypes': z.looseObject({
-		servers: z.looseObject({ '<serverKey>': z.looseObject({}).nullish() }),
+		servers: z.record(z.string(), z.looseObject({})),
 	}),
 	'products.getServerTypesAvailability': z.looseObject({
-		servers: z.looseObject({ '<serverKey>': z.looseObject({}).nullish() }),
+		servers: z.record(z.string(), z.looseObject({})),
 	}),
 	'products.listVolumesTypes': z.looseObject({
-		volumes: z.looseObject({ '<volumeKey>': z.looseObject({}).nullish() }),
+		volumes: z.record(z.string(), z.looseObject({})),
 	}),
 	'securityGroups.listSecurityGroups': z.looseObject({
 		security_groups: z.array(

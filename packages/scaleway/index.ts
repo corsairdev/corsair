@@ -101,7 +101,8 @@ export function scaleway<const T extends ScalewayPluginOptions>(
 			const key =
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key?.trim() : undefined);
-			if (!key) throw new AuthMissingError('scaleway', 'api_key');
+			if (!key || /[^\x21-\x7e]/.test(key))
+				throw new AuthMissingError('scaleway', 'api_key');
 			return key;
 		},
 	};

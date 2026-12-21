@@ -151,10 +151,64 @@ it('rejects empty reads and removes nested credentials', async () => {
 	const item = Array.isArray(data) ? data[0] : data;
 	if (item && typeof item === 'object')
 		Object.assign(item, {
+			labels: { env: 'prod', token: 'label' },
 			root_password: key,
 			api_key: key,
 			nested: { private_key: key },
 		});
 	mock.mockResolvedValueOnce(reply(data, c.status));
-	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+	const received = JSON.stringify(await call(c.id, c.args));
+	expect(received).not.toContain(key);
+	if (item && typeof item === 'object')
+		expect(received).toContain('"env":"prod"');
+});
+it('accepts real disk slots in volume maps', () => {
+	const c = cases.find((x) => x.id === 'servers.createServer')!;
+	expect(
+		endpointSchemas[c.id].input.safeParse({
+			...c.args,
+			body: {
+				...(c.args.body as object),
+				volumes: { '0': { id: 'volume-123' } },
+			},
+		}).success,
+	).toBe(true);
+});
+it('rejects a malformed token without exposing its contents', async () => {
+	const broken = key + '\ninvalid';
+	const e = await Promise.resolve(
+		plugin.keyBuilder!(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				keys: { get_api_key: async () => broken },
+			} as never,
+			'endpoint',
+		),
+	).catch((error: unknown) => error);
+	expect(e).toBeInstanceOf(Error);
+	expect(String(e)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('accepts encoded punctuation in identifiers and rejects traversal', async () => {
+	for (const c of cases) {
+		const id = routes[c.id].path.match(/\{([\w-]+)\}/)?.[1];
+		if (!id || typeof c.args[id] !== 'string') continue;
+		const args = { ...c.args, [id]: 'ref%?#' };
+		if (!endpointSchemas[c.id].input.safeParse(args).success) continue;
+		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		await call(c.id, args);
+		expect(String(mock.mock.calls[0]![0])).toContain('ref%25%3F%23');
+		for (const bad of ['.', '..', 'a\\b', 'a\nb'])
+			await expect(call(c.id, { ...args, [id]: bad })).rejects.toThrow();
+		expect(mock).toHaveBeenCalledTimes(1);
+		return;
+	}
+	throw new Error('Expected an operation with a string identifier');
+});
+it('accepts any successful no-content response for documented empty routes', async () => {
+	const c = cases.find((c) => c.response === null);
+	if (!c) return;
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(call(c.id, c.args)).resolves.toBeNull();
 });

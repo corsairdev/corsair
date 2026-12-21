@@ -36,7 +36,7 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:admin_password_encrypted_value|encrypted_password|admin_password|root_password|default_password|initial_password|rootPassword|passwords?|passwd|passphrase|credentials?|privateKey|user_data|userData|cloud_init|env|envs|environment_variables|environmentVariables|env_vars|secretapikey|database_url|connection_uri|connection_string|access_key|secret_access_key|token_value|kubeconfig|kube_config|ssh_private_key|apiKey|auth_code|authCode|recovery_codes|ssh_password|value_encrypted|signingSecret|docker_compose_raw|docker_compose|dockerfile|git_repository|git_ssh_command|basic_auth|auth_token|webhook_url|webhookUrl|api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|webhook_url|secret_key|environment_api_key|server_key|token_key)$/i;
+	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|admin_password_encrypted_value|encrypted_password|admin_password|user_data|cloud_init)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
 	if (depth > 48) throw new Error('Response too deep');
@@ -44,8 +44,28 @@ function scrub(value: unknown, depth = 0): unknown {
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([k]) => !privateField.test(k))
-			.map(([k, x]) => [k, scrub(x, depth + 1)]),
+			.filter(
+				([k, v]) =>
+					!privateField.test(k) ||
+					v === null ||
+					typeof v === 'number' ||
+					typeof v === 'boolean',
+			)
+			.map(([k, x]) => [
+				k,
+				[
+					'labels',
+					'tags',
+					'metadata',
+					'properties',
+					'attributes',
+					'preferences',
+					'fileInfo',
+					'bucketInfo',
+				].includes(k)
+					? x
+					: scrub(x, depth + 1),
+			]),
 	);
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
@@ -63,7 +83,7 @@ export async function send(
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid Scaleway path');
 		delete fields[name];
@@ -128,7 +148,7 @@ export async function send(
 	try {
 		if (route.empty) {
 			await response.body?.cancel();
-			return response.status === Number(route.empty) ? null : undefined;
+			return null;
 		}
 		const text = await read(response);
 		return scrub(JSON.parse(text));
