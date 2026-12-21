@@ -1657,6 +1657,7 @@ export const BaseProviders = [
 	'zohoworkdrive',
 	'zoom',
 	'zoominfo',
+	'zotero',
 	'zulip',
 	'zuora',
 	'zyte',
@@ -3307,6 +3308,7 @@ export const ProviderDisplayNames = {
 	zohoworkdrive: 'Zoho WorkDrive',
 	zoom: 'Zoom',
 	zoominfo: 'ZoomInfo',
+	zotero: 'Zotero',
 	zulip: 'Zulip',
 	zuora: 'Zuora',
 	zyte: 'Zyte',
@@ -4964,6 +4966,7 @@ export type AllProviders =
 	| 'zohoworkdrive'
 	| 'zoom'
 	| 'zoominfo'
+	| 'zotero'
 	| 'zulip'
 	| 'zuora'
 	| 'zyte'
