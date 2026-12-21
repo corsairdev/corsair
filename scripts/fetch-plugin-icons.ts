@@ -150,6 +150,16 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	// Use Buttondown’s larger mark and Quo’s current app icon.
+	buttondown: 'https://static-assets.buttondown.com/images/icons/icon@192.png',
+	quo: 'https://cdn.quo.com/favicon/android-chrome-512x512.png',
+	// The domain favicons are 16–32 px. Use the project and package icons instead.
+	cratesio:
+		'https://raw.githubusercontent.com/rust-lang/crates.io/e9a3258e42ac00366086fe02e40446e883caaeeb/svelte/src/lib/assets/cargo.png',
+	nagerdate: 'https://api.nuget.org/v3-flatcontainer/nager.date/2.15.0/icon',
+	openmeteo:
+		'https://raw.githubusercontent.com/open-meteo/open-meteo-website/7083b2000008b0c1130b7db0281297e3a5f48e7f/static/apple-touch-icon.png',
+	tuya: 'https://raw.githubusercontent.com/home-assistant/brands/master/core_integrations/tuya/icon.png',
 	optimoroute:
 		'https://optimoroute.com/wp-content/themes/optimoroute/apple-touch-icon-120x120.png',
 	anrok: 'https://www.google.com/s2/favicons?domain=anrok.com&sz=128',
