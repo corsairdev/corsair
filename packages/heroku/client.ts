@@ -77,7 +77,7 @@ export async function send(
 	headers.set('Accept', 'application/vnd.heroku+json; version=3');
 	if (typeof fields.range === 'string') {
 		headers.set('Range', fields.range);
-		delete fields.range;
+		fields.range = undefined;
 	}
 	const body = fields.body;
 	fields.body = undefined;

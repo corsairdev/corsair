@@ -7,7 +7,7 @@ const key = process.env.HEROKU_API_KEY;
 
 if (!key)
 	process.stderr.write(
-		'Skipping Heroku live tests. Set FEEDBIN_EMAIL and HEROKU_API_KEY to enable them.\n',
+		'Skipping Heroku live tests. Set HEROKU_API_KEY to enable them.\n',
 	);
 
 (key ? describe : describe.skip)('Heroku live API', () => {

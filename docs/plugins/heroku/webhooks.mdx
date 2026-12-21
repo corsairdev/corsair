@@ -1,0 +1,745 @@
+---
+title: "Heroku webhooks"
+sidebarTitle: "Webhooks"
+description: "Heroku incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Heroku plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/heroku/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `addon`
+  - `changed` (`addon.changed`)
+- `addonAttachment`
+  - `changed` (`addonAttachment.changed`)
+- `app`
+  - `changed` (`app.changed`)
+- `build`
+  - `changed` (`build.changed`)
+- `collaborator`
+  - `changed` (`collaborator.changed`)
+- `domain`
+  - `changed` (`domain.changed`)
+- `dyno`
+  - `changed` (`dyno.changed`)
+- `formation`
+  - `changed` (`formation.changed`)
+- `release`
+  - `changed` (`release.changed`)
+- `sniEndpoint`
+  - `changed` (`sniEndpoint.changed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Addon
+
+### Changed
+
+`addon.changed`
+
+Heroku addon notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `addon-attachment \| addon \| app \| build \| collaborator \| domain \| dyno \| formation \| release \| sni-endpoint` | Yes | — |
+| `action` | `create \| update \| destroy` | Yes | — |
+| `webhook_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook_metadata full type">
+
+```text
+{
+  event: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  resource: addon-attachment | addon | app | build | collaborator | domain | dyno | formation | release | sni-endpoint,
+  action: create | update | destroy,
+  webhook_metadata: {
+    event: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+heroku({
+    webhookHooks: {
+        addon: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Addon Attachment
+
+### Changed
+
+`addonAttachment.changed`
+
+Heroku addon-attachment notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `addon-attachment \| addon \| app \| build \| collaborator \| domain \| dyno \| formation \| release \| sni-endpoint` | Yes | — |
+| `action` | `create \| update \| destroy` | Yes | — |
+| `webhook_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook_metadata full type">
+
+```text
+{
+  event: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  resource: addon-attachment | addon | app | build | collaborator | domain | dyno | formation | release | sni-endpoint,
+  action: create | update | destroy,
+  webhook_metadata: {
+    event: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+heroku({
+    webhookHooks: {
+        addonAttachment: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## App
+
+### Changed
+
+`app.changed`
+
+Heroku app notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `addon-attachment \| addon \| app \| build \| collaborator \| domain \| dyno \| formation \| release \| sni-endpoint` | Yes | — |
+| `action` | `create \| update \| destroy` | Yes | — |
+| `webhook_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook_metadata full type">
+
+```text
+{
+  event: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  resource: addon-attachment | addon | app | build | collaborator | domain | dyno | formation | release | sni-endpoint,
+  action: create | update | destroy,
+  webhook_metadata: {
+    event: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+heroku({
+    webhookHooks: {
+        app: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Build
+
+### Changed
+
+`build.changed`
+
+Heroku build notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `addon-attachment \| addon \| app \| build \| collaborator \| domain \| dyno \| formation \| release \| sni-endpoint` | Yes | — |
+| `action` | `create \| update \| destroy` | Yes | — |
+| `webhook_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook_metadata full type">
+
+```text
+{
+  event: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  resource: addon-attachment | addon | app | build | collaborator | domain | dyno | formation | release | sni-endpoint,
+  action: create | update | destroy,
+  webhook_metadata: {
+    event: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+heroku({
+    webhookHooks: {
+        build: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Collaborator
+
+### Changed
+
+`collaborator.changed`
+
+Heroku collaborator notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `addon-attachment \| addon \| app \| build \| collaborator \| domain \| dyno \| formation \| release \| sni-endpoint` | Yes | — |
+| `action` | `create \| update \| destroy` | Yes | — |
+| `webhook_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook_metadata full type">
+
+```text
+{
+  event: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  resource: addon-attachment | addon | app | build | collaborator | domain | dyno | formation | release | sni-endpoint,
+  action: create | update | destroy,
+  webhook_metadata: {
+    event: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+heroku({
+    webhookHooks: {
+        collaborator: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Domain
+
+### Changed
+
+`domain.changed`
+
+Heroku domain notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `addon-attachment \| addon \| app \| build \| collaborator \| domain \| dyno \| formation \| release \| sni-endpoint` | Yes | — |
+| `action` | `create \| update \| destroy` | Yes | — |
+| `webhook_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook_metadata full type">
+
+```text
+{
+  event: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  resource: addon-attachment | addon | app | build | collaborator | domain | dyno | formation | release | sni-endpoint,
+  action: create | update | destroy,
+  webhook_metadata: {
+    event: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+heroku({
+    webhookHooks: {
+        domain: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Dyno
+
+### Changed
+
+`dyno.changed`
+
+Heroku dyno notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `addon-attachment \| addon \| app \| build \| collaborator \| domain \| dyno \| formation \| release \| sni-endpoint` | Yes | — |
+| `action` | `create \| update \| destroy` | Yes | — |
+| `webhook_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook_metadata full type">
+
+```text
+{
+  event: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  resource: addon-attachment | addon | app | build | collaborator | domain | dyno | formation | release | sni-endpoint,
+  action: create | update | destroy,
+  webhook_metadata: {
+    event: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+heroku({
+    webhookHooks: {
+        dyno: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Formation
+
+### Changed
+
+`formation.changed`
+
+Heroku formation notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `addon-attachment \| addon \| app \| build \| collaborator \| domain \| dyno \| formation \| release \| sni-endpoint` | Yes | — |
+| `action` | `create \| update \| destroy` | Yes | — |
+| `webhook_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook_metadata full type">
+
+```text
+{
+  event: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  resource: addon-attachment | addon | app | build | collaborator | domain | dyno | formation | release | sni-endpoint,
+  action: create | update | destroy,
+  webhook_metadata: {
+    event: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+heroku({
+    webhookHooks: {
+        formation: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Release
+
+### Changed
+
+`release.changed`
+
+Heroku release notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `addon-attachment \| addon \| app \| build \| collaborator \| domain \| dyno \| formation \| release \| sni-endpoint` | Yes | — |
+| `action` | `create \| update \| destroy` | Yes | — |
+| `webhook_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook_metadata full type">
+
+```text
+{
+  event: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  resource: addon-attachment | addon | app | build | collaborator | domain | dyno | formation | release | sni-endpoint,
+  action: create | update | destroy,
+  webhook_metadata: {
+    event: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+heroku({
+    webhookHooks: {
+        release: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Sni Endpoint
+
+### Changed
+
+`sniEndpoint.changed`
+
+Heroku sni-endpoint notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `addon-attachment \| addon \| app \| build \| collaborator \| domain \| dyno \| formation \| release \| sni-endpoint` | Yes | — |
+| `action` | `create \| update \| destroy` | Yes | — |
+| `webhook_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook_metadata full type">
+
+```text
+{
+  event: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  resource: addon-attachment | addon | app | build | collaborator | domain | dyno | formation | release | sni-endpoint,
+  action: create | update | destroy,
+  webhook_metadata: {
+    event: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+heroku({
+    webhookHooks: {
+        sniEndpoint: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
