@@ -1312,6 +1312,7 @@ export const BaseProviders = [
 	'sellfy',
 	'sellsy',
 	'semanticscholar',
+	'semgrep',
 	'semrush',
 	'sendbird',
 	'sendcloud',
@@ -2987,6 +2988,7 @@ export const ProviderDisplayNames = {
 	sellfy: 'Sellfy',
 	sellsy: 'Sellsy',
 	semanticscholar: 'Semantic Scholar',
+	semgrep: 'Semgrep',
 	semrush: 'Semrush',
 	sendbird: 'Sendbird',
 	sendcloud: 'Sendcloud',
@@ -4669,6 +4671,7 @@ export type AllProviders =
 	| 'sellfy'
 	| 'sellsy'
 	| 'semanticscholar'
+	| 'semgrep'
 	| 'semrush'
 	| 'sendbird'
 	| 'sendcloud'

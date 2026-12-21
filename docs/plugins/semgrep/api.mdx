@@ -1,0 +1,639 @@
+---
+title: "Semgrep API reference"
+sidebarTitle: "API"
+description: "API reference for the Semgrep plugin in Corsair: every `semgrep.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Deployments
+
+### list
+
+`deployments.list`
+
+List deployments
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.deployments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="deployments full type">
+
+```text
+{
+  id?: number | string | null,
+  slug?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### getProject
+
+`projects.getProject`
+
+Get project details
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.projects.getProject({ deploymentSlug: 'example', projectName: 'team/repo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentSlug` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  created_at?: string | null,
+  default_branch?: string | null,
+  id: number | string,
+  latest_scan_at?: string | null,
+  managed_scan_config?: Record<string, any> | null,
+  name: string,
+  primary_branch?: string | null,
+  tags: string,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listProjects
+
+`projects.listProjects`
+
+List all projects
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.projects.listProjects({ deploymentSlug: 'example', page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentSlug` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  tags: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Scans
+
+### getScan
+
+`scans.getScan`
+
+Get scan details
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.scans.getScan({ deploymentId: 'example', scanId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string` | Yes | — |
+| `scanId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed_at` | `string \| null` | No | — |
+| `deployment_id` | `number \| string \| null` | No | — |
+| `enabled_products` | `string[] \| null` | No | — |
+| `exit_code` | `number \| string \| null` | No | — |
+| `has_logs` | `boolean \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `repository_id` | `number \| string \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+| `stats` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  true?: string | null,
+  branch?: string | null,
+  commit?: string | null,
+  config?: string | null,
+  repo_url?: string | null,
+  ci_job_url?: string | null,
+  repository?: string | null,
+  commit_title?: string | null,
+  pull_request_id?: string | null,
+  pull_request_title?: string | null,
+  commit_author_name?: string | null,
+  commit_author_image_url?: string | null,
+  commit_author_email?: string | null,
+  commit_author_username?: string | null,
+  pull_request_author_username?: string | null,
+  pull_request_author_image_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchScans
+
+`scans.searchScans`
+
+List scans (beta)
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.scans.searchScans({
+	deploymentId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  branch?: string,
+  cursor?: string,
+  is_full_scan?: number,
+  is_partial_scan?: boolean,
+  limit?: number,
+  products?: (PRODUCT_SAST | PRODUCT_SCA | PRODUCT_SECRETS | PRODUCT_AI_SAST)[],
+  repository_id?: number,
+  since?: string,
+  statuses?: SCAN_STATUS_RUNNING | SCAN_STATUS_COMPLETED | SCAN_STATUS_PENDING | SCAN_STATUS_CANCELLED | SCAN_STATUS_ERROR | SCAN_STATUS_NEVER_FINISHED | SCAN_STATUS_SKIPPED,
+  total_time?: {
+    max?: number,
+    min?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `scans` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## Supply Chain
+
+### listDependencies
+
+`supplyChain.listDependencies`
+
+List dependencies
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.supplyChain.listDependencies({
+	deploymentId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cursor?: string,
+  dependencyFilter?: {
+    ecosystem?: (no_package_manager | npm | pypi | gomod | cargo | maven | gem | composer | nuget | pub | swiftpm | hex | cocoapods | mix | opam)[],
+    includeArchived?: boolean,
+    isPinned?: boolean,
+    license?: string[],
+    licensePolicySettings?: (LICENSE_POLICY_SETTING_ALLOW | LICENSE_POLICY_SETTING_COMMENT | LICENSE_POLICY_SETTING_BLOCK)[],
+    lockfilePath?: string,
+    name?: string,
+    packageFilters?: {
+      exactNameMatch?: boolean,
+      exactVersion?: string,
+      name?: string,
+      versionLowerBound?: string,
+      versionUpperBound?: string
+    }[],
+    repositoryId?: number[],
+    transitivity?: (UNKNOWN_TRANSITIVITY | TRANSITIVE | DIRECT)[],
+    version?: string
+  },
+  pageSize?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `dependencies` | `Record<string, any>[]` | Yes | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+
+
+---
+
+### listLockfilesForDependencies
+
+`supplyChain.listLockfilesForDependencies`
+
+List lockfiles in a given repository with dependencies
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.supplyChain.listLockfilesForDependencies({
+	deploymentId: 'example',
+	repositoryId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string` | Yes | — |
+| `repositoryId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cursor?: string,
+  dependencyFilter?: {
+    ecosystem?: (no_package_manager | npm | pypi | gomod | cargo | maven | gem | composer | nuget | pub | swiftpm | hex | cocoapods | mix | opam)[],
+    includeArchived?: boolean,
+    isPinned?: boolean,
+    license?: string[],
+    licensePolicySettings?: (LICENSE_POLICY_SETTING_ALLOW | LICENSE_POLICY_SETTING_COMMENT | LICENSE_POLICY_SETTING_BLOCK)[],
+    lockfilePath?: string,
+    name?: string,
+    packageFilters?: {
+      exactNameMatch?: boolean,
+      exactVersion?: string,
+      name?: string,
+      versionLowerBound?: string,
+      versionUpperBound?: string
+    }[],
+    repositoryId?: number[],
+    transitivity?: (UNKNOWN_TRANSITIVITY | TRANSITIVE | DIRECT)[],
+    version?: string
+  },
+  pageSize?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `lockfileSummaries` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### listRepositoriesForDependencies
+
+`supplyChain.listRepositoriesForDependencies`
+
+List repositories with dependencies
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.supplyChain.listRepositoriesForDependencies({
+	deploymentId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cursor?: number,
+  dependencyFilter?: {
+    ecosystem?: (no_package_manager | npm | pypi | gomod | cargo | maven | gem | composer | nuget | pub | swiftpm | hex | cocoapods | mix | opam)[],
+    includeArchived?: boolean,
+    isPinned?: boolean,
+    license?: string[],
+    licensePolicySettings?: (LICENSE_POLICY_SETTING_ALLOW | LICENSE_POLICY_SETTING_COMMENT | LICENSE_POLICY_SETTING_BLOCK)[],
+    lockfilePath?: string,
+    name?: string,
+    packageFilters?: {
+      exactNameMatch?: boolean,
+      exactVersion?: string,
+      name?: string,
+      versionLowerBound?: string,
+      versionUpperBound?: string
+    }[],
+    repositoryId?: number[],
+    transitivity?: (UNKNOWN_TRANSITIVITY | TRANSITIVE | DIRECT)[],
+    version?: string
+  },
+  pageSize?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `repositorySummaries` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## Teams
+
+### checkRbacStatus
+
+`teams.checkRbacStatus`
+
+Check RBAC status
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.teams.checkRbacStatus({ deploymentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `selfServeEnabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+### getDeploymentTeam
+
+`teams.getDeploymentTeam`
+
+Get a deployment RBAC team
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.teams.getDeploymentTeam({ deploymentId: 1, teamId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `number` | Yes | — |
+| `teamId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  deploymentId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  parentTeamId?: string | null,
+  repositoryCount?: string | null,
+  userCount?: string | null,
+  childTeamCount?: string | null,
+  isProjectDefault?: boolean | null,
+  isUserDefault?: boolean | null,
+  scimManaged?: boolean | null,
+  authorizedScopes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTeamRepos
+
+`teams.listTeamRepos`
+
+List an RBAC team's projects
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.teams.listTeamRepos({ deploymentId: 1, teamId: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `number` | Yes | — |
+| `teamId` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| null` | No | — |
+| `teamId` | `string \| null` | No | — |
+| `repositoryIds` | `string[] \| null` | No | — |
+| `limit` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+---
+
+### listTeamUsers
+
+`teams.listTeamUsers`
+
+List an RBAC team's users
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.teams.listTeamUsers({ deploymentId: 1, teamId: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `number` | Yes | — |
+| `teamId` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| null` | No | — |
+| `teamId` | `string \| null` | No | — |
+| `users` | `Record<string, any>[] \| null` | No | — |
+| `limit` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+---
+
