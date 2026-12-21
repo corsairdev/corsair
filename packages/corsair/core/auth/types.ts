@@ -1,5 +1,6 @@
 import type { AuthTypes } from '../constants';
 import type { UnionToIntersection } from '../utils';
+import type { ManagedTokenStore } from './oauth-token-cache';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Base Auth Field Configuration
@@ -221,6 +222,7 @@ export type AccountKeyManagerFor<
 	 */
 	single_flight?: <R>(name: string, run: () => Promise<R>) => Promise<R>;
 } & AllFieldAccessors<AccountFieldNames<T, Config>> &
+	(T extends 'managed' ? ManagedTokenStore : {}) &
 	(T extends 'oauth_2'
 		? {
 				/**

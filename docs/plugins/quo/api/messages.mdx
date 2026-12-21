@@ -1,0 +1,251 @@
+---
+title: "Quo API: Messages"
+sidebarTitle: "Messages"
+description: "Quo API reference for Messages: 4 `quo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Quo API reference](/plugins/quo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMessage
+
+`messages.getMessage`
+
+Get a message by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.messages.getMessage({ messageId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  to: string[],
+  from: string,
+  text: string,
+  phoneNumberId?: string | null,
+  conversationId: string,
+  direction: incoming | outgoing,
+  userId?: string | null,
+  status: queued | sent | delivered | undelivered | received | failed,
+  createdAt: string,
+  updatedAt: string,
+  media: {
+    url: string,
+    type?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`messages.listMessages`
+
+List messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.messages.listMessages({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | — |
+| `to` | `string \| object \| null` | No | — |
+| `status` | `queued \| sent \| delivered \| undelivered \| received \| failed \| null` | No | — |
+| `direction` | `incoming \| outgoing \| null` | No | — |
+| `phoneNumberId` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `createdAt` | `object \| null` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+string | {
+  all: string
+} | null
+```
+</Accordion>
+
+<Accordion title="createdAt full type">
+
+```text
+{
+  gt?: string | null,
+  lt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  to: string[],
+  from: string,
+  text: string,
+  phoneNumberId?: string | null,
+  conversationId: string,
+  direction: incoming | outgoing,
+  userId?: string | null,
+  status: queued | sent | delivered | undelivered | received | failed,
+  createdAt: string,
+  updatedAt: string,
+  media: {
+    url: string,
+    type?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retryMessage
+
+`messages.retryMessage`
+
+Retry a failed message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quo.api.messages.retryMessage({ messageId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## sendMessage
+
+`messages.sendMessage`
+
+Send a message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quo.api.messages.sendMessage({
+	body: {
+		content: 'example',
+		from: '+12025550123',
+		to: ['+12025550123'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string,
+  from: string,
+  to: string[],
+  senderUserId?: string | null,
+  inboxStatus?: done | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  to: string[],
+  from: string,
+  text: string,
+  phoneNumberId?: string | null,
+  conversationId: string,
+  direction: incoming | outgoing,
+  userId?: string | null,
+  status: queued | sent | delivered | undelivered | received | failed,
+  createdAt: string,
+  updatedAt: string,
+  media: {
+    url: string,
+    type?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

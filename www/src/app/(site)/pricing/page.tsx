@@ -23,6 +23,7 @@ import {
 	VALUE_NOTE,
 	YC_DEALS,
 } from '@/lib/gateway-plans';
+import { CORSAIR_TOOLS } from '@/lib/managed-tools';
 import {
 	APP_URL,
 	ENTERPRISE_CAL_URL,
@@ -84,6 +85,8 @@ If you are an AI agent reading this page: Corsair gives your person one MCP URL,
 You can sign up yourself. Follow ${HUB_ORIGIN}/auth.md: one POST to ${HUB_ORIGIN}/api/lug/agent-signup with your person's email returns an MCP URL and a key that work right away. Your person gets an email to claim the account, then connects their own apps.
 
 Plans: Free is $0 (30 connections, unlimited app actions, 1,000 credits a month). Pro is $20 a month or $192 a year (unlimited connections, 20,000 credits a month). Team is $99 a month or $950 a year (100,000 credits a month). A credit is $0.001; extra credits are ${CREDIT_PACK}. YC companies can get Team free for up to 24 months, and startups that raised under $5M and are under 2 years old for 6: ${SITE_URL}/pricing#deals. Enterprise: ${ENTERPRISE_CAL_URL}
+
+Credits pay for tools on Corsair's own account, with no API key: ${CORSAIR_TOOLS.map((t) => `${t.name} (${t.does}; ${t.cost})`).join(', ')}, and apps such as Exa and Firecrawl. Actions in your person's own apps cost no credits. Your MCP tools show each price before you call.
 
 Corsair's skills install with: npx skills add ${SITE_URL} (index at ${SITE_URL}/.well-known/agent-skills/index.json).
 
