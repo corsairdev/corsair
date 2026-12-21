@@ -1,4 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
+import { decryptWithDEK } from 'corsair/core';
 import { z } from 'zod';
 import type { Request } from '../client';
 import { send } from '../client';
@@ -9,11 +10,11 @@ import {
 	check,
 	checkId,
 	checkRef,
+	checkSummary,
 	createInput,
 	flip,
 	listInput,
 	ping,
-	readCheck,
 	signal,
 	targetAccountId,
 	updateInput,
@@ -21,7 +22,49 @@ import {
 } from './schemas';
 
 const writeTarget = z.object({ targetAccountId });
-const checkList = z.object({ checks: z.array(readCheck) });
+const checkList = z.object({ checks: z.array(checkSummary) });
+const storedCredential = z.object({ api_key: z.string().min(1) });
+
+async function matchesWriteTarget(ctx: HealthchecksContext, target: string) {
+	if (!ctx.database) return !ctx.keys && target === 'default';
+	if (!ctx.keys || !ctx.tenantId) return false;
+	const accounts = ctx.database.db
+		.selectFrom('corsair_accounts as a')
+		.innerJoin('corsair_integrations as i', 'i.id', 'a.integration_id')
+		.where('a.tenant_id', '=', ctx.tenantId)
+		.where('i.name', '=', 'healthchecks');
+	// The SDK can cache an unscoped row ID across reconnects. Only an implicit
+	// client with one live account can use a different ID from that cache.
+	if ((await ctx.$getAccountId()) !== target) {
+		if (!('hasExplicitAccount' in ctx) || ctx.hasExplicitAccount !== false)
+			return false;
+		const other = await accounts
+			.where('a.id', '!=', target)
+			.select('a.id')
+			.executeTakeFirst();
+		if (other) return false;
+	}
+	// Check the credential on the exact live row. Only the key already bound by
+	// the SDK is ever sent, even if the row or a hook changes the credential.
+	const row = await accounts
+		.where('a.id', '=', target)
+		.select('a.config')
+		.executeTakeFirst();
+	if (!row) return false;
+	try {
+		const config = storedCredential.safeParse(
+			typeof row.config === 'string' ? JSON.parse(row.config) : row.config,
+		);
+		if (!config.success) return false;
+		return (
+			decryptWithDEK(config.data.api_key, await ctx.keys.get_dek()).trim() ===
+			ctx.key
+		);
+	} catch {
+		return false;
+	}
+}
+
 function operation<I extends z.ZodType, O extends z.ZodType>(
 	description: string,
 	riskLevel: 'read' | 'destructive' | 'write',
@@ -40,8 +83,8 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 				'Invalid Healthchecks input (' + parsed.error.issues[0]?.code + ')',
 			);
 		if (riskLevel !== 'read') {
-			const selected = ctx.keys ? await ctx.$getAccountId() : 'default';
-			if (writeTarget.parse(parsed.data).targetAccountId !== selected)
+			const { targetAccountId } = writeTarget.parse(parsed.data);
+			if (!(await matchesWriteTarget(ctx, targetAccountId)))
 				throw new Error(
 					'Healthchecks write target does not match the selected account.',
 				);
@@ -102,7 +145,7 @@ export const operations = {
 		'Get a check by UUID or read-only unique key',
 		'read',
 		identified,
-		readCheck,
+		checkSummary,
 		({ id }) => ({ method: 'GET', path: 'checks/' + id }),
 	),
 	'checks.create': operation(
@@ -120,7 +163,7 @@ export const operations = {
 		'Change a check’s schedule, notifications or ping rules',
 		'write',
 		updateInput,
-		check,
+		checkSummary,
 		({ checkRef, targetAccountId: _, ...body }) => ({
 			method: 'POST',
 			checkRef,
@@ -132,14 +175,14 @@ export const operations = {
 		'Pause monitoring and alerts for a check',
 		'write',
 		writable,
-		check,
+		checkSummary,
 		({ checkRef }) => ({ method: 'POST', checkRef, path: '/pause' }),
 	),
 	'checks.resume': operation(
 		'Restart a paused check in the new state',
 		'write',
 		writable,
-		check,
+		checkSummary,
 		({ checkRef }) => ({ method: 'POST', checkRef, path: '/resume' }),
 	),
 	'checks.delete': operation(

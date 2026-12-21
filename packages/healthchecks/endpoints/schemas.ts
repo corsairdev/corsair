@@ -83,7 +83,7 @@ const checkFields = z.object({
 	tz: z.string().optional(),
 });
 // The public ping host accepts the UUID itself as a credential.
-export const readCheck = checkFields
+export const checkSummary = checkFields
 	.omit({ uuid: true })
 	.refine((c) => Boolean(c.timeout || c.schedule));
 export const check = checkFields.refine(

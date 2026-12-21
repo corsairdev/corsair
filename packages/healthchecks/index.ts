@@ -24,6 +24,7 @@ export const healthchecksAuthConfig = {
 
 export type HealthchecksPluginOptions = {
 	authType?: PickAuth<'api_key'>;
+	/** Local project key. Database-backed writes require a stored key. */
 	key?: string;
 	hooks?: HealthchecksPlugin<HealthchecksPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -97,8 +98,16 @@ export function healthchecks<const T extends HealthchecksPluginOptions>(
 				if (!(error instanceof Error && /no dek found/i.test(error.message)))
 					throw error;
 			}
+			const op = ctx.meteredOperationId;
+			const read =
+				op &&
+				Object.hasOwn(healthchecksEndpointMeta, op) &&
+				healthchecksEndpointMeta[op as keyof typeof healthchecksEndpointMeta]
+					.riskLevel === 'read';
 			const fallback =
-				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
+				ctx.tenantId === 'default' &&
+				ctx.hasExplicitAccount === false &&
+				(!ctx.keys || read);
 			const key = stored ?? (fallback ? options.key : undefined);
 			if (!key?.trim() || /[\r\n]/.test(key))
 				throw new AuthMissingError('healthchecks', 'api_key');

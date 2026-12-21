@@ -49,6 +49,7 @@ const check = {
 	schedule: '15 5 * * *',
 	tz: 'UTC',
 };
+const { uuid: _privateId, ...summary } = check;
 const readonlyCheck = {
 	...check,
 	uuid: undefined,
@@ -76,6 +77,7 @@ type Case = {
 	method?: 'POST' | 'DELETE';
 	body?: object;
 	response: unknown;
+	expected?: unknown;
 };
 const cases: Case[] = [
 	{
@@ -106,21 +108,36 @@ const cases: Case[] = [
 		method: 'POST',
 		path: 'checks/' + uuid,
 		body: { manual_resume: false, channels: '' },
-		response: check,
+		response: {
+			...check,
+			status: 'down',
+			ping_url: 'https://hc-ping.com/' + uuid,
+		},
+		expected: { ...summary, status: 'down' },
 	},
 	{
 		id: 'checks.pause',
 		call: () => api.checks.pause(target),
 		method: 'POST',
 		path: 'checks/' + uuid + '/pause',
-		response: { ...check, status: 'paused' },
+		response: {
+			...check,
+			status: 'paused',
+			ping_url: 'https://hc-ping.com/' + uuid,
+		},
+		expected: { ...summary, status: 'paused' },
 	},
 	{
 		id: 'checks.resume',
 		call: () => api.checks.resume(target),
 		method: 'POST',
 		path: 'checks/' + uuid + '/resume',
-		response: { ...check, status: 'new' },
+		response: {
+			...check,
+			status: 'new',
+			ping_url: 'https://hc-ping.com/' + uuid,
+		},
+		expected: { ...summary, status: 'new' },
 	},
 	{
 		id: 'checks.delete',
@@ -191,7 +208,15 @@ const cases: Case[] = [
 ];
 it.each(cases)(
 	'$id validates the route, request and response',
-	async ({ call, method = 'GET', body, path, response, id }) => {
+	async ({
+		call,
+		method = 'GET',
+		body,
+		path,
+		response,
+		expected = response,
+		id,
+	}) => {
 		const mock = wire();
 		const resolvesCheck = method !== 'GET' && id !== 'checks.create';
 		if (resolvesCheck)
@@ -201,7 +226,7 @@ it.each(cases)(
 				? new Response(response)
 				: Response.json(response),
 		);
-		await expect(call()).resolves.toEqual(response);
+		await expect(call()).resolves.toEqual(expected);
 		expect(mock).toHaveBeenCalledTimes(resolvesCheck ? 2 : 1);
 		const [url, init] = mock.mock.calls.at(-1)!;
 		expect(String(url)).toBe(base + path);
@@ -342,6 +367,7 @@ function resolveKey(
 	return build(
 		{
 			authType: 'api_key',
+			meteredOperationId: 'checks.list',
 			options: plugin.options,
 			tenantId,
 			hasExplicitAccount,
@@ -528,4 +554,107 @@ it('verifies the project for Hub and keeps its key off the public status request
 		[base + 'checks/', key],
 		[base + 'status/', null],
 	]);
+});
+
+it('uses the current project on a reused client after reconnect', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'healthchecks', 'default');
+		const { healthchecks: account } = createCorsair({
+			plugins: [healthchecks()],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		const first = 'healthchecks-account';
+		const next = 'new-project';
+		const create = (targetAccountId: string) =>
+			account.api.checks.create({ targetAccountId, ...settings });
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+		const mock = wire().mockImplementation(async () => Response.json(check));
+		await expect(create(first)).resolves.toMatchObject({ uuid });
+		await db
+			.updateTable('corsair_accounts')
+			.set({ id: next, dek: null, config: {} })
+			.where('id', '=', first)
+			.execute();
+		const replacement = randomBytes(24).toString('hex');
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(replacement);
+		await expect(create(first)).rejects.toThrow(/account/);
+		expect(mock).toHaveBeenCalledTimes(1);
+		await expect(create(next)).resolves.toMatchObject({ uuid });
+		expect(mock).toHaveBeenCalledTimes(2);
+		expect(
+			new Headers(mock.mock.calls[1]?.[1]?.headers).get('X-Api-Key') ===
+				replacement,
+		).toBe(true);
+	} finally {
+		cleanup();
+	}
+});
+
+it.each(['uninitialized', 'empty'])(
+	'rejects local fallback for writes with an %s stored account',
+	async (state) => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'healthchecks', 'default');
+			const { healthchecks: account } = createCorsair({
+				plugins: [healthchecks({ key })],
+				database: db,
+				kek: randomBytes(32).toString('base64'),
+			});
+			if (state === 'empty') await account.keys.issue_new_dek();
+			const mock = wire().mockResolvedValueOnce(Response.json(check));
+			await expect(
+				account.api.checks.create({
+					targetAccountId: 'healthchecks-account',
+					...settings,
+				}),
+			).rejects.toBeInstanceOf(AuthMissingError);
+			expect(mock).not.toHaveBeenCalled();
+		} finally {
+			cleanup();
+		}
+	},
+);
+
+it('stops before a project lookup if a hook changes the stored key', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'healthchecks', 'default');
+		const { healthchecks: account } = createCorsair({
+			plugins: [
+				healthchecks({
+					hooks: {
+						checks: {
+							pause: {
+								before: async (ctx, args) => {
+									await ctx.keys.set_api_key(randomBytes(24).toString('hex'));
+									return { ctx, args };
+								},
+							},
+						},
+					},
+				}),
+			],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+		const mock = wire()
+			.mockResolvedValueOnce(Response.json({ checks: [check] }))
+			.mockResolvedValueOnce(Response.json(check));
+		await expect(
+			account.api.checks.pause({
+				targetAccountId: 'healthchecks-account',
+				checkRef,
+			}),
+		).rejects.toThrow(/account/);
+		expect(mock).not.toHaveBeenCalled();
+	} finally {
+		cleanup();
+	}
 });
