@@ -502,7 +502,10 @@ export const vultrEndpointInputSchemas = {
 		body: z.strictObject({ description: z.string() }),
 	}),
 	'iso.deleteIso': z.strictObject({ 'iso-id': pathId }),
-	'isoPublic.listPublicIsos': z.strictObject({}),
+	'isoPublic.listPublicIsos': z.strictObject({
+		cursor: z.string().optional(),
+		per_page: z.number().int().positive().optional(),
+	}),
 	'blocks.getBlockStorageCloneStatus': z.strictObject({ 'clone-id': pathId }),
 	'domains.listDnsDomains': z.strictObject({
 		per_page: z.number().int().optional(),
@@ -1115,8 +1118,14 @@ export const vultrEndpointInputSchemas = {
 		'load-balancer-id': pathId,
 		'firewall-rule-id': pathId,
 	}),
-	'billing.listBillingHistory': z.strictObject({}),
-	'billing.listInvoices': z.strictObject({}),
+	'billing.listBillingHistory': z.strictObject({
+		cursor: z.string().optional(),
+		per_page: z.number().int().positive().optional(),
+	}),
+	'billing.listInvoices': z.strictObject({
+		cursor: z.string().optional(),
+		per_page: z.number().int().positive().optional(),
+	}),
 	'billing.getInvoice': z.strictObject({ 'invoice-id': pathId }),
 	'billing.getInvoiceItems': z.strictObject({ 'invoice-id': pathId }),
 	'billing.pendingCharges': z.strictObject({}),
