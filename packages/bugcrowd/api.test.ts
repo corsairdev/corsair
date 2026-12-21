@@ -7,7 +7,7 @@ const key = process.env.BUGCROWD_USERNAME && process.env.BUGCROWD_API_KEY;
 
 if (!key)
 	process.stderr.write(
-		'Skipping Bugcrowd live tests. Set BUGCROWD_API_KEY to enable them.\n',
+		'Skipping Bugcrowd live tests. Set BUGCROWD_API_KEY and BUGCROWD_USERNAME to enable them.\n',
 	);
 
 (key ? describe : describe.skip)('Bugcrowd live API', () => {

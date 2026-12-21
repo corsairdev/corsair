@@ -14,7 +14,13 @@ import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 
 import { errorHandlers } from './error-handlers';
 import { BugcrowdSchema } from './schema';
-import { match, webhookContract, webhookSchemas, webhooks } from './webhooks';
+import {
+	match,
+	protectHooks,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 export const bugcrowdAuthConfig = {
 	api_key: { account: ['username'] },
 } as const satisfies PluginAuthConfig;
@@ -24,6 +30,7 @@ export type BugcrowdPluginOptions = {
 	/** Bugcrowd API key. A stored account key takes precedence. */
 	key?: string;
 	webhookSecret?: string;
+	webhookHooks?: BugcrowdPlugin<BugcrowdPluginOptions>['webhookHooks'];
 	username?: string;
 	hooks?: BugcrowdPlugin<BugcrowdPluginOptions>['hooks'];
 
@@ -78,6 +85,7 @@ export function bugcrowd<const T extends BugcrowdPluginOptions>(
 		schema: BugcrowdSchema,
 		options,
 		hooks: options.hooks,
+		webhookHooks: protectHooks(options.webhookHooks),
 
 		endpoints,
 		webhooks,

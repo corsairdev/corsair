@@ -1,0 +1,203 @@
+---
+title: "Bugcrowd API: Access Invitations"
+sidebarTitle: "Access Invitations"
+description: "Bugcrowd API reference for Access Invitations: 3 `bugcrowd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bugcrowd API reference](/plugins/bugcrowd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAccessInvitation
+
+`accessInvitations.createAccessInvitation`
+
+Create access invite
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bugcrowd.api.accessInvitations.createAccessInvitation({
+	body: {
+		data: {
+			type: 'access_invitation',
+			attributes: { grantee_email: 'example' },
+			relationships: {
+				organization: {
+					data: { type: 'organization', id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5' },
+				},
+			},
+		},
+		included: [{
+			type: 'resource_role',
+			attributes: { role: 'owner' },
+			relationships: {
+				resource: {
+					data: { type: 'organization', id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5' },
+				},
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    type: access_invitation,
+    attributes: {
+      grantee_email: string
+    },
+    relationships: {
+      organization: {
+        data: {
+          type: organization,
+          id: string
+        }
+      }
+    }
+  },
+  included: {
+    type: resource_role,
+    attributes: {
+      role: owner | org_admin | member | test_operator | asset_owner | asset_viewer | admin | analyst | viewer
+    },
+    relationships: {
+      resource: {
+        data: {
+          type: organization | program,
+          id: string
+        }
+      }
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type: string,
+  attributes?: {
+    body?: string | null,
+    priority?: number | string | null,
+    title?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAccessInvitation
+
+`accessInvitations.deleteAccessInvitation`
+
+Delete an invitation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bugcrowd.api.accessInvitations.deleteAccessInvitation({ id: '00000000-0000-4000-a000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## listAccessInvitations
+
+`accessInvitations.listAccessInvitations`
+
+Index invitations
+
+**Risk:** `read`
+
+```ts
+await corsair.bugcrowd.api.accessInvitations.listAccessInvitations({ 'page[limit]': 1, 'page[offset]': 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields[access_invitation]` | `string` | No | — |
+| `page[limit]` | `number` | No | — |
+| `page[offset]` | `number` | No | — |
+| `filter[organization_id]` | `string` | No | — |
+| `include` | `string` | No | — |
+| `fields[resource_role]` | `string` | No | — |
+| `fields[identity]` | `string` | No | — |
+| `filter[grantee_email]` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type: string,
+  attributes?: {
+    body?: string | null,
+    priority?: number | string | null,
+    title?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

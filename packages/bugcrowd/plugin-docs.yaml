@@ -1,6 +1,6 @@
 displayName: Bugcrowd
 domain: bugcrowd.com
-description: Read Bugcrowd program, submission, organization, team and reward records and receive signed notifications.
+description: Triage Bugcrowd submissions, comment, issue rewards and manage targets, teams, engagements and program access.
 category: security
 readmeAuthLine: Token password from Bugcrowd API credentials.
 recommendedAuth: api_key
@@ -20,7 +20,9 @@ connect:
 overviewNote: 'Generate a customer API credential for your organization. Use the token username and password together. Grant
   permission to list programs. Supply page[limit] and page[offset] to page through results. For blocker and submission changes,
   set up Outgoing Webhooks and save the unique signing secret as webhook_signature. Use events.received as a signal to refresh
-  your records. Deduplicate deliveries before acting.
+  your records. Deduplicate deliveries before acting. Use the JSON:API data object in body for changes. Comments, access changes,
+  submissions and rewards require approval. Use attributes.severity (1 to 5) to change priority. Pass CSV strings for include
+  and sparse fields. Bugcrowd signs the raw body followed by the timestamp from X-Bugcrowd-Digest.
 
 
   See the [Bugcrowd API reference](https://docs.bugcrowd.com/api/1.4.1/).'
@@ -38,23 +40,75 @@ apiExamples:
     args:
       id: 00000000-0000-4000-a000-000000000001
       page[limit]: 1
-      page[offset]: 1
+      page[offset]: 0
   organizations.listProgramRoles:
     args:
       id: 00000000-0000-4000-a000-000000000001
+      page[limit]: 1
+      page[offset]: 0
+  organizations.createProgramRole:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+      body:
+        data:
+          type: program_role
+          attributes:
+            role: admin
+          relationships:
+            program:
+              data:
+                id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+                type: program
+            user:
+              data:
+                id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+                type: user
+  organizations.deleteProgramRole:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+      program_role_id: 00000000-0000-4000-a000-000000000001
   organizations.getOrganizationMember:
     args:
       id: 00000000-0000-4000-a000-000000000001
       member_id: 00000000-0000-4000-a000-000000000001
+  organizations.deleteOrgMember:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+      member_id: 00000000-0000-4000-a000-000000000001
+  organizations.updateOrganizationMemberRole:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+      member_id: 00000000-0000-4000-a000-000000000001
+      body:
+        data:
+          type: organization_member
+          attributes:
+            role: owner
   organizations.list:
     args:
       page[limit]: 1
-      page[offset]: 1
+      page[offset]: 0
+  teams.createTeam:
+    args:
+      body:
+        data:
+          type: team
+          attributes:
+            name: example
+            description: example
+          relationships:
+            organization:
+              data:
+                id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+                type: organization
   teams.list:
     args:
       page[limit]: 1
-      page[offset]: 1
+      page[offset]: 0
   teams.get:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+  teams.deleteTeam:
     args:
       id: 00000000-0000-4000-a000-000000000001
   teams.getTeamMember:
@@ -62,35 +116,76 @@ apiExamples:
       id: 00000000-0000-4000-a000-000000000001
       member_id: 00000000-0000-4000-a000-000000000001
       page[limit]: 1
-      page[offset]: 1
+      page[offset]: 0
+  teams.deleteTeamMember:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+      member_id: 00000000-0000-4000-a000-000000000001
   teams.listTeamMembers:
     args:
       id: 00000000-0000-4000-a000-000000000001
       page[limit]: 1
-      page[offset]: 1
+      page[offset]: 0
+  teams.createTeamMember:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+      body:
+        data:
+          type: team_member
+          attributes: {}
+          relationships:
+            user:
+              data:
+                id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+                type: user
+  teams.createTeamRole:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+      body:
+        data:
+          type: team_role
+          attributes:
+            role: admin
+          relationships:
+            program:
+              data:
+                id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+                type: program
+  teams.deleteTeamRole:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+      role_id: 00000000-0000-4000-a000-000000000001
   authorizationLogs.list:
     args:
-      filter[start_date]: example
-      filter[end_date]: example
+      filter[start_date]: '2026-12-01'
+      filter[end_date]: '2026-12-02'
   disclosureRequests.list:
     args: {}
   engagements.list:
     args:
       page[limit]: 1
-      page[offset]: 1
+      page[offset]: 0
   engagements.get:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+  engagements.indexEngagementBriefs:
+    args:
+      engagement_id: 00000000-0000-4000-a000-000000000001
+      page[limit]: 1
+      page[offset]: 0
+  engagementBriefs.getEngagementBrief:
     args:
       id: 00000000-0000-4000-a000-000000000001
   authenticationLogs.list:
     args:
+      filter[start_date]: '2026-12-01'
+      filter[end_date]: '2026-12-02'
       page[limit]: 1
-      page[offset]: 1
-      filter[start_date]: example
-      filter[end_date]: example
+      page[offset]: 0
   programs.list:
     args:
       page[limit]: 1
-      page[offset]: 1
+      page[offset]: 0
   programs.get:
     args:
       id: 00000000-0000-4000-a000-000000000001
@@ -98,19 +193,203 @@ apiExamples:
     args:
       id: 00000000-0000-4000-a000-000000000001
       page[limit]: 1
-      page[offset]: 1
+      page[offset]: 0
   submissions.getSubActivities:
     args:
       id: 00000000-0000-4000-a000-000000000001
       page[limit]: 1
-      page[offset]: 1
+      page[offset]: 0
   submissions.get:
     args:
       id: 00000000-0000-4000-a000-000000000001
+  submissions.updateSubmission:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+      body:
+        data:
+          type: submission
+          attributes:
+            severity: 3
+  submissions.searchSubmissions:
+    args:
+      body: {}
   submissions.list:
     args:
       page[limit]: 1
-      page[offset]: 1
+      page[offset]: 0
+  submissions.createSubmission:
+    args:
+      body:
+        data:
+          type: submission
+          attributes:
+            description: example
+            title: example
+          relationships:
+            program:
+              data:
+                id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+                type: program
+  accessInvitations.listAccessInvitations:
+    args:
+      page[limit]: 1
+      page[offset]: 0
+  accessInvitations.createAccessInvitation:
+    args:
+      body:
+        data:
+          type: access_invitation
+          attributes:
+            grantee_email: example
+          relationships:
+            organization:
+              data:
+                type: organization
+                id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+        included:
+        - type: resource_role
+          attributes:
+            role: owner
+          relationships:
+            resource:
+              data:
+                type: organization
+                id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+  accessInvitations.deleteAccessInvitation:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+  programs.archiveProgramTarget:
+    args:
+      program_id: 00000000-0000-4000-a000-000000000001
+      id: 00000000-0000-4000-a000-000000000001
+  programs.unarchiveProgramTarget:
+    args:
+      program_id: 00000000-0000-4000-a000-000000000001
+      id: 00000000-0000-4000-a000-000000000001
+  programs.updateProgramTarget:
+    args:
+      program_id: 00000000-0000-4000-a000-000000000001
+      id: 00000000-0000-4000-a000-000000000001
+      body:
+        data:
+          type: program_target
+  programs.listProgramTargets:
+    args:
+      program_id: 00000000-0000-4000-a000-000000000001
+      page[limit]: 1
+      page[offset]: 0
+  programs.createProgramTarget:
+    args:
+      program_id: 00000000-0000-4000-a000-000000000001
+      body:
+        data:
+          type: program_target
+          attributes:
+            name: example
+            category: website
+  targetGroups.createTargetGroup:
+    args:
+      body:
+        data:
+          type: target_group
+          attributes:
+            name: example
+            in_scope: true
+          relationships:
+            engagement:
+              data:
+                id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+                type: engagement
+  targetGroups.updateTargetGroup:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+      body:
+        data:
+          type: target_group
+  targetGroups.deleteTargetGroup:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+  targetGroups.createTargetGroupTarget:
+    args:
+      target_group_id: 00000000-0000-4000-a000-000000000001
+      body:
+        data:
+          type: target
+          attributes:
+            name: example
+            category: website
+  targetGroups.updateTargetGroupTarget:
+    args:
+      target_group_id: 00000000-0000-4000-a000-000000000001
+      target_id: 00000000-0000-4000-a000-000000000001
+      body:
+        data:
+          type: target
+  targetGroups.deleteTargetGroupTarget:
+    args:
+      target_group_id: 00000000-0000-4000-a000-000000000001
+      target_id: 00000000-0000-4000-a000-000000000001
+  engagements.listEngagementTargets:
+    args:
+      engagement_id: 00000000-0000-4000-a000-000000000001
+      page[limit]: 1
+      page[offset]: 0
+  targets.createTarget:
+    args:
+      body:
+        data:
+          type: target
+          attributes:
+            name: example
+            category: website
+          relationships:
+            organization:
+              data:
+                id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+                type: organization
+  targets.listTargets:
+    args:
+      page[limit]: 1
+      page[offset]: 0
+  targets.getTarget:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+  targets.deleteTarget:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+  targets.updateTarget:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+      body:
+        data:
+          type: target
   monetaryRewards.get:
     args:
       id: 00000000-0000-4000-a000-000000000001
+  monetaryRewards.updateMonetaryReward:
+    args:
+      id: 00000000-0000-4000-a000-000000000001
+      body:
+        data:
+          type: monetary_reward
+          attributes:
+            cancelled: true
+            cancellation_reason: amount_incorrect
+  monetaryRewards.createMonetaryReward:
+    args:
+      body:
+        data:
+          type: monetary_reward
+  comments.createComment:
+    args:
+      body:
+        data:
+          type: comment
+          attributes:
+            body: example
+            visibility_scope: everyone
+          relationships:
+            submission:
+              data:
+                type: submission
+                id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5

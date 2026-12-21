@@ -1,18 +1,18 @@
 ---
 title: "Bugcrowd plugin"
 sidebarTitle: "Overview"
-description: "Read Bugcrowd program, submission, organization, team and reward records and receive signed notifications."
+description: "Triage Bugcrowd submissions, comment, issue rewards and manage targets, teams, engagements and program access."
 ---
 
 Use **Bugcrowd** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Generate a customer API credential for your organization. Use the token username and password together. Grant permission to list programs. Supply page[limit] and page[offset] to page through results. For blocker and submission changes, set up Outgoing Webhooks and save the unique signing secret as webhook_signature. Use events.received as a signal to refresh your records. Deduplicate deliveries before acting.
+Generate a customer API credential for your organization. Use the token username and password together. Grant permission to list programs. Supply page[limit] and page[offset] to page through results. For blocker and submission changes, set up Outgoing Webhooks and save the unique signing secret as webhook_signature. Use events.received as a signal to refresh your records. Deduplicate deliveries before acting. Use the JSON:API data object in body for changes. Comments, access changes, submissions and rewards require approval. Use attributes.severity (1 to 5) to change priority. Pass CSV strings for include and sparse fields. Bugcrowd signs the raw body followed by the timestamp from X-Bugcrowd-Digest.
 
 See the [Bugcrowd API reference](https://docs.bugcrowd.com/api/1.4.1/).
 
 **What you get:**
 
-- 21 typed API operations
+- 59 typed API operations
 - 1 incoming webhook event types
 
 ## Setup
@@ -108,6 +108,35 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.bugcrowd.api.programs.list({ 'page[limit]': 1 });
+```
+
+
+**`accessInvitations.createAccessInvitation`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bugcrowd.api.accessInvitations.createAccessInvitation({
+	body: {
+		data: {
+			type: 'access_invitation',
+			attributes: { grantee_email: 'example' },
+			relationships: {
+				organization: {
+					data: { type: 'organization', id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5' },
+				},
+			},
+		},
+		included: [{
+			type: 'resource_role',
+			attributes: { role: 'owner' },
+			relationships: {
+				resource: {
+					data: { type: 'organization', id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5' },
+				},
+			},
+		}],
+	},
+});
 ```
 
 

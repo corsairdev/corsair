@@ -107,11 +107,17 @@ const examples: Partial<Record<Id, unknown[]>> = JSON.parse(
 	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
 );
 for (const [id, samples] of Object.entries(examples)) {
-	it('accepts the published examples for ' + id, () => {
-		for (const data of samples)
+	it('accepts the published examples for ' + id, async () => {
+		for (const data of samples) {
+			const c = cases.find((c) => c.id === id)!;
+			mock.mockResolvedValueOnce(Response.json(data));
+
+			const result = await call(c.id, c.args);
+			expect(result).toBeDefined();
 			expect(endpointSchemas[id as Id].output.safeParse(data).success).toBe(
 				true,
 			);
+		}
 	});
 }
 
@@ -169,7 +175,7 @@ it('rejects empty success bodies and malformed input before a second request', a
 it('rejects invalid path segments before sending credentials', async () => {
 	const c = cases.find((c) => routes[c.id].path.includes('{'))!;
 	const name = routes[c.id].path.match(/\{(\w+)\}/)![1]!;
-	for (const value of ['..', '%2f', '?x', 'a/b', '#fragment', ''])
+	for (const value of ['..', '.', 'a/b', 'a\\b', 'a\u007f', ''])
 		await expect(call(c.id, { ...c.args, [name]: value })).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
@@ -194,4 +200,83 @@ it('checks the saved connection with the same read as the live suite', async () 
 	} finally {
 		cleanup();
 	}
+});
+
+it('keeps comment bodies and supports zero-limit role pages', async () => {
+	const data = [{ id: '1', type: 'comment', attributes: { body: 'Triaged' } }];
+	mock.mockResolvedValueOnce(Response.json({ data }));
+	expect(await api.submissions.getSubComments({ id: '1' })).toMatchObject({
+		data,
+	});
+	mock.mockResolvedValueOnce(Response.json({ data: [] }));
+	await api.organizations.listProgramRoles({
+		id: '1',
+		'page[limit]': 0,
+		'page[offset]': 2,
+	});
+	expect(
+		new URL(String(mock.mock.calls[1]![0])).searchParams.get('page[limit]'),
+	).toBe('0');
+});
+
+it('drops nested access credentials without changing numeric values', async () => {
+	const c = cases.find((c) => c.id === 'organizations.get')!;
+	const wire = {
+		...(c.response as object),
+		more: { count: 123, token_password: key },
+	};
+	mock.mockResolvedValueOnce(Response.json(wire));
+	expect(await call(c.id, c.args)).toMatchObject({ more: { count: 123 } });
+	mock.mockResolvedValueOnce(Response.json(wire));
+	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+});
+
+it.each([200, 201, 202, 204])(
+	'accepts empty HTTP %i for a documented no-content operation',
+	async (status) => {
+		const c = cases.find((x) => x.id === 'organizations.deleteProgramRole')!;
+		mock.mockResolvedValueOnce(new Response(null, { status }));
+		expect(await call(c.id, c.args)).toBeNull();
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+it('encodes reserved characters exactly once in a path identifier', async () => {
+	const c = cases.find((x) => x.id === 'organizations.get')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, id: 'x#?%' });
+	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
+});
+it('refuses non-printable keys without echoing the value', async () => {
+	const invalid = key + '\ninvalid';
+	const client = createCorsair({
+		plugins: [bugcrowd({ key: invalid, username: 'example-team' })],
+	}).bugcrowd;
+	const error = await client.api.programs
+		.list({ 'page[limit]': 1 })
+		.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('preserves customer map keys and content but strips credential fields', async () => {
+	const c = cases.find((x) => x.id === 'programs.list')!;
+	const metadata = { password: 'label', api_key: 'column', token: 'name' };
+	const payload = {
+		...(c.response as object),
+		metadata,
+		details: {
+			token_password: key,
+			body: 'content',
+			has_password: true,
+			headers: { count: 1 },
+		},
+	};
+	mock.mockResolvedValueOnce(Response.json(payload));
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		metadata,
+		details: { body: 'content', has_password: true, headers: { count: 1 } },
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
 });
