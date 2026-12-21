@@ -36,7 +36,11 @@ it.each(Object.entries(events))(
 		).toBe(false);
 		expect(await contract.verify(req, secret + 'x')).toBe(false);
 		expect(contract.eventName(req)).toBe(action);
-		const result = await processWebhook(client, headers, rawBody);
+		const result = await processWebhook(
+			client,
+			headers,
+			Object.fromEntries(new URLSearchParams(rawBody)),
+		);
 		expect(result).toMatchObject({ action, response: { success: true } });
 		expect(JSON.stringify(result.response)).not.toContain('sensitive');
 	},

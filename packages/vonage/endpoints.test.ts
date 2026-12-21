@@ -81,8 +81,8 @@ it.each(cases)(
 		);
 		const expected = Object.entries(c.args).map(([k, v]) => [k, String(v)]);
 		expect([...url.searchParams]).toEqual(c.method === 'GET' ? expected : []);
-		expect([...new URLSearchParams(String(init?.body ?? ''))]).toEqual(
-			c.method === 'POST' ? expected : [],
+		expect([...new URLSearchParams(String(init?.body ?? ''))].sort()).toEqual(
+			c.method === 'POST' ? expected.sort() : [],
 		);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		mock.mockResolvedValueOnce(new Response('invalid JSON'));

@@ -15,6 +15,20 @@ type Event = keyof typeof events;
 const eventSchema = z.object({ event_type: z.enum(['delivery', 'inbound']) });
 function form(data: unknown) {
 	if (typeof data === 'string') {
+		if (data.startsWith('{')) {
+			try {
+				const x = JSON.parse(data);
+				if (
+					x &&
+					typeof x === 'object' &&
+					Object.values(x).every((v) => typeof v === 'string')
+				)
+					return x as Record<string, string>;
+			} catch {
+				return;
+			}
+			return;
+		}
 		const p = new URLSearchParams(data);
 		if (new Set(p.keys()).size !== p.size) return;
 		return Object.fromEntries(p);
