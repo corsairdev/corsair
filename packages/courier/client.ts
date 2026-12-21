@@ -54,7 +54,7 @@ export async function send(
 	const route = routes[id];
 	const { method, path } = route;
 	const fields = { ...args };
-	const target = path.replace(/\{(\w+)\}/g, (_, name: string) => {
+	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
