@@ -1094,6 +1094,28 @@ function formatWebhookHookSnippet(
 	return lines.join('\n');
 }
 
+function credentialFreeProblem(
+	pluginId: string,
+	docsConfig: PluginDocsFile,
+	data: PluginDocsIntrospection,
+	authTypes: readonly string[],
+	defaultAuthType: string | undefined,
+	hasGetCredentials: boolean,
+): string | undefined {
+	if (docsConfig.credentialFree !== true) return;
+	if (
+		authTypes.length ||
+		defaultAuthType ||
+		docsConfig.recommendedAuth ||
+		docsConfig.connect ||
+		hasGetCredentials ||
+		data.db.length ||
+		data.webhooks.length
+	) {
+		return `Conflicting credential-free setup for ${pluginId}. Check auth, storage and webhook configuration.`;
+	}
+}
+
 export function buildMainMdx(opts: {
 	pluginId: string;
 	title: string;
@@ -1130,20 +1152,15 @@ export function buildMainMdx(opts: {
 	);
 	const authOrdered = sortAuthTypesForTabs(authTypes, recommendedAuth);
 	const credentialFree = docsConfig.credentialFree === true;
-	if (
-		credentialFree &&
-		(authTypes.length ||
-			defaultAuthType ||
-			docsConfig.recommendedAuth ||
-			docsConfig.connect ||
-			hasGetCredentials ||
-			data.db.length ||
-			data.webhooks.length)
-	) {
-		throw new Error(
-			`Conflicting credential-free setup for ${pluginId}. Check auth, storage and webhook configuration.`,
-		);
-	}
+	const problem = credentialFreeProblem(
+		pluginId,
+		docsConfig,
+		data,
+		authTypes,
+		defaultAuthType,
+		hasGetCredentials,
+	);
+	if (problem) throw new Error(problem);
 	const {
 		read: exRead,
 		write: exWrite,
@@ -2483,7 +2500,7 @@ type GeneratePluginDocsOpts = {
 	skipMain: boolean;
 };
 
-async function generatePluginDocsForEntry(
+export async function generatePluginDocsForEntry(
 	root: string,
 	entryPath: string,
 	opts: GeneratePluginDocsOpts,
@@ -2576,6 +2593,18 @@ async function generatePluginDocsForEntry(
 			| Record<string, { input?: unknown } | undefined>
 			| undefined,
 	);
+	const outDir = join(docsRoot(root), pluginId);
+	const hasGetCredentials = pluginMdxExists(outDir, 'get-credentials');
+	// --skip-main still updates API pages, so check setup before any file changes.
+	const problem = credentialFreeProblem(
+		pluginId,
+		docsConfig,
+		docData,
+		authTypes,
+		defaultAuthType ?? plugin.options?.authType,
+		hasGetCredentials,
+	);
+	if (problem) configErrors.push(problem);
 	if (configErrors.length > 0) {
 		return {
 			ok: false,
@@ -2583,7 +2612,6 @@ async function generatePluginDocsForEntry(
 		};
 	}
 
-	const outDir = join(docsRoot(root), pluginId);
 	mkdirSync(outDir, { recursive: true });
 
 	const legacyMain = join(outDir, 'main.mdx');
@@ -2608,7 +2636,7 @@ async function generatePluginDocsForEntry(
 				authTypes,
 				defaultAuthType,
 				docsConfig,
-				hasGetCredentials: pluginMdxExists(outDir, 'get-credentials'),
+				hasGetCredentials,
 				deprecationWarning: deprecationWarningMdx(
 					docsConfig,
 					replacementInfo(packageDir, docsConfig.replacedBy),

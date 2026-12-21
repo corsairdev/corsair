@@ -1,10 +1,20 @@
 import assert from 'node:assert/strict';
+import {
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import type { PluginDocsIntrospection } from '../packages/corsair/core/inspect/index.ts';
 import {
 	buildApiMdx,
 	buildMainMdx,
 	buildWebhooksMdx,
+	generatePluginDocsForEntry,
 } from './generate-plugin-docs.ts';
 
 const data: PluginDocsIntrospection = {
@@ -181,3 +191,34 @@ test('alternate logins and bot tokens stay out of command lines', () => {
 	assert.match(bot, /Supply `bot_token`/);
 	assert.doesNotMatch(bot, /bot_token=|<your-token>/);
 });
+
+for (const skipMain of [false, true]) {
+	test(
+		'returns setup conflicts without deleting old pages (skipMain=' +
+			skipMain +
+			')',
+		async (t) => {
+			const root = mkdtempSync(join(tmpdir(), 'public-setup-'));
+			t.after(() => rmSync(root, { force: true, recursive: true }));
+			const pkg = join(root, 'packages', 'sample');
+			const out = join(root, 'docs', 'plugins', 'sample');
+			mkdirSync(pkg, { recursive: true });
+			mkdirSync(out, { recursive: true });
+			const entry = join(pkg, 'index.mjs');
+			writeFileSync(
+				entry,
+				"export function sample(){return {id:'sample',options:{},schema:{version:'1.0.0',entities:{}},endpoints:{},webhooks:{}}}",
+			);
+			writeFileSync(join(pkg, 'plugin-docs.yaml'), 'credentialFree: true\n');
+			for (const page of ['main', 'api-endpoints', 'get-credentials'])
+				writeFileSync(join(out, page + '.mdx'), 'before');
+			const result = await generatePluginDocsForEntry(root, entry, {
+				skipMain,
+			});
+			assert.ok(!result.ok);
+			assert.match(result.error, /Conflicting credential-free/);
+			for (const page of ['main', 'api-endpoints', 'get-credentials'])
+				assert.equal(readFileSync(join(out, page + '.mdx'), 'utf8'), 'before');
+		},
+	);
+}
