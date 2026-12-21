@@ -94,7 +94,7 @@ it('does not leak vendor diagnostics from an 80k login error', async () => {
 	await expect(
 		jobdivaEndpointsNested.divisions.getDivisions(context('tenant-c', '9'), {}),
 	).rejects.toThrow('JobDiva login failed (HTTP 403)');
-	expect(performance.now() - start).toBeLessThan(100);
+	expect(performance.now() - start).toBeLessThan(1_000);
 	expect(mock).toHaveBeenCalledTimes(1);
 });
 

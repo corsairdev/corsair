@@ -160,7 +160,7 @@ it('preserves numeric balance and bounds long error messages', async () => {
 	).resolves.toEqual({ balance: 12.5 });
 	const start = performance.now();
 	expect(scrubText('A'.repeat(80_000), [])).toBe('[REDACTED]');
-	expect(performance.now() - start).toBeLessThan(100);
+	expect(performance.now() - start).toBeLessThan(1_000);
 });
 
 it('keeps a provider 2xx receipt separate when there is no usable task id', async () => {

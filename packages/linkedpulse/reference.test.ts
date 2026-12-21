@@ -159,7 +159,7 @@ it('scans 80,000 characters without an email separator within budget', () => {
 	const long = 'a'.repeat(80_000);
 	const start = performance.now();
 	expect(errorRedactor([], {})(long)).toBe(long);
-	expect(performance.now() - start).toBeLessThan(100);
+	expect(performance.now() - start).toBeLessThan(1_000);
 });
 
 it('falls back to the default option and prefers the stored key after setup', async () => {

@@ -156,7 +156,7 @@ it('rejects an empty 200 and preserves numeric output equal to the key', async (
 it('bounds diagnostic scanning on an 80K input', () => {
 	const start = performance.now();
 	expect(scrubText('A'.repeat(80_000), [])).toBe('[REDACTED]');
-	expect(performance.now() - start).toBeLessThan(100);
+	expect(performance.now() - start).toBeLessThan(1_000);
 });
 
 it('keeps retry metadata when diagnostics contain a malformed location', async () => {

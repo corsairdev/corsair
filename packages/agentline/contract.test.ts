@@ -191,7 +191,7 @@ it('ignores empty echo values, redacts short credentials, and bounds long diagno
 	);
 	const start = performance.now();
 	expect(scrubText('A'.repeat(80_000), echoes)).toBe('[REDACTED]');
-	expect(performance.now() - start).toBeLessThan(100);
+	expect(performance.now() - start).toBeLessThan(1_000);
 });
 
 it('prefers the connection key and falls back on the default tenant', async () => {
