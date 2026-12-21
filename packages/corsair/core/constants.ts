@@ -1427,6 +1427,7 @@ export const BaseProviders = [
 	'stytch',
 	'suitedash',
 	'sumble',
+	'sumologic',
 	'superchat',
 	'supermemory',
 	'supersaas',
@@ -3102,6 +3103,7 @@ export const ProviderDisplayNames = {
 	stytch: 'Stytch',
 	suitedash: 'SuiteDash',
 	sumble: 'Sumble',
+	sumologic: 'Sumo Logic',
 	superchat: 'Superchat',
 	supermemory: 'Supermemory',
 	supersaas: 'SuperSaaS',
@@ -4784,6 +4786,7 @@ export type AllProviders =
 	| 'stytch'
 	| 'suitedash'
 	| 'sumble'
+	| 'sumologic'
 	| 'superchat'
 	| 'supermemory'
 	| 'supersaas'
