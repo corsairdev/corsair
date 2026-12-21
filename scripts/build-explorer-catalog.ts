@@ -17,6 +17,7 @@
  * independently. Display copy (`displayName`, `description`) is read from
  * `packages/<plugin>/plugin-docs.yaml` when present, with package.json fallbacks.
  */
+
 import { spawnSync } from 'node:child_process';
 import {
 	existsSync,
@@ -49,6 +50,7 @@ import type {
 } from '../packages/corsair/core/inspect/index.ts';
 import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
+import { catalogCategory } from './plugin-category.ts';
 import type { PluginConnect } from './plugin-connect.ts';
 import {
 	connectProblems,
@@ -104,6 +106,7 @@ function readPluginCategories(): PluginCategoriesFile {
 const FALLBACK_CATEGORY = 'other';
 
 type PluginDocsFile = {
+	credentialFree?: boolean;
 	displayName?: string;
 	description?: string;
 	/** Brand website hostname for plugin icons (see scripts/plugin-icon-domains.ts). */
@@ -346,6 +349,7 @@ async function buildPluginEntry(
 		typeof docsConfig.docsUrl === 'string' ? docsConfig.docsUrl : undefined,
 	);
 
+	const category = catalogCategory(docsConfig, authTypes);
 	const deprecated = docsConfig.deprecated === true;
 	const replacedBy =
 		deprecated && typeof docsConfig.replacedBy === 'string'
@@ -402,9 +406,7 @@ async function buildPluginEntry(
 		...(docsUrl ? { docsUrl } : {}),
 		...(deprecated ? { deprecated: true as const } : {}),
 		...(replacedBy ? { replacedBy } : {}),
-		...(typeof docsConfig.category === 'string' && docsConfig.category.trim()
-			? { category: docsConfig.category.trim() }
-			: {}),
+		...(category ? { category } : {}),
 		auth,
 		...(docsConfig.connect ? { connect: docsConfig.connect } : {}),
 		api,

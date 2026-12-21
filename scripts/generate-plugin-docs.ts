@@ -67,6 +67,7 @@ import {
 	quoted,
 } from './example-args.ts';
 import { escapeMdxText } from './mdx-escape.ts';
+import { catalogCategory } from './plugin-category.ts';
 import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
 
 /** Optional per-plugin overrides for the doc generator (next to package.json). */
@@ -2322,10 +2323,11 @@ function readYamlCategories(repoRoot: string): Record<string, string> {
 	const packagesDir = join(repoRoot, 'packages');
 	for (const dir of readdirSync(packagesDir)) {
 		// Same parser as the plugin being generated; an unknown id lands in Other.
-		const { category } = readPluginDocsConfig(join(packagesDir, dir));
-		if (typeof category === 'string' && category.trim()) {
-			out[dir] = category.trim();
-		}
+		const category = catalogCategory(
+			readPluginDocsConfig(join(packagesDir, dir)),
+			[],
+		);
+		if (category) out[dir] = category;
 	}
 	return out;
 }
@@ -2595,7 +2597,7 @@ async function generatePluginDocsForEntry(
 			api: apiDocs.pages.map((p) => p.slug),
 			webhooks: webhookDocs?.pages.map((p) => p.slug) ?? [],
 		},
-		docsConfig.category,
+		catalogCategory(docsConfig, authTypes),
 	);
 
 	const logBits = [
