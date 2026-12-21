@@ -13,6 +13,7 @@ type Fixture = {
 	status: number;
 	risk: string;
 	query: Record<string, string | number | string[]>;
+	// One table covers unrelated responses. Each endpoint parses its own fixture.
 	reply: unknown;
 };
 const cases: Fixture[] = require('./wire.json');
@@ -24,14 +25,17 @@ const wire = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => wire.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => wire.mockRestore());
-// Test fixtures span all methods, including deliberately invalid input and response data.
+// The operation name comes from JSON, so its result cannot be typed
+// until the matching endpoint validates the provider response.
 async function invoke(id: string, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing group');
+	// A dynamic group lookup may return a non-object.
 	const tree: unknown = Reflect.get(api, group);
 	if (!tree || typeof tree !== 'object')
 		throw new Error('Expected operation group');
+	// A fixture-supplied name is not guaranteed to select a callable member.
 	const method: unknown = Reflect.get(tree, action);
 	if (typeof method !== 'function') throw new Error('Missing operation');
 	return method(args);
@@ -85,12 +89,14 @@ it.each(cases)(
 it('keeps provider failures and credentials out of errors and never retries an uncertain write', async () => {
 	const item = cases.find((x) => x.risk !== 'read')!;
 	wire.mockResolvedValueOnce(new Response(key, { status: 503 }));
-	const err: unknown = await invoke(item.op, item.args).catch(
-		(e: unknown) => e,
-	);
-	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 503 });
-	expect(JSON.stringify(err) + String(err)).not.toContain(key);
+	try {
+		await invoke(item.op, item.args);
+		throw new Error('Expected a provider error');
+	} catch (err) {
+		expect(err).toBeInstanceOf(ApiError);
+		expect(err).toMatchObject({ status: 503 });
+		expect(JSON.stringify(err) + String(err)).not.toContain(key);
+	}
 	expect(wire).toHaveBeenCalledTimes(1);
 });
 it('fails closed on malformed success and surfaces long rate limits', async () => {
@@ -140,4 +146,33 @@ it('forwards list pagination and retains the result count', async () => {
 	expect(
 		new URL(String(wire.mock.calls[0]?.[0])).searchParams.get('page'),
 	).toBe('2');
+});
+
+it('permits single-field patches while preserving create and replace requirements', () => {
+	for (const [op, body] of [
+		['candidates.partialUpdate', { email: 'candidate@example.org' }],
+		['contacts.partialUpdate', { email: null }],
+		['jobs.partialUpdate', { headcount: 0 }],
+		['candidates.educationsPartialUpdate', { school: 'Example school' }],
+	] as const) {
+		const shape = endpointSchemas[op].input;
+		const params =
+			op === 'candidates.educationsPartialUpdate'
+				? { candidate_pk: '3', id: '4' }
+				: { id: '4' };
+		expect(shape.parse({ ...params, body })).toEqual({ ...params, body });
+		expect(shape.safeParse({ ...params, body: {} }).success).toBe(false);
+	}
+	expect(
+		endpointSchemas['candidates.create'].input.safeParse({
+			body: { email: 'candidate@example.org' },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['candidates.activitiesUpdate'].input.safeParse({
+			candidate_pk: '3',
+			id: '4',
+			body: {},
+		}).success,
+	).toBe(false);
 });

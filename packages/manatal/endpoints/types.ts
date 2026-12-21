@@ -1006,6 +1006,10 @@ const usersListResult = z.object({
 	previous: z.string().nullable().optional(),
 	results: z.array(usersListResultResultsItem),
 });
+// PATCH accepts a subset of fields, including explicit false, zero or null.
+function hasChanges(body: object) {
+	return Object.values(body).some((value) => value !== undefined);
+}
 export const manatalEndpointInputSchemas = {
 	'candidates.create': z.strictObject({ body: candidatesCreateBody }),
 	'candidates.list': z.strictObject({
@@ -1052,7 +1056,7 @@ export const manatalEndpointInputSchemas = {
 	'candidates.activitiesPartialUpdate': z.strictObject({
 		candidate_pk: z.string(),
 		id: z.string(),
-		body: candidatesActivitiesCreateBody,
+		body: candidatesActivitiesCreateBody.partial().refine(hasChanges),
 	}),
 	'candidates.activitiesRead': z.strictObject({
 		candidate_pk: z.string(),
@@ -1075,7 +1079,7 @@ export const manatalEndpointInputSchemas = {
 	'candidates.attachmentsPartialUpdate': z.strictObject({
 		candidate_pk: z.string(),
 		id: z.string(),
-		body: candidatesAttachmentsCreateBody,
+		body: candidatesAttachmentsCreateBody.partial().refine(hasChanges),
 	}),
 	'candidates.attachmentsRead': z.strictObject({
 		candidate_pk: z.string(),
@@ -1093,7 +1097,7 @@ export const manatalEndpointInputSchemas = {
 	'candidates.educationsPartialUpdate': z.strictObject({
 		candidate_pk: z.string(),
 		id: z.string(),
-		body: candidatesEducationsCreateBody,
+		body: candidatesEducationsCreateBody.partial().refine(hasChanges),
 	}),
 	'candidates.educationsRead': z.strictObject({
 		candidate_pk: z.string(),
@@ -1111,7 +1115,7 @@ export const manatalEndpointInputSchemas = {
 	'candidates.experiencesPartialUpdate': z.strictObject({
 		candidate_pk: z.string(),
 		id: z.string(),
-		body: candidatesExperiencesCreateBody,
+		body: candidatesExperiencesCreateBody.partial().refine(hasChanges),
 	}),
 	'candidates.experiencesRead': z.strictObject({
 		candidate_pk: z.string(),
@@ -1142,7 +1146,7 @@ export const manatalEndpointInputSchemas = {
 	'candidates.nationalitiesPartialUpdate': z.strictObject({
 		candidate_pk: z.string(),
 		id: z.string(),
-		body: candidatesNationalitiesCreateBody,
+		body: candidatesNationalitiesCreateBody.partial().refine(hasChanges),
 	}),
 	'candidates.nationalitiesRead': z.strictObject({
 		candidate_pk: z.string(),
@@ -1160,7 +1164,7 @@ export const manatalEndpointInputSchemas = {
 	'candidates.notesPartialUpdate': z.strictObject({
 		candidate_pk: z.string(),
 		id: z.string(),
-		body: candidatesNotesCreateBody,
+		body: candidatesNotesCreateBody.partial().refine(hasChanges),
 	}),
 	'candidates.notesRead': z.strictObject({
 		candidate_pk: z.string(),
@@ -1195,7 +1199,7 @@ export const manatalEndpointInputSchemas = {
 	'candidates.skillsPartialUpdate': z.strictObject({
 		candidate_pk: z.string(),
 		id: z.string(),
-		body: candidatesSkillsPartialUpdateBody,
+		body: candidatesSkillsPartialUpdateBody.partial().refine(hasChanges),
 	}),
 	'candidates.skillsRead': z.strictObject({
 		candidate_pk: z.string(),
@@ -1235,7 +1239,7 @@ export const manatalEndpointInputSchemas = {
 	'candidates.delete': z.strictObject({ id: z.string() }),
 	'candidates.partialUpdate': z.strictObject({
 		id: z.string(),
-		body: candidatesCreateBody,
+		body: candidatesCreateBody.partial().refine(hasChanges),
 	}),
 	'candidates.get': z.strictObject({ id: z.string() }),
 	'clientFields.contact': z.strictObject({}),
@@ -1271,7 +1275,7 @@ export const manatalEndpointInputSchemas = {
 	'contacts.activitiesPartialUpdate': z.strictObject({
 		contact_pk: z.string(),
 		id: z.string(),
-		body: candidatesActivitiesCreateBody,
+		body: candidatesActivitiesCreateBody.partial().refine(hasChanges),
 	}),
 	'contacts.activitiesRead': z.strictObject({
 		contact_pk: z.string(),
@@ -1294,7 +1298,7 @@ export const manatalEndpointInputSchemas = {
 	'contacts.attachmentsPartialUpdate': z.strictObject({
 		contact_pk: z.string(),
 		id: z.string(),
-		body: candidatesAttachmentsCreateBody,
+		body: candidatesAttachmentsCreateBody.partial().refine(hasChanges),
 	}),
 	'contacts.attachmentsRead': z.strictObject({
 		contact_pk: z.string(),
@@ -1312,7 +1316,7 @@ export const manatalEndpointInputSchemas = {
 	'contacts.notesPartialUpdate': z.strictObject({
 		contact_pk: z.string(),
 		id: z.string(),
-		body: candidatesNotesCreateBody,
+		body: candidatesNotesCreateBody.partial().refine(hasChanges),
 	}),
 	'contacts.notesRead': z.strictObject({
 		contact_pk: z.string(),
@@ -1321,7 +1325,7 @@ export const manatalEndpointInputSchemas = {
 	'contacts.delete': z.strictObject({ id: z.string() }),
 	'contacts.partialUpdate': z.strictObject({
 		id: z.string(),
-		body: contactsPartialUpdateBody,
+		body: contactsPartialUpdateBody.partial().refine(hasChanges),
 	}),
 	'contacts.get': z.strictObject({ id: z.string() }),
 	'currencies.list': z.strictObject({}),
@@ -1364,7 +1368,7 @@ export const manatalEndpointInputSchemas = {
 	'jobs.delete': z.strictObject({ id: z.string() }),
 	'jobs.partialUpdate': z.strictObject({
 		id: z.string(),
-		body: jobsPartialUpdateBody,
+		body: jobsPartialUpdateBody.partial().refine(hasChanges),
 	}),
 	'jobs.get': z.strictObject({ id: z.string() }),
 	'jobs.meetingsList': z.strictObject({
@@ -1382,7 +1386,7 @@ export const manatalEndpointInputSchemas = {
 	'jobs.activitiesPartialUpdate': z.strictObject({
 		id: z.string(),
 		job_pk: z.string(),
-		body: candidatesActivitiesCreateBody,
+		body: candidatesActivitiesCreateBody.partial().refine(hasChanges),
 	}),
 	'jobs.activitiesRead': z.strictObject({ id: z.string(), job_pk: z.string() }),
 	'jobs.activitiesUpdate': z.strictObject({
@@ -1402,7 +1406,7 @@ export const manatalEndpointInputSchemas = {
 	'jobs.attachmentsPartialUpdate': z.strictObject({
 		id: z.string(),
 		job_pk: z.string(),
-		body: candidatesAttachmentsCreateBody,
+		body: candidatesAttachmentsCreateBody.partial().refine(hasChanges),
 	}),
 	'jobs.attachmentsRead': z.strictObject({
 		id: z.string(),
@@ -1423,7 +1427,7 @@ export const manatalEndpointInputSchemas = {
 	'jobs.notesPartialUpdate': z.strictObject({
 		id: z.string(),
 		job_pk: z.string(),
-		body: candidatesNotesCreateBody,
+		body: candidatesNotesCreateBody.partial().refine(hasChanges),
 	}),
 	'jobs.notesRead': z.strictObject({ id: z.string(), job_pk: z.string() }),
 	'languages.list': z.strictObject({
@@ -1461,7 +1465,7 @@ export const manatalEndpointInputSchemas = {
 	'matches.delete': z.strictObject({ id: z.string() }),
 	'matches.partialUpdate': z.strictObject({
 		id: z.string(),
-		body: matchesPartialUpdateBody,
+		body: matchesPartialUpdateBody.partial().refine(hasChanges),
 	}),
 	'matches.get': z.strictObject({ id: z.string() }),
 	'matches.activitiesCreate': z.strictObject({
@@ -1472,7 +1476,7 @@ export const manatalEndpointInputSchemas = {
 	'matches.activitiesPartialUpdate': z.strictObject({
 		id: z.string(),
 		match_pk: z.string(),
-		body: candidatesActivitiesCreateBody,
+		body: candidatesActivitiesCreateBody.partial().refine(hasChanges),
 	}),
 	'matches.activitiesRead': z.strictObject({
 		id: z.string(),
@@ -1495,7 +1499,7 @@ export const manatalEndpointInputSchemas = {
 	'matches.attachmentsPartialUpdate': z.strictObject({
 		id: z.string(),
 		match_pk: z.string(),
-		body: candidatesAttachmentsCreateBody,
+		body: candidatesAttachmentsCreateBody.partial().refine(hasChanges),
 	}),
 	'matches.attachmentsRead': z.strictObject({
 		id: z.string(),
@@ -1513,7 +1517,7 @@ export const manatalEndpointInputSchemas = {
 	'matches.notesPartialUpdate': z.strictObject({
 		id: z.string(),
 		match_pk: z.string(),
-		body: candidatesNotesCreateBody,
+		body: candidatesNotesCreateBody.partial().refine(hasChanges),
 	}),
 	'matches.notesRead': z.strictObject({ id: z.string(), match_pk: z.string() }),
 	'nationalities.list': z.strictObject({
@@ -1543,7 +1547,7 @@ export const manatalEndpointInputSchemas = {
 	'organizations.delete': z.strictObject({ id: z.string() }),
 	'organizations.partialUpdate': z.strictObject({
 		id: z.string(),
-		body: organizationsCreateBody,
+		body: organizationsCreateBody.partial().refine(hasChanges),
 	}),
 	'organizations.get': z.strictObject({ id: z.string() }),
 	'organizations.activitiesCreate': z.strictObject({
@@ -1556,7 +1560,7 @@ export const manatalEndpointInputSchemas = {
 	'organizations.activitiesPartialUpdate': z.strictObject({
 		id: z.string(),
 		organization_pk: z.string(),
-		body: candidatesActivitiesCreateBody,
+		body: candidatesActivitiesCreateBody.partial().refine(hasChanges),
 	}),
 	'organizations.activitiesRead': z.strictObject({
 		id: z.string(),
@@ -1581,7 +1585,7 @@ export const manatalEndpointInputSchemas = {
 	'organizations.attachmentsPartialUpdate': z.strictObject({
 		id: z.string(),
 		organization_pk: z.string(),
-		body: candidatesAttachmentsCreateBody,
+		body: candidatesAttachmentsCreateBody.partial().refine(hasChanges),
 	}),
 	'organizations.attachmentsRead': z.strictObject({
 		id: z.string(),
@@ -1599,7 +1603,7 @@ export const manatalEndpointInputSchemas = {
 	'organizations.notesPartialUpdate': z.strictObject({
 		id: z.string(),
 		organization_pk: z.string(),
-		body: candidatesNotesCreateBody,
+		body: candidatesNotesCreateBody.partial().refine(hasChanges),
 	}),
 	'organizations.notesRead': z.strictObject({
 		id: z.string(),
