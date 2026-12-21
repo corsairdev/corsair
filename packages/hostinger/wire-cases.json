@@ -1,5 +1,14 @@
 [
   {
+    "id": "billing.billingGetCatalogItemListV1",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/api/billing/v1/catalog",
+    "status": 200,
+    "risk": "read"
+  },
+  {
     "id": "billing.billingCreatePurchaseOrderV1",
     "args": {
       "body": {
@@ -58,6 +67,137 @@
     "path": "/api/billing/v1/promotions",
     "status": 200,
     "risk": "read"
+  },
+  {
+    "id": "billing.billingGetSubscriptionListV1",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/api/billing/v1/subscriptions",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "billing.billingDisableAutoRenewalV1",
+    "args": {
+      "subscriptionId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "id": "01234567-89ab-4cde-8123-456789abcdef",
+      "name": "example",
+      "status": "active",
+      "billing_period": 1,
+      "billing_period_unit": "example",
+      "currency_code": "example",
+      "total_price": 1,
+      "renewal_price": 1,
+      "is_auto_renewed": false,
+      "created_at": "example",
+      "expires_at": "example",
+      "next_billing_at": "example",
+      "upgrade_prices": []
+    },
+    "method": "DELETE",
+    "path": "/api/billing/v1/subscriptions/01234567-89ab-4cde-8123-456789abcdef/auto-renewal/disable",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "billing.billingEnableAutoRenewalV1",
+    "args": {
+      "subscriptionId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "id": "01234567-89ab-4cde-8123-456789abcdef",
+      "name": "example",
+      "status": "active",
+      "billing_period": 1,
+      "billing_period_unit": "example",
+      "currency_code": "example",
+      "total_price": 1,
+      "renewal_price": 1,
+      "is_auto_renewed": false,
+      "created_at": "example",
+      "expires_at": "example",
+      "next_billing_at": "example",
+      "upgrade_prices": []
+    },
+    "method": "PATCH",
+    "path": "/api/billing/v1/subscriptions/01234567-89ab-4cde-8123-456789abcdef/auto-renewal/enable",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "billing.billingRenewSubscriptionV1",
+    "args": {
+      "subscriptionId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "id": 1,
+      "subscription_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "status": "completed",
+      "currency": "example",
+      "subtotal": 1,
+      "total": 1,
+      "billing_address": {
+        "state": "example"
+      },
+      "created_at": "example",
+      "updated_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/billing/v1/subscriptions/01234567-89ab-4cde-8123-456789abcdef/renew",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "billing.billingEstimateSubscriptionUpgradeV1",
+    "args": {
+      "subscriptionId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "item_price_id": "01234567-89ab-4cde-8123-456789abcdef"
+      }
+    },
+    "response": {
+      "currency": "example",
+      "subtotal": 1,
+      "discount": 1,
+      "tax": 1,
+      "total": 1,
+      "credits_applied": 1,
+      "amount_due": 1
+    },
+    "method": "POST",
+    "path": "/api/billing/v1/subscriptions/01234567-89ab-4cde-8123-456789abcdef/upgrade/estimate",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "billing.billingUpgradeSubscriptionV1",
+    "args": {
+      "subscriptionId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "item_price_id": "01234567-89ab-4cde-8123-456789abcdef"
+      }
+    },
+    "response": {
+      "id": 1,
+      "subscription_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "status": "completed",
+      "currency": "example",
+      "subtotal": 1,
+      "total": 1,
+      "billing_address": {
+        "state": "example"
+      },
+      "created_at": "example",
+      "updated_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/billing/v1/subscriptions/01234567-89ab-4cde-8123-456789abcdef/upgrade",
+    "status": 200,
+    "risk": "destructive"
   },
   {
     "id": "dns.dNSCheckDNSRecordPropagationV1",
@@ -222,6 +362,20 @@
     },
     "method": "POST",
     "path": "/api/dns/v1/zones/example.com/validate",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "domains.domainsSuggestDomainNamesFromADescriptionV1",
+    "args": {
+      "body": {
+        "description": "example",
+        "limit": 1
+      }
+    },
+    "response": [],
+    "method": "POST",
+    "path": "/api/domains/v1/availability/alternatives-from-description",
     "status": 200,
     "risk": "destructive"
   },
@@ -757,6 +911,64 @@
     "risk": "destructive"
   },
   {
+    "id": "domains.domainsClaimFreeDomainTransferV1",
+    "args": {
+      "body": {
+        "domain": "example.com"
+      }
+    },
+    "response": {
+      "domain": "example.com",
+      "status": "transferring",
+      "initiated_at": "example",
+      "completed_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/domains/v1/transfers/claim",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "domains.domainsGetTransferV1",
+    "args": {
+      "domain": "example.com"
+    },
+    "response": {
+      "domain": "example.com",
+      "status": "transferring",
+      "initiated_at": "example",
+      "completed_at": "example"
+    },
+    "method": "GET",
+    "path": "/api/domains/v1/transfers/example.com",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domains.domainsGetTransferListV1",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/api/domains/v1/transfers",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "domains.domainsStartDomainTransferV1",
+    "args": {
+      "body": {
+        "domain": "example.com"
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/domains/v1/transfers",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
     "id": "domains.domainsChangeWHOISProfileForDomainV1",
     "args": {
       "body": {
@@ -878,6 +1090,3829 @@
     "path": "/api/domains/v1/whois/1/usage",
     "status": 200,
     "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceListDiscountsV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/discounts",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceCreateADiscountV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "code": "example",
+        "type": "percentage",
+        "value": 1
+      }
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "name": "example"
+      }
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/discounts",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceEmailInvoiceArchiveV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "from": "example",
+        "to": "example"
+      }
+    },
+    "response": {
+      "archive_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "status": "queued",
+      "from": "example",
+      "to": "example",
+      "time_zone": "example",
+      "document_count": 1,
+      "link_valid_hours": 1
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/invoices/exports",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceGetCustomStorefrontSetupInstructionsV1",
+    "args": {},
+    "response": {
+      "instructions": "example"
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/miscellaneous/custom-storefront-instructions",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceCancelAnOrderV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "order_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "status": "example",
+        "created_at": "example"
+      }
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/orders/01234567-89ab-4cde-8123-456789abcdef/cancel",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceCreateOrderDownloadsLinkV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "order_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "data": {}
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/orders/01234567-89ab-4cde-8123-456789abcdef/downloads-link",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceFulfilAnOrderV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "order_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "status": "example",
+        "created_at": "example"
+      }
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/orders/01234567-89ab-4cde-8123-456789abcdef/fulfill",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceListOrderInvoicesV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "order_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "data": []
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/orders/01234567-89ab-4cde-8123-456789abcdef/invoices",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceListStoreOrdersV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/orders",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceMarkAnOrderAsRefundedV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "order_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "status": "example",
+        "created_at": "example"
+      }
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/orders/01234567-89ab-4cde-8123-456789abcdef/mark-refunded",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceResendOrderDigitalProductsEmailV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "order_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "data": {}
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/orders/01234567-89ab-4cde-8123-456789abcdef/digital-email/resend",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceRetrieveAnOrderV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "order_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "status": "example",
+        "created_at": "example"
+      }
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/orders/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceUpdateOrderTrackingV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "order_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "tracking": [
+          {
+            "tracking_number": "example"
+          }
+        ]
+      }
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "status": "example",
+        "created_at": "example"
+      }
+    },
+    "method": "PUT",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/orders/01234567-89ab-4cde-8123-456789abcdef/tracking",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceCreateAPaymentProviderConnectLinkV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "provider_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "data": {}
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/payment-providers/01234567-89ab-4cde-8123-456789abcdef/connect-link",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceRemoveAPaymentMethodV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "store_payment_provider_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef"
+      }
+    },
+    "method": "DELETE",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/payment-providers/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceUpdateAPaymentMethodV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "store_payment_provider_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "data": {}
+    },
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/payment-providers/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceListStorePaymentProvidersV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "data": {}
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/payment-providers",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceGetPrintfulConnectionV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "connected": false,
+      "connections": [],
+      "admin_url": "example"
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/integrations/printful/connection",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceDisconnectPrintfulV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "connected": false
+    },
+    "method": "DELETE",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/integrations/printful/connection",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceListPrintfulProductSuggestionsV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "products": []
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/integrations/printful/product-suggestions",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceSyncProductsFromPrintfulV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "sync_status": "in_progress"
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/integrations/printful/sync",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceChangeProductTypeV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "product_ids": ["01234567-89ab-4cde-8123-456789abcdef"],
+        "type": "physical"
+      }
+    },
+    "response": {
+      "type": "physical",
+      "products": []
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/change-type",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceCreateAProductImageUploadURLV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "product_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "upload_url": "example",
+      "fields": {},
+      "object_name": "example",
+      "max_bytes": 1
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/01234567-89ab-4cde-8123-456789abcdef/images/upload-url",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceDeleteAProductV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "product_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef"
+      }
+    },
+    "method": "DELETE",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceUpdateAProductV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "product_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "status": "draft"
+      }
+    },
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceCreateDigitalProductV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "name": "example",
+        "price": 1
+      }
+    },
+    "response": {
+      "product": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "status": "example"
+      },
+      "admin_url": "example"
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/digital",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceCreateProductExportLinkV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "download_url": "example",
+      "expires_at": "example",
+      "product_count": 1
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/export-url",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceListProductsV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceCreatePhysicalProductV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "name": "example",
+        "price": 1
+      }
+    },
+    "response": {
+      "product": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "status": "example"
+      },
+      "admin_url": "example"
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/physical",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommercePreviewProductTypeChangeV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "product_ids": ["01234567-89ab-4cde-8123-456789abcdef"],
+        "type": "physical"
+      }
+    },
+    "response": {
+      "type": "physical",
+      "products": []
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/change-type/preview",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceSortAllProductsV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "products_sort": "bestsellers-desc"
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/orders/batch",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceUploadAndAttachAProductImageV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "product_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "url": "example",
+      "is_thumbnail": false
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/01234567-89ab-4cde-8123-456789abcdef/images",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceListSalesChannelsV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "sales_channels": []
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/sales-channels",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceCreateASalesChannelV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "type": "custom"
+      }
+    },
+    "response": {
+      "sales_channel": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "name": "example"
+      }
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/sales-channels",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceUpdateSalesChannelV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "sales_channel_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "sales_channel": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "name": "example"
+      }
+    },
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/sales-channels/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceListShippingProvidersV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "data": []
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/shipping/providers",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceDeleteAShippingRateV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "zone_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "rate_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/shipping/zones/01234567-89ab-4cde-8123-456789abcdef/rates/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceUpdateAShippingRateV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "zone_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "rate_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "name": "example"
+      }
+    },
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/shipping/zones/01234567-89ab-4cde-8123-456789abcdef/rates/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceCreateAShippingRateV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "zone_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "amount": 1
+      }
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "name": "example"
+      }
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/shipping/zones/01234567-89ab-4cde-8123-456789abcdef/rates",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceSetStoreShippingV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "price": 1
+      }
+    },
+    "response": {
+      "shipping_option": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef"
+      },
+      "admin_url": "example"
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/shipping",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceDeleteAShippingZoneV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "zone_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/shipping/zones/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceUpdateAShippingZoneV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "zone_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "name": "example"
+      }
+    },
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/shipping/zones/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceListShippingZonesV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/shipping/zones",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceCreateAShippingZoneV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "name": "example",
+        "countries": [
+          {
+            "country_code": "example"
+          }
+        ],
+        "price": 1
+      }
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "name": "example"
+      }
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/shipping/zones",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceDeleteStoreV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "id": "01234567-89ab-4cde-8123-456789abcdef",
+      "is_deleted": false
+    },
+    "method": "DELETE",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceUpdateStoreV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "name": "example"
+      }
+    },
+    "response": {
+      "store": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "name": "example",
+        "created_at": "example"
+      }
+    },
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceUpdateStoreSettingsV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "store": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef"
+      }
+    },
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/details",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceGetStoresV1",
+    "args": {
+      "page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceCreateStoreV1",
+    "args": {
+      "body": {}
+    },
+    "response": {
+      "store": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "name": "example",
+        "created_at": "example"
+      },
+      "sales_channel": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef"
+      }
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceGetStoreMetadataV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "metadata": {}
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/metadata",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceGetQuickLinkSocialProfilesV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "social_profiles": {}
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/quick-link/social-profiles",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceUpdateQuickLinkSocialProfilesV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "social_profiles": {}
+    },
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/quick-link/social-profiles",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceSetStoreTaxModelV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "tax_model": "included_in_product_price"
+      }
+    },
+    "response": {
+      "store": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef"
+      }
+    },
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/tax-model",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceListTaxRegionCountriesV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "data": []
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/tax-regions/countries",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceDeleteATaxRegionV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "tax_region_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/tax-regions/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceUpdateATaxRegionV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "tax_region_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "countries": [
+          {
+            "country_code": "example",
+            "provinces": ["example"]
+          }
+        ]
+      }
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "name": "example"
+      }
+    },
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/tax-regions/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceListTaxRegionsV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "data": []
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/tax-regions",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceCreateATaxRegionV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "name": "example",
+        "countries": [
+          {
+            "country_code": "example",
+            "provinces": ["example"]
+          }
+        ]
+      }
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "name": "example"
+      }
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/tax-regions",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceSetATaxRegionRateV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "tax_region_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "code": "example",
+        "rate": 1
+      }
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "name": "example"
+      }
+    },
+    "method": "PUT",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/tax-regions/01234567-89ab-4cde-8123-456789abcdef/tax-rate",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceUpdateProductVariantsInBatchV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "product_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "variants": [
+          {
+            "variant_id": "01234567-89ab-4cde-8123-456789abcdef"
+          }
+        ]
+      }
+    },
+    "response": {
+      "data": []
+    },
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/01234567-89ab-4cde-8123-456789abcdef/variants/batch",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceDeleteAProductVariantV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "product_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "variant_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef"
+      }
+    },
+    "method": "DELETE",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/01234567-89ab-4cde-8123-456789abcdef/variants/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceListProductVariantsV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "product_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/01234567-89ab-4cde-8123-456789abcdef/variants",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceCreateAProductVariantV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "product_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "options": [
+          {
+            "name": "example",
+            "value": "example"
+          }
+        ]
+      }
+    },
+    "response": {
+      "data": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef"
+      }
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/products/01234567-89ab-4cde-8123-456789abcdef/variants",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceGetAnEcommerceWebhookV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "endpoint_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "endpoint": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "created_at": "example"
+      }
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/webhooks/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceDeleteAnEcommerceWebhookV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "endpoint_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/webhooks/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceUpdateAnEcommerceWebhookV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "endpoint_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "endpoint": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "created_at": "example"
+      }
+    },
+    "method": "PATCH",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/webhooks/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceListEcommerceWebhooksV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "endpoints": []
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/webhooks",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceCreateAnEcommerceWebhookV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "url": "example",
+        "events": ["order.placed"]
+      }
+    },
+    "response": {
+      "endpoint": {
+        "id": "01234567-89ab-4cde-8123-456789abcdef",
+        "created_at": "example"
+      }
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/webhooks",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "ecommerce.ecommerceListEcommerceWebhookSamplesV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "type": "order.placed",
+      "limit": 1
+    },
+    "response": {
+      "samples": []
+    },
+    "method": "GET",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/webhooks/samples",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "ecommerce.ecommerceSendATestEcommerceWebhookEventV1",
+    "args": {
+      "store_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "endpoint_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "test": {}
+    },
+    "method": "POST",
+    "path": "/api/ecommerce/v1/stores/01234567-89ab-4cde-8123-456789abcdef/webhooks/01234567-89ab-4cde-8123-456789abcdef/test",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "gpu.gPUGetInstanceDetailsV1",
+    "args": {
+      "instanceId": 1
+    },
+    "response": {
+      "id": 1,
+      "name": "example",
+      "status": "created",
+      "action_lock": "unlocked",
+      "action_lock_reason": "creating",
+      "pool": {
+        "id": 1,
+        "name": "example"
+      },
+      "pool_instance": {
+        "id": 1,
+        "name": "example"
+      },
+      "os_template": {
+        "id": 1,
+        "name": "example"
+      },
+      "llm_model_variant": {},
+      "ssh_keys": []
+    },
+    "method": "GET",
+    "path": "/api/gpu/v1/instances/1",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "gpu.gPUDeleteInstanceV1",
+    "args": {
+      "instanceId": 1
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/gpu/v1/instances/1",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "gpu.gPUDeleteExposedServiceV1",
+    "args": {
+      "instanceId": 1,
+      "exposedServiceId": 1
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/gpu/v1/instances/1/exposed-services/1",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "gpu.gPUGetExposedServicesV1",
+    "args": {
+      "instanceId": 1
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/gpu/v1/instances/1/exposed-services",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "gpu.gPUCreateExposedServiceV1",
+    "args": {
+      "instanceId": 1,
+      "body": {
+        "name": "example",
+        "internal_port": 1,
+        "protocol": "tcp",
+        "type": "http"
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/gpu/v1/instances/1/exposed-services",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "gpu.gPUGetInstancesV1",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/api/gpu/v1/instances",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "gpu.gPUCreateInstanceV1",
+    "args": {
+      "body": {
+        "pool_instance_id": 1,
+        "os_template_id": 1,
+        "name": "example"
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/gpu/v1/instances",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "gpu.gPUGetInstanceMetricsV1",
+    "args": {
+      "instanceId": 1
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/gpu/v1/instances/1/metrics",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "gpu.gPUGetPoolInstanceTypesV1",
+    "args": {
+      "poolId": 1
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/gpu/v1/pools/1/instances",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "gpu.gPUGetPoolOSTemplatesV1",
+    "args": {
+      "poolId": 1,
+      "poolInstanceId": 1
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/gpu/v1/pools/1/instances/1/os-templates",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "gpu.gPUGetPoolListV1",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/api/gpu/v1/pools",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "horizons.horizonsCloneWebsiteV1",
+    "args": {
+      "websiteId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "website_url": "example",
+      "website_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "task": {}
+    },
+    "method": "POST",
+    "path": "/api/horizons/v1/websites/01234567-89ab-4cde-8123-456789abcdef/clone",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "horizons.horizonsGetWebsiteListV1",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/api/horizons/v1/websites",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "horizons.horizonsCreateWebsiteV1",
+    "args": {
+      "body": {
+        "message": [
+          {
+            "type": "text",
+            "text": "example"
+          }
+        ]
+      }
+    },
+    "response": {
+      "website_url": "example",
+      "website_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "task": {}
+    },
+    "method": "POST",
+    "path": "/api/horizons/v1/websites",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "horizons.horizonsEditWebsiteV1",
+    "args": {
+      "websiteId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "message": [
+          {
+            "type": "text",
+            "text": "example"
+          }
+        ]
+      }
+    },
+    "response": {
+      "website_url": "example",
+      "website_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "task": {}
+    },
+    "method": "POST",
+    "path": "/api/horizons/v1/websites/01234567-89ab-4cde-8123-456789abcdef/messages",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "horizons.horizonsListWebsiteBackupsV1",
+    "args": {
+      "websiteId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/horizons/v1/websites/01234567-89ab-4cde-8123-456789abcdef/backups",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "horizons.horizonsPublishWebsiteV1",
+    "args": {
+      "websiteId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {}
+    },
+    "response": {
+      "status": "publishing",
+      "published_url": "example",
+      "website_url": "example",
+      "website_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "POST",
+    "path": "/api/horizons/v1/websites/01234567-89ab-4cde-8123-456789abcdef/publish",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "horizons.horizonsGetWebsiteV1",
+    "args": {
+      "websiteId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "website_url": "example",
+      "published_at": "example",
+      "is_template": false,
+      "is_in_progress": false,
+      "is_generating": false,
+      "actions_in_progress": [],
+      "has_ecommerce_store": false
+    },
+    "method": "GET",
+    "path": "/api/horizons/v1/websites/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "horizons.horizonsGetWebsiteDownloadV1",
+    "args": {
+      "websiteId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "download": {},
+      "next_live_download_at": "example"
+    },
+    "method": "GET",
+    "path": "/api/horizons/v1/websites/01234567-89ab-4cde-8123-456789abcdef/downloads/current",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "horizons.horizonsGetWebsiteBuildTaskV1",
+    "args": {
+      "websiteId": "01234567-89ab-4cde-8123-456789abcdef",
+      "taskId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "id": "01234567-89ab-4cde-8123-456789abcdef",
+      "state": "TASK_STATE_SUBMITTED",
+      "updated_at": "example",
+      "reason_code": "iteration_limit",
+      "message": "example",
+      "summary": "example"
+    },
+    "method": "GET",
+    "path": "/api/horizons/v1/websites/01234567-89ab-4cde-8123-456789abcdef/tasks/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "horizons.horizonsStartWebsiteDownloadV1",
+    "args": {
+      "websiteId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "version": "test"
+      }
+    },
+    "response": {
+      "version": "test",
+      "status": "preparing",
+      "step": "backing_up",
+      "started_at": "example",
+      "url": "example",
+      "size_bytes": 1,
+      "expires_at": "example",
+      "error_code": "backup_busy",
+      "backup_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "backup_created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/horizons/v1/websites/01234567-89ab-4cde-8123-456789abcdef/downloads",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingCreateAccountBackupV1",
+    "args": {
+      "username": "example"
+    },
+    "response": {
+      "id": "01234567-89ab-4cde-8123-456789abcdef",
+      "type": "create",
+      "status": "pending",
+      "created_at": "example",
+      "updated_at": "example",
+      "error": "example",
+      "archive_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "snapshot_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/backups",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListAccountBackupRequestsV1",
+    "args": {
+      "username": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/backups/requests",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingListAccountBackupRestoresV1",
+    "args": {
+      "username": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/backups/restores",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingListBackupSnapshotsV1",
+    "args": {
+      "username": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/backups/snapshots",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingRestoreDatabaseFromBackupV1",
+    "args": {
+      "username": "example",
+      "body": {
+        "archive_id": "01234567-89ab-4cde-8123-456789abcdef",
+        "snapshot_id": "01234567-89ab-4cde-8123-456789abcdef",
+        "database_name": "example"
+      }
+    },
+    "response": {
+      "id": 1
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/backups/restores/databases",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingRestoreFilesFromBackupV1",
+    "args": {
+      "username": "example",
+      "body": {
+        "archive_id": "01234567-89ab-4cde-8123-456789abcdef",
+        "snapshot_id": "01234567-89ab-4cde-8123-456789abcdef",
+        "paths": ["example"]
+      }
+    },
+    "response": {
+      "id": 1
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/backups/restores/files",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingClearWebsiteCacheV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/cache/clear",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetCacheStatusV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "is_enabled": false,
+      "is_cacheless_mode_enabled": false
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/cache/status",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingToggleCachelessModeV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "enabled": false
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "PATCH",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/cacheless-mode/toggle",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingToggleWebsiteCacheV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "enabled": false
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "PATCH",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/cache/toggle",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDisableCDNV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/cdn/disable",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingEnableCDNV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/cdn/enable",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingPurgeCDNCacheV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/cdn/purge",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetCDNStatusV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "is_enabled": false
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/cdn/status",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingGenerateWebsiteImagesV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "prompt": "example",
+        "image_type": "hero"
+      }
+    },
+    "response": {
+      "generation_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "type": "image-generation",
+      "status": "in-progress",
+      "result": {}
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/content/images/generate",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetWebsiteImageGenerationResultV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "generation_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "generation_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "type": "image-generation",
+      "status": "in-progress",
+      "result": {}
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/content/generations/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingListAccountCronJobsV1",
+    "args": {
+      "username": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/cron-jobs",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingCreateAccountCronJobV1",
+    "args": {
+      "username": "example",
+      "body": {
+        "time": "example",
+        "command": "example"
+      }
+    },
+    "response": {
+      "uid": "01234567-89ab-4cde-8123-456789abcdef",
+      "username": "example",
+      "time": "example",
+      "command": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/cron-jobs",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDeleteAccountCronJobV1",
+    "args": {
+      "username": "example",
+      "uid": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v1/accounts/example/cron-jobs/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetCronJobOutputV1",
+    "args": {
+      "username": "example",
+      "uid": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "output": "example"
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/cron-jobs/01234567-89ab-4cde-8123-456789abcdef/output",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingListAccountDatabasesV1",
+    "args": {
+      "username": "example",
+      "page": 1,
+      "per_page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/databases",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingCreateAccountDatabaseV1",
+    "args": {
+      "username": "example",
+      "body": {
+        "name": "example",
+        "user": "example",
+        "password": "example",
+        "website_domain": "example.com"
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/databases",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDeleteAccountDatabaseV1",
+    "args": {
+      "username": "example",
+      "name": "example"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v1/accounts/example/databases/example",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingCreateDatabaseRemoteConnectionV1",
+    "args": {
+      "username": "example",
+      "name": "example",
+      "body": {
+        "ip": "example"
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/databases/example/remote-connections",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDeleteDatabaseRemoteConnectionV1",
+    "args": {
+      "username": "example",
+      "name": "example",
+      "ip": "example"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v1/accounts/example/databases/example/remote-connections",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListDatabaseRemoteConnectionsV1",
+    "args": {
+      "username": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/databases/remote-connections",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingRepairDatabaseV1",
+    "args": {
+      "username": "example",
+      "name": "example"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "PATCH",
+    "path": "/api/hosting/v1/accounts/example/databases/example/repair",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingSetupWebsiteDatabaseV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {}
+    },
+    "response": {
+      "database": {
+        "name": "example"
+      },
+      "env_var_keys": []
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/databases/setup",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetPhpMyAdminLinkV1",
+    "args": {
+      "username": "example",
+      "name": "example"
+    },
+    "response": {
+      "link": "example"
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/databases/example/phpmyadmin-link",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingListAvailableDatacentersV1",
+    "args": {
+      "order_id": 1
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/datacenters",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingGenerateAFreeSubdomainV1",
+    "args": {},
+    "response": {
+      "domain": "example.com"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/domains/free-subdomains",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListWebsiteParkedDomainsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/parked-domains",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingCreateWebsiteParkedDomainV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "parked_domain": "example.com"
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/parked-domains",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDeleteWebsiteParkedDomainV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "parkedDomain": "example.com"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/parked-domains/example.com",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListWebsiteSubdomainsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/subdomains",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingCreateWebsiteSubdomainV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "subdomain": "example.com"
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/subdomains",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingVerifyDomainOwnershipV1",
+    "args": {
+      "body": {
+        "domain": "example.com"
+      }
+    },
+    "response": {
+      "domain": "example.com",
+      "is_accessible": false,
+      "txt_to_verify": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/domains/verify-ownership",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGenerateUploadURLV1",
+    "args": {
+      "body": {
+        "username": "example",
+        "domain": "example.com"
+      }
+    },
+    "response": {
+      "url": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/files/upload-urls",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListWebsiteFilesAndDirectoriesV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "offset": 1
+    },
+    "response": {
+      "path": "example",
+      "items": [],
+      "total_items": 1,
+      "total_items_current_page": 1,
+      "offset": 1
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/domains/example.com/files",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingGetWebsiteFileContentV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "path": "example"
+    },
+    "response": {
+      "path": "example",
+      "content": "example",
+      "from_line": 1,
+      "total_lines": 1,
+      "size_bytes": 1
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/domains/example.com/files/content",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingListGitAutoDeploymentsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "page": 1,
+      "per_page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/git/auto-deployments",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingGetGitAutoDeploymentSettingsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "installation_uuid": "01234567-89ab-4cde-8123-456789abcdef",
+      "is_enabled": false,
+      "owner": "example",
+      "repository": "example",
+      "branch": "example",
+      "directory": "example",
+      "source_directory": "example"
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/git/auto-deployments/settings",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingUpdateGitAutoDeploymentSettingsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "installation_uuid": "01234567-89ab-4cde-8123-456789abcdef",
+        "owner": "example",
+        "repository": "example",
+        "branch": "example"
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "PUT",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/git/auto-deployments/settings",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDeleteGitAutoDeploymentSettingsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/git/auto-deployments/settings",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetGitAutoDeploymentLogsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "uuid": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "logs": "example",
+      "lines": 1
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/git/auto-deployments/01234567-89ab-4cde-8123-456789abcdef/logs",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingListGitInstallationsV1",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/git/installations",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingListGitInstallationRepositoriesV1",
+    "args": {
+      "uuid": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/git/installations/01234567-89ab-4cde-8123-456789abcdef/repositories",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingDeployWebsiteGitRepositoryV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "repository_url": "example",
+        "branch": "example"
+      }
+    },
+    "response": {
+      "is_success": false,
+      "output": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/git/repositories/deploy",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListWebsiteGitRepositoriesV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/git/repositories",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingGetGitSSHPublicKeyV1",
+    "args": {
+      "username": "example"
+    },
+    "response": {
+      "public_key": "example"
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/git/ssh-key",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingGenerateGitSSHKeyV1",
+    "args": {
+      "username": "example"
+    },
+    "response": {
+      "public_key": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/git/ssh-key",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingSubmitHeadlessBuildReportV1",
+    "args": {
+      "body": {
+        "schema_version": "1",
+        "generated_at": "example",
+        "consent": {
+          "sent": false
+        },
+        "run": {
+          "id": "01234567-89ab-4cde-8123-456789abcdef",
+          "kind": "build"
+        },
+        "info": {
+          "domain": "example.com",
+          "tool": "example",
+          "outcome": "live"
+        },
+        "timing": {
+          "started_at": "example",
+          "ended_at": "example",
+          "minutes_total": 1,
+          "stages": [{}]
+        },
+        "tokens": {},
+        "issues": [{}],
+        "user_feedback": [{}],
+        "skill_gaps": [{}],
+        "what_went_well": [{}],
+        "previous_runs": [{}]
+      }
+    },
+    "response": {
+      "id": 1,
+      "run_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/headless/agent-reports",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetJobStatusV1",
+    "args": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "id": "01234567-89ab-4cde-8123-456789abcdef",
+      "operation_name": "example",
+      "status": "queued",
+      "error": {},
+      "created_at": "example",
+      "updated_at": "example"
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/jobs/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingListNodeJSBuildsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "page": 1,
+      "per_page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/builds",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingStartNodeJsBuildV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "node_version": 18,
+        "source_type": "archive",
+        "source_options": {}
+      }
+    },
+    "response": {
+      "uuid": "01234567-89ab-4cde-8123-456789abcdef",
+      "state": "pending",
+      "options": {},
+      "created_at": "example",
+      "updated_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/builds",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetNodeJsBuildSettingsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "node_version": 1,
+      "app_type": "create-react-app",
+      "root_directory": "example",
+      "output_directory": "example",
+      "build_script": "example",
+      "entry_file": "example",
+      "package_manager": "npm",
+      "runtime": "node"
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/builds/settings",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingUpdateNodeJsBuildSettingsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "node_version": 18
+      }
+    },
+    "response": {
+      "node_version": 1,
+      "app_type": "create-react-app",
+      "root_directory": "example",
+      "output_directory": "example",
+      "build_script": "example",
+      "entry_file": "example",
+      "package_manager": "npm",
+      "runtime": "node"
+    },
+    "method": "PUT",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/builds/settings",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetNodeJsBuildSettingsFromArchiveV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "archive_path": "example"
+    },
+    "response": {
+      "app_type": "create-react-app",
+      "node_version": 1,
+      "root_directory": "example",
+      "output_directory": "example",
+      "build_script": "example",
+      "entry_file": "example",
+      "package_manager": "npm",
+      "runtime": "node",
+      "available_scripts": []
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/builds/settings/from-archive",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingGetNodeJsBuildSettingsFromRepositoryV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "owner": "example",
+      "repository": "example",
+      "branch": "example",
+      "installation_uuid": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "app_type": "create-react-app",
+      "node_version": 1,
+      "root_directory": "example",
+      "output_directory": "example",
+      "build_script": "example",
+      "entry_file": "example",
+      "package_manager": "npm",
+      "runtime": "node",
+      "available_scripts": []
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/builds/settings/from-repository",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingAnalyseFailedNodeJsBuildV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "uuid": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "analysis": "example",
+      "solution": "example"
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/builds/01234567-89ab-4cde-8123-456789abcdef/analysis",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingGetNodeJsBuildDetailsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "uuid": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "uuid": "01234567-89ab-4cde-8123-456789abcdef",
+      "state": "pending",
+      "options": {},
+      "created_at": "example",
+      "updated_at": "example"
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/builds/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingGetNodeJSBuildLogsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "uuid": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "logs": "example",
+      "lines": 1
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/builds/01234567-89ab-4cde-8123-456789abcdef/logs",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingGetNodeJsRuntimeLogsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "limit": 1
+    },
+    "response": {
+      "logs": [],
+      "started_at": "example",
+      "total_lines": 1,
+      "last_deployed_at": "example"
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/runtime-logs",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingClearNodeJsRuntimeLogsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/runtime-logs",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingRestartNodeJsApplicationV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/server/restart",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListNodeJsVulnerabilitiesV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/vulnerabilities",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingPatchNodeJsVulnerabilitiesV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "vulnerability_ids": ["01234567-89ab-4cde-8123-456789abcdef"]
+      }
+    },
+    "response": {
+      "pr_url": "example",
+      "pr_number": 1,
+      "head_branch": "example",
+      "patched_vulnerability_ids": []
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/nodejs/vulnerabilities/patch",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListWebsiteSetupsV1",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/onboardings",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingStartWebsiteSetupV1",
+    "args": {
+      "order_id": 1,
+      "body": {}
+    },
+    "response": {
+      "domain": "example.com",
+      "username": "example",
+      "type": "example",
+      "status": "running",
+      "created_at": "example",
+      "updated_at": "example",
+      "error": {}
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/orders/1/onboardings",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListOrdersV1",
+    "args": {
+      "page": 1,
+      "per_page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/orders",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingResetPHPExtensionsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "PATCH",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/php/extensions/reset",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetPHPDetailsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "php_version": "example",
+      "php_version_full": "example",
+      "php_versions": {},
+      "options": {},
+      "extensions": {},
+      "conflicting_extensions": []
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/php/details",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingUpdatePHPExtensionsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {}
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "PATCH",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/php/extensions",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingUpdatePHPOptionsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "options": {}
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "PATCH",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/php/options",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetPocketBaseBackendV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "instance_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com",
+      "api_url": "example",
+      "admin_url": "example",
+      "state": "asleep",
+      "failure_reason": "process_limit",
+      "retry_after_seconds": 1,
+      "version": "example",
+      "next_steps": []
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/pocketbase",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingCreatePocketBaseBackendV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {}
+    },
+    "response": {
+      "instance_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "domain": "example.com",
+      "api_url": "example",
+      "admin_url": "example",
+      "superuser_email": "example",
+      "state": "asleep",
+      "version": "example",
+      "next_steps": []
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/pocketbase",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDeletePocketBaseBackendV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/pocketbase",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListAccountPocketBaseBackendsV1",
+    "args": {
+      "username": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/pocketbase",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingSetPocketBaseSuperuserV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {}
+    },
+    "response": {
+      "domain": "example.com",
+      "superuser_email": "example"
+    },
+    "method": "PUT",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/pocketbase/superuser",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListWebsiteRedirectsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "page": 1,
+      "per_page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/redirects",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingCreateWebsiteRedirectV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "from": "example",
+        "to": "example"
+      }
+    },
+    "response": {
+      "from": "example",
+      "to": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/redirects",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDeleteWebsiteRedirectV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "from": "example"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/redirects",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListServiceNoticesV1",
+    "args": {
+      "page": 1,
+      "per_page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/service-notices",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingDisableSSHAccessV1",
+    "args": {
+      "username": "example"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/ssh/disable",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingEnableSSHAccessV1",
+    "args": {
+      "username": "example"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/ssh/enable",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListSSHKeysV1",
+    "args": {
+      "username": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/ssh/keys",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingAddSSHKeyV1",
+    "args": {
+      "username": "example",
+      "body": {
+        "name": "example",
+        "public_key": "example"
+      }
+    },
+    "response": {
+      "name": "example",
+      "public_key": "example",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/ssh/keys",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDeleteSSHKeyV1",
+    "args": {
+      "username": "example",
+      "name": "example"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v1/accounts/example/ssh/keys",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetSSHAccessStatusV1",
+    "args": {
+      "username": "example"
+    },
+    "response": {
+      "is_enabled": false
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/ssh/status",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingInstallSSLV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/ssl/setup",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetSSLStatusV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "status": "not_installed",
+      "provider": "custom",
+      "is_lifetime": false,
+      "is_https_redirect_enabled": false,
+      "expires_at": "example",
+      "last_error": "example"
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/ssl/status",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingToggleHTTPSRedirectV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "is_enabled": false
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "PATCH",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/ssl/https-redirect/toggle",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingUninstallSSLV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/ssl",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListWebsitesV1",
+    "args": {
+      "page": 1,
+      "per_page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/websites",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingDeleteWebsiteV1",
+    "args": {
+      "domain": "example.com"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v1/websites/example.com",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetWebsiteErrorLogsV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "limit": 1
+    },
+    "response": {
+      "logs": []
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/error-logs",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingDeleteWebsiteSubdomainV2",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "subdomain": "example.com"
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v2/accounts/example/websites/example.com/subdomains/example.com",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingUpdatePHPVersionV2",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "version": "example"
+      }
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "PATCH",
+    "path": "/api/hosting/v2/accounts/example/websites/example.com/php/version",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDeployStaticSiteArchiveV2",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "archive_path": "example"
+      }
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/example/websites/example.com/deploy",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsGetActionV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "actionId": 1
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/actions/1",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsListActionsV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "page": 1
+    },
+    "response": {
+      "data": [],
+      "meta": {}
+    },
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/actions",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsGetApplicationContainersV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "projectName": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/applications/example/containers",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsGetApplicationSettingsV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "projectName": "example"
+    },
+    "response": {
+      "project_name": "example",
+      "content": "example",
+      "environment": "example"
+    },
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/applications/example",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsDeleteApplicationV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "projectName": "example"
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/applications/example",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsDeployApplicationV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "catalogApplicationId": 1,
+      "body": {}
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/catalog/1/deploy",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsListApplicationsV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/applications",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsGetApplicationLogsV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "projectName": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/applications/example/logs",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsRestartApplicationV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "projectName": "example"
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/applications/example/restart",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsRunApplicationActionV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "projectName": "example",
+      "applicationAction": "example",
+      "body": {}
+    },
+    "response": {
+      "status": "online",
+      "version": "2026.11.2",
+      "imageVersion": "2026.11.2"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/applications/example/actions/example",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsSaveApplicationSettingsV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "projectName": "example",
+      "body": {}
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/applications/example/deploy",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsStartApplicationV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "projectName": "example"
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/applications/example/start",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsStopApplicationV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "projectName": "example"
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/applications/example/stop",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsUpdateApplicationV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "projectName": "example"
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/applications/example/update",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsListVirtualMachineBackupsV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/backups",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsRestoreVirtualMachineBackupV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "backupId": 1
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/backups/1/restore",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsGetCatalogAppV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "catalogApplicationId": 1
+    },
+    "response": {
+      "id": 1,
+      "name": "example",
+      "slug": "example",
+      "category": "example",
+      "family": "example",
+      "channels": [],
+      "login_username": "example",
+      "version": "example",
+      "documentation_url": "example",
+      "kb_url": "example",
+      "is_recommended": false,
+      "variables": []
+    },
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/catalog/1",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsListCatalogAppsV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/catalog",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsListDataCentersV1",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/api/managed-apps/v1/data-centers",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsRenameFirewallV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "firewallId": 1,
+      "body": {
+        "name": "example"
+      }
+    },
+    "response": {
+      "id": 1,
+      "name": "example",
+      "is_enabled": false,
+      "is_synced": false,
+      "rules_count": 1,
+      "rules": [],
+      "created_at": "example",
+      "updated_at": "example"
+    },
+    "method": "PUT",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/firewalls/1",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsRemoveFirewallV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "firewallId": 1
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/firewalls/1",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsDeactivateFirewallOnVirtualMachineV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "firewallId": 1
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/firewalls/1/disable",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsActivateFirewallOnVirtualMachineV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "firewallId": 1
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/firewalls/1/enable",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsListFirewallsV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/firewalls",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsCreateFirewallV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "name": "example"
+      }
+    },
+    "response": {
+      "id": 1,
+      "name": "example",
+      "is_enabled": false,
+      "is_synced": false,
+      "rules_count": 1,
+      "rules": [],
+      "created_at": "example",
+      "updated_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/firewalls",
+    "status": 201,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsEditFirewallRuleV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "firewallId": 1,
+      "ruleId": 1,
+      "body": {
+        "protocol": "TCP",
+        "source": "any"
+      }
+    },
+    "response": {
+      "id": 1,
+      "name": "example",
+      "is_enabled": false,
+      "is_synced": false,
+      "rules_count": 1,
+      "rules": [],
+      "created_at": "example",
+      "updated_at": "example"
+    },
+    "method": "PUT",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/firewalls/1/rules/1",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsRemoveFirewallRuleV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "firewallId": 1,
+      "ruleId": 1
+    },
+    "response": {
+      "id": 1,
+      "name": "example",
+      "is_enabled": false,
+      "is_synced": false,
+      "rules_count": 1,
+      "rules": [],
+      "created_at": "example",
+      "updated_at": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/firewalls/1/rules/1",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsAddFirewallRuleV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "firewallId": 1,
+      "body": {
+        "protocol": "TCP",
+        "source": "any"
+      }
+    },
+    "response": {
+      "id": 1,
+      "name": "example",
+      "is_enabled": false,
+      "is_synced": false,
+      "rules_count": 1,
+      "rules": [],
+      "created_at": "example",
+      "updated_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/firewalls/1/rules",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsSyncFirewallsV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/firewalls/sync",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsGetVirtualMachineSnapshotV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "id": 1,
+      "created_at": "example",
+      "updated_at": "example",
+      "expires_at": "example"
+    },
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/snapshot",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsTakeVirtualMachineSnapshotV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/snapshot",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsDeleteVirtualMachineSnapshotV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "DELETE",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/snapshot",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsRestoreVirtualMachineSnapshotV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/snapshot/restore",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsGetVirtualMachineV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "id": "01234567-89ab-4cde-8123-456789abcdef",
+      "hostname": "example.com",
+      "data_center": {},
+      "state": "initial",
+      "action_lock": "unlocked",
+      "domains": [],
+      "ip_addresses": [],
+      "cpu_count": 1,
+      "memory_bytes": 1,
+      "disk_bytes": 1,
+      "bandwidth_bytes": 1,
+      "applications": [],
+      "created_at": "example"
+    },
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsListVirtualMachinesV1",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsGetVirtualMachineMetricsV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "period": "daily"
+    },
+    "response": {
+      "period": "daily",
+      "resolution": "10m",
+      "points": []
+    },
+    "method": "GET",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/metrics",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "managedApps.managedAppsRecreateVirtualMachineWithApplicationV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "catalog_application_id": 1
+      }
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/recreate",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsRecreateVirtualMachineInAnotherDataCenterV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "data_center_id": 1
+      }
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/move",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsRestartVirtualMachineWithoutShutdownV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/restart",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsSetupVirtualMachineV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef",
+      "body": {
+        "data_center_id": 1
+      }
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/setup",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "managedApps.managedAppsPowerOnVirtualMachineV1",
+    "args": {
+      "virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "id": 1,
+      "virtual_machine_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "action": "example",
+      "state": "created",
+      "created_at": "example"
+    },
+    "method": "POST",
+    "path": "/api/managed-apps/v1/virtual-machines/01234567-89ab-4cde-8123-456789abcdef/start",
+    "status": 202,
+    "risk": "destructive"
   },
   {
     "id": "vps.vPSGetDataCenterListV1",
@@ -1642,5 +5677,628 @@
     "path": "/api/vps/v2/virtual-machines/1/metrics",
     "status": 200,
     "risk": "read"
+  },
+  {
+    "id": "hosting.hostingGenerateImagesV1",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "prompt": "example",
+        "image_type": "hero"
+      }
+    },
+    "response": {
+      "generation_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "type": "website-generation",
+      "status": "in-progress",
+      "result": {}
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/content/images/generate",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingGetGenerationResultV1",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "generation_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "generation_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "type": "website-generation",
+      "status": "in-progress",
+      "result": {}
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/content/generations/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingShowAIOptionStatusV1",
+    "args": {
+      "username": "example",
+      "software": "example"
+    },
+    "response": {
+      "is_llmstxt_enabled": false,
+      "is_web2agent_enabled": false
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/hostinger-plugins/ai-option/status",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingSetAIOptionStatusV1",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "option": "llmstxt",
+        "enable": false
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "PATCH",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/hostinger-plugins/ai-option/status",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingCheckIfWordPressInstallationsAreValidV1",
+    "args": {
+      "username": "example",
+      "body": {
+        "software_ids": ["01234567-89ab-4cde-8123-456789abcdef"]
+      }
+    },
+    "response": [],
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/wordpress/installations/check-is-valid",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDetectWordPressInstallationsV1",
+    "args": {
+      "username": "example"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/wordpress/installations/detect",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingImportWordPressWebsiteV1",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "archive_path": "example",
+        "sql_path": "example"
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/websites/example.com/wordpress/import",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingInstallWordPressV1",
+    "args": {
+      "username": "example",
+      "body": {
+        "domain": "example.com",
+        "site_title": "example",
+        "credentials": {
+          "email": "example",
+          "login": "example",
+          "password": "example"
+        }
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/wordpress/installations",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListWordPressInstallationsV1",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/wordpress/installations",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingListAvailableWordPressCoreUpdatesV1",
+    "args": {
+      "username": "example",
+      "software": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/updates",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingResetWordPressSiteURLV1",
+    "args": {
+      "username": "example",
+      "software": "example"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/site-url/reset",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingShowWordPressSiteURLV1",
+    "args": {
+      "username": "example",
+      "software": "example"
+    },
+    "response": {
+      "site_url": "example",
+      "home": "example"
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/site-url",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingShowWordPressCoreVersionV1",
+    "args": {
+      "username": "example",
+      "software": "example"
+    },
+    "response": {
+      "version": "example",
+      "vulnerabilities": []
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/version",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingUpdateWordPressCoreV1",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {}
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/update",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingPurgeLiteSpeedCacheV1",
+    "args": {
+      "username": "example",
+      "software": "example"
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/litespeed-cache/purge",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingShowLiteSpeedCacheStatusV1",
+    "args": {
+      "username": "example",
+      "software": "example"
+    },
+    "response": {
+      "is_installed": false,
+      "is_active": false
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/litespeed-cache/status",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingCreateLoginLinksV1",
+    "args": {
+      "username": "example",
+      "software": "example"
+    },
+    "response": {
+      "login": "example",
+      "fallback": "example",
+      "default": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/login/links",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingShowMaintenanceStatusV1",
+    "args": {
+      "username": "example",
+      "software": "example"
+    },
+    "response": {
+      "status": "enabled"
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/maintenance/status",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingToggleMaintenanceModeV1",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "enabled": false
+      }
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "PATCH",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/maintenance/toggle",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingShowMemcachedObjectCacheStatusV1",
+    "args": {
+      "username": "example",
+      "software": "example"
+    },
+    "response": {
+      "status": "active"
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/memcached/status",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingDeactivateWordPressPluginV1",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "plugin": "example"
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/plugins/deactivate",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListAvailableWordPressPluginsV1",
+    "args": {
+      "username": "example",
+      "software": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/plugins/available",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingListInstalledWordPressPluginsV1",
+    "args": {
+      "username": "example",
+      "software": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/plugins",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingSearchWordPressPluginsV1",
+    "args": {
+      "search": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/wordpress/plugins",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingListSuggestedWordPressPluginsV1",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/wordpress/plugins/suggested",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingCheckIfWooCommerceIsInstalledV1",
+    "args": {},
+    "response": {
+      "is_installed": false
+    },
+    "method": "GET",
+    "path": "/api/hosting/v1/wordpress/plugins/is-woocommerce-installed",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingUpdateWordPressPluginsV1",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "plugins": ["example"]
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/plugins/update",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingActivateWordPressThemeV1",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "theme": "example"
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/themes/activate",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingInstallWordPressThemeV1",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "theme": "example"
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/themes/install",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingListInstalledWordPressThemesV1",
+    "args": {
+      "username": "example",
+      "software": "example"
+    },
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/themes",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingListWordPressThemesV1",
+    "args": {},
+    "response": [],
+    "method": "GET",
+    "path": "/api/hosting/v1/wordpress/themes",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "hosting.hostingUpdateWordPressThemesV1",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "themes": ["example"]
+      }
+    },
+    "response": {
+      "message": "example"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v1/accounts/example/wordpress/example/themes/update",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDeleteWordPressInstallationV2",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {}
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "DELETE",
+    "path": "/api/hosting/v2/accounts/example/wordpress/example",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingToggleMemcachedObjectCacheV2",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "enabled": false
+      }
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "PATCH",
+    "path": "/api/hosting/v2/accounts/example/wordpress/example/memcached/toggle",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingActivateWordPressPluginV2",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "plugin": "example"
+      }
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/example/wordpress/example/plugins/activate",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDeployWordPressPluginV2",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "slug": "example",
+        "plugin_path": "example"
+      }
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/example/websites/example.com/wordpress/plugins/deploy",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingInstallWordPressPluginsV2",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "plugins": ["example"]
+      }
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/example/wordpress/example/plugins/install",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingUninstallWordPressPluginsV2",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "plugins": ["example"]
+      }
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/example/wordpress/example/plugins/uninstall",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingUpdateHostingerWordPressPluginV2",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "slug": "hostinger"
+      }
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/example/wordpress/example/plugins/hostinger/update",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingDeployWordPressThemeV2",
+    "args": {
+      "username": "example",
+      "domain": "example.com",
+      "body": {
+        "slug": "example",
+        "theme_path": "example"
+      }
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/example/websites/example.com/wordpress/themes/deploy",
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "hosting.hostingUninstallWordPressThemesV2",
+    "args": {
+      "username": "example",
+      "software": "example",
+      "body": {
+        "themes": ["example"]
+      }
+    },
+    "response": {
+      "job_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "method": "POST",
+    "path": "/api/hosting/v2/accounts/example/wordpress/example/themes/uninstall",
+    "status": 202,
+    "risk": "destructive"
   }
 ]

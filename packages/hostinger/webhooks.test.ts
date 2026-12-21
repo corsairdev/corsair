@@ -6,7 +6,7 @@ import { events } from './webhooks';
 
 const secret = 'whsec_' + randomBytes(32).toString('base64');
 const plugin = hostinger({ webhookSecret: secret });
-const client = createCorsair({ plugins: [plugin] });
+
 const contract = plugin.webhookContract!;
 it.each(Object.entries(events))(
 	'accepts signed %s and rejects tampering',
@@ -14,7 +14,9 @@ it.each(Object.entries(events))(
 		const rawBody = JSON.stringify({
 			type: event,
 			id: 'event-1',
-			data: { password: 'hidden' },
+			store_id: 'store_01J8Z5F8W9K8M4A7B3C2D1E0FG',
+			schema_version: '1',
+			data: { order: { id: 'order_123', password: 'hidden' } },
 		});
 		const ts = String(Math.floor(Date.now() / 1000));
 		const headers = {
@@ -47,7 +49,26 @@ it.each(Object.entries(events))(
 			false,
 		);
 		expect(contract.eventName(req)).toBe(action);
-		const result = await processWebhook(client, headers, rawBody);
+		const before = jest.fn(),
+			after = jest.fn();
+		const [group, name] = action.split('.');
+		const receiver = hostinger({
+			webhookSecret: secret,
+			webhookHooks: { [group!]: { [name!]: { before, after } } },
+		});
+		const result = await processWebhook(
+			createCorsair({ plugins: [receiver] }),
+			headers,
+			rawBody,
+		);
+		expect(before).toHaveBeenCalledTimes(1);
+		expect(after).toHaveBeenCalledTimes(1);
+		expect(JSON.stringify(before.mock.calls[0]?.[1]?.payload)).not.toContain(
+			'hidden',
+		);
+		expect(JSON.stringify(after.mock.calls[0]?.[1]?.data)).not.toContain(
+			'hidden',
+		);
 		expect(result).toMatchObject({
 			plugin: 'hostinger',
 			action,

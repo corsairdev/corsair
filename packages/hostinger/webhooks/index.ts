@@ -23,6 +23,15 @@ type Event = keyof typeof events;
 const eventSchema = z.object({
 	type: z.enum(Object.keys(events) as Event[]),
 	id: z.string().min(1),
+	store_id: z.string().min(1),
+	schema_version: z.string().min(1),
+	data: z
+		.object({
+			order: z.object({ id: z.string() }).optional(),
+			fulfillment: z.object({ id: z.string() }).optional(),
+			product: z.object({ id: z.string() }).optional(),
+		})
+		.optional(),
 });
 // Webhook bodies are untrusted until the event parser has checked their shape.
 function parse(body: unknown) {
@@ -57,6 +66,7 @@ function verify(
 	const stamp = header(headers, 'webhook-timestamp'),
 		id = header(headers, 'webhook-id');
 	if (
+		parse(rawBody)?.id !== id ||
 		!stamp ||
 		!/^\d{10}$/.test(stamp) ||
 		Math.abs(Date.now() / 1000 - Number(stamp)) > 300 ||
@@ -138,3 +148,56 @@ export const webhookSchemas = Object.fromEntries(
 		},
 	]),
 );
+
+import type { WebhookRequest, WebhookResponse } from 'corsair/core';
+import type { HostingerPlugin, HostingerPluginOptions } from '../index';
+
+type Delivery = z.output<typeof eventSchema>;
+export type DeliveryHooks = {
+	[G in keyof typeof webhooks]?: {
+		[A in keyof (typeof webhooks)[G]]?: {
+			before?: (
+				ctx: HostingerContext,
+				request: WebhookRequest<Delivery>,
+			) => void | Promise<void>;
+			after?: (
+				ctx: HostingerContext,
+				response: WebhookResponse<Delivery>,
+			) => void | Promise<void>;
+		};
+	};
+};
+type Hooks = HostingerPlugin<HostingerPluginOptions>['webhookHooks'];
+export function protectHooks(hooks: DeliveryHooks | undefined): Hooks {
+	if (!hooks) return;
+	return Object.fromEntries(
+		Object.entries(hooks).map(([group, actions]) => [
+			group,
+			Object.fromEntries(
+				Object.entries(actions ?? {}).map(([action, hook]) => [
+					action,
+					{
+						async before(ctx: HostingerContext, request: WebhookRequest) {
+							if (request.hubVerified === true || verify(request, ctx.key)) {
+								const payload = parse(request.rawBody ?? request.payload);
+								if (payload && events[payload.type] === group + '.' + action)
+									await hook?.before?.(ctx, {
+										headers: { ...request.headers },
+										query: request.query,
+										payload,
+									});
+							}
+							return { ctx, args: request, continue: true };
+						},
+						async after(
+							ctx: HostingerContext,
+							response: WebhookResponse<Delivery>,
+						) {
+							if (response.success) await hook?.after?.(ctx, response);
+						},
+					},
+				]),
+			),
+		]),
+	) as Hooks;
+}

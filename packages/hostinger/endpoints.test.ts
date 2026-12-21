@@ -159,10 +159,72 @@ it('rejects empty reads and removes nested credentials', async () => {
 	const item = Array.isArray(data) ? data[0] : data;
 	if (item && typeof item === 'object')
 		Object.assign(item, {
+			labels: { env: 'prod', token: 'label' },
 			root_password: key,
 			api_key: key,
 			nested: { private_key: key },
 		});
 	mock.mockResolvedValueOnce(reply(data, c.status));
-	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+	const received = JSON.stringify(await call(c.id, c.args));
+	expect(received).not.toContain(key);
+	if (item && typeof item === 'object')
+		expect(received).toContain('"env":"prod"');
 });
+it('returns a new PocketBase password only on creation', async () => {
+	const c = cases.find(
+		(x) => x.id === 'hosting.hostingCreatePocketBaseBackendV1',
+	)!;
+	mock.mockResolvedValueOnce(
+		Response.json({ ...(c.response as object), superuser_password: key }),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ superuser_password: key });
+	const other = cases.find(
+		(x) => x.id === 'hosting.hostingSetPocketBaseSuperuserV1',
+	)!;
+	mock.mockResolvedValueOnce(
+		Response.json({ ...(other.response as object), superuser_password: key }),
+	);
+	expect(JSON.stringify(await call(other.id, other.args))).not.toContain(key);
+});
+it('rejects a malformed token without exposing its contents', async () => {
+	const broken = key + '\ninvalid';
+	const e = await Promise.resolve(
+		plugin.keyBuilder!(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				keys: { get_api_key: async () => broken },
+			} as never,
+			'endpoint',
+		),
+	).catch((error: unknown) => error);
+	expect(e).toBeInstanceOf(Error);
+	expect(String(e)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('accepts encoded punctuation in identifiers and rejects traversal', async () => {
+	for (const c of cases) {
+		const id = routes[c.id].path.match(/\{([\w-]+)\}/)?.[1];
+		if (!id || typeof c.args[id] !== 'string') continue;
+		const args = { ...c.args, [id]: 'ref%?#' };
+		if (!endpointSchemas[c.id].input.safeParse(args).success) continue;
+		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		await call(c.id, args);
+		expect(String(mock.mock.calls[0]![0])).toContain('ref%25%3F%23');
+		for (const bad of ['.', '..', 'a\\b', 'a\nb'])
+			await expect(call(c.id, { ...args, [id]: bad })).rejects.toThrow();
+		expect(mock).toHaveBeenCalledTimes(1);
+		return;
+	}
+	throw new Error('Expected an operation with a string identifier');
+});
+
+it.each(examples)(
+	'passes the published $id response through the client',
+	async (ex) => {
+		const c = cases.find((item) => item.id === ex.id)!;
+		mock.mockResolvedValueOnce(reply(ex.response, c.status));
+		const value = await call(c.id, c.args);
+		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+	},
+);

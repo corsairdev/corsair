@@ -1,6 +1,6 @@
 # Hostinger for Corsair
 
-Manage Hostinger VPS instances, firewalls, snapshots, domains, DNS zones and billing subscriptions.
+Manage Hostinger hosting, VPS, domains, DNS, billing, managed apps, stores and signed ecommerce events.
 
 Generate an API token in hPanel under Account → API. Connect lists virtual machines. Use the numeric virtual machine ID for power, snapshot and firewall operations. Review any requested purchase or renewal before approval. DNS changes can disrupt website and email access. For ecommerce notifications, store the whsec_ signing secret as webhook_signature. The receiver verifies Standard Webhooks signatures with a five-minute tolerance and returns event type and ID. Deduplicate by ID.
 
