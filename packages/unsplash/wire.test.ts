@@ -275,7 +275,7 @@ describe('managed Unsplash connections', () => {
 		kek: '0123456789abcdef0123456789abcdef',
 		hub: {
 			apiUrl: 'https://hub.test',
-			projectApiKey: 'ck_test',
+			projectApiKey: 'ck_prod_test',
 			signingSecret: 'mock-signing-secret',
 		},
 	};
@@ -368,19 +368,52 @@ describe('managed Unsplash connections', () => {
 		expect(wire).toHaveBeenCalledTimes(5);
 	});
 
-	it('asks the default tenant to connect when there is no stored token', async () => {
-		await expect(tenant('default').api.photos.list({})).rejects.toThrow(
-			'auth-missing:unsplash:managed',
-		);
-		expect(wire).not.toHaveBeenCalled();
-	});
+	const connectSession = {
+		connectUrl: 'https://hub.test/connect/mock',
+		token: 'mock-session',
+		projectId: 'mock-project',
+	};
+
+	it.each([
+		['managed', 'managed'],
+		['oauth_2', 'byo'],
+	] as const)(
+		'asks the default tenant to connect with the %s app when there is no token',
+		async (authType, mode) => {
+			const instance = createCorsair({
+				...config,
+				plugins: [unsplash({ authType, key: testKey })],
+			});
+			queue(connectSession);
+			await expect(
+				instance.withTenant('default').unsplash.api.photos.list({}),
+			).rejects.toMatchObject({
+				authType,
+				tenantId: 'default',
+				connectUrl: connectSession.connectUrl,
+			});
+			expect(wire).toHaveBeenCalledTimes(1);
+			const [address, request] = wire.mock.lastCall ?? [];
+			expect(String(address)).toBe('https://hub.test/connect/sessions');
+			expect(JSON.parse(String(request?.body))).toMatchObject({
+				tenantId: 'default',
+				plugins: [{ plugin: 'unsplash', oauthMode: mode }],
+			});
+		},
+	);
 
 	it('asks for a new grant after a 401 when the account has no refresh token', async () => {
 		queue({ errors: ['OAuth token revoked'] }, undefined, 401);
-		await expect(tenant('creator').api.profile.get({})).rejects.toThrow(
-			'auth-missing:unsplash:managed',
-		);
-		expect(wire.mock.calls.map(([url]) => String(url))).toEqual([host + '/me']);
+		queue(connectSession);
+		await expect(tenant('creator').api.profile.get({})).rejects.toMatchObject({
+			authType: 'managed',
+			tenantId: 'creator',
+			connectUrl: connectSession.connectUrl,
+		});
+		expect(wire.mock.calls.map(([url]) => String(url))).toEqual([
+			host + '/me',
+			'https://hub.test/connect/sessions',
+		]);
 	});
 
 	it('passes through the reconnect link when Unsplash rejects renewal', async () => {
