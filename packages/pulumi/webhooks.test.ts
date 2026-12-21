@@ -186,16 +186,25 @@ it('rejects forgeries, malformed JSON, duplicate and missing signature headers',
 });
 it('returns the provider delivery and update IDs without the URL', async () => {
 	const req = delivery('update');
-	const result = await processWebhook(
-		client,
+	const after = jest.fn();
+	const hooked = createCorsair({
+		plugins: [
+			pulumi({
+				webhookSecret: secret,
+				webhookHooks: { stack: { update: { after } } },
+			}),
+		],
+	});
+	await processWebhook(
+		hooked,
 		{ ...req.headers, 'Pulumi-Webhook-ID': 'delivery-1' },
 		req.rawBody,
 	);
-	expect(result.response).toMatchObject({
+	expect(after.mock.calls[0]![1]).toMatchObject({
 		success: true,
 		data: { resourceId: '42', deliveryId: 'delivery-1' },
 	});
-	expect(JSON.stringify(result.response)).not.toContain('updateUrl');
+	expect(JSON.stringify(after.mock.calls[0]![1])).not.toContain('updateUrl');
 });
 it('invokes the configured event callback through core', async () => {
 	const after = jest.fn();
