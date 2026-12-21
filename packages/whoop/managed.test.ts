@@ -132,7 +132,36 @@ describe('disconnecting a WHOOP account', () => {
 	});
 });
 
+describe('a supplied token next to stored accounts', () => {
+	it('never stands in for an account that was named, as a disconnect does', async () => {
+		const plugin = whoop({ key: 'member-a-token' });
+		await expect(
+			resolveKey(plugin, {
+				authType: 'oauth_2',
+				options: plugin.options,
+				tenantId: 'default',
+				hasExplicitAccount: true,
+				keys: {
+					...managedKeys(),
+					get_access_token: async () => 'member-b-token',
+					get_integration_credentials: async () => ({
+						client_id: 'id',
+						client_secret: 'secret',
+					}),
+				},
+			}),
+		).resolves.toBe('member-b-token');
+	});
+});
+
 describe('managed webhooks', () => {
+	it('ignores a webhookSecret option, since only Hub can check a managed event', async () => {
+		const plugin = whoop({ authType: 'managed', webhookSecret: 'local' });
+		const ctx = { options: plugin.options, tenantId: 'default' };
+		// The key builder reads only these fields for a webhook.
+		await expect(plugin.keyBuilder!(ctx as never, 'webhook')).resolves.toBe('');
+	});
+
 	const body = {
 		user_id: 10129,
 		id: 'ecfc6a15-4661-442f-a9a4-f160dd7afae8',

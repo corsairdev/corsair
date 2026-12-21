@@ -246,7 +246,11 @@ export function whoop<const T extends WhoopPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: WhoopKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
+			const authType = ctx.authType ?? options.authType;
 			if (source === 'webhook') {
+				// Only Hub holds a managed app's secret, so nothing here can check a
+				// managed event Hub didn't.
+				if (authType === 'managed') return '';
 				// WHOOP signs with the app's client secret: the option for the
 				// default tenant (X54), else the integration's `client_secret`.
 				if (isDefaultTenant && options.webhookSecret) {
@@ -265,10 +269,15 @@ export function whoop<const T extends WhoopPluginOptions>(
 				return '';
 			}
 			if (source !== 'endpoint') return '';
-			const authType = ctx.authType ?? options.authType;
-			// A key in options is a token the caller supplied; a Hub-managed
-			// connection always uses Hub's token.
-			if (isDefaultTenant && options.key && authType !== 'managed') {
+			// A key in options is a token the caller supplied. It never stands in
+			// for a Hub-managed connection, or for a stored account that was named:
+			// disconnecting that account would end the other member's access.
+			if (
+				isDefaultTenant &&
+				options.key &&
+				authType !== 'managed' &&
+				!ctx.hasExplicitAccount
+			) {
 				return options.key;
 			}
 			if (ctx.authType === 'managed') {
