@@ -685,6 +685,7 @@ const projectNotesItem = z.looseObject({
 	createdOn: z.string().nullish(),
 	modifiedOn: z.string().nullish(),
 });
+const writeInput = z.object({ target: writeTarget });
 function operation<I extends z.ZodType, O extends z.ZodType>(
 	input: I,
 	output: O,
@@ -703,6 +704,14 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			throw new Error(
 				'Invalid ServiceTitan request. Check the operation parameters.',
 			);
+		if (riskLevel !== 'read') {
+			// Deferred approval can resolve a different Corsair login for the same ServiceTitan tenant.
+			const accountId = ctx.keys ? await ctx.$getAccountId() : 'default';
+			if (writeInput.parse(parsed.data).target.accountId !== accountId)
+				throw new Error(
+					'ServiceTitan write target does not match the selected Corsair account.',
+				);
+		}
 		const result = output.safeParse(await run(ctx.key, parsed.data));
 		if (!result.success)
 			throw new Error(

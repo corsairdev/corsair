@@ -16,6 +16,7 @@ const config = {
 	tenantId: '101',
 };
 const target = {
+	accountId: 'default',
 	tenantId: config.tenantId,
 	environment: 'production',
 } as const;
@@ -903,8 +904,9 @@ it('requires a complete target on every mutation and rejects old approval argume
 		if (!args || typeof args !== 'object') throw new Error(name);
 		for (const invalid of [
 			undefined,
-			{ tenantId: '101' },
-			{ environment: 'production' },
+			{ tenantId: '101', environment: 'production' },
+			{ accountId: 'default', tenantId: '101' },
+			{ accountId: 'default', environment: 'production' },
 			{ ...target, tenantId: 'invalid' },
 			{ ...target, environment: 'test' },
 		]) {
@@ -912,8 +914,8 @@ it('requires a complete target on every mutation and rejects old approval argume
 		}
 	}
 });
-it.each(['tenant', 'environment', 'neither'])(
-	'checks the same account on approval replay when the changed field is %s',
+it.each(['tenant', 'environment', 'account', 'neither'])(
+	'checks the approval target on replay when the changed field is %s',
 	async (change) => {
 		const { db, cleanup } = createTestDatabase();
 		try {
@@ -937,9 +939,13 @@ it.each(['tenant', 'environment', 'neither'])(
 				plugins: [servicetitan({ permissions: { mode: 'cautious' } })],
 				database: db,
 				multiTenancy: true,
+				multiAccount: true,
 				kek: Buffer.alloc(32, 2).toString('base64'),
 			});
-			const account = app.withTenant('default').servicetitan;
+			const accountId = 'servicetitan-account';
+			const account = app.withTenant('default', {
+				accounts: { servicetitan: accountId },
+			}).servicetitan;
 			await account.keys.issue_new_dek();
 			await account.keys.set_api_key(config.key);
 			await account.keys.set_client_id(config.clientId);
@@ -950,7 +956,7 @@ it.each(['tenant', 'environment', 'neither'])(
 				new Response(null, { status: 200 }),
 			);
 			jest.spyOn(console, 'log').mockImplementation(() => {});
-			const args = { target, id: 123, noteId: 123 };
+			const args = { target: { ...target, accountId }, id: 123, noteId: 123 };
 			await expect(
 				account.api.customerNotes.delete(args),
 			).rejects.toMatchObject({ reason: 'pending' });
@@ -963,6 +969,19 @@ it.each(['tenant', 'environment', 'neither'])(
 			if (change === 'tenant') await account.keys.set_tenant_id('202');
 			else if (change === 'environment')
 				await account.keys.set_environment('integration');
+			else if (change === 'account') {
+				// The replacement login has access to the same vendor tenant and environment.
+				await db
+					.updateTable('corsair_accounts')
+					.set({ id: 'replacement' })
+					.where('id', '=', accountId)
+					.execute();
+				const replacement = app.withTenant('default', {
+					accounts: { servicetitan: 'replacement' },
+				}).servicetitan;
+				await replacement.keys.set_api_key('replacement-secret');
+				await replacement.keys.set_client_id('replacement-client');
+			}
 			await db
 				.updateTable('corsair_permissions')
 				.set({ status: 'approved' })

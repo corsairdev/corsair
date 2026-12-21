@@ -6,6 +6,7 @@ import { z } from 'zod';
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 // Corsair persists operation arguments for approval and resolves credentials again on replay.
 export const writeTarget = z.strictObject({
+	accountId: z.string().trim().min(1),
 	tenantId: z.string().regex(/^\d+$/),
 	environment: z.enum(['production', 'integration']),
 });
