@@ -8,9 +8,15 @@ Use **Mailchimp Transactional** through Corsair: one client, typed API calls.
 
 Use a Mailchimp Transactional key, preferably a test key during development. A Marketing API key cannot authorize these operations. The client adds the key to each JSON request. Configure a sending domain before sending email. Inspect the status of each recipient even on HTTP 200.
 
+For every write, set `targetAccountId` to the selected Corsair account row ID (`corsair_accounts.id`). For a standalone client with a local key and no database, use `default`. The plugin checks the selected account before dispatch and keeps this ID out of provider requests. If deferred execution selects a different account, it stops. Select the intended account explicitly before sending.
+
+When a send needs approval, the approval record can contain recipients, message content, metadata and attachments. Hosted review can also send those arguments to Hub. Limit access and retention, and avoid submitting private attachments through that flow. Cancel outstanding approvals before reconnecting. Use one executor per approval and check delivery activity before resubmitting an interrupted send.
+
 Use a fresh template name when creating a draft. Publishing or scheduling can affect real recipients. This plugin manages existing webhook URLs. Configure the signed, form-encoded receiver separately. Key issuance, paid IP provisioning, bulk exports and inbound raw sends are excluded.
 
 For [message and recipient metadata](https://mailchimp.com/developer/transactional/docs/tags-metadata/), use custom keys with string, number, boolean or null values. Flatten nested objects and arrays before sending.
+
+The [webhook update API](https://mailchimp.com/developer/transactional/api/webhooks/update) uses `delivered` for delivery and `deferral` for delay. The plugin accepts these event names on webhook records and omits the signing key from results.
 
 See the [Mailchimp Transactional API reference](https://mailchimp.com/developer/transactional/api/).
 
@@ -119,6 +125,7 @@ await tenant.mandrill.api.users.ping({});
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.mandrill.api.templates.add({
+	targetAccountId: 'acme-mail',
 	body: { name: 'example' },
 });
 ```

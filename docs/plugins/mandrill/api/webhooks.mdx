@@ -19,6 +19,7 @@ Delete webhook.
 
 ```ts
 await corsair.mandrill.api.webhooks.delete({
+	targetAccountId: 'acme-mail',
 	body: { id: 1 },
 });
 ```
@@ -27,6 +28,7 @@ await corsair.mandrill.api.webhooks.delete({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `targetAccountId` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -48,8 +50,8 @@ await corsair.mandrill.api.webhooks.delete({
 |------|------|----------|-------------|
 | `id` | `number` | Yes | — |
 | `url` | `string` | No | — |
-| `description` | `string` | No | — |
-| `events` | `(send \| hard_bounce \| soft_bounce \| open \| click \| spam \| unsub \| reject \| blacklist \| whitelist)[]` | No | — |
+| `description` | `string \| null` | No | — |
+| `events` | `(send \| delivered \| deferral \| hard_bounce \| soft_bounce \| open \| click \| spam \| unsub \| reject \| blacklist \| whitelist)[]` | No | — |
 | `created_at` | `string` | No | — |
 | `last_sent_at` | `string \| null` | No | — |
 | `batches_sent` | `number` | No | — |
@@ -99,8 +101,8 @@ await corsair.mandrill.api.webhooks.info({
 |------|------|----------|-------------|
 | `id` | `number` | Yes | — |
 | `url` | `string` | No | — |
-| `description` | `string` | No | — |
-| `events` | `(send \| hard_bounce \| soft_bounce \| open \| click \| spam \| unsub \| reject \| blacklist \| whitelist)[]` | No | — |
+| `description` | `string \| null` | No | — |
+| `events` | `(send \| delivered \| deferral \| hard_bounce \| soft_bounce \| open \| click \| spam \| unsub \| reject \| blacklist \| whitelist)[]` | No | — |
 | `created_at` | `string` | No | — |
 | `last_sent_at` | `string \| null` | No | — |
 | `batches_sent` | `number` | No | — |
@@ -135,8 +137,8 @@ await corsair.mandrill.api.webhooks.list({});
 {
   id?: number,
   url?: string,
-  description?: string,
-  events?: (send | hard_bounce | soft_bounce | open | click | spam | unsub | reject | blacklist | whitelist)[],
+  description?: string | null,
+  events?: (send | delivered | deferral | hard_bounce | soft_bounce | open | click | spam | unsub | reject | blacklist | whitelist)[],
   created_at?: string,
   last_sent_at?: string | null,
   batches_sent?: number,
@@ -160,7 +162,12 @@ Update webhook.
 
 ```ts
 await corsair.mandrill.api.webhooks.update({
-	body: { id: 1, url: 'https://example.org/callback' },
+	targetAccountId: 'acme-mail',
+	body: {
+		id: 1,
+		url: 'https://example.org/callback',
+		events: ['send', 'delivered', 'deferral'],
+	},
 });
 ```
 
@@ -168,6 +175,7 @@ await corsair.mandrill.api.webhooks.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `targetAccountId` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -177,8 +185,8 @@ await corsair.mandrill.api.webhooks.update({
 {
   id: number,
   url: string,
-  description?: string,
-  events?: (send | hard_bounce | soft_bounce | open | click | spam | unsub | reject | blacklist | whitelist)[]
+  description?: string | null,
+  events?: (send | delivered | deferral | hard_bounce | soft_bounce | open | click | spam | unsub | reject | blacklist | whitelist)[]
 }
 ```
 </Accordion>
@@ -192,8 +200,8 @@ await corsair.mandrill.api.webhooks.update({
 |------|------|----------|-------------|
 | `id` | `number` | Yes | — |
 | `url` | `string` | No | — |
-| `description` | `string` | No | — |
-| `events` | `(send \| hard_bounce \| soft_bounce \| open \| click \| spam \| unsub \| reject \| blacklist \| whitelist)[]` | No | — |
+| `description` | `string \| null` | No | — |
+| `events` | `(send \| delivered \| deferral \| hard_bounce \| soft_bounce \| open \| click \| spam \| unsub \| reject \| blacklist \| whitelist)[]` | No | — |
 | `created_at` | `string` | No | — |
 | `last_sent_at` | `string \| null` | No | — |
 | `batches_sent` | `number` | No | — |

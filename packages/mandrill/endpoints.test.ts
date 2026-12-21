@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto';
+import { executePermission } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { endpointMeta, endpointSchemas } from './endpoints';
 import type { routes } from './endpoints/routes';
 import { mandrill } from './index';
@@ -8,7 +10,7 @@ import { mandrill } from './index';
 type Fixture = {
 	op: keyof typeof routes;
 	path: string;
-	args: { body?: object };
+	args: { targetAccountId?: string; body?: object };
 	method: string;
 	status: number;
 	risk: string;
@@ -17,6 +19,7 @@ type Fixture = {
 	reply: unknown;
 };
 const cases: Fixture[] = require('./wire.json');
+const targetAccountId = 'default';
 const key = randomBytes(24).toString('hex');
 const plugin = mandrill({ key, permissions: { mode: 'open' } });
 const api = createCorsair({ plugins: [plugin] }).mandrill.api;
@@ -70,6 +73,11 @@ it.each(cases)(
 			'https://mandrillapp.com/api/1.4' + path,
 		);
 		expect(url.toString()).not.toContain(key);
+		expect(url.searchParams.has('targetAccountId')).toBe(false);
+		if (risk !== 'read')
+			expect(
+				endpointSchemas[op].input.safeParse({ body: args.body }).success,
+			).toBe(false);
 		for (const [field, value] of Object.entries(test.query))
 			expect(url.searchParams.getAll(field)).toEqual(
 				Array.isArray(value) ? value.map(String) : [String(value)],
@@ -143,6 +151,7 @@ it('rejects service errors returned with HTTP 200 and protects the injected API 
 	await expect(api.users.ping({})).rejects.toThrow('Invalid');
 	expect(
 		endpointSchemas['messages.send'].input.safeParse({
+			targetAccountId,
 			body: { key, message: {} },
 		}).success,
 	).toBe(false);
@@ -162,6 +171,7 @@ it('accepts a delivered message with no rejection or queue reason', async () => 
 	wire.mockResolvedValueOnce(Response.json(reply));
 	await expect(
 		api.messages.send({
+			targetAccountId,
 			body: {
 				message: {
 					from_email: 'sender@example.org',
@@ -185,10 +195,14 @@ it('accepts generic message metadata and preserves recipient values', () => {
 		],
 	};
 	expect(
-		endpointSchemas['messages.send'].input.parse({ body: { message } }),
-	).toEqual({ body: { message } });
+		endpointSchemas['messages.send'].input.parse({
+			targetAccountId,
+			body: { message },
+		}),
+	).toEqual({ targetAccountId, body: { message } });
 	expect(
 		endpointSchemas['messages.sendSms'].input.safeParse({
+			targetAccountId,
 			body: { message: {} },
 		}).success,
 	).toBe(false);
@@ -198,9 +212,12 @@ it('allows email prefixes for listing only and parses custom DNS and webhook res
 	expect(endpointSchemas['allowlists.list'].input.safeParse(args).success).toBe(
 		true,
 	);
-	expect(endpointSchemas['allowlists.add'].input.safeParse(args).success).toBe(
-		false,
-	);
+	expect(
+		endpointSchemas['allowlists.add'].input.safeParse({
+			targetAccountId,
+			...args,
+		}).success,
+	).toBe(false);
 	expect(
 		endpointSchemas['ips.checkCustomDns'].output.parse({
 			valid: false,
@@ -241,6 +258,7 @@ it.each([
 					? { mc_template_id: 7 }
 					: {};
 		const sendArgs = (metadata: object, values: object) => ({
+			targetAccountId,
 			body: {
 				...extra,
 				message: {
@@ -264,5 +282,147 @@ it.each([
 			);
 		}
 		expect(wire).not.toHaveBeenCalled();
+	},
+);
+
+it('accepts delivered and deferral events without returning a webhook signing key', async () => {
+	const item: Parameters<typeof api.webhooks.update>[0]['body'] = {
+		id: 7,
+		url: 'https://example.org/notice',
+		events: ['send', 'delivered', 'deferral', 'blacklist', 'whitelist'],
+		description: null,
+	};
+	const reply = { ...item, auth_key: randomBytes(16).toString('hex') };
+	wire
+		.mockResolvedValueOnce(Response.json([reply]))
+		.mockResolvedValueOnce(Response.json(reply))
+		.mockResolvedValueOnce(Response.json(reply))
+		.mockResolvedValueOnce(Response.json(reply));
+	await expect(api.webhooks.list({})).resolves.toEqual([item]);
+	await expect(api.webhooks.info({ body: { id: item.id } })).resolves.toEqual(
+		item,
+	);
+	await expect(
+		api.webhooks.update({ targetAccountId, body: item }),
+	).resolves.toEqual(item);
+	await expect(
+		api.webhooks.delete({ targetAccountId, body: { id: item.id } }),
+	).resolves.toEqual(item);
+	expect(JSON.parse(String(wire.mock.calls[2]?.[1]?.body)).events).toEqual(
+		item.events,
+	);
+});
+
+it.each(['original', 'replacement', 'other connected'])(
+	'checks the %s Mandrill account before dispatching an approved send',
+	async (change) => {
+		const { db, cleanup } = createTestDatabase();
+		const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+		try {
+			await db.schema
+				.createTable('corsair_permissions')
+				.ifNotExists()
+				.addColumn('id', 'text', (c) => c.primaryKey())
+				.addColumn('created_at', 'integer', (c) => c.notNull())
+				.addColumn('updated_at', 'integer', (c) => c.notNull())
+				.addColumn('token', 'text', (c) => c.notNull())
+				.addColumn('plugin', 'text', (c) => c.notNull())
+				.addColumn('endpoint', 'text', (c) => c.notNull())
+				.addColumn('args', 'text', (c) => c.notNull())
+				.addColumn('tenant_id', 'text', (c) => c.notNull())
+				.addColumn('status', 'text', (c) => c.notNull())
+				.addColumn('expires_at', 'text', (c) => c.notNull())
+				.addColumn('error', 'text')
+				.execute();
+			const tenantId = 'tenant';
+			const accountId = 'mandrill-account';
+			await createIntegrationAndAccount(db, 'mandrill', tenantId);
+			const app = createCorsair({
+				plugins: [mandrill({ permissions: { mode: 'cautious' } })],
+				database: db,
+				multiTenancy: true,
+				multiAccount: true,
+				kek: randomBytes(32).toString('base64'),
+			});
+			const selected = app.withTenant(tenantId, {
+				accounts: { mandrill: accountId },
+			}).mandrill;
+			await selected.keys.issue_new_dek();
+			await selected.keys.set_api_key(key);
+
+			const args = {
+				targetAccountId: accountId,
+				body: {
+					message: {
+						from_email: 'sender@example.org',
+						to: [{ email: 'recipient@example.org' }],
+						subject: 'Receipt',
+						text: 'Fixture',
+					},
+				},
+			};
+			await expect(selected.api.messages.send(args)).rejects.toMatchObject({
+				reason: 'pending',
+			});
+			const pending = await db
+				.selectFrom('corsair_permissions')
+				.select(['args', 'id', 'token'])
+				.executeTakeFirstOrThrow();
+			expect(JSON.parse(pending.args)).toEqual(args);
+			expect(wire).not.toHaveBeenCalled();
+			if (change === 'replacement') {
+				await db
+					.updateTable('corsair_accounts')
+					.set({ id: 'new-login' })
+					.where('id', '=', accountId)
+					.execute();
+				await app
+					.withTenant(tenantId, { accounts: { mandrill: 'new-login' } })
+					.mandrill.keys.set_api_key(randomBytes(24).toString('hex'));
+			}
+			await db
+				.updateTable('corsair_permissions')
+				.set({ status: 'approved' })
+				.where('id', '=', pending.id)
+				.execute();
+			const reply = [{ status: 'sent', _id: 'mock-delivery' }];
+			wire.mockResolvedValueOnce(Response.json(reply));
+			if (change === 'other connected') {
+				const current = await db
+					.selectFrom('corsair_accounts')
+					.selectAll()
+					.where('id', '=', accountId)
+					.executeTakeFirstOrThrow();
+				await db
+					.insertInto('corsair_accounts')
+					.values({ ...current, id: 'other-login' })
+					.execute();
+				const other = app.withTenant(tenantId, {
+					accounts: { mandrill: 'other-login' },
+				}).mandrill;
+				await other.keys.set_api_key(randomBytes(24).toString('hex'));
+				await expect(other.api.messages.send(args)).rejects.toThrow(
+					/write target/,
+				);
+				expect(wire).not.toHaveBeenCalled();
+				await expect(selected.api.messages.send(args)).resolves.toEqual(reply);
+				expect(wire).toHaveBeenCalledTimes(1);
+				return;
+			}
+			const outcome = await executePermission(app, pending.token);
+			if (change === 'replacement') {
+				expect(wire.mock.calls.length).toBe(0);
+				expect(outcome.error).toMatch(/account/);
+			} else {
+				expect(outcome.result).toEqual(reply);
+				expect(wire.mock.calls.length).toBe(1);
+				const sent = JSON.parse(String(wire.mock.calls[0]?.[1]?.body));
+				expect(sent.key === key).toBe(true);
+				expect(sent).not.toHaveProperty('targetAccountId');
+			}
+		} finally {
+			log.mockRestore();
+			cleanup();
+		}
 	},
 );

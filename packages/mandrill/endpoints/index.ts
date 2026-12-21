@@ -17,7 +17,19 @@ function operation<K extends Op>(
 	return async (ctx, args) => {
 		const checked = inputs[id].safeParse(args);
 		if (!checked.success) throw new Error('Invalid Mandrill input for ' + id);
-		const raw = await send(ctx.key, routes[id], checked.data);
+		let request: object = checked.data;
+		if (routes[id].riskLevel !== 'read') {
+			if (!('targetAccountId' in checked.data))
+				throw new Error('Missing Mandrill account selection.');
+			const { targetAccountId, ...payload } = checked.data;
+			const selected = ctx.keys ? await ctx.$getAccountId() : 'default';
+			if (targetAccountId !== selected)
+				throw new Error(
+					'Mandrill write target does not match the selected account. Check the connection before requesting approval again.',
+				);
+			request = payload;
+		}
+		const raw = await send(ctx.key, routes[id], request);
 		const result = outputs[id].safeParse(raw);
 		if (!result.success)
 			throw new Error(
