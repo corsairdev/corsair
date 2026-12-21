@@ -1,5 +1,6 @@
 import type { PexelsEndpoints } from '..';
 import { call } from './call';
+import { download as downloadFile } from './file';
 import {
 	PexelsEndpointInputSchemas as Inputs,
 	PexelsEndpointOutputSchemas as Outputs,
@@ -51,4 +52,34 @@ export const curated: PexelsEndpoints['photosCurated'] = (ctx, input) =>
 		input,
 		(paging) => ({ method: 'GET', path: '/v1/curated', query: paging }),
 		{ log: (_, page) => ({ count: page.photos.length }) },
+	);
+
+export const download: PexelsEndpoints['photosDownload'] = (ctx, input) =>
+	call(
+		ctx,
+		{
+			event: 'photos.download',
+			input: Inputs.photosDownload,
+			output: Outputs.photosDownload,
+		},
+		input,
+		({ photoId }) => ({ method: 'GET', path: `/v1/photos/${photoId}` }),
+		{
+			shape: async (raw, { size = 'original' }) => {
+				const photo = Outputs.photosGet.parse(raw);
+				const link = photo.src?.[size];
+				if (!link) throw new Error(`Pexels: this photo has no ${size} file`);
+				return {
+					...(await downloadFile(link)),
+					photo: {
+						id: photo.id,
+						url: photo.url,
+						creator: photo.photographer,
+						creator_url: photo.photographer_url,
+						alt: photo.alt,
+					},
+				};
+			},
+			log: ({ photoId }, file) => ({ photoId, bytes: file.byteLength }),
+		},
 	);

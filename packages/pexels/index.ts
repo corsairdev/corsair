@@ -13,6 +13,10 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import { Collections, Photos, Videos } from './endpoints';
 import type {
 	PexelsEndpointInputs,
@@ -26,7 +30,9 @@ import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { PexelsSchema } from './schema';
 
 export type PexelsPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/** `managed_pricing` runs calls on Corsair's Pexels key, in Corsair Cloud. */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
+	/** Pexels API key, sent as the raw Authorization header. */
 	key?: string;
 	hooks?: InternalPexelsPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -62,11 +68,13 @@ const pexelsEndpointsNested = {
 		search: Photos.search,
 		get: Photos.get,
 		curated: Photos.curated,
+		download: Photos.download,
 	},
 	videos: {
 		search: Videos.search,
 		get: Videos.get,
 		popular: Videos.popular,
+		download: Videos.download,
 	},
 	collections: {
 		list: Collections.list,
@@ -88,6 +96,10 @@ export const pexelsEndpointSchemas = {
 		input: PexelsEndpointInputSchemas.photosCurated,
 		output: PexelsEndpointOutputSchemas.photosCurated,
 	},
+	'photos.download': {
+		input: PexelsEndpointInputSchemas.photosDownload,
+		output: PexelsEndpointOutputSchemas.photosDownload,
+	},
 	'videos.search': {
 		input: PexelsEndpointInputSchemas.videosSearch,
 		output: PexelsEndpointOutputSchemas.videosSearch,
@@ -99,6 +111,10 @@ export const pexelsEndpointSchemas = {
 	'videos.popular': {
 		input: PexelsEndpointInputSchemas.videosPopular,
 		output: PexelsEndpointOutputSchemas.videosPopular,
+	},
+	'videos.download': {
+		input: PexelsEndpointInputSchemas.videosDownload,
+		output: PexelsEndpointOutputSchemas.videosDownload,
 	},
 	'collections.list': {
 		input: PexelsEndpointInputSchemas.collectionsList,
@@ -119,31 +135,44 @@ export const pexelsEndpointSchemas = {
 const pexelsEndpointMeta = {
 	'photos.search': {
 		riskLevel: 'read',
-		description: 'Search photos by query, orientation, size and color',
+		description:
+			'Search free stock photos by query, orientation, size, colour and language. Credit the photographer and link to Pexels where you use one',
 	},
 	'photos.get': {
 		riskLevel: 'read',
-		description: 'Read one photo by id with its rendition URLs',
+		description: 'Read one photo by id, with public links to each size',
 	},
 	'photos.curated': {
 		riskLevel: 'read',
 		description: 'List the curated photo feed',
 	},
+	'photos.download': {
+		riskLevel: 'read',
+		description:
+			'Download a photo in the size you pick, up to 25 MB, with who to credit. An app that takes a file URL can take the link from photos.get instead',
+	},
 	'videos.search': {
 		riskLevel: 'read',
-		description: 'Search videos by query and orientation',
+		description:
+			'Search free stock videos by query, orientation, size and language. Credit the creator and link to Pexels where you use one',
 	},
 	'videos.get': {
 		riskLevel: 'read',
-		description: 'Read one video by id with its downloadable renditions',
+		description: 'Read one video by id, with public links to each file',
 	},
 	'videos.popular': {
 		riskLevel: 'read',
 		description: 'List the popular videos, filtered by size and duration',
 	},
+	'videos.download': {
+		riskLevel: 'read',
+		description:
+			'Download a video file, the largest up to 25 MB unless you pick one, with who to credit. An app that takes a file URL can take the link from videos.get instead',
+	},
 	'collections.list': {
 		riskLevel: 'read',
-		description: 'List the collections of the API key',
+		description:
+			"List the key owner's own collections. Needs your own Pexels key",
 	},
 	'collections.listFeatured': {
 		riskLevel: 'read',
@@ -156,6 +185,8 @@ const pexelsEndpointMeta = {
 } as const satisfies RequiredPluginEndpointMeta<typeof pexelsEndpointsNested>;
 
 const defaultAuthType: AuthTypes = 'api_key' as const;
+
+const pexelsManagedPricingCache = createManagedPricingCredentialCache();
 
 export const pexelsAuthConfig = {
 	api_key: {
@@ -187,6 +218,13 @@ export function pexels<const T extends PexelsPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	// managed_pricing runs on Corsair's key, which core gets from Hub without
+	// asking the keyBuilder, so an explicit key would be dropped silently.
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"pexels: `key` can't be used with authType 'managed_pricing', which runs on Corsair's Pexels key. Drop `key`, or use authType 'api_key' to call Pexels with your own key.",
+		);
+	}
 	return {
 		id: 'pexels',
 		authConfig: pexelsAuthConfig,
@@ -202,6 +240,14 @@ export function pexels<const T extends PexelsPluginOptions>(
 		keyBuilder: async (ctx: PexelsKeyBuilderContext, source) => {
 			if (source === 'endpoint' && options.key) {
 				return options.key;
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'pexels',
+					cache: pexelsManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
 			}
 
 			if (source === 'endpoint' && ctx.authType === 'api_key') {
