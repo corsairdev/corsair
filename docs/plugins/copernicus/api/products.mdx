@@ -1,0 +1,513 @@
+---
+title: "Copernicus Data Space API: Products"
+sidebarTitle: "Products"
+description: "Copernicus Data Space API reference for Products: 7 `copernicus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Copernicus Data Space API reference](/plugins/copernicus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## findByNames
+
+`products.findByNames`
+
+Look up several products by exact name in one call. Names without a match are left out. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.products.findByNames({
+	names: ['S2B_MSIL2A_20260628T100029_N0512_R122_T33TTG_20260628T135323.SAFE'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+| `total` | `number` | No | Every match, when count is true. |
+| `nextSkip` | `number` | No | Pass as skip to read the next page. Missing on the last one. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  ContentLength?: number | null,
+  PublicationDate?: string | null,
+  Online?: boolean | null,
+  S3Path?: string | null,
+  Checksum?: {
+    Algorithm?: string | null,
+    Value?: string | null
+  }[] | null,
+  ContentDate?: {
+    Start?: string | null,
+    End?: string | null
+  } | null,
+  GeoFootprint?: {
+  } | null,
+  Attributes?: {
+    Name: string,
+    Value: any,
+    ValueType?: string | null
+  }[] | null,
+  Assets?: {
+    Id: string,
+    Type?: string | null,
+    DownloadLink?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get one product with its attributes and preview images. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.products.get({ productId: '91822f33-b15c-5b60-aa39-6d9f6f5c773b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `ContentLength` | `number \| null` | No | — |
+| `PublicationDate` | `string \| null` | No | — |
+| `Online` | `boolean \| null` | No | — |
+| `S3Path` | `string \| null` | No | — |
+| `Checksum` | `object[] \| null` | No | — |
+| `ContentDate` | `object \| null` | No | — |
+| `GeoFootprint` | `object \| null` | No | — |
+| `Attributes` | `object[] \| null` | No | — |
+| `Assets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Checksum full type">
+
+```text
+{
+  Algorithm?: string | null,
+  Value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ContentDate full type">
+
+```text
+{
+  Start?: string | null,
+  End?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="GeoFootprint full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="Attributes full type">
+
+```text
+{
+  Name: string,
+  Value: any,
+  ValueType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Assets full type">
+
+```text
+{
+  Id: string,
+  Type?: string | null,
+  DownloadLink?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQuicklook
+
+`products.getQuicklook`
+
+Get a product's preview image. The asset ID comes from Assets in products.get. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.products.getQuicklook({ assetId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## listAttributes
+
+`products.listAttributes`
+
+List the attributes a collection can be filtered on, with their types. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.products.listAttributes({ collection: 'SENTINEL-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | For example SENTINEL-2. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  Name: string,
+  ValueType: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeleted
+
+`products.listDeleted`
+
+List products removed from the archive, with the date and cause. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.products.listDeleted({
+	collection: 'SENTINEL-2',
+	cause: 'Duplicated product',
+	deletedFrom: '2026-01-01',
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | No | For example SENTINEL-1, SENTINEL-2, SENTINEL-3 or SENTINEL-5P. |
+| `productType` | `string` | No | For example S2MSI2A or IW_GRDH_1S. |
+| `nameContains` | `string` | No | — |
+| `sensedFrom` | `string \| string` | No | A date (2026-06-01) or an RFC 3339 time. |
+| `sensedTo` | `string \| string` | No | A date (2026-06-01) or an RFC 3339 time. |
+| `point` | `object` | No | Products that cover this point. |
+| `bbox` | `number[]` | No | Products that overlap this box. |
+| `wkt` | `string` | No | Products that overlap this WKT geometry in EPSG:4326. |
+| `maxCloudCover` | `number` | No | — |
+| `attributes` | `object[]` | No | — |
+| `filter` | `string` | No | A raw OData $filter, combined with the other fields. |
+| `deletedFrom` | `string \| string` | No | A date (2026-06-01) or an RFC 3339 time. |
+| `deletedTo` | `string \| string` | No | A date (2026-06-01) or an RFC 3339 time. |
+| `cause` | `Duplicated product \| Missing checksum \| Corrupted product \| Obsolete product or Other` | No | — |
+| `orderBy` | `string` | No | For example ContentDate/Start desc. |
+| `limit` | `number` | No | Defaults to 20. |
+| `skip` | `number` | No | — |
+| `count` | `boolean` | No | Also count every match. Slower on broad searches. |
+| `includeAttributes` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="point full type">
+
+```text
+{
+  latitude: number,
+  longitude: number
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  op: eq | ne | lt | le | gt | ge,
+  value: string | number | boolean,
+  type?: String | Double | Integer | DateTimeOffset | Boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+| `total` | `number` | No | Every match, when count is true. |
+| `nextSkip` | `number` | No | Pass as skip to read the next page. Missing on the last one. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  Id: string,
+  Name: string,
+  DeletionDate?: string | null,
+  DeletionCause?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`products.listFiles`
+
+List the files and folders inside a product. Pass path to open a folder. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.products.listFiles({
+	productId: '91822f33-b15c-5b60-aa39-6d9f6f5c773b',
+	path: ['S2B_MSIL2A_20260628T100029_N0512_R122_T33TTG_20260628T135323.SAFE', 'GRANULE'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `path` | `string[]` | No | Folder names from the product root, outermost first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  Id?: string | null,
+  Name: string,
+  ContentLength?: number | null,
+  ChildrenNumber?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`products.search`
+
+Search the full product archive by collection, type, name, date, place and cloud cover. No account needed. sensedFrom and sensedTo match the start of sensing.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.products.search({
+	collection: 'SENTINEL-2',
+	productType: 'S2MSI2A',
+	point: { latitude: 41.89, longitude: 12.49 },
+	sensedFrom: '2026-06-01',
+	sensedTo: '2026-06-30',
+	maxCloudCover: 20,
+	orderBy: 'ContentDate/Start desc',
+	limit: 5,
+	includeAssets: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | No | For example SENTINEL-1, SENTINEL-2, SENTINEL-3 or SENTINEL-5P. |
+| `productType` | `string` | No | For example S2MSI2A or IW_GRDH_1S. |
+| `nameContains` | `string` | No | — |
+| `sensedFrom` | `string \| string` | No | A date (2026-06-01) or an RFC 3339 time. |
+| `sensedTo` | `string \| string` | No | A date (2026-06-01) or an RFC 3339 time. |
+| `point` | `object` | No | Products that cover this point. |
+| `bbox` | `number[]` | No | Products that overlap this box. |
+| `wkt` | `string` | No | Products that overlap this WKT geometry in EPSG:4326. |
+| `maxCloudCover` | `number` | No | — |
+| `attributes` | `object[]` | No | — |
+| `filter` | `string` | No | A raw OData $filter, combined with the other fields. |
+| `online` | `boolean` | No | — |
+| `orderBy` | `string` | No | For example ContentDate/Start desc. |
+| `limit` | `number` | No | Defaults to 20. |
+| `skip` | `number` | No | — |
+| `count` | `boolean` | No | Also count every match. Slower on broad searches. |
+| `includeAttributes` | `boolean` | No | — |
+| `includeAssets` | `boolean` | No | Add preview images for products.getQuicklook. |
+
+<AccordionGroup>
+<Accordion title="point full type">
+
+```text
+{
+  latitude: number,
+  longitude: number
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  op: eq | ne | lt | le | gt | ge,
+  value: string | number | boolean,
+  type?: String | Double | Integer | DateTimeOffset | Boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+| `total` | `number` | No | Every match, when count is true. |
+| `nextSkip` | `number` | No | Pass as skip to read the next page. Missing on the last one. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  ContentLength?: number | null,
+  PublicationDate?: string | null,
+  Online?: boolean | null,
+  S3Path?: string | null,
+  Checksum?: {
+    Algorithm?: string | null,
+    Value?: string | null
+  }[] | null,
+  ContentDate?: {
+    Start?: string | null,
+    End?: string | null
+  } | null,
+  GeoFootprint?: {
+  } | null,
+  Attributes?: {
+    Name: string,
+    Value: any,
+    ValueType?: string | null
+  }[] | null,
+  Assets?: {
+    Id: string,
+    Type?: string | null,
+    DownloadLink?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

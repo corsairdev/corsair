@@ -1,0 +1,362 @@
+import { createHash } from 'node:crypto';
+import { AuthMissingError } from 'corsair/core';
+import type { ApiRequestOptions, BinaryResponse } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
+import { z } from 'zod';
+
+const hosts = {
+	stac: 'https://stac.dataspace.copernicus.eu/v1',
+	odata: 'https://catalogue.dataspace.copernicus.eu/odata/v1',
+	files: 'https://download.dataspace.copernicus.eu/odata/v1',
+	traces: 'https://trace.dataspace.copernicus.eu/api/v1',
+	sentinelHub: 'https://sh.dataspace.copernicus.eu',
+	openeo: 'https://openeo.dataspace.copernicus.eu/openeo/1.2',
+} as const;
+const identity =
+	'https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect';
+
+export const credentials = z.object({
+	clientId: z.string().trim().min(1),
+	clientSecret: z.string().trim().min(1),
+});
+type Credentials = z.infer<typeof credentials>;
+
+type QueryValue = string | number | boolean | string[] | undefined;
+export type Request = {
+	host: keyof typeof hosts;
+	path: string;
+	method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+	query?: Record<string, QueryValue>;
+	/** A Blob goes out as it is, for JSON that needs exact number formatting. */
+	body?: object | Blob;
+	/** Runs without an account. */
+	public?: true;
+	/** Returns the bytes and media type instead of JSON. */
+	binary?: { accept?: string };
+	/** Returns this response header instead of the body. */
+	header?: string;
+	timeout?: number;
+};
+
+const secretFields = new Set([
+	'accessKey',
+	'secretAccessKey',
+	'NotificationEpPassword',
+]);
+
+/** Batch tasks repeat the request they were created with, storage keys included. */
+export function withoutSecrets(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(withoutSecrets);
+	if (value && typeof value === 'object')
+		return Object.fromEntries(
+			Object.entries(value)
+				.filter(([key]) => !secretFields.has(key))
+				.map(([key, item]) => [key, withoutSecrets(item)]),
+		);
+	return value;
+}
+
+function secretsIn(value: unknown): string[] {
+	if (!value || typeof value !== 'object' || value instanceof Blob) return [];
+	return Object.entries(value).flatMap(([key, item]) =>
+		secretFields.has(key) && typeof item === 'string'
+			? [item]
+			: secretsIn(item),
+	);
+}
+
+const text = z.string().min(1);
+// Each service has its own error shape. `invalidValue` and similar echoes are left out on purpose.
+const failureSchema = z.union([
+	z
+		.object({
+			error: z.object({
+				code: text.optional(),
+				message: text.optional(),
+				errors: z
+					.array(
+						z.object({
+							parameter: text.optional(),
+							violation: text.optional(),
+						}),
+					)
+					.optional(),
+			}),
+		})
+		.transform(({ error }) => ({
+			code: error.code,
+			reason: [
+				error.message,
+				...(error.errors ?? []).map((item) =>
+					[item.parameter, item.violation].filter(Boolean).join(' '),
+				),
+			]
+				.filter(Boolean)
+				.join('. '),
+		})),
+	z
+		.object({ error: text, error_description: text.optional() })
+		.transform((body) => ({
+			code: body.error,
+			reason: body.error_description,
+		})),
+	z
+		.object({ detail: z.object({ message: text }) })
+		.transform((body) => ({ code: undefined, reason: body.detail.message })),
+	z
+		.object({
+			detail: z.array(
+				z.object({
+					loc: z.array(z.union([z.string(), z.number()])).optional(),
+					msg: text,
+				}),
+			),
+		})
+		.transform((body) => ({
+			code: undefined,
+			reason: body.detail
+				.map((item) => `${item.loc?.join('.') ?? ''} ${item.msg}`.trim())
+				.join('. '),
+		})),
+	z
+		.object({ detail: text })
+		.transform((body) => ({ code: undefined, reason: body.detail })),
+	z
+		.object({
+			code: z.union([z.string(), z.number()]).optional(),
+			message: text.optional(),
+			description: text.optional(),
+		})
+		.transform((body) => ({
+			code: body.code === undefined ? undefined : String(body.code),
+			reason: body.message ?? body.description,
+		})),
+]);
+
+function describe(
+	error: ApiError,
+	options: ApiRequestOptions,
+	origin: string,
+	secrets: string[],
+	retryAfter: number | undefined,
+) {
+	const parsed = failureSchema.safeParse(error.body);
+	const { code, reason } = parsed.success
+		? parsed.data
+		: { code: undefined, reason: undefined };
+	const clean = secrets
+		.filter(Boolean)
+		.reduce((all, secret) => all.replaceAll(secret, '[REDACTED]'), reason ?? '')
+		.slice(0, 600);
+	const hint =
+		code === 'COMMON_INSUFFICIENT_PERMISSIONS'
+			? ' The Copernicus account type may not include this API.'
+			: '';
+	// Rebuilt because the original carries the request, which can hold storage keys.
+	return new ApiError(
+		{ method: options.method, url: options.url },
+		{
+			url: origin + options.url,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: { code, reason: clean },
+		},
+		`Copernicus ${error.status}: ${clean || error.statusText || 'request failed'}${hint}`,
+		{ retryAfter },
+	);
+}
+
+const longestWait = 10_000;
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+async function call(
+	origin: string,
+	options: ApiRequestOptions,
+	headers: Record<string, string>,
+	secrets: string[],
+	timeout = 30_000,
+): Promise<unknown> {
+	// Sentinel Hub states Retry-After in milliseconds. Core reads seconds and would wait 1,000 times too long.
+	const milliseconds = origin === hosts.sentinelHub;
+	for (let attempt = 0; ; attempt++) {
+		try {
+			return await request<unknown>(
+				{
+					BASE: origin,
+					VERSION: '1',
+					WITH_CREDENTIALS: false,
+					CREDENTIALS: 'omit',
+					TIMEOUT: timeout,
+					HEADERS: headers,
+				},
+				options,
+				milliseconds
+					? {
+							rateLimitConfig: {
+								enabled: true,
+								maxRetries: 0,
+								initialRetryDelay: 1000,
+								backoffMultiplier: 2,
+								headerNames: { retryAfter: 'Retry-After' },
+							},
+						}
+					: undefined,
+			);
+		} catch (error) {
+			if (!(error instanceof ApiError)) throw error;
+			const retryAfter =
+				milliseconds && error.retryAfter !== undefined
+					? error.retryAfter / 1000
+					: error.retryAfter;
+			if (
+				milliseconds &&
+				error.status === 429 &&
+				attempt < 2 &&
+				retryAfter !== undefined &&
+				retryAfter <= longestWait
+			) {
+				await wait(retryAfter);
+				continue;
+			}
+			throw describe(error, options, origin, secrets, retryAfter);
+		}
+	}
+}
+
+const tokenSchema = z.object({
+	access_token: z.string().min(1),
+	expires_in: z.number().positive(),
+});
+type Token = { value: string; expires: number };
+const tokens = new Map<string, Promise<Token>>();
+
+async function exchange(app: Credentials): Promise<Token> {
+	const started = Date.now();
+	const answer = await call(
+		identity,
+		{
+			method: 'POST',
+			url: '/token',
+			mediaType: 'application/x-www-form-urlencoded',
+			// openEO refuses a token without the openid scope.
+			body: new URLSearchParams({
+				grant_type: 'client_credentials',
+				client_id: app.clientId,
+				client_secret: app.clientSecret,
+				scope: 'openid',
+			}).toString(),
+		},
+		{ Accept: 'application/json' },
+		[app.clientSecret, app.clientId],
+	);
+	const parsed = tokenSchema.safeParse(answer);
+	if (!parsed.success)
+		throw new Error('Copernicus sent an unexpected token response.');
+	return {
+		value: parsed.data.access_token,
+		expires: started + parsed.data.expires_in * 1000 - 60_000,
+	};
+}
+
+// Token requests are rate limited, so concurrent calls for one client share an exchange.
+async function accessToken(app: Credentials, refused?: string) {
+	const id = createHash('sha256')
+		.update(JSON.stringify([app.clientId, app.clientSecret]))
+		.digest('hex');
+	const current = tokens.get(id);
+	if (current) {
+		const token = await current;
+		if (token.expires > Date.now() && token.value !== refused)
+			return token.value;
+		if (tokens.get(id) === current) tokens.delete(id);
+	}
+	let pending = tokens.get(id);
+	if (!pending) {
+		const oldest = tokens.keys().next().value;
+		if (tokens.size >= 128 && oldest) tokens.delete(oldest);
+		pending = exchange(app);
+		tokens.set(id, pending);
+	}
+	try {
+		return (await pending).value;
+	} catch (error) {
+		if (tokens.get(id) === pending) tokens.delete(id);
+		throw error;
+	}
+}
+
+function readCredentials(key: string): Credentials {
+	try {
+		return credentials.parse(JSON.parse(key));
+	} catch {
+		throw new AuthMissingError('copernicus', 'api_key');
+	}
+}
+
+// Core hands back geo+json and schema+json bodies as text.
+function decode(wire: Request, answer: unknown): unknown {
+	if (typeof answer !== 'string' || wire.binary || wire.header) return answer;
+	try {
+		return JSON.parse(answer);
+	} catch {
+		return answer;
+	}
+}
+
+const refusedToken = (error: unknown) =>
+	error instanceof ApiError &&
+	(error.status === 401 ||
+		(error.status === 403 && error.body?.code === 'TokenInvalid'));
+
+export async function send(
+	key: string,
+	wire: Request,
+): Promise<unknown | BinaryResponse> {
+	const method = wire.method ?? 'GET';
+	const options: ApiRequestOptions = {
+		method,
+		url: wire.path,
+		query: wire.query,
+		body: wire.body,
+		...(wire.body && !(wire.body instanceof Blob)
+			? { mediaType: 'application/json' }
+			: {}),
+		...(wire.binary ? { responseType: 'binary' as const } : {}),
+		...(wire.header ? { responseHeader: wire.header } : {}),
+	};
+	// Searches answer in application/geo+json and Sentinel Hub refuses a request that only accepts plain JSON.
+	const headers = {
+		Accept:
+			wire.binary?.accept ??
+			(wire.binary ? '*/*' : 'application/json, */*;q=0.5'),
+	};
+	const origin = hosts[wire.host];
+	const secrets = secretsIn(wire.body);
+	if (wire.public)
+		return decode(
+			wire,
+			await call(origin, options, headers, secrets, wire.timeout),
+		);
+
+	const app = readCredentials(key);
+	const run = (token: string) =>
+		call(
+			origin,
+			options,
+			{
+				...headers,
+				Authorization: `Bearer ${wire.host === 'openeo' ? 'oidc/CDSE/' : ''}${token}`,
+			},
+			[...secrets, token, app.clientSecret],
+			wire.timeout,
+		);
+	const token = await accessToken(app);
+	try {
+		return decode(wire, await run(token));
+	} catch (error) {
+		// Copernicus refused the token before running anything, so a write is safe to send again.
+		if (!refusedToken(error)) throw error;
+		return decode(wire, await run(await accessToken(app, token)));
+	}
+}
