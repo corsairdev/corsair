@@ -53,6 +53,7 @@ export const BaseProviders = [
 	'aimfox',
 	'aimlapi',
 	'aimtell',
+	'airbyte',
 	'aircall',
 	'airparser',
 	'airtable',
@@ -1728,6 +1729,7 @@ export const ProviderDisplayNames = {
 	aimfox: 'Aimfox',
 	aimlapi: 'AI/ML API',
 	aimtell: 'Aimtell',
+	airbyte: 'Airbyte',
 	aircall: 'Aircall',
 	airparser: 'Airparser',
 	airtable: 'Airtable',
@@ -3410,6 +3412,7 @@ export type AllProviders =
 	| 'aimfox'
 	| 'aimlapi'
 	| 'aimtell'
+	| 'airbyte'
 	| 'aircall'
 	| 'airparser'
 	| 'airtable'

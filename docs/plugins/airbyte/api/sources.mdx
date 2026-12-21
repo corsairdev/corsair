@@ -1,0 +1,320 @@
+---
+title: "Airbyte API: Sources"
+sidebarTitle: "Sources"
+description: "Airbyte API reference for Sources: 6 `airbyte.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airbyte API reference](/plugins/airbyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSource
+
+`sources.createSource`
+
+Create a source.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.sources.createSource({
+	body: {
+		name: 'sample',
+		workspaceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
+		configuration: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  definitionId?: string,
+  workspaceId: string,
+  configuration: Record<string, JsonValue>,
+  secretId?: string,
+  resourceAllocation?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `definitionId` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `resourceAllocation` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## deleteSource
+
+`sources.deleteSource`
+
+Delete a Source.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.sources.deleteSource({ sourceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getSource
+
+`sources.getSource`
+
+Get Source details.
+
+**Risk:** `read`
+
+```ts
+await corsair.airbyte.api.sources.getSource({ sourceId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `definitionId` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `resourceAllocation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resourceAllocation full type">
+
+```text
+{
+  default?: {
+    cpu_request?: string | null,
+    cpu_limit?: string | null,
+    memory_request?: string | null,
+    memory_limit?: string | null,
+    ephemeral_storage_request?: string | null,
+    ephemeral_storage_limit?: string | null
+  } | null,
+  jobSpecific?: {
+    jobType?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSources
+
+`sources.listSources`
+
+List sources.
+
+**Risk:** `read`
+
+```ts
+await corsair.airbyte.api.sources.listSources({ limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceIds` | `string` | No | — |
+| `includeDeleted` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `previous` | `string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `data` | `object[] \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sourceId?: string | null,
+  name?: string | null,
+  sourceType?: string | null,
+  definitionId?: string | null,
+  workspaceId?: string | null,
+  createdAt?: number | string | null
+}[] | {
+  sourceId?: string | null,
+  name?: string | null,
+  sourceType?: string | null,
+  definitionId?: string | null,
+  workspaceId?: string | null,
+  createdAt?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patchSource
+
+`sources.patchSource`
+
+Update a Source.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.sources.patchSource({
+	sourceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  workspaceId?: string,
+  configuration?: Record<string, JsonValue>,
+  secretId?: string,
+  resourceAllocation?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `definitionId` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `resourceAllocation` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## putSource
+
+`sources.putSource`
+
+Update a Source and fully overwrite it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.sources.putSource({
+	sourceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
+	body: {
+		name: 'sample',
+		configuration: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  configuration: Record<string, JsonValue>,
+  resourceAllocation?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `definitionId` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `resourceAllocation` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
