@@ -1,0 +1,565 @@
+---
+title: "Together AI API: Fine Tunes"
+sidebarTitle: "Fine Tunes"
+description: "Together AI API reference for Fine Tunes: 8 `togetherai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Together AI API reference](/plugins/togetherai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelJob
+
+`fineTunes.cancelJob`
+
+Cancel job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.fineTunes.cancelJob({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `started_at` | `string \| null` | No | — |
+| `user_id` | `string` | Yes | — |
+| `owner_address` | `string \| null` | No | — |
+| `total_price` | `number \| string \| null` | No | — |
+| `token_count` | `number \| string \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `training_file` | `string \| null` | No | — |
+| `validation_file` | `string \| null` | No | — |
+| `packing` | `boolean \| null` | No | — |
+| `max_seq_length` | `number \| string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `model_output_name` | `string \| null` | No | — |
+| `suffix` | `string \| null` | No | — |
+| `n_epochs` | `number \| string \| null` | No | — |
+| `n_evals` | `number \| string \| null` | No | — |
+| `n_checkpoints` | `number \| string \| null` | No | — |
+| `batch_size` | `number \| string \| null` | No | — |
+| `training_type` | `object \| null` | No | — |
+| `training_method` | `object \| null` | No | — |
+| `learning_rate` | `number \| string \| null` | No | — |
+| `lr_scheduler` | `object \| null` | No | — |
+| `warmup_ratio` | `number \| string \| null` | No | — |
+| `max_grad_norm` | `number \| string \| null` | No | — |
+| `weight_decay` | `number \| string \| null` | No | — |
+| `random_seed` | `number \| string \| null` | No | — |
+| `wandb_project_name` | `string \| null` | No | — |
+| `wandb_name` | `string \| null` | No | — |
+| `from_checkpoint` | `string \| null` | No | — |
+| `from_hf_model` | `string \| null` | No | — |
+| `hf_model_revision` | `string \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+| `early_stopped` | `boolean \| null` | No | — |
+| `early_stopping_best_step` | `number \| string \| null` | No | — |
+| `early_stopping_best_metric` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  object: any,
+  created_at: string,
+  message: string,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="training_type full type">
+
+```text
+{
+  type: string
+} | {
+  type: string,
+  lora_r: number | string,
+  lora_alpha: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="training_method full type">
+
+```text
+{
+  method: string,
+  train_on_inputs: boolean | string
+} | {
+  method: string
+} | null
+```
+</Accordion>
+
+<Accordion title="lr_scheduler full type">
+
+```text
+{
+  lr_scheduler_type: string,
+  lr_scheduler_args?: Record<string, any> | {
+    min_lr_ratio: number | string,
+    num_cycles: number | string
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  estimate_available: boolean,
+  seconds_remaining: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`fineTunes.getMetrics`
+
+Get metrics
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.fineTunes.getMetrics({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `global_step_from` | `number` | No | — |
+| `global_step_to` | `number` | No | — |
+| `logged_at_from` | `string` | No | — |
+| `logged_at_to` | `string` | No | — |
+| `resolution` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `Record<string, any>[]` | Yes | — |
+
+
+
+---
+
+## getModelLimits
+
+`fineTunes.getModelLimits`
+
+Get model limits
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.fineTunes.getModelLimits({ model_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `string` | Yes | — |
+| `full_training` | `object \| null` | No | — |
+| `lora_training` | `object` | Yes | — |
+| `max_num_epochs` | `number \| string` | Yes | — |
+| `max_num_evals` | `number \| string` | Yes | — |
+| `max_learning_rate` | `number \| string` | Yes | — |
+| `min_learning_rate` | `number \| string` | Yes | — |
+| `supports_full_training` | `boolean` | Yes | — |
+| `supports_vision` | `boolean` | Yes | — |
+| `supports_tools` | `boolean` | Yes | — |
+| `supports_reasoning` | `boolean` | Yes | — |
+| `merge_output_lora` | `boolean` | Yes | — |
+| `default_gradient_accumulation_steps` | `number \| string` | Yes | — |
+| `max_num_checkpoints` | `number \| string` | Yes | — |
+| `min_max_seq_length` | `number \| string` | Yes | — |
+| `max_seq_length_sft` | `number \| string` | Yes | — |
+| `max_seq_length_dpo` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="full_training full type">
+
+```text
+{
+  max_batch_size: number | string,
+  max_batch_size_dpo: number | string,
+  min_batch_size: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="lora_training full type">
+
+```text
+{
+  max_batch_size: number | string,
+  max_batch_size_dpo: number | string,
+  min_batch_size: number | string,
+  max_rank: number | string,
+  default_rank: number | string,
+  target_modules: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllJobs
+
+`fineTunes.listAllJobs`
+
+List all jobs
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.fineTunes.listAllJobs({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: string,
+  created_at: string,
+  updated_at: string,
+  user_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCheckpoints
+
+`fineTunes.listCheckpoints`
+
+List checkpoints
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.fineTunes.listCheckpoints({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  step: number | string,
+  created_at: string,
+  path: string,
+  checkpoint_type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJob
+
+`fineTunes.listJob`
+
+List job
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.fineTunes.listJob({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `training_file` | `string \| null` | No | — |
+| `validation_file` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `model_output_name` | `string \| null` | No | — |
+| `model_output_path` | `string \| null` | No | — |
+| `tokenized_dataset_path` | `string \| null` | No | — |
+| `tokenized_dataset_uploaded_at` | `string \| null` | No | — |
+| `model_object_id` | `string \| null` | No | — |
+| `model_object_name` | `string \| null` | No | — |
+| `model_object_revision_id` | `string \| null` | No | — |
+| `adapter_object_id` | `string \| null` | No | — |
+| `adapter_object_name` | `string \| null` | No | — |
+| `adapter_object_revision_id` | `string \| null` | No | — |
+| `user_id` | `string` | Yes | — |
+| `trainingfile_numlines` | `number \| string \| null` | No | — |
+| `trainingfile_size` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+| `n_epochs` | `number \| string \| null` | No | — |
+| `n_checkpoints` | `number \| string \| null` | No | — |
+| `n_evals` | `number \| string \| null` | No | — |
+| `batch_size` | `number \| string \| string \| null` | No | — |
+| `learning_rate` | `number \| string \| null` | No | — |
+| `lr_scheduler` | `object \| null` | No | — |
+| `warmup_ratio` | `number \| string \| null` | No | — |
+| `max_grad_norm` | `number \| string \| null` | No | — |
+| `weight_decay` | `number \| string \| null` | No | — |
+| `eval_steps` | `number \| string \| null` | No | — |
+| `train_on_inputs` | `boolean \| string \| null` | No | — |
+| `training_method` | `object \| null` | No | — |
+| `training_type` | `object \| null` | No | — |
+| `multimodal_params` | `object \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `job_id` | `string \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `token_count` | `number \| string \| null` | No | — |
+| `param_count` | `number \| string \| null` | No | — |
+| `total_price` | `number \| string \| null` | No | — |
+| `epochs_completed` | `number \| string \| null` | No | — |
+| `queue_depth` | `number \| string \| null` | No | — |
+| `wandb_project_name` | `string \| null` | No | — |
+| `wandb_url` | `string \| null` | No | — |
+| `from_checkpoint` | `string \| null` | No | — |
+| `from_hf_model` | `string \| null` | No | — |
+| `hf_model_revision` | `string \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+| `early_stopped` | `boolean \| null` | No | — |
+| `early_stopping_best_step` | `number \| string \| null` | No | — |
+| `early_stopping_best_metric` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lr_scheduler full type">
+
+```text
+{
+  lr_scheduler_type: string,
+  lr_scheduler_args?: Record<string, any> | {
+    min_lr_ratio: number | string,
+    num_cycles: number | string
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="training_method full type">
+
+```text
+{
+  method: string,
+  train_on_inputs: boolean | string
+} | {
+  method: string
+} | null
+```
+</Accordion>
+
+<Accordion title="training_type full type">
+
+```text
+{
+  type: string
+} | {
+  type: string,
+  lora_r: number | string,
+  lora_alpha: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="multimodal_params full type">
+
+```text
+{
+  train_vision?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  object: any,
+  created_at: string,
+  message: string,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  estimate_available: boolean,
+  seconds_remaining: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobEvents
+
+`fineTunes.listJobEvents`
+
+List job events
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.fineTunes.listJobEvents({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: any,
+  created_at: string,
+  message: string,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSupportedModels
+
+`fineTunes.listSupportedModels`
+
+List supported models
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.fineTunes.listSupportedModels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `string[]` | Yes | — |
+| `detailed_models` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="detailed_models full type">
+
+```text
+{
+  name: string,
+  parent_model: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

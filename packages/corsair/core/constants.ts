@@ -1501,6 +1501,7 @@ export const BaseProviders = [
 	'tisane',
 	'tldv',
 	'todoist',
+	'togetherai',
 	'tomba',
 	'tomorrowio',
 	'tomtom',
@@ -3176,6 +3177,7 @@ export const ProviderDisplayNames = {
 	tisane: 'Tisane',
 	tldv: 'tl;dv',
 	todoist: 'Todoist',
+	togetherai: 'Together AI',
 	tomba: 'Tomba',
 	tomorrowio: 'TomorrowIO',
 	tomtom: 'TomTom',
@@ -4858,6 +4860,7 @@ export type AllProviders =
 	| 'tisane'
 	| 'tldv'
 	| 'todoist'
+	| 'togetherai'
 	| 'tomba'
 	| 'tomorrowio'
 	| 'tomtom'

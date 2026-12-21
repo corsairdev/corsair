@@ -1,0 +1,646 @@
+---
+title: "Together AI API: Compute"
+sidebarTitle: "Compute"
+description: "Together AI API reference for Compute: 9 `togetherai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Together AI API reference](/plugins/togetherai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## capacityServiceCheckCapacity
+
+`compute.capacityServiceCheckCapacity`
+
+Check GPU cluster capacity
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.compute.capacityServiceCheckCapacity({ project_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `region` | `string` | No | — |
+| `instance_type` | `string` | No | — |
+| `num_gpus` | `number` | No | — |
+| `shared_volume_size_gib` | `number` | No | — |
+| `capacity_pool_id` | `string` | No | — |
+| `provision_at` | `string` | No | — |
+| `decommission_at` | `string` | No | — |
+| `duration_days` | `number` | No | — |
+| `instance_cluster_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_capacity` | `boolean` | Yes | — |
+| `gpu_capacity` | `number \| string` | Yes | — |
+| `shared_storage_capacity` | `number \| string` | Yes | — |
+| `has_capacity_pool_capacity` | `boolean` | Yes | — |
+| `capacity_pool_ids` | `string[]` | Yes | — |
+| `capacity_pool_gpu_capacity` | `number \| string` | Yes | — |
+| `capacity_pool_shared_storage_capacity` | `number \| string` | Yes | — |
+| `preemptible_eligible` | `boolean` | Yes | — |
+| `preemptible_gpu_capacity` | `number \| string` | Yes | — |
+
+
+
+---
+
+## gPUClusterServiceGet
+
+`compute.gPUClusterServiceGet`
+
+Get GPU cluster by cluster ID
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.compute.gPUClusterServiceGet({ cluster_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string` | Yes | — |
+| `cluster_type` | `string` | Yes | — |
+| `region` | `string` | Yes | — |
+| `gpu_type` | `string` | Yes | — |
+| `cluster_name` | `string` | Yes | — |
+| `duration_hours` | `number \| string \| null` | No | — |
+| `volumes` | `object[]` | Yes | — |
+| `status` | `string` | Yes | — |
+| `control_plane_nodes` | `object[]` | Yes | — |
+| `gpu_worker_nodes` | `object[]` | Yes | — |
+| `kube_config` | `string` | Yes | — |
+| `num_gpus` | `number \| string` | Yes | — |
+| `slurm_shm_size_gib` | `number \| string \| null` | No | — |
+| `capacity_pool_id` | `string \| null` | No | — |
+| `reservation_start_time` | `string \| null` | No | — |
+| `reservation_end_time` | `string \| null` | No | — |
+| `install_traefik` | `boolean \| null` | No | — |
+| `cuda_version` | `string` | Yes | — |
+| `nvidia_driver_version` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `oidc_config` | `object \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `cluster_config` | `object \| null` | No | — |
+| `num_cpu_workers` | `number \| string` | Yes | — |
+| `phase_transitions` | `object[]` | Yes | — |
+| `desired_preemptible_gpus` | `number \| string` | Yes | — |
+| `allocated_preemptible_gpus` | `number \| string` | Yes | — |
+| `billing_type` | `string` | Yes | — |
+| `add_ons` | `object[]` | Yes | — |
+| `machine_cluster_id` | `string \| null` | No | — |
+| `first_ready_at` | `string \| null` | No | — |
+| `is_in_substrate` | `boolean \| null` | No | — |
+| `control_plane_ready` | `boolean \| null` | No | — |
+| `ums_project_id` | `string \| null` | No | — |
+| `ums_org_id` | `string \| null` | No | — |
+| `os_image` | `string \| null` | No | — |
+| `nvidia_driver_version_id` | `string \| null` | No | — |
+| `num_capacity_pool_gpus` | `number \| string` | Yes | — |
+| `num_reserved_gpus` | `number \| string` | Yes | — |
+| `deleted_gpu_worker_nodes` | `object[] \| null` | No | — |
+| `node_lifecycle_events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="volumes full type">
+
+```text
+{
+  volume_id: string,
+  volume_name: string,
+  size_tib: number | string,
+  status: string
+}[]
+```
+</Accordion>
+
+<Accordion title="control_plane_nodes full type">
+
+```text
+{
+  node_id: string,
+  status: string,
+  host_name: string,
+  num_cpu_cores: number | string,
+  memory_gib: number | string,
+  network: string,
+  phase_transitions: {
+    phase: string,
+    transition_time: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="gpu_worker_nodes full type">
+
+```text
+{
+  node_id: string,
+  status: string,
+  host_name: string,
+  num_cpu_cores: number | string,
+  num_gpus: number | string,
+  memory_gib: number | string,
+  networks: string[],
+  phase_transitions: {
+    phase: string,
+    transition_time: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="oidc_config full type">
+
+```text
+{
+  issuer_url: string,
+  client_id: string,
+  username_claim: string,
+  username_prefix: string,
+  group_claim: string,
+  group_prefix: string,
+  ca_cert?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cluster_config full type">
+
+```text
+{
+  load_balancer: string,
+  kubernetes_dashboard_enabled?: boolean | null,
+  jumphost_enabled?: boolean | null,
+  slurm_startup_scripts?: Record<string, any> | null,
+  ingress?: Record<string, any> | null,
+  observability?: Record<string, any> | null,
+  gpu_operator_version?: string | null,
+  network_operator_version?: string | null,
+  ssh_ca_enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phase_transitions full type">
+
+```text
+{
+  phase: string,
+  transition_time: string
+}[]
+```
+</Accordion>
+
+<Accordion title="add_ons full type">
+
+```text
+{
+  name: string,
+  add_on_type: string,
+  config: Record<string, any>,
+  state: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="deleted_gpu_worker_nodes full type">
+
+```text
+{
+  node_id: string,
+  status: string,
+  host_name: string,
+  num_cpu_cores: number | string,
+  num_gpus: number | string,
+  memory_gib: number | string,
+  networks: string[],
+  phase_transitions: {
+    phase: string,
+    transition_time: string
+  }[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="node_lifecycle_events full type">
+
+```text
+{
+  node_id: string,
+  reason: string,
+  message: string,
+  timestamp: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## gPUClusterServiceList
+
+`compute.gPUClusterServiceList`
+
+List all GPU clusters
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.compute.gPUClusterServiceList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusters` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="clusters full type">
+
+```text
+{
+  cluster_id: string,
+  cluster_type: string,
+  region: string,
+  gpu_type: string,
+  cluster_name: string,
+  volumes: {
+    volume_id: string,
+    volume_name: string,
+    size_tib: number | string,
+    status: string
+  }[],
+  status: string,
+  control_plane_nodes: {
+    node_id: string,
+    status: string,
+    host_name: string,
+    num_cpu_cores: number | string,
+    memory_gib: number | string,
+    network: string,
+    phase_transitions: {
+      phase: any,
+      transition_time: any
+    }[]
+  }[],
+  gpu_worker_nodes: {
+    node_id: string,
+    status: string,
+    host_name: string,
+    num_cpu_cores: number | string,
+    num_gpus: number | string,
+    memory_gib: number | string,
+    networks: string[],
+    phase_transitions: {
+      phase: any,
+      transition_time: any
+    }[]
+  }[],
+  kube_config: string,
+  num_gpus: number | string,
+  cuda_version: string,
+  nvidia_driver_version: string,
+  project_id: string,
+  num_cpu_workers: number | string,
+  phase_transitions: {
+    phase: string,
+    transition_time: string
+  }[],
+  desired_preemptible_gpus: number | string,
+  allocated_preemptible_gpus: number | string,
+  billing_type: string,
+  add_ons: {
+    name: string,
+    add_on_type: string,
+    config: Record<string, any>,
+    state: Record<string, any>
+  }[],
+  num_capacity_pool_gpus: number | string,
+  num_reserved_gpus: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## healthCheckServiceListPassiveHealthCheckAlerts
+
+`compute.healthCheckServiceListPassiveHealthCheckAlerts`
+
+List passive health check alerts
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.compute.healthCheckServiceListPassiveHealthCheckAlerts({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `intent_id` | `string` | No | — |
+| `instance_id` | `string` | No | — |
+| `cluster_id` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `status` | `PHC_ALERT_STATUS_FIRING \| PHC_ALERT_STATUS_RESOLVED \| PHC_ALERT_STATUS_ALL` | No | — |
+| `severity_filter` | `(PHC_SEVERITY_INFO \| PHC_SEVERITY_WARNING \| PHC_SEVERITY_CRITICAL)[]` | No | — |
+| `order_by` | `PHC_ALERT_ORDER_STARTED_AT_ASC \| PHC_ALERT_ORDER_STARTED_AT_DESC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alerts` | `object[]` | Yes | — |
+| `next_page_token` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  passive_health_check_alert_id: string,
+  cluster_id: string,
+  target_vm: string,
+  alert_name: string,
+  severity: string,
+  annotations: Record<string, any>,
+  started_at: string,
+  annotation: {
+    title: string,
+    description: string,
+    summary_line: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instanceClusterAddOnServiceGet
+
+`compute.instanceClusterAddOnServiceGet`
+
+compute.instanceClusterAddOnServiceGet
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.compute.instanceClusterAddOnServiceGet({ cluster_id: 'example', addon_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string` | Yes | — |
+| `addon_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `add_on_type` | `string` | Yes | — |
+| `config` | `object` | Yes | — |
+| `state` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  dashboard?: Record<string, any> | null,
+  ingress?: Record<string, any> | null,
+  slurm_web?: Record<string, any> | null,
+  headlamp?: Record<string, any> | null
+}
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  dashboard?: Record<string, any> | null,
+  ingress?: Record<string, any> | null,
+  slurm_web?: Record<string, any> | null,
+  headlamp?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instanceClusterAddOnServiceList
+
+`compute.instanceClusterAddOnServiceList`
+
+compute.instanceClusterAddOnServiceList
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.compute.instanceClusterAddOnServiceList({ cluster_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `add_ons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="add_ons full type">
+
+```text
+{
+  name: string,
+  add_on_type: string,
+  config: Record<string, any>,
+  state: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## regionServiceList
+
+`compute.regionServiceList`
+
+List regions and corresponding supported driver versions
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.compute.regionServiceList({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="regions full type">
+
+```text
+{
+  name: string,
+  driver_versions: {
+    cuda_version: string,
+    nvidia_driver_version: string,
+    id: string,
+    os: string
+  }[],
+  supported_instance_types: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sharedVolumeServiceGet
+
+`compute.sharedVolumeServiceGet`
+
+Get a shared volume by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.compute.sharedVolumeServiceGet({ volume_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_id` | `string` | Yes | — |
+| `volume_name` | `string` | Yes | — |
+| `size_tib` | `number \| string` | Yes | — |
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## sharedVolumeServiceList
+
+`compute.sharedVolumeServiceList`
+
+List all shared volumes
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.compute.sharedVolumeServiceList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="volumes full type">
+
+```text
+{
+  volume_id: string,
+  volume_name: string,
+  size_tib: number | string,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
