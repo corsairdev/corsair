@@ -20,6 +20,10 @@ export const FABRIC_RESOURCE = 'https://api.fabric.microsoft.com';
  * ones. Tenant.ReadWrite.All (the admin operations) needs a Fabric
  * administrator and admin consent, so it is asked for only with the
  * `adminScopes` option (`FABRIC_ADMIN_SCOPE`).
+ *
+ * Microsoft's docs name Domain.Read.All and Tag.Read.All for the domain and tag
+ * reads, but Entra has neither (AADSTS650053, checked 2026-12-19), and one
+ * unknown scope fails the whole sign-in. Don't add them back.
  */
 export const FABRIC_SCOPES = [
 	'Workspace.ReadWrite.All',
@@ -38,8 +42,6 @@ export const FABRIC_SCOPES = [
 	'Pipeline.Deploy',
 	'OneLake.ReadWrite.All',
 	'Warehouse.Restore.All',
-	'Domain.Read.All',
-	'Tag.Read.All',
 	'Catalog.Read.All',
 	'CatalogMirroring.Read.All',
 	'DatabricksCatalog.Read.All',

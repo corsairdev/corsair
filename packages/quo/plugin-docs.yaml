@@ -1,0 +1,167 @@
+displayName: Quo
+domain: quo.com
+description: "Manage business phone conversations, messages, contacts, tasks, calls, phone numbers and signed webhook deliveries."
+category: chat
+readmeAuthLine: "Store the Quo API key for each connected account."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: "Quo API key" }
+  check:
+    op: users.listUsers
+    args: {"limit":1}
+overviewNote: |
+  Use an API key from your Quo workspace (formerly OpenPhone). The client pins the 2026-03-30 API and passes the key directly in Authorization. Reuse the next cursor for list calls. Confirm the sender and recipient before sending texts or retrying messages. Register webhooks and rotate secrets in Quo. A2P registration is excluded.
+
+  Save the signing secret as `webhook_signature` or set `webhookSecret` for the default tenant. Preserve the exact body and all three webhook headers. The handler checks signatures and accepts at most five minutes of clock skew. Deduplicate on the event ID. Only the ID, event type and creation date are forwarded.
+
+  See the [Quo API reference](https://www.quo.com/docs/2026-03-30/quickstart).
+
+examples:
+  read:
+    path: users.listUsers
+    args: {"limit":1}
+  write:
+    path: contacts.createContact
+    args: {"body":{"firstName":"example"}}
+apiExamples:
+  calls.listCalls:
+    args: {"include":["summary"]}
+  calls.getCall:
+    args: {"callId":"123","include":["summary"]}
+  calls.getCallRecordings:
+    args: {"callId":"123","limit":1}
+  calls.getCallTags:
+    args: {"callId":"123","limit":1}
+  calls.getCallTranscripts:
+    args: {"callId":"123","limit":1}
+  contacts.listContacts:
+    args: {"limit":1}
+  contacts.createContact:
+    args: {"body":{"firstName":"example"}}
+  contacts.searchContacts:
+    args: {"limit":50}
+  contacts.getContact:
+    args: {"contactId":"123"}
+  contacts.deleteContact:
+    args: {"contactId":"123"}
+  contacts.updateContact:
+    args: {"contactId":"123","body":{"firstName":"example"}}
+  contacts.listContactNotes:
+    args: {"contactId":"123","limit":1}
+  contacts.createContactNote:
+    args: {"contactId":"123","body":{"text":"example"}}
+  contacts.getContactNote:
+    args: {"contactId":"123","noteId":"123"}
+  contacts.deleteContactNote:
+    args: {"contactId":"123","noteId":"123"}
+  contacts.updateContactNote:
+    args: {"contactId":"123","noteId":"123","body":{"text":"example"}}
+  contacts.listContactProperties:
+    args: {"contactId":"123","limit":1}
+  contacts.createContactProperty:
+    args: {"contactId":"123","body":{"type":"example","value":"example"}}
+  contacts.getContactProperty:
+    args: {"contactId":"123","propertyId":"123"}
+  contacts.updateContactProperty:
+    args: {"contactId":"123","propertyId":"123","body":{"name":"example"}}
+  contacts.deleteContactProperty:
+    args: {"contactId":"123","propertyId":"123"}
+  contacts.listContactShares:
+    args: {"contactId":"123","limit":1}
+  contacts.updateContactShares:
+    args: {"contactId":"123","body":{"add":["example"]}}
+  conversations.listConversations:
+    args: {"limit":1}
+  conversations.markConversationAsRead:
+    args: {"conversationId":"123"}
+  conversations.markConversationAsDone:
+    args: {"conversationId":"123"}
+  conversations.markConversationAsOpen:
+    args: {"conversationId":"123"}
+  deals.list:
+    args: {"include":["status"]}
+  deals.create:
+    args: {"body":{"pipelineId":"123","statusId":"123","contactIds":["example"]}}
+  deals.get:
+    args: {"dealId":"123","include":["status"]}
+  deals.update:
+    args: {"dealId":"123","body":{"title":"example"}}
+  deals.delete:
+    args: {"dealId":"123"}
+  messages.listMessages:
+    args: {"limit":1}
+  messages.sendMessage:
+    args: {"body":{"content":"example","from":"+12025550123","to":["+12025550123"]}}
+  messages.getMessage:
+    args: {"messageId":"123"}
+  messages.retryMessage:
+    args: {"messageId":"123"}
+  organization.getOrganization:
+    args: {}
+  phoneNumbers.listPhoneNumbers:
+    args: {"limit":1}
+  phoneNumbers.getPhoneNumber:
+    args: {"phoneNumberId":"123","include":["restrictions"]}
+  phoneNumbers.updatePhoneNumber:
+    args: {"phoneNumberId":"123","body":{"name":"example"}}
+  phoneNumbers.getAvailablePhoneNumbersBase:
+    args: {"limit":1}
+  phoneNumbers.getPhoneNumberSettings:
+    args: {"phoneNumberId":"123"}
+  phoneNumbers.updatePhoneNumberSettings:
+    args: {"phoneNumberId":"123","body":{"autoRecord":false}}
+  phoneNumbers.listPhoneNumberUsers:
+    args: {"phoneNumberId":"123","limit":1}
+  salesPipelines.list:
+    args: {"limit":1}
+  salesPipelines.get:
+    args: {"pipelineId":"123","include":["statuses"]}
+  salesPipelines.listStatuses:
+    args: {"pipelineId":"123"}
+  tasks.list:
+    args: {"limit":1}
+  tasks.create:
+    args: {"body":{"title":"example","description":"example","conversationId":"123"}}
+  tasks.get:
+    args: {"taskId":"123"}
+  tasks.update:
+    args: {"taskId":"123","body":{"title":"example","description":"example"}}
+  tasks.delete:
+    args: {"taskId":"123"}
+  tasks.updateStatus:
+    args: {"taskId":"123","body":{"status":"completed"}}
+  tasks.linkConversation:
+    args: {"taskId":"123","body":{"conversationId":"123"}}
+  tasks.unlinkConversation:
+    args: {"taskId":"123","body":{"conversationId":"123"}}
+  tasks.assignUser:
+    args: {"taskId":"123","body":{"userId":"123"}}
+  tasks.unassignUser:
+    args: {"taskId":"123","body":{"userId":"123"}}
+  tasks.updateDueDate:
+    args: {"taskId":"123","body":{"dueDate":"2026-01-02T00:00:00Z"}}
+  tasks.deleteDueDate:
+    args: {"taskId":"123"}
+  users.listUsers:
+    args: {"limit":1}
+  users.getUser:
+    args: {"userId":"123"}
+  users.listUserPhoneNumbers:
+    args: {"userId":"123","limit":1}
+  webhooks.listWebhooks:
+    args: {}
+  webhooks.getWebhook:
+    args: {"webhookId":"123"}
+  webhooks.updateWebhook:
+    args: {"webhookId":"123","body":{"url":"https://example.org/callback"}}
+  webhooks.deleteWebhook:
+    args: {"webhookId":"123"}
+  webhooks.listWebhookDeliveries:
+    args: {"webhookId":"123","limit":1}
+  webhooks.getWebhookDelivery:
+    args: {"webhookId":"123","deliveryId":"123"}
+  webhooks.retryWebhookDelivery:
+    args: {"webhookId":"123","deliveryId":"123"}
+  webhooks.sendTestWebhookEvent:
+    args: {"webhookId":"123","body":{"eventType":"message.received"}}

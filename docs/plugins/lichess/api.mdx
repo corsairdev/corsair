@@ -1,0 +1,2803 @@
+---
+title: "Lichess API reference"
+sidebarTitle: "API"
+description: "API reference for the Lichess plugin in Corsair: every `lichess.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### kidMode
+
+`account.kidMode`
+
+Check whether child protection is enabled on your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.account.kidMode({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  kid: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### me
+
+`account.me`
+
+Read the account connected to this token.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.account.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  username: string,
+  title?: string | null,
+  perfs?: Record<string, {
+    rating: number,
+    games?: number,
+    prog?: number,
+    progress?: number,
+    rd?: number
+  } | {
+    runs: number,
+    score: number
+  }>,
+  createdAt?: string | number,
+  seenAt?: string | number,
+  url?: string,
+  followable?: boolean,
+  following?: boolean,
+  disabled?: boolean,
+  count?: {
+    all?: number,
+    rated?: number,
+    win?: number,
+    loss?: number,
+    draw?: number
+  },
+  profile?: {
+    flag?: string | null,
+    bio?: string | null,
+    fideRating?: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### preferences
+
+`account.preferences`
+
+Read your display and interface preferences.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.account.preferences({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  prefs: {
+    theme?: string,
+    pieceSet?: string,
+    is3d?: boolean
+  },
+  language?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Arenas
+
+### byPlayer
+
+`arenas.byPlayer`
+
+Read arenas a player organized, most recent first.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.arenas.byPlayer({ username: 'thibault', nb: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `nb` | `number` | No | — |
+| `status` | `10 \| 20 \| 30` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  createdBy?: string,
+  nbPlayers: number,
+  startsAt: string | number,
+  status?: string | number,
+  fullName: string,
+  minutes?: number,
+  isFinished?: boolean,
+  standing?: {
+    page: number,
+    players: {
+      name: string,
+      rank: number,
+      rating: number,
+      score: number
+    }[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`arenas.get`
+
+Read event details and a page of arena standings.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.arenas.get({ id: 'LojvlQOo', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  createdBy?: string,
+  nbPlayers: number,
+  startsAt: string | number,
+  status?: string | number,
+  fullName: string,
+  minutes?: number,
+  isFinished?: boolean,
+  standing?: {
+    page: number,
+    players: {
+      name: string,
+      rank: number,
+      rating: number,
+      score: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### played
+
+`arenas.played`
+
+Read arena participation and player rank.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.arenas.played({ username: 'thibault', nb: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `nb` | `number` | No | — |
+| `performance` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  tournament: {
+    id: string,
+    createdBy?: string,
+    nbPlayers: number,
+    startsAt: string | number,
+    status?: string | number,
+    fullName: string,
+    minutes?: number,
+    isFinished?: boolean,
+    standing?: {
+      page: number,
+      players: {
+        name: string,
+        rank: number,
+        rating: number,
+        score: number
+      }[]
+    }
+  },
+  player: {
+    games: number,
+    score: number,
+    rank: number,
+    performance?: number | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### results
+
+`arenas.results`
+
+Read the arena ranking, scores and performance.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.arenas.results({ id: 'LojvlQOo', nb: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `nb` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  rank: number,
+  username: string,
+  rating: number,
+  performance?: number | null,
+  score?: number,
+  points?: number,
+  tieBreak?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### schedule
+
+`arenas.schedule`
+
+Read upcoming, active and recently finished arenas.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.arenas.schedule({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  created: {
+    id: string,
+    createdBy?: string,
+    nbPlayers: number,
+    startsAt: string | number,
+    status?: string | number,
+    fullName: string,
+    minutes?: number,
+    isFinished?: boolean,
+    standing?: {
+      page: number,
+      players: {
+        name: string,
+        rank: number,
+        rating: number,
+        score: number
+      }[]
+    }
+  }[],
+  started: {
+    id: string,
+    createdBy?: string,
+    nbPlayers: number,
+    startsAt: string | number,
+    status?: string | number,
+    fullName: string,
+    minutes?: number,
+    isFinished?: boolean,
+    standing?: {
+      page: number,
+      players: {
+        name: string,
+        rank: number,
+        rating: number,
+        score: number
+      }[]
+    }
+  }[],
+  finished: {
+    id: string,
+    createdBy?: string,
+    nbPlayers: number,
+    startsAt: string | number,
+    status?: string | number,
+    fullName: string,
+    minutes?: number,
+    isFinished?: boolean,
+    standing?: {
+      page: number,
+      players: {
+        name: string,
+        rank: number,
+        rating: number,
+        score: number
+      }[]
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### teamStandings
+
+`arenas.teamStandings`
+
+Read team battle standings.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.arenas.teamStandings({ id: 'LojvlQOo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  teams: {
+    id: string,
+    rank: number,
+    score: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Broadcasts
+
+### byPlayer
+
+`broadcasts.byPlayer`
+
+Browse broadcasts organized by a player.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.broadcasts.byPlayer({ username: 'thibault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  currentPage: number,
+  maxPerPage: number,
+  currentPageResults: {
+    tour: {
+      id: string,
+      name: string,
+      slug?: string,
+      startsAt?: string | number,
+      endsAt?: string | number,
+      dates?: number[]
+    },
+    round?: {
+      id: string,
+      name: string,
+      slug?: string,
+      ongoing?: boolean,
+      startsAt?: number,
+      startsAfterPrevious?: boolean,
+      finishedAt?: number
+    } | null
+  }[],
+  previousPage?: number | null,
+  nextPage?: number | null,
+  nbResults?: number,
+  nbPages?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`broadcasts.search`
+
+Search the broadcast directory for events.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.broadcasts.search({ q: 'London' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  currentPage: number,
+  maxPerPage: number,
+  currentPageResults: {
+    tour: {
+      id: string,
+      name: string,
+      slug?: string,
+      startsAt?: string | number,
+      endsAt?: string | number,
+      dates?: number[]
+    },
+    round?: {
+      id: string,
+      name: string,
+      slug?: string,
+      ongoing?: boolean,
+      startsAt?: number,
+      startsAfterPrevious?: boolean,
+      finishedAt?: number
+    } | null
+  }[],
+  previousPage?: number | null,
+  nextPage?: number | null,
+  nbResults?: number,
+  nbPages?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### top
+
+`broadcasts.top`
+
+Read the broadcast calendar and older tournament pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.broadcasts.top({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  active: {
+    tour: {
+      id: string,
+      name: string,
+      slug?: string,
+      startsAt?: string | number,
+      endsAt?: string | number,
+      dates?: number[]
+    },
+    round?: {
+      id: string,
+      name: string,
+      slug?: string,
+      ongoing?: boolean,
+      startsAt?: number,
+      startsAfterPrevious?: boolean,
+      finishedAt?: number
+    } | null
+  }[],
+  upcoming: {
+    tour: {
+      id: string,
+      name: string,
+      slug?: string,
+      startsAt?: string | number,
+      endsAt?: string | number,
+      dates?: number[]
+    },
+    round?: {
+      id: string,
+      name: string,
+      slug?: string,
+      ongoing?: boolean,
+      startsAt?: number,
+      startsAfterPrevious?: boolean,
+      finishedAt?: number
+    } | null
+  }[],
+  past: {
+    currentPage: number,
+    maxPerPage: number,
+    currentPageResults: {
+      tour: {
+        id: string,
+        name: string,
+        slug?: string,
+        startsAt?: string | number,
+        endsAt?: string | number,
+        dates?: number[]
+      },
+      round?: {
+        id: string,
+        name: string,
+        slug?: string,
+        ongoing?: boolean,
+        startsAt?: number,
+        startsAfterPrevious?: boolean,
+        finishedAt?: number
+      } | null
+    }[],
+    previousPage?: number | null,
+    nextPage?: number | null,
+    nbResults?: number,
+    nbPages?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Events
+
+### simuls
+
+`events.simuls`
+
+Read the calendar of simultaneous exhibitions.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.events.simuls({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  pending?: {
+    id: string,
+    name: string,
+    host: {
+      id: string,
+      name: string,
+      title?: string | null,
+      flair?: string | null,
+      patron?: boolean,
+      rating?: number
+    },
+    estimatedStartAt?: number,
+    startedAt?: number,
+    finishedAt?: number
+  }[],
+  created: {
+    id: string,
+    name: string,
+    host: {
+      id: string,
+      name: string,
+      title?: string | null,
+      flair?: string | null,
+      patron?: boolean,
+      rating?: number
+    },
+    estimatedStartAt?: number,
+    startedAt?: number,
+    finishedAt?: number
+  }[],
+  started: {
+    id: string,
+    name: string,
+    host: {
+      id: string,
+      name: string,
+      title?: string | null,
+      flair?: string | null,
+      patron?: boolean,
+      rating?: number
+    },
+    estimatedStartAt?: number,
+    startedAt?: number,
+    finishedAt?: number
+  }[],
+  finished: {
+    id: string,
+    name: string,
+    host: {
+      id: string,
+      name: string,
+      title?: string | null,
+      flair?: string | null,
+      patron?: boolean,
+      rating?: number
+    },
+    estimatedStartAt?: number,
+    startedAt?: number,
+    finishedAt?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Fide
+
+### get
+
+`fide.get`
+
+Look up a FIDE record by federation ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.fide.get({ playerId: 35009192 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  name: string,
+  title?: string | null,
+  year?: number | null,
+  standard?: number | null,
+  rapid?: number | null,
+  blitz?: number | null,
+  federation?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### ratings
+
+`fide.ratings`
+
+Read monthly FIDE rating history encoded as year, month and rating.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.fide.ratings({ playerId: 35009192 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  standard: number[],
+  rapid: number[],
+  blitz: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`fide.search`
+
+Find FIDE records by a player name.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.fide.search({ q: 'Erigaisi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  name: string,
+  title?: string | null,
+  year?: number | null,
+  standard?: number | null,
+  rapid?: number | null,
+  blitz?: number | null,
+  federation?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Players
+
+### activity
+
+`players.activity`
+
+Read the recent public activity timeline of a player.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.players.activity({ username: 'thibault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  interval: {
+    start: string | number,
+    end: string | number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### autocomplete
+
+`players.autocomplete`
+
+Suggest usernames, optionally with profile summaries or restricted to a team.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.players.autocomplete({ term: 'thi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | Yes | — |
+| `object` | `boolean` | No | — |
+| `names` | `boolean` | No | — |
+| `team` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string[] \| object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+string[] | {
+  result: {
+    id: string,
+    name: string,
+    title?: string | null,
+    flair?: string | null,
+    patron?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`players.get`
+
+Read a public profile, ratings, counts and optional trophies.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.players.get({ username: 'thibault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `trophies` | `boolean` | No | — |
+| `profile` | `boolean` | No | — |
+| `rank` | `boolean` | No | — |
+| `fideId` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  username: string,
+  title?: string | null,
+  perfs?: Record<string, {
+    rating: number,
+    games?: number,
+    prog?: number,
+    progress?: number,
+    rd?: number
+  } | {
+    runs: number,
+    score: number
+  }>,
+  createdAt?: string | number,
+  seenAt?: string | number,
+  url?: string,
+  followable?: boolean,
+  following?: boolean,
+  disabled?: boolean,
+  count?: {
+    all?: number,
+    rated?: number,
+    win?: number,
+    loss?: number,
+    draw?: number
+  },
+  profile?: {
+    flag?: string | null,
+    bio?: string | null,
+    fideRating?: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### headToHead
+
+`players.headToHead`
+
+Read the two players’ cumulative scores and number of completed games.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.players.headToHead({ user1: 'thibault', user2: 'DrNykterstein' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user1` | `string` | Yes | — |
+| `user2` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  users: Record<string, number>,
+  nbGames: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### leaderboards
+
+`players.leaderboards`
+
+Read the top ten players by category.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.players.leaderboards({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  blitz: {
+    id: string,
+    username: string,
+    title?: string | null,
+    perfs?: Record<string, {
+      rating: number,
+      games?: number,
+      prog?: number,
+      progress?: number,
+      rd?: number
+    } | {
+      runs: number,
+      score: number
+    }>,
+    createdAt?: string | number,
+    seenAt?: string | number,
+    url?: string,
+    followable?: boolean,
+    following?: boolean,
+    disabled?: boolean,
+    count?: {
+      all?: number,
+      rated?: number,
+      win?: number,
+      loss?: number,
+      draw?: number
+    },
+    profile?: {
+      flag?: string | null,
+      bio?: string | null,
+      fideRating?: number | null
+    }
+  }[],
+  rapid: {
+    id: string,
+    username: string,
+    title?: string | null,
+    perfs?: Record<string, {
+      rating: number,
+      games?: number,
+      prog?: number,
+      progress?: number,
+      rd?: number
+    } | {
+      runs: number,
+      score: number
+    }>,
+    createdAt?: string | number,
+    seenAt?: string | number,
+    url?: string,
+    followable?: boolean,
+    following?: boolean,
+    disabled?: boolean,
+    count?: {
+      all?: number,
+      rated?: number,
+      win?: number,
+      loss?: number,
+      draw?: number
+    },
+    profile?: {
+      flag?: string | null,
+      bio?: string | null,
+      fideRating?: number | null
+    }
+  }[],
+  bullet: {
+    id: string,
+    username: string,
+    title?: string | null,
+    perfs?: Record<string, {
+      rating: number,
+      games?: number,
+      prog?: number,
+      progress?: number,
+      rd?: number
+    } | {
+      runs: number,
+      score: number
+    }>,
+    createdAt?: string | number,
+    seenAt?: string | number,
+    url?: string,
+    followable?: boolean,
+    following?: boolean,
+    disabled?: boolean,
+    count?: {
+      all?: number,
+      rated?: number,
+      win?: number,
+      loss?: number,
+      draw?: number
+    },
+    profile?: {
+      flag?: string | null,
+      bio?: string | null,
+      fideRating?: number | null
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### performance
+
+`players.performance`
+
+Read rating, percentile and aggregate statistics for one category.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.players.performance({ username: 'thibault', perf: 'blitz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `perf` | `ultraBullet \| bullet \| blitz \| rapid \| classical \| chess960 \| crazyhouse \| antichess \| atomic \| horde \| kingOfTheHill \| racingKings \| threeCheck \| correspondence` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  user: {
+    name: string
+  },
+  perf: {
+    glicko: {
+      rating: number,
+      deviation: number
+    },
+    nb: number,
+    progress?: number
+  },
+  percentile?: number | null,
+  rank?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### ratings
+
+`players.ratings`
+
+Read daily ratings by category. Months in the returned tuples are zero-based.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.players.ratings({ username: 'thibault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  name: string,
+  points: [
+    number,
+    number,
+    number,
+    number
+  ][]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### status
+
+`players.status`
+
+Check availability for up to 100 usernames.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.players.status({
+	ids: ['thibault', 'lichess'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+| `withSignal` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  name: string,
+  title?: string | null,
+  flair?: string | null,
+  patron?: boolean,
+  online?: boolean,
+  playing?: boolean,
+  signal?: number,
+  streaming?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### streamers
+
+`players.streamers`
+
+List currently active streamers.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.players.streamers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  name: string,
+  title?: string | null,
+  flair?: string | null,
+  patron?: boolean,
+  stream: {
+    service: string,
+    status?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### top
+
+`players.top`
+
+Read the top players for one category.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.players.top({ nb: 5, perfType: 'rapid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nb` | `number` | Yes | — |
+| `perfType` | `ultraBullet \| bullet \| blitz \| rapid \| classical \| chess960 \| crazyhouse \| antichess \| atomic \| horde \| kingOfTheHill \| racingKings \| threeCheck` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  users: {
+    id: string,
+    username: string,
+    title?: string | null,
+    perfs?: Record<string, {
+      rating: number,
+      games?: number,
+      prog?: number,
+      progress?: number,
+      rd?: number
+    } | {
+      runs: number,
+      score: number
+    }>,
+    createdAt?: string | number,
+    seenAt?: string | number,
+    url?: string,
+    followable?: boolean,
+    following?: boolean,
+    disabled?: boolean,
+    count?: {
+      all?: number,
+      rated?: number,
+      win?: number,
+      loss?: number,
+      draw?: number
+    },
+    profile?: {
+      flag?: string | null,
+      bio?: string | null,
+      fideRating?: number | null
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Relationships
+
+### block
+
+`relationships.block`
+
+Block a player on your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lichess.api.relationships.block({ username: 'thibault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  ok: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### follow
+
+`relationships.follow`
+
+Follow a player on your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lichess.api.relationships.follow({ username: 'thibault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  ok: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### following
+
+`relationships.following`
+
+Read the stream of players you follow.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.relationships.following({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  username: string,
+  title?: string | null,
+  perfs?: Record<string, {
+    rating: number,
+    games?: number,
+    prog?: number,
+    progress?: number,
+    rd?: number
+  } | {
+    runs: number,
+    score: number
+  }>,
+  createdAt?: string | number,
+  seenAt?: string | number,
+  url?: string,
+  followable?: boolean,
+  following?: boolean,
+  disabled?: boolean,
+  count?: {
+    all?: number,
+    rated?: number,
+    win?: number,
+    loss?: number,
+    draw?: number
+  },
+  profile?: {
+    flag?: string | null,
+    bio?: string | null,
+    fideRating?: number | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unblock
+
+`relationships.unblock`
+
+Unblock a player on your account.
+
+**Risk:** `write`
+
+```ts
+await corsair.lichess.api.relationships.unblock({ username: 'thibault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  ok: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unfollow
+
+`relationships.unfollow`
+
+Unfollow a player on your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lichess.api.relationships.unfollow({ username: 'thibault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  ok: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Swiss
+
+### get
+
+`swiss.get`
+
+Read a Swiss tournament’s schedule, rounds and player count.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.swiss.get({ id: 'usXSLMmf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  createdBy?: string,
+  nbPlayers: number,
+  startsAt: string | number,
+  status?: string | number,
+  name: string,
+  round: number,
+  nbRounds: number,
+  nbOngoing?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### results
+
+`swiss.results`
+
+Read the swiss ranking, scores and performance.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.swiss.results({ id: 'LojvlQOo', nb: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `nb` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  rank: number,
+  username: string,
+  rating: number,
+  performance?: number | null,
+  score?: number,
+  points?: number,
+  tieBreak?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Teams
+
+### accept
+
+`teams.accept`
+
+Accept a membership request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lichess.api.teams.accept({ teamId: 'lichess-swiss', userId: 'alice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  ok: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### arenas
+
+`teams.arenas`
+
+Read arena tournaments hosted by a team.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.teams.arenas({ teamId: 'lichess-swiss', max: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `max` | `number` | No | — |
+| `status` | `created \| started \| finished` | No | — |
+| `createdBy` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  createdBy?: string,
+  nbPlayers: number,
+  startsAt: string | number,
+  status?: string | number,
+  fullName: string,
+  minutes?: number,
+  isFinished?: boolean,
+  standing?: {
+    page: number,
+    players: {
+      name: string,
+      rank: number,
+      rating: number,
+      score: number
+    }[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### decline
+
+`teams.decline`
+
+Decline a membership request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lichess.api.teams.decline({ teamId: 'lichess-swiss', userId: 'alice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  ok: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### forPlayer
+
+`teams.forPlayer`
+
+Read the teams a player belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.teams.forPlayer({ username: 'thibault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  name: string,
+  nbMembers: number,
+  open: boolean,
+  description?: string,
+  leaders?: {
+    id: string,
+    name: string,
+    title?: string | null,
+    flair?: string | null,
+    patron?: boolean
+  }[],
+  joined?: boolean,
+  requested?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`teams.get`
+
+Read a team description, leaders and membership count.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.teams.get({ teamId: 'lichess-swiss' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  name: string,
+  nbMembers: number,
+  open: boolean,
+  description?: string,
+  leaders?: {
+    id: string,
+    name: string,
+    title?: string | null,
+    flair?: string | null,
+    patron?: boolean
+  }[],
+  joined?: boolean,
+  requested?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### join
+
+`teams.join`
+
+Join an open team or submit a membership request. Password-protected teams must be joined on Lichess.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lichess.api.teams.join({
+	teamId: 'lichess-swiss',
+	data: { message: 'I would like to join your chess club.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  ok: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### kick
+
+`teams.kick`
+
+Remove one player from a team you lead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lichess.api.teams.kick({ teamId: 'lichess-swiss', userId: 'alice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  ok: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### leave
+
+`teams.leave`
+
+Leave a team you belong to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lichess.api.teams.leave({ teamId: 'lichess-swiss' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  ok: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### members
+
+`teams.members`
+
+Read members in reverse join order. Large teams may exceed the response limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.teams.members({ teamId: 'lichess-swiss' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `full` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+(
+  {
+    id: string,
+    name: string,
+    title?: string | null,
+    flair?: string | null,
+    patron?: boolean,
+    joinedTeamAt?: string | number
+  } | {
+    id: string,
+    username: string,
+    title?: string | null,
+    perfs?: Record<string, {
+      rating: number,
+      games?: number,
+      prog?: number,
+      progress?: number,
+      rd?: number
+    } | {
+      runs: number,
+      score: number
+    }>,
+    createdAt?: string | number,
+    seenAt?: string | number,
+    url?: string,
+    followable?: boolean,
+    following?: boolean,
+    disabled?: boolean,
+    count?: {
+      all?: number,
+      rated?: number,
+      win?: number,
+      loss?: number,
+      draw?: number
+    },
+    profile?: {
+      flag?: string | null,
+      bio?: string | null,
+      fideRating?: number | null
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### news
+
+`teams.news`
+
+Read the updates of one team.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.teams.news({ teamId: 'lichess-swiss' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  updates: {
+    currentPage: number,
+    maxPerPage: number,
+    currentPageResults: {
+      msg: {
+        id: string,
+        team: {
+          id: string,
+          name: string
+        }
+      }
+    }[],
+    previousPage?: number | null,
+    nextPage?: number | null,
+    nbResults?: number,
+    nbPages?: number
+  },
+  subscribed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### popular
+
+`teams.popular`
+
+Page through popular teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.teams.popular({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  currentPage: number,
+  maxPerPage: number,
+  currentPageResults: {
+    id: string,
+    name: string,
+    nbMembers: number,
+    open: boolean,
+    description?: string,
+    leaders?: {
+      id: string,
+      name: string,
+      title?: string | null,
+      flair?: string | null,
+      patron?: boolean
+    }[],
+    joined?: boolean,
+    requested?: boolean
+  }[],
+  previousPage?: number | null,
+  nextPage?: number | null,
+  nbResults?: number,
+  nbPages?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### requests
+
+`teams.requests`
+
+Review pending or declined membership requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.teams.requests({ teamId: 'lichess-swiss' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `declined` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  request: {
+    userId: string,
+    teamId: string,
+    message?: string | null,
+    date: string | number
+  },
+  user: {
+    id: string,
+    username: string,
+    title?: string | null,
+    perfs?: Record<string, {
+      rating: number,
+      games?: number,
+      prog?: number,
+      progress?: number,
+      rd?: number
+    } | {
+      runs: number,
+      score: number
+    }>,
+    createdAt?: string | number,
+    seenAt?: string | number,
+    url?: string,
+    followable?: boolean,
+    following?: boolean,
+    disabled?: boolean,
+    count?: {
+      all?: number,
+      rated?: number,
+      win?: number,
+      loss?: number,
+      draw?: number
+    },
+    profile?: {
+      flag?: string | null,
+      bio?: string | null,
+      fideRating?: number | null
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`teams.search`
+
+Find teams by keyword.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.teams.search({ text: 'Chess', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  currentPage: number,
+  maxPerPage: number,
+  currentPageResults: {
+    id: string,
+    name: string,
+    nbMembers: number,
+    open: boolean,
+    description?: string,
+    leaders?: {
+      id: string,
+      name: string,
+      title?: string | null,
+      flair?: string | null,
+      patron?: boolean
+    }[],
+    joined?: boolean,
+    requested?: boolean
+  }[],
+  previousPage?: number | null,
+  nextPage?: number | null,
+  nbResults?: number,
+  nbPages?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### swiss
+
+`teams.swiss`
+
+Read swiss tournaments hosted by a team.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.teams.swiss({ teamId: 'lichess-swiss', max: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `max` | `number` | No | — |
+| `status` | `created \| started \| finished` | No | — |
+| `createdBy` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  createdBy?: string,
+  nbPlayers: number,
+  startsAt: string | number,
+  status?: string | number,
+  name: string,
+  round: number,
+  nbRounds: number,
+  nbOngoing?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updates
+
+`teams.updates`
+
+Read updates from your teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.lichess.api.teams.updates({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  updates: {
+    currentPage: number,
+    maxPerPage: number,
+    currentPageResults: {
+      msg: {
+        id: string,
+        team: {
+          id: string,
+          name: string
+        }
+      }
+    }[],
+    previousPage?: number | null,
+    nextPage?: number | null,
+    nbResults?: number,
+    nbPages?: number
+  },
+  subscribed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
