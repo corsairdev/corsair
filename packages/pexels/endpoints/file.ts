@@ -19,7 +19,10 @@ export async function download(link: string): Promise<FileOutput> {
 		);
 	}
 	const filename = new URL(link).pathname.split('/').pop();
+	// Without this, a caller with no host to keep files gets no content above
+	// 700 KB. A host still applies its own lower limit.
 	return toFileOutput(got.bytes, got.contentType, {
+		maxBytes: MAX_FILE_BYTES,
 		...(filename ? { filename } : {}),
 		sourceUrl: link,
 	});

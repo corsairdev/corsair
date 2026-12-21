@@ -79,6 +79,19 @@ describe('photos.download', () => {
 		);
 	});
 
+	it('returns the content of a file over 700 KB to a caller with no host', async () => {
+		respond(photo);
+		mockDownload.mockResolvedValueOnce({
+			bytes: new Uint8Array(3_000_000),
+			contentType: 'image/jpeg',
+			url: photo.src.original,
+		});
+		const file = await Photos.download(ctx, { photoId: photo.id });
+		expect(file.byteLength).toBe(3_000_000);
+		expect(file.contentBase64).toHaveLength(4_000_000);
+		expect(file.contentOmitted).toBeUndefined();
+	});
+
 	it('says so when the photo has no such size', async () => {
 		respond({ ...photo, src: { original: photo.src.original } });
 		await expect(
