@@ -868,6 +868,7 @@ export const BaseProviders = [
 	'livechat',
 	'livesession',
 	'livestorm',
+	'llamacloud',
 	'llmwhisperer',
 	'lob',
 	'lodgify',
@@ -2509,6 +2510,7 @@ export const ProviderDisplayNames = {
 	livechat: 'LiveChat',
 	livesession: 'LiveSession',
 	livestorm: 'Livestorm',
+	llamacloud: 'LlamaCloud',
 	llmwhisperer: 'LLMWhisperer',
 	lob: 'Lob',
 	lodgify: 'Lodgify',
@@ -4157,6 +4159,7 @@ export type AllProviders =
 	| 'livechat'
 	| 'livesession'
 	| 'livestorm'
+	| 'llamacloud'
 	| 'llmwhisperer'
 	| 'lob'
 	| 'lodgify'
