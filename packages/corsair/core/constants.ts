@@ -1403,6 +1403,7 @@ export const BaseProviders = [
 	'sproutsocial',
 	'square',
 	'squarespace',
+	'stability',
 	'stackai',
 	'stackby',
 	'stackexchange',
@@ -3078,6 +3079,7 @@ export const ProviderDisplayNames = {
 	sproutsocial: 'Sprout Social',
 	square: 'Square',
 	squarespace: 'Squarespace',
+	stability: 'Stability AI',
 	stackai: 'StackAI',
 	stackby: 'Stackby',
 	stackexchange: 'Stack Exchange',
@@ -4760,6 +4762,7 @@ export type AllProviders =
 	| 'sproutsocial'
 	| 'square'
 	| 'squarespace'
+	| 'stability'
 	| 'stackai'
 	| 'stackby'
 	| 'stackexchange'
