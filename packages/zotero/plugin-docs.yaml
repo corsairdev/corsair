@@ -1,0 +1,162 @@
+displayName: Zotero
+domain: zotero.org
+category: education
+description: "Search Zotero libraries, format citations and export bibliographies. Manage items, notes, tags, collections, saved searches and full-text indexes in personal and group libraries."
+readmeAuthLine: "Public libraries can be read anonymously. Use a scoped API key for private libraries and changes. Store credentials for each tenant or account before its first authenticated call."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: Zotero API key, needed_for: private libraries and writes }
+  check:
+    op: keys.current
+    refused: { status: 403, says: "Invalid Zotero API key" }
+overviewNote: |
+  Create a dedicated key under [Zotero API settings](https://www.zotero.org/settings/keys). Grant access to your personal library or the groups you need. Write access and note access are separate permissions. Use `keys.current` to see your numeric user ID and permissions. The key itself is omitted from the result. Zotero supports OAuth 1.0a for exchanging a grant for a key. This plugin accepts that key or a manually created one. A self-hosted SDK client can read public libraries without a key.
+
+  Specify `libraryType` as `user` or `group`, and `libraryId` as the corresponding numeric ID. Find group IDs with `groups.list`. Use `items.list` with `q` to search titles and creators, or set `qmode` to `everything` for full text. Pass a list of `tag` or `itemType` filters to require every condition, or join alternatives with ` || ` in one string. Saved searches expose their conditions only.
+
+  Each call returns `result` and any available `lastModifiedVersion`, `totalResults`, `nextStart` and `backoff` values. For the next page, repeat the same query with `start` set to `nextStart`. Use a limit of 1 to 100. Honor `backoff` in seconds before continuing. Zotero uses WebSockets for change notifications. To poll instead, pass the last completed library version as `since` to the version lists and `sync.deleted`. Save the new version only after processing all the pages.
+
+  Use `metadata.template` for a new record. Create and batch-update operations take up to 50 records. Always inspect `result.failed` even when the HTTP status is 200. Its keys are zero-based positions in the submitted array. Error codes stay visible while server messages that can contain library data are omitted. For creation, pass a library version or a stable 32-character write token. If neither is supplied the plugin generates a new token for that call. On a timeout, check the library before trying again.
+
+  Pass an object’s current `version` for an edit or single deletion. Use `libraryVersion` for bulk deletion. HTTP 412 means the version changed or the write token has already been used. Read again before deciding whether to retry. `items.update` replaces supplied arrays in full, including tags and collection membership. `items.replace` also clears omitted fields. Use `items.trashItem` for recoverable removal.
+
+  To generate citations, request `include: ['data', 'citation']` and specify a CSL style such as `apa`. For BibTeX and RIS exports, set `topLevel: true` to exclude child notes and attachments that can leave a page with no references. Bibliographies use the entire matching set up to 150 items. Treat returned HTML as untrusted when displaying it.
+
+  The plugin uses [Zotero Web API v3](https://www.zotero.org/support/dev/web_api/v3/). Attachment metadata and indexed full text are supported. Binary file transfer, desktop access and key revocation are outside this plugin.
+examples:
+  read:
+    path: items.list
+    title: Find articles in a public group library
+    args: {"libraryType":"group","libraryId":10885,"q":"open source","limit":10}
+  write:
+    path: collections.create
+    title: Create a reading list in a personal library
+    args: {"libraryType":"user","libraryId":12345,"records":[{"name":"Reading list"}]}
+apiExamples:
+  keys.current:
+    args: {}
+  groups.list:
+    args: {"userId": 475425, "limit": 2}
+  groups.get:
+    args: {"groupId": 10885}
+  groups.versions:
+    args: {"userId": 475425}
+  metadata.itemTypes:
+    args: {}
+  metadata.fields:
+    args: {}
+  metadata.fieldsForType:
+    args: {"itemType": "book"}
+  metadata.creatorTypes:
+    args: {"itemType": "book"}
+  metadata.creatorFields:
+    args: {}
+  metadata.template:
+    args: {"itemType": "book"}
+  metadata.schema:
+    args: {}
+  items.get:
+    args: {"libraryType": "group", "libraryId": 10885, "itemKey": "STWBVCMR"}
+  items.versions:
+    args: {"libraryType": "group", "libraryId": 10885, "since": 2}
+  items.keys:
+    args: {"libraryType": "group", "libraryId": 10885, "since": 2}
+  collections.get:
+    args: {"libraryType": "group", "libraryId": 10885, "collectionKey": "9KH9TNSJ"}
+  collections.versions:
+    args: {"libraryType": "group", "libraryId": 10885, "since": 2}
+  collections.keys:
+    args: {"libraryType": "group", "libraryId": 10885, "since": 2}
+  searches.get:
+    args: {"libraryType": "group", "libraryId": 10885, "searchKey": "BCDE3456"}
+  searches.versions:
+    args: {"libraryType": "group", "libraryId": 10885, "since": 2}
+  searches.keys:
+    args: {"libraryType": "group", "libraryId": 10885, "since": 2}
+  items.list:
+    args: {"libraryType": "group", "libraryId": 10885, "limit": 5}
+  tags.forItems:
+    args: {"libraryType": "group", "libraryId": 10885, "limit": 5}
+  items.top:
+    args: {"libraryType": "group", "libraryId": 10885, "limit": 5}
+  tags.forTopItems:
+    args: {"libraryType": "group", "libraryId": 10885, "limit": 5}
+  items.trash:
+    args: {"libraryType": "group", "libraryId": 10885, "limit": 5}
+  tags.forTrash:
+    args: {"libraryType": "group", "libraryId": 10885, "limit": 5}
+  items.children:
+    args: {"libraryType": "group", "libraryId": 10885, "itemKey": "STWBVCMR", "limit": 5}
+  items.publications:
+    args: {"userId": 475425, "limit": 5}
+  tags.forPublications:
+    args: {"userId": 475425, "limit": 5}
+  items.inCollection:
+    args: {"libraryType": "group", "libraryId": 10885, "collectionKey": "9KH9TNSJ", "limit": 5}
+  tags.forCollectionItems:
+    args: {"libraryType": "group", "libraryId": 10885, "collectionKey": "9KH9TNSJ", "limit": 5}
+  items.topInCollection:
+    args: {"libraryType": "group", "libraryId": 10885, "collectionKey": "9KH9TNSJ", "limit": 5}
+  tags.forTopCollectionItems:
+    args: {"libraryType": "group", "libraryId": 10885, "collectionKey": "9KH9TNSJ", "limit": 5}
+  collections.list:
+    args: {"libraryType": "group", "libraryId": 10885, "limit": 5}
+  collections.top:
+    args: {"libraryType": "group", "libraryId": 10885, "limit": 5}
+  collections.children:
+    args: {"libraryType": "group", "libraryId": 10885, "collectionKey": "9KH9TNSJ", "limit": 5}
+  searches.list:
+    args: {"libraryType": "group", "libraryId": 10885, "limit": 5}
+  tags.list:
+    args: {"libraryType": "group", "libraryId": 10885, "limit": 5}
+  tags.forItem:
+    args: {"libraryType": "group", "libraryId": 10885, "itemKey": "STWBVCMR", "limit": 5}
+  tags.inCollection:
+    args: {"libraryType": "group", "libraryId": 10885, "collectionKey": "9KH9TNSJ", "limit": 5}
+  items.export:
+    args: {"libraryType": "group", "libraryId": 10885, "limit": 5, "format": "bibtex"}
+  items.bibliography:
+    args: {"libraryType": "user", "libraryId": 475425, "style": "apa", "collectionKey": "9KH9TNSJ"}
+  sync.deleted:
+    args: {"libraryType": "group", "libraryId": 10885, "since": 2}
+  fulltext.versions:
+    args: {"libraryType": "group", "libraryId": 10885, "since": 2}
+  fulltext.get:
+    args: {"libraryType": "group", "libraryId": 10885, "itemKey": "STWBVCMR"}
+  fulltext.put:
+    args: {"libraryType": "group", "libraryId": 10885, "itemKey": "STWBVCMR", "data": {"content": "Research", "indexedPages": 1, "totalPages": 1}}
+  items.create:
+    args: {"libraryType": "user", "libraryId": 12345, "libraryVersion": 5, "records": [{"itemType": "book", "title": "Reference", "tags": [], "collections": [], "relations": {}}]}
+  items.updateMany:
+    args: {"libraryType": "user", "libraryId": 12345, "records": [{"title": "New title", "key": "STWBVCMR", "version": 3}]}
+  items.delete:
+    args: {"libraryType": "user", "libraryId": 12345, "itemKey": "STWBVCMR", "version": 3}
+  items.deleteMany:
+    args: {"libraryType": "user", "libraryId": 12345, "keys": ["STWBVCMR"], "libraryVersion": 5}
+  collections.create:
+    args: {"libraryType": "user", "libraryId": 12345, "libraryVersion": 5, "records": [{"name": "Reference", "parentCollection": false}]}
+  collections.updateMany:
+    args: {"libraryType": "user", "libraryId": 12345, "records": [{"name": "Revised", "parentCollection": false, "key": "9KH9TNSJ", "version": 3}]}
+  collections.delete:
+    args: {"libraryType": "user", "libraryId": 12345, "collectionKey": "9KH9TNSJ", "version": 3}
+  collections.deleteMany:
+    args: {"libraryType": "user", "libraryId": 12345, "keys": ["9KH9TNSJ"], "libraryVersion": 5}
+  searches.create:
+    args: {"libraryType": "user", "libraryId": 12345, "libraryVersion": 5, "records": [{"name": "Latest", "conditions": [{"condition": "title", "operator": "contains", "value": "science"}]}]}
+  searches.updateMany:
+    args: {"libraryType": "user", "libraryId": 12345, "records": [{"name": "Updated search", "conditions": [{"condition": "title", "operator": "contains", "value": "science"}], "key": "BCDE3456", "version": 3}]}
+  searches.deleteMany:
+    args: {"libraryType": "user", "libraryId": 12345, "keys": ["BCDE3456"], "libraryVersion": 5}
+  items.update:
+    args: {"libraryType": "user", "libraryId": 12345, "itemKey": "STWBVCMR", "version": 3, "data": {"title": "New title"}}
+  items.replace:
+    args: {"libraryType": "user", "libraryId": 12345, "itemKey": "STWBVCMR", "version": 3, "data": {"itemType": "book", "title": "New title", "tags": [], "collections": [], "relations": {}}}
+  collections.update:
+    args: {"libraryType": "user", "libraryId": 12345, "collectionKey": "9KH9TNSJ", "version": 3, "data": {"name": "Revised", "parentCollection": false}}
+  items.trashItem:
+    args: {"libraryType": "user", "libraryId": 12345, "itemKey": "STWBVCMR", "version": 3}
+  items.restore:
+    args: {"libraryType": "user", "libraryId": 12345, "itemKey": "STWBVCMR", "version": 3}
+  tags.deleteMany:
+    args: {"libraryType": "user", "libraryId": 12345, "names": ["old", "archived"], "libraryVersion": 4}
