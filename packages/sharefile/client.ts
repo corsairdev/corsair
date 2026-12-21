@@ -10,7 +10,10 @@ import type { SharefileContext } from './index';
 // The binder copies this request-local snapshot to the context passed to hooks.
 export const sharefileBoundKeyMatches = Symbol('sharefileBoundKeyMatches');
 export type SharefileBoundKeySnapshot = {
-	[sharefileBoundKeyMatches]?: (current: string | undefined) => boolean;
+	[sharefileBoundKeyMatches]?: (
+		key: string | undefined,
+		origin: string | undefined,
+	) => boolean;
 };
 
 import { maskSharefileOutput } from './privacy';
@@ -96,31 +99,39 @@ export function validateSharefileOrigin(value: string | undefined): string {
 	return url.origin;
 }
 
-async function originFor(ctx: SharefileContext): Promise<string> {
-	const [storedKey, storedValue] = ctx.database
+// Concurrent getters share the SDK's account snapshot. Both fields must
+// still match when the endpoint runs, even if only the origin was edited.
+export async function readSharefileCredential(
+	ctx: Pick<SharefileContext, 'keys' | 'tenantId'>,
+	options: SharefileContext['options'],
+) {
+	const [storedKey, storedValue] = ctx.keys
 		? await Promise.all([
 				tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
 				tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
 			])
 		: [undefined, undefined];
-	const selectedKey =
-		storedKey ||
-		((ctx.tenantId ?? 'default') === 'default' ? ctx.options.key : undefined);
+	const defaults =
+		(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
+	return {
+		key: storedKey || defaults?.key,
+		origin: storedValue ?? defaults?.apiOrigin,
+	};
+}
+
+async function originFor(ctx: SharefileContext): Promise<string> {
+	const { key, origin } = await readSharefileCredential(ctx, ctx.options);
 	const matchesBoundKey = ctx[sharefileBoundKeyMatches];
 	if (
-		ctx.database &&
-		!(matchesBoundKey?.(selectedKey) ?? selectedKey === ctx.key)
+		matchesBoundKey
+			? !matchesBoundKey(key, origin)
+			: (ctx.keys || ctx.database) && key !== ctx.key
 	) {
 		throw new Error(
 			'The Sharefile account credential changed during request setup',
 		);
 	}
-	const supplied =
-		(ctx.tenantId ?? 'default') === 'default'
-			? ctx.options.apiOrigin
-			: undefined;
-	const value = storedValue ?? supplied;
-	return validateSharefileOrigin(value);
+	return validateSharefileOrigin(origin);
 }
 
 /**

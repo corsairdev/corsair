@@ -432,3 +432,19 @@ it('negotiates JSON form data and keeps other document downloads strict', async 
 		client.agreements.downloadCombinedDocument(args),
 	).rejects.toThrow(/without a file/);
 });
+
+it('reads the API origin from a key manager without a database', async () => {
+	const outgoing = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(json(page));
+	// The fixture supplies only the two getters a storage-free check can use,
+	// so it cannot satisfy the full key manager type.
+	const keys = {
+		get_api_key: async () => token,
+		get_api_origin: async () => region,
+	} as unknown as AdobeSignContext['keys'];
+	const stored = { ...ctx, options: {}, tenantId: 'check', keys };
+	await find('users.list')(stored, {});
+	expect(outgoing).toHaveBeenCalledTimes(1);
+	expect(new URL(String(outgoing.mock.calls[0]?.[0])).origin).toBe(region);
+});
