@@ -7,6 +7,7 @@ import type {
 import { z } from 'zod';
 import type { PorkbunContext } from '../index';
 export const events = {
+	'webhook.test': 'webhook.test',
 	'domain.registered': 'domain.registered',
 	'domain.renewed': 'domain.renewed',
 	'domain.transfer.completed': 'domain.transferCompleted',
@@ -107,6 +108,7 @@ function receive(
 	};
 }
 export const webhooks = {
+	webhook: { test: receive('webhook.test') },
 	domain: {
 		registered: receive('domain.registered'),
 		renewed: receive('domain.renewed'),

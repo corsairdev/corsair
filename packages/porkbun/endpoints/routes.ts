@@ -4,7 +4,7 @@ export const routes = {
 		method: 'POST',
 		path: '/ping',
 		description: 'Test credentials and get caller IP.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'ping.pingGet': {
@@ -18,7 +18,7 @@ export const routes = {
 		method: 'POST',
 		path: '/ip',
 		description: 'Get caller IP address.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'ip.getIp': {
@@ -158,7 +158,7 @@ export const routes = {
 		method: 'POST',
 		path: '/domain/getNs/{domain}',
 		description: 'Get nameservers.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'domain.getDomainNs': {
@@ -179,7 +179,7 @@ export const routes = {
 		method: 'POST',
 		path: '/domain/getGlue/{domain}',
 		description: 'Get glue records.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'domain.getDomainGlue': {
@@ -214,7 +214,7 @@ export const routes = {
 		method: 'POST',
 		path: '/domain/getUrlForwarding/{domain}',
 		description: 'List URL forwards.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'domain.getDomainUrlForwarding': {
@@ -396,7 +396,7 @@ export const routes = {
 		method: 'POST',
 		path: '/dns/getDnssecRecords/{domain}',
 		description: 'Get DNSSEC records.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'dns.getDnssecRecords': {
@@ -480,7 +480,7 @@ export const routes = {
 		method: 'POST',
 		path: '/email/getForwards/{domain}',
 		description: 'List email forwards.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'email.getEmailForwards': {
@@ -508,7 +508,7 @@ export const routes = {
 		method: 'POST',
 		path: '/email/getMailboxes/{domain}',
 		description: 'List mailboxes.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'email.getEmailMailboxes': {
@@ -557,7 +557,7 @@ export const routes = {
 		method: 'POST',
 		path: '/marketplace/getAll',
 		description: 'List marketplace domains.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'account.getAutoTopup': {
@@ -866,7 +866,7 @@ export const routes = {
 		method: 'POST',
 		path: '/linkinbio/get/{domain}',
 		description: 'Get a Link in Bio page.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'linkinbio.linkInBioCreate': {
@@ -978,7 +978,7 @@ export const routes = {
 		method: 'POST',
 		path: '/hosting/backups/{domain}',
 		description: 'List backups.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'hosting.hostingCreateBackup': {
@@ -1013,7 +1013,7 @@ export const routes = {
 		method: 'POST',
 		path: '/hosting/getStaging/{domain}',
 		description: 'Get the staging site.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'hosting.hostingCreateStaging': {
@@ -1090,7 +1090,7 @@ export const routes = {
 		method: 'POST',
 		path: '/ans/listAll',
 		description: 'List your AI agents.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'ans.ansGetGet': {
@@ -1104,7 +1104,7 @@ export const routes = {
 		method: 'POST',
 		path: '/ans/get/{agentId}',
 		description: 'Get an AI agent.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'ans.ansCheckGet': {
@@ -1118,7 +1118,7 @@ export const routes = {
 		method: 'POST',
 		path: '/ans/check/{agentId}',
 		description: 'Verify an agent independently.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'ans.ansRevoke': {

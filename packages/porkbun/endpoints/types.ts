@@ -286,12 +286,12 @@ export const porkbunEndpointInputSchemas = {
 	'dns.dnsRetrieveByNameType': z.strictObject({
 		domain: pathId,
 		type: pathId,
-		subdomain: pathId,
+		subdomain: pathId.optional(),
 	}),
 	'dns.getDnsRecordsByNameType': z.strictObject({
 		domain: pathId,
 		type: pathId,
-		subdomain: pathId,
+		subdomain: pathId.optional(),
 	}),
 	'dns.dnsCreate': z.strictObject({
 		domain: pathId,
@@ -356,7 +356,7 @@ export const porkbunEndpointInputSchemas = {
 	'dns.dnsEditByNameType': z.strictObject({
 		domain: pathId,
 		type: pathId,
-		subdomain: pathId,
+		subdomain: pathId.optional(),
 		body: z.strictObject({
 			content: z.string(),
 			ttl: z.number().int().optional(),
@@ -368,7 +368,7 @@ export const porkbunEndpointInputSchemas = {
 	'dns.dnsDeleteByNameType': z.strictObject({
 		domain: pathId,
 		type: pathId,
-		subdomain: pathId,
+		subdomain: pathId.optional(),
 	}),
 	'closeout.closeoutSearch': z.strictObject({
 		query: z.string().optional(),
@@ -463,7 +463,7 @@ export const porkbunEndpointInputSchemas = {
 	'hosting.hostingCreate': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
-			sku: z.enum(['PIXIESECURESTATICM2', 'PIXIESECURESTATICY2']),
+			sku: z.string().min(1).describe('Current SKU from hosting.hostingPlans'),
 			acknowledgedCost: z.number().int(),
 			agreeToTerms: z.enum(['yes']),
 			agreeToNameserverChange: z.boolean().optional(),
@@ -590,12 +590,17 @@ export const porkbunEndpointInputSchemas = {
 	}),
 	'account.getAutoTopup': z.strictObject({}),
 	'account.setAutoTopup': z.strictObject({
-		body: z.strictObject({
-			enabled: z.boolean(),
-			threshold: z.number().int().optional(),
-			amount: z.number().int().optional(),
-			dryRun: z.boolean().optional(),
-		}),
+		body: z
+			.strictObject({
+				enabled: z.boolean().optional(),
+				threshold: z.number().int().optional(),
+				amount: z.number().int().optional(),
+				dryRun: z.boolean().optional(),
+			})
+			.refine(
+				(x) => x.enabled !== undefined || x.amount !== undefined,
+				'Specify an amount or enabled',
+			),
 	}),
 	'account.topupAccountCredit': z.strictObject({
 		body: z.strictObject({

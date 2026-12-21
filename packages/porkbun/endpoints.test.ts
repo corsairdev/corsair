@@ -232,3 +232,17 @@ it.each(examples)(
 		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
 	},
 );
+
+it('uses the root-domain endpoint when no subdomain is supplied', async () => {
+	const c = cases.find((c) => c.id === 'dns.dnsRetrieveByNameType')!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call(c.id, { domain: 'example.com', type: 'A' });
+	expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(
+		'/api/json/v3/dns/retrieveByNameType/example.com/A/',
+	);
+});
+it('accepts a top-up amount without switching automatic payments on', () => {
+	const input = endpointSchemas['account.setAutoTopup'].input;
+	expect(input.safeParse({ body: { amount: 1000 } }).success).toBe(true);
+	expect(input.safeParse({ body: {} }).success).toBe(false);
+});

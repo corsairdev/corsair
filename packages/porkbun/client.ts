@@ -81,6 +81,13 @@ export async function send(
 	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
 		if (
+			name === 'subdomain' &&
+			value === undefined &&
+			id.startsWith('dns.') &&
+			id.endsWith('ByNameType')
+		)
+			return '';
+		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
 			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
