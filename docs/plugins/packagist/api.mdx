@@ -1,0 +1,870 @@
+---
+title: "Packagist API reference"
+sidebarTitle: "API"
+description: "API reference for the Packagist plugin in Corsair: every `packagist.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Changes
+
+### list
+
+`changes.list`
+
+Poll for package updates, deletions and resync notices since a previous change cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.packagist.api.changes.list({ since: 16142636710498 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | Yes | — |
+| `timestamp` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  type: update | delete | resync,
+  package: string,
+  time: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`changes.start`
+
+Get the initial change cursor without fetching any package list.
+
+**Risk:** `read`
+
+```ts
+await corsair.packagist.api.changes.start({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `number` | Yes | — |
+
+
+
+---
+
+## Maintainers
+
+### add
+
+`maintainers.add`
+
+Grant maintainer access and notify the new maintainer by email. Requires the main token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.packagist.api.maintainers.add({ name: 'acme/library', username: 'acme-maintainer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `username` | `string` | Yes | — |
+
+Packagist emails a newly added maintainer. A package can have at most ten maintainers.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+
+
+
+---
+
+### remove
+
+`maintainers.remove`
+
+Revoke maintainer access. Packagist emails the removed maintainer unless they remove themselves. Requires the main token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.packagist.api.maintainers.remove({ name: 'acme/library', username: 'acme-maintainer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `username` | `string` | Yes | — |
+
+A package must retain at least one maintainer. Packagist sends a notification unless you remove yourself.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+
+
+
+---
+
+## Packages
+
+### create
+
+`packages.create`
+
+Submit a public HTTPS repository to create a Packagist listing. Requires the main token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.packagist.api.packages.create({ repository: 'https://github.com/acme/library' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string` | Yes | Canonical HTTPS repository URL on GitHub, GitLab, Bitbucket, Codeberg, SourceHut or Gitee. |
+
+Packagist derives the package name from composer.json in your public repository.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+
+
+
+---
+
+### dependents
+
+`packages.dependents`
+
+List packages requiring this library. Pass the next URL with the same name to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.packagist.api.packages.dependents({ name: 'monolog/monolog', order_by: 'none' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `next` | `string` | No | — |
+| `order_by` | `none \| downloads` | No | — |
+| `requires` | `require \| require-dev \| all` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packages` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `unordered` | `string \| null` | No | — |
+| `ordered_by_downloads` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="packages full type">
+
+```text
+{
+  name: string,
+  id?: number,
+  description?: string | null,
+  url?: string | null,
+  repository?: string | null,
+  type?: string | null,
+  language?: string | null,
+  downloads?: number | null,
+  favers?: number | null,
+  abandoned?: boolean | string | 0 | 1 | null,
+  replacementPackage?: string | null,
+  require?: string | null,
+  require-dev?: string | null,
+  virtual?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### directory
+
+`packages.directory`
+
+Get repository, type and abandonment metadata for packages within a vendor or package type.
+
+**Risk:** `read`
+
+```ts
+await corsair.packagist.api.packages.directory({ vendor: 'composer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor` | `string` | No | — |
+| `type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packages` | `object \| []` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="packages full type">
+
+```text
+Record<string, {
+  type?: string | null,
+  repository?: string | null,
+  abandoned?: boolean | string | 0 | 1 | null
+}> | []
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### edit
+
+`packages.edit`
+
+Change the canonical source repository of a package you maintain. Requires the main token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.packagist.api.packages.edit({ name: 'acme/library', repository: 'https://gitlab.com/acme/library' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `repository` | `string` | Yes | Canonical HTTPS repository URL on GitHub, GitLab, Bitbucket, Codeberg, SourceHut or Gitee. |
+
+Changing the repository changes where Packagist looks for releases. Verify the destination before making the request.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+
+
+
+---
+
+### get
+
+`packages.get`
+
+Inspect package metadata, maintainers, release manifests and usage statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.packagist.api.packages.get({ name: 'monolog/monolog' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="package full type">
+
+```text
+{
+  name: string,
+  versions: Record<string, {
+    name: string,
+    version: string,
+    version_normalized?: string | null,
+    description?: string | null,
+    homepage?: string | null,
+    license?: string | string[] | null,
+    keywords?: string[] | null,
+    source?: {
+      type?: string | null,
+      url?: string | null,
+      reference?: string | null,
+      shasum?: string | null
+    } | null,
+    dist?: {
+      type?: string | null,
+      url?: string | null,
+      reference?: string | null,
+      shasum?: string | null
+    } | null,
+    type?: string | null,
+    time?: string | null,
+    published-time?: string | null,
+    require?: Record<string, string> | [] | null,
+    require-dev?: Record<string, string> | [] | null,
+    replace?: Record<string, string> | [] | null,
+    provide?: Record<string, string> | [] | null,
+    conflict?: Record<string, string> | [] | null,
+    suggest?: Record<string, string> | [] | null,
+    abandoned?: boolean | string | 0 | 1 | null,
+    default-branch?: boolean
+  }> | [],
+  description?: string | null,
+  time?: string | null,
+  repository?: string | null,
+  language?: string | null,
+  type?: string | null,
+  downloads?: {
+    total: number,
+    monthly: number,
+    daily: number
+  } | null,
+  favers?: number,
+  github_stars?: number | null,
+  github_forks?: number | null,
+  github_watchers?: number | null,
+  github_open_issues?: number | null,
+  maintainers?: {
+    name: string,
+    avatar_url?: string | null
+  }[],
+  abandoned?: boolean | string | 0 | 1 | null,
+  dependents?: number,
+  suggesters?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### names
+
+`packages.names`
+
+List package names within a vendor or package type.
+
+**Risk:** `read`
+
+```ts
+await corsair.packagist.api.packages.names({ vendor: 'composer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor` | `string` | No | — |
+| `type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageNames` | `string[]` | Yes | — |
+
+
+
+---
+
+### popular
+
+`packages.popular`
+
+List the most downloaded packages this week with overall download counts and favorites.
+
+**Risk:** `read`
+
+```ts
+await corsair.packagist.api.packages.popular({ page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packages` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="packages full type">
+
+```text
+{
+  name: string,
+  id?: number,
+  description?: string | null,
+  url?: string | null,
+  repository?: string | null,
+  type?: string | null,
+  language?: string | null,
+  downloads?: number | null,
+  favers?: number | null,
+  abandoned?: boolean | string | 0 | 1 | null,
+  replacementPackage?: string | null,
+  require?: string | null,
+  require-dev?: string | null,
+  virtual?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`packages.search`
+
+Search packages by name, tag and package type. Page with page and per_page.
+
+**Risk:** `read`
+
+```ts
+await corsair.packagist.api.packages.search({ q: 'monolog', page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `type` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name: string,
+  id?: number,
+  description?: string | null,
+  url?: string | null,
+  repository?: string | null,
+  type?: string | null,
+  language?: string | null,
+  downloads?: number | null,
+  favers?: number | null,
+  abandoned?: boolean | string | 0 | 1 | null,
+  replacementPackage?: string | null,
+  require?: string | null,
+  require-dev?: string | null,
+  virtual?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`packages.update`
+
+Queue a repository refresh by repository or Packagist package URL. Accepts a safe or main token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.packagist.api.packages.update({ repository: 'https://packagist.org/packages/acme/library' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string \| string` | Yes | — |
+
+A successful response confirms the refresh was queued. Check Packagist for the resulting releases.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `jobs` | `string[]` | Yes | — |
+| `type` | `string` | No | — |
+
+
+
+---
+
+## Stats
+
+### package
+
+`stats.package`
+
+Get daily, monthly and lifetime downloads plus available versions and the tracking start date.
+
+**Risk:** `read`
+
+```ts
+await corsair.packagist.api.stats.package({ name: 'monolog/monolog' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloads` | `object` | Yes | — |
+| `versions` | `string[]` | Yes | — |
+| `date` | `string \| null` | No | — |
+| `average` | `string \| number \| null` | No | — |
+| `favers` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="downloads full type">
+
+```text
+{
+  total: number,
+  monthly: number,
+  daily: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### registry
+
+`stats.registry`
+
+Get the registry totals for downloads, packages and published versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.packagist.api.stats.registry({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  downloads: number,
+  packages?: number,
+  versions?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Versions
+
+### delete
+
+`versions.delete`
+
+Remove a tagged release from Composer metadata or delete a development version. Requires the main token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.packagist.api.versions.delete({ name: 'acme/library', version: 'dev-legacy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | Exact version as listed by Packagist, including a leading v or dev- when present. |
+
+Development versions can reappear if the branch still exists. Deleting a stable release removes it from Composer metadata and reserves its version number. Recovery is available from the package page.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`versions.get`
+
+Read an exact tagged release or branch with its expanded requirements, source and distribution details.
+
+**Risk:** `read`
+
+```ts
+await corsair.packagist.api.versions.get({ name: 'monolog/monolog', version: '3.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `dev` | `boolean` | No | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `version_normalized` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `homepage` | `string \| null` | No | — |
+| `license` | `string \| string[] \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `dist` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `time` | `string \| null` | No | — |
+| `published-time` | `string \| null` | No | — |
+| `require` | `Record<string, string> \| [] \| null` | No | — |
+| `require-dev` | `Record<string, string> \| [] \| null` | No | — |
+| `replace` | `Record<string, string> \| [] \| null` | No | — |
+| `provide` | `Record<string, string> \| [] \| null` | No | — |
+| `conflict` | `Record<string, string> \| [] \| null` | No | — |
+| `suggest` | `Record<string, string> \| [] \| null` | No | — |
+| `abandoned` | `boolean \| string \| 0 \| 1 \| null` | No | — |
+| `default-branch` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  type?: string | null,
+  url?: string | null,
+  reference?: string | null,
+  shasum?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dist full type">
+
+```text
+{
+  type?: string | null,
+  url?: string | null,
+  reference?: string | null,
+  shasum?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`versions.list`
+
+Page through expanded Composer 2 release manifests or development branches.
+
+**Risk:** `read`
+
+```ts
+await corsair.packagist.api.versions.list({ name: 'monolog/monolog', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `dev` | `boolean` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  name: string,
+  version: string,
+  version_normalized?: string | null,
+  description?: string | null,
+  homepage?: string | null,
+  license?: string | string[] | null,
+  keywords?: string[] | null,
+  source?: {
+    type?: string | null,
+    url?: string | null,
+    reference?: string | null,
+    shasum?: string | null
+  } | null,
+  dist?: {
+    type?: string | null,
+    url?: string | null,
+    reference?: string | null,
+    shasum?: string | null
+  } | null,
+  type?: string | null,
+  time?: string | null,
+  published-time?: string | null,
+  require?: Record<string, string> | [] | null,
+  require-dev?: Record<string, string> | [] | null,
+  replace?: Record<string, string> | [] | null,
+  provide?: Record<string, string> | [] | null,
+  conflict?: Record<string, string> | [] | null,
+  suggest?: Record<string, string> | [] | null,
+  abandoned?: boolean | string | 0 | 1 | null,
+  default-branch?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

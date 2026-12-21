@@ -1,0 +1,351 @@
+---
+title: "ListenBrainz API: Feedback"
+sidebarTitle: "Feedback"
+description: "ListenBrainz API reference for Feedback: 5 `listenbrainz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ListenBrainz API reference](/plugins/listenbrainz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## forRecordings
+
+`feedback.forRecordings`
+
+Look up feedback for a batch of MusicBrainz recordings.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.feedback.forRecordings({
+	user: 'rob',
+	recording_mbids: ['8f3471b5-7e6a-48da-86a9-c1c07a0f47ae'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | — |
+| `recording_mbids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  feedback: {
+    score: number | string,
+    user_id?: number | string,
+    recording_mbid?: string | null,
+    recording_msid?: string | null,
+    created?: number | string,
+    track_metadata?: {
+      artist_name: string,
+      track_name: string,
+      release_name?: string | null,
+      additional_info?: {
+        recording_mbid?: string | null,
+        release_mbid?: string | null,
+        artist_mbids?: string[] | null,
+        duration_ms?: number | string | null
+      },
+      mbid_mapping?: {
+        recording_mbid?: string | null,
+        artist_mbids?: string[] | null
+      } | null
+    } | null
+  }[],
+  offset?: number | string,
+  count?: number | string,
+  total_count?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recording
+
+`feedback.recording`
+
+Read love or hate feedback for a recording.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.feedback.recording({ mbid: '8f3471b5-7e6a-48da-86a9-c1c07a0f47ae', count: 2, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mbid` | `string` | Yes | — |
+| `score` | `1 \| -1` | No | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  feedback: {
+    score: number | string,
+    user_id?: number | string,
+    recording_mbid?: string | null,
+    recording_msid?: string | null,
+    created?: number | string,
+    track_metadata?: {
+      artist_name: string,
+      track_name: string,
+      release_name?: string | null,
+      additional_info?: {
+        recording_mbid?: string | null,
+        release_mbid?: string | null,
+        artist_mbids?: string[] | null,
+        duration_ms?: number | string | null
+      },
+      mbid_mapping?: {
+        recording_mbid?: string | null,
+        artist_mbids?: string[] | null
+      } | null
+    } | null
+  }[],
+  offset?: number | string,
+  count?: number | string,
+  total_count?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submission
+
+`feedback.submission`
+
+Read love or hate feedback for a submission.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.feedback.submission({ msid: '8f3471b5-7e6a-48da-86a9-c1c07a0f47ae', count: 2, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msid` | `string` | Yes | — |
+| `score` | `1 \| -1` | No | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  feedback: {
+    score: number | string,
+    user_id?: number | string,
+    recording_mbid?: string | null,
+    recording_msid?: string | null,
+    created?: number | string,
+    track_metadata?: {
+      artist_name: string,
+      track_name: string,
+      release_name?: string | null,
+      additional_info?: {
+        recording_mbid?: string | null,
+        release_mbid?: string | null,
+        artist_mbids?: string[] | null,
+        duration_ms?: number | string | null
+      },
+      mbid_mapping?: {
+        recording_mbid?: string | null,
+        artist_mbids?: string[] | null
+      } | null
+    } | null
+  }[],
+  offset?: number | string,
+  count?: number | string,
+  total_count?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`feedback.submit`
+
+Set feedback to 1 for love, -1 for hate or 0 to clear.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listenbrainz.api.feedback.submit({
+	data: { recording_mbid: '8f3471b5-7e6a-48da-86a9-c1c07a0f47ae', score: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recording_mbid?: string,
+  recording_msid?: string,
+  score: 1 | -1 | 0
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  recording_msid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## user
+
+`feedback.user`
+
+Read love or hate feedback for a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.feedback.user({ user: 'rob', count: 2, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | — |
+| `metadata` | `boolean` | No | — |
+| `score` | `1 \| -1` | No | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  feedback: {
+    score: number | string,
+    user_id?: number | string,
+    recording_mbid?: string | null,
+    recording_msid?: string | null,
+    created?: number | string,
+    track_metadata?: {
+      artist_name: string,
+      track_name: string,
+      release_name?: string | null,
+      additional_info?: {
+        recording_mbid?: string | null,
+        release_mbid?: string | null,
+        artist_mbids?: string[] | null,
+        duration_ms?: number | string | null
+      },
+      mbid_mapping?: {
+        recording_mbid?: string | null,
+        artist_mbids?: string[] | null
+      } | null
+    } | null
+  }[],
+  offset?: number | string,
+  count?: number | string,
+  total_count?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
