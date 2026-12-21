@@ -1,0 +1,109 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { z } from 'zod';
+import type { Request } from '../client';
+import { send } from '../client';
+import type { TuyaContext } from '../index';
+
+export const id = z
+	.string()
+	.trim()
+	.regex(/^[a-zA-Z0-9_-]+$/);
+export const numericId = z.union([
+	z.number().int().positive(),
+	z.string().regex(/^\d+$/),
+]);
+export const code = id.refine(
+	(value) => !['__proto__', 'constructor', 'prototype'].includes(value),
+);
+export const name = z.string().trim().min(1);
+export const device = z.strictObject({ device_id: id });
+export const scalar = z.union([z.boolean(), z.number(), z.string()]);
+export const value = z.union([scalar, z.record(z.string(), scalar)]);
+export const command = z.strictObject({ code, value });
+export const properties = z
+	.record(code, value)
+	.refine((values) => Object.keys(values).length > 0);
+export const status = z.object({ code: name, value: z.json() });
+export const page = {
+	page_no: z.number().int().positive().optional(),
+	page_size: z.number().int().positive().optional(),
+};
+export const ok = z.literal(true);
+export const sensitive = {
+	include_sensitive: z
+		.boolean()
+		.optional()
+		.describe(
+			'Return local keys, network identifiers and precise location if available. Omitted by default.',
+		),
+};
+export const location = {
+	lat: z.union([z.number(), z.string()]).nullish(),
+	lon: z.union([z.number(), z.string()]).nullish(),
+};
+export const privateDevice = {
+	...location,
+	ip: z.string().nullish(),
+	uuid: z.string().nullish(),
+};
+
+// Project and app endpoints use different spellings for the same fields.
+const restricted = new Set([
+	'ip',
+	'uuid',
+	'localKey',
+	'local_key',
+	'lat',
+	'lon',
+	'geo_name',
+]);
+export function visibleFields(
+	result: unknown,
+	args: { include_sensitive?: boolean },
+): unknown {
+	if (args.include_sensitive === true) return result;
+	if (Array.isArray(result))
+		return result.map((item) => visibleFields(item, args));
+	if (result && typeof result === 'object')
+		return Object.fromEntries(
+			Object.entries(result)
+				.filter(([key]) => !restricted.has(key))
+				.map(([key, item]) => [key, visibleFields(item, args)]),
+		);
+	return result;
+}
+
+export function operation<I extends z.ZodType, O extends z.ZodType>(
+	riskLevel: 'read' | 'write' | 'destructive',
+	description: string,
+	input: I,
+	output: O,
+	request: (args: z.output<I>) => Request,
+	unwrap: (result: unknown, args: z.output<I>) => unknown = (result) => result,
+) {
+	const endpoint: CorsairEndpoint<
+		TuyaContext,
+		z.input<I>,
+		z.output<O>
+	> = async (ctx, args) => {
+		const parsed = input.safeParse(args);
+		if (!parsed.success)
+			throw new Error(
+				'Invalid Tuya input. Check ' +
+					String(parsed.error.issues[0]?.path[0] ?? 'arguments') +
+					'.',
+			);
+		const wire = request(parsed.data);
+		const result = output.safeParse(
+			unwrap(await send(ctx.key, wire), parsed.data),
+		);
+		if (!result.success)
+			throw new Error(
+				riskLevel === 'read'
+					? 'Unexpected Tuya response.'
+					: 'Tuya did not confirm the action. Check the current state before retrying.',
+			);
+		return result.data;
+	};
+	return { endpoint, input, output, riskLevel, description };
+}

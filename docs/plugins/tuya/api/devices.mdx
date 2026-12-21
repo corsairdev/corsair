@@ -1,0 +1,1076 @@
+---
+title: "Tuya API: Devices"
+sidebarTitle: "Devices"
+description: "Tuya API reference for Devices: 23 `tuya.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tuya API reference](/plugins/tuya/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchGet
+
+`devices.batchGet`
+
+Get details for up to 20 devices.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.batchGet({
+	device_ids: ['plug'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_ids` | `string[]` | Yes | — |
+| `include_sensitive` | `boolean` | No | Return local keys, network identifiers and precise location if available. Omitted by default. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  lat?: number | string | null,
+  lon?: number | string | null,
+  ip?: string | null,
+  uuid?: string | null,
+  id: string,
+  name: string,
+  category: string,
+  model?: string | null,
+  sub?: boolean | null,
+  icon?: string | null,
+  is_online: boolean,
+  custom_name?: string | null,
+  product_id?: string | null,
+  product_name?: string | null,
+  active_time?: number | null,
+  create_time?: number | null,
+  update_time?: number | null,
+  time_zone?: string | null,
+  time_zone_id?: string | null,
+  local_key?: string | null,
+  bind_space_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## batchStatus
+
+`devices.batchStatus`
+
+Read standard status values for up to 20 devices.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.batchStatus({
+	device_ids: ['plug', 'lamp'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  status: {
+    code: string,
+    value: JsonValue
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## desiredProperties
+
+`devices.desiredProperties`
+
+Read desired properties queued for the device. Tuya can return null for an empty queue.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.desiredProperties({ device_id: 'plug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `codes` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  code: string,
+  value: JsonValue,
+  dpId?: number | null,
+  expire_time?: number | null,
+  time?: number | null,
+  status?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## firmware
+
+`devices.firmware`
+
+Check firmware versions and available updates.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.firmware({ device_id: 'plug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  current_version: string,
+  version?: string | null,
+  upgrade_status?: number | null,
+  channel?: number | null,
+  type?: number | null,
+  type_desc?: string | null,
+  desc?: string | null,
+  can_upgrade?: boolean | null
+} | {
+  current_version: string,
+  version?: string | null,
+  upgrade_status?: number | null,
+  channel?: number | null,
+  type?: number | null,
+  type_desc?: string | null,
+  desc?: string | null,
+  can_upgrade?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## firmwareProgress
+
+`devices.firmwareProgress`
+
+Read firmware update progress on a channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.firmwareProgress({ device_id: 'plug', channel: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `channel` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `progress` | `number` | Yes | — |
+| `upgrade_status` | `number` | Yes | — |
+
+
+
+---
+
+## functions
+
+`devices.functions`
+
+List standard commands supported by one device.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.functions({ device_id: 'plug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | Yes | — |
+| `functions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="functions full type">
+
+```text
+{
+  code: string,
+  type: string,
+  values?: string | null,
+  name?: string | null,
+  desc?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`devices.get`
+
+Get a device, its product, space and online state.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.get({ device_id: 'plug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `include_sensitive` | `boolean` | No | Return local keys, network identifiers and precise location if available. Omitted by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lat` | `number \| string \| null` | No | — |
+| `lon` | `number \| string \| null` | No | — |
+| `ip` | `string \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `category` | `string` | Yes | — |
+| `model` | `string \| null` | No | — |
+| `sub` | `boolean \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+| `is_online` | `boolean` | Yes | — |
+| `custom_name` | `string \| null` | No | — |
+| `product_id` | `string \| null` | No | — |
+| `product_name` | `string \| null` | No | — |
+| `active_time` | `number \| null` | No | — |
+| `create_time` | `number \| null` | No | — |
+| `update_time` | `number \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `time_zone_id` | `string \| null` | No | — |
+| `local_key` | `string \| null` | No | — |
+| `bind_space_id` | `string \| null` | No | — |
+
+
+
+---
+
+## inSpaces
+
+`devices.inSpaces`
+
+List devices in up to five project spaces, optionally including their child spaces.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.inSpaces({
+	space_ids: ['3003'],
+	is_recursion: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_sensitive` | `boolean` | No | Return local keys, network identifiers and precise location if available. Omitted by default. |
+| `page_size` | `number` | No | Defaults to 20 devices. |
+| `last_id` | `string` | No | Last device ID on the previous page. |
+| `categories` | `string[]` | No | — |
+| `product_ids` | `string[]` | No | — |
+| `space_ids` | `string[]` | Yes | — |
+| `is_recursion` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  lat?: number | string | null,
+  lon?: number | string | null,
+  ip?: string | null,
+  uuid?: string | null,
+  id: string,
+  name: string,
+  category: string,
+  model?: string | null,
+  sub?: boolean | null,
+  icon?: string | null,
+  isOnline: boolean,
+  customName?: string | null,
+  productId?: string | null,
+  productName?: string | null,
+  timeZone?: string | null,
+  createTime?: number | null,
+  activeTime?: number | null,
+  updateTime?: number | null,
+  localKey?: string | null,
+  bindSpaceId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`devices.list`
+
+List project devices. On a full page pass the final ID as last_id to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.list({
+	page_size: 10,
+	categories: ['cz', 'dj'],
+	last_id: 'previous',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_sensitive` | `boolean` | No | Return local keys, network identifiers and precise location if available. Omitted by default. |
+| `page_size` | `number` | No | Defaults to 20 devices. |
+| `last_id` | `string` | No | Last device ID on the previous page. |
+| `categories` | `string[]` | No | — |
+| `product_ids` | `string[]` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  lat?: number | string | null,
+  lon?: number | string | null,
+  ip?: string | null,
+  uuid?: string | null,
+  id: string,
+  name: string,
+  category: string,
+  model?: string | null,
+  sub?: boolean | null,
+  icon?: string | null,
+  isOnline: boolean,
+  customName?: string | null,
+  productId?: string | null,
+  productName?: string | null,
+  timeZone?: string | null,
+  createTime?: number | null,
+  activeTime?: number | null,
+  updateTime?: number | null,
+  localKey?: string | null,
+  bindSpaceId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## logs
+
+`devices.logs`
+
+Read device events. Types include online (1), offline (2), commands (5) and reports (7). Use query_type 1 for the free edition or 2 for paid.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.logs({
+	device_id: 'plug',
+	start_time: 1735689600000,
+	end_time: 1735693200000,
+	types: [5, 7],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `codes` | `string[]` | No | — |
+| `start_time` | `number` | Yes | Start time in Unix milliseconds. |
+| `end_time` | `number` | Yes | End time in Unix milliseconds. |
+| `size` | `number` | No | — |
+| `last_row_key` | `string` | No | — |
+| `types` | `number[]` | Yes | — |
+| `query_type` | `1 \| 2` | No | — |
+| `start_row_key` | `string` | No | — |
+| `last_event_time` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `has_next` | `boolean` | Yes | — |
+| `current_row_key` | `string \| null` | No | — |
+| `next_row_key` | `string \| null` | No | — |
+| `logs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  event_time: number,
+  code?: string | null,
+  value: JsonValue,
+  event_from?: string | null,
+  event_id?: number | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## model
+
+`devices.model`
+
+Read device-specific properties, access modes, actions and events.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.model({ device_id: 'plug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  code: string,
+  name?: string | null,
+  properties?: {
+    code: string,
+    name?: string | null,
+    description?: string | null,
+    accessMode: string,
+    typeSpec: Record<string, any>
+  }[] | null,
+  actions?: {
+    code: string
+  }[] | null,
+  events?: {
+    code: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## properties
+
+`devices.properties`
+
+Read the latest reported property values, optionally filtered by code.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.properties({
+	device_id: 'plug',
+	codes: ['switch_1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `codes` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  code: string,
+  value: JsonValue,
+  time?: number | null,
+  dp_id?: number | null,
+  custom_name?: string | null,
+  name?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`devices.rename`
+
+Change the device name.
+
+**Risk:** `write`
+
+```ts
+await corsair.tuya.api.devices.rename({ device_id: 'plug', name: 'Desk plug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `true`
+
+
+---
+
+## reportLogs
+
+`devices.reportLogs`
+
+Read historical values for property codes. Pass last_row_key for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.reportLogs({
+	device_id: 'plug',
+	start_time: 1735689600000,
+	end_time: 1735693200000,
+	codes: ['switch_1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `start_time` | `number` | Yes | Start time in Unix milliseconds. |
+| `end_time` | `number` | Yes | End time in Unix milliseconds. |
+| `size` | `number` | No | — |
+| `last_row_key` | `string` | No | — |
+| `codes` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  device_id: string,
+  has_more: boolean,
+  total?: number | null,
+  last_row_key?: string | null,
+  logs: {
+    event_time: number,
+    code?: string | null,
+    value: JsonValue
+  }[]
+} | {
+  deviceId: string,
+  hasMore: boolean,
+  total?: number | null,
+  lastRowKey?: string | null,
+  logs: {
+    code?: string | null,
+    value: JsonValue,
+    eventTime: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## runAction
+
+`devices.runAction`
+
+Run an action from devices.model on a physical device.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.devices.runAction({
+	device_id: 'plug',
+	code: 'set_mode',
+	input_params: { mode: 'eco' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `code` | `string` | Yes | — |
+| `input_params` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## sendCommands
+
+`devices.sendCommands`
+
+Control a physical device using codes from devices.specification. Confirm the target and action first. Read devices.status afterward.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.devices.sendCommands({
+	device_id: 'plug',
+	commands: [{ code: 'switch_1', value: false }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `commands` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="commands full type">
+
+```text
+{
+  code: string,
+  value: boolean | number | string | Record<string, boolean | number | string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `true`
+
+
+---
+
+## setDesiredProperties
+
+`devices.setDesiredProperties`
+
+Queue property changes for when a device reconnects. Duration is in seconds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.devices.setDesiredProperties({
+	device_id: 'plug',
+	properties: { switch_1: false },
+	duration: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `properties` | `Record<string, boolean \| number \| string \| Record<string, boolean \| number \| string>>` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `type` | `0 \| 1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## setProperties
+
+`devices.setProperties`
+
+Change writable properties on an online device. Confirm the target and action first. Check devices.properties afterward.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.devices.setProperties({
+	device_id: 'plug',
+	properties: { switch_1: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `properties` | `Record<string, boolean \| number \| string \| Record<string, boolean \| number \| string>>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## signal
+
+`devices.signal`
+
+Get Wi-Fi or Zigbee signal strength. A timestamp alone means there is no recent measurement.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.signal({ device_id: 'plug', device_type: 'WiFi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `device_type` | `WiFi \| wifi \| zigbee` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signal` | `number \| string \| null` | No | — |
+| `eventTime` | `number \| string \| null` | No | — |
+| `indicatorType` | `string \| null` | No | — |
+| `signalLevel` | `string \| null` | No | — |
+
+
+
+---
+
+## specification
+
+`devices.specification`
+
+Look up supported standard commands, value types, ranges and status codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.specification({ device_id: 'plug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | Yes | — |
+| `functions` | `object[]` | Yes | — |
+| `status` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="functions full type">
+
+```text
+{
+  code: string,
+  type: string,
+  values?: string | null,
+  name?: string | null,
+  desc?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code: string,
+  type: string,
+  values?: string | null,
+  name?: string | null,
+  desc?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## state
+
+`devices.state`
+
+Check whether a device is frozen (1) or unfrozen (0).
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.state({ device_id: 'plug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `0 \| 1` | Yes | — |
+
+
+
+---
+
+## status
+
+`devices.status`
+
+Read current standard status values.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.status({ device_id: 'plug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## subDevices
+
+`devices.subDevices`
+
+List Zigbee devices paired with a gateway.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.devices.subDevices({ device_id: 'gateway' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  category?: string | null,
+  online: boolean,
+  node_id?: string | null,
+  product_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

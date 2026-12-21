@@ -1,0 +1,237 @@
+import { z } from 'zod';
+import {
+	id,
+	location,
+	name,
+	numericId,
+	ok,
+	operation as op,
+	page,
+	privateDevice,
+	sensitive,
+	status,
+	visibleFields,
+} from './operation';
+
+const appDevice = z.object({
+	...privateDevice,
+	id,
+	name: z.string(),
+	uid: z.string().nullish(),
+	owner_id: z.string().nullish(),
+	category: z.string().nullish(),
+	icon: z.string().nullish(),
+	online: z.boolean(),
+	product_id: z.string().nullish(),
+	product_name: z.string().nullish(),
+	local_key: z.string().nullish(),
+	model: z.string().nullish(),
+	sub: z.boolean().nullish(),
+	node_id: z.string().nullish(),
+	time_zone: z.string().nullish(),
+	create_time: z.number().nullish(),
+	update_time: z.number().nullish(),
+	active_time: z.number().nullish(),
+	status: z.array(status).nullish(),
+});
+const home = z.object({
+	home_id: numericId,
+	name: z.string(),
+	role: z.string().nullish(),
+	geo_name: z.string().nullish(),
+	...location,
+});
+const homeDetails = z.strictObject({
+	name,
+	geo_name: name.optional(),
+	lat: z.number().min(-90).max(90).optional(),
+	lon: z.number().min(-180).max(180).optional(),
+});
+const homeRef = z.strictObject({ home_id: numericId });
+const roomRef = homeRef.extend({ room_id: numericId });
+const roomDevices = roomRef.extend({ device_ids: z.array(id).min(1) });
+const homePath = (homeId: string | number) => '/v1.0/homes/' + homeId;
+const roomPath = (a: z.output<typeof roomRef>) =>
+	homePath(a.home_id) + '/rooms/' + a.room_id;
+
+export const homes = {
+	linkedDevices: op(
+		'read',
+		'Discover devices linked through app accounts. Use uid for homes.list and owner_id for the home. Pass last_row_key to continue.',
+		z.strictObject({
+			...sensitive,
+			size: z.number().int().positive().optional(),
+			last_row_key: name.optional(),
+			start_update_time: z.number().int().nonnegative().optional(),
+			end_update_time: z.number().int().nonnegative().optional(),
+		}),
+		z.object({
+			devices: z.array(appDevice),
+			total: z.number(),
+			last_row_key: z.string().nullish(),
+			has_more: z.boolean().nullish(),
+		}),
+		(a) => ({
+			path: '/v1.0/iot-01/associated-users/devices',
+			query: {
+				size: a.size ?? 20,
+				last_row_key: a.last_row_key,
+				start_update_time: a.start_update_time,
+				end_update_time: a.end_update_time,
+			},
+		}),
+		visibleFields,
+	),
+	list: op(
+		'read',
+		'List homes of a linked Tuya Smart or Smart Life app user.',
+		z.strictObject({ uid: id, ...sensitive }),
+		z.array(home),
+		(a) => ({ path: '/v1.0/users/' + a.uid + '/homes' }),
+		visibleFields,
+	),
+	get: op(
+		'read',
+		'Get a home by its ID.',
+		homeRef.extend(sensitive),
+		home,
+		(a) => ({ path: homePath(a.home_id) }),
+		visibleFields,
+	),
+	devices: op(
+		'read',
+		'List devices in a home with their latest reported status.',
+		homeRef.extend(sensitive),
+		z.array(appDevice),
+		(a) => ({ path: homePath(a.home_id) + '/devices' }),
+		visibleFields,
+	),
+	userDevices: op(
+		'read',
+		'List an app user’s own or shared devices.',
+		z.strictObject({
+			uid: id,
+			from: z.enum(['home', 'sharing']).optional(),
+			...page,
+			...sensitive,
+		}),
+		z.array(appDevice),
+		(a) => ({
+			path: '/v1.0/users/' + a.uid + '/devices',
+			query: { from: a.from, page_no: a.page_no, page_size: a.page_size },
+		}),
+		visibleFields,
+	),
+	members: op(
+		'read',
+		'List home members and their roles.',
+		homeRef,
+		z.array(
+			z.object({
+				uid: id,
+				name: z.string().nullish(),
+				admin: z.boolean().nullish(),
+				owner: z.boolean().nullish(),
+			}),
+		),
+		(a) => ({ path: homePath(a.home_id) + '/members' }),
+	),
+	create: op(
+		'write',
+		'Create a home and optional rooms for a linked app user.',
+		z.strictObject({
+			uid: id,
+			home: homeDetails,
+			rooms: z.array(name).optional(),
+		}),
+		numericId,
+		(a) => ({ path: '/v1.0/home/create-home', body: a }),
+	),
+	update: op(
+		'write',
+		'Update a home name and optionally its location.',
+		homeDetails.extend({ home_id: numericId }),
+		ok,
+		({ home_id, ...body }) => ({
+			path: homePath(home_id),
+			method: 'PUT',
+			body,
+		}),
+	),
+	delete: op(
+		'destructive',
+		'Delete a home. Confirm the home and the effect on all linked devices and members.',
+		homeRef,
+		ok,
+		(a) => ({ path: homePath(a.home_id), method: 'DELETE' }),
+	),
+};
+
+export const rooms = {
+	list: op(
+		'read',
+		'List rooms and their IDs in a home.',
+		homeRef.extend(sensitive),
+		home.extend({
+			rooms: z.array(z.object({ room_id: numericId, name: z.string() })),
+		}),
+		(a) => ({ path: homePath(a.home_id) + '/rooms' }),
+		visibleFields,
+	),
+	devices: op(
+		'read',
+		'List devices and their current status in one room.',
+		roomRef.extend(sensitive),
+		z.array(appDevice),
+		(a) => ({ path: roomPath(a) + '/devices' }),
+		visibleFields,
+	),
+	create: op(
+		'write',
+		'Create a room and return its ID.',
+		homeRef.extend({ name }),
+		numericId,
+		(a) => ({ path: homePath(a.home_id) + '/room', body: { name: a.name } }),
+	),
+	rename: op('write', 'Rename a room.', roomRef.extend({ name }), ok, (a) => ({
+		path: roomPath(a),
+		method: 'PUT',
+		body: { name: a.name },
+	})),
+	delete: op('destructive', 'Delete a room from a home.', roomRef, ok, (a) => ({
+		path: roomPath(a),
+		method: 'DELETE',
+	})),
+	addDevices: op(
+		'write',
+		'Assign devices to a room.',
+		roomDevices,
+		ok,
+		(a) => ({
+			path: roomPath(a) + '/devices',
+			body: { device_ids: a.device_ids },
+		}),
+	),
+	replaceDevices: op(
+		'destructive',
+		'Replace the device list for a room.',
+		roomDevices,
+		ok,
+		(a) => ({
+			path: roomPath(a) + '/devices',
+			method: 'PUT',
+			body: { device_ids: a.device_ids },
+		}),
+	),
+	removeDevices: op(
+		'destructive',
+		'Remove devices from a room.',
+		roomDevices,
+		ok,
+		(a) => ({
+			path: roomPath(a) + '/devices',
+			method: 'DELETE',
+			body: { device_ids: a.device_ids },
+		}),
+	),
+};

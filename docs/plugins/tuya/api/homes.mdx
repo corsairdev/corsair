@@ -1,0 +1,428 @@
+---
+title: "Tuya API: Homes"
+sidebarTitle: "Homes"
+description: "Tuya API reference for Homes: 9 `tuya.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tuya API reference](/plugins/tuya/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`homes.create`
+
+Create a home and optional rooms for a linked app user.
+
+**Risk:** `write`
+
+```ts
+await corsair.tuya.api.homes.create({
+	uid: 'user1',
+	home: { name: 'Home' },
+	rooms: ['Office'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `home` | `object` | Yes | — |
+| `rooms` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="home full type">
+
+```text
+{
+  name: string,
+  geo_name?: string,
+  lat?: number,
+  lon?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## delete
+
+`homes.delete`
+
+Delete a home. Confirm the home and the effect on all linked devices and members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.homes.delete({ home_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `true`
+
+
+---
+
+## devices
+
+`homes.devices`
+
+List devices in a home with their latest reported status.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.homes.devices({ home_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+| `include_sensitive` | `boolean` | No | Return local keys, network identifiers and precise location if available. Omitted by default. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  lat?: number | string | null,
+  lon?: number | string | null,
+  ip?: string | null,
+  uuid?: string | null,
+  id: string,
+  name: string,
+  uid?: string | null,
+  owner_id?: string | null,
+  category?: string | null,
+  icon?: string | null,
+  online: boolean,
+  product_id?: string | null,
+  product_name?: string | null,
+  local_key?: string | null,
+  model?: string | null,
+  sub?: boolean | null,
+  node_id?: string | null,
+  time_zone?: string | null,
+  create_time?: number | null,
+  update_time?: number | null,
+  active_time?: number | null,
+  status?: {
+    code: string,
+    value: JsonValue
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`homes.get`
+
+Get a home by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.homes.get({ home_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+| `include_sensitive` | `boolean` | No | Return local keys, network identifiers and precise location if available. Omitted by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `role` | `string \| null` | No | — |
+| `geo_name` | `string \| null` | No | — |
+| `lat` | `number \| string \| null` | No | — |
+| `lon` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## linkedDevices
+
+`homes.linkedDevices`
+
+Discover devices linked through app accounts. Use uid for homes.list and owner_id for the home. Pass last_row_key to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.homes.linkedDevices({ size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_sensitive` | `boolean` | No | Return local keys, network identifiers and precise location if available. Omitted by default. |
+| `size` | `number` | No | — |
+| `last_row_key` | `string` | No | — |
+| `start_update_time` | `number` | No | — |
+| `end_update_time` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `devices` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `last_row_key` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  lat?: number | string | null,
+  lon?: number | string | null,
+  ip?: string | null,
+  uuid?: string | null,
+  id: string,
+  name: string,
+  uid?: string | null,
+  owner_id?: string | null,
+  category?: string | null,
+  icon?: string | null,
+  online: boolean,
+  product_id?: string | null,
+  product_name?: string | null,
+  local_key?: string | null,
+  model?: string | null,
+  sub?: boolean | null,
+  node_id?: string | null,
+  time_zone?: string | null,
+  create_time?: number | null,
+  update_time?: number | null,
+  active_time?: number | null,
+  status?: {
+    code: string,
+    value: JsonValue
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`homes.list`
+
+List homes of a linked Tuya Smart or Smart Life app user.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.homes.list({ uid: 'user1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `include_sensitive` | `boolean` | No | Return local keys, network identifiers and precise location if available. Omitted by default. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  home_id: number | string,
+  name: string,
+  role?: string | null,
+  geo_name?: string | null,
+  lat?: number | string | null,
+  lon?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## members
+
+`homes.members`
+
+List home members and their roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.homes.members({ home_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uid: string,
+  name?: string | null,
+  admin?: boolean | null,
+  owner?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`homes.update`
+
+Update a home name and optionally its location.
+
+**Risk:** `write`
+
+```ts
+await corsair.tuya.api.homes.update({ home_id: 1001, name: 'Home' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `geo_name` | `string` | No | — |
+| `lat` | `number` | No | — |
+| `lon` | `number` | No | — |
+| `home_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `true`
+
+
+---
+
+## userDevices
+
+`homes.userDevices`
+
+List an app user’s own or shared devices.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.homes.userDevices({
+	uid: 'user1',
+	from: 'home',
+	page_no: 1,
+	page_size: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `from` | `home \| sharing` | No | — |
+| `page_no` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `include_sensitive` | `boolean` | No | Return local keys, network identifiers and precise location if available. Omitted by default. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  lat?: number | string | null,
+  lon?: number | string | null,
+  ip?: string | null,
+  uuid?: string | null,
+  id: string,
+  name: string,
+  uid?: string | null,
+  owner_id?: string | null,
+  category?: string | null,
+  icon?: string | null,
+  online: boolean,
+  product_id?: string | null,
+  product_name?: string | null,
+  local_key?: string | null,
+  model?: string | null,
+  sub?: boolean | null,
+  node_id?: string | null,
+  time_zone?: string | null,
+  create_time?: number | null,
+  update_time?: number | null,
+  active_time?: number | null,
+  status?: {
+    code: string,
+    value: JsonValue
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
