@@ -982,3 +982,62 @@ it('keeps prefixed identifiers specific to service desk paths', () => {
 		}).success,
 	).toBe(false);
 });
+
+it('rejects a site switch during access token acquisition before dispatch', async () => {
+	const wire = mock();
+	const build = jiraservicemanagement({ authType: 'oauth_2' }).keyBuilder!;
+	const previous = '12345678-1234-4234-8234-123456789012';
+	const replacement = '87654321-4321-4321-8321-210987654321';
+	const keys = {
+		...account.keys,
+		get_cloud_id: jest
+			.fn()
+			.mockResolvedValueOnce(previous)
+			.mockResolvedValue(replacement),
+		get_integration_credentials: async () => ({
+			client_id: 'app',
+			client_secret: 'fixture',
+			redirect_url: null,
+		}),
+	};
+	const ctx: Parameters<typeof build>[0] = {
+		authType: 'oauth_2',
+		options: { authType: 'oauth_2' },
+		tenantId: 'default',
+		keys,
+	};
+	await expect(build(ctx, 'endpoint')).rejects.toThrow(/connection changed/);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('does not refresh or replay a write after its selected site changes', async () => {
+	const wire = mock()
+		.mockImplementationOnce(async () => {
+			await account.keys.set_cloud_id('87654321-4321-4321-8321-210987654321');
+			return new Response(null, { status: 401 });
+		})
+		.mockResolvedValueOnce(Response.json(rotated))
+		.mockResolvedValueOnce(
+			Response.json(replies['customers.create'], { status: 201 }),
+		);
+	try {
+		await expect(cases['customers.create'].invoke()).rejects.toThrow(
+			/connection changed/,
+		);
+		expect(wire).toHaveBeenCalledTimes(1);
+	} finally {
+		await account.keys.set_cloud_id('12345678-1234-4234-8234-123456789012');
+	}
+});
+
+it('does not replay a refused write with a replacement grant for the same site', async () => {
+	const wire = mock().mockImplementationOnce(async () => {
+		await account.keys.set_access_token('replacement');
+		return new Response(null, { status: 401 });
+	});
+	await expect(cases['customers.create'].invoke()).rejects.toThrow(
+		/connection changed/,
+	);
+	expect(wire).toHaveBeenCalledTimes(1);
+	expect(await account.keys.get_access_token()).toBe('replacement');
+});

@@ -164,19 +164,38 @@ export function jiraservicemanagement<
 
 			if (ctx.authType !== 'oauth_2' || !ctx.keys)
 				throw new AuthMissingError('jiraservicemanagement', 'oauth_2');
-			const cloudId =
-				(await stored(() => ctx.keys?.get_cloud_id())) ??
+			const readSite = async () =>
+				(await stored(() => ctx.keys.get_cloud_id())) ??
 				(fallback ? options.cloudId : undefined);
+			const cloudId = await readSite();
+			// Concurrent getters on the SDK key manager share one account read.
+			// Check the exact site and token pair before dispatch or a 401 retry.
+			const assertCurrent = async (expectedToken: string) => {
+				const [site, access] = await Promise.all([
+					readSite(),
+					ctx.keys.get_access_token(),
+				]);
+				if (site !== cloudId || access !== expectedToken)
+					throw new Error(
+						'Jira Service Management connection changed. Retry with the current account.',
+					);
+			};
 			const token = await getOAuthAccessToken(ctx, {
 				plugin: 'jiraservicemanagement',
 				tokenUrl,
 				bodyFormat: 'json',
 			});
+			await assertCurrent(token);
 			const refreshContext = ctx as { _refreshAuth?: () => Promise<string> };
 			const refresh = refreshContext._refreshAuth;
-			if (refresh)
-				refreshContext._refreshAuth = async () =>
-					JSON.stringify({ token: await refresh(), cloudId });
+			if (refresh) {
+				refreshContext._refreshAuth = async () => {
+					await assertCurrent(token);
+					const fresh = await refresh();
+					await assertCurrent(fresh);
+					return JSON.stringify({ token: fresh, cloudId });
+				};
+			}
 			return JSON.stringify({ token, cloudId });
 		},
 	};
