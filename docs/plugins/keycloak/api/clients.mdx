@@ -1,0 +1,1045 @@
+---
+title: "Keycloak API: Clients"
+sidebarTitle: "Clients"
+description: "Keycloak API reference for Clients: 24 `keycloak.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Keycloak API reference](/plugins/keycloak/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`clients.get`
+
+Get representation of the client.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.get({ realm: 'acme', 'client-uuid': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `clientId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `serviceAccountsEnabled` | `boolean \| null` | No | — |
+| `publicClient` | `boolean \| null` | No | — |
+| `protocol` | `string \| null` | No | — |
+
+
+
+---
+
+## getRoles
+
+`clients.getRoles`
+
+Get a role by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.getRoles({ realm: 'acme', 'client-uuid': 'sample', 'role-name': 'reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `composite` | `boolean \| null` | No | — |
+| `clientRole` | `boolean \| null` | No | — |
+| `containerId` | `string \| null` | No | — |
+
+
+
+---
+
+## getRolesCompositesClients
+
+`clients.getRolesCompositesClients`
+
+Get client-level roles for the client that are in the role's composite.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.getRolesCompositesClients({
+	realm: 'acme',
+	'client-uuid': 'sample',
+	'role-name': 'reader',
+	targetClientUuid: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+| `targetClientUuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getScopeMappingsClients
+
+`clients.getScopeMappingsClients`
+
+Get the roles associated with a client's scope Returns roles for the client.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.getScopeMappingsClients({ realm: 'acme', 'client-uuid': 'sample', client: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `client` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`clients.list`
+
+Get clients belonging to the realm.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.list({ realm: 'acme', first: 0, max: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `clientId` | `string` | No | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+| `q` | `string` | No | — |
+| `search` | `boolean` | No | — |
+| `viewableOnly` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  clientId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  serviceAccountsEnabled?: boolean | null,
+  publicClient?: boolean | null,
+  protocol?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAvailableClientScopes
+
+`clients.listAvailableClientScopes`
+
+Get summaries of client scopes that can be assigned to this client.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listAvailableClientScopes({ realm: 'acme', 'client-uuid': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  protocol?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDefaultClientScopes
+
+`clients.listDefaultClientScopes`
+
+Get default client scopes, including their names, IDs, descriptions, and parameterized scope flags.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listDefaultClientScopes({ realm: 'acme', 'client-uuid': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  protocol?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvaluateScopesGenerateExampleSamlResponse
+
+`clients.listEvaluateScopesGenerateExampleSamlResponse`
+
+Create JSON with an example SAML response as payload.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listEvaluateScopesGenerateExampleSamlResponse({ realm: 'acme', 'client-uuid': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `audience` | `string` | No | — |
+| `scope` | `string` | No | — |
+| `userId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `samlResponse` | `string \| null` | No | — |
+
+
+
+---
+
+## listEvaluateScopesScopeMappingsGranted
+
+`clients.listEvaluateScopesScopeMappingsGranted`
+
+Get effective scope mapping of all roles of particular role container, which this client is defacto allowed to have in the accessToken issued for him.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listEvaluateScopesScopeMappingsGranted({ realm: 'acme', 'client-uuid': 'sample', roleContainerId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `roleContainerId` | `string` | Yes | — |
+| `scope` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvaluateScopesScopeMappingsNotGranted
+
+`clients.listEvaluateScopesScopeMappingsNotGranted`
+
+Get roles, which this client doesn't have scope for and can't have them in the accessToken issued for him.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listEvaluateScopesScopeMappingsNotGranted({ realm: 'acme', 'client-uuid': 'sample', roleContainerId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `roleContainerId` | `string` | Yes | — |
+| `scope` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOptionalClientScopes
+
+`clients.listOptionalClientScopes`
+
+Get optional client scopes, including their names, IDs, descriptions, and parameterized scope flags.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listOptionalClientScopes({ realm: 'acme', 'client-uuid': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  protocol?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoles
+
+`clients.listRoles`
+
+Get all roles for the realm or client.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listRoles({
+	realm: 'acme',
+	'client-uuid': 'sample',
+	first: 0,
+	max: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRolesComposites
+
+`clients.listRolesComposites`
+
+Get composites of the role.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listRolesComposites({ realm: 'acme', 'client-uuid': 'sample', 'role-name': 'reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRolesCompositesRealm
+
+`clients.listRolesCompositesRealm`
+
+Get realm-level roles of the role's composite.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listRolesCompositesRealm({ realm: 'acme', 'client-uuid': 'sample', 'role-name': 'reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRolesGroups
+
+`clients.listRolesGroups`
+
+Returns a stream of groups that have the specified role name.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listRolesGroups({
+	realm: 'acme',
+	'client-uuid': 'sample',
+	'role-name': 'reader',
+	first: 0,
+	max: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  path?: string | null,
+  parentId?: string | null,
+  subGroupCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRolesUsers
+
+`clients.listRolesUsers`
+
+Returns a stream of users that have the specified role name.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listRolesUsers({
+	realm: 'acme',
+	'client-uuid': 'sample',
+	'role-name': 'reader',
+	first: 0,
+	max: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  emailVerified?: boolean | null,
+  enabled?: boolean | null,
+  createdTimestamp?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScopeMappingsClientsAvailable
+
+`clients.listScopeMappingsClientsAvailable`
+
+The available client-level roles Returns the roles for the client that can be associated with the client's scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listScopeMappingsClientsAvailable({ realm: 'acme', 'client-uuid': 'sample', client: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `client` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScopeMappingsClientsComposite
+
+`clients.listScopeMappingsClientsComposite`
+
+Get effective client roles Returns the roles for the client that are associated with the client's scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listScopeMappingsClientsComposite({ realm: 'acme', 'client-uuid': 'sample', client: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `client` | `string` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScopeMappingsRealm
+
+`clients.listScopeMappingsRealm`
+
+Get realm-level roles associated with the client's scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listScopeMappingsRealm({ realm: 'acme', 'client-uuid': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScopeMappingsRealmAvailable
+
+`clients.listScopeMappingsRealmAvailable`
+
+Get realm-level roles that are available to attach to this client's scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listScopeMappingsRealmAvailable({ realm: 'acme', 'client-uuid': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScopeMappingsRealmComposite
+
+`clients.listScopeMappingsRealmComposite`
+
+List scope mappings realm composite in clients.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listScopeMappingsRealmComposite({ realm: 'acme', 'client-uuid': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listServiceAccountUser
+
+`clients.listServiceAccountUser`
+
+Get a user dedicated to the service account.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listServiceAccountUser({ realm: 'acme', 'client-uuid': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `emailVerified` | `boolean \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `createdTimestamp` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listTestNodesAvailable
+
+`clients.listTestNodesAvailable`
+
+Test if registered cluster nodes are available Tests availability by sending 'ping' request to all cluster nodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listTestNodesAvailable({ realm: 'acme', 'client-uuid': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successRequests` | `string[] \| null` | No | — |
+| `failedRequests` | `string[] \| null` | No | — |
+
+
+
+---
+
+## listUserSessions
+
+`clients.listUserSessions`
+
+Get user sessions for client. Returns a list of user sessions associated with this client.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listUserSessions({
+	realm: 'acme',
+	'client-uuid': 'sample',
+	first: 0,
+	max: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  userId?: string | null,
+  ipAddress?: string | null,
+  start?: number | string | null,
+  lastAccess?: number | string | null,
+  rememberMe?: boolean | null,
+  transientUser?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

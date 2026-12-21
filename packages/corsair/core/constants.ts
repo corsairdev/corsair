@@ -814,6 +814,7 @@ export const BaseProviders = [
 	'keen',
 	'keenable',
 	'kernel',
+	'keycloak',
 	'keyword',
 	'kibana',
 	'kick',
@@ -2489,6 +2490,7 @@ export const ProviderDisplayNames = {
 	keen: 'Keen',
 	keenable: 'Keenable',
 	kernel: 'Kernel',
+	keycloak: 'Keycloak',
 	keyword: 'Keyword',
 	kibana: 'Kibana',
 	kick: 'Kick',
@@ -4171,6 +4173,7 @@ export type AllProviders =
 	| 'keen'
 	| 'keenable'
 	| 'kernel'
+	| 'keycloak'
 	| 'keyword'
 	| 'kibana'
 	| 'kick'
