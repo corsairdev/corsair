@@ -267,3 +267,54 @@ it('uses real default methods and ignores examples in comments and strings', () 
 		/account authentication/,
 	);
 });
+
+it('protects navigation from overlapping generators and releases the lock after errors', async (t) => {
+	const { syncPluginDocsJson } = await import('./generate-plugin-docs.ts');
+	const root = fs.mkdtempSync(path.join(tmpdir(), 'public-nav-'));
+	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+	const docs = path.join(root, 'docs');
+	fs.mkdirSync(path.join(root, 'scripts'));
+	fs.writeFileSync(
+		path.join(root, 'scripts/plugin-categories.json'),
+		JSON.stringify(file),
+	);
+	const nav = path.join(docs, 'docs.json');
+	const lock = nav + '.lock';
+	for (const id of ['first', 'second']) {
+		const dir = path.join(docs, 'plugins', id);
+		fs.mkdirSync(dir, { recursive: true });
+		fs.writeFileSync(path.join(dir, 'overview.mdx'), id);
+	}
+	const sync = (id: string, category: string) =>
+		syncPluginDocsJson(root, id, id, undefined, category);
+	fs.writeFileSync(
+		nav,
+		JSON.stringify({ navigation: { tabs: [{ tab: 'Plugins', anchors: [] }] } }),
+	);
+	sync('first', 'publicdata');
+	const original = fs.readFileSync(nav, 'utf8');
+	fs.writeFileSync(lock, 'another generator');
+	assert.throws(() => sync('second', 'data'), /docs.json.*retry/i);
+	assert.equal(fs.readFileSync(nav, 'utf8'), original);
+	assert.equal(fs.readFileSync(lock, 'utf8'), 'another generator');
+	fs.unlinkSync(lock);
+	fs.writeFileSync(nav, '{');
+	assert.throws(() => sync('first', 'data'), SyntaxError);
+	assert.equal(fs.existsSync(lock), false);
+	fs.writeFileSync(nav, original);
+	sync('first', 'data');
+	sync('second', 'data');
+	sync('second', 'data');
+	assert.equal(fs.existsSync(lock), false);
+	const anchors = JSON.parse(fs.readFileSync(nav, 'utf8')).navigation.tabs[0]
+		.anchors as { anchor: string; groups: object[] }[];
+	const label = file.categories.find((c) => c.id === 'data')?.label;
+	const data = JSON.stringify(anchors.find((a) => a.anchor === label)?.groups);
+	assert.match(data, /plugins\/first\/overview/);
+	assert.match(data, /plugins\/second\/overview/);
+	assert.ok(
+		!JSON.stringify(
+			anchors.filter((a) => a.anchor === 'Public Data APIs'),
+		).includes('plugins/first/overview'),
+	);
+});
