@@ -1,0 +1,51 @@
+displayName: GoDaddy
+domain: godaddy.com
+description: "Check domain availability, manage nameservers, DNS records and renewal settings, and track domain operations with GoDaddy Domains v3."
+category: developer
+readmeAuthLine: "Generate a personal access token with domain read access in the GoDaddy developer dashboard."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key": {"required": true, "label": "Personal access token", "placeholder": "Generate a personal access token with domain read access in the GoDaddy developer dashboard"}}
+  check: {"op": "domains.list", "args": {"pageSize": 1}}
+overviewNote: |
+  Generate a personal access token with domain read access in the GoDaddy developer dashboard. Connect lists your domains. Use the pagination token in the response to continue. Each customer must provide a token for their own account. DNS, lock and renewal changes can interrupt service or affect billing. The plugin never registers, transfers or renews domains on your behalf. Supply a new idempotencyKey for each nameserver, auto-renew or transfer-lock change. Keep the same key if you need to retry that request.
+
+  See the [GoDaddy API reference](https://developer.godaddy.com/openapi/domains-v3.json).
+examples:
+  read:
+    path: domains.list
+    title: "List registered domains."
+    args: {"pageSize": 1}
+apiExamples:
+  suggestions.suggestDomains:
+    args: {"pageSize": 1}
+  checkAvailability.getDomainAvailability:
+    args: {"domain": "example.com"}
+  checkAvailability.checkAvailability:
+    args: {"body": {"domains": ["example.com"]}}
+  registrations.getRegistration:
+    args: {"registrationId": "01234567-89ab-4cde-8123-456789abcdef"}
+  profileSchemas.getProfileSchema:
+    args: {"tld": "example"}
+  renewals.getRenewal:
+    args: {"renewalId": "01234567-89ab-4cde-8123-456789abcdef"}
+  domains.list:
+    args: {"pageSize": 1}
+  domainNames.getDomain:
+    args: {"domain-name": "example.com"}
+  domainNames.updateNameservers:
+    args: {"domain-name": "example.com", "idempotencyKey": "01234567-89ab-4cde-8123-456789abcdef", "body": ["example"]}
+  domainNames.setAutoRenew:
+    args: {"domain-name": "example.com", "idempotencyKey": "01234567-89ab-4cde-8123-456789abcdef", "body": false}
+  domainNames.setTransferLock:
+    args: {"domain-name": "example.com", "idempotencyKey": "01234567-89ab-4cde-8123-456789abcdef", "body": false}
+  zones.listDNSRecords:
+    args: {"zone": "fr-par-1", "page": 1, "pageSize": 1}
+  zones.createDNSRecord:
+    args: {"zone": "fr-par-1", "body": {"name": "example", "type": "A", "data": "example", "ttl": 600}}
+  zones.replaceDNSRecord:
+    args: {"zone": "fr-par-1", "recordId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example", "type": "A", "data": "example", "ttl": 600}}
+  zones.deleteDNSRecord:
+    args: {"zone": "fr-par-1", "recordId": "01234567-89ab-4cde-8123-456789abcdef"}
+  operations.getOperation:
+    args: {"operationId": "01234567-89ab-4cde-8123-456789abcdef"}
