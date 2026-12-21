@@ -342,6 +342,10 @@ const MemoryFeedbackInputSchema = z.strictObject({
 
 const MemoryFeedbackResponseSchema = z.object({
 	updated_count: z.number().int(),
+	feedback_time_ms: z
+		.number()
+		.nullish()
+		.describe('Server time spent on the feedback update, in milliseconds.'),
 	avg_valence: z
 		.number()
 		.describe(

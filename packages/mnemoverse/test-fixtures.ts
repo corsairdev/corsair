@@ -110,6 +110,7 @@ export const feedbackResult = {
 	updated_count: 1,
 	avg_valence: 0.4,
 	coactivation_edges: 2,
+	feedback_time_ms: 12.5,
 };
 
 export const stats = {
