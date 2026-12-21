@@ -1,0 +1,436 @@
+---
+title: "Checkly API: Page Incidents"
+sidebarTitle: "Page Incidents"
+description: "Checkly API reference for Page Incidents: 6 `checkly.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Checkly API reference](/plugins/checkly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pageIncidents.create`
+
+Open an incident on a v3 status page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkly.api.pageIncidents.create({
+	statusPageId: '612f5150-0652-4036-af81-ce72e5a17c10',
+	body: {
+		name: 'News',
+		incidentUpdates: [{ description: 'weekly', status: 'INVESTIGATING' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  componentImpacts?: {
+    componentId: string,
+    status: OPERATIONAL | UNDER_MAINTENANCE | DEGRADED_PERFORMANCE | PARTIAL_OUTAGE | MAJOR_OUTAGE
+  }[],
+  incidentUpdates: {
+    description: string,
+    status: INVESTIGATING | IDENTIFIED | MONITORING | RESOLVED,
+    publicIncidentUpdateDate?: string,
+    notifySubscribers?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `statusPageId` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `lastUpdateStatus` | `string \| null` | No | — |
+| `duration` | `number \| string \| null \| null` | No | — |
+| `componentImpacts` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `incidentUpdates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="componentImpacts full type">
+
+```text
+{
+  componentId?: string | null,
+  status?: string | null,
+  startedAt?: string | null,
+  endedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="incidentUpdates full type">
+
+```text
+{
+  description?: string | null,
+  status?: string | null,
+  publicIncidentUpdateDate?: string | null,
+  notifySubscribers?: boolean | null,
+  id: string,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`pageIncidents.get`
+
+Retrieve an incident of a v3 status page.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkly.api.pageIncidents.get({ statusPageId: '612f5150-0652-4036-af81-ce72e5a17c10', incidentId: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+| `incidentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `statusPageId` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `lastUpdateStatus` | `string \| null` | No | — |
+| `duration` | `number \| string \| null \| null` | No | — |
+| `componentImpacts` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `incidentUpdates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="componentImpacts full type">
+
+```text
+{
+  componentId?: string | null,
+  status?: string | null,
+  startedAt?: string | null,
+  endedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="incidentUpdates full type">
+
+```text
+{
+  description?: string | null,
+  status?: string | null,
+  publicIncidentUpdateDate?: string | null,
+  notifySubscribers?: boolean | null,
+  id: string,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pageIncidents.list`
+
+List the incidents of a v3 status page.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkly.api.pageIncidents.list({ statusPageId: '612f5150-0652-4036-af81-ce72e5a17c10', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `nextId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `length` | `number \| string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+| `nextId` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  id: string,
+  statusPageId?: string | null,
+  name: string,
+  lastUpdateStatus?: string | null,
+  duration?: number | string | null | null,
+  componentImpacts?: {
+    componentId?: string | null,
+    status?: string | null,
+    startedAt?: string | null,
+    endedAt?: string | null | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`pageIncidents.remove`
+
+Delete an incident of a v3 status page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkly.api.pageIncidents.remove({ statusPageId: '612f5150-0652-4036-af81-ce72e5a17c10', incidentId: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+| `incidentId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`pageIncidents.replace`
+
+Update an incident of a v3 status page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkly.api.pageIncidents.replace({
+	statusPageId: '612f5150-0652-4036-af81-ce72e5a17c10',
+	incidentId: '612f5150-0652-4036-af81-ce72e5a17c10',
+	body: { name: 'News' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+| `incidentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  componentImpacts?: {
+    componentId: string,
+    status: OPERATIONAL | UNDER_MAINTENANCE | DEGRADED_PERFORMANCE | PARTIAL_OUTAGE | MAJOR_OUTAGE
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `statusPageId` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `lastUpdateStatus` | `string \| null` | No | — |
+| `duration` | `number \| string \| null \| null` | No | — |
+| `componentImpacts` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `incidentUpdates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="componentImpacts full type">
+
+```text
+{
+  componentId?: string | null,
+  status?: string | null,
+  startedAt?: string | null,
+  endedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="incidentUpdates full type">
+
+```text
+{
+  description?: string | null,
+  status?: string | null,
+  publicIncidentUpdateDate?: string | null,
+  notifySubscribers?: boolean | null,
+  id: string,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setImpacts
+
+`pageIncidents.setImpacts`
+
+Replace an incident's component impact timeline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkly.api.pageIncidents.setImpacts({
+	statusPageId: '612f5150-0652-4036-af81-ce72e5a17c10',
+	incidentId: '612f5150-0652-4036-af81-ce72e5a17c10',
+	body: {
+		componentImpacts: [{
+			componentId: '612f5150-0652-4036-af81-ce72e5a17c10',
+			status: 'UNDER_MAINTENANCE',
+			startedAt: '2026-01-01T00:00:00Z',
+			endedAt: '2026-01-01T00:00:00Z',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+| `incidentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  componentImpacts: {
+    componentId: string,
+    status: UNDER_MAINTENANCE | DEGRADED_PERFORMANCE | PARTIAL_OUTAGE | MAJOR_OUTAGE,
+    startedAt: string,
+    endedAt: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `statusPageId` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `lastUpdateStatus` | `string \| null` | No | — |
+| `duration` | `number \| string \| null \| null` | No | — |
+| `componentImpacts` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `incidentUpdates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="componentImpacts full type">
+
+```text
+{
+  componentId?: string | null,
+  status?: string | null,
+  startedAt?: string | null,
+  endedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="incidentUpdates full type">
+
+```text
+{
+  description?: string | null,
+  status?: string | null,
+  publicIncidentUpdateDate?: string | null,
+  notifySubscribers?: boolean | null,
+  id: string,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

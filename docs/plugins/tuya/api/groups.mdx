@@ -1,0 +1,560 @@
+---
+title: "Tuya API: Groups"
+sidebarTitle: "Groups"
+description: "Tuya API reference for Groups: 13 `tuya.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tuya API reference](/plugins/tuya/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addDevices
+
+`groups.addDevices`
+
+Add devices to a group and include them in future group commands.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.groups.addDevices({
+	group_id: '4004',
+	device_ids: ['plug'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `device_ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `group_name` | `string` | Yes | — |
+| `space_id` | `string` | Yes | — |
+| `icon_url` | `string \| null` | No | — |
+| `create_time` | `number \| null` | No | — |
+| `update_time` | `number \| null` | No | — |
+| `task_id` | `string` | Yes | — |
+| `task_type` | `number` | Yes | — |
+| `task_expire_second` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Create a group of compatible devices and return its membership task.
+
+**Risk:** `write`
+
+```ts
+await corsair.tuya.api.groups.create({
+	space_id: '3003',
+	group_name: 'Lamps',
+	device_ids: ['plug'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `group_name` | `string` | Yes | — |
+| `device_ids` | `string[]` | Yes | — |
+| `product_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `group_name` | `string` | Yes | — |
+| `space_id` | `string` | Yes | — |
+| `icon_url` | `string \| null` | No | — |
+| `create_time` | `number \| null` | No | — |
+| `update_time` | `number \| null` | No | — |
+| `task_id` | `string` | Yes | — |
+| `task_type` | `number` | Yes | — |
+| `task_expire_second` | `number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a group and return its removal task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.groups.delete({ group_id: '4004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+| `task_type` | `number` | Yes | — |
+| `task_expire_second` | `number \| null` | No | — |
+
+
+
+---
+
+## devices
+
+`groups.devices`
+
+Page through the devices belonging to a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.groups.devices({ group_id: '4004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `page_no` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `page_size` | `number` | Yes | — |
+| `page_no` | `number` | Yes | — |
+| `data_list` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data_list full type">
+
+```text
+{
+  device_id: string,
+  group_id: number | string,
+  create_time?: number | null,
+  update_time?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forDevice
+
+`groups.forDevice`
+
+Find all groups containing this device.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.groups.forDevice({ device_id: 'plug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group_id: number | string,
+  group_name: string,
+  space_id: string,
+  icon_url?: string | null,
+  create_time?: number | null,
+  update_time?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`groups.get`
+
+Get a device group by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.groups.get({ group_id: '4004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `group_name` | `string` | Yes | — |
+| `space_id` | `string` | Yes | — |
+| `icon_url` | `string \| null` | No | — |
+| `create_time` | `number \| null` | No | — |
+| `update_time` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List device groups in a project space.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.groups.list({ space_id: '3003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `page_no` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `page_size` | `number` | Yes | — |
+| `page_no` | `number` | Yes | — |
+| `data_list` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data_list full type">
+
+```text
+{
+  group_id: number | string,
+  group_name: string,
+  space_id: string,
+  icon_url?: string | null,
+  create_time?: number | null,
+  update_time?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## properties
+
+`groups.properties`
+
+List property codes and constraints for group control.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.groups.properties({ group_id: '4004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code: string,
+  type: string,
+  type_desc?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeDevices
+
+`groups.removeDevices`
+
+Remove selected devices from a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.groups.removeDevices({
+	group_id: '4004',
+	device_ids: ['plug'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `device_ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `group_name` | `string` | Yes | — |
+| `space_id` | `string` | Yes | — |
+| `icon_url` | `string \| null` | No | — |
+| `create_time` | `number \| null` | No | — |
+| `update_time` | `number \| null` | No | — |
+| `task_id` | `string` | Yes | — |
+| `task_type` | `number` | Yes | — |
+| `task_expire_second` | `number \| null` | No | — |
+
+
+
+---
+
+## setProperties
+
+`groups.setProperties`
+
+Send property changes to every device in a group. Confirm the members and intended changes first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.groups.setProperties({
+	group_id: '4004',
+	properties: { switch_1: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `properties` | `Record<string, boolean \| number \| string \| Record<string, boolean \| number \| string>>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `true` | Yes | — |
+
+
+
+---
+
+## status
+
+`groups.status`
+
+Read current property values for a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.groups.status({ group_id: '4004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code: string,
+  value: JsonValue,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task
+
+`groups.task`
+
+Check which devices succeeded or failed in a group membership task.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.groups.task({ group_id: '4004', task_id: 'task1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `task_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `task_id` | `string` | Yes | — |
+| `task_type` | `number` | Yes | — |
+| `success_devices` | `object[]` | Yes | — |
+| `failed_devices` | `object[]` | Yes | — |
+| `operating_devices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="success_devices full type">
+
+```text
+{
+  device_id: string,
+  action: number,
+  operate_status: number
+}[]
+```
+</Accordion>
+
+<Accordion title="failed_devices full type">
+
+```text
+{
+  device_id: string,
+  action: number,
+  operate_status: number
+}[]
+```
+</Accordion>
+
+<Accordion title="operating_devices full type">
+
+```text
+{
+  device_id: string,
+  action: number,
+  operate_status: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Rename a device group or change its product.
+
+**Risk:** `write`
+
+```ts
+await corsair.tuya.api.groups.update({ group_id: '4004', group_name: 'Lamps' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `group_name` | `string` | No | — |
+| `product_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `true` | Yes | — |
+
+
+
+---

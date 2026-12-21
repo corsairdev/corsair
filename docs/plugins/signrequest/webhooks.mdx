@@ -1,0 +1,863 @@
+---
+title: "SignRequest webhooks"
+sidebarTitle: "Webhooks"
+description: "SignRequest incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The SignRequest plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/signrequest/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `cancelled` (`events.cancelled`)
+  - `converted` (`events.converted`)
+  - `convertError` (`events.convertError`)
+  - `declined` (`events.declined`)
+  - `downloaded` (`events.downloaded`)
+  - `expired` (`events.expired`)
+  - `sendingError` (`events.sendingError`)
+  - `sent` (`events.sent`)
+  - `signed` (`events.signed`)
+  - `signerDownloaded` (`events.signerDownloaded`)
+  - `signerEmailBounced` (`events.signerEmailBounced`)
+  - `signerForwarded` (`events.signerForwarded`)
+  - `signerSigned` (`events.signerSigned`)
+  - `signerViewed` (`events.signerViewed`)
+  - `signerViewedEmail` (`events.signerViewedEmail`)
+  - `signrequestReceived` (`events.signrequestReceived`)
+  - `viewed` (`events.viewed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Cancelled
+
+`events.cancelled`
+
+Signrequest cancelled notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Converted
+
+`events.converted`
+
+Signrequest converted notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            converted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Convert Error
+
+`events.convertError`
+
+Signrequest convert_error notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            convertError: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Declined
+
+`events.declined`
+
+Signrequest declined notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            declined: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Downloaded
+
+`events.downloaded`
+
+Signrequest downloaded notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            downloaded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`events.expired`
+
+Signrequest expired notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sending Error
+
+`events.sendingError`
+
+Signrequest sending_error notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            sendingError: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`events.sent`
+
+Signrequest sent notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signed
+
+`events.signed`
+
+Signrequest signed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            signed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signer Downloaded
+
+`events.signerDownloaded`
+
+Signrequest signer_downloaded notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            signerDownloaded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signer Email Bounced
+
+`events.signerEmailBounced`
+
+Signrequest signer_email_bounced notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            signerEmailBounced: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signer Forwarded
+
+`events.signerForwarded`
+
+Signrequest signer_forwarded notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            signerForwarded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signer Signed
+
+`events.signerSigned`
+
+Signrequest signer_signed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            signerSigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signer Viewed
+
+`events.signerViewed`
+
+Signrequest signer_viewed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            signerViewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signer Viewed Email
+
+`events.signerViewedEmail`
+
+Signrequest signer_viewed_email notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            signerViewedEmail: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signrequest Received
+
+`events.signrequestReceived`
+
+Signrequest signrequest_received notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            signrequestReceived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Viewed
+
+`events.viewed`
+
+Signrequest viewed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `string` | Yes | — |
+| `type` | `convert_error \| converted \| sending_error \| sent \| declined \| cancelled \| expired \| signed \| viewed \| downloaded \| signer_signed \| signer_email_bounced \| signer_viewed_email \| signer_viewed \| signer_forwarded \| signer_downloaded \| signrequest_received` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_time: string,
+  type: convert_error | converted | sending_error | sent | declined | cancelled | expired | signed | viewed | downloaded | signer_signed | signer_email_bounced | signer_viewed_email | signer_viewed | signer_forwarded | signer_downloaded | signrequest_received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+signrequest({
+    webhookHooks: {
+        events: {
+            viewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
