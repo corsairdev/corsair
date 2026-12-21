@@ -1,6 +1,6 @@
 # Vultr for Corsair
 
-Manage Vultr instances, bare metal, block storage, snapshots, networking, load balancers, firewalls and DNS.
+Manage Vultr compute, Kubernetes, databases, storage, identity, networks, load balancers, firewalls and DNS.
 
 Enable API access under Account → API and copy your personal access token. Allow the IP address that will send requests. Connect reads account details. Use per_page and cursor on list calls. Check the region and plan before provisioning. Reinstalling an instance can erase its disk. Only provisioning returns a generated password. Reads omit passwords, user data and console links.
 

@@ -36,7 +36,7 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|pasword|default_password|user_data|userData|console_url|kvm|vnc_url|startup_script|s3_secret_key|access_key_id|kubeconfig|connection_uri|database_password|auth_key)$/i;
+	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|s3_credentials|s3_access_key|api_keys|connection_string|kube_config|ssl_cert_key|signed_url|upload_url|connection_password|credentials|token|password|pasword|default_password|user_data|userData|console_url|kvm|vnc_url|startup_script|s3_secret_key|access_key_id|kubeconfig|connection_uri|database_password|auth_key)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
 	if (depth > 48) throw new Error('Response too deep');
@@ -44,7 +44,13 @@ function scrub(value: unknown, depth = 0): unknown {
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([k]) => !privateField.test(k))
+			.filter(
+				([k, v]) =>
+					!privateField.test(k) ||
+					v === null ||
+					typeof v === 'number' ||
+					typeof v === 'boolean',
+			)
 			.map(([k, x]) => [
 				k,
 				[
@@ -77,7 +83,7 @@ export async function send(
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid Vultr path');
 		delete fields[name];
@@ -142,7 +148,7 @@ export async function send(
 	try {
 		if (route.empty) {
 			await response.body?.cancel();
-			return response.status === Number(route.empty) ? null : undefined;
+			return null;
 		}
 		const text = await read(response);
 		const decoded: unknown = JSON.parse(text);

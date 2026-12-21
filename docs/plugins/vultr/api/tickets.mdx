@@ -1,0 +1,520 @@
+---
+title: "Vultr API: Tickets"
+sidebarTitle: "Tickets"
+description: "Vultr API reference for Tickets: 11 `vultr.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vultr API reference](/plugins/vultr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## closeTicket
+
+`tickets.closeTicket`
+
+Close Ticket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.tickets.closeTicket({ reference: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## createTaxExemptionRequest
+
+`tickets.createTaxExemptionRequest`
+
+Create Tax Exemption Request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.tickets.createTaxExemptionRequest({
+	body: { tax_id: '01234567-89ab-4cde-8123-456789abcdef', signature: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tax_id: string,
+  signature: string,
+  attachments?: {
+    filename: string,
+    data: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | — |
+
+
+
+---
+
+## createTicket
+
+`tickets.createTicket`
+
+Create Ticket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.tickets.createTicket({
+	body: { subject: 'example', description: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: string,
+  description: string,
+  sub-uuid?: string,
+  category?: string,
+  severity?: string,
+  severity_custom?: string,
+  attachments?: {
+    filename: string,
+    file: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ticket full type">
+
+```text
+{
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTicket
+
+`tickets.getTicket`
+
+Get Ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.tickets.getTicket({ reference: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ticket: {
+    subject?: string | null,
+    date_created?: string | null,
+    date_last_entry?: string | null,
+    last_reply_name?: string | null,
+    linked_subscriptions?: JsonValue[] | null,
+    reference?: string | null,
+    status?: string | null,
+    severity?: string | null,
+    severity_custom?: string | null,
+    ticket_opener?: string | null,
+    ticket_closer?: string | null
+  }
+} | {
+  ticket: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTicketReplyAttachment
+
+`tickets.getTicketReplyAttachment`
+
+Get Ticket Reply Attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.tickets.getTicketReplyAttachment({ reference: 'example', 'ticket-reply-index': 'example', 'ticket-attachment-index': 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | — |
+| `ticket-reply-index` | `string` | Yes | — |
+| `ticket-attachment-index` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attachment: {
+    context_type?: string | null,
+    file?: string | null,
+    filename?: string | null,
+    filesize?: number | string | null
+  }
+} | {
+  attachment: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTicketsSeverityOptions
+
+`tickets.getTicketsSeverityOptions`
+
+Get Ticket Severity Options.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.tickets.getTicketsSeverityOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `severity` | `object[]` | Yes | — |
+| `severity_custom` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="severity full type">
+
+```text
+{
+  value?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="severity_custom full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTicketReplies
+
+`tickets.listTicketReplies`
+
+List Ticket Replies.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.tickets.listTicketReplies({ reference: 'example', per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | — |
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replies` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="replies full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTickets
+
+`tickets.listTickets`
+
+List Tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.tickets.listTickets({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject` | `string` | No | — |
+| `sub_uuid` | `string` | No | — |
+| `sub_status` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickets` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tickets full type">
+
+```text
+{
+  status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestSmtpPortUnblock
+
+`tickets.requestSmtpPortUnblock`
+
+Request SMTP Port Unblock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.tickets.requestSmtpPortUnblock({
+	body: {
+		nature: 'example',
+		volume: 'example',
+		type: 'example',
+		signature: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  nature: string,
+  volume: string,
+  type: string,
+  signature: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | — |
+
+
+
+---
+
+## resolveTicket
+
+`tickets.resolveTicket`
+
+Resolve Ticket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.tickets.resolveTicket({ reference: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## reviewTicketReply
+
+`tickets.reviewTicketReply`
+
+Rate Ticket Reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.tickets.reviewTicketReply({
+	reference: 'example',
+	'ticket-reply-index': 'example',
+	body: { comment: 'example', rating: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | — |
+| `ticket-reply-index` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  comment: string,
+  rating: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

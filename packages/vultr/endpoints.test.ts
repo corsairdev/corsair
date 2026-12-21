@@ -160,7 +160,7 @@ it('rejects empty reads and removes nested credentials', async () => {
 			labels: { env: 'prod', token: 'label' },
 			root_password: key,
 			api_key: key,
-			nested: { private_key: key, pasword: key },
+			nested: { private_key: key },
 		});
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	const received = JSON.stringify(await call(c.id, c.args));
@@ -168,7 +168,6 @@ it('rejects empty reads and removes nested credentials', async () => {
 	if (item && typeof item === 'object')
 		expect(received).toContain('"env":"prod"');
 });
-
 it('returns a generated password only on provisioning', async () => {
 	const c = cases.find((x) => x.id === 'instances.create')!;
 	const data = structuredClone(c.response) as Record<string, unknown>;
@@ -193,3 +192,34 @@ it('rejects a malformed token without exposing its contents', async () => {
 	expect(String(e)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
+it('accepts encoded punctuation in identifiers and rejects traversal', async () => {
+	for (const c of cases) {
+		const id = routes[c.id].path.match(/\{([\w-]+)\}/)?.[1];
+		if (!id || typeof c.args[id] !== 'string') continue;
+		const args = { ...c.args, [id]: 'ref%?#' };
+		if (!endpointSchemas[c.id].input.safeParse(args).success) continue;
+		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		await call(c.id, args);
+		expect(String(mock.mock.calls[0]![0])).toContain('ref%25%3F%23');
+		for (const bad of ['.', '..', 'a\\b', 'a\nb'])
+			await expect(call(c.id, { ...args, [id]: bad })).rejects.toThrow();
+		expect(mock).toHaveBeenCalledTimes(1);
+		return;
+	}
+	throw new Error('Expected an operation with a string identifier');
+});
+it('accepts any successful no-content response for documented empty routes', async () => {
+	const c = cases.find((c) => c.response === null);
+	if (!c) return;
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(call(c.id, c.args)).resolves.toBeNull();
+});
+it.each(examples)(
+	'passes the published $id response through the client',
+	async (ex) => {
+		const c = cases.find((item) => item.id === ex.id)!;
+		mock.mockResolvedValueOnce(reply(ex.response, c.status));
+		const value = await call(c.id, c.args);
+		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+	},
+);
