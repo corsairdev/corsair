@@ -340,6 +340,18 @@ describe('managed oauth delivery by account identity', () => {
 		},
 	);
 
+	it('keeps the link when Hub repeats a sign-in and the repeat cannot look it up', async () => {
+		jest
+			.mocked(resolveOAuthWebhookTenantLink)
+			.mockImplementationOnce(async () => {
+				await deliver('at', { id: 'a' });
+				return { linkType: 'team_id', externalId: 'T1' };
+			})
+			.mockRejectedValueOnce(new Error('provider down'));
+		await deliver('at', { id: 'a' });
+		expect(await teamIdOf('a')).toBe('T1');
+	});
+
 	it('ignores a late managed webhook lookup after a second delivery', async () => {
 		getCorsairInternal(corsair).hub = {
 			apiUrl: 'https://hub.example',

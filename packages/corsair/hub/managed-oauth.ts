@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { createAccountKeyManager } from '../core';
 import {
 	AccountSelectionError,
@@ -6,6 +5,7 @@ import {
 	upsertAccount,
 } from '../core/account-lookup';
 import { OAuthLoginChangedError } from '../core/auth/key-manager';
+import { rotationFingerprint } from '../core/auth/oauth-token-cache';
 import { getCallableProperty } from '../core/utils/callable';
 import {
 	getCorsairInternal,
@@ -212,7 +212,10 @@ export async function processManagedOAuthDelivery(
 	}
 
 	const extraAccountFields = plugin.authConfig?.[authType]?.account ?? [];
-	const login = randomUUID();
+	// Hub sends a sign-in again when it sees no reply. The same tokens get the same
+	// name, so a repeat that finds no link doesn't cancel the first one's.
+	const grant = { accessToken, refreshToken: refreshToken ?? null };
+	const login = rotationFingerprint(grant, grant);
 	const accountKm = createAccountKeyManager({
 		account: account
 			? {
