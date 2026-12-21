@@ -1,13 +1,180 @@
 ---
 title: "Drata API: Access Review"
 sidebarTitle: "Access Review"
-description: "Drata API reference for Access Review: 7 `drata.api.*` operations with input and output types."
+description: "Drata API reference for Access Review: 16 `drata.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## conductReview
+
+`accessReview.conductReview`
+
+Conduct Access Review
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.accessReview.conductReview({
+	body: {
+		startingDate: 'example',
+		endingDate: 'example',
+		applications: [{
+			applicationId: 1,
+			reviewersIds: [1],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startingDate: string,
+  endingDate: string,
+  applications: {
+    applicationId: number,
+    reviewersIds: number[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `startingDate` | `string` | Yes | — |
+| `endingDate` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `applications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="applications full type">
+
+```text
+{
+  id: number | string,
+  applicationId: number | string,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createApplication
+
+`accessReview.createApplication`
+
+Create Access Review Application
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.accessReview.createApplication({
+	body: {
+		name: 'example',
+		reviewersIds: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  websiteUrl?: string,
+  reviewersIds: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `websiteUrl` | `string \| null` | Yes | — |
+| `source` | `string` | Yes | — |
+| `reviewers` | `object[]` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reviewers full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteApplication
+
+`accessReview.deleteApplication`
+
+Delete Access Review Application
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.accessReview.deleteApplication({ applicationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
 
 ## getApplication
 
@@ -167,6 +334,38 @@ await corsair.drata.api.accessReview.getPeriodApplication({ periodId: 1, reviewA
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## getPeriodEvidencePackage
+
+`accessReview.getPeriodEvidencePackage`
+
+Download Access Review Evidence Package
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.accessReview.getPeriodEvidencePackage({ periodId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periodId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signedUrl` | `string` | Yes | — |
+| `fileBuffer` | `Record<string, any> \| null` | Yes | — |
+| `fileName` | `string \| null` | Yes | — |
 
 
 
@@ -435,6 +634,319 @@ await corsair.drata.api.accessReview.listPeriods({ size: 1 });
 {
   cursor: string | null,
   totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## loadApplicationUsers
+
+`accessReview.loadApplicationUsers`
+
+Create or Update Access Review Application Users
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.accessReview.loadApplicationUsers({
+	applicationId: 1,
+	body: {
+		identities: [{ identityId: 'example', username: 'example', email: 'example' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  identities: {
+    identityId: string,
+    username: string,
+    email: string,
+    roles?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedCount` | `number \| string` | Yes | — |
+
+
+
+---
+
+## performPeriodAction
+
+`accessReview.performPeriodAction`
+
+Perform Access Review Action
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.accessReview.performPeriodAction({
+	periodId: 1,
+	body: { action: 'complete' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periodId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: complete
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `startingDate` | `string` | Yes | — |
+| `endingDate` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `applications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="applications full type">
+
+```text
+{
+  id: number | string,
+  applicationId: number | string,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## performPeriodApplicationAction
+
+`accessReview.performPeriodApplicationAction`
+
+Perform Access Review Application Action
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.accessReview.performPeriodApplicationAction({
+	periodId: 1,
+	reviewAppId: 1,
+	body: { action: 'complete' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periodId` | `number` | Yes | — |
+| `reviewAppId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: complete,
+  markUnreviewedUsersOutOfScope?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `applicationId` | `number \| string` | Yes | — |
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## updateApplication
+
+`accessReview.updateApplication`
+
+Update Access Review Application
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.accessReview.updateApplication({
+	applicationId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  websiteUrl?: string | null,
+  reviewersIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `websiteUrl` | `string \| null` | Yes | — |
+| `source` | `string` | Yes | — |
+| `reviewers` | `object[]` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reviewers full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePeriodApplication
+
+`accessReview.updatePeriodApplication`
+
+Update Application Reviewers in Access Review
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.accessReview.updatePeriodApplication({
+	periodId: 1,
+	reviewAppId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periodId` | `number` | Yes | — |
+| `reviewAppId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reviewersIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `applicationId` | `number \| string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `reviewers` | `object[]` | Yes | — |
+| `userCounts` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reviewers full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="userCounts full type">
+
+```text
+{
+  notReviewed: number | string,
+  approved: number | string,
+  rejected: number | string,
+  outOfScope: number | string
 }
 ```
 </Accordion>

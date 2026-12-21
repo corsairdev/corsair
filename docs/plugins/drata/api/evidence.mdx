@@ -1,13 +1,242 @@
 ---
 title: "Drata API: Evidence"
 sidebarTitle: "Evidence"
-description: "Drata API reference for Evidence: 2 `drata.api.*` operations with input and output types."
+description: "Drata API reference for Evidence: 10 `drata.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createEvidence
+
+`evidence.createEvidence`
+
+Create Evidence
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.evidence.createEvidence({
+	workspaceId: 1,
+	body: {
+		name: 'example',
+		artifacts: [{ type: 'URL', filedAt: 'example' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  implementationGuidance?: string | null,
+  stepsToReproduce?: string | null,
+  artifacts: {
+    type: URL | S3_FILE | TICKET_PROVIDER | NONE | GOOGLE_DRIVE | ONE_DRIVE | BOX | DROPBOX | SHARE_POINT | TEST_RESULT,
+    artifactName?: string | null,
+    url?: string | null,
+    fileKey?: string | null,
+    ticketUrl?: string | null,
+    filedAt: string
+  }[],
+  ownerId?: number,
+  controlIds?: number[] | null,
+  renewalDate?: string | null,
+  renewalScheduleType?: ONE_MONTH | TWO_MONTHS | THREE_MONTHS | SIX_MONTHS | ONE_YEAR | CUSTOM | NONE | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `implementationGuidance` | `string \| null` | Yes | — |
+| `evidenceTemplateCode` | `string \| null` | Yes | — |
+| `renewalDate` | `string \| null` | Yes | — |
+| `renewalScheduleType` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `artifactsRequested` | `number \| string` | Yes | — |
+| `artifactsCreated` | `number \| string` | Yes | — |
+| `controls` | `object[]` | Yes | — |
+| `linkedWorkspaces` | `object[]` | Yes | — |
+| `artifacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="linkedWorkspaces full type">
+
+```text
+{
+  id: number | string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+{
+  id: number | string,
+  source: string,
+  artifactName: string | null,
+  type: string,
+  artifactVersion: number | string,
+  filedAt: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createEvidenceArtifactAction
+
+`evidence.createEvidenceArtifactAction`
+
+Perform Evidence Artifact Action
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.evidence.createEvidenceArtifactAction({
+	workspaceId: 1,
+	evidenceId: 1,
+	artifactId: 1,
+	body: { action: 'archive' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `evidenceId` | `number` | Yes | — |
+| `artifactId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: archive | restore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `artifactName` | `string \| null` | Yes | — |
+| `extension` | `string \| null` | Yes | — |
+| `artifactVersion` | `number \| string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `artifactSafeBasesyncStatus` | `string \| null` | No | — |
+| `artifactType` | `string` | Yes | — |
+| `filedAt` | `string \| null` | Yes | — |
+| `archivedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+
+
+
+---
+
+## deleteEvidence
+
+`evidence.deleteEvidence`
+
+Delete Evidence
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.evidence.deleteEvidence({ workspaceId: 1, evidenceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `evidenceId` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteEvidenceArtifact
+
+`evidence.deleteEvidenceArtifact`
+
+Delete Evidence Artifact
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.evidence.deleteEvidenceArtifact({ workspaceId: 1, evidenceId: 1, artifactId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `evidenceId` | `number` | Yes | — |
+| `artifactId` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
 
 ## get
 
@@ -187,6 +416,315 @@ await corsair.drata.api.evidence.list({ workspaceId: 1, size: 1 });
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## listEvidenceArtifacts
+
+`evidence.listEvidenceArtifacts`
+
+List Evidence Artifacts
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.evidence.listEvidenceArtifacts({ workspaceId: 1, evidenceId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `evidenceId` | `number` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `name` | `string` | No | — |
+| `artifactTypes[]` | `(URL \| S3_FILE \| TICKET_PROVIDER \| NONE \| GOOGLE_DRIVE \| ONE_DRIVE \| BOX \| DROPBOX \| SHARE_POINT \| TEST_RESULT)[]` | No | — |
+| `isArchived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  artifactName: string | null,
+  extension: string | null,
+  artifactVersion: number | string,
+  source: string,
+  artifactType: string,
+  filedAt: string | null,
+  archivedAt: string | null,
+  createdAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEvidence
+
+`evidence.updateEvidence`
+
+Update Evidence
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.evidence.updateEvidence({
+	workspaceId: 1,
+	evidenceId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `evidenceId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  implementationGuidance?: string | null,
+  stepsToReproduce?: string | null,
+  renewalDate?: string | null,
+  renewalScheduleType?: ONE_MONTH | TWO_MONTHS | THREE_MONTHS | SIX_MONTHS | ONE_YEAR | CUSTOM | NONE | null,
+  ownerId?: number,
+  controlIds?: number[] | null,
+  newArtifacts?: {
+    artifactName?: string | null,
+    artifactType: URL | S3_FILE | TICKET_PROVIDER | NONE | GOOGLE_DRIVE | ONE_DRIVE | BOX | DROPBOX | SHARE_POINT | TEST_RESULT,
+    fileKey?: string | null,
+    url?: string | null,
+    ticketUrl?: string | null,
+    filedAt: string | null
+  }[],
+  pastArtifacts?: number[] | null,
+  currentArtifacts?: number[] | null,
+  replaceArtifacts?: {
+    artifactName?: string | null,
+    artifactType: URL | S3_FILE | TICKET_PROVIDER | NONE | GOOGLE_DRIVE | ONE_DRIVE | BOX | DROPBOX | SHARE_POINT | TEST_RESULT,
+    fileKey?: string | null,
+    url?: string | null,
+    ticketUrl?: string | null,
+    filedAt: string | null,
+    existingArtifactId: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `implementationGuidance` | `string \| null` | Yes | — |
+| `evidenceTemplateCode` | `string \| null` | Yes | — |
+| `renewalDate` | `string \| null` | Yes | — |
+| `renewalScheduleType` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `artifactsRequested` | `number \| string` | Yes | — |
+| `artifactsCreated` | `number \| string` | Yes | — |
+| `controls` | `object[]` | Yes | — |
+| `linkedWorkspaces` | `object[]` | Yes | — |
+| `artifacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="linkedWorkspaces full type">
+
+```text
+{
+  id: number | string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+{
+  id: number | string,
+  source: string,
+  artifactName: string | null,
+  type: string,
+  artifactVersion: number | string,
+  filedAt: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEvidenceArtifact
+
+`evidence.updateEvidenceArtifact`
+
+Update Evidence Artifact
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.evidence.updateEvidenceArtifact({
+	workspaceId: 1,
+	evidenceId: 1,
+	artifactId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `evidenceId` | `number` | Yes | — |
+| `artifactId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  artifactName?: string | null,
+  filedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `artifactName` | `string \| null` | Yes | — |
+| `extension` | `string \| null` | Yes | — |
+| `artifactVersion` | `number \| string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `artifactSafeBasesyncStatus` | `string \| null` | No | — |
+| `artifactType` | `string` | Yes | — |
+| `filedAt` | `string \| null` | Yes | — |
+| `archivedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+
+
+
+---
+
+## uploadArtifactFile
+
+`evidence.uploadArtifactFile`
+
+Upload Evidence Artifact File
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.evidence.uploadArtifactFile({
+	workspaceId: 1,
+	body: {
+		file: { fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file?: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  },
+  base64File?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileKey` | `string` | Yes | — |
+| `originalFilename` | `string` | Yes | — |
+| `mimeType` | `string` | Yes | — |
+| `fileSize` | `number \| string` | Yes | — |
 
 
 

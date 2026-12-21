@@ -1,13 +1,155 @@
 ---
 title: "Drata API: Tasks"
 sidebarTitle: "Tasks"
-description: "Drata API reference for Tasks: 2 `drata.api.*` operations with input and output types."
+description: "Drata API reference for Tasks: 5 `drata.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createTask
+
+`tasks.createTask`
+
+Create Task
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.tasks.createTask({
+	workspaceId: 1,
+	body: { dueDate: '2026-01-01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  configurationId?: number,
+  title?: string,
+  description?: string,
+  dueDate: string,
+  assigneeId?: number,
+  taskType?: POLICY_RENEWALS | EVIDENCE | VENDOR | EXTERNAL_EVIDENCE | REPORT | GENERAL | CONTROL | RISK | CONTROL_APPROVALS | POLICY_APPROVALS,
+  controlIds?: number[],
+  riskIds?: number[],
+  policyIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `taskType` | `string` | Yes | — |
+| `dueDate` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `assigneeId` | `number \| string \| null` | Yes | — |
+| `createdById` | `number \| string \| null` | Yes | — |
+| `isRecurring` | `boolean` | Yes | — |
+| `assignee` | `object \| null` | No | — |
+| `createdBy` | `object \| null` | No | — |
+| `controls` | `object \| null` | No | — |
+| `risks` | `object \| null` | No | — |
+| `policies` | `object \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignee full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  data: any[][],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="risks full type">
+
+```text
+{
+  data: any[][],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  data: any[][],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type: string,
+  interval: number | string,
+  start: string,
+  end: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## get
 
@@ -200,6 +342,284 @@ await corsair.drata.api.tasks.list({ workspaceId: 1, size: 1 });
   cursor: string | null,
   totalCount?: number | string | null
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## performTaskAction
+
+`tasks.performTaskAction`
+
+Perform Task Action
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.tasks.performTaskAction({
+	workspaceId: 1,
+	taskId: 1,
+	body: { action: 'complete' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `taskId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: complete | uncomplete
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `taskType` | `string` | Yes | — |
+| `dueDate` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `assigneeId` | `number \| string \| null` | Yes | — |
+| `createdById` | `number \| string \| null` | Yes | — |
+| `isRecurring` | `boolean` | Yes | — |
+| `assignee` | `object \| null` | No | — |
+| `createdBy` | `object \| null` | No | — |
+| `controls` | `object \| null` | No | — |
+| `risks` | `object \| null` | No | — |
+| `policies` | `object \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignee full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  data: any[][],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="risks full type">
+
+```text
+{
+  data: any[][],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  data: any[][],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type: string,
+  interval: number | string,
+  start: string,
+  end: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTask
+
+`tasks.updateTask`
+
+Update Task
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.tasks.updateTask({
+	workspaceId: 1,
+	taskId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `taskId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  description?: string | null,
+  dueDate?: string,
+  assigneeId?: number | null,
+  controlIds?: number[],
+  riskIds?: number[],
+  policyIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `taskType` | `string` | Yes | — |
+| `dueDate` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `assigneeId` | `number \| string \| null` | Yes | — |
+| `createdById` | `number \| string \| null` | Yes | — |
+| `isRecurring` | `boolean` | Yes | — |
+| `assignee` | `object \| null` | No | — |
+| `createdBy` | `object \| null` | No | — |
+| `controls` | `object \| null` | No | — |
+| `risks` | `object \| null` | No | — |
+| `policies` | `object \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignee full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  data: any[][],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="risks full type">
+
+```text
+{
+  data: any[][],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  data: any[][],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type: string,
+  interval: number | string,
+  start: string,
+  end: string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

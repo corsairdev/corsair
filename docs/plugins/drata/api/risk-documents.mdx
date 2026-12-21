@@ -1,13 +1,75 @@
 ---
 title: "Drata API: Risk Documents"
 sidebarTitle: "Risk Documents"
-description: "Drata API reference for Risk Documents: 1 `drata.api.*` operation with input and output types."
+description: "Drata API reference for Risk Documents: 4 `drata.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## deleteRiskDocument
+
+`riskDocuments.deleteRiskDocument`
+
+Delete Risk Document
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.riskDocuments.deleteRiskDocument({ riskRegisterId: 1, riskId: 1, documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `riskRegisterId` | `number` | Yes | — |
+| `riskId` | `number \| string` | Yes | — |
+| `documentId` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getRiskDocument
+
+`riskDocuments.getRiskDocument`
+
+Get Risk Document
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.riskDocuments.getRiskDocument({ riskRegisterId: 1, riskId: 1, documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `riskRegisterId` | `number` | Yes | — |
+| `riskId` | `number \| string` | Yes | — |
+| `documentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `downloadUrl` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+
+
+
+---
 
 ## list
 
@@ -62,6 +124,73 @@ await corsair.drata.api.riskDocuments.list({ riskRegisterId: 1, riskId: 1, size:
   cursor: string | null,
   totalCount?: number | string | null
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadRiskDocuments
+
+`riskDocuments.uploadRiskDocuments`
+
+Upload Risk Documents
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.riskDocuments.uploadRiskDocuments({
+	riskRegisterId: 1,
+	riskId: 1,
+	body: {
+		files: [{ fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `riskRegisterId` | `number` | Yes | — |
+| `riskId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  files: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  downloadUrl: string | null,
+  createdAt: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>

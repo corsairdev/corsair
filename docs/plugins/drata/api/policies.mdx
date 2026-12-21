@@ -1,13 +1,409 @@
 ---
 title: "Drata API: Policies"
 sidebarTitle: "Policies"
-description: "Drata API reference for Policies: 6 `drata.api.*` operations with input and output types."
+description: "Drata API reference for Policies: 15 `drata.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## addPolicyApprovalConfiguration
+
+`policies.addPolicyApprovalConfiguration`
+
+Add Review Group Configuration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.policies.addPolicyApprovalConfiguration({
+	policyId: 1,
+	body: {
+		name: 'example',
+		userIds: [1],
+		consensusRule: 'ALL',
+		timeline: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  userIds: number[],
+  consensusRule: ALL | ONE_OF,
+  timeline: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `tier` | `number \| string` | Yes | — |
+| `consensusRule` | `string` | Yes | — |
+| `timeline` | `number \| string` | Yes | — |
+| `approvers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="approvers full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assignPolicyOwner
+
+`policies.assignPolicyOwner`
+
+Assign Policy Owner
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.policies.assignPolicyOwner({
+	policyId: 1,
+	body: { userId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  userId: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## createPolicy
+
+`policies.createPolicy`
+
+Create Policy
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.policies.createPolicy({
+	body: {
+		name: 'example',
+		ownerId: 1,
+		sourceType: 'UPLOADED',
+		renewalDate: '2026-01-01',
+		description: 'example',
+		file: { fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  ownerId: number,
+  sourceType: UPLOADED | EXTERNAL,
+  renewalDate: string,
+  description: string,
+  disclaimer?: string,
+  externalFileId?: number,
+  fileName?: string,
+  file?: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  },
+  requiresAcknowledgement?: boolean,
+  assignedTo?: ALL | GROUP | NONE,
+  groupIds?: number[],
+  customFields?: {
+    id?: number,
+    name?: string,
+    value: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `ownerId` | `number \| string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `requiresAcknowledgement` | `boolean` | Yes | — |
+| `assignedTo` | `string \| null` | Yes | — |
+| `renewalDate` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `latestVersion` | `object` | Yes | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="latestVersion full type">
+
+```text
+{
+  id: number | string,
+  version: number | string,
+  subVersion: number | string,
+  status: string,
+  sourceType: string,
+  externalFileId: number | string | null,
+  fileName: string | null,
+  createdAt: string
+}
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: number | string,
+  name: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPolicyVersion
+
+`policies.createPolicyVersion`
+
+Create Policy Version
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.policies.createPolicyVersion({
+	policyId: 1,
+	body: {
+		sourceType: 'UPLOADED',
+		ownerId: 1,
+		isMaterialChange: true,
+		renewalDate: '2026-01-01',
+		file: { fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceType: UPLOADED | EXTERNAL,
+  ownerId: number,
+  isMaterialChange: boolean,
+  requiresApproval?: boolean,
+  renewalDate: string,
+  externalFileId?: number,
+  fileName?: string,
+  description?: string,
+  changeSummary?: string,
+  changesExplanation?: string,
+  requiresAcknowledgement?: boolean,
+  file?: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `approvedAt` | `string \| null` | Yes | — |
+| `changeSummary` | `string \| null` | Yes | — |
+| `changesExplanation` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `current` | `boolean` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `policyVersionStatus` | `string \| null` | Yes | — |
+| `publishedAt` | `string \| null` | Yes | — |
+| `renewalDate` | `string` | Yes | — |
+| `subVersion` | `number \| string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `gracePeriodSlas` | `object[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `p3MatrixSlas` | `object[] \| null` | No | — |
+| `policy` | `object \| null` | No | — |
+| `requiresAcknowledgment` | `boolean \| null` | No | — |
+| `weekTimeFrameSlas` | `object[] \| null` | No | — |
+| `downloadUrl` | `string \| null` | No | — |
+| `downloadPdfUrl` | `string \| null` | No | — |
+| `languages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="gracePeriodSlas full type">
+
+```text
+{
+  id: number | string,
+  label: string,
+  gracePeriod: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="p3MatrixSlas full type">
+
+```text
+{
+  id: number | string,
+  label: string,
+  timeFrame: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  description: string,
+  createdAt: string,
+  updatedAt: string,
+  policyStatus: string,
+  renewalDate: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weekTimeFrameSlas full type">
+
+```text
+{
+  id: number | string,
+  timeFrame: string,
+  label: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+{
+  id: number | string,
+  language: string,
+  default: boolean,
+  hasFile: boolean,
+  hasPdf: boolean,
+  hasHtml: boolean,
+  originalFileName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## getApprovalConfiguration
 
@@ -528,6 +924,490 @@ await corsair.drata.api.policies.listPolicyVersions({ policyId: 1, size: 1 });
   cursor: string | null,
   totalCount?: number | string | null
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modifyPolicy
+
+`policies.modifyPolicy`
+
+Modify Policy
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.policies.modifyPolicy({
+	policyId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  disclaimer?: string | null,
+  renewalDate?: string,
+  renewalSchedule?: ONE_MONTH | TWO_MONTHS | THREE_MONTHS | SIX_MONTHS | ONE_YEAR,
+  assignedTo?: ALL | GROUP | NONE,
+  groupIds?: number[],
+  notifyGroups?: boolean,
+  controlIds?: number[],
+  customFields?: {
+    id?: number,
+    name?: string,
+    value: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `disclaimer` | `string \| null` | Yes | — |
+| `scope` | `string \| null` | No | — |
+| `notifyGroups` | `boolean` | Yes | — |
+| `status` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `currentVersionId` | `number \| string \| null` | Yes | — |
+| `version` | `string \| null` | Yes | — |
+| `subVersion` | `string \| null` | Yes | — |
+| `renewalDate` | `string \| null` | Yes | — |
+| `publishedAt` | `string \| null` | Yes | — |
+| `approvedAt` | `string \| null` | Yes | — |
+| `owner` | `object \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+| `controls` | `object[] \| null` | No | — |
+| `weekTimeFrameSlas` | `object[] \| null` | No | — |
+| `gracePeriodSlas` | `object[] \| null` | No | — |
+| `p3MatrixSlas` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  externalId: string,
+  source: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="weekTimeFrameSlas full type">
+
+```text
+{
+  id: number | string,
+  timeFrame: string,
+  label: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="gracePeriodSlas full type">
+
+```text
+{
+  id: number | string,
+  label: string,
+  gracePeriod: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="p3MatrixSlas full type">
+
+```text
+{
+  id: number | string,
+  label: string,
+  timeFrame: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: number | string,
+  name: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## performPolicyAction
+
+`policies.performPolicyAction`
+
+Perform Policy Action
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.policies.performPolicyAction({
+	policyId: 1,
+	body: { action: 'SubmitForApproval' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: SubmitForApproval | Approve | RequestChanges | OverrideApprove | Publish | Discard | ResetToTemplate,
+  reason?: string,
+  overrideReason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `newStatus` | `string \| null` | No | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## removePolicyApprovalConfiguration
+
+`policies.removePolicyApprovalConfiguration`
+
+Remove Review Group Configuration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.policies.removePolicyApprovalConfiguration({ policyId: 1, approvalConfigurationTier: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `number` | Yes | — |
+| `approvalConfigurationTier` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replacePolicyVersionFile
+
+`policies.replacePolicyVersionFile`
+
+Replace Policy Version File
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.policies.replacePolicyVersionFile({
+	policyId: 1,
+	policyVersionId: 1,
+	body: {
+		file: { fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `number` | Yes | — |
+| `policyVersionId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  language?: en-US | es-LA | de-DE | fr-FR | it-IT | nl | af-ZA | sq-AL | ar-SA | hy-AM | as-IN | az-AZ | eu-ES | bn-BD | bs-BA | bg-BG | my-MM | ca-ES | ceb-PH | zh-CN | zh-TW | hr-HR | cs-CZ | da-DK | et-EE | fi-FI | ff-SN | gl-ES | ka-GE | el-GR | gu-IN | ht-HT | ha-NG | he-IL | hi-IN | hu-HU | is-IS | ig-NG | id-ID | ja-JP | jv-ID | kn-IN | kk-KZ | km-KH | ko-KR | ku-TR | ky-KG | lv-LV | lt-LT | mk-MK | mai-IN | mg-MG | ms-MY | ml-IN | mi-NZ | mr-IN | mn-MN | ne-NP | no-NO | om-ET | fa-IR | pl-PL | pt-PT | pa-IN | ro-RO | ru-RU | sr-RS | sn-ZW | sd-IN | si-LK | sk-SK | sl-SI | so-SO | su-ID | sw-KE | sv-SE | tl-PH | ta-IN | te-IN | th-TH | tr-TR | uk-UA | ur-PK | uz-UZ | vi-VN | cy-GB | wo-SN | xh-ZA | yo-NG | zu-ZA | xx-LS | en-XA,
+  file: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `approvedAt` | `string \| null` | Yes | — |
+| `changeSummary` | `string \| null` | Yes | — |
+| `changesExplanation` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `current` | `boolean` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `policyVersionStatus` | `string \| null` | Yes | — |
+| `publishedAt` | `string \| null` | Yes | — |
+| `renewalDate` | `string` | Yes | — |
+| `subVersion` | `number \| string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `gracePeriodSlas` | `object[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `p3MatrixSlas` | `object[] \| null` | No | — |
+| `policy` | `object \| null` | No | — |
+| `requiresAcknowledgment` | `boolean \| null` | No | — |
+| `weekTimeFrameSlas` | `object[] \| null` | No | — |
+| `downloadUrl` | `string \| null` | No | — |
+| `downloadPdfUrl` | `string \| null` | No | — |
+| `languages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="gracePeriodSlas full type">
+
+```text
+{
+  id: number | string,
+  label: string,
+  gracePeriod: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="p3MatrixSlas full type">
+
+```text
+{
+  id: number | string,
+  label: string,
+  timeFrame: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  description: string,
+  createdAt: string,
+  updatedAt: string,
+  policyStatus: string,
+  renewalDate: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weekTimeFrameSlas full type">
+
+```text
+{
+  id: number | string,
+  timeFrame: string,
+  label: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+{
+  id: number | string,
+  language: string,
+  default: boolean,
+  hasFile: boolean,
+  hasPdf: boolean,
+  hasHtml: boolean,
+  originalFileName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePolicyApprovalConfiguration
+
+`policies.updatePolicyApprovalConfiguration`
+
+Update Review Group Configuration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.policies.updatePolicyApprovalConfiguration({
+	policyId: 1,
+	approvalConfigurationTier: 1,
+	body: {
+		name: 'example',
+		userIds: [1],
+		consensusRule: 'ALL',
+		timeline: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `number` | Yes | — |
+| `approvalConfigurationTier` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  userIds: number[],
+  consensusRule: ALL | ONE_OF,
+  timeline: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `tier` | `number \| string` | Yes | — |
+| `consensusRule` | `string` | Yes | — |
+| `timeline` | `number \| string` | Yes | — |
+| `approvers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="approvers full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>

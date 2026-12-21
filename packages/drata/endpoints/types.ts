@@ -6,11 +6,31 @@ const pathId = z
 	.trim()
 	.min(1)
 	.max(512)
-	.refine((s) => s !== '.' && s !== '..' && !/[\\/?#%\u0000-\u001f]/.test(s));
+	.refine(
+		(s) => s !== '.' && s !== '..' && !/[\\/\u0000-\u001f\u007f]/.test(s),
+	);
 const numeric = z.union([
 	z.number(),
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
+
+const binaryFile = z.strictObject({
+	fileName: z
+		.string()
+		.min(1)
+		.max(255)
+		.regex(/^[^\r\n/\\]+$/),
+	contentType: z.string().regex(/^[\w.+-]+\/[\w.+-]+$/),
+	contentBase64: z
+		.string()
+		.min(4)
+		.max(32 * 1024 * 1024)
+		.base64(),
+});
+const download = z.object({
+	contentBase64: z.string().min(1),
+	contentType: z.string(),
+});
 
 export const drataEndpointInputSchemas = {
 	'accessReview.listApplications': z.strictObject({
@@ -4481,6 +4501,2934 @@ export const drataEndpointInputSchemas = {
 		includeTotalCount: z.boolean().optional(),
 		'expand[]': z.array(z.enum(['frameworks', 'personnelScope'])).optional(),
 	}),
+	'customConnections.listCustomConnections': z.strictObject({
+		cursor: z.string().min(1).optional(),
+		size: z.number().min(1).max(500).optional(),
+		sort: z.enum(['createdAt', 'updatedAt']).optional(),
+		sortDir: z.enum(['ASC', 'DESC']).optional(),
+		includeTotalCount: z.boolean().optional(),
+		'expand[]': z
+			.array(z.enum(['createdByUser', 'customResources', 'workspaces']))
+			.optional(),
+		name: z.string().min(1).optional(),
+		workspaceId: z.number().optional(),
+	}),
+	'customConnections.createCustomConnection': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			providerTypes: z.array(z.enum(['CUSTOM', 'MDM', 'HRIS'])),
+			workspaceIds: z.array(z.number()).optional(),
+			schema: z.record(z.string(), z.unknown()),
+			sampleData: z.record(z.string(), z.unknown()),
+			description: z.string().min(1).optional().nullable(),
+			displayNameKey: z.string().min(1).optional(),
+		}),
+	}),
+	'customConnections.getCustomConnection': z.strictObject({
+		connectionId: z.number(),
+		'expand[]': z
+			.array(z.enum(['createdByUser', 'customResources', 'workspaces']))
+			.optional(),
+	}),
+	'customConnections.updateCustomConnection': z.strictObject({
+		connectionId: z.number(),
+		body: z.strictObject({
+			clientAlias: z.string().min(1).optional().nullable(),
+			description: z.string().min(1).optional(),
+		}),
+	}),
+	'customConnections.deleteCustomConnection': z.strictObject({
+		connectionId: z.number(),
+	}),
+	'customConnections.getCustomConnectionResourceAttributes': z.strictObject({
+		workspaceId: z.number(),
+		resourceId: z.union([z.number(), z.string().min(1)]),
+		connectionId: z.union([z.number(), z.string().min(1)]),
+	}),
+	'accessReview.createApplication': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			websiteUrl: z.string().min(1).optional(),
+			reviewersIds: z.array(z.number()),
+		}),
+	}),
+	'accessReview.updateApplication': z.strictObject({
+		applicationId: z.number(),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			websiteUrl: z.string().min(1).optional().nullable(),
+			reviewersIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'accessReview.deleteApplication': z.strictObject({
+		applicationId: z.number(),
+	}),
+	'accessReview.loadApplicationUsers': z.strictObject({
+		applicationId: z.number(),
+		body: z.strictObject({
+			identities: z.array(
+				z.strictObject({
+					identityId: z.string().min(1),
+					username: z.string().min(1),
+					email: z.string().min(1),
+					roles: z.array(z.string().min(1)).optional(),
+				}),
+			),
+		}),
+	}),
+	'accessReview.conductReview': z.strictObject({
+		body: z.strictObject({
+			startingDate: z.string().min(1),
+			endingDate: z.string().min(1),
+			applications: z.array(
+				z.strictObject({
+					applicationId: z.number(),
+					reviewersIds: z.array(z.number()),
+				}),
+			),
+		}),
+	}),
+	'accessReview.updatePeriodApplication': z.strictObject({
+		periodId: z.number(),
+		reviewAppId: z.number(),
+		body: z.strictObject({ reviewersIds: z.array(z.number()).optional() }),
+	}),
+	'accessReview.getPeriodEvidencePackage': z.strictObject({
+		periodId: z.number(),
+	}),
+	'accessReview.performPeriodApplicationAction': z.strictObject({
+		periodId: z.number(),
+		reviewAppId: z.number(),
+		body: z.strictObject({
+			action: z.enum(['complete']),
+			markUnreviewedUsersOutOfScope: z.boolean().optional(),
+		}),
+	}),
+	'accessReview.performPeriodAction': z.strictObject({
+		periodId: z.number(),
+		body: z.strictObject({ action: z.enum(['complete']) }),
+	}),
+	'agentReviews.initiateAgentReviewOnSecurityReview': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.record(z.string(), z.unknown()),
+	}),
+	'agentReviews.confirmAgentReviewCriteria': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.strictObject({
+			criterionIds: z
+				.array(z.number().min(1).max(1000000000))
+				.min(1)
+				.optional(),
+		}),
+	}),
+	'agentReviews.startAgentReviewAssessment': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.record(z.string(), z.unknown()),
+	}),
+	'agentReviews.stopAgentReviewAssessment': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.record(z.string(), z.unknown()),
+	}),
+	'agentReviews.generateAgentReviewFollowUpQuestionnaire': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.record(z.string(), z.unknown()),
+	}),
+	'agentReviews.requestAgentReviewObservationSuggestions': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.record(z.string(), z.unknown()),
+	}),
+	'agentReviews.sendAgentReviewFollowUpQuestionnaire': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.strictObject({
+			email: z.array(z.string().min(1)).min(1),
+			cc: z.array(z.string().min(1)).optional(),
+			bcc: z.array(z.string().min(1)).optional(),
+			emailSubject: z.string().min(1).optional(),
+			emailContent: z.string().min(1).optional(),
+		}),
+	}),
+	'agentReviews.finalizeAgentReview': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.strictObject({
+			decision: z.enum([
+				'PENDING',
+				'APPROVED',
+				'APPROVED_WITH_CONDITIONS',
+				'REJECTED',
+			]),
+			note: z.string().min(1).optional(),
+		}),
+	}),
+	'agentReviews.uploadAgentReviewDocuments': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.strictObject({
+			files: z.array(binaryFile).min(1),
+			type: z
+				.enum([
+					'COMPLIANCE_REPORT',
+					'COMPLIANCE_REPORT_REVIEW',
+					'BRIDGE_LETTER',
+					'UPLOADED_COMPLIANCE_REPORT_REVIEW',
+					'QUESTIONNAIRE_ATTACHMENT',
+					'SOC_DOCUMENT',
+					'QUESTIONNAIRE_REPORT',
+					'TRUST_CENTER_PAGE',
+				])
+				.optional(),
+		}),
+	}),
+	'agentReviews.collectAgentReviewPublicDocuments': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.record(z.string(), z.unknown()),
+	}),
+	'agentReviews.getAgentReviewAccessRequestRequirements': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+	}),
+	'agentReviews.requestAgentReviewTrustCenterAccess': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.strictObject({
+			fields: z.record(z.string(), z.unknown()).optional(),
+		}),
+	}),
+	'agentReviews.provideAgentReviewTrustCenterAccessLink': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.strictObject({ accessLink: z.string().min(1) }),
+	}),
+	'agentReviews.skipAgentReviewTrustCenterAccessRequest': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.record(z.string(), z.unknown()),
+	}),
+	'auditRequestControls.mapControls': z.strictObject({
+		workspaceId: z.number(),
+		auditId: pathId,
+		requestId: z.number(),
+		body: z.strictObject({ controlIds: z.array(z.number()).min(1) }),
+	}),
+	'auditRequestControls.unmapControls': z.strictObject({
+		workspaceId: z.number(),
+		auditId: pathId,
+		requestId: z.number(),
+		body: z.strictObject({ controlIds: z.array(z.number()).min(1) }),
+	}),
+	'auditRequestDcfSuggestions.decideDcfSuggestion': z.strictObject({
+		workspaceId: z.number(),
+		auditId: pathId,
+		requestId: z.number(),
+		suggestionId: z.number(),
+		body: z.strictObject({ action: z.enum(['ACCEPT', 'REJECT']) }),
+	}),
+	'auditRequestDcfSuggestions.acceptDcfSuggestions': z.strictObject({
+		workspaceId: z.number(),
+		auditId: pathId,
+		body: z.strictObject({
+			requestIds: z.array(z.number()).min(1).optional(),
+			allRequests: z.boolean().optional(),
+			confidenceLevels: z
+				.array(z.enum(['HIGH', 'MEDIUM', 'LOW']))
+				.min(1)
+				.optional(),
+		}),
+	}),
+	'auditRequestDcfSuggestions.generateDcfSuggestions': z.strictObject({
+		workspaceId: z.number(),
+		auditId: pathId,
+		body: z.strictObject({ requestIds: z.array(z.number()).min(1) }),
+	}),
+	'auditRequestEvidenceAnalysis.decideEvidenceAnalysis': z.strictObject({
+		workspaceId: z.number(),
+		auditId: pathId,
+		requestId: z.number(),
+		body: z.strictObject({
+			action: z.enum(['ACCEPT_AS_IS']),
+			reason: z.string().min(1).optional().nullable(),
+		}),
+	}),
+	'auditRequestEvidenceAnalysis.evaluateEvidence': z.strictObject({
+		workspaceId: z.number(),
+		auditId: pathId,
+		body: z.strictObject({
+			requestIds: z.array(z.number()).min(1),
+			replaceAcceptedResults: z.boolean().optional(),
+		}),
+	}),
+	'audits.createAudit': z.strictObject({
+		workspaceId: z.number(),
+		body: z.strictObject({
+			frameworkType: z.enum([
+				'SOC_2_TYPE_1',
+				'SOC_2_TYPE_2',
+				'ISO_27001',
+				'HIPAA',
+				'PCI',
+				'GDPR',
+				'SCF',
+				'NIST80053',
+				'NISTCSF',
+				'CMMC',
+				'NIST800171',
+				'MSSSPA',
+				'FFIEC',
+				'CCPA',
+				'ISO_27701',
+				'COBIT',
+				'SOX_ITGC',
+				'ISO_27001_2022',
+				'CCM',
+				'CYBER_ESSENTIALS',
+				'ISO_27017_2015',
+				'ISO_27018_2019',
+				'NISTAI',
+				'PCI4',
+				'FEDRAMP',
+				'NISTCSF2',
+				'NIS2',
+				'DORA',
+				'ISO_42001_2023',
+				'DRATA_ESSENTIALS',
+				'NIST800171R3',
+				'CIS8',
+				'CYBER_ESSENTIALS_32',
+				'FEDRAMP20X',
+				'HITRUST',
+				'MSSSPA11',
+				'ESSENTIAL_EIGHT',
+				'NYDFS',
+				'TISAX',
+				'ISO_27018_2025',
+				'CCPA2026',
+				'ISO_27701_2025',
+				'CPS230',
+				'CYFUN',
+				'AIUC_1',
+				'EU_CRA',
+				'AIUC_1_26Q3',
+				'AIUC_1_26Q4',
+				'ISO_27017_2026',
+				'CUSTOM',
+			]),
+			customFrameworkId: z.string().min(1).optional().nullable(),
+			startDate: z.string().min(1),
+			endDate: z.string().min(1),
+			auditType: z
+				.enum(['FULL_AUDIT', 'DOWNLOAD_ONLY_AUDIT'])
+				.optional()
+				.nullable(),
+			isInternalAudit: z.boolean().optional(),
+			config: z
+				.strictObject({
+					enablePreAuditPackage: z.boolean(),
+					includeControlMapping: z.boolean(),
+					includeConnections: z.boolean(),
+					includeVendors: z.boolean(),
+					includeAssets: z.boolean(),
+					includeEvidenceLibrary: z.boolean(),
+					includeInfrastructure: z.boolean(),
+					includeVersionControl: z.boolean(),
+					includeCompanyInfo: z.boolean(),
+					includeLinks: z.boolean(),
+					includePersonnel: z.boolean(),
+					includePolicies: z.boolean(),
+				})
+				.optional(),
+			connectionId: z.number().optional().nullable(),
+			externalEngagementId: z.string().min(1).optional().nullable(),
+		}),
+	}),
+	'assets.createAsset': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			description: z.string().min(1),
+			notes: z.string().min(1).optional(),
+			assetClassTypes: z.array(
+				z.enum([
+					'HARDWARE',
+					'POLICY',
+					'DOCUMENT',
+					'PERSONNEL',
+					'SOFTWARE',
+					'CODE',
+					'CONTAINER',
+					'COMPUTE',
+					'NETWORKING',
+					'DATABASE',
+					'STORAGE',
+				]),
+			),
+			assetType: z.enum(['PHYSICAL', 'VIRTUAL']),
+			ownerId: z.number(),
+			associatedId: z.string().min(1).optional(),
+			removedAt: z.string().min(1).optional(),
+			externalId: z.string().min(1).optional(),
+			externalOwnerId: z.string().min(1).optional(),
+			customFields: z
+				.array(
+					z.strictObject({
+						id: z.number().optional(),
+						name: z.string().min(1).optional(),
+						value: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'assets.updateAsset': z.strictObject({
+		assetId: z.number(),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			description: z.string().min(1).optional(),
+			notes: z.string().min(1).optional(),
+			ownerId: z.number().optional(),
+			assetClassTypes: z
+				.array(
+					z.enum([
+						'HARDWARE',
+						'POLICY',
+						'DOCUMENT',
+						'PERSONNEL',
+						'SOFTWARE',
+						'CODE',
+						'CONTAINER',
+						'COMPUTE',
+						'NETWORKING',
+						'DATABASE',
+						'STORAGE',
+					]),
+				)
+				.optional(),
+			assetType: z.enum(['PHYSICAL', 'VIRTUAL']).optional(),
+			customFields: z
+				.array(
+					z.strictObject({
+						id: z.number().optional(),
+						name: z.string().min(1).optional(),
+						value: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'assets.deleteAsset': z.strictObject({ assetId: z.number() }),
+	'backgroundChecks.createBackgroundCheck': z.strictObject({
+		body: z.strictObject({
+			userId: z.number(),
+			url: z.string().min(1),
+			filedAt: z.string().min(1),
+		}),
+	}),
+	'complianceCheckExclusions.bulkExcludePersonnel': z.strictObject({
+		workspaceId: z.number(),
+		body: z.strictObject({
+			targetIds: z.array(z.string().min(1)).min(1),
+			complianceCheckTypes: z.array(
+				z.enum([
+					'FULL_COMPLIANCE',
+					'ACCEPTED_POLICIES',
+					'IDENTITY_MFA',
+					'BG_CHECK',
+					'AGENT_INSTALLED',
+					'PASSWORD_MANAGER',
+					'HDD_ENCRYPTION',
+					'ANTIVIRUS',
+					'AUTO_UPDATES',
+					'LOCK_SCREEN',
+					'SECURITY_TRAINING',
+					'LOCATION_SERVICES',
+					'HIPAA_TRAINING',
+					'OFFBOARDING',
+					'NIST_AI_TRAINING',
+				]),
+			),
+			reason: z.string().min(1),
+			startDate: z.string().min(1),
+			endDate: z.string().min(1).optional().nullable(),
+		}),
+	}),
+	'complianceCheckExclusions.bulkDeleteExclusions': z.strictObject({
+		workspaceId: z.number(),
+		body: z.strictObject({
+			targetIds: z.array(z.string().min(1)).min(1),
+			complianceCheckTypes: z.array(
+				z.enum([
+					'FULL_COMPLIANCE',
+					'ACCEPTED_POLICIES',
+					'IDENTITY_MFA',
+					'BG_CHECK',
+					'AGENT_INSTALLED',
+					'PASSWORD_MANAGER',
+					'HDD_ENCRYPTION',
+					'ANTIVIRUS',
+					'AUTO_UPDATES',
+					'LOCK_SCREEN',
+					'SECURITY_TRAINING',
+					'LOCATION_SERVICES',
+					'HIPAA_TRAINING',
+					'OFFBOARDING',
+					'NIST_AI_TRAINING',
+				]),
+			),
+		}),
+	}),
+	'controlNotes.createControlNote': z.strictObject({
+		workspaceId: z.number(),
+		controlId: z.number(),
+		body: z.strictObject({ comment: z.string().min(1) }),
+	}),
+	'controlNotes.updateNote': z.strictObject({
+		workspaceId: z.number(),
+		controlId: z.number(),
+		noteId: pathId,
+		body: z.strictObject({ comment: z.string().min(1) }),
+	}),
+	'controlNotes.deleteNote': z.strictObject({
+		workspaceId: z.number(),
+		controlId: z.number(),
+		noteId: pathId,
+	}),
+	'controlTickets.createControlTicket': z.strictObject({
+		workspaceId: z.number(),
+		controlId: z.number(),
+		body: z.strictObject({
+			connectionId: z.number(),
+			projectId: z.string().min(1).optional(),
+			issueTypeId: z.string().min(1).optional(),
+			listId: z.string().min(1).optional(),
+			teamId: z.string().min(1).optional(),
+			fields: z.array(
+				z.strictObject({
+					field: z.string().min(1),
+					type: z.enum([
+						'datetime',
+						'date',
+						'label',
+						'labels',
+						'user',
+						'priority',
+						'string',
+						'text',
+						'textarea',
+						'number',
+						'boolean',
+						'array',
+						'multiple',
+						'multiselect',
+						'option',
+						'dropdown',
+					]),
+					value: z.string().min(1),
+				}),
+			),
+			useRichContent: z.boolean().optional(),
+		}),
+	}),
+	'controlTickets.linkControlTicket': z.strictObject({
+		workspaceId: z.number(),
+		controlId: z.number(),
+		body: z.strictObject({ ticketUrl: z.string().min(1) }),
+	}),
+	'controlTickets.unlinkControlTicket': z.strictObject({
+		workspaceId: z.number(),
+		controlId: z.number(),
+		ticketId: z.number(),
+	}),
+	'controlOwners.createControlOwner': z.strictObject({
+		workspaceId: z.number(),
+		controlId: z.number(),
+		body: z.strictObject({ ownerId: z.number() }),
+	}),
+	'controlOwners.modifyControlOwners': z.strictObject({
+		workspaceId: z.number(),
+		controlId: z.number(),
+		body: z.strictObject({ ownerUserIds: z.array(z.number()) }),
+	}),
+	'controlOwners.deleteControlOwner': z.strictObject({
+		workspaceId: z.number(),
+		controlId: z.number(),
+		ownerId: z.number(),
+	}),
+	'controls.createControl': z.strictObject({
+		workspaceId: z.number(),
+		body: z.strictObject({
+			question: z.string().min(1).optional(),
+			activity: z.string().min(1).optional(),
+			reportIds: z.array(z.number()).optional(),
+			policyIds: z.array(z.number()).optional(),
+			requirementIds: z.array(z.number()).optional(),
+			ownersIds: z.array(z.number()).optional(),
+			testIds: z.array(z.number()).optional(),
+			customFields: z
+				.array(
+					z.strictObject({
+						id: z.number().optional(),
+						name: z.string().min(1).optional(),
+						value: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+			name: z.string().min(1),
+			description: z.string().min(1),
+			code: z.string().min(1),
+			externalEvidence: z.array(binaryFile).min(1).optional(),
+			externalEvidenceMetadata: z.string().min(1),
+			base64Files: z.string().min(1),
+		}),
+	}),
+	'controls.modifyControl': z.strictObject({
+		workspaceId: z.number(),
+		controlId: z.union([z.number(), z.string().min(1)]),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			description: z.string().min(1).optional(),
+			question: z.string().min(1).optional(),
+			code: z.string().min(1).optional(),
+			activity: z.string().min(1).optional(),
+			reportIds: z.array(z.number()).optional(),
+			policyIds: z.array(z.number()).optional(),
+			requirementIds: z.array(z.number()).optional(),
+			ownersIds: z.array(z.number()).optional(),
+			testIds: z.array(z.number()).optional(),
+			customFields: z
+				.array(
+					z.strictObject({
+						id: z.number().optional(),
+						name: z.string().min(1).optional(),
+						value: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'controls.resetControlRequirementMappings': z.strictObject({
+		workspaceId: z.number(),
+		body: z.strictObject({ controlIds: z.array(z.number()) }),
+	}),
+	'controls.performControlAction': z.strictObject({
+		workspaceId: z.number(),
+		controlId: z.number(),
+		body: z.strictObject({
+			action: z.enum(['markInScope', 'markOutOfScope']),
+			rationale: z.string().min(1).optional(),
+		}),
+	}),
+	'customDataRecords.listCustomDataRecords': z.strictObject({
+		connectionId: z.number(),
+		resourceId: z.number(),
+		cursor: z.string().min(1).optional(),
+		size: z.number().min(1).max(500).optional(),
+		sort: z.enum(['createdAt', 'updatedAt']).optional(),
+		sortDir: z.enum(['ASC', 'DESC']).optional(),
+		includeTotalCount: z.boolean().optional(),
+		sessionId: z.string().min(1).optional(),
+	}),
+	'customDataRecords.createCustomData': z.strictObject({
+		resourceId: z.union([z.number(), z.string().min(1)]),
+		connectionId: z.union([z.number(), z.string().min(1)]),
+		body: z.strictObject({
+			data: z.union([
+				z.array(z.record(z.string(), z.unknown())),
+				z.record(z.string(), z.unknown()),
+			]),
+		}),
+	}),
+	'customDataRecords.listSessions': z.strictObject({
+		connectionId: z.number(),
+		resourceId: z.number(),
+		cursor: z.string().min(1).optional(),
+		size: z.number().min(1).max(500).optional(),
+		sort: z.enum(['createdAt', 'updatedAt']).optional(),
+		sortDir: z.enum(['ASC', 'DESC']).optional(),
+		includeTotalCount: z.boolean().optional(),
+		status: z
+			.enum(['IN_PROGRESS', 'ACTIVE', 'CANCELED', 'ARCHIVED'])
+			.optional(),
+	}),
+	'customDataRecords.uploadSessionRecords': z.strictObject({
+		connectionId: z.number(),
+		resourceId: z.number(),
+		sessionId: pathId,
+		body: z.strictObject({
+			data: z.union([
+				z.array(z.record(z.string(), z.unknown())),
+				z.record(z.string(), z.unknown()),
+			]),
+		}),
+	}),
+	'customDataRecords.performSessionAction': z.strictObject({
+		connectionId: z.number(),
+		resourceId: z.number(),
+		sessionId: pathId,
+		body: z.strictObject({ action: z.enum(['complete', 'cancel']) }),
+	}),
+	'customDataRecords.updateCustomData': z.strictObject({
+		connectionId: z.number(),
+		resourceId: z.number(),
+		recordId: pathId,
+		body: z.strictObject({ data: z.record(z.string(), z.unknown()) }),
+	}),
+	'customDataRecords.deleteCustomData': z.strictObject({
+		connectionId: z.number(),
+		resourceId: z.number(),
+		recordId: pathId,
+	}),
+	'customFieldDefinitions.createCustomFieldDefinition': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			description: z.string().min(1).optional().nullable(),
+			fieldType: z.enum([
+				'TEXT',
+				'NUMBER',
+				'CURRENCY',
+				'OPTIONS',
+				'OPTIONS_NUMERIC',
+				'LONG_TEXT',
+				'URL',
+				'DATE',
+			]),
+			isHidden: z.boolean(),
+			isRequired: z.boolean(),
+			location: z
+				.array(
+					z.strictObject({
+						entity: z.enum([
+							'RISK',
+							'CONTROL',
+							'ASSET',
+							'PERSONNEL',
+							'VENDOR',
+							'FRAMEWORK_REQUIREMENTS',
+							'POLICY',
+							'EVIDENCE',
+						]),
+						section: z.enum([
+							'RISK_DETAILS',
+							'RISK_ASSESSMENT',
+							'RISK_TREATMENT',
+							'CONTROL_INFO',
+							'ASSET_DETAILS',
+							'PERSONNEL_DETAILS',
+							'VENDOR_DETAILS',
+							'VENDOR_INTERNAL_DETAILS',
+							'CUSTOM_FIELDS_DETAILS',
+							'REQUIREMENT_OVERVIEW',
+							'POLICY_DETAILS',
+							'EVIDENCE_DETAILS',
+						]),
+						frameworkIds: z.array(z.number()).optional().nullable(),
+						frameworkTags: z
+							.array(
+								z.enum([
+									'NONE',
+									'SOC_2',
+									'ISO27001',
+									'CCPA',
+									'GDPR',
+									'HIPAA',
+									'PCI',
+									'SCF',
+									'NIST80053',
+									'NISTCSF',
+									'CMMC',
+									'NIST800171',
+									'MSSSPA',
+									'FFIEC',
+									'ISO27701',
+									'COBIT',
+									'SOX_ITGC',
+									'ISO270012022',
+									'CCM',
+									'CYBER_ESSENTIALS',
+									'ISO270172015',
+									'ISO270182019',
+									'FEDRAMP',
+									'NISTAI',
+									'PCI4',
+									'NISTCSF2',
+									'NIS2',
+									'DORA',
+									'ISO420012023',
+									'DRATA_ESSENTIALS',
+									'NIST800171R3',
+									'CIS8',
+									'CYBER_ESSENTIALS_32',
+									'FEDRAMP20X',
+									'HITRUST',
+									'MSSSPA11',
+									'ESSENTIAL_EIGHT',
+									'NYDFS',
+									'TISAX',
+									'ISO270182025',
+									'CCPA2026',
+									'ISO277012025',
+									'CPS230',
+									'CYFUN',
+									'AIUC_1',
+									'EU_CRA',
+									'AIUC_1_26Q3',
+									'AIUC_1_26Q4',
+									'ISO270172026',
+									'CUSTOM',
+									'ALL',
+								]),
+							)
+							.optional()
+							.nullable(),
+					}),
+				)
+				.optional()
+				.nullable(),
+			options: z
+				.array(
+					z.strictObject({
+						value: z.string().min(1),
+						position: z.number(),
+						isHidden: z.boolean(),
+					}),
+				)
+				.min(1)
+				.optional()
+				.nullable(),
+			numericOptions: z
+				.array(
+					z.strictObject({
+						value: z.number().min(-1000000000).max(1000000000),
+						position: z.number(),
+						isHidden: z.boolean(),
+					}),
+				)
+				.min(1)
+				.optional()
+				.nullable(),
+			currency: z
+				.strictObject({
+					code: z.enum([
+						'BWP',
+						'CAD',
+						'CHF',
+						'CLP',
+						'CNY',
+						'COP',
+						'CRC',
+						'CZK',
+						'DKK',
+						'DOP',
+						'EEK',
+						'EUR',
+						'GBP',
+						'GHS',
+						'GTQ',
+						'HKD',
+						'HRK',
+						'HUF',
+						'IDR',
+						'ILS',
+						'IMP',
+						'INR',
+						'ISK',
+						'JPY',
+						'KES',
+						'KRW',
+						'KYD',
+						'LKR',
+						'LUF',
+						'LVL',
+						'MTL',
+						'MUR',
+						'MXN',
+						'MYR',
+						'NGN',
+						'NOK',
+						'NZD',
+						'PAB',
+						'PEN',
+						'PHP',
+						'PLN',
+						'RON',
+						'RUB',
+						'SEK',
+						'SGD',
+						'SOS',
+						'TOP',
+						'TRY',
+						'UAH',
+						'USD',
+						'UYU',
+						'ZAR',
+					]),
+				})
+				.optional()
+				.nullable(),
+		}),
+	}),
+	'customHrisUserIdentities.listCustomHrisUserIdentities': z.strictObject({
+		connectionId: z.number(),
+		cursor: z.string().min(1).optional(),
+		size: z.number().min(1).max(500).optional(),
+		sort: z.enum(['createdAt', 'updatedAt']).optional(),
+		sortDir: z.enum(['ASC', 'DESC']).optional(),
+		includeTotalCount: z.boolean().optional(),
+	}),
+	'customHrisUserIdentities.createCustomHrisUserIdentities': z.strictObject({
+		connectionId: z.number(),
+		body: z
+			.array(
+				z.strictObject({
+					identityId: z.string().min(1),
+					email: z.string().min(1).optional().nullable(),
+					secondaryEmail: z.string().min(1).optional().nullable(),
+					firstName: z.string().min(1).optional().nullable(),
+					lastName: z.string().min(1).optional().nullable(),
+					jobTitle: z.string().min(1).optional().nullable(),
+					managerId: z.string().min(1).optional().nullable(),
+					managerName: z.string().min(1).optional().nullable(),
+					startedAt: z.string().min(1).optional().nullable(),
+					separatedAt: z.string().min(1).optional().nullable(),
+					isContractor: z.boolean().optional().nullable(),
+				}),
+			)
+			.min(1),
+	}),
+	'customHrisUserIdentities.getCustomHrisUserIdentity': z.strictObject({
+		connectionId: z.number(),
+		userIdentityId: z.union([z.number(), z.string().min(1)]),
+	}),
+	'customHrisUserIdentities.deleteCustomHrisUserIdentity': z.strictObject({
+		connectionId: z.number(),
+		userIdentityId: z.union([z.number(), z.string().min(1)]),
+	}),
+	'deviceDocuments.uploadDocumentForDevice': z.strictObject({
+		deviceId: z.number(),
+		body: z.strictObject({
+			type: z.enum([
+				'PASSWORD_MANAGER_EVIDENCE',
+				'AUTO_UPDATES_EVIDENCE',
+				'HARD_DRIVE_ENCRYPTION_EVIDENCE',
+				'ANTIVIRUS_EVIDENCE',
+				'LOCK_SCREEN_EVIDENCE',
+			]),
+			file: binaryFile.optional(),
+			base64File: z.string().min(1).optional(),
+		}),
+	}),
+	'deviceDocuments.getDeviceDocument': z.strictObject({
+		deviceId: z.number(),
+		documentId: z.number(),
+		'expand[]': z.array(z.enum(['downloadUrl'])).optional(),
+	}),
+	'deviceDocuments.deleteDeviceDocument': z.strictObject({
+		deviceId: z.number(),
+		documentId: z.number(),
+	}),
+	'devices.getDevicesForCustomConnection': z.strictObject({
+		connectionId: z.number(),
+		cursor: z.string().min(1).optional(),
+		size: z.number().min(1).max(500).optional(),
+		sort: z.enum(['createdAt', 'updatedAt']).optional(),
+		sortDir: z.enum(['ASC', 'DESC']).optional(),
+		includeTotalCount: z.boolean().optional(),
+		externalId: z.string().min(1).optional(),
+		'expand[]': z
+			.array(z.enum(['asset', 'complianceChecks', 'documents', 'identifiers']))
+			.optional(),
+		macAddress: z.string().min(1).optional(),
+		serialNumber: z.string().min(1).optional(),
+		personnelId: z.number().optional(),
+	}),
+	'devices.createDeviceForCustomConnection': z.strictObject({
+		connectionId: z.number(),
+		body: z.strictObject({
+			personnelId: z.union([z.number(), z.string().min(1)]),
+			alias: z.string().min(1).optional(),
+			antivirusEnabled: z.boolean().optional().nullable(),
+			antivirusExplanation: z.record(z.string(), z.unknown()).optional(),
+			appList: z
+				.array(
+					z.strictObject({
+						name: z.string().min(1),
+						version: z.string().min(1),
+						description: z.string().min(1).optional().nullable(),
+					}),
+				)
+				.optional(),
+			autoUpdateEnabled: z.boolean().optional().nullable(),
+			autoUpdateExplanation: z.record(z.string(), z.unknown()).optional(),
+			browserExtensions: z
+				.array(
+					z.strictObject({
+						name: z.string().min(1),
+						version: z.string().min(1),
+						description: z.string().min(1).optional().nullable(),
+					}),
+				)
+				.optional(),
+			externalId: z.string().min(1).optional(),
+			firewallEnabled: z.boolean().optional().nullable(),
+			firewallExplanation: z.record(z.string(), z.unknown()).optional(),
+			passwordManagerEnabled: z.boolean().optional().nullable(),
+			encryptionEnabled: z.boolean().optional().nullable(),
+			encryptionExplanation: z.record(z.string(), z.unknown()).optional(),
+			model: z.string().min(1).optional(),
+			serialNumber: z.string().min(1).optional(),
+			macAddress: z.string().min(1).optional().nullable(),
+			passwordManagerExplanation: z.record(z.string(), z.unknown()).optional(),
+			platformName: z.enum(['MACOS', 'WINDOWS', 'LINUX', 'UNIX', 'ANDROID']),
+			platformVersion: z.string().min(1),
+			screenLockEnabled: z.boolean().optional().nullable(),
+			screenLockExplanation: z.record(z.string(), z.unknown()).optional(),
+			screenLockTime: z.number().optional(),
+			windowsServices: z
+				.array(
+					z.strictObject({
+						description: z.string().min(1),
+						name: z.string().min(1),
+						startType: z.string().min(1),
+						status: z.string().min(1),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'devices.deleteDeviceFromCustomConnection': z.strictObject({
+		connectionId: z.number(),
+		deviceId: z.number(),
+	}),
+	'events.createEventDownloadJob': z.strictObject({ eventId: pathId }),
+	'events.getEventDownloadJobStatus': z.strictObject({
+		eventId: pathId,
+		jobId: pathId,
+	}),
+	'evidenceLibrary.createEvidenceLibrary': z.strictObject({
+		workspaceId: z.number().min(1),
+		body: z.strictObject({
+			name: z.string().min(1),
+			base64File: z.string().min(1).optional(),
+			controlIds: z.array(z.number()).optional(),
+			description: z.string().min(1).optional(),
+			filedAt: z.string().min(1).optional(),
+			file: binaryFile.optional(),
+			fileKey: z.string().min(1).optional(),
+			implementationGuidance: z.string().min(1).optional(),
+			ownerId: z.number().optional(),
+			renewalDate: z.string().min(1).optional(),
+			renewalScheduleType: z
+				.enum([
+					'ONE_MONTH',
+					'TWO_MONTHS',
+					'THREE_MONTHS',
+					'SIX_MONTHS',
+					'ONE_YEAR',
+					'CUSTOM',
+					'NONE',
+				])
+				.optional(),
+			ticketUrl: z.string().min(1).optional(),
+			url: z.string().min(1).optional(),
+		}),
+	}),
+	'evidenceLibrary.updateEvidenceLibrary': z.strictObject({
+		workspaceId: z.number().min(1),
+		evidenceLibraryId: z.number().min(1),
+		body: z.strictObject({
+			base64File: z.string().min(1).optional(),
+			controlIds: z.array(z.number()).optional(),
+			description: z.string().min(1).optional(),
+			filedAt: z.string().min(1).optional(),
+			file: binaryFile.optional(),
+			implementationGuidance: z.string().min(1).optional(),
+			name: z.string().min(1).optional(),
+			ownerId: z.number().optional(),
+			renewalDate: z.string().min(1).optional(),
+			renewalScheduleType: z
+				.enum([
+					'ONE_MONTH',
+					'TWO_MONTHS',
+					'THREE_MONTHS',
+					'SIX_MONTHS',
+					'ONE_YEAR',
+					'CUSTOM',
+					'NONE',
+				])
+				.optional(),
+			ticketUrl: z.string().min(1).optional(),
+			url: z.string().min(1).optional(),
+		}),
+	}),
+	'evidenceLibrary.deleteEvidenceLibrary': z.strictObject({
+		workspaceId: z.number().min(1),
+		evidenceLibraryId: z.number().min(1),
+	}),
+	'evidenceLibrary.getEvidenceLibraryVersion': z.strictObject({
+		workspaceId: z.number().min(1),
+		evidenceLibraryId: z.number().min(1),
+		versionId: z.number().min(1),
+		'expand[]': z.array(z.enum(['downloadUrl'])).optional(),
+	}),
+	'evidence.createEvidence': z.strictObject({
+		workspaceId: z.number().min(1),
+		body: z.strictObject({
+			name: z.string().min(1),
+			description: z.string().min(1).optional().nullable(),
+			implementationGuidance: z.string().min(1).optional().nullable(),
+			stepsToReproduce: z.string().min(1).optional().nullable(),
+			artifacts: z.array(
+				z.strictObject({
+					type: z.enum([
+						'URL',
+						'S3_FILE',
+						'TICKET_PROVIDER',
+						'NONE',
+						'GOOGLE_DRIVE',
+						'ONE_DRIVE',
+						'BOX',
+						'DROPBOX',
+						'SHARE_POINT',
+						'TEST_RESULT',
+					]),
+					artifactName: z.string().min(1).optional().nullable(),
+					url: z.string().min(1).optional().nullable(),
+					fileKey: z.string().min(1).optional().nullable(),
+					ticketUrl: z.string().min(1).optional().nullable(),
+					filedAt: z.string().min(1),
+				}),
+			),
+			ownerId: z.number().optional(),
+			controlIds: z.array(z.number()).optional().nullable(),
+			renewalDate: z.string().min(1).optional().nullable(),
+			renewalScheduleType: z
+				.enum([
+					'ONE_MONTH',
+					'TWO_MONTHS',
+					'THREE_MONTHS',
+					'SIX_MONTHS',
+					'ONE_YEAR',
+					'CUSTOM',
+					'NONE',
+				])
+				.optional()
+				.nullable(),
+		}),
+	}),
+	'evidence.uploadArtifactFile': z.strictObject({
+		workspaceId: z.number().min(1),
+		body: z.strictObject({
+			file: binaryFile.optional(),
+			base64File: z.string().min(1).optional(),
+		}),
+	}),
+	'evidence.updateEvidence': z.strictObject({
+		workspaceId: z.number().min(1),
+		evidenceId: z.number().min(1),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			description: z.string().min(1).optional().nullable(),
+			implementationGuidance: z.string().min(1).optional().nullable(),
+			stepsToReproduce: z.string().min(1).optional().nullable(),
+			renewalDate: z.string().min(1).optional().nullable(),
+			renewalScheduleType: z
+				.enum([
+					'ONE_MONTH',
+					'TWO_MONTHS',
+					'THREE_MONTHS',
+					'SIX_MONTHS',
+					'ONE_YEAR',
+					'CUSTOM',
+					'NONE',
+				])
+				.optional()
+				.nullable(),
+			ownerId: z.number().optional(),
+			controlIds: z.array(z.number()).optional().nullable(),
+			newArtifacts: z
+				.array(
+					z.strictObject({
+						artifactName: z.string().min(1).optional().nullable(),
+						artifactType: z.enum([
+							'URL',
+							'S3_FILE',
+							'TICKET_PROVIDER',
+							'NONE',
+							'GOOGLE_DRIVE',
+							'ONE_DRIVE',
+							'BOX',
+							'DROPBOX',
+							'SHARE_POINT',
+							'TEST_RESULT',
+						]),
+						fileKey: z.string().min(1).optional().nullable(),
+						url: z.string().min(1).optional().nullable(),
+						ticketUrl: z.string().min(1).optional().nullable(),
+						filedAt: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+			pastArtifacts: z.array(z.number()).optional().nullable(),
+			currentArtifacts: z.array(z.number()).optional().nullable(),
+			replaceArtifacts: z
+				.array(
+					z.strictObject({
+						artifactName: z.string().min(1).optional().nullable(),
+						artifactType: z.enum([
+							'URL',
+							'S3_FILE',
+							'TICKET_PROVIDER',
+							'NONE',
+							'GOOGLE_DRIVE',
+							'ONE_DRIVE',
+							'BOX',
+							'DROPBOX',
+							'SHARE_POINT',
+							'TEST_RESULT',
+						]),
+						fileKey: z.string().min(1).optional().nullable(),
+						url: z.string().min(1).optional().nullable(),
+						ticketUrl: z.string().min(1).optional().nullable(),
+						filedAt: z.string().min(1).nullable(),
+						existingArtifactId: z.number(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'evidence.deleteEvidence': z.strictObject({
+		workspaceId: z.number().min(1),
+		evidenceId: z.number().min(1),
+	}),
+	'evidence.listEvidenceArtifacts': z.strictObject({
+		workspaceId: z.number().min(1),
+		evidenceId: z.number().min(1),
+		cursor: z.string().min(1).optional(),
+		size: z.number().min(1).max(500).optional(),
+		sort: z.enum(['createdAt', 'updatedAt']).optional(),
+		sortDir: z.enum(['ASC', 'DESC']).optional(),
+		name: z.string().min(1).optional(),
+		'artifactTypes[]': z
+			.array(
+				z.enum([
+					'URL',
+					'S3_FILE',
+					'TICKET_PROVIDER',
+					'NONE',
+					'GOOGLE_DRIVE',
+					'ONE_DRIVE',
+					'BOX',
+					'DROPBOX',
+					'SHARE_POINT',
+					'TEST_RESULT',
+				]),
+			)
+			.optional(),
+		isArchived: z.boolean().optional(),
+	}),
+	'evidence.updateEvidenceArtifact': z.strictObject({
+		workspaceId: z.number().min(1),
+		evidenceId: z.number().min(1),
+		artifactId: z.number().min(1),
+		body: z.strictObject({
+			artifactName: z.string().min(1).optional().nullable(),
+			filedAt: z.string().min(1).optional().nullable(),
+		}),
+	}),
+	'evidence.deleteEvidenceArtifact': z.strictObject({
+		workspaceId: z.number().min(1),
+		evidenceId: z.number().min(1),
+		artifactId: z.number().min(1),
+	}),
+	'evidence.createEvidenceArtifactAction': z.strictObject({
+		workspaceId: z.number().min(1),
+		evidenceId: z.number().min(1),
+		artifactId: z.number().min(1),
+		body: z.strictObject({ action: z.enum(['archive', 'restore']) }),
+	}),
+	'frameworks.createFramework': z.strictObject({
+		workspaceId: z.number(),
+		body: z.strictObject({
+			name: z.string().min(1),
+			shortName: z.string().min(1),
+			description: z.string().min(1),
+		}),
+	}),
+	'frameworks.updateFrameworkRequirementLegacy': z.strictObject({
+		workspaceId: z.number(),
+		frameworkRequirementId: z.number(),
+		body: z.strictObject({
+			customFields: z
+				.array(
+					z.strictObject({
+						id: z.number().optional(),
+						name: z.string().min(1).optional(),
+						value: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'frameworks.createFrameworkRequirements': z.strictObject({
+		workspaceId: z.number(),
+		frameworkId: z.number(),
+		body: z.strictObject({
+			data: z.array(
+				z.strictObject({
+					code: z.string().min(1),
+					name: z.string().min(1),
+					description: z.string().min(1).optional(),
+					category: z.string().min(1).optional(),
+					additionalInfo: z.string().min(1).optional(),
+					controlIds: z.array(z.number()).optional(),
+				}),
+			),
+		}),
+	}),
+	'frameworks.updateFrameworkRequirement': z.strictObject({
+		workspaceId: z.number(),
+		frameworkId: z.number(),
+		requirementId: z.number(),
+		body: z.strictObject({
+			code: z.string().min(1).optional(),
+			name: z.string().min(1).optional(),
+			description: z.string().min(1).optional(),
+			category: z.string().min(1).optional(),
+			additionalInfo: z.string().min(1).optional(),
+			controlIds: z.array(z.number()).optional(),
+			customFields: z
+				.array(
+					z.strictObject({
+						id: z.number().optional(),
+						name: z.string().min(1).optional(),
+						value: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'frameworks.updateFramework': z.strictObject({
+		workspaceId: z.number(),
+		frameworkId: z.number(),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			shortName: z.string().min(1).optional(),
+			description: z.string().min(1).optional(),
+		}),
+	}),
+	'infrastructureUserIdentities.performInfrastructureUserIdentityAction':
+		z.strictObject({
+			workspaceId: z.number(),
+			identityId: z.number(),
+			body: z.strictObject({
+				action: z.enum([
+					'linkUser',
+					'unlinkUser',
+					'markServiceAccount',
+					'unmarkServiceAccount',
+				]),
+				userId: z.number().optional(),
+				reason: z.string().min(1).optional(),
+			}),
+		}),
+	'inherentRisk.classifyInherentRisk': z.strictObject({
+		vendorId: z.number(),
+		body: z.strictObject({ applyToVendor: z.boolean().optional() }),
+	}),
+	'inherentRisk.updateInherentRisk': z.strictObject({
+		vendorId: z.number(),
+		body: z.strictObject({ inherentRiskLevelId: z.number() }),
+	}),
+	'inherentRisk.replaceInherentRiskRules': z.strictObject({
+		body: z.strictObject({
+			rules: z.array(
+				z.strictObject({
+					id: z.number().optional(),
+					name: z.string().min(1),
+					text: z.string().min(1),
+					position: z.number().min(1),
+				}),
+			),
+		}),
+	}),
+	'inherentRisk.resetInherentRiskRules': z.strictObject({}),
+	'versionControlUserIdentities.performVersionControlUserIdentityAction':
+		z.strictObject({
+			workspaceId: z.number(),
+			identityId: z.number(),
+			body: z.strictObject({
+				action: z.enum([
+					'linkUser',
+					'unlinkUser',
+					'markServiceAccount',
+					'unmarkServiceAccount',
+					'acknowledgeWriteAccess',
+					'retractWriteAccess',
+					'acknowledgePushProductionCodeAccess',
+					'retractPushProductionCodeAccess',
+				]),
+				userId: z.number().optional(),
+				reason: z.string().min(1).optional(),
+			}),
+		}),
+	'observations.createObservation': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.strictObject({
+			observation: z.string().min(1),
+			source: z.string().min(1).optional(),
+			vendorAssessmentId: z.number().min(1).optional(),
+		}),
+	}),
+	'observations.updateObservation': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		observationId: z.number(),
+		body: z.strictObject({
+			observation: z.string().min(1).optional(),
+			source: z.string().min(1).optional().nullable(),
+		}),
+	}),
+	'observations.deleteObservation': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		observationId: z.number(),
+	}),
+	'personnel.modifyPerson': z.strictObject({
+		personnelId: z.union([z.number(), z.string().min(1)]),
+		body: z.strictObject({
+			startedAt: z.string().min(1).optional(),
+			separatedAt: z.string().min(1).optional(),
+			employmentStatus: z
+				.enum([
+					'CURRENT_EMPLOYEE',
+					'FORMER_EMPLOYEE',
+					'CURRENT_CONTRACTOR',
+					'FORMER_CONTRACTOR',
+					'OUT_OF_SCOPE',
+					'UNKNOWN',
+					'SPECIAL_FORMER_EMPLOYEE',
+					'SPECIAL_FORMER_CONTRACTOR',
+					'FUTURE_HIRE',
+					'SERVICE_ACCOUNT',
+				])
+				.optional(),
+			notHumanReason: z.string().min(1).optional(),
+			customFields: z
+				.array(
+					z.strictObject({
+						id: z.number().optional(),
+						name: z.string().min(1).optional(),
+						value: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'personnel.performPersonnelAction': z.strictObject({
+		body: z.strictObject({
+			action: z.enum(['reset-sync', 'reset-sync-all']),
+			personnelIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'policies.createPolicy': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			ownerId: z.number(),
+			sourceType: z.enum(['UPLOADED', 'EXTERNAL']),
+			renewalDate: z.string().min(1),
+			description: z.string().min(1),
+			disclaimer: z.string().min(1).optional(),
+			externalFileId: z.number().optional(),
+			fileName: z.string().min(1).optional(),
+			file: binaryFile.optional(),
+			requiresAcknowledgement: z.boolean().optional(),
+			assignedTo: z.enum(['ALL', 'GROUP', 'NONE']).optional(),
+			groupIds: z.array(z.number()).optional(),
+			customFields: z
+				.array(
+					z.strictObject({
+						id: z.number().optional(),
+						name: z.string().min(1).optional(),
+						value: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'policies.createPolicyVersion': z.strictObject({
+		policyId: z.number(),
+		body: z.strictObject({
+			sourceType: z.enum(['UPLOADED', 'EXTERNAL']),
+			ownerId: z.number(),
+			isMaterialChange: z.boolean(),
+			requiresApproval: z.boolean().optional(),
+			renewalDate: z.string().min(1),
+			externalFileId: z.number().optional(),
+			fileName: z.string().min(1).optional(),
+			description: z.string().min(1).optional(),
+			changeSummary: z.string().min(1).optional(),
+			changesExplanation: z.string().min(1).optional(),
+			requiresAcknowledgement: z.boolean().optional(),
+			file: binaryFile.optional(),
+		}),
+	}),
+	'policies.replacePolicyVersionFile': z.strictObject({
+		policyId: z.number(),
+		policyVersionId: z.number(),
+		body: z.strictObject({
+			language: z
+				.enum([
+					'en-US',
+					'es-LA',
+					'de-DE',
+					'fr-FR',
+					'it-IT',
+					'nl',
+					'af-ZA',
+					'sq-AL',
+					'ar-SA',
+					'hy-AM',
+					'as-IN',
+					'az-AZ',
+					'eu-ES',
+					'bn-BD',
+					'bs-BA',
+					'bg-BG',
+					'my-MM',
+					'ca-ES',
+					'ceb-PH',
+					'zh-CN',
+					'zh-TW',
+					'hr-HR',
+					'cs-CZ',
+					'da-DK',
+					'et-EE',
+					'fi-FI',
+					'ff-SN',
+					'gl-ES',
+					'ka-GE',
+					'el-GR',
+					'gu-IN',
+					'ht-HT',
+					'ha-NG',
+					'he-IL',
+					'hi-IN',
+					'hu-HU',
+					'is-IS',
+					'ig-NG',
+					'id-ID',
+					'ja-JP',
+					'jv-ID',
+					'kn-IN',
+					'kk-KZ',
+					'km-KH',
+					'ko-KR',
+					'ku-TR',
+					'ky-KG',
+					'lv-LV',
+					'lt-LT',
+					'mk-MK',
+					'mai-IN',
+					'mg-MG',
+					'ms-MY',
+					'ml-IN',
+					'mi-NZ',
+					'mr-IN',
+					'mn-MN',
+					'ne-NP',
+					'no-NO',
+					'om-ET',
+					'fa-IR',
+					'pl-PL',
+					'pt-PT',
+					'pa-IN',
+					'ro-RO',
+					'ru-RU',
+					'sr-RS',
+					'sn-ZW',
+					'sd-IN',
+					'si-LK',
+					'sk-SK',
+					'sl-SI',
+					'so-SO',
+					'su-ID',
+					'sw-KE',
+					'sv-SE',
+					'tl-PH',
+					'ta-IN',
+					'te-IN',
+					'th-TH',
+					'tr-TR',
+					'uk-UA',
+					'ur-PK',
+					'uz-UZ',
+					'vi-VN',
+					'cy-GB',
+					'wo-SN',
+					'xh-ZA',
+					'yo-NG',
+					'zu-ZA',
+					'xx-LS',
+					'en-XA',
+				])
+				.optional(),
+			file: binaryFile,
+		}),
+	}),
+	'policies.modifyPolicy': z.strictObject({
+		policyId: z.number(),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			description: z.string().min(1).optional(),
+			disclaimer: z.string().min(1).optional().nullable(),
+			renewalDate: z.string().min(1).optional(),
+			renewalSchedule: z
+				.enum([
+					'ONE_MONTH',
+					'TWO_MONTHS',
+					'THREE_MONTHS',
+					'SIX_MONTHS',
+					'ONE_YEAR',
+				])
+				.optional(),
+			assignedTo: z.enum(['ALL', 'GROUP', 'NONE']).optional(),
+			groupIds: z.array(z.number()).optional(),
+			notifyGroups: z.boolean().optional(),
+			controlIds: z.array(z.number()).optional(),
+			customFields: z
+				.array(
+					z.strictObject({
+						id: z.number().optional(),
+						name: z.string().min(1).optional(),
+						value: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'policies.assignPolicyOwner': z.strictObject({
+		policyId: z.number(),
+		body: z.strictObject({ userId: z.number() }),
+	}),
+	'policies.addPolicyApprovalConfiguration': z.strictObject({
+		policyId: z.number(),
+		body: z.strictObject({
+			name: z.string().min(1),
+			userIds: z.array(z.number()),
+			consensusRule: z.enum(['ALL', 'ONE_OF']),
+			timeline: z.number().min(1),
+		}),
+	}),
+	'policies.updatePolicyApprovalConfiguration': z.strictObject({
+		policyId: z.number(),
+		approvalConfigurationTier: z.number(),
+		body: z.strictObject({
+			name: z.string().min(1),
+			userIds: z.array(z.number()),
+			consensusRule: z.enum(['ALL', 'ONE_OF']),
+			timeline: z.number().min(1),
+		}),
+	}),
+	'policies.removePolicyApprovalConfiguration': z.strictObject({
+		policyId: z.number(),
+		approvalConfigurationTier: z.number(),
+	}),
+	'policies.performPolicyAction': z.strictObject({
+		policyId: z.number(),
+		body: z.strictObject({
+			action: z.enum([
+				'SubmitForApproval',
+				'Approve',
+				'RequestChanges',
+				'OverrideApprove',
+				'Publish',
+				'Discard',
+				'ResetToTemplate',
+			]),
+			reason: z.string().min(1).optional(),
+			overrideReason: z.string().min(1).optional(),
+		}),
+	}),
+	'residualRisk.updateResidualRisk': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.strictObject({ residualRiskLevelId: z.number() }),
+	}),
+	'riskDocuments.uploadRiskDocuments': z.strictObject({
+		riskRegisterId: z.number(),
+		riskId: z.union([z.number(), z.string().min(1)]),
+		body: z.strictObject({ files: z.array(binaryFile).min(1) }),
+	}),
+	'riskDocuments.getRiskDocument': z.strictObject({
+		riskRegisterId: z.number(),
+		riskId: z.union([z.number(), z.string().min(1)]),
+		documentId: z.number(),
+	}),
+	'riskDocuments.deleteRiskDocument': z.strictObject({
+		riskRegisterId: z.number(),
+		riskId: z.union([z.number(), z.string().min(1)]),
+		documentId: z.number(),
+	}),
+	'riskLibrary.copyRiskLibrary': z.strictObject({
+		body: z.strictObject({
+			bulkActionType: z.enum(['COPY_BY_IDS', 'COPY_BY_GROUPS']),
+			riskIds: z.array(z.string().min(1)),
+			riskGroups: z.array(
+				z.enum([
+					'WIZARD_CORE',
+					'AI_DEVELOPMENT',
+					'AI_USE',
+					'PHYSICAL_SITE',
+					'CLOUD_ENVIRONMENT',
+					'UNSECURE_DEVICES',
+					'DEVICE_DELIVERY',
+					'SOFTWARE_DEVELOPMENT',
+					'REGULATORY_REQUIREMENTS',
+				]),
+			),
+			registerId: z.number(),
+		}),
+	}),
+	'riskNotes.createRiskNote': z.strictObject({
+		riskRegisterId: z.number(),
+		riskId: z.union([z.number(), z.string().min(1)]),
+		body: z.strictObject({ comment: z.string().min(1) }),
+	}),
+	'riskNotes.updateRiskNote': z.strictObject({
+		riskRegisterId: z.number(),
+		riskId: z.union([z.number(), z.string().min(1)]),
+		noteId: z.number(),
+		body: z.strictObject({ comment: z.string().min(1) }),
+	}),
+	'riskNotes.deleteRiskNote': z.strictObject({
+		riskRegisterId: z.number(),
+		riskId: z.union([z.number(), z.string().min(1)]),
+		noteId: z.number(),
+	}),
+	'riskTickets.createRiskTicket': z.strictObject({
+		riskRegisterId: z.number(),
+		riskId: z.union([z.number(), z.string().min(1)]),
+		body: z.strictObject({
+			connectionId: z.number(),
+			projectId: z.string().min(1).optional(),
+			issueTypeId: z.string().min(1).optional(),
+			listId: z.string().min(1).optional(),
+			teamId: z.string().min(1).optional(),
+			fields: z.array(
+				z.strictObject({
+					field: z.string().min(1),
+					type: z.enum([
+						'datetime',
+						'date',
+						'label',
+						'labels',
+						'user',
+						'priority',
+						'string',
+						'text',
+						'textarea',
+						'number',
+						'boolean',
+						'array',
+						'multiple',
+						'multiselect',
+						'option',
+						'dropdown',
+					]),
+					value: z.string().min(1),
+				}),
+			),
+			useRichContent: z.boolean().optional(),
+		}),
+	}),
+	'riskTickets.linkRiskTicket': z.strictObject({
+		riskRegisterId: z.number(),
+		riskId: z.union([z.number(), z.string().min(1)]),
+		body: z.strictObject({ ticketUrl: z.string().min(1) }),
+	}),
+	'riskTickets.unlinkRiskTicket': z.strictObject({
+		riskRegisterId: z.number(),
+		riskId: z.union([z.number(), z.string().min(1)]),
+		ticketId: z.number(),
+	}),
+	'securityReviewNotes.createNote': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.strictObject({
+			note: z.string().min(1),
+			source: z.string().min(1).optional(),
+			vendorAssessmentId: z.number().min(1).optional(),
+		}),
+	}),
+	'securityReviewNotes.updateNote': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		securityReviewNoteId: z.number(),
+		body: z.strictObject({
+			note: z.string().min(1).optional(),
+			source: z.string().min(1).optional().nullable(),
+		}),
+	}),
+	'securityReviewNotes.deleteNote': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		securityReviewNoteId: z.number(),
+	}),
+	'riskRegister.createRiskRegister': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			description: z.string().min(1).optional().nullable(),
+			ownerIds: z.array(z.number()).optional(),
+			workspaceIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'riskRegister.updateRiskRegister': z.strictObject({
+		riskRegisterId: z.number(),
+		body: z.strictObject({
+			description: z.string().min(1).optional().nullable(),
+			ownerIds: z.array(z.number()).optional(),
+			workspaceIds: z.array(z.number()).optional(),
+			name: z.string().min(1).optional(),
+		}),
+	}),
+	'riskRegister.deleteRiskRegister': z.strictObject({
+		riskRegisterId: z.number(),
+	}),
+	'riskManagement.createRisk': z.strictObject({
+		riskRegisterId: z.number(),
+		body: z.strictObject({
+			title: z.string().min(1),
+			description: z.string().min(1),
+			identifiedAt: z.string().min(1).optional().nullable(),
+			impact: z.number().min(1).max(10).optional(),
+			likelihood: z.number().min(1).max(10).optional(),
+			treatmentPlan: z
+				.enum(['UNTREATED', 'ACCEPT', 'TRANSFER', 'AVOID', 'MITIGATE'])
+				.optional(),
+			treatmentDetails: z.string().min(1).optional(),
+			anticipatedCompletionDate: z.string().min(1).optional(),
+			completionDate: z.string().min(1).optional(),
+			residualImpact: z.number().min(1).max(10).optional(),
+			residualLikelihood: z.number().min(1).max(10).optional(),
+			status: z.enum(['ACTIVE', 'ARCHIVED', 'CLOSED']).optional(),
+			vendorId: z.number().optional(),
+			categories: z.array(z.strictObject({ id: z.number() })).optional(),
+			owners: z.array(z.strictObject({ id: z.number() })).optional(),
+			reviewers: z.array(z.strictObject({ id: z.number() })).optional(),
+			controls: z.array(z.strictObject({ id: z.number() })).optional(),
+			customFields: z
+				.array(
+					z.strictObject({
+						id: z.number().optional(),
+						name: z.string().min(1).optional(),
+						value: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'riskManagement.updateRisk': z.strictObject({
+		riskRegisterId: z.number(),
+		riskId: z.union([z.number(), z.string().min(1)]),
+		body: z.strictObject({
+			title: z.string().min(1).optional(),
+			description: z.string().min(1).optional(),
+			identifiedAt: z.string().min(1).optional().nullable(),
+			impact: z.number().min(1).max(10).optional(),
+			likelihood: z.number().min(1).max(10).optional(),
+			treatmentPlan: z
+				.enum(['UNTREATED', 'ACCEPT', 'TRANSFER', 'AVOID', 'MITIGATE'])
+				.optional(),
+			treatmentDetails: z.string().min(1).optional(),
+			anticipatedCompletionDate: z.string().min(1).optional(),
+			completionDate: z.string().min(1).optional(),
+			residualImpact: z.number().min(1).max(10).optional(),
+			residualLikelihood: z.number().min(1).max(10).optional(),
+			status: z.enum(['ACTIVE', 'ARCHIVED', 'CLOSED']).optional(),
+			vendorId: z.number().optional().nullable(),
+			categories: z.array(z.strictObject({ id: z.number() })).optional(),
+			owners: z.array(z.strictObject({ id: z.number() })).optional(),
+			reviewers: z.array(z.strictObject({ id: z.number() })).optional(),
+			controls: z.array(z.strictObject({ id: z.number() })).optional(),
+			customFields: z
+				.array(
+					z.strictObject({
+						id: z.number().optional(),
+						name: z.string().min(1).optional(),
+						value: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'riskManagement.deleteRisk': z.strictObject({
+		riskRegisterId: z.number(),
+		riskId: z.union([z.number(), z.string().min(1)]),
+	}),
+	'riskManagement.deleteRisks': z.strictObject({
+		riskRegisterId: z.number(),
+		body: z.strictObject({
+			riskIds: z.array(z.union([z.number().int(), z.string().min(1)])),
+		}),
+	}),
+	'riskManagement.createRiskCategory': z.strictObject({
+		body: z.strictObject({ name: z.string().min(1) }),
+	}),
+	'riskManagement.deleteRiskCategories': z.strictObject({
+		body: z.strictObject({ ids: z.array(z.number()) }),
+	}),
+	'tasks.createTask': z.strictObject({
+		workspaceId: z.number(),
+		body: z.strictObject({
+			configurationId: z.number().optional(),
+			title: z.string().min(1).optional(),
+			description: z.string().min(1).optional(),
+			dueDate: z.string().min(1),
+			assigneeId: z.number().optional(),
+			taskType: z
+				.enum([
+					'POLICY_RENEWALS',
+					'EVIDENCE',
+					'VENDOR',
+					'EXTERNAL_EVIDENCE',
+					'REPORT',
+					'GENERAL',
+					'CONTROL',
+					'RISK',
+					'CONTROL_APPROVALS',
+					'POLICY_APPROVALS',
+				])
+				.optional(),
+			controlIds: z.array(z.number()).optional(),
+			riskIds: z.array(z.number()).optional(),
+			policyIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'tasks.updateTask': z.strictObject({
+		workspaceId: z.number(),
+		taskId: z.number(),
+		body: z.strictObject({
+			title: z.string().min(1).optional(),
+			description: z.string().min(1).optional().nullable(),
+			dueDate: z.string().min(1).optional(),
+			assigneeId: z.number().optional().nullable(),
+			controlIds: z.array(z.number()).optional(),
+			riskIds: z.array(z.number()).optional(),
+			policyIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'tasks.performTaskAction': z.strictObject({
+		workspaceId: z.number(),
+		taskId: z.number(),
+		body: z.strictObject({ action: z.enum(['complete', 'uncomplete']) }),
+	}),
+	'ticketingConnections.getTicketingConnections': z.strictObject({}),
+	'ticketingConnections.getTicketingConnectionProjects': z.strictObject({
+		search: z.string().min(1).optional(),
+		size: z.number().min(1).max(500).optional(),
+		nextPage: z.string().min(1).optional(),
+		externalWorkspaceId: z.string().min(1).optional(),
+		connectionId: z.number(),
+	}),
+	'ticketingConnections.getTicketingConnectionIssueTypes': z.strictObject({
+		projectId: z.string().min(1).optional(),
+		projectName: z.string().min(1).optional(),
+		externalWorkspaceId: z.string().min(1).optional(),
+		connectionId: z.number(),
+	}),
+	'ticketingConnections.getTicketingConnectionIssueTypeFields': z.strictObject({
+		projectId: z.string().min(1).optional(),
+		projectName: z.string().min(1).optional(),
+		listId: z.string().min(1).optional(),
+		teamId: z.string().min(1).optional(),
+		externalWorkspaceId: z.string().min(1).optional(),
+		organization: z.string().min(1).optional(),
+		connectionId: z.number(),
+		issueTypeId: pathId,
+	}),
+	'ticketingConnections.getTicketingConnectionLists': z.strictObject({
+		search: z.string().min(1).optional(),
+		size: z.number().min(1).max(500).optional(),
+		nextPage: z.string().min(1).optional(),
+		directoryId: z.string().min(1).optional(),
+		directoryType: z.enum(['folderlessList', 'folderList']).optional(),
+		connectionId: z.number(),
+	}),
+	'ticketingConnections.getTicketingConnectionTeams': z.strictObject({
+		search: z.string().min(1).optional(),
+		size: z.number().min(1).max(500).optional(),
+		nextPage: z.string().min(1).optional(),
+		connectionId: z.number(),
+	}),
+	'uploads.requestUploadUrl': z.strictObject({
+		body: z.strictObject({
+			purpose: z.enum(['evidence']),
+			workspaceId: z.number().optional(),
+			fileName: z.string().min(1).optional(),
+			contentType: z.string().min(1).optional(),
+			includeWebUploadUrl: z.boolean().optional(),
+			existingArtifactId: z.number().optional(),
+			addToEvidenceId: z.number().optional(),
+			multiArtifact: z.boolean().optional(),
+			createEvidence: z
+				.strictObject({
+					name: z.string().min(1),
+					description: z.string().min(1).optional(),
+					ownerId: z.number(),
+					renewalScheduleType: z.enum([
+						'ONE_MONTH',
+						'TWO_MONTHS',
+						'THREE_MONTHS',
+						'SIX_MONTHS',
+						'ONE_YEAR',
+						'CUSTOM',
+						'NONE',
+					]),
+					renewalDate: z.string().min(1).optional(),
+					implementationGuidance: z.string().min(1).optional(),
+					controlIds: z.array(z.number()).optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'userDocuments.uploadUserDocument': z.strictObject({
+		userId: z.number(),
+		body: z.strictObject({
+			type: z.enum([
+				'MFA_EVIDENCE',
+				'SEC_TRAINING',
+				'HIPAA_TRAINING_EVIDENCE',
+				'OFFBOARDING_EVIDENCE',
+				'NIST_AI_TRAINING_EVIDENCE',
+			]),
+			file: binaryFile.optional(),
+			base64File: z.string().min(1).optional(),
+			completionDate: z.string().min(1).optional(),
+			fileKey: z.string().min(1).optional(),
+		}),
+	}),
+	'userDocuments.getUserDocument': z.strictObject({
+		'expand[]': z.array(z.enum(['downloadUrl'])).optional(),
+		documentId: z.number(),
+		userId: z.number(),
+	}),
+	'userDocuments.deleteUserDocument': z.strictObject({
+		documentId: z.number(),
+		userId: z.number(),
+	}),
+	'usersPolicies.acceptUserPolicyVersion': z.strictObject({
+		policyId: z.number(),
+		userId: z.union([z.number(), z.string().min(1)]),
+		body: z.strictObject({
+			acceptedAt: z.string().min(1),
+			details: z.string().min(1).optional(),
+		}),
+	}),
+	'monitoringTestTickets.createMonitoringTestTicket': z.strictObject({
+		workspaceId: z.number(),
+		testId: z.number(),
+		body: z.strictObject({
+			connectionId: z.number(),
+			projectId: z.string().min(1).optional(),
+			issueTypeId: z.string().min(1).optional(),
+			listId: z.string().min(1).optional(),
+			teamId: z.string().min(1).optional(),
+			fields: z.array(
+				z.strictObject({
+					field: z.string().min(1),
+					type: z.enum([
+						'datetime',
+						'date',
+						'label',
+						'labels',
+						'user',
+						'priority',
+						'string',
+						'text',
+						'textarea',
+						'number',
+						'boolean',
+						'array',
+						'multiple',
+						'multiselect',
+						'option',
+						'dropdown',
+					]),
+					value: z.string().min(1),
+				}),
+			),
+			useRichContent: z.boolean().optional(),
+		}),
+	}),
+	'monitoringTestTickets.unlinkMonitoringTestTicket': z.strictObject({
+		workspaceId: z.number(),
+		testId: z.number(),
+		ticketId: z.union([z.number(), z.string().min(1)]),
+	}),
+	'monitoringTestTickets.linkMonitoringTestTicket': z.strictObject({
+		workspaceId: z.number(),
+		testId: z.number(),
+		body: z.strictObject({ ticketUrl: z.string().min(1) }),
+	}),
+	'monitors.createCustomMonitoringTest': z.strictObject({
+		workspaceId: z.number(),
+		body: z.strictObject({
+			connectionIds: z.array(z.number()).optional(),
+			name: z.string().min(1),
+			description: z.string().min(1).optional(),
+			recipe: z.strictObject({
+				assertion: z.enum(['nofail', 'failonce', 'hasonepass']),
+				allConnections: z.boolean(),
+				providers: z
+					.array(
+						z.strictObject({
+							provider: z.string().min(1),
+							resources: z
+								.array(
+									z.strictObject({
+										resource: z.unknown(),
+										evaluator: z.unknown(),
+										filteringCriteria: z.unknown().optional(),
+									}),
+								)
+								.min(1),
+						}),
+					)
+					.min(1),
+			}),
+		}),
+	}),
+	'monitors.updateMonitor': z.strictObject({
+		workspaceId: z.number(),
+		testId: z.number(),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			enabled: z.boolean().optional(),
+			description: z.string().min(1).optional().nullable(),
+		}),
+	}),
+	'monitors.setMonitorPassRateTolerance': z.strictObject({
+		workspaceId: z.number(),
+		testId: z.number(),
+		body: z.strictObject({
+			passRateTolerance: z.number().min(50).max(100).nullable(),
+			reason: z.string().min(1).optional().nullable(),
+		}),
+	}),
+	'monitors.validateCustomTestRecipe': z.strictObject({
+		workspaceId: z.number(),
+		body: z.strictObject({
+			recipe: z.strictObject({
+				assertion: z.enum(['nofail', 'failonce', 'hasonepass']),
+				allConnections: z.boolean(),
+				providers: z
+					.array(
+						z.strictObject({
+							provider: z.string().min(1),
+							resources: z
+								.array(
+									z.strictObject({
+										resource: z.unknown(),
+										evaluator: z.unknown(),
+										filteringCriteria: z.unknown().optional(),
+									}),
+								)
+								.min(1),
+						}),
+					)
+					.min(1),
+			}),
+		}),
+	}),
+	'monitors.updateCustomMonitoringTestRecipe': z.strictObject({
+		workspaceId: z.number(),
+		testId: z.union([z.number(), z.string().min(1)]),
+		body: z.strictObject({
+			connectionIds: z.array(z.number()).optional(),
+			recipe: z.strictObject({
+				assertion: z.enum(['nofail', 'failonce', 'hasonepass']),
+				allConnections: z.boolean(),
+				providers: z
+					.array(
+						z.strictObject({
+							provider: z.string().min(1),
+							resources: z
+								.array(
+									z.strictObject({
+										resource: z.unknown(),
+										evaluator: z.unknown(),
+										filteringCriteria: z.unknown().optional(),
+									}),
+								)
+								.min(1),
+						}),
+					)
+					.min(1),
+			}),
+		}),
+	}),
+	'monitors.createMonitorExclusions': z.strictObject({
+		workspaceId: z.number(),
+		testId: z.number(),
+		body: z.strictObject({
+			reason: z.string().min(1),
+			exclusions: z
+				.array(
+					z.strictObject({
+						id: z.string().min(1),
+						connectionId: z.number().nullable(),
+					}),
+				)
+				.min(1),
+		}),
+	}),
+	'monitors.deleteMonitorExclusions': z.strictObject({
+		workspaceId: z.number(),
+		testId: z.number(),
+		body: z.strictObject({ exclusionIds: z.array(z.number()).min(1) }),
+	}),
+	'monitors.createMonitorCodebaseExclusions': z.strictObject({
+		workspaceId: z.number(),
+		testId: z.number(),
+		body: z.strictObject({
+			reason: z.string().min(1),
+			findingIds: z.array(z.string().min(1)).min(1),
+		}),
+	}),
+	'monitors.deleteMonitorCodebaseExclusions': z.strictObject({
+		workspaceId: z.number(),
+		testId: z.number(),
+		body: z.strictObject({ exclusionIds: z.array(z.number()).min(1) }),
+	}),
+	'procurementConnectionMappings.getVendorMapping': z.strictObject({
+		connectionId: z.number(),
+	}),
+	'procurementConnectionMappings.updateVendorMapping': z.strictObject({
+		connectionId: z.number(),
+		body: z.strictObject({
+			vendorMapping: z.record(z.string(), z.unknown()).optional().nullable(),
+			vendorTypes: z.array(z.string().min(1)).optional().nullable(),
+			dryRun: z.boolean().optional(),
+		}),
+	}),
+	'vendorDocuments.uploadVendorDocument': z.strictObject({
+		vendorId: z.number(),
+		body: z.strictObject({
+			file: binaryFile,
+			securityReviewId: z.number().optional(),
+			type: z
+				.enum([
+					'COMPLIANCE_REPORT',
+					'COMPLIANCE_REPORT_REVIEW',
+					'BRIDGE_LETTER',
+					'UPLOADED_COMPLIANCE_REPORT_REVIEW',
+					'QUESTIONNAIRE_ATTACHMENT',
+					'SOC_DOCUMENT',
+					'QUESTIONNAIRE_REPORT',
+					'TRUST_CENTER_PAGE',
+				])
+				.optional(),
+		}),
+	}),
+	'vendorDocuments.getVendorDocument': z.strictObject({
+		vendorId: z.number(),
+		documentId: z.number(),
+	}),
+	'vendorQuestionnaires.sendQuestionnaireToVendor': z.strictObject({
+		vendorId: z.number(),
+		body: z.strictObject({
+			email: z.string().min(1),
+			questionnaireId: z.number(),
+			emailSubject: z.string().min(1).optional(),
+			emailContent: z.string().min(1),
+			securityReviewId: z.number(),
+		}),
+	}),
+	'vendorSecurityReviews.createVendorSecurityReview': z.strictObject({
+		vendorId: z.number(),
+		body: z.strictObject({
+			reviewDeadlineAt: z.string().min(1),
+			securityReviewStatus: z.enum([
+				'NOT_YET_STARTED',
+				'IN_PROGRESS',
+				'COMPLETED',
+				'NOT_REQUIRED',
+			]),
+			securityReviewType: z.enum(['SECURITY', 'SOC_REPORT', 'UPLOAD_REPORT']),
+			requestedAt: z.string().min(1).optional(),
+			note: z.string().min(1).optional().nullable(),
+			requesterUserId: z.number().max(1000000000).optional().nullable(),
+			title: z.string().min(1).optional().nullable(),
+		}),
+	}),
+	'vendorSecurityReviews.createVendorSecurityReviewWithFile': z.strictObject({
+		vendorId: z.number(),
+		body: z.strictObject({
+			title: z.string().min(1),
+			reviewDeadlineAt: z.string().min(1),
+			requestedAt: z.string().min(1).optional(),
+			securityReviewStatus: z.enum([
+				'NOT_YET_STARTED',
+				'IN_PROGRESS',
+				'COMPLETED',
+				'NOT_REQUIRED',
+			]),
+			securityReviewType: z.enum(['SECURITY', 'SOC_REPORT', 'UPLOAD_REPORT']),
+			requesterUserId: z.number().optional(),
+			note: z.string().min(1).optional(),
+			documentType: z.enum([
+				'COMPLIANCE_REPORT',
+				'COMPLIANCE_REPORT_REVIEW',
+				'BRIDGE_LETTER',
+				'UPLOADED_COMPLIANCE_REPORT_REVIEW',
+				'QUESTIONNAIRE_ATTACHMENT',
+				'SOC_DOCUMENT',
+				'QUESTIONNAIRE_REPORT',
+				'TRUST_CENTER_PAGE',
+			]),
+			file: z.string().min(1),
+		}),
+	}),
+	'vendorSecurityReviews.updateVendorSecurityReview': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.strictObject({
+			title: z.string().min(1).optional(),
+			socForm: z
+				.strictObject({
+					reviewerInformation: z
+						.strictObject({
+							reviewerUserId: z.number().optional().nullable(),
+							reportIssueDate: z.string().min(1).optional().nullable(),
+						})
+						.optional(),
+					complianceScope: z
+						.strictObject({
+							certification: z
+								.enum(['SOC_1', 'SOC_2', 'SOC_3'])
+								.optional()
+								.nullable(),
+							scopeType: z.enum(['TYPE_1', 'TYPE_2']).optional().nullable(),
+							auditPeriod: z.string().min(1).optional().nullable(),
+							auditPeriodRange: z
+								.strictObject({ start: z.unknown(), end: z.unknown() })
+								.optional()
+								.nullable(),
+							trustServiceCriteria: z
+								.array(
+									z.enum([
+										'AVAILABILITY',
+										'CONFIDENTIALITY',
+										'SECURITY',
+										'PRIVACY',
+										'PROCESSING_INTEGRITY',
+									]),
+								)
+								.optional()
+								.nullable(),
+						})
+						.optional(),
+					reportOpinion: z
+						.strictObject({
+							reportOpinion: z
+								.enum(['UNQUALIFIED', 'QUALIFIED', 'ADVERSE', 'DISCLAIMER'])
+								.optional()
+								.nullable(),
+							encompassBusinessNeeds: z.boolean().optional().nullable(),
+							followUpActivity: z.string().min(1).optional().nullable(),
+						})
+						.optional(),
+					findings: z
+						.strictObject({
+							findings: z
+								.array(z.strictObject({ description: z.unknown().optional() }))
+								.optional(),
+							hasMaterialImpact: z.boolean().optional().nullable(),
+						})
+						.optional(),
+					endUserControls: z
+						.strictObject({
+							userControls: z
+								.array(
+									z.strictObject({
+										description: z.unknown().optional(),
+										inPlace: z.unknown().optional(),
+									}),
+								)
+								.optional(),
+						})
+						.optional(),
+					servicesAndLocations: z
+						.strictObject({
+							services: z
+								.array(z.strictObject({ name: z.unknown().optional() }))
+								.optional(),
+							locations: z
+								.array(
+									z.strictObject({
+										city: z.unknown().optional(),
+										stateOrCountry: z.unknown().optional(),
+									}),
+								)
+								.optional(),
+						})
+						.optional(),
+					cpaFirm: z
+						.strictObject({
+							cpaFirm: z.string().min(1).optional().nullable(),
+							cpaProcedurePerformed: z.string().min(1).optional().nullable(),
+						})
+						.optional(),
+					subserviceOrganizations: z
+						.strictObject({
+							subserviceOrganization: z.string().min(1).optional().nullable(),
+							subserviceOrganizationUsingInclusiveMethod: z
+								.boolean()
+								.optional()
+								.nullable(),
+							subserviceOrganizationProcedurePerformed: z
+								.string()
+								.min(1)
+								.optional()
+								.nullable(),
+						})
+						.optional(),
+				})
+				.optional()
+				.nullable(),
+			updatedAt: z.string().min(1).optional(),
+		}),
+	}),
+	'vendorSecurityReviews.sendSecurityQuestionnaire': z.strictObject({
+		vendorId: z.number(),
+		body: z.strictObject({ files: z.array(binaryFile).min(1) }),
+	}),
+	'vendorSecurityReviews.sendSecurityQuestionnaireForSecurityReview':
+		z.strictObject({
+			vendorId: z.number(),
+			securityReviewId: z.number(),
+			body: z.strictObject({ files: z.array(binaryFile).min(1) }),
+		}),
+	'vendorSecurityReviews.performSecurityReviewAction': z.strictObject({
+		vendorId: z.number(),
+		securityReviewId: z.number(),
+		body: z.strictObject({
+			action: z.enum(['finalize', 'reopen']),
+			decision: z
+				.enum(['PENDING', 'APPROVED', 'APPROVED_WITH_CONDITIONS', 'REJECTED'])
+				.optional(),
+			note: z.string().min(1).optional(),
+			resetDecision: z.boolean().optional(),
+		}),
+	}),
+	'vendorTypes.createVendorType': z.strictObject({
+		body: z.strictObject({ name: z.string().min(1) }),
+	}),
+	'vendorTypes.updateVendorType': z.strictObject({
+		vendorTypeId: z.number(),
+		body: z.strictObject({ name: z.string().min(1) }),
+	}),
+	'vendorTypes.deleteVendorType': z.strictObject({ vendorTypeId: z.number() }),
+	'vendorCriteria.createVendorCriterion': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			description: z.string().min(1),
+			vendorRiskLevelIds: z.array(z.number()),
+			severity: z.enum(['LOW', 'MEDIUM', 'HIGH']).optional().nullable(),
+			vendorTypeIds: z.array(z.number()).optional(),
+			isDraft: z.boolean().optional(),
+		}),
+	}),
+	'vendorCriteria.updateVendorCriterion': z.strictObject({
+		criterionId: z.number(),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			description: z.string().min(1).optional(),
+			vendorRiskLevelIds: z.array(z.number()).optional(),
+			severity: z.enum(['LOW', 'MEDIUM', 'HIGH']).optional().nullable(),
+			vendorTypeIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'vendorCriteria.deleteVendorCriterion': z.strictObject({
+		criterionId: z.number(),
+	}),
+	'vendors.createVendor': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			hasPii: z.boolean().optional(),
+			passwordRequiresNumber: z.boolean().optional(),
+			passwordRequiresSymbol: z.boolean().optional(),
+			passwordMfaEnabled: z.boolean().optional(),
+			passwordRequiresMinLength: z.boolean().optional(),
+			isSubProcessor: z.boolean().optional(),
+			isSubProcessorActive: z.boolean().optional(),
+			category: z
+				.enum([
+					'ENGINEERING',
+					'PRODUCT',
+					'MARKETING',
+					'CS',
+					'SALES',
+					'FINANCE',
+					'HR',
+					'ADMINISTRATIVE',
+					'SECURITY',
+					'LEGAL',
+					'INFORMATION_TECHNOLOGY',
+					'NONE',
+				])
+				.optional()
+				.nullable(),
+			risk: z.enum(['NONE', 'LOW', 'MODERATE', 'HIGH']).optional(),
+			status: z
+				.enum([
+					'PROSPECTIVE',
+					'ACTIVE',
+					'ARCHIVED',
+					'APPROVED',
+					'REJECTED',
+					'FLAGGED',
+					'ON_HOLD',
+					'OFFBOARDED',
+					'UNDER_REVIEW',
+					'NONE',
+				])
+				.optional()
+				.nullable(),
+			critical: z.boolean().optional().nullable(),
+			userId: z.number().max(1000000000).optional().nullable(),
+			url: z.string().min(1).optional().nullable(),
+			privacyUrl: z.string().min(1).optional(),
+			termsUrl: z.string().min(1).optional(),
+			trustCenterUrl: z.string().min(1).optional(),
+			servicesProvided: z.string().min(1).optional().nullable(),
+			dataStored: z.string().min(1).optional().nullable(),
+			location: z.string().min(1).optional(),
+			passwordPolicy: z
+				.enum([
+					'USERNAME_PASSWORD',
+					'SSO',
+					'LDAP',
+					'NONE',
+					'NOT_APPLICABLE',
+					'SCIM',
+					'OTHER',
+				])
+				.optional()
+				.nullable(),
+			passwordMinLength: z.number().min(6).max(12).optional().nullable(),
+			contactAtVendor: z.string().min(1).optional().nullable(),
+			contactEmail: z.string().min(1).optional().nullable(),
+			notes: z.string().min(1).optional(),
+			renewalDate: z.string().min(1).optional().nullable(),
+			renewalScheduleType: z
+				.enum([
+					'ONE_MONTH',
+					'TWO_MONTHS',
+					'THREE_MONTHS',
+					'SIX_MONTHS',
+					'ONE_YEAR',
+					'CUSTOM',
+					'NONE',
+				])
+				.optional()
+				.nullable(),
+			confirmed: z.boolean().optional().nullable(),
+			type: z
+				.enum(['VENDOR', 'SUPPLIER', 'CONTRACTOR', 'PARTNER', 'OTHER', 'NONE'])
+				.optional()
+				.nullable(),
+			accountId: z.string().min(1).optional(),
+			operationalImpact: z
+				.enum(['NONE', 'LOW', 'NORMAL', 'IMPORTANT', 'CRITICAL'])
+				.optional()
+				.nullable(),
+			environmentAccess: z
+				.enum(['NO', 'READ_ONLY', 'READ_WRITE'])
+				.optional()
+				.nullable(),
+			impactLevel: z
+				.enum([
+					'INSIGNIFICANT',
+					'MINOR',
+					'MODERATE',
+					'MAJOR',
+					'CRITICAL',
+					'UNSCORED',
+				])
+				.optional()
+				.nullable(),
+			residualRiskLevelId: z.number().max(1000000000).optional().nullable(),
+			inherentRiskLevelId: z.number().max(1000000000).optional().nullable(),
+			dataAccessedOrProcessedList: z
+				.array(
+					z.enum([
+						'GENERAL',
+						'PUBLIC',
+						'CONTROLLED_UNCLASSIFIED',
+						'FINANCIAL',
+						'PROPRIETARY',
+						'EMPLOYEE_PERSONNEL',
+						'PERSONAL_IDENTIFIABLE_INFORMATION',
+						'PROTECTED_HEALTH_INFORMATION',
+						'OTHER_PERSONAL_OR_SENSITIVE',
+						'CARDHOLDER_DATA',
+					]),
+				)
+				.optional()
+				.nullable(),
+			integrations: z.array(z.number()).optional(),
+			cost: z.string().min(1).optional().nullable(),
+			customFields: z
+				.array(
+					z.strictObject({
+						id: z.number().optional(),
+						name: z.string().min(1).optional(),
+						value: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+			vendorRelationshipContact: z
+				.strictObject({ userId: z.number().min(1).max(1000000000) })
+				.optional()
+				.nullable(),
+		}),
+	}),
+	'vendors.updateVendor': z.strictObject({
+		vendorId: z.number(),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			hasPii: z.boolean().optional(),
+			passwordRequiresNumber: z.boolean().optional(),
+			passwordRequiresSymbol: z.boolean().optional(),
+			passwordMfaEnabled: z.boolean().optional(),
+			passwordRequiresMinLength: z.boolean().optional(),
+			isSubProcessor: z.boolean().optional(),
+			isSubProcessorActive: z.boolean().optional(),
+			category: z
+				.enum([
+					'ENGINEERING',
+					'PRODUCT',
+					'MARKETING',
+					'CS',
+					'SALES',
+					'FINANCE',
+					'HR',
+					'ADMINISTRATIVE',
+					'SECURITY',
+					'LEGAL',
+					'INFORMATION_TECHNOLOGY',
+					'NONE',
+				])
+				.optional()
+				.nullable(),
+			risk: z.enum(['NONE', 'LOW', 'MODERATE', 'HIGH']).optional(),
+			status: z
+				.enum([
+					'PROSPECTIVE',
+					'ACTIVE',
+					'ARCHIVED',
+					'APPROVED',
+					'REJECTED',
+					'FLAGGED',
+					'ON_HOLD',
+					'OFFBOARDED',
+					'UNDER_REVIEW',
+					'NONE',
+				])
+				.optional()
+				.nullable(),
+			critical: z.boolean().optional().nullable(),
+			userId: z.number().max(1000000000).optional().nullable(),
+			url: z.string().min(1).optional().nullable(),
+			privacyUrl: z.string().min(1).optional(),
+			termsUrl: z.string().min(1).optional(),
+			trustCenterUrl: z.string().min(1).optional(),
+			servicesProvided: z.string().min(1).optional().nullable(),
+			dataStored: z.string().min(1).optional().nullable(),
+			location: z.string().min(1).optional(),
+			passwordPolicy: z
+				.enum([
+					'USERNAME_PASSWORD',
+					'SSO',
+					'LDAP',
+					'NONE',
+					'NOT_APPLICABLE',
+					'SCIM',
+					'OTHER',
+				])
+				.optional()
+				.nullable(),
+			passwordMinLength: z.number().min(6).max(12).optional().nullable(),
+			contactAtVendor: z.string().min(1).optional().nullable(),
+			contactsEmail: z.string().min(1).optional().nullable(),
+			notes: z.string().min(1).optional(),
+			renewalDate: z.string().min(1).optional().nullable(),
+			renewalScheduleType: z
+				.enum([
+					'ONE_MONTH',
+					'TWO_MONTHS',
+					'THREE_MONTHS',
+					'SIX_MONTHS',
+					'ONE_YEAR',
+					'CUSTOM',
+					'NONE',
+				])
+				.optional()
+				.nullable(),
+			confirmed: z.boolean().optional().nullable(),
+			type: z
+				.enum(['VENDOR', 'SUPPLIER', 'CONTRACTOR', 'PARTNER', 'OTHER', 'NONE'])
+				.optional()
+				.nullable(),
+			vendorTypeId: z.number().max(1000000000).optional().nullable(),
+			accountId: z.string().min(1).optional(),
+			operationalImpact: z
+				.enum(['NONE', 'LOW', 'NORMAL', 'IMPORTANT', 'CRITICAL'])
+				.optional()
+				.nullable(),
+			environmentAccess: z
+				.enum(['NO', 'READ_ONLY', 'READ_WRITE'])
+				.optional()
+				.nullable(),
+			impactLevel: z
+				.enum([
+					'INSIGNIFICANT',
+					'MINOR',
+					'MODERATE',
+					'MAJOR',
+					'CRITICAL',
+					'UNSCORED',
+				])
+				.optional()
+				.nullable(),
+			residualRiskLevelId: z.number().max(1000000000).optional().nullable(),
+			inherentRiskLevelId: z.number().max(1000000000).optional().nullable(),
+			dataAccessedOrProcessedList: z
+				.array(
+					z.enum([
+						'GENERAL',
+						'PUBLIC',
+						'CONTROLLED_UNCLASSIFIED',
+						'FINANCIAL',
+						'PROPRIETARY',
+						'EMPLOYEE_PERSONNEL',
+						'PERSONAL_IDENTIFIABLE_INFORMATION',
+						'PROTECTED_HEALTH_INFORMATION',
+						'OTHER_PERSONAL_OR_SENSITIVE',
+						'CARDHOLDER_DATA',
+					]),
+				)
+				.optional()
+				.nullable(),
+			integrations: z.array(z.number()).optional(),
+			cost: z.string().min(1).optional().nullable(),
+			customFields: z
+				.array(
+					z.strictObject({
+						id: z.number().optional(),
+						name: z.string().min(1).optional(),
+						value: z.string().min(1).nullable(),
+					}),
+				)
+				.optional(),
+			vendorRelationshipContact: z
+				.strictObject({ userId: z.number().min(1).max(1000000000) })
+				.optional()
+				.nullable(),
+		}),
+	}),
+	'vendors.deleteVendor': z.strictObject({ vendorId: z.number() }),
+	'vendors.bulkUpdateVendors': z.strictObject({
+		body: z.strictObject({
+			action: z.enum([
+				'ASSIGN_OWNER',
+				'UPDATE_DEADLINE',
+				'UPDATE_RISK',
+				'UPDATE_VENDOR_TYPE',
+				'ARCHIVE',
+			]),
+			vendorIds: z.array(z.number()),
+			ownerId: z.number().optional(),
+			renewalDate: z.string().min(1).optional(),
+			renewalScheduleType: z
+				.enum([
+					'ONE_MONTH',
+					'TWO_MONTHS',
+					'THREE_MONTHS',
+					'SIX_MONTHS',
+					'ONE_YEAR',
+					'CUSTOM',
+					'NONE',
+				])
+				.optional(),
+			risk: z.enum(['NONE', 'LOW', 'MODERATE', 'HIGH']).optional(),
+			residualRiskLevelId: z.number().optional(),
+			vendorTypeId: z.number().optional(),
+		}),
+	}),
+	'discoveredVendors.deleteDiscoveredVendor': z.strictObject({
+		discoveredVendorId: z.number(),
+	}),
+	'discoveredVendors.convertDiscoveredVendor': z.strictObject({
+		discoveredVendorId: z.number(),
+		body: z.strictObject({ action: z.enum(['ADD', 'ARCHIVE']) }),
+	}),
+	'discoveredVendors.convertDiscoveredVendors': z.strictObject({
+		body: z.strictObject({
+			ids: z.array(z.number()),
+			action: z.enum(['ADD', 'ARCHIVE']),
+		}),
+	}),
+	'discoveredVendors.deleteDiscoveredVendors': z.strictObject({
+		body: z.strictObject({ ids: z.array(z.number()) }),
+	}),
+	'scopedPersonnelGroups.addScopedPersonnelGroup': z.strictObject({
+		workspaceId: z.number(),
+		body: z.strictObject({ groupId: z.number() }),
+	}),
+	'scopedPersonnelGroups.putScopedPersonnelGroups': z.strictObject({
+		workspaceId: z.number(),
+		body: z.strictObject({ groupIds: z.array(z.number()) }),
+	}),
+	'scopedPersonnelGroups.removeScopedPersonnelGroup': z.strictObject({
+		workspaceId: z.number(),
+		groupId: z.number(),
+	}),
+	'awsConnections.listAwsConnections': z.strictObject({
+		cursor: z.string().min(1).optional(),
+		size: z.number().min(1).max(500).optional(),
+		sort: z.enum(['createdAt', 'updatedAt']).optional(),
+		sortDir: z.enum(['ASC', 'DESC']).optional(),
+		includeTotalCount: z.boolean().optional(),
+		'expand[]': z.array(z.enum(['workspaces'])).optional(),
+	}),
+	'awsConnections.createAwsConnection': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			roleArn: z.string().min(1),
+			workspaceIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'awsConnections.getAwsConnection': z.strictObject({
+		'expand[]': z.array(z.enum(['workspaces'])).optional(),
+		connectionId: z.union([z.number(), z.string().min(1)]),
+	}),
+	'awsConnections.updateAwsConnection': z.strictObject({
+		connectionId: z.union([z.number(), z.string().min(1)]),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			roleArn: z.string().min(1).optional(),
+			workspaceIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'awsConnections.deleteAwsConnection': z.strictObject({
+		connectionId: z.union([z.number(), z.string().min(1)]),
+	}),
+	'azureConnections.listAzureConnections': z.strictObject({
+		cursor: z.string().min(1).optional(),
+		size: z.number().min(1).max(500).optional(),
+		sort: z.enum(['createdAt', 'updatedAt']).optional(),
+		sortDir: z.enum(['ASC', 'DESC']).optional(),
+		includeTotalCount: z.boolean().optional(),
+		'expand[]': z.array(z.enum(['workspaces'])).optional(),
+	}),
+	'azureConnections.createAzureConnection': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			tenantId: z.string().min(1),
+			applicationId: z.string().min(1),
+			applicationSecret: z.string().min(1),
+			subscriptionId: z.string().min(1),
+			useMicrosoftPrimaryEmail: z.boolean().optional(),
+			workspaceIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'azureConnections.getAzureConnection': z.strictObject({
+		'expand[]': z.array(z.enum(['workspaces'])).optional(),
+		connectionId: z.union([z.number(), z.string().min(1)]),
+	}),
+	'azureConnections.updateAzureConnection': z.strictObject({
+		connectionId: z.union([z.number(), z.string().min(1)]),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			tenantId: z.string().min(1).optional(),
+			applicationId: z.string().min(1).optional(),
+			applicationSecret: z.string().min(1).optional(),
+			subscriptionId: z.string().min(1).optional(),
+			useMicrosoftPrimaryEmail: z.boolean().optional(),
+			workspaceIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'azureConnections.deleteAzureConnection': z.strictObject({
+		connectionId: z.union([z.number(), z.string().min(1)]),
+	}),
+	'gcpConnections.listGcpConnections': z.strictObject({
+		cursor: z.string().min(1).optional(),
+		size: z.number().min(1).max(500).optional(),
+		sort: z.enum(['createdAt', 'updatedAt']).optional(),
+		sortDir: z.enum(['ASC', 'DESC']).optional(),
+		includeTotalCount: z.boolean().optional(),
+		'expand[]': z.array(z.enum(['workspaces'])).optional(),
+	}),
+	'gcpConnections.createGcpConnection': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			serviceAccountKey: z.string().min(1),
+			workspaceIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'gcpConnections.getGcpConnection': z.strictObject({
+		'expand[]': z.array(z.enum(['workspaces'])).optional(),
+		connectionId: z.union([z.number(), z.string().min(1)]),
+	}),
+	'gcpConnections.updateGcpConnection': z.strictObject({
+		connectionId: z.union([z.number(), z.string().min(1)]),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			serviceAccountKey: z.string().min(1).optional(),
+			workspaceIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'gcpConnections.deleteGcpConnection': z.strictObject({
+		connectionId: z.union([z.number(), z.string().min(1)]),
+	}),
+	'gitlabConnections.listGitlabConnections': z.strictObject({
+		cursor: z.string().min(1).optional(),
+		size: z.number().min(1).max(500).optional(),
+		sort: z.enum(['createdAt', 'updatedAt']).optional(),
+		sortDir: z.enum(['ASC', 'DESC']).optional(),
+		includeTotalCount: z.boolean().optional(),
+		'expand[]': z.array(z.enum(['workspaces'])).optional(),
+	}),
+	'gitlabConnections.createGitlabConnection': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			personalAccessToken: z.string().min(1),
+			workspaceIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'gitlabConnections.getGitlabConnection': z.strictObject({
+		connectionId: z.number(),
+		'expand[]': z.array(z.enum(['workspaces'])).optional(),
+	}),
+	'gitlabConnections.updateGitlabConnection': z.strictObject({
+		connectionId: z.number(),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			personalAccessToken: z.string().min(1).optional(),
+			workspaceIds: z.array(z.number()).optional(),
+		}),
+	}),
+	'gitlabConnections.deleteGitlabConnection': z.strictObject({
+		connectionId: z.number(),
+	}),
 };
 export const drataEndpointOutputSchemas = {
 	'accessReview.listApplications': z.looseObject({
@@ -8435,4 +11383,4585 @@ export const drataEndpointOutputSchemas = {
 			totalCount: numeric.optional().nullable(),
 		}),
 	}),
+	'customConnections.listCustomConnections': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: numeric,
+				clientAlias: z.string().nullable(),
+				description: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		pagination: z.looseObject({
+			cursor: z.string().nullable(),
+			totalCount: numeric.optional().nullable(),
+		}),
+	}),
+	'customConnections.createCustomConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		description: z.string().nullable(),
+		providerTypes: z.array(z.string()).optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		createdById: numeric.optional().nullable(),
+		customResources: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					schema: z.record(z.string(), z.unknown()),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		createdByUser: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'customConnections.getCustomConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		description: z.string().nullable(),
+		providerTypes: z.array(z.string()).optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		createdById: numeric.optional().nullable(),
+		customResources: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					schema: z.record(z.string(), z.unknown()),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		createdByUser: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'customConnections.updateCustomConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		description: z.string().nullable(),
+		providerTypes: z.array(z.string()).optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		createdById: numeric.optional().nullable(),
+		customResources: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					schema: z.record(z.string(), z.unknown()),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		createdByUser: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'customConnections.deleteCustomConnection': z.null(),
+	'customConnections.getCustomConnectionResourceAttributes': z.looseObject({
+		provider: z.string(),
+		resource: z.string(),
+		properties: z.array(
+			z.looseObject({
+				name: z.string(),
+				types: z.array(z.string()),
+				arrayTypes: z.array(z.string()).nullable(),
+				operators: z.array(
+					z.looseObject({
+						operator: z.string(),
+						valueTypes: z.array(z.string()),
+					}),
+				),
+			}),
+		),
+		evaluatorSchema: z.record(z.string(), z.unknown()).nullable(),
+	}),
+	'accessReview.createApplication': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		websiteUrl: z.string().nullable(),
+		source: z.string(),
+		reviewers: z.array(
+			z.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'accessReview.updateApplication': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		websiteUrl: z.string().nullable(),
+		source: z.string(),
+		reviewers: z.array(
+			z.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'accessReview.deleteApplication': z.null(),
+	'accessReview.loadApplicationUsers': z.looseObject({ savedCount: numeric }),
+	'accessReview.conductReview': z.looseObject({
+		id: numeric,
+		startingDate: z.string(),
+		endingDate: z.string(),
+		completedAt: z.string().nullable(),
+		applications: z.array(
+			z.looseObject({
+				id: numeric,
+				applicationId: numeric,
+				status: z.string(),
+			}),
+		),
+	}),
+	'accessReview.updatePeriodApplication': z.looseObject({
+		id: numeric,
+		applicationId: numeric,
+		status: z.string(),
+		completedAt: z.string().nullable(),
+		reviewers: z.array(
+			z.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		userCounts: z.looseObject({
+			notReviewed: numeric,
+			approved: numeric,
+			rejected: numeric,
+			outOfScope: numeric,
+		}),
+	}),
+	'accessReview.getPeriodEvidencePackage': z.looseObject({
+		signedUrl: z.string(),
+		fileBuffer: z.record(z.string(), z.unknown()).nullable(),
+		fileName: z.string().nullable(),
+	}),
+	'accessReview.performPeriodApplicationAction': z.looseObject({
+		id: numeric,
+		applicationId: numeric,
+		status: z.string(),
+	}),
+	'accessReview.performPeriodAction': z.looseObject({
+		id: numeric,
+		startingDate: z.string(),
+		endingDate: z.string(),
+		completedAt: z.string().nullable(),
+		applications: z.array(
+			z.looseObject({
+				id: numeric,
+				applicationId: numeric,
+				status: z.string(),
+			}),
+		),
+	}),
+	'agentReviews.initiateAgentReviewOnSecurityReview': z.looseObject({
+		securityReviewId: numeric,
+		workflowId: numeric,
+	}),
+	'agentReviews.confirmAgentReviewCriteria': z.looseObject({
+		securityReviewId: numeric,
+		criterionIds: z.array(numeric),
+		source: z.string(),
+	}),
+	'agentReviews.startAgentReviewAssessment': z.looseObject({
+		securityReviewId: numeric,
+		workflowId: numeric,
+		action: z.string(),
+	}),
+	'agentReviews.stopAgentReviewAssessment': z.looseObject({
+		securityReviewId: numeric,
+		workflowId: numeric,
+		action: z.string(),
+	}),
+	'agentReviews.generateAgentReviewFollowUpQuestionnaire': z.looseObject({
+		securityReviewId: numeric,
+		workflowId: numeric,
+		action: z.string(),
+	}),
+	'agentReviews.requestAgentReviewObservationSuggestions': z.looseObject({
+		securityReviewId: numeric,
+		generationId: z.string(),
+		status: z.string(),
+	}),
+	'agentReviews.sendAgentReviewFollowUpQuestionnaire': z.looseObject({
+		securityReviewId: numeric,
+		workflowId: numeric,
+		action: z.string(),
+	}),
+	'agentReviews.finalizeAgentReview': z.looseObject({
+		securityReviewId: numeric,
+		workflowId: numeric,
+		action: z.string(),
+		decision: z.string(),
+	}),
+	'agentReviews.uploadAgentReviewDocuments': z.looseObject({
+		securityReviewId: numeric,
+		workflowId: numeric,
+		documents: z.array(
+			z.looseObject({
+				id: numeric,
+				name: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+				type: z.string(),
+			}),
+		),
+	}),
+	'agentReviews.collectAgentReviewPublicDocuments': z.looseObject({
+		securityReviewId: numeric,
+		workflowId: numeric,
+		action: z.string(),
+	}),
+	'agentReviews.getAgentReviewAccessRequestRequirements': z.looseObject({
+		securityReviewId: numeric,
+		workflowId: numeric,
+		memberLoginStatusCode: z.string().nullable(),
+		fields: z.array(
+			z.looseObject({
+				name: z.string(),
+				label: z.string(),
+				type: z.string(),
+				required: z.boolean(),
+				minLength: numeric.nullable(),
+				maxLength: numeric.nullable(),
+				options: z.array(
+					z.looseObject({ value: z.string(), label: z.string() }),
+				),
+				links: z.array(z.string()),
+			}),
+		),
+	}),
+	'agentReviews.requestAgentReviewTrustCenterAccess': z.looseObject({
+		securityReviewId: numeric,
+		workflowId: numeric,
+		action: z.string(),
+	}),
+	'agentReviews.provideAgentReviewTrustCenterAccessLink': z.looseObject({
+		securityReviewId: numeric,
+		workflowId: numeric,
+		action: z.string(),
+	}),
+	'agentReviews.skipAgentReviewTrustCenterAccessRequest': z.looseObject({
+		securityReviewId: numeric,
+		workflowId: numeric,
+		action: z.string(),
+	}),
+	'auditRequestControls.mapControls': z.looseObject({
+		attached: z.array(
+			z.looseObject({
+				id: numeric,
+				code: z.string(),
+				name: z.string(),
+				controlNumber: numeric.nullable(),
+			}),
+		),
+		skipped: z.array(z.looseObject({ controlId: numeric, reason: z.string() })),
+	}),
+	'auditRequestControls.unmapControls': z.looseObject({
+		detached: z.array(numeric),
+		skipped: z.array(numeric),
+	}),
+	'auditRequestDcfSuggestions.decideDcfSuggestion': z.looseObject({
+		id: numeric,
+		requestId: numeric,
+		dcfCode: z.string(),
+		controlName: z.string().nullable(),
+		controlDescription: z.string().nullable(),
+		controlId: numeric.nullable(),
+		confidenceLevel: z.string(),
+		rationale: z.string().nullable(),
+		status: z.string(),
+		acceptanceSource: z.string().nullable(),
+		decidedById: numeric.nullable(),
+		decidedAt: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'auditRequestDcfSuggestions.acceptDcfSuggestions': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				requestId: numeric,
+				acceptedCount: numeric,
+				mappedCount: numeric,
+				unresolvedCount: numeric,
+				error: z.string().nullable(),
+			}),
+		),
+	}),
+	'auditRequestDcfSuggestions.generateDcfSuggestions': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				requestId: numeric,
+				status: z.string(),
+				error: z.string().nullable(),
+			}),
+		),
+	}),
+	'auditRequestEvidenceAnalysis.decideEvidenceAnalysis': z.looseObject({
+		status: z.string(),
+		analyzedAt: z.string().nullable(),
+		fulfillment: z.string().nullable(),
+		acceptedAsIs: z.boolean(),
+		rationale: z.string().nullable(),
+		evidence: z
+			.array(z.looseObject({ relevance: z.string(), rationale: z.string() }))
+			.nullable(),
+		override: z
+			.looseObject({
+				decidedById: numeric,
+				decidedAt: z.string(),
+				reason: z.string().nullable(),
+				judgeFulfillment: z.string(),
+			})
+			.nullable(),
+		lastRun: z.looseObject({ startedAt: z.string() }).nullable(),
+	}),
+	'auditRequestEvidenceAnalysis.evaluateEvidence': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				requestId: numeric,
+				status: z.string(),
+				reason: z.string().nullable(),
+				error: z.string().nullable(),
+			}),
+		),
+	}),
+	'audits.createAudit': z.looseObject({
+		id: z.string(),
+		frameworkType: z.string(),
+		auditType: z.string(),
+		isInternalAudit: z.boolean(),
+		status: z.string(),
+		startDate: z.string(),
+		endDate: z.string(),
+		completedAt: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		auditors: z
+			.array(
+				z.looseObject({ id: z.string(), name: z.string(), email: z.string() }),
+			)
+			.optional()
+			.nullable(),
+		internalAuditors: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		controls: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					name: z.string(),
+					controlNumber: numeric.nullable(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		dcfSuggestionsSummary: z
+			.looseObject({
+				requestsNeedingReviewCount: numeric,
+				autoAppliedCount: numeric,
+				totalCount: numeric,
+				requestsGeneratingCount: numeric,
+			})
+			.optional()
+			.nullable(),
+	}),
+	'assets.createAsset': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string(),
+		assetType: z.string(),
+		assetProvider: z.string(),
+		removedAt: z.string().nullable(),
+		assetClassTypes: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					assetClassType: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		owner: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		notes: z.string().nullable(),
+		assetReferenceType: z.string().nullable(),
+		associatedId: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		device: z
+			.looseObject({
+				id: numeric,
+				assetId: numeric.nullable(),
+				osVersion: z.string().nullable(),
+				serialNumber: z.string().nullable(),
+				model: z.string().nullable(),
+				macAddress: z.string().nullable(),
+				lastCheckedAt: z.string().nullable(),
+				sourceType: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+				deletedAt: z.string().nullable(),
+				appsCount: numeric.nullable(),
+				screenLockTime: numeric.nullable(),
+				screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
+				antivirusEnabled: z.boolean().nullable(),
+				antivirusExplanation: z.record(z.string(), z.unknown()).nullable(),
+				autoUpdateEnabled: z.boolean().nullable(),
+				autoUpdateExplanation: z.record(z.string(), z.unknown()).nullable(),
+				encryptionEnabled: z.boolean().nullable(),
+				encryptionExplanation: z.record(z.string(), z.unknown()).nullable(),
+				firewallEnabled: z.boolean().nullable(),
+				firewallExplanation: z.record(z.string(), z.unknown()).nullable(),
+				personnelId: numeric,
+				externalId: z.string().nullable(),
+			})
+			.nullable(),
+		externalId: z.string().nullable(),
+		externalOwnerId: z.string().optional().nullable(),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+	}),
+	'assets.updateAsset': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string(),
+		assetType: z.string(),
+		assetProvider: z.string(),
+		removedAt: z.string().nullable(),
+		assetClassTypes: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					assetClassType: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		owner: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		notes: z.string().nullable(),
+		assetReferenceType: z.string().nullable(),
+		associatedId: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		device: z
+			.looseObject({
+				id: numeric,
+				assetId: numeric.nullable(),
+				osVersion: z.string().nullable(),
+				serialNumber: z.string().nullable(),
+				model: z.string().nullable(),
+				macAddress: z.string().nullable(),
+				lastCheckedAt: z.string().nullable(),
+				sourceType: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+				deletedAt: z.string().nullable(),
+				appsCount: numeric.nullable(),
+				screenLockTime: numeric.nullable(),
+				screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
+				antivirusEnabled: z.boolean().nullable(),
+				antivirusExplanation: z.record(z.string(), z.unknown()).nullable(),
+				autoUpdateEnabled: z.boolean().nullable(),
+				autoUpdateExplanation: z.record(z.string(), z.unknown()).nullable(),
+				encryptionEnabled: z.boolean().nullable(),
+				encryptionExplanation: z.record(z.string(), z.unknown()).nullable(),
+				firewallEnabled: z.boolean().nullable(),
+				firewallExplanation: z.record(z.string(), z.unknown()).nullable(),
+				personnelId: numeric,
+				externalId: z.string().nullable(),
+			})
+			.nullable(),
+		externalId: z.string().nullable(),
+		externalOwnerId: z.string().optional().nullable(),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+	}),
+	'assets.deleteAsset': z.null(),
+	'backgroundChecks.createBackgroundCheck': z.looseObject({
+		id: numeric,
+		employmentStatus: z.string(),
+		userId: numeric,
+		email: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'complianceCheckExclusions.bulkExcludePersonnel': z.looseObject({
+		results: z.array(
+			z.looseObject({
+				targetId: z.string(),
+				outcome: z.string(),
+				exclusionIds: z.array(numeric),
+			}),
+		),
+		successCount: numeric,
+		skippedCount: numeric,
+	}),
+	'complianceCheckExclusions.bulkDeleteExclusions': z.looseObject({
+		results: z.array(
+			z.looseObject({
+				targetId: z.string(),
+				outcome: z.string(),
+				exclusionIds: z.array(numeric),
+			}),
+		),
+		successCount: numeric,
+		skippedCount: numeric,
+	}),
+	'controlNotes.createControlNote': z.looseObject({
+		id: z.string(),
+		ownerId: numeric,
+		comment: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		owner: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'controlNotes.updateNote': z.looseObject({
+		id: z.string(),
+		ownerId: numeric,
+		comment: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		owner: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'controlNotes.deleteNote': z.null(),
+	'controlTickets.createControlTicket': z.looseObject({
+		id: numeric,
+		externalTicketId: z.string(),
+		isDone: z.boolean(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		connectionId: numeric.nullable(),
+		lastSyncedAt: z.string().nullable(),
+		completionDate: z.string().nullable(),
+	}),
+	'controlTickets.linkControlTicket': z.looseObject({
+		id: numeric,
+		externalTicketId: z.string(),
+		isDone: z.boolean(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		connectionId: numeric.nullable(),
+		lastSyncedAt: z.string().nullable(),
+		completionDate: z.string().nullable(),
+	}),
+	'controlTickets.unlinkControlTicket': z.null(),
+	'controlOwners.createControlOwner': z.looseObject({
+		id: numeric,
+		email: z.string(),
+		firstName: z.string().nullable(),
+		lastName: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'controlOwners.modifyControlOwners': z.looseObject({
+		ownerIds: z.array(numeric),
+	}),
+	'controlOwners.deleteControlOwner': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		pagination: z.looseObject({
+			cursor: z.string().nullable(),
+			totalCount: numeric.optional().nullable(),
+		}),
+	}),
+	'controls.createControl': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		code: z.string(),
+		slug: z.string().nullable(),
+		description: z.string().nullable(),
+		question: z.string().nullable(),
+		activity: z.string().nullable(),
+		archivedAt: z.string().nullable(),
+		rationale: z.string().nullable(),
+		frameworkTags: z.array(z.string()).optional().nullable(),
+		topics: z.array(z.string()).optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		controlTemplateId: numeric.nullable(),
+		flags: z
+			.looseObject({
+				hasEvidence: z.boolean().nullable(),
+				hasPolicy: z.boolean().nullable(),
+				isReady: z.boolean().nullable(),
+				hasTicket: z.boolean().nullable(),
+				hasOwner: z.boolean(),
+				isMonitored: z.boolean(),
+			})
+			.optional()
+			.nullable(),
+		owners: z
+			.looseObject({
+				data: z.array(
+					z.looseObject({
+						id: numeric,
+						email: z.string(),
+						firstName: z.string().nullable(),
+						lastName: z.string().nullable(),
+						createdAt: z.string(),
+						updatedAt: z.string(),
+					}),
+				),
+				totalCount: numeric,
+			})
+			.optional()
+			.nullable(),
+		requirements: z
+			.array(
+				z.looseObject({
+					createdAt: z.string(),
+					description: z.string(),
+					frameworkName: z.string(),
+					frameworkPill: z.string(),
+					frameworkSlug: z.string(),
+					frameworkTag: z.string(),
+					id: numeric,
+					name: z.string(),
+					updatedAt: z.string(),
+					additionalInfo: z.string().nullable(),
+					additionalInfo2: z.string().nullable(),
+					additionalInfo3: z.string().nullable(),
+					archivedAt: z.string().nullable(),
+					externalId: z.string().nullable(),
+					longDescription: z.string().nullable(),
+					rationale: z.string().nullable(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+		testIds: z
+			.looseObject({
+				passing: z.array(numeric),
+				failing: z.array(numeric),
+				monitored: z.array(numeric),
+			})
+			.optional()
+			.nullable(),
+		evidenceIds: z
+			.looseObject({
+				validExternalEvidenceIds: z.array(numeric),
+				invalidExternalEvidenceIds: z.array(numeric),
+				validReportIds: z.array(numeric),
+				invalidReportIds: z.array(numeric),
+			})
+			.optional()
+			.nullable(),
+		_links: z
+			.looseObject({ self: z.looseObject({ href: z.string() }) })
+			.optional()
+			.nullable(),
+	}),
+	'controls.modifyControl': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		code: z.string(),
+		slug: z.string().nullable(),
+		description: z.string().nullable(),
+		question: z.string().nullable(),
+		activity: z.string().nullable(),
+		archivedAt: z.string().nullable(),
+		rationale: z.string().nullable(),
+		frameworkTags: z.array(z.string()).optional().nullable(),
+		topics: z.array(z.string()).optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		controlTemplateId: numeric.nullable(),
+		flags: z
+			.looseObject({
+				hasEvidence: z.boolean().nullable(),
+				hasPolicy: z.boolean().nullable(),
+				isReady: z.boolean().nullable(),
+				hasTicket: z.boolean().nullable(),
+				hasOwner: z.boolean(),
+				isMonitored: z.boolean(),
+			})
+			.optional()
+			.nullable(),
+		owners: z
+			.looseObject({
+				data: z.array(
+					z.looseObject({
+						id: numeric,
+						email: z.string(),
+						firstName: z.string().nullable(),
+						lastName: z.string().nullable(),
+						createdAt: z.string(),
+						updatedAt: z.string(),
+					}),
+				),
+				totalCount: numeric,
+			})
+			.optional()
+			.nullable(),
+		requirements: z
+			.array(
+				z.looseObject({
+					createdAt: z.string(),
+					description: z.string(),
+					frameworkName: z.string(),
+					frameworkPill: z.string(),
+					frameworkSlug: z.string(),
+					frameworkTag: z.string(),
+					id: numeric,
+					name: z.string(),
+					updatedAt: z.string(),
+					additionalInfo: z.string().nullable(),
+					additionalInfo2: z.string().nullable(),
+					additionalInfo3: z.string().nullable(),
+					archivedAt: z.string().nullable(),
+					externalId: z.string().nullable(),
+					longDescription: z.string().nullable(),
+					rationale: z.string().nullable(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+		testIds: z
+			.looseObject({
+				passing: z.array(numeric),
+				failing: z.array(numeric),
+				monitored: z.array(numeric),
+			})
+			.optional()
+			.nullable(),
+		evidenceIds: z
+			.looseObject({
+				validExternalEvidenceIds: z.array(numeric),
+				invalidExternalEvidenceIds: z.array(numeric),
+				validReportIds: z.array(numeric),
+				invalidReportIds: z.array(numeric),
+			})
+			.optional()
+			.nullable(),
+		_links: z
+			.looseObject({ self: z.looseObject({ href: z.string() }) })
+			.optional()
+			.nullable(),
+	}),
+	'controls.resetControlRequirementMappings': z.looseObject({
+		results: z.array(
+			z.looseObject({ controlId: numeric, success: z.boolean() }),
+		),
+	}),
+	'controls.performControlAction': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		code: z.string(),
+		slug: z.string().nullable(),
+		description: z.string().nullable(),
+		question: z.string().nullable(),
+		activity: z.string().nullable(),
+		archivedAt: z.string().nullable(),
+		rationale: z.string().nullable(),
+		frameworkTags: z.array(z.string()).optional().nullable(),
+		topics: z.array(z.string()).optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		controlTemplateId: numeric.nullable(),
+		flags: z
+			.looseObject({
+				hasEvidence: z.boolean().nullable(),
+				hasPolicy: z.boolean().nullable(),
+				isReady: z.boolean().nullable(),
+				hasTicket: z.boolean().nullable(),
+				hasOwner: z.boolean(),
+				isMonitored: z.boolean(),
+			})
+			.optional()
+			.nullable(),
+		owners: z
+			.looseObject({
+				data: z.array(
+					z.looseObject({
+						id: numeric,
+						email: z.string(),
+						firstName: z.string().nullable(),
+						lastName: z.string().nullable(),
+						createdAt: z.string(),
+						updatedAt: z.string(),
+					}),
+				),
+				totalCount: numeric,
+			})
+			.optional()
+			.nullable(),
+		requirements: z
+			.array(
+				z.looseObject({
+					createdAt: z.string(),
+					description: z.string(),
+					frameworkName: z.string(),
+					frameworkPill: z.string(),
+					frameworkSlug: z.string(),
+					frameworkTag: z.string(),
+					id: numeric,
+					name: z.string(),
+					updatedAt: z.string(),
+					additionalInfo: z.string().nullable(),
+					additionalInfo2: z.string().nullable(),
+					additionalInfo3: z.string().nullable(),
+					archivedAt: z.string().nullable(),
+					externalId: z.string().nullable(),
+					longDescription: z.string().nullable(),
+					rationale: z.string().nullable(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+		testIds: z
+			.looseObject({
+				passing: z.array(numeric),
+				failing: z.array(numeric),
+				monitored: z.array(numeric),
+			})
+			.optional()
+			.nullable(),
+		evidenceIds: z
+			.looseObject({
+				validExternalEvidenceIds: z.array(numeric),
+				invalidExternalEvidenceIds: z.array(numeric),
+				validReportIds: z.array(numeric),
+				invalidReportIds: z.array(numeric),
+			})
+			.optional()
+			.nullable(),
+		_links: z
+			.looseObject({ self: z.looseObject({ href: z.string() }) })
+			.optional()
+			.nullable(),
+	}),
+	'customDataRecords.listCustomDataRecords': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: z.string(),
+				attributes: z.record(z.string(), z.unknown()),
+				sessionId: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		pagination: z.looseObject({
+			cursor: z.string().nullable(),
+			totalCount: numeric.optional().nullable(),
+		}),
+	}),
+	'customDataRecords.createCustomData': z.union([
+		z.looseObject({
+			id: z.string().optional().nullable(),
+			createdAt: z.string().optional().nullable(),
+			updatedAt: z.string().optional().nullable(),
+			statusCode: numeric.optional().nullable(),
+			data: z.record(z.string(), z.unknown()).optional().nullable(),
+		}),
+		z.array(z.record(z.string(), z.unknown())),
+	]),
+	'customDataRecords.listSessions': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: numeric,
+				sessionId: z.string(),
+				status: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+				activatedAt: z.string().nullable(),
+				canceledAt: z.string().nullable(),
+			}),
+		),
+		pagination: z.looseObject({
+			cursor: z.string().nullable(),
+			totalCount: numeric.optional().nullable(),
+		}),
+	}),
+	'customDataRecords.uploadSessionRecords': z.union([
+		z.looseObject({
+			id: z.string().optional().nullable(),
+			createdAt: z.string().optional().nullable(),
+			updatedAt: z.string().optional().nullable(),
+			statusCode: numeric.optional().nullable(),
+			data: z.record(z.string(), z.unknown()).optional().nullable(),
+		}),
+		z.array(z.record(z.string(), z.unknown())),
+	]),
+	'customDataRecords.performSessionAction': z.looseObject({
+		sessionId: z.string(),
+		status: z.string(),
+		action: z.string(),
+		connectionId: numeric,
+		resourceId: numeric,
+	}),
+	'customDataRecords.updateCustomData': z.looseObject({
+		id: z.string(),
+		attributes: z.record(z.string(), z.unknown()),
+		sessionId: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'customDataRecords.deleteCustomData': z.null(),
+	'customFieldDefinitions.createCustomFieldDefinition': z.looseObject({
+		customFieldId: numeric,
+		name: z.string(),
+		description: z.string().nullable(),
+		type: z.string(),
+		isRequired: z.boolean(),
+		isHidden: z.boolean(),
+		readOnly: z.boolean(),
+		entityTypes: z.array(z.string()),
+		currencyCode: z.string().optional().nullable(),
+		frameworkScope: z
+			.looseObject({
+				frameworkTags: z.array(z.string()),
+				frameworkIds: z.array(numeric),
+			})
+			.optional()
+			.nullable(),
+		options: z
+			.array(
+				z.looseObject({
+					customFieldOptionId: numeric,
+					value: z.union([z.string(), numeric]),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'customHrisUserIdentities.listCustomHrisUserIdentities': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: numeric,
+				identityId: z.string(),
+				email: z.string().nullable(),
+				secondaryEmail: z.string().nullable(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				jobTitle: z.string().nullable(),
+				managerId: z.string().nullable(),
+				managerName: z.string().nullable(),
+				startedAt: z.string().nullable(),
+				separatedAt: z.string().nullable(),
+				isContractor: z.boolean().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		pagination: z.looseObject({
+			cursor: z.string().nullable(),
+			totalCount: numeric.optional().nullable(),
+		}),
+	}),
+	'customHrisUserIdentities.createCustomHrisUserIdentities': z.array(
+		z.looseObject({
+			statusCode: numeric,
+			data: z
+				.looseObject({
+					id: numeric,
+					identityId: z.string(),
+					email: z.string().nullable(),
+					secondaryEmail: z.string().nullable(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					jobTitle: z.string().nullable(),
+					managerId: z.string().nullable(),
+					managerName: z.string().nullable(),
+					startedAt: z.string().nullable(),
+					separatedAt: z.string().nullable(),
+					isContractor: z.boolean().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				})
+				.nullable(),
+			error: z.record(z.string(), z.unknown()).optional().nullable(),
+		}),
+	),
+	'customHrisUserIdentities.getCustomHrisUserIdentity': z.looseObject({
+		id: numeric,
+		identityId: z.string(),
+		email: z.string().nullable(),
+		secondaryEmail: z.string().nullable(),
+		firstName: z.string().nullable(),
+		lastName: z.string().nullable(),
+		jobTitle: z.string().nullable(),
+		managerId: z.string().nullable(),
+		managerName: z.string().nullable(),
+		startedAt: z.string().nullable(),
+		separatedAt: z.string().nullable(),
+		isContractor: z.boolean().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'customHrisUserIdentities.deleteCustomHrisUserIdentity': z.null(),
+	'deviceDocuments.uploadDocumentForDevice': z.looseObject({
+		id: numeric,
+		type: z.string(),
+		name: z.string(),
+		fileUrl: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		downloadUrl: z
+			.looseObject({
+				signedUrl: z.string(),
+				fileBuffer: z.record(z.string(), z.unknown()).nullable(),
+				fileName: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'deviceDocuments.getDeviceDocument': z.looseObject({
+		id: numeric,
+		type: z.string(),
+		name: z.string(),
+		fileUrl: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		downloadUrl: z
+			.looseObject({
+				signedUrl: z.string(),
+				fileBuffer: z.record(z.string(), z.unknown()).nullable(),
+				fileName: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'deviceDocuments.deleteDeviceDocument': z.null(),
+	'devices.getDevicesForCustomConnection': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: numeric,
+				assetId: numeric.nullable(),
+				osVersion: z.string().nullable(),
+				serialNumber: z.string().nullable(),
+				model: z.string().nullable(),
+				macAddress: z.string().nullable(),
+				lastCheckedAt: z.string().nullable(),
+				sourceType: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+				deletedAt: z.string().nullable(),
+				appsCount: numeric.nullable(),
+				screenLockTime: numeric.nullable(),
+				screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
+				antivirusEnabled: z.boolean().nullable(),
+				antivirusExplanation: z.record(z.string(), z.unknown()).nullable(),
+				autoUpdateEnabled: z.boolean().nullable(),
+				autoUpdateExplanation: z.record(z.string(), z.unknown()).nullable(),
+				encryptionEnabled: z.boolean().nullable(),
+				encryptionExplanation: z.record(z.string(), z.unknown()).nullable(),
+				firewallEnabled: z.boolean().nullable(),
+				firewallExplanation: z.record(z.string(), z.unknown()).nullable(),
+				personnelId: numeric,
+				externalId: z.string().nullable(),
+			}),
+		),
+		pagination: z.looseObject({
+			cursor: z.string().nullable(),
+			totalCount: numeric.optional().nullable(),
+		}),
+	}),
+	'devices.createDeviceForCustomConnection': z.looseObject({
+		id: numeric,
+		assetId: numeric.nullable(),
+		osVersion: z.string().nullable(),
+		serialNumber: z.string().nullable(),
+		model: z.string().nullable(),
+		macAddress: z.string().nullable(),
+		lastCheckedAt: z.string().nullable(),
+		sourceType: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		deletedAt: z.string().nullable(),
+		appsCount: numeric.nullable(),
+		isDeviceCompliant: z.boolean().optional().nullable(),
+		complianceChecks: z
+			.array(
+				z.looseObject({
+					checkFrequency: z.string(),
+					completionDate: z.string().nullable(),
+					createdAt: z.string(),
+					expiresAt: z.string().nullable(),
+					id: numeric,
+					lastCheckedAt: z.string().nullable(),
+					status: z.string(),
+					type: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		identifiers: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					type: z.string(),
+					identifier: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		documents: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					type: z.string(),
+					name: z.string(),
+					fileUrl: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		screenLockTime: numeric.nullable(),
+		screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
+		antivirusEnabled: z.boolean().nullable(),
+		antivirusExplanation: z.record(z.string(), z.unknown()).nullable(),
+		autoUpdateEnabled: z.boolean().nullable(),
+		autoUpdateExplanation: z.record(z.string(), z.unknown()).nullable(),
+		encryptionEnabled: z.boolean().nullable(),
+		encryptionExplanation: z.record(z.string(), z.unknown()).nullable(),
+		firewallEnabled: z.boolean().nullable(),
+		firewallExplanation: z.record(z.string(), z.unknown()).nullable(),
+		asset: z
+			.looseObject({
+				id: numeric,
+				name: z.string(),
+				description: z.string(),
+				assetType: z.string(),
+				assetProvider: z.string(),
+				approvedAt: z.string(),
+				company: z.string(),
+				assetReferenceType: z.string().nullable(),
+				uniqueId: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		userId: numeric.optional().nullable(),
+		personnelId: numeric,
+		externalId: z.string().nullable(),
+	}),
+	'devices.deleteDeviceFromCustomConnection': z.null(),
+	'events.createEventDownloadJob': z.looseObject({
+		jobId: z.string(),
+		status: z.string(),
+		result: z.string().nullable(),
+		createdAt: z.string(),
+		completedAt: z.string().nullable(),
+		errorMessage: z.string().optional().nullable(),
+	}),
+	'events.getEventDownloadJobStatus': z.looseObject({
+		jobId: z.string(),
+		status: z.string(),
+		result: z.string().nullable(),
+		createdAt: z.string(),
+		completedAt: z.string().nullable(),
+		errorMessage: z.string().optional().nullable(),
+	}),
+	'evidenceLibrary.createEvidenceLibrary': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string().nullable(),
+		implementationGuidance: z.string().nullable(),
+		evidenceTemplateCode: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		user: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		versions: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					source: z.string(),
+					type: z.string(),
+					current: z.boolean(),
+					createdAt: z.string().nullable(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		renewalSchema: z
+			.looseObject({
+				id: numeric,
+				renewalDate: z.string().nullable(),
+				renewalScheduleType: z.string(),
+			})
+			.optional()
+			.nullable(),
+		controls: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'evidenceLibrary.updateEvidenceLibrary': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string().nullable(),
+		implementationGuidance: z.string().nullable(),
+		evidenceTemplateCode: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		user: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		versions: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					source: z.string(),
+					type: z.string(),
+					current: z.boolean(),
+					createdAt: z.string().nullable(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		renewalSchema: z
+			.looseObject({
+				id: numeric,
+				renewalDate: z.string().nullable(),
+				renewalScheduleType: z.string(),
+			})
+			.optional()
+			.nullable(),
+		controls: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'evidenceLibrary.deleteEvidenceLibrary': z.null(),
+	'evidenceLibrary.getEvidenceLibraryVersion': z.looseObject({
+		id: numeric,
+		name: z.string().nullable(),
+		version: numeric,
+		current: z.boolean(),
+		filedAt: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		downloadUrl: z.string().optional().nullable(),
+	}),
+	'evidence.createEvidence': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string().nullable(),
+		implementationGuidance: z.string().nullable(),
+		evidenceTemplateCode: z.string().nullable(),
+		renewalDate: z.string().nullable(),
+		renewalScheduleType: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		artifactsRequested: numeric,
+		artifactsCreated: numeric,
+		controls: z.array(
+			z.looseObject({
+				id: numeric,
+				code: z.string(),
+				name: z.string(),
+				description: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		linkedWorkspaces: z.array(z.looseObject({ id: numeric, name: z.string() })),
+		artifacts: z.array(
+			z.looseObject({
+				id: numeric,
+				source: z.string(),
+				artifactName: z.string().nullable(),
+				type: z.string(),
+				artifactVersion: numeric,
+				filedAt: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+	}),
+	'evidence.uploadArtifactFile': z.looseObject({
+		fileKey: z.string(),
+		originalFilename: z.string(),
+		mimeType: z.string(),
+		fileSize: numeric,
+	}),
+	'evidence.updateEvidence': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string().nullable(),
+		implementationGuidance: z.string().nullable(),
+		evidenceTemplateCode: z.string().nullable(),
+		renewalDate: z.string().nullable(),
+		renewalScheduleType: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		artifactsRequested: numeric,
+		artifactsCreated: numeric,
+		controls: z.array(
+			z.looseObject({
+				id: numeric,
+				code: z.string(),
+				name: z.string(),
+				description: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		linkedWorkspaces: z.array(z.looseObject({ id: numeric, name: z.string() })),
+		artifacts: z.array(
+			z.looseObject({
+				id: numeric,
+				source: z.string(),
+				artifactName: z.string().nullable(),
+				type: z.string(),
+				artifactVersion: numeric,
+				filedAt: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+	}),
+	'evidence.deleteEvidence': z.null(),
+	'evidence.listEvidenceArtifacts': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: numeric,
+				artifactName: z.string().nullable(),
+				extension: z.string().nullable(),
+				artifactVersion: numeric,
+				source: z.string(),
+				artifactType: z.string(),
+				filedAt: z.string().nullable(),
+				archivedAt: z.string().nullable(),
+				createdAt: z.string(),
+			}),
+		),
+		pagination: z.looseObject({ cursor: z.string().nullable() }),
+	}),
+	'evidence.updateEvidenceArtifact': z.looseObject({
+		id: numeric,
+		artifactName: z.string().nullable(),
+		extension: z.string().nullable(),
+		artifactVersion: numeric,
+		source: z.string(),
+		artifactSafeBasesyncStatus: z.string().optional().nullable(),
+		artifactType: z.string(),
+		filedAt: z.string().nullable(),
+		archivedAt: z.string().nullable(),
+		createdAt: z.string(),
+	}),
+	'evidence.deleteEvidenceArtifact': z.null(),
+	'evidence.createEvidenceArtifactAction': z.looseObject({
+		id: numeric,
+		artifactName: z.string().nullable(),
+		extension: z.string().nullable(),
+		artifactVersion: numeric,
+		source: z.string(),
+		artifactSafeBasesyncStatus: z.string().optional().nullable(),
+		artifactType: z.string(),
+		filedAt: z.string().nullable(),
+		archivedAt: z.string().nullable(),
+		createdAt: z.string(),
+	}),
+	'frameworks.createFramework': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string(),
+		slug: z.string(),
+		tag: z.string(),
+		pill: z.string(),
+		numInScopeControls: numeric,
+		numInScopeRequirements: numeric,
+		numReadyInScopeRequirements: numeric,
+		isReady: z.boolean(),
+		isEnabled: z.boolean(),
+		color: z.string(),
+		bgColor: z.string(),
+		activeLogo: z.string().nullable(),
+		inactiveLogo: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'frameworks.updateFrameworkRequirementLegacy': z.looseObject({
+		createdAt: z.string(),
+		description: z.string(),
+		frameworkId: numeric,
+		frameworkName: z.string(),
+		frameworkPill: z.string(),
+		frameworkSlug: z.string(),
+		frameworkTag: z.string(),
+		id: numeric,
+		name: z.string(),
+		updatedAt: z.string(),
+		additionalInfo: z.string().nullable(),
+		additionalInfo2: z.string().nullable(),
+		additionalInfo3: z.string().nullable(),
+		archivedAt: z.string().nullable(),
+		externalId: z.string().nullable(),
+		longDescription: z.string().nullable(),
+		rationale: z.string().nullable(),
+		category: z.string().nullable(),
+		controls: z
+			.looseObject({
+				data: z.array(
+					z.looseObject({
+						id: numeric,
+						code: z.string(),
+						isReady: z.boolean(),
+						controlNumber: numeric,
+						archivedAt: z.string().nullable(),
+					}),
+				),
+				totalCount: numeric,
+			})
+			.optional()
+			.nullable(),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+	}),
+	'frameworks.createFrameworkRequirements': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: numeric,
+				code: z.string(),
+				name: z.string(),
+				description: z.string().nullable(),
+				category: z.string().nullable(),
+				additionalInfo: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+	}),
+	'frameworks.updateFrameworkRequirement': z.looseObject({
+		id: numeric,
+		code: z.string(),
+		name: z.string(),
+		description: z.string().nullable(),
+		category: z.string().nullable(),
+		additionalInfo: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		framework: z
+			.looseObject({
+				id: numeric,
+				name: z.string(),
+				description: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+				enabledAt: z.string().nullable(),
+				shortName: z.string(),
+				tag: z.string(),
+				deletedAt: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+		controls: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					isReady: z.boolean(),
+					controlNumber: numeric,
+					archivedAt: z.string().nullable(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+	}),
+	'frameworks.updateFramework': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string(),
+		slug: z.string(),
+		tag: z.string(),
+		pill: z.string(),
+		numInScopeControls: numeric,
+		numInScopeRequirements: numeric,
+		numReadyInScopeRequirements: numeric,
+		isReady: z.boolean(),
+		isEnabled: z.boolean(),
+		color: z.string(),
+		bgColor: z.string(),
+		activeLogo: z.string().nullable(),
+		inactiveLogo: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'infrastructureUserIdentities.performInfrastructureUserIdentityAction':
+		z.looseObject({
+			id: numeric,
+			identityId: z.string(),
+			username: z.string().nullable(),
+			email: z.string().nullable(),
+			connectedAt: z.string().nullable(),
+			disconnectedAt: z.string().nullable(),
+			serviceAccount: z.string().nullable(),
+			serviceAccountReason: z.string().nullable(),
+			hasMfa: z.boolean().nullable(),
+			lastCheckedAt: z.string(),
+			userId: numeric.nullable(),
+			connectionId: numeric,
+			createdAt: z.string(),
+			updatedAt: z.string(),
+			user: z
+				.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				})
+				.optional()
+				.nullable(),
+			serviceAccountDesignator: z
+				.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				})
+				.optional()
+				.nullable(),
+			connection: z
+				.looseObject({
+					id: numeric,
+					clientType: z.string(),
+					clientId: z.string().nullable(),
+					clientAlias: z.string().nullable(),
+					state: z.string(),
+					createdAt: z.string().nullable(),
+					updatedAt: z.string().nullable(),
+					connectedAt: z.string().nullable(),
+					failedAt: z.string().nullable(),
+					deletedAt: z.string().nullable(),
+				})
+				.optional()
+				.nullable(),
+			adminAccess: z.string().nullable(),
+			dbAccess: z.string().nullable(),
+			resourceArn: z.string().nullable(),
+		}),
+	'inherentRisk.classifyInherentRisk': z.looseObject({
+		status: z.string(),
+		recommendedRiskLevelId: numeric.nullable(),
+		recommendedRiskLevelName: z.string().nullable(),
+		overallRationale: z.string().nullable(),
+		generatedAt: z.string().nullable(),
+		rules: z.array(
+			z.looseObject({
+				ruleId: numeric,
+				name: z.string(),
+				position: numeric,
+				applied: z.boolean(),
+				reason: z.string().nullable(),
+			}),
+		),
+		availableRiskLevels: z.array(
+			z.looseObject({ id: numeric, name: z.string(), position: numeric }),
+		),
+		recommendationSource: z.string().nullable(),
+		publicSources: z.array(
+			z.looseObject({ title: z.string(), url: z.string() }),
+		),
+	}),
+	'inherentRisk.updateInherentRisk': z.null(),
+	'inherentRisk.replaceInherentRiskRules': z.looseObject({
+		rules: z.array(
+			z.looseObject({
+				id: numeric,
+				name: z.string(),
+				text: z.string(),
+				position: numeric,
+			}),
+		),
+	}),
+	'inherentRisk.resetInherentRiskRules': z.looseObject({
+		rules: z.array(
+			z.looseObject({
+				id: numeric,
+				name: z.string(),
+				text: z.string(),
+				position: numeric,
+			}),
+		),
+	}),
+	'versionControlUserIdentities.performVersionControlUserIdentityAction':
+		z.looseObject({
+			id: numeric,
+			identityId: z.string(),
+			username: z.string().nullable(),
+			email: z.string().nullable(),
+			connectedAt: z.string().nullable(),
+			disconnectedAt: z.string().nullable(),
+			serviceAccount: z.string().nullable(),
+			serviceAccountReason: z.string().nullable(),
+			hasMfa: z.boolean().nullable(),
+			lastCheckedAt: z.string(),
+			userId: numeric.nullable(),
+			connectionId: numeric,
+			createdAt: z.string(),
+			updatedAt: z.string(),
+			user: z
+				.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				})
+				.optional()
+				.nullable(),
+			serviceAccountDesignator: z
+				.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				})
+				.optional()
+				.nullable(),
+			connection: z
+				.looseObject({
+					id: numeric,
+					clientType: z.string(),
+					clientId: z.string().nullable(),
+					clientAlias: z.string().nullable(),
+					state: z.string(),
+					createdAt: z.string().nullable(),
+					updatedAt: z.string().nullable(),
+					connectedAt: z.string().nullable(),
+					failedAt: z.string().nullable(),
+					deletedAt: z.string().nullable(),
+				})
+				.optional()
+				.nullable(),
+			writeAccess: z.string().nullable(),
+			pushProductionCodeAccess: z.string().nullable(),
+		}),
+	'observations.createObservation': z.looseObject({
+		id: numeric,
+		securityReviewId: numeric,
+		observation: z.string().nullable(),
+		source: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		userId: numeric.nullable(),
+		vendorAssessmentId: numeric.nullable(),
+		user: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'observations.updateObservation': z.looseObject({
+		id: numeric,
+		securityReviewId: numeric,
+		observation: z.string().nullable(),
+		source: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		userId: numeric.nullable(),
+		vendorAssessmentId: numeric.nullable(),
+		user: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'observations.deleteObservation': z.null(),
+	'personnel.modifyPerson': z.looseObject({
+		id: numeric,
+		userId: numeric,
+		user: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		employmentStatus: z.string(),
+		notHumanReason: z.string().optional().nullable(),
+		reasonProvider: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		complianceChecks: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					type: z.string(),
+					status: z.string(),
+					checkFrequency: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		startedAt: z.string().nullable(),
+		separatedAt: z.string().optional().nullable(),
+		statusUpdatedAt: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+	}),
+	'personnel.performPersonnelAction': z.looseObject({ count: numeric }),
+	'policies.createPolicy': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string().nullable(),
+		ownerId: numeric,
+		status: z.string(),
+		requiresAcknowledgement: z.boolean(),
+		assignedTo: z.string().nullable(),
+		renewalDate: z.string(),
+		createdAt: z.string(),
+		latestVersion: z.looseObject({
+			id: numeric,
+			version: numeric,
+			subVersion: numeric,
+			status: z.string(),
+			sourceType: z.string(),
+			externalFileId: numeric.nullable(),
+			fileName: z.string().nullable(),
+			createdAt: z.string(),
+		}),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+	}),
+	'policies.createPolicyVersion': z.looseObject({
+		id: numeric,
+		approvedAt: z.string().nullable(),
+		changeSummary: z.string().nullable(),
+		changesExplanation: z.string().nullable(),
+		createdAt: z.string(),
+		current: z.boolean(),
+		description: z.string().nullable(),
+		policyVersionStatus: z.string().nullable(),
+		publishedAt: z.string().nullable(),
+		renewalDate: z.string(),
+		subVersion: numeric,
+		type: z.string(),
+		updatedAt: z.string(),
+		version: numeric,
+		gracePeriodSlas: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					label: z.string(),
+					gracePeriod: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		owner: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		p3MatrixSlas: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					label: z.string(),
+					timeFrame: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		policy: z
+			.looseObject({
+				id: numeric,
+				name: z.string(),
+				description: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+				policyStatus: z.string(),
+				renewalDate: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+		requiresAcknowledgment: z.boolean().optional().nullable(),
+		weekTimeFrameSlas: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					timeFrame: z.string(),
+					label: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		downloadUrl: z.string().optional().nullable(),
+		downloadPdfUrl: z.string().optional().nullable(),
+		languages: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					language: z.string(),
+					default: z.boolean(),
+					hasFile: z.boolean(),
+					hasPdf: z.boolean(),
+					hasHtml: z.boolean(),
+					originalFileName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'policies.replacePolicyVersionFile': z.looseObject({
+		id: numeric,
+		approvedAt: z.string().nullable(),
+		changeSummary: z.string().nullable(),
+		changesExplanation: z.string().nullable(),
+		createdAt: z.string(),
+		current: z.boolean(),
+		description: z.string().nullable(),
+		policyVersionStatus: z.string().nullable(),
+		publishedAt: z.string().nullable(),
+		renewalDate: z.string(),
+		subVersion: numeric,
+		type: z.string(),
+		updatedAt: z.string(),
+		version: numeric,
+		gracePeriodSlas: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					label: z.string(),
+					gracePeriod: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		owner: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		p3MatrixSlas: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					label: z.string(),
+					timeFrame: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		policy: z
+			.looseObject({
+				id: numeric,
+				name: z.string(),
+				description: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+				policyStatus: z.string(),
+				renewalDate: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+		requiresAcknowledgment: z.boolean().optional().nullable(),
+		weekTimeFrameSlas: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					timeFrame: z.string(),
+					label: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		downloadUrl: z.string().optional().nullable(),
+		downloadPdfUrl: z.string().optional().nullable(),
+		languages: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					language: z.string(),
+					default: z.boolean(),
+					hasFile: z.boolean(),
+					hasPdf: z.boolean(),
+					hasHtml: z.boolean(),
+					originalFileName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'policies.modifyPolicy': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string().nullable(),
+		disclaimer: z.string().nullable(),
+		scope: z.string().optional().nullable(),
+		notifyGroups: z.boolean(),
+		status: z.string(),
+		createdAt: z.string(),
+		currentVersionId: numeric.nullable(),
+		version: z.string().nullable(),
+		subVersion: z.string().nullable(),
+		renewalDate: z.string().nullable(),
+		publishedAt: z.string().nullable(),
+		approvedAt: z.string().nullable(),
+		owner: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		groups: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					externalId: z.string(),
+					source: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		controls: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		weekTimeFrameSlas: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					timeFrame: z.string(),
+					label: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		gracePeriodSlas: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					label: z.string(),
+					gracePeriod: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		p3MatrixSlas: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					label: z.string(),
+					timeFrame: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+	}),
+	'policies.assignPolicyOwner': z.null(),
+	'policies.addPolicyApprovalConfiguration': z.looseObject({
+		name: z.string(),
+		tier: numeric,
+		consensusRule: z.string(),
+		timeline: numeric,
+		approvers: z.array(
+			z.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+	}),
+	'policies.updatePolicyApprovalConfiguration': z.looseObject({
+		name: z.string(),
+		tier: numeric,
+		consensusRule: z.string(),
+		timeline: numeric,
+		approvers: z.array(
+			z.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+	}),
+	'policies.removePolicyApprovalConfiguration': z.null(),
+	'policies.performPolicyAction': z.looseObject({
+		success: z.boolean(),
+		newStatus: z.string().optional().nullable(),
+		message: z.string(),
+	}),
+	'residualRisk.updateResidualRisk': z.looseObject({
+		score: numeric.nullable(),
+		recommendedRiskLevel: z
+			.looseObject({ id: numeric, name: z.string(), position: numeric })
+			.nullable(),
+		confidence: z.string(),
+		exceedsInherentRisk: z.boolean(),
+		breakdown: z.looseObject({
+			conclusiveCount: numeric,
+			inconclusiveCount: numeric,
+			notApplicableCount: numeric,
+			scoredCount: numeric,
+			totalApplicableCount: numeric,
+			inconclusiveShare: numeric,
+			thresholds: z.array(numeric),
+			weightedGapTotal: numeric,
+			totalPossiblePoints: numeric,
+		}),
+		reason: z.string().nullable(),
+		confidenceCaveat: z.boolean(),
+		reasonGeneratedAt: z.string().nullable(),
+		stale: z.boolean(),
+	}),
+	'riskDocuments.uploadRiskDocuments': z.looseObject({
+		documents: z.array(
+			z.looseObject({
+				id: numeric,
+				name: z.string(),
+				downloadUrl: z.string().nullable(),
+				createdAt: z.string(),
+			}),
+		),
+	}),
+	'riskDocuments.getRiskDocument': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		downloadUrl: z.string().nullable(),
+		createdAt: z.string(),
+	}),
+	'riskDocuments.deleteRiskDocument': z.null(),
+	'riskLibrary.copyRiskLibrary': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: numeric,
+				riskId: z.string(),
+				title: z.string(),
+				description: z.string(),
+				registerId: numeric,
+			}),
+		),
+	}),
+	'riskNotes.createRiskNote': z.looseObject({
+		id: numeric,
+		comment: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		owner: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'riskNotes.updateRiskNote': z.looseObject({
+		id: numeric,
+		comment: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		owner: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'riskNotes.deleteRiskNote': z.null(),
+	'riskTickets.createRiskTicket': z.looseObject({
+		id: numeric,
+		externalTicketId: z.string(),
+		isDone: z.boolean(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		connectionId: numeric.nullable(),
+		lastSyncedAt: z.string().nullable(),
+		completionDate: z.string().nullable(),
+	}),
+	'riskTickets.linkRiskTicket': z.looseObject({
+		id: numeric,
+		externalTicketId: z.string(),
+		isDone: z.boolean(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		connectionId: numeric.nullable(),
+		lastSyncedAt: z.string().nullable(),
+		completionDate: z.string().nullable(),
+	}),
+	'riskTickets.unlinkRiskTicket': z.null(),
+	'securityReviewNotes.createNote': z.looseObject({
+		id: numeric,
+		securityReviewId: numeric,
+		note: z.string().nullable(),
+		source: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		userId: numeric.nullable(),
+		vendorAssessmentId: numeric.nullable(),
+		user: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'securityReviewNotes.updateNote': z.looseObject({
+		id: numeric,
+		securityReviewId: numeric,
+		note: z.string().nullable(),
+		source: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		userId: numeric.nullable(),
+		vendorAssessmentId: numeric.nullable(),
+		user: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'securityReviewNotes.deleteNote': z.null(),
+	'riskRegister.createRiskRegister': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string().nullable(),
+		owners: z.array(
+			z.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		workspaces: z.array(z.looseObject({ id: numeric, name: z.string() })),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'riskRegister.updateRiskRegister': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string().nullable(),
+		owners: z.array(
+			z.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		workspaces: z.array(z.looseObject({ id: numeric, name: z.string() })),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'riskRegister.deleteRiskRegister': z.null(),
+	'riskManagement.createRisk': z.looseObject({
+		id: numeric,
+		riskId: z.string(),
+		title: z.string(),
+		description: z.string(),
+		treatmentPlan: z.string(),
+		treatmentDetails: z.string().optional().nullable(),
+		anticipatedCompletionDate: z.string().optional().nullable(),
+		completionDate: z.string().optional().nullable(),
+		identifiedAt: z.string().nullable(),
+		impact: numeric.nullable(),
+		likelihood: numeric.nullable(),
+		score: numeric.nullable(),
+		residualImpact: numeric.nullable(),
+		residualLikelihood: numeric.nullable(),
+		residualScore: numeric.nullable(),
+		status: z.string(),
+		type: z.string(),
+		vendorId: numeric.nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		controls: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		categories: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		owners: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		reviewers: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		documents: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					downloadUrl: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		notes: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					comment: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		tickets: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					externalTicketId: z.string(),
+					isDone: z.boolean(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		tasks: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					title: z.string(),
+					dueDate: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		riskRegister: z
+			.looseObject({
+				id: numeric,
+				name: z.string(),
+				description: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+	}),
+	'riskManagement.updateRisk': z.looseObject({
+		id: numeric,
+		riskId: z.string(),
+		title: z.string(),
+		description: z.string(),
+		treatmentPlan: z.string(),
+		treatmentDetails: z.string().optional().nullable(),
+		anticipatedCompletionDate: z.string().optional().nullable(),
+		completionDate: z.string().optional().nullable(),
+		identifiedAt: z.string().nullable(),
+		impact: numeric.nullable(),
+		likelihood: numeric.nullable(),
+		score: numeric.nullable(),
+		residualImpact: numeric.nullable(),
+		residualLikelihood: numeric.nullable(),
+		residualScore: numeric.nullable(),
+		status: z.string(),
+		type: z.string(),
+		vendorId: numeric.nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		controls: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		categories: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		owners: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		reviewers: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		documents: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					downloadUrl: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		notes: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					comment: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		tickets: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					externalTicketId: z.string(),
+					isDone: z.boolean(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		tasks: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					title: z.string(),
+					dueDate: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		riskRegister: z
+			.looseObject({
+				id: numeric,
+				name: z.string(),
+				description: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+	}),
+	'riskManagement.deleteRisk': z.null(),
+	'riskManagement.deleteRisks': z.null(),
+	'riskManagement.createRiskCategory': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'riskManagement.deleteRiskCategories': z.null(),
+	'tasks.createTask': z.looseObject({
+		id: numeric,
+		title: z.string(),
+		description: z.string().nullable(),
+		status: z.string(),
+		taskType: z.string(),
+		dueDate: z.string(),
+		completedAt: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		assigneeId: numeric.nullable(),
+		createdById: numeric.nullable(),
+		isRecurring: z.boolean(),
+		assignee: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		createdBy: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		controls: z
+			.looseObject({ data: z.array(z.array(z.unknown())), totalCount: numeric })
+			.optional()
+			.nullable(),
+		risks: z
+			.looseObject({ data: z.array(z.array(z.unknown())), totalCount: numeric })
+			.optional()
+			.nullable(),
+		policies: z
+			.looseObject({ data: z.array(z.array(z.unknown())), totalCount: numeric })
+			.optional()
+			.nullable(),
+		schedule: z
+			.looseObject({
+				type: z.string(),
+				interval: numeric,
+				start: z.string(),
+				end: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'tasks.updateTask': z.looseObject({
+		id: numeric,
+		title: z.string(),
+		description: z.string().nullable(),
+		status: z.string(),
+		taskType: z.string(),
+		dueDate: z.string(),
+		completedAt: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		assigneeId: numeric.nullable(),
+		createdById: numeric.nullable(),
+		isRecurring: z.boolean(),
+		assignee: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		createdBy: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		controls: z
+			.looseObject({ data: z.array(z.array(z.unknown())), totalCount: numeric })
+			.optional()
+			.nullable(),
+		risks: z
+			.looseObject({ data: z.array(z.array(z.unknown())), totalCount: numeric })
+			.optional()
+			.nullable(),
+		policies: z
+			.looseObject({ data: z.array(z.array(z.unknown())), totalCount: numeric })
+			.optional()
+			.nullable(),
+		schedule: z
+			.looseObject({
+				type: z.string(),
+				interval: numeric,
+				start: z.string(),
+				end: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'tasks.performTaskAction': z.looseObject({
+		id: numeric,
+		title: z.string(),
+		description: z.string().nullable(),
+		status: z.string(),
+		taskType: z.string(),
+		dueDate: z.string(),
+		completedAt: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		assigneeId: numeric.nullable(),
+		createdById: numeric.nullable(),
+		isRecurring: z.boolean(),
+		assignee: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		createdBy: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		controls: z
+			.looseObject({ data: z.array(z.array(z.unknown())), totalCount: numeric })
+			.optional()
+			.nullable(),
+		risks: z
+			.looseObject({ data: z.array(z.array(z.unknown())), totalCount: numeric })
+			.optional()
+			.nullable(),
+		policies: z
+			.looseObject({ data: z.array(z.array(z.unknown())), totalCount: numeric })
+			.optional()
+			.nullable(),
+		schedule: z
+			.looseObject({
+				type: z.string(),
+				interval: numeric,
+				start: z.string(),
+				end: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'ticketingConnections.getTicketingConnections': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: numeric,
+				clientType: z.string(),
+				clientId: z.string().nullable(),
+				clientAlias: z.string().nullable(),
+				state: z.string(),
+				createdAt: z.string().nullable(),
+				updatedAt: z.string().nullable(),
+				connectedAt: z.string().nullable(),
+				failedAt: z.string().nullable(),
+				deletedAt: z.string().nullable(),
+				workspaceIds: z.array(numeric),
+			}),
+		),
+	}),
+	'ticketingConnections.getTicketingConnectionProjects': z.looseObject({
+		data: z.array(z.looseObject({ id: z.string(), name: z.string() })),
+		nextPage: z.string().nullable(),
+	}),
+	'ticketingConnections.getTicketingConnectionIssueTypes': z.looseObject({
+		data: z.array(z.looseObject({ id: z.string(), name: z.string() })),
+	}),
+	'ticketingConnections.getTicketingConnectionIssueTypeFields': z.looseObject({
+		projectId: z.string(),
+		issueTypeId: z.string(),
+		data: z.array(
+			z.looseObject({
+				key: z.string(),
+				name: z.string(),
+				required: z.boolean(),
+				type: z.string(),
+				typeOfItems: z.string().nullable(),
+				allowedValues: z.array(z.record(z.string(), z.unknown())).nullable(),
+			}),
+		),
+	}),
+	'ticketingConnections.getTicketingConnectionLists': z.looseObject({
+		data: z.array(z.looseObject({ id: z.string(), name: z.string() })),
+		nextPage: z.string().nullable(),
+	}),
+	'ticketingConnections.getTicketingConnectionTeams': z.looseObject({
+		data: z.array(z.looseObject({ id: z.string(), name: z.string() })),
+		nextPage: z.string().nullable(),
+	}),
+	'uploads.requestUploadUrl': z.looseObject({
+		presignedUrl: z.string(),
+		objectKey: z.string(),
+		expiresAt: z.string(),
+		webUploadUrl: z.string().optional().nullable(),
+	}),
+	'userDocuments.uploadUserDocument': z.looseObject({
+		id: numeric,
+		userId: numeric,
+		downloadUrl: z
+			.looseObject({
+				signedUrl: z.string(),
+				fileBuffer: z.record(z.string(), z.unknown()).nullable(),
+				fileName: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+		name: z.string(),
+		type: z.string(),
+		fileUrl: z.string().nullable(),
+		renewalDate: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'userDocuments.getUserDocument': z.looseObject({
+		id: numeric,
+		userId: numeric,
+		downloadUrl: z
+			.looseObject({
+				signedUrl: z.string(),
+				fileBuffer: z.record(z.string(), z.unknown()).nullable(),
+				fileName: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+		name: z.string(),
+		type: z.string(),
+		fileUrl: z.string().nullable(),
+		renewalDate: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	}),
+	'userDocuments.deleteUserDocument': z.null(),
+	'usersPolicies.acceptUserPolicyVersion': z.looseObject({
+		id: numeric,
+		acceptedAt: z.string().nullable(),
+		createdAt: z.string().nullable(),
+		updatedAt: z.string().nullable(),
+		sourceType: z.string(),
+		details: z.string().nullable(),
+		policyId: numeric,
+		policyVersionId: numeric,
+		policy: z
+			.looseObject({
+				id: numeric,
+				name: z.string(),
+				description: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+				policyStatus: z.string(),
+				renewalDate: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+		policyVersion: z
+			.looseObject({
+				id: numeric,
+				version: numeric,
+				current: z.boolean(),
+				type: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+				renewalDate: z.string(),
+				subVersion: numeric,
+				description: z.string().nullable(),
+				approvedAt: z.string().nullable(),
+				changesExplanation: z.string().nullable(),
+				publishedAt: z.string().nullable(),
+				requiresAcknowledgment: z.boolean().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'monitoringTestTickets.createMonitoringTestTicket': z.looseObject({
+		id: numeric,
+		externalTicketId: z.string(),
+		isDone: z.boolean(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		connectionId: numeric.nullable(),
+		lastSyncedAt: z.string().nullable(),
+		completionDate: z.string().nullable(),
+	}),
+	'monitoringTestTickets.unlinkMonitoringTestTicket': z.null(),
+	'monitoringTestTickets.linkMonitoringTestTicket': z.looseObject({
+		id: numeric,
+		externalTicketId: z.string(),
+		isDone: z.boolean(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		connectionId: numeric.nullable(),
+		lastSyncedAt: z.string().nullable(),
+		completionDate: z.string().nullable(),
+	}),
+	'monitors.createCustomMonitoringTest': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string(),
+		checkResultStatus: z.string(),
+		checkStatus: z.string(),
+		testSource: z.string(),
+		draft: z.boolean(),
+		testId: numeric,
+		parentTestId: numeric.nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		lastPassedAt: z.string().nullable(),
+		failedSince: z.string().nullable(),
+		toleranceEligible: z.boolean().optional().nullable(),
+		passRateTolerance: numeric.optional().nullable(),
+		passRate: numeric.optional().nullable(),
+		passRatePassedCount: numeric.optional().nullable(),
+		passRateEvaluatedCount: numeric.optional().nullable(),
+		monitorInstances: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					checkResultStatus: z.string(),
+					collectionDescription: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					checkTypes: z.array(z.string()),
+				}),
+			)
+			.optional()
+			.nullable(),
+		disabledByUser: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		controls: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'monitors.updateMonitor': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string(),
+		checkResultStatus: z.string(),
+		checkStatus: z.string(),
+		testSource: z.string(),
+		draft: z.boolean(),
+		testId: numeric,
+		parentTestId: numeric.nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		lastPassedAt: z.string().nullable(),
+		failedSince: z.string().nullable(),
+		toleranceEligible: z.boolean().optional().nullable(),
+		passRateTolerance: numeric.optional().nullable(),
+		passRate: numeric.optional().nullable(),
+		passRatePassedCount: numeric.optional().nullable(),
+		passRateEvaluatedCount: numeric.optional().nullable(),
+		monitorInstances: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					checkResultStatus: z.string(),
+					collectionDescription: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					checkTypes: z.array(z.string()),
+				}),
+			)
+			.optional()
+			.nullable(),
+		disabledByUser: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		controls: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'monitors.setMonitorPassRateTolerance': z.looseObject({
+		testId: numeric,
+		updated: z.boolean(),
+		skipReason: z.string().nullable(),
+		previousPassRateTolerance: numeric.nullable(),
+		passRateTolerance: numeric.nullable(),
+	}),
+	'monitors.validateCustomTestRecipe': z.looseObject({
+		isValid: z.boolean(),
+		errors: z.array(
+			z.looseObject({
+				type: z.string(),
+				message: z.string(),
+				location: z.string().nullable(),
+				provider: z.string().nullable(),
+				resource: z.string().nullable(),
+			}),
+		),
+	}),
+	'monitors.updateCustomMonitoringTestRecipe': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.string(),
+		checkResultStatus: z.string(),
+		checkStatus: z.string(),
+		testSource: z.string(),
+		draft: z.boolean(),
+		testId: numeric,
+		parentTestId: numeric.nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		lastPassedAt: z.string().nullable(),
+		failedSince: z.string().nullable(),
+		toleranceEligible: z.boolean().optional().nullable(),
+		passRateTolerance: numeric.optional().nullable(),
+		passRate: numeric.optional().nullable(),
+		passRatePassedCount: numeric.optional().nullable(),
+		passRateEvaluatedCount: numeric.optional().nullable(),
+		monitorInstances: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					checkResultStatus: z.string(),
+					collectionDescription: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					checkTypes: z.array(z.string()),
+				}),
+			)
+			.optional()
+			.nullable(),
+		disabledByUser: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		controls: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'monitors.createMonitorExclusions': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				statusCode: numeric,
+				outcome: z.string(),
+				data: z.looseObject({
+					id: z.string(),
+					connectionId: numeric.nullable(),
+					exclusionIds: z.array(numeric),
+				}),
+			}),
+		),
+	}),
+	'monitors.deleteMonitorExclusions': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				statusCode: numeric,
+				outcome: z.string(),
+				data: z.looseObject({ exclusionId: numeric }),
+			}),
+		),
+	}),
+	'monitors.createMonitorCodebaseExclusions': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				statusCode: numeric,
+				outcome: z.string(),
+				data: z.looseObject({
+					findingId: z.string(),
+					exclusionIds: z.array(numeric),
+				}),
+			}),
+		),
+	}),
+	'monitors.deleteMonitorCodebaseExclusions': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				statusCode: numeric,
+				outcome: z.string(),
+				data: z.looseObject({ exclusionId: numeric }),
+			}),
+		),
+	}),
+	'procurementConnectionMappings.getVendorMapping': z.looseObject({
+		connectionId: numeric,
+		clientType: z.string(),
+		vendorMapping: z.record(z.string(), z.unknown()).nullable(),
+		vendorTypes: z.array(z.string()).nullable(),
+		dryRun: z.boolean(),
+		aiMappingSuggested: z.boolean(),
+		credentialType: z.string().nullable(),
+	}),
+	'procurementConnectionMappings.updateVendorMapping': z.looseObject({
+		connectionId: numeric,
+		clientType: z.string(),
+		vendorMapping: z.record(z.string(), z.unknown()).nullable(),
+		vendorTypes: z.array(z.string()).nullable(),
+		dryRun: z.boolean(),
+		aiMappingSuggested: z.boolean(),
+		credentialType: z.string().nullable(),
+	}),
+	'vendorDocuments.uploadVendorDocument': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		type: z.string(),
+		downloadUrl: z
+			.looseObject({
+				signedUrl: z.string(),
+				fileBuffer: z.record(z.string(), z.unknown()).nullable(),
+				fileName: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'vendorDocuments.getVendorDocument': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		type: z.string(),
+		downloadUrl: z
+			.looseObject({
+				signedUrl: z.string(),
+				fileBuffer: z.record(z.string(), z.unknown()).nullable(),
+				fileName: z.string().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'vendorQuestionnaires.sendQuestionnaireToVendor': z.looseObject({
+		id: numeric,
+		title: z.string().optional().nullable(),
+		recipientEmail: z.string(),
+		isCompleted: z.boolean(),
+		completedBy: z.string().optional().nullable(),
+		responseId: numeric.optional().nullable(),
+		dateSent: z.string(),
+		isManualUpload: z.boolean(),
+	}),
+	'vendorSecurityReviews.createVendorSecurityReview': z.looseObject({
+		id: numeric,
+		requestedAt: z.string(),
+		reviewDeadlineAt: z.string(),
+		decision: z.string().nullable(),
+		title: z.string().nullable(),
+		note: z.string().nullable(),
+		status: z.string(),
+		type: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		vendorId: numeric,
+		vendor: z
+			.looseObject({ id: numeric, name: z.string() })
+			.optional()
+			.nullable(),
+		userId: numeric.nullable(),
+		requesterUserId: numeric.nullable(),
+		user: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		requesterUser: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		_links: z
+			.looseObject({ self: z.looseObject({ href: z.string() }) })
+			.optional()
+			.nullable(),
+		socReviewForm: z
+			.looseObject({
+				readyToFinalize: z.boolean(),
+				reviewerInformation: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					reviewer: z.string().nullable(),
+					reportIssueDate: z.string().nullable(),
+				}),
+				complianceScope: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					certification: z.string().nullable(),
+					scopeType: z.string().nullable(),
+					auditPeriod: z.string().nullable(),
+					auditPeriodRange: z.record(z.string(), z.unknown()).nullable(),
+					trustServiceCriteria: z.array(z.string()).nullable(),
+				}),
+				reportOpinion: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					reportOpinion: z.string().nullable(),
+					encompassBusinessNeeds: z.boolean().nullable(),
+					followUpActivity: z.string().nullable(),
+				}),
+				findings: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					findings: z.array(z.looseObject({ description: z.unknown() })),
+					hasMaterialImpact: z.boolean().nullable(),
+				}),
+				endUserControls: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					userControls: z.array(
+						z.looseObject({ description: z.unknown(), inPlace: z.unknown() }),
+					),
+				}),
+				servicesAndLocations: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					services: z.array(z.looseObject({ name: z.unknown() })),
+					locations: z.array(
+						z.looseObject({ city: z.unknown(), stateOrCountry: z.unknown() }),
+					),
+				}),
+				cpaFirm: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					cpaFirm: z.string().nullable(),
+					cpaProcedurePerformed: z.string().nullable(),
+				}),
+				subserviceOrganizations: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					subserviceOrganization: z.string().nullable(),
+					subserviceOrganizationUsingInclusiveMethod: z.boolean().nullable(),
+					subserviceOrganizationProcedurePerformed: z.string().nullable(),
+				}),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'vendorSecurityReviews.createVendorSecurityReviewWithFile': z.looseObject({
+		id: numeric,
+		requestedAt: z.string(),
+		reviewDeadlineAt: z.string(),
+		decision: z.string().nullable(),
+		title: z.string().nullable(),
+		note: z.string().nullable(),
+		status: z.string(),
+		type: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		vendorId: numeric,
+		vendor: z
+			.looseObject({ id: numeric, name: z.string() })
+			.optional()
+			.nullable(),
+		userId: numeric.nullable(),
+		requesterUserId: numeric.nullable(),
+		user: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		requesterUser: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		_links: z
+			.looseObject({ self: z.looseObject({ href: z.string() }) })
+			.optional()
+			.nullable(),
+		socReviewForm: z
+			.looseObject({
+				readyToFinalize: z.boolean(),
+				reviewerInformation: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					reviewer: z.string().nullable(),
+					reportIssueDate: z.string().nullable(),
+				}),
+				complianceScope: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					certification: z.string().nullable(),
+					scopeType: z.string().nullable(),
+					auditPeriod: z.string().nullable(),
+					auditPeriodRange: z.record(z.string(), z.unknown()).nullable(),
+					trustServiceCriteria: z.array(z.string()).nullable(),
+				}),
+				reportOpinion: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					reportOpinion: z.string().nullable(),
+					encompassBusinessNeeds: z.boolean().nullable(),
+					followUpActivity: z.string().nullable(),
+				}),
+				findings: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					findings: z.array(z.looseObject({ description: z.unknown() })),
+					hasMaterialImpact: z.boolean().nullable(),
+				}),
+				endUserControls: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					userControls: z.array(
+						z.looseObject({ description: z.unknown(), inPlace: z.unknown() }),
+					),
+				}),
+				servicesAndLocations: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					services: z.array(z.looseObject({ name: z.unknown() })),
+					locations: z.array(
+						z.looseObject({ city: z.unknown(), stateOrCountry: z.unknown() }),
+					),
+				}),
+				cpaFirm: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					cpaFirm: z.string().nullable(),
+					cpaProcedurePerformed: z.string().nullable(),
+				}),
+				subserviceOrganizations: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					subserviceOrganization: z.string().nullable(),
+					subserviceOrganizationUsingInclusiveMethod: z.boolean().nullable(),
+					subserviceOrganizationProcedurePerformed: z.string().nullable(),
+				}),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'vendorSecurityReviews.updateVendorSecurityReview': z.looseObject({
+		id: numeric,
+		requestedAt: z.string(),
+		reviewDeadlineAt: z.string(),
+		decision: z.string().nullable(),
+		title: z.string().nullable(),
+		note: z.string().nullable(),
+		status: z.string(),
+		type: z.string(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		vendorId: numeric,
+		vendor: z
+			.looseObject({ id: numeric, name: z.string() })
+			.optional()
+			.nullable(),
+		userId: numeric.nullable(),
+		requesterUserId: numeric.nullable(),
+		user: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		requesterUser: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		_links: z
+			.looseObject({ self: z.looseObject({ href: z.string() }) })
+			.optional()
+			.nullable(),
+		socReviewForm: z
+			.looseObject({
+				readyToFinalize: z.boolean(),
+				reviewerInformation: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					reviewer: z.string().nullable(),
+					reportIssueDate: z.string().nullable(),
+				}),
+				complianceScope: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					certification: z.string().nullable(),
+					scopeType: z.string().nullable(),
+					auditPeriod: z.string().nullable(),
+					auditPeriodRange: z.record(z.string(), z.unknown()).nullable(),
+					trustServiceCriteria: z.array(z.string()).nullable(),
+				}),
+				reportOpinion: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					reportOpinion: z.string().nullable(),
+					encompassBusinessNeeds: z.boolean().nullable(),
+					followUpActivity: z.string().nullable(),
+				}),
+				findings: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					findings: z.array(z.looseObject({ description: z.unknown() })),
+					hasMaterialImpact: z.boolean().nullable(),
+				}),
+				endUserControls: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					userControls: z.array(
+						z.looseObject({ description: z.unknown(), inPlace: z.unknown() }),
+					),
+				}),
+				servicesAndLocations: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					services: z.array(z.looseObject({ name: z.unknown() })),
+					locations: z.array(
+						z.looseObject({ city: z.unknown(), stateOrCountry: z.unknown() }),
+					),
+				}),
+				cpaFirm: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					cpaFirm: z.string().nullable(),
+					cpaProcedurePerformed: z.string().nullable(),
+				}),
+				subserviceOrganizations: z.looseObject({
+					isComplete: z.boolean(),
+					missingRequiredFields: z.array(z.string()),
+					subserviceOrganization: z.string().nullable(),
+					subserviceOrganizationUsingInclusiveMethod: z.boolean().nullable(),
+					subserviceOrganizationProcedurePerformed: z.string().nullable(),
+				}),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'vendorSecurityReviews.sendSecurityQuestionnaire': z.looseObject({
+		id: numeric,
+		completedBy: z.string().nullable(),
+		recipientEmail: z.string(),
+		isCompleted: z.boolean(),
+		dateSent: z.string(),
+		isManualUpload: z.boolean(),
+		responseId: numeric.nullable(),
+		title: z.string().optional().nullable(),
+		status: z.string(),
+		completedAt: z.string().nullable(),
+		totalQuestions: numeric.nullable(),
+		totalQuestionsAnswered: numeric.nullable(),
+		reminderDate: z.string().nullable(),
+	}),
+	'vendorSecurityReviews.sendSecurityQuestionnaireForSecurityReview':
+		z.looseObject({
+			id: numeric,
+			completedBy: z.string().nullable(),
+			recipientEmail: z.string(),
+			isCompleted: z.boolean(),
+			dateSent: z.string(),
+			isManualUpload: z.boolean(),
+			responseId: numeric.nullable(),
+			title: z.string().optional().nullable(),
+			status: z.string(),
+			completedAt: z.string().nullable(),
+			totalQuestions: numeric.nullable(),
+			totalQuestionsAnswered: numeric.nullable(),
+			reminderDate: z.string().nullable(),
+		}),
+	'vendorSecurityReviews.performSecurityReviewAction': z.looseObject({
+		success: z.boolean(),
+		newStatus: z.string().optional().nullable(),
+		message: z.string(),
+	}),
+	'vendorTypes.createVendorType': z.looseObject({
+		id: numeric,
+		name: z.string(),
+	}),
+	'vendorTypes.updateVendorType': z.looseObject({
+		id: numeric,
+		name: z.string(),
+	}),
+	'vendorTypes.deleteVendorType': z.null(),
+	'vendorCriteria.createVendorCriterion': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.array(z.string()),
+		source: z.string().nullable(),
+		type: z.string(),
+		severity: z.string().nullable(),
+		isDraft: z.boolean(),
+		vendorTypes: z
+			.array(z.looseObject({ id: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+		impactLevels: z
+			.array(
+				z.looseObject({
+					impactLevel: z.string(),
+					vendorRiskLevelId: numeric.nullable(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		questionnaireFile: z
+			.looseObject({ id: numeric, name: z.string() })
+			.optional()
+			.nullable(),
+		questionnaireFileId: numeric.nullable(),
+	}),
+	'vendorCriteria.updateVendorCriterion': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		description: z.array(z.string()),
+		source: z.string().nullable(),
+		type: z.string(),
+		severity: z.string().nullable(),
+		isDraft: z.boolean(),
+		vendorTypes: z
+			.array(z.looseObject({ id: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+		impactLevels: z
+			.array(
+				z.looseObject({
+					impactLevel: z.string(),
+					vendorRiskLevelId: numeric.nullable(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		questionnaireFile: z
+			.looseObject({ id: numeric, name: z.string() })
+			.optional()
+			.nullable(),
+		questionnaireFileId: numeric.nullable(),
+	}),
+	'vendorCriteria.deleteVendorCriterion': z.null(),
+	'vendors.createVendor': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		category: z.string().nullable(),
+		risk: z.string().nullable(),
+		type: z.string().nullable(),
+		critical: z.boolean().nullable(),
+		status: z.string().nullable(),
+		location: z.string().nullable(),
+		url: z.string().nullable(),
+		privacyUrl: z.string().nullable(),
+		termsUrl: z.string().nullable(),
+		trustCenterUrl: z.string().nullable(),
+		trustCenterProvider: z.string().nullable(),
+		servicesProvided: z.string().nullable(),
+		dataStored: z.string().nullable(),
+		hasPii: z.boolean(),
+		contactAtVendor: z.string().nullable(),
+		contactsEmail: z.string().nullable(),
+		notes: z.string().nullable(),
+		logoUrl: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		isSubProcessor: z.boolean(),
+		isSubProcessorActive: z.boolean(),
+		archivedAt: z.string().nullable(),
+		archivedAs: z.string().nullable(),
+		renewalDate: z.string().nullable(),
+		renewalScheduleType: z.string().nullable(),
+		renewalDateStatus: z.string().nullable(),
+		confirmedAt: z.string().nullable(),
+		sharedAccountId: z.string().nullable(),
+		isDrataUser: z.boolean().nullable(),
+		events: numeric.nullable(),
+		integrations: z
+			.array(z.looseObject({ id: numeric, name: z.string() }))
+			.nullable(),
+		cost: z.string().nullable(),
+		operationalImpact: z.string().nullable(),
+		environmentAccess: z.string().nullable(),
+		impactLevel: z.string().nullable(),
+		dataAccessedOrProcessedList: z.array(z.string()).nullable(),
+		inherentRiskLevelId: numeric.nullable(),
+		residualRiskLevelId: numeric.nullable(),
+		inherentRiskLevel: z
+			.looseObject({
+				id: numeric,
+				name: z.string(),
+				position: numeric,
+				isSystem: z.boolean(),
+			})
+			.optional()
+			.nullable(),
+		residualRiskLevel: z
+			.looseObject({
+				id: numeric,
+				name: z.string(),
+				position: numeric,
+				isSystem: z.boolean(),
+			})
+			.optional()
+			.nullable(),
+		vendorTypeId: numeric.nullable(),
+		customVendorType: z
+			.looseObject({ id: numeric, name: z.string() })
+			.optional()
+			.nullable(),
+		user: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		documents: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					type: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		lastQuestionnaire: z
+			.looseObject({
+				vendorId: numeric,
+				sendAt: z.string(),
+				sentEmail: z.string(),
+				file: z.string(),
+				respondedAt: z.string(),
+				responseId: numeric,
+				isManualUpload: z.boolean(),
+				completedBy: z.string(),
+			})
+			.optional()
+			.nullable(),
+		latestSecurityReviews: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					requestedAt: z.string(),
+					reviewDeadlineAt: z.string(),
+					decision: z.string().nullable(),
+					title: z.string().nullable(),
+					note: z.string().nullable(),
+					status: z.string(),
+					type: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					vendorId: numeric,
+				}),
+			)
+			.optional()
+			.nullable(),
+		vendorRelationshipContact: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		reviews: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					updatedAt: z.string(),
+					reviewer: z.string().nullable(),
+					reviewDate: z.string().nullable(),
+					reportIssueDate: z.string().nullable(),
+					socReport: z.string().nullable(),
+					socReportType1: z.boolean(),
+					socReportType2: z.boolean(),
+					socType1StartDate: z.string().nullable(),
+					socType1EndDate: z.string().nullable(),
+					socType2StartDate: z.string().nullable(),
+					socType2EndDate: z.string().nullable(),
+					reportOpinion: z.string().nullable(),
+					encompassBusinessNeeds: z.boolean(),
+					followUpActivity: z.string().nullable(),
+					hasMaterialImpact: z.boolean(),
+					cpaFirm: z.string().nullable(),
+					cpaProcedurePerformed: z.string().nullable(),
+					subserviceOrganization: z.string().nullable(),
+					subserviceOrganizationUsingInclusiveMethod: z.boolean().nullable(),
+					subserviceOrganizationProcedurePerformed: z.string().nullable(),
+					trustServiceCategories: z.array(
+						z.looseObject({ id: numeric, category: numeric.nullable() }),
+					),
+					userControls: z.array(
+						z.looseObject({
+							id: numeric,
+							name: z.string(),
+							inPlace: z.boolean(),
+						}),
+					),
+					services: z.array(z.looseObject({ id: numeric, name: z.string() })),
+					locations: z.array(
+						z.looseObject({
+							id: numeric,
+							city: z.string(),
+							stateCountry: z.string(),
+						}),
+					),
+					findings: z.array(
+						z.looseObject({ id: numeric, description: z.string() }),
+					),
+				}),
+			)
+			.optional()
+			.nullable(),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+		_links: z
+			.looseObject({ self: z.looseObject({ href: z.string() }) })
+			.optional()
+			.nullable(),
+		catalogProductCandidateId: numeric.nullable(),
+	}),
+	'vendors.updateVendor': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		category: z.string().nullable(),
+		risk: z.string().nullable(),
+		type: z.string().nullable(),
+		critical: z.boolean().nullable(),
+		status: z.string().nullable(),
+		location: z.string().nullable(),
+		url: z.string().nullable(),
+		privacyUrl: z.string().nullable(),
+		termsUrl: z.string().nullable(),
+		trustCenterUrl: z.string().nullable(),
+		trustCenterProvider: z.string().nullable(),
+		servicesProvided: z.string().nullable(),
+		dataStored: z.string().nullable(),
+		hasPii: z.boolean(),
+		contactAtVendor: z.string().nullable(),
+		contactsEmail: z.string().nullable(),
+		notes: z.string().nullable(),
+		logoUrl: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		isSubProcessor: z.boolean(),
+		isSubProcessorActive: z.boolean(),
+		archivedAt: z.string().nullable(),
+		archivedAs: z.string().nullable(),
+		renewalDate: z.string().nullable(),
+		renewalScheduleType: z.string().nullable(),
+		renewalDateStatus: z.string().nullable(),
+		confirmedAt: z.string().nullable(),
+		sharedAccountId: z.string().nullable(),
+		isDrataUser: z.boolean().nullable(),
+		events: numeric.nullable(),
+		integrations: z
+			.array(z.looseObject({ id: numeric, name: z.string() }))
+			.nullable(),
+		cost: z.string().nullable(),
+		operationalImpact: z.string().nullable(),
+		environmentAccess: z.string().nullable(),
+		impactLevel: z.string().nullable(),
+		dataAccessedOrProcessedList: z.array(z.string()).nullable(),
+		inherentRiskLevelId: numeric.nullable(),
+		residualRiskLevelId: numeric.nullable(),
+		inherentRiskLevel: z
+			.looseObject({
+				id: numeric,
+				name: z.string(),
+				position: numeric,
+				isSystem: z.boolean(),
+			})
+			.optional()
+			.nullable(),
+		residualRiskLevel: z
+			.looseObject({
+				id: numeric,
+				name: z.string(),
+				position: numeric,
+				isSystem: z.boolean(),
+			})
+			.optional()
+			.nullable(),
+		vendorTypeId: numeric.nullable(),
+		customVendorType: z
+			.looseObject({ id: numeric, name: z.string() })
+			.optional()
+			.nullable(),
+		user: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		documents: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					type: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+		lastQuestionnaire: z
+			.looseObject({
+				vendorId: numeric,
+				sendAt: z.string(),
+				sentEmail: z.string(),
+				file: z.string(),
+				respondedAt: z.string(),
+				responseId: numeric,
+				isManualUpload: z.boolean(),
+				completedBy: z.string(),
+			})
+			.optional()
+			.nullable(),
+		latestSecurityReviews: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					requestedAt: z.string(),
+					reviewDeadlineAt: z.string(),
+					decision: z.string().nullable(),
+					title: z.string().nullable(),
+					note: z.string().nullable(),
+					status: z.string(),
+					type: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					vendorId: numeric,
+				}),
+			)
+			.optional()
+			.nullable(),
+		vendorRelationshipContact: z
+			.looseObject({
+				id: numeric,
+				email: z.string(),
+				firstName: z.string().nullable(),
+				lastName: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			})
+			.optional()
+			.nullable(),
+		reviews: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					updatedAt: z.string(),
+					reviewer: z.string().nullable(),
+					reviewDate: z.string().nullable(),
+					reportIssueDate: z.string().nullable(),
+					socReport: z.string().nullable(),
+					socReportType1: z.boolean(),
+					socReportType2: z.boolean(),
+					socType1StartDate: z.string().nullable(),
+					socType1EndDate: z.string().nullable(),
+					socType2StartDate: z.string().nullable(),
+					socType2EndDate: z.string().nullable(),
+					reportOpinion: z.string().nullable(),
+					encompassBusinessNeeds: z.boolean(),
+					followUpActivity: z.string().nullable(),
+					hasMaterialImpact: z.boolean(),
+					cpaFirm: z.string().nullable(),
+					cpaProcedurePerformed: z.string().nullable(),
+					subserviceOrganization: z.string().nullable(),
+					subserviceOrganizationUsingInclusiveMethod: z.boolean().nullable(),
+					subserviceOrganizationProcedurePerformed: z.string().nullable(),
+					trustServiceCategories: z.array(
+						z.looseObject({ id: numeric, category: numeric.nullable() }),
+					),
+					userControls: z.array(
+						z.looseObject({
+							id: numeric,
+							name: z.string(),
+							inPlace: z.boolean(),
+						}),
+					),
+					services: z.array(z.looseObject({ id: numeric, name: z.string() })),
+					locations: z.array(
+						z.looseObject({
+							id: numeric,
+							city: z.string(),
+							stateCountry: z.string(),
+						}),
+					),
+					findings: z.array(
+						z.looseObject({ id: numeric, description: z.string() }),
+					),
+				}),
+			)
+			.optional()
+			.nullable(),
+		customFields: z
+			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+			.optional()
+			.nullable(),
+		_links: z
+			.looseObject({ self: z.looseObject({ href: z.string() }) })
+			.optional()
+			.nullable(),
+		catalogProductCandidateId: numeric.nullable(),
+	}),
+	'vendors.deleteVendor': z.null(),
+	'vendors.bulkUpdateVendors': z.looseObject({
+		successCount: numeric,
+		failureCount: numeric,
+		data: z.array(z.looseObject({ vendorId: numeric, statusCode: numeric })),
+	}),
+	'discoveredVendors.deleteDiscoveredVendor': z.null(),
+	'discoveredVendors.convertDiscoveredVendor': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		url: z.string().nullable(),
+		logo: z.string().nullable(),
+		source: z.string(),
+		isDrataUser: z.boolean(),
+		vendorId: numeric.nullable(),
+		addedAt: z.string().nullable(),
+		archivedAt: z.string().nullable(),
+		createdAt: z.string(),
+	}),
+	'discoveredVendors.convertDiscoveredVendors': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				statusCode: numeric,
+				data: z
+					.looseObject({
+						id: numeric,
+						name: z.string(),
+						url: z.string().nullable(),
+						logo: z.string().nullable(),
+						source: z.string(),
+						isDrataUser: z.boolean(),
+						vendorId: numeric.nullable(),
+						addedAt: z.string().nullable(),
+						archivedAt: z.string().nullable(),
+						createdAt: z.string(),
+					})
+					.nullable(),
+			}),
+		),
+	}),
+	'discoveredVendors.deleteDiscoveredVendors': z.null(),
+	'scopedPersonnelGroups.addScopedPersonnelGroup': z.looseObject({
+		id: numeric,
+		name: z.string(),
+		connectionProvider: z.string().nullable(),
+	}),
+	'scopedPersonnelGroups.putScopedPersonnelGroups': z.null(),
+	'scopedPersonnelGroups.removeScopedPersonnelGroup': z.null(),
+	'awsConnections.listAwsConnections': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: numeric,
+				clientAlias: z.string().nullable(),
+				roleArn: z.string(),
+				externalId: z.string(),
+				state: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		pagination: z.looseObject({
+			cursor: z.string().nullable(),
+			totalCount: numeric.optional().nullable(),
+		}),
+	}),
+	'awsConnections.createAwsConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		roleArn: z.string(),
+		externalId: z.string(),
+		state: z.string(),
+		createdById: numeric.optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'awsConnections.getAwsConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		roleArn: z.string(),
+		externalId: z.string(),
+		state: z.string(),
+		createdById: numeric.optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'awsConnections.updateAwsConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		roleArn: z.string(),
+		externalId: z.string(),
+		state: z.string(),
+		createdById: numeric.optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'awsConnections.deleteAwsConnection': z.null(),
+	'azureConnections.listAzureConnections': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: numeric,
+				clientAlias: z.string().nullable(),
+				tenantId: z.string(),
+				applicationId: z.string(),
+				subscriptionId: z.string(),
+				useMicrosoftPrimaryEmail: z.boolean().nullable(),
+				state: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		pagination: z.looseObject({
+			cursor: z.string().nullable(),
+			totalCount: numeric.optional().nullable(),
+		}),
+	}),
+	'azureConnections.createAzureConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		tenantId: z.string(),
+		applicationId: z.string(),
+		subscriptionId: z.string(),
+		useMicrosoftPrimaryEmail: z.boolean().nullable(),
+		state: z.string(),
+		createdById: numeric.optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'azureConnections.getAzureConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		tenantId: z.string(),
+		applicationId: z.string(),
+		subscriptionId: z.string(),
+		useMicrosoftPrimaryEmail: z.boolean().nullable(),
+		state: z.string(),
+		createdById: numeric.optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'azureConnections.updateAzureConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		tenantId: z.string(),
+		applicationId: z.string(),
+		subscriptionId: z.string(),
+		useMicrosoftPrimaryEmail: z.boolean().nullable(),
+		state: z.string(),
+		createdById: numeric.optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'azureConnections.deleteAzureConnection': z.null(),
+	'gcpConnections.listGcpConnections': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: numeric,
+				clientAlias: z.string().nullable(),
+				projectId: z.string().nullable(),
+				state: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		pagination: z.looseObject({
+			cursor: z.string().nullable(),
+			totalCount: numeric.optional().nullable(),
+		}),
+	}),
+	'gcpConnections.createGcpConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		projectId: z.string().nullable(),
+		state: z.string(),
+		createdById: numeric.optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'gcpConnections.getGcpConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		projectId: z.string().nullable(),
+		state: z.string(),
+		createdById: numeric.optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'gcpConnections.updateGcpConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		projectId: z.string().nullable(),
+		state: z.string(),
+		createdById: numeric.optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'gcpConnections.deleteGcpConnection': z.null(),
+	'gitlabConnections.listGitlabConnections': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: numeric,
+				clientAlias: z.string().nullable(),
+				state: z.string(),
+				tokenExpiresAt: z.string().nullable(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+			}),
+		),
+		pagination: z.looseObject({
+			cursor: z.string().nullable(),
+			totalCount: numeric.optional().nullable(),
+		}),
+	}),
+	'gitlabConnections.createGitlabConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		state: z.string(),
+		tokenExpiresAt: z.string().nullable(),
+		createdById: numeric.optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'gitlabConnections.getGitlabConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		state: z.string(),
+		tokenExpiresAt: z.string().nullable(),
+		createdById: numeric.optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'gitlabConnections.updateGitlabConnection': z.looseObject({
+		id: numeric,
+		clientAlias: z.string().nullable(),
+		state: z.string(),
+		tokenExpiresAt: z.string().nullable(),
+		createdById: numeric.optional().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+		workspaces: z
+			.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			)
+			.optional()
+			.nullable(),
+	}),
+	'gitlabConnections.deleteGitlabConnection': z.null(),
 };

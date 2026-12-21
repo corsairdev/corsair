@@ -1,13 +1,62 @@
 ---
 title: "Drata API: Vendor Documents"
 sidebarTitle: "Vendor Documents"
-description: "Drata API reference for Vendor Documents: 1 `drata.api.*` operation with input and output types."
+description: "Drata API reference for Vendor Documents: 3 `drata.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## getVendorDocument
+
+`vendorDocuments.getVendorDocument`
+
+Get Vendor Document
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.vendorDocuments.getVendorDocument({ vendorId: 1, documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number` | Yes | — |
+| `documentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `downloadUrl` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="downloadUrl full type">
+
+```text
+{
+  signedUrl: string,
+  fileBuffer: Record<string, any> | null,
+  fileName: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## getVendorDocuments
 
@@ -64,6 +113,77 @@ await corsair.drata.api.vendorDocuments.getVendorDocuments({ vendorId: 1, size: 
   cursor: string | null,
   totalCount?: number | string | null
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadVendorDocument
+
+`vendorDocuments.uploadVendorDocument`
+
+Upload Vendor Document
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.vendorDocuments.uploadVendorDocument({
+	vendorId: 1,
+	body: {
+		file: { fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  },
+  securityReviewId?: number,
+  type?: COMPLIANCE_REPORT | COMPLIANCE_REPORT_REVIEW | BRIDGE_LETTER | UPLOADED_COMPLIANCE_REPORT_REVIEW | QUESTIONNAIRE_ATTACHMENT | SOC_DOCUMENT | QUESTIONNAIRE_REPORT | TRUST_CENTER_PAGE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `downloadUrl` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="downloadUrl full type">
+
+```text
+{
+  signedUrl: string,
+  fileBuffer: Record<string, any> | null,
+  fileName: string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

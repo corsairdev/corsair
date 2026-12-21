@@ -1,13 +1,402 @@
 ---
 title: "Drata API: Vendor Security Reviews"
 sidebarTitle: "Vendor Security Reviews"
-description: "Drata API reference for Vendor Security Reviews: 6 `drata.api.*` operations with input and output types."
+description: "Drata API reference for Vendor Security Reviews: 12 `drata.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createVendorSecurityReview
+
+`vendorSecurityReviews.createVendorSecurityReview`
+
+Create Vendor Security Review
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.vendorSecurityReviews.createVendorSecurityReview({
+	vendorId: 1,
+	body: { reviewDeadlineAt: 'example', securityReviewStatus: 'NOT_YET_STARTED', securityReviewType: 'SECURITY' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reviewDeadlineAt: string,
+  securityReviewStatus: NOT_YET_STARTED | IN_PROGRESS | COMPLETED | NOT_REQUIRED,
+  securityReviewType: SECURITY | SOC_REPORT | UPLOAD_REPORT,
+  requestedAt?: string,
+  note?: string | null,
+  requesterUserId?: number | null,
+  title?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `requestedAt` | `string` | Yes | — |
+| `reviewDeadlineAt` | `string` | Yes | — |
+| `decision` | `string \| null` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `note` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `vendorId` | `number \| string` | Yes | — |
+| `vendor` | `object \| null` | No | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `requesterUserId` | `number \| string \| null` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `requesterUser` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `socReviewForm` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vendor full type">
+
+```text
+{
+  id: number | string,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="requesterUser full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self: {
+    href: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="socReviewForm full type">
+
+```text
+{
+  readyToFinalize: boolean,
+  reviewerInformation: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    reviewer: string | null,
+    reportIssueDate: string | null
+  },
+  complianceScope: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    certification: string | null,
+    scopeType: string | null,
+    auditPeriod: string | null,
+    auditPeriodRange: Record<string, any> | null,
+    trustServiceCriteria: string[] | null
+  },
+  reportOpinion: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    reportOpinion: string | null,
+    encompassBusinessNeeds: boolean | null,
+    followUpActivity: string | null
+  },
+  findings: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    findings: {
+      description: any
+    }[],
+    hasMaterialImpact: boolean | null
+  },
+  endUserControls: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    userControls: {
+      description: any,
+      inPlace: any
+    }[]
+  },
+  servicesAndLocations: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    services: {
+      name: any
+    }[],
+    locations: {
+      city: any,
+      stateOrCountry: any
+    }[]
+  },
+  cpaFirm: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    cpaFirm: string | null,
+    cpaProcedurePerformed: string | null
+  },
+  subserviceOrganizations: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    subserviceOrganization: string | null,
+    subserviceOrganizationUsingInclusiveMethod: boolean | null,
+    subserviceOrganizationProcedurePerformed: string | null
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVendorSecurityReviewWithFile
+
+`vendorSecurityReviews.createVendorSecurityReviewWithFile`
+
+Create Vendor Security Review with File
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.vendorSecurityReviews.createVendorSecurityReviewWithFile({
+	vendorId: 1,
+	body: {
+		title: 'example',
+		reviewDeadlineAt: 'example',
+		securityReviewStatus: 'NOT_YET_STARTED',
+		securityReviewType: 'SECURITY',
+		documentType: 'COMPLIANCE_REPORT',
+		file: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  reviewDeadlineAt: string,
+  requestedAt?: string,
+  securityReviewStatus: NOT_YET_STARTED | IN_PROGRESS | COMPLETED | NOT_REQUIRED,
+  securityReviewType: SECURITY | SOC_REPORT | UPLOAD_REPORT,
+  requesterUserId?: number,
+  note?: string,
+  documentType: COMPLIANCE_REPORT | COMPLIANCE_REPORT_REVIEW | BRIDGE_LETTER | UPLOADED_COMPLIANCE_REPORT_REVIEW | QUESTIONNAIRE_ATTACHMENT | SOC_DOCUMENT | QUESTIONNAIRE_REPORT | TRUST_CENTER_PAGE,
+  file: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `requestedAt` | `string` | Yes | — |
+| `reviewDeadlineAt` | `string` | Yes | — |
+| `decision` | `string \| null` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `note` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `vendorId` | `number \| string` | Yes | — |
+| `vendor` | `object \| null` | No | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `requesterUserId` | `number \| string \| null` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `requesterUser` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `socReviewForm` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vendor full type">
+
+```text
+{
+  id: number | string,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="requesterUser full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self: {
+    href: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="socReviewForm full type">
+
+```text
+{
+  readyToFinalize: boolean,
+  reviewerInformation: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    reviewer: string | null,
+    reportIssueDate: string | null
+  },
+  complianceScope: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    certification: string | null,
+    scopeType: string | null,
+    auditPeriod: string | null,
+    auditPeriodRange: Record<string, any> | null,
+    trustServiceCriteria: string[] | null
+  },
+  reportOpinion: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    reportOpinion: string | null,
+    encompassBusinessNeeds: boolean | null,
+    followUpActivity: string | null
+  },
+  findings: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    findings: {
+      description: any
+    }[],
+    hasMaterialImpact: boolean | null
+  },
+  endUserControls: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    userControls: {
+      description: any,
+      inPlace: any
+    }[]
+  },
+  servicesAndLocations: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    services: {
+      name: any
+    }[],
+    locations: {
+      city: any,
+      stateOrCountry: any
+    }[]
+  },
+  cpaFirm: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    cpaFirm: string | null,
+    cpaProcedurePerformed: string | null
+  },
+  subserviceOrganizations: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    subserviceOrganization: string | null,
+    subserviceOrganizationUsingInclusiveMethod: boolean | null,
+    subserviceOrganizationProcedurePerformed: string | null
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## get
 
@@ -484,6 +873,424 @@ await corsair.drata.api.vendorSecurityReviews.listVendorSecurityReviewSecurityQu
   cursor: string | null,
   totalCount?: number | string | null
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## performSecurityReviewAction
+
+`vendorSecurityReviews.performSecurityReviewAction`
+
+Perform Security Review Action 🧪
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.vendorSecurityReviews.performSecurityReviewAction({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: { action: 'finalize' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number` | Yes | — |
+| `securityReviewId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: finalize | reopen,
+  decision?: PENDING | APPROVED | APPROVED_WITH_CONDITIONS | REJECTED,
+  note?: string,
+  resetDecision?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `newStatus` | `string \| null` | No | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## sendSecurityQuestionnaire
+
+`vendorSecurityReviews.sendSecurityQuestionnaire`
+
+Upload Security Questionnaire
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.vendorSecurityReviews.sendSecurityQuestionnaire({
+	vendorId: 1,
+	body: {
+		files: [{ fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  files: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `completedBy` | `string \| null` | Yes | — |
+| `recipientEmail` | `string` | Yes | — |
+| `isCompleted` | `boolean` | Yes | — |
+| `dateSent` | `string` | Yes | — |
+| `isManualUpload` | `boolean` | Yes | — |
+| `responseId` | `number \| string \| null` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `totalQuestions` | `number \| string \| null` | Yes | — |
+| `totalQuestionsAnswered` | `number \| string \| null` | Yes | — |
+| `reminderDate` | `string \| null` | Yes | — |
+
+
+
+---
+
+## sendSecurityQuestionnaireForSecurityReview
+
+`vendorSecurityReviews.sendSecurityQuestionnaireForSecurityReview`
+
+Upload Security Questionnaire
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.vendorSecurityReviews.sendSecurityQuestionnaireForSecurityReview({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: {
+		files: [{ fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number` | Yes | — |
+| `securityReviewId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  files: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `completedBy` | `string \| null` | Yes | — |
+| `recipientEmail` | `string` | Yes | — |
+| `isCompleted` | `boolean` | Yes | — |
+| `dateSent` | `string` | Yes | — |
+| `isManualUpload` | `boolean` | Yes | — |
+| `responseId` | `number \| string \| null` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `totalQuestions` | `number \| string \| null` | Yes | — |
+| `totalQuestionsAnswered` | `number \| string \| null` | Yes | — |
+| `reminderDate` | `string \| null` | Yes | — |
+
+
+
+---
+
+## updateVendorSecurityReview
+
+`vendorSecurityReviews.updateVendorSecurityReview`
+
+Update Vendor Security Review 🧪
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.vendorSecurityReviews.updateVendorSecurityReview({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number` | Yes | — |
+| `securityReviewId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  socForm?: {
+    reviewerInformation?: {
+      reviewerUserId?: number | null,
+      reportIssueDate?: string | null
+    },
+    complianceScope?: {
+      certification?: SOC_1 | SOC_2 | SOC_3 | null,
+      scopeType?: TYPE_1 | TYPE_2 | null,
+      auditPeriod?: string | null,
+      auditPeriodRange?: {
+        start: any,
+        end: any
+      } | null,
+      trustServiceCriteria?: (AVAILABILITY | CONFIDENTIALITY | SECURITY | PRIVACY | PROCESSING_INTEGRITY)[] | null
+    },
+    reportOpinion?: {
+      reportOpinion?: UNQUALIFIED | QUALIFIED | ADVERSE | DISCLAIMER | null,
+      encompassBusinessNeeds?: boolean | null,
+      followUpActivity?: string | null
+    },
+    findings?: {
+      findings?: {
+        description?: any
+      }[],
+      hasMaterialImpact?: boolean | null
+    },
+    endUserControls?: {
+      userControls?: {
+        description?: any,
+        inPlace?: any
+      }[]
+    },
+    servicesAndLocations?: {
+      services?: {
+        name?: any
+      }[],
+      locations?: {
+        city?: any,
+        stateOrCountry?: any
+      }[]
+    },
+    cpaFirm?: {
+      cpaFirm?: string | null,
+      cpaProcedurePerformed?: string | null
+    },
+    subserviceOrganizations?: {
+      subserviceOrganization?: string | null,
+      subserviceOrganizationUsingInclusiveMethod?: boolean | null,
+      subserviceOrganizationProcedurePerformed?: string | null
+    }
+  } | null,
+  updatedAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `requestedAt` | `string` | Yes | — |
+| `reviewDeadlineAt` | `string` | Yes | — |
+| `decision` | `string \| null` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `note` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `vendorId` | `number \| string` | Yes | — |
+| `vendor` | `object \| null` | No | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `requesterUserId` | `number \| string \| null` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `requesterUser` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `socReviewForm` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vendor full type">
+
+```text
+{
+  id: number | string,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="requesterUser full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self: {
+    href: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="socReviewForm full type">
+
+```text
+{
+  readyToFinalize: boolean,
+  reviewerInformation: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    reviewer: string | null,
+    reportIssueDate: string | null
+  },
+  complianceScope: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    certification: string | null,
+    scopeType: string | null,
+    auditPeriod: string | null,
+    auditPeriodRange: Record<string, any> | null,
+    trustServiceCriteria: string[] | null
+  },
+  reportOpinion: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    reportOpinion: string | null,
+    encompassBusinessNeeds: boolean | null,
+    followUpActivity: string | null
+  },
+  findings: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    findings: {
+      description: any
+    }[],
+    hasMaterialImpact: boolean | null
+  },
+  endUserControls: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    userControls: {
+      description: any,
+      inPlace: any
+    }[]
+  },
+  servicesAndLocations: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    services: {
+      name: any
+    }[],
+    locations: {
+      city: any,
+      stateOrCountry: any
+    }[]
+  },
+  cpaFirm: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    cpaFirm: string | null,
+    cpaProcedurePerformed: string | null
+  },
+  subserviceOrganizations: {
+    isComplete: boolean,
+    missingRequiredFields: string[],
+    subserviceOrganization: string | null,
+    subserviceOrganizationUsingInclusiveMethod: boolean | null,
+    subserviceOrganizationProcedurePerformed: string | null
+  }
+} | null
 ```
 </Accordion>
 </AccordionGroup>

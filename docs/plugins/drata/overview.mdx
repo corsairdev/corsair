@@ -1,18 +1,18 @@
 ---
 title: "Drata plugin"
 sidebarTitle: "Overview"
-description: "Read workspace controls, evidence, audits, personnel, vendors and risks from Drata."
+description: "Manage Drata controls, audits, evidence, policies, access reviews, vendors and personnel across workspaces."
 ---
 
 Use **Drata** through Corsair: one client, typed API calls.
 
-Create a read-only API key under Settings → API Keys. Grant permission to list workspaces for the connection check. Alternatively, enter a client secret, client ID and the scopes from Settings → OAuth Applications, including read:workspace. Select the region of your Drata account (US by default). Use the workspace ID in controls and audit calls. For the next page, pass pagination.cursor as cursor until it is null.
+Create a read-only API key under Settings → API Keys. Grant permission to list workspaces for the connection check. Alternatively, enter a client secret, client ID and the scopes from Settings → OAuth Applications, including read:workspace. Select the region of your Drata account (US by default). Use the workspace ID in controls and audit calls. For the next page, pass pagination.cursor as cursor until it is null. Grant only the additional create, update and delete scopes you need. For multipart uploads, provide fileName, contentType and contentBase64. Use the signed URLs returned by evidence and document reads before they expire. Vendor requests, publication, evaluations and deletions require approval. For example, grant create:control, update:control and delete:control to manage controls, create:evidence, update:evidence and delete:evidence for evidence, or create:vendor, update:vendor and delete:vendor for vendors. Read access alone does not allow changes.
 
 See the [Drata API reference](https://developers.drata.com/openapi/reference/v2/overview/).
 
 **What you get:**
 
-- 145 typed API operations
+- 355 typed API operations
 
 ## Setup
 
@@ -107,6 +107,23 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.drata.api.workspaces.list({ size: 1 });
+```
+
+
+**`accessReview.conductReview`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.drata.api.accessReview.conductReview({
+	body: {
+		startingDate: 'example',
+		endingDate: 'example',
+		applications: [{
+			applicationId: 1,
+			reviewersIds: [1],
+		}],
+	},
+});
 ```
 
 

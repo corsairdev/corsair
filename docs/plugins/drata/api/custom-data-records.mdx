@@ -1,0 +1,394 @@
+---
+title: "Drata API: Custom Data Records"
+sidebarTitle: "Custom Data Records"
+description: "Drata API reference for Custom Data Records: 7 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustomData
+
+`customDataRecords.createCustomData`
+
+Upsert Custom Data Records
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.customDataRecords.createCustomData({
+	resourceId: 1,
+	connectionId: 1,
+	body: {
+		data: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `number \| string` | Yes | — |
+| `connectionId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: Record<string, any>[] | Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, any>[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  statusCode?: number | string | null,
+  data?: Record<string, any> | null
+} | Record<string, any>[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteCustomData
+
+`customDataRecords.deleteCustomData`
+
+Delete Custom Connection Data Record
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.customDataRecords.deleteCustomData({ connectionId: 1, resourceId: 1, recordId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `number` | Yes | — |
+| `resourceId` | `number` | Yes | — |
+| `recordId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## listCustomDataRecords
+
+`customDataRecords.listCustomDataRecords`
+
+List Custom Data Records
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.customDataRecords.listCustomDataRecords({ connectionId: 1, resourceId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `number` | Yes | — |
+| `resourceId` | `number` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `sessionId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  attributes: Record<string, any>,
+  sessionId: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSessions
+
+`customDataRecords.listSessions`
+
+List Custom Data Sessions
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.customDataRecords.listSessions({ connectionId: 1, resourceId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `number` | Yes | — |
+| `resourceId` | `number` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `status` | `IN_PROGRESS \| ACTIVE \| CANCELED \| ARCHIVED` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  sessionId: string,
+  status: string,
+  createdAt: string,
+  updatedAt: string,
+  activatedAt: string | null,
+  canceledAt: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## performSessionAction
+
+`customDataRecords.performSessionAction`
+
+Perform Session Action
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.customDataRecords.performSessionAction({
+	connectionId: 1,
+	resourceId: 1,
+	sessionId: 'example',
+	body: { action: 'complete' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `number` | Yes | — |
+| `resourceId` | `number` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: complete | cancel
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `action` | `string` | Yes | — |
+| `connectionId` | `number \| string` | Yes | — |
+| `resourceId` | `number \| string` | Yes | — |
+
+
+
+---
+
+## updateCustomData
+
+`customDataRecords.updateCustomData`
+
+Update Custom Data Record
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.customDataRecords.updateCustomData({
+	connectionId: 1,
+	resourceId: 1,
+	recordId: 'example',
+	body: {
+		data: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `number` | Yes | — |
+| `resourceId` | `number` | Yes | — |
+| `recordId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `attributes` | `Record<string, any>` | Yes | — |
+| `sessionId` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+## uploadSessionRecords
+
+`customDataRecords.uploadSessionRecords`
+
+Upsert Custom Data Records with Session Management
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.customDataRecords.uploadSessionRecords({
+	connectionId: 1,
+	resourceId: 1,
+	sessionId: 'example',
+	body: {
+		data: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `number` | Yes | — |
+| `resourceId` | `number` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: Record<string, any>[] | Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, any>[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  statusCode?: number | string | null,
+  data?: Record<string, any> | null
+} | Record<string, any>[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

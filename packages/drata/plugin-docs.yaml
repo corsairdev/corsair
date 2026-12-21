@@ -1,6 +1,6 @@
 displayName: Drata
 domain: drata.com
-description: Read workspace controls, evidence, audits, personnel, vendors and risks from Drata.
+description: Manage Drata controls, audits, evidence, policies, access reviews, vendors and personnel across workspaces.
 category: security
 readmeAuthLine: API key from Settings → API Keys, or OAuth client secret.
 recommendedAuth: api_key
@@ -21,12 +21,16 @@ connect:
       label: Space-separated scopes from the OAuth application
   check:
     op: workspaces.list
-    args: &id001
+    args:
       size: 1
 overviewNote: 'Create a read-only API key under Settings → API Keys. Grant permission to list workspaces for the connection
   check. Alternatively, enter a client secret, client ID and the scopes from Settings → OAuth Applications, including read:workspace.
   Select the region of your Drata account (US by default). Use the workspace ID in controls and audit calls. For the next
-  page, pass pagination.cursor as cursor until it is null.
+  page, pass pagination.cursor as cursor until it is null. Grant only the additional create, update and delete scopes you
+  need. For multipart uploads, provide fileName, contentType and contentBase64. Use the signed URLs returned by evidence and
+  document reads before they expire. Vendor requests, publication, evaluations and deletions require approval. For example,
+  grant create:control, update:control and delete:control to manage controls, create:evidence, update:evidence and delete:evidence
+  for evidence, or create:vendor, update:vendor and delete:vendor for vendors. Read access alone does not allow changes.
 
 
   See the [Drata API reference](https://developers.drata.com/openapi/reference/v2/overview/).'
@@ -34,7 +38,8 @@ examples:
   read:
     path: workspaces.list
     title: List Workspaces
-    args: *id001
+    args:
+      size: 1
 apiExamples:
   accessReview.listApplications:
     args:
@@ -603,3 +608,1163 @@ apiExamples:
   workspaces.list:
     args:
       size: 1
+  customConnections.listCustomConnections:
+    args:
+      size: 1
+  customConnections.createCustomConnection:
+    args:
+      body:
+        name: example
+        providerTypes:
+        - CUSTOM
+        schema: {}
+        sampleData: {}
+  customConnections.getCustomConnection:
+    args:
+      connectionId: 1
+  customConnections.updateCustomConnection:
+    args:
+      connectionId: 1
+      body: {}
+  customConnections.deleteCustomConnection:
+    args:
+      connectionId: 1
+  customConnections.getCustomConnectionResourceAttributes:
+    args:
+      workspaceId: 1
+      resourceId: 1
+      connectionId: 1
+  accessReview.createApplication:
+    args:
+      body:
+        name: example
+        reviewersIds:
+        - 1
+  accessReview.updateApplication:
+    args:
+      applicationId: 1
+      body: {}
+  accessReview.deleteApplication:
+    args:
+      applicationId: 1
+  accessReview.loadApplicationUsers:
+    args:
+      applicationId: 1
+      body:
+        identities:
+        - identityId: example
+          username: example
+          email: example
+  accessReview.conductReview:
+    args:
+      body:
+        startingDate: example
+        endingDate: example
+        applications:
+        - applicationId: 1
+          reviewersIds:
+          - 1
+  accessReview.updatePeriodApplication:
+    args:
+      periodId: 1
+      reviewAppId: 1
+      body: {}
+  accessReview.getPeriodEvidencePackage:
+    args:
+      periodId: 1
+  accessReview.performPeriodApplicationAction:
+    args:
+      periodId: 1
+      reviewAppId: 1
+      body:
+        action: complete
+  accessReview.performPeriodAction:
+    args:
+      periodId: 1
+      body:
+        action: complete
+  agentReviews.initiateAgentReviewOnSecurityReview:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body: {}
+  agentReviews.confirmAgentReviewCriteria:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body: {}
+  agentReviews.startAgentReviewAssessment:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body: {}
+  agentReviews.stopAgentReviewAssessment:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body: {}
+  agentReviews.generateAgentReviewFollowUpQuestionnaire:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body: {}
+  agentReviews.requestAgentReviewObservationSuggestions:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body: {}
+  agentReviews.sendAgentReviewFollowUpQuestionnaire:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body:
+        email:
+        - example
+  agentReviews.finalizeAgentReview:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body:
+        decision: PENDING
+  agentReviews.uploadAgentReviewDocuments:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body:
+        files:
+        - &id001
+          fileName: report.txt
+          contentBase64: dGVzdA==
+          contentType: text/plain
+  agentReviews.collectAgentReviewPublicDocuments:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body: {}
+  agentReviews.getAgentReviewAccessRequestRequirements:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+  agentReviews.requestAgentReviewTrustCenterAccess:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body: {}
+  agentReviews.provideAgentReviewTrustCenterAccessLink:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body:
+        accessLink: example
+  agentReviews.skipAgentReviewTrustCenterAccessRequest:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body: {}
+  auditRequestControls.mapControls:
+    args:
+      workspaceId: 1
+      auditId: example
+      requestId: 1
+      body:
+        controlIds:
+        - 1
+  auditRequestControls.unmapControls:
+    args:
+      workspaceId: 1
+      auditId: example
+      requestId: 1
+      body:
+        controlIds:
+        - 1
+  auditRequestDcfSuggestions.decideDcfSuggestion:
+    args:
+      workspaceId: 1
+      auditId: example
+      requestId: 1
+      suggestionId: 1
+      body:
+        action: ACCEPT
+  auditRequestDcfSuggestions.acceptDcfSuggestions:
+    args:
+      workspaceId: 1
+      auditId: example
+      body: {}
+  auditRequestDcfSuggestions.generateDcfSuggestions:
+    args:
+      workspaceId: 1
+      auditId: example
+      body:
+        requestIds:
+        - 1
+  auditRequestEvidenceAnalysis.decideEvidenceAnalysis:
+    args:
+      workspaceId: 1
+      auditId: example
+      requestId: 1
+      body:
+        action: ACCEPT_AS_IS
+  auditRequestEvidenceAnalysis.evaluateEvidence:
+    args:
+      workspaceId: 1
+      auditId: example
+      body:
+        requestIds:
+        - 1
+  audits.createAudit:
+    args:
+      workspaceId: 1
+      body:
+        frameworkType: SOC_2_TYPE_1
+        startDate: '2026-01-01'
+        endDate: '2026-01-01'
+  assets.createAsset:
+    args:
+      body:
+        name: example
+        description: example
+        assetClassTypes:
+        - HARDWARE
+        assetType: PHYSICAL
+        ownerId: 1
+  assets.updateAsset:
+    args:
+      assetId: 1
+      body: {}
+  assets.deleteAsset:
+    args:
+      assetId: 1
+  backgroundChecks.createBackgroundCheck:
+    args:
+      body:
+        userId: 1
+        url: example
+        filedAt: '2026-01-01'
+  complianceCheckExclusions.bulkExcludePersonnel:
+    args:
+      workspaceId: 1
+      body:
+        targetIds:
+        - example
+        complianceCheckTypes:
+        - FULL_COMPLIANCE
+        reason: example
+        startDate: example
+  complianceCheckExclusions.bulkDeleteExclusions:
+    args:
+      workspaceId: 1
+      body:
+        targetIds:
+        - example
+        complianceCheckTypes:
+        - FULL_COMPLIANCE
+  controlNotes.createControlNote:
+    args:
+      workspaceId: 1
+      controlId: 1
+      body:
+        comment: example
+  controlNotes.updateNote:
+    args:
+      workspaceId: 1
+      controlId: 1
+      noteId: example
+      body:
+        comment: example
+  controlNotes.deleteNote:
+    args:
+      workspaceId: 1
+      controlId: 1
+      noteId: example
+  controlTickets.createControlTicket:
+    args:
+      workspaceId: 1
+      controlId: 1
+      body:
+        connectionId: 1
+        fields:
+        - field: example
+          type: datetime
+          value: example
+  controlTickets.linkControlTicket:
+    args:
+      workspaceId: 1
+      controlId: 1
+      body:
+        ticketUrl: example
+  controlTickets.unlinkControlTicket:
+    args:
+      workspaceId: 1
+      controlId: 1
+      ticketId: 1
+  controlOwners.createControlOwner:
+    args:
+      workspaceId: 1
+      controlId: 1
+      body:
+        ownerId: 1
+  controlOwners.modifyControlOwners:
+    args:
+      workspaceId: 1
+      controlId: 1
+      body:
+        ownerUserIds:
+        - 1
+  controlOwners.deleteControlOwner:
+    args:
+      workspaceId: 1
+      controlId: 1
+      ownerId: 1
+  controls.createControl:
+    args:
+      workspaceId: 1
+      body:
+        name: example
+        description: example
+        code: example
+        externalEvidence:
+        - *id001
+        externalEvidenceMetadata: example
+        base64Files: example
+  controls.modifyControl:
+    args:
+      workspaceId: 1
+      controlId: 1
+      body: {}
+  controls.resetControlRequirementMappings:
+    args:
+      workspaceId: 1
+      body:
+        controlIds:
+        - 1
+  controls.performControlAction:
+    args:
+      workspaceId: 1
+      controlId: 1
+      body:
+        action: markInScope
+  customDataRecords.listCustomDataRecords:
+    args:
+      connectionId: 1
+      resourceId: 1
+      size: 1
+  customDataRecords.createCustomData:
+    args:
+      resourceId: 1
+      connectionId: 1
+      body:
+        data:
+        - {}
+  customDataRecords.listSessions:
+    args:
+      connectionId: 1
+      resourceId: 1
+      size: 1
+  customDataRecords.uploadSessionRecords:
+    args:
+      connectionId: 1
+      resourceId: 1
+      sessionId: example
+      body:
+        data:
+        - {}
+  customDataRecords.performSessionAction:
+    args:
+      connectionId: 1
+      resourceId: 1
+      sessionId: example
+      body:
+        action: complete
+  customDataRecords.updateCustomData:
+    args:
+      connectionId: 1
+      resourceId: 1
+      recordId: example
+      body:
+        data: {}
+  customDataRecords.deleteCustomData:
+    args:
+      connectionId: 1
+      resourceId: 1
+      recordId: example
+  customFieldDefinitions.createCustomFieldDefinition:
+    args:
+      body:
+        name: example
+        fieldType: TEXT
+        isHidden: true
+        isRequired: true
+  customHrisUserIdentities.listCustomHrisUserIdentities:
+    args:
+      connectionId: 1
+      size: 1
+  customHrisUserIdentities.createCustomHrisUserIdentities:
+    args:
+      connectionId: 1
+      body:
+      - identityId: example
+  customHrisUserIdentities.getCustomHrisUserIdentity:
+    args:
+      connectionId: 1
+      userIdentityId: 1
+  customHrisUserIdentities.deleteCustomHrisUserIdentity:
+    args:
+      connectionId: 1
+      userIdentityId: 1
+  deviceDocuments.uploadDocumentForDevice:
+    args:
+      deviceId: 1
+      body:
+        type: PASSWORD_MANAGER_EVIDENCE
+        file: *id001
+  deviceDocuments.getDeviceDocument:
+    args:
+      deviceId: 1
+      documentId: 1
+  deviceDocuments.deleteDeviceDocument:
+    args:
+      deviceId: 1
+      documentId: 1
+  devices.getDevicesForCustomConnection:
+    args:
+      connectionId: 1
+      size: 1
+  devices.createDeviceForCustomConnection:
+    args:
+      connectionId: 1
+      body:
+        personnelId: 1
+        platformName: MACOS
+        platformVersion: example
+  devices.deleteDeviceFromCustomConnection:
+    args:
+      connectionId: 1
+      deviceId: 1
+  events.createEventDownloadJob:
+    args:
+      eventId: example
+  events.getEventDownloadJobStatus:
+    args:
+      eventId: example
+      jobId: example
+  evidenceLibrary.createEvidenceLibrary:
+    args:
+      workspaceId: 1
+      body:
+        name: example
+        file: *id001
+  evidenceLibrary.updateEvidenceLibrary:
+    args:
+      workspaceId: 1
+      evidenceLibraryId: 1
+      body:
+        file: *id001
+  evidenceLibrary.deleteEvidenceLibrary:
+    args:
+      workspaceId: 1
+      evidenceLibraryId: 1
+  evidenceLibrary.getEvidenceLibraryVersion:
+    args:
+      workspaceId: 1
+      evidenceLibraryId: 1
+      versionId: 1
+  evidence.createEvidence:
+    args:
+      workspaceId: 1
+      body:
+        name: example
+        artifacts:
+        - type: URL
+          filedAt: example
+  evidence.uploadArtifactFile:
+    args:
+      workspaceId: 1
+      body:
+        file: *id001
+  evidence.updateEvidence:
+    args:
+      workspaceId: 1
+      evidenceId: 1
+      body: {}
+  evidence.deleteEvidence:
+    args:
+      workspaceId: 1
+      evidenceId: 1
+  evidence.listEvidenceArtifacts:
+    args:
+      workspaceId: 1
+      evidenceId: 1
+      size: 1
+  evidence.updateEvidenceArtifact:
+    args:
+      workspaceId: 1
+      evidenceId: 1
+      artifactId: 1
+      body: {}
+  evidence.deleteEvidenceArtifact:
+    args:
+      workspaceId: 1
+      evidenceId: 1
+      artifactId: 1
+  evidence.createEvidenceArtifactAction:
+    args:
+      workspaceId: 1
+      evidenceId: 1
+      artifactId: 1
+      body:
+        action: archive
+  frameworks.createFramework:
+    args:
+      workspaceId: 1
+      body:
+        name: example
+        shortName: example
+        description: example
+  frameworks.updateFrameworkRequirementLegacy:
+    args:
+      workspaceId: 1
+      frameworkRequirementId: 1
+      body: {}
+  frameworks.createFrameworkRequirements:
+    args:
+      workspaceId: 1
+      frameworkId: 1
+      body:
+        data:
+        - code: example
+          name: example
+  frameworks.updateFrameworkRequirement:
+    args:
+      workspaceId: 1
+      frameworkId: 1
+      requirementId: 1
+      body: {}
+  frameworks.updateFramework:
+    args:
+      workspaceId: 1
+      frameworkId: 1
+      body: {}
+  infrastructureUserIdentities.performInfrastructureUserIdentityAction:
+    args:
+      workspaceId: 1
+      identityId: 1
+      body:
+        action: linkUser
+  inherentRisk.classifyInherentRisk:
+    args:
+      vendorId: 1
+      body: {}
+  inherentRisk.updateInherentRisk:
+    args:
+      vendorId: 1
+      body:
+        inherentRiskLevelId: 1
+  inherentRisk.replaceInherentRiskRules:
+    args:
+      body:
+        rules:
+        - name: example
+          text: example
+          position: 1
+  inherentRisk.resetInherentRiskRules:
+    args: {}
+  versionControlUserIdentities.performVersionControlUserIdentityAction:
+    args:
+      workspaceId: 1
+      identityId: 1
+      body:
+        action: linkUser
+  observations.createObservation:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body:
+        observation: example
+  observations.updateObservation:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      observationId: 1
+      body: {}
+  observations.deleteObservation:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      observationId: 1
+  personnel.modifyPerson:
+    args:
+      personnelId: 1
+      body: {}
+  personnel.performPersonnelAction:
+    args:
+      body:
+        action: reset-sync
+  policies.createPolicy:
+    args:
+      body:
+        name: example
+        ownerId: 1
+        sourceType: UPLOADED
+        renewalDate: '2026-01-01'
+        description: example
+        file: *id001
+  policies.createPolicyVersion:
+    args:
+      policyId: 1
+      body:
+        sourceType: UPLOADED
+        ownerId: 1
+        isMaterialChange: true
+        renewalDate: '2026-01-01'
+        file: *id001
+  policies.replacePolicyVersionFile:
+    args:
+      policyId: 1
+      policyVersionId: 1
+      body:
+        file: *id001
+  policies.modifyPolicy:
+    args:
+      policyId: 1
+      body: {}
+  policies.assignPolicyOwner:
+    args:
+      policyId: 1
+      body:
+        userId: 1
+  policies.addPolicyApprovalConfiguration:
+    args:
+      policyId: 1
+      body:
+        name: example
+        userIds:
+        - 1
+        consensusRule: ALL
+        timeline: 1
+  policies.updatePolicyApprovalConfiguration:
+    args:
+      policyId: 1
+      approvalConfigurationTier: 1
+      body:
+        name: example
+        userIds:
+        - 1
+        consensusRule: ALL
+        timeline: 1
+  policies.removePolicyApprovalConfiguration:
+    args:
+      policyId: 1
+      approvalConfigurationTier: 1
+  policies.performPolicyAction:
+    args:
+      policyId: 1
+      body:
+        action: SubmitForApproval
+  residualRisk.updateResidualRisk:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body:
+        residualRiskLevelId: 1
+  riskDocuments.uploadRiskDocuments:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      body:
+        files:
+        - *id001
+  riskDocuments.getRiskDocument:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      documentId: 1
+  riskDocuments.deleteRiskDocument:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      documentId: 1
+  riskLibrary.copyRiskLibrary:
+    args:
+      body:
+        bulkActionType: COPY_BY_IDS
+        riskIds:
+        - example
+        riskGroups:
+        - WIZARD_CORE
+        registerId: 1
+  riskNotes.createRiskNote:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      body:
+        comment: example
+  riskNotes.updateRiskNote:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      noteId: 1
+      body:
+        comment: example
+  riskNotes.deleteRiskNote:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      noteId: 1
+  riskTickets.createRiskTicket:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      body:
+        connectionId: 1
+        fields:
+        - field: example
+          type: datetime
+          value: example
+  riskTickets.linkRiskTicket:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      body:
+        ticketUrl: example
+  riskTickets.unlinkRiskTicket:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      ticketId: 1
+  securityReviewNotes.createNote:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body:
+        note: example
+  securityReviewNotes.updateNote:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      securityReviewNoteId: 1
+      body: {}
+  securityReviewNotes.deleteNote:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      securityReviewNoteId: 1
+  riskRegister.createRiskRegister:
+    args:
+      body:
+        name: example
+  riskRegister.updateRiskRegister:
+    args:
+      riskRegisterId: 1
+      body: {}
+  riskRegister.deleteRiskRegister:
+    args:
+      riskRegisterId: 1
+  riskManagement.createRisk:
+    args:
+      riskRegisterId: 1
+      body:
+        title: example
+        description: example
+  riskManagement.updateRisk:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      body: {}
+  riskManagement.deleteRisk:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+  riskManagement.deleteRisks:
+    args:
+      riskRegisterId: 1
+      body:
+        riskIds:
+        - 1
+  riskManagement.createRiskCategory:
+    args:
+      body:
+        name: example
+  riskManagement.deleteRiskCategories:
+    args:
+      body:
+        ids:
+        - 1
+  tasks.createTask:
+    args:
+      workspaceId: 1
+      body:
+        dueDate: '2026-01-01'
+  tasks.updateTask:
+    args:
+      workspaceId: 1
+      taskId: 1
+      body: {}
+  tasks.performTaskAction:
+    args:
+      workspaceId: 1
+      taskId: 1
+      body:
+        action: complete
+  ticketingConnections.getTicketingConnections:
+    args: {}
+  ticketingConnections.getTicketingConnectionProjects:
+    args:
+      size: 1
+      connectionId: 1
+  ticketingConnections.getTicketingConnectionIssueTypes:
+    args:
+      connectionId: 1
+  ticketingConnections.getTicketingConnectionIssueTypeFields:
+    args:
+      connectionId: 1
+      issueTypeId: example
+  ticketingConnections.getTicketingConnectionLists:
+    args:
+      size: 1
+      connectionId: 1
+  ticketingConnections.getTicketingConnectionTeams:
+    args:
+      size: 1
+      connectionId: 1
+  uploads.requestUploadUrl:
+    args:
+      body:
+        purpose: evidence
+  userDocuments.uploadUserDocument:
+    args:
+      userId: 1
+      body:
+        type: MFA_EVIDENCE
+        file: *id001
+  userDocuments.getUserDocument:
+    args:
+      documentId: 1
+      userId: 1
+  userDocuments.deleteUserDocument:
+    args:
+      documentId: 1
+      userId: 1
+  usersPolicies.acceptUserPolicyVersion:
+    args:
+      policyId: 1
+      userId: 1
+      body:
+        acceptedAt: example
+  monitoringTestTickets.createMonitoringTestTicket:
+    args:
+      workspaceId: 1
+      testId: 1
+      body:
+        connectionId: 1
+        fields:
+        - field: example
+          type: datetime
+          value: example
+  monitoringTestTickets.unlinkMonitoringTestTicket:
+    args:
+      workspaceId: 1
+      testId: 1
+      ticketId: 1
+  monitoringTestTickets.linkMonitoringTestTicket:
+    args:
+      workspaceId: 1
+      testId: 1
+      body:
+        ticketUrl: example
+  monitors.createCustomMonitoringTest:
+    args:
+      workspaceId: 1
+      body:
+        name: example
+        recipe:
+          assertion: nofail
+          allConnections: true
+          providers:
+          - provider: example
+            resources:
+            - resource: {}
+              evaluator: {}
+  monitors.updateMonitor:
+    args:
+      workspaceId: 1
+      testId: 1
+      body: {}
+  monitors.setMonitorPassRateTolerance:
+    args:
+      workspaceId: 1
+      testId: 1
+      body:
+        passRateTolerance: 50
+  monitors.validateCustomTestRecipe:
+    args:
+      workspaceId: 1
+      body:
+        recipe:
+          assertion: nofail
+          allConnections: true
+          providers:
+          - provider: example
+            resources:
+            - resource: {}
+              evaluator: {}
+  monitors.updateCustomMonitoringTestRecipe:
+    args:
+      workspaceId: 1
+      testId: 1
+      body:
+        recipe:
+          assertion: nofail
+          allConnections: true
+          providers:
+          - provider: example
+            resources:
+            - resource: {}
+              evaluator: {}
+  monitors.createMonitorExclusions:
+    args:
+      workspaceId: 1
+      testId: 1
+      body:
+        reason: example
+        exclusions:
+        - id: example
+          connectionId: 1
+  monitors.deleteMonitorExclusions:
+    args:
+      workspaceId: 1
+      testId: 1
+      body:
+        exclusionIds:
+        - 1
+  monitors.createMonitorCodebaseExclusions:
+    args:
+      workspaceId: 1
+      testId: 1
+      body:
+        reason: example
+        findingIds:
+        - example
+  monitors.deleteMonitorCodebaseExclusions:
+    args:
+      workspaceId: 1
+      testId: 1
+      body:
+        exclusionIds:
+        - 1
+  procurementConnectionMappings.getVendorMapping:
+    args:
+      connectionId: 1
+  procurementConnectionMappings.updateVendorMapping:
+    args:
+      connectionId: 1
+      body: {}
+  vendorDocuments.uploadVendorDocument:
+    args:
+      vendorId: 1
+      body:
+        file: *id001
+  vendorDocuments.getVendorDocument:
+    args:
+      vendorId: 1
+      documentId: 1
+  vendorQuestionnaires.sendQuestionnaireToVendor:
+    args:
+      vendorId: 1
+      body:
+        email: example
+        questionnaireId: 1
+        emailContent: example
+        securityReviewId: 1
+  vendorSecurityReviews.createVendorSecurityReview:
+    args:
+      vendorId: 1
+      body:
+        reviewDeadlineAt: example
+        securityReviewStatus: NOT_YET_STARTED
+        securityReviewType: SECURITY
+  vendorSecurityReviews.createVendorSecurityReviewWithFile:
+    args:
+      vendorId: 1
+      body:
+        title: example
+        reviewDeadlineAt: example
+        securityReviewStatus: NOT_YET_STARTED
+        securityReviewType: SECURITY
+        documentType: COMPLIANCE_REPORT
+        file: example
+  vendorSecurityReviews.updateVendorSecurityReview:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body: {}
+  vendorSecurityReviews.sendSecurityQuestionnaire:
+    args:
+      vendorId: 1
+      body:
+        files:
+        - *id001
+  vendorSecurityReviews.sendSecurityQuestionnaireForSecurityReview:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body:
+        files:
+        - *id001
+  vendorSecurityReviews.performSecurityReviewAction:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      body:
+        action: finalize
+  vendorTypes.createVendorType:
+    args:
+      body:
+        name: example
+  vendorTypes.updateVendorType:
+    args:
+      vendorTypeId: 1
+      body:
+        name: example
+  vendorTypes.deleteVendorType:
+    args:
+      vendorTypeId: 1
+  vendorCriteria.createVendorCriterion:
+    args:
+      body:
+        name: example
+        description: example
+        vendorRiskLevelIds:
+        - 1
+  vendorCriteria.updateVendorCriterion:
+    args:
+      criterionId: 1
+      body: {}
+  vendorCriteria.deleteVendorCriterion:
+    args:
+      criterionId: 1
+  vendors.createVendor:
+    args:
+      body:
+        name: example
+  vendors.updateVendor:
+    args:
+      vendorId: 1
+      body: {}
+  vendors.deleteVendor:
+    args:
+      vendorId: 1
+  vendors.bulkUpdateVendors:
+    args:
+      body:
+        action: ASSIGN_OWNER
+        vendorIds:
+        - 1
+  discoveredVendors.deleteDiscoveredVendor:
+    args:
+      discoveredVendorId: 1
+  discoveredVendors.convertDiscoveredVendor:
+    args:
+      discoveredVendorId: 1
+      body:
+        action: ADD
+  discoveredVendors.convertDiscoveredVendors:
+    args:
+      body:
+        ids:
+        - 1
+        action: ADD
+  discoveredVendors.deleteDiscoveredVendors:
+    args:
+      body:
+        ids:
+        - 1
+  scopedPersonnelGroups.addScopedPersonnelGroup:
+    args:
+      workspaceId: 1
+      body:
+        groupId: 1
+  scopedPersonnelGroups.putScopedPersonnelGroups:
+    args:
+      workspaceId: 1
+      body:
+        groupIds:
+        - 1
+  scopedPersonnelGroups.removeScopedPersonnelGroup:
+    args:
+      workspaceId: 1
+      groupId: 1
+  awsConnections.listAwsConnections:
+    args:
+      size: 1
+  awsConnections.createAwsConnection:
+    args:
+      body:
+        name: example
+        roleArn: example
+  awsConnections.getAwsConnection:
+    args:
+      connectionId: 1
+  awsConnections.updateAwsConnection:
+    args:
+      connectionId: 1
+      body: {}
+  awsConnections.deleteAwsConnection:
+    args:
+      connectionId: 1
+  azureConnections.listAzureConnections:
+    args:
+      size: 1
+  azureConnections.createAzureConnection:
+    args:
+      body:
+        name: example
+        tenantId: example
+        applicationId: example
+        applicationSecret: example
+        subscriptionId: example
+  azureConnections.getAzureConnection:
+    args:
+      connectionId: 1
+  azureConnections.updateAzureConnection:
+    args:
+      connectionId: 1
+      body: {}
+  azureConnections.deleteAzureConnection:
+    args:
+      connectionId: 1
+  gcpConnections.listGcpConnections:
+    args:
+      size: 1
+  gcpConnections.createGcpConnection:
+    args:
+      body:
+        name: example
+        serviceAccountKey: example
+  gcpConnections.getGcpConnection:
+    args:
+      connectionId: 1
+  gcpConnections.updateGcpConnection:
+    args:
+      connectionId: 1
+      body: {}
+  gcpConnections.deleteGcpConnection:
+    args:
+      connectionId: 1
+  gitlabConnections.listGitlabConnections:
+    args:
+      size: 1
+  gitlabConnections.createGitlabConnection:
+    args:
+      body:
+        name: example
+        personalAccessToken: example
+  gitlabConnections.getGitlabConnection:
+    args:
+      connectionId: 1
+  gitlabConnections.updateGitlabConnection:
+    args:
+      connectionId: 1
+      body: {}
+  gitlabConnections.deleteGitlabConnection:
+    args:
+      connectionId: 1

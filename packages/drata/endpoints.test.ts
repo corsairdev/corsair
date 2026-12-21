@@ -19,6 +19,25 @@ type Case = {
 	status: number;
 	risk: string;
 };
+
+const multipart = new Set<string>([
+	'agentReviews.uploadAgentReviewDocuments',
+	'controls.createControl',
+	'deviceDocuments.uploadDocumentForDevice',
+	'evidenceLibrary.createEvidenceLibrary',
+	'evidenceLibrary.updateEvidenceLibrary',
+	'evidence.uploadArtifactFile',
+	'policies.createPolicy',
+	'policies.createPolicyVersion',
+	'policies.replacePolicyVersionFile',
+	'riskDocuments.uploadRiskDocuments',
+	'userDocuments.uploadUserDocument',
+	'vendorDocuments.uploadVendorDocument',
+	'vendorSecurityReviews.sendSecurityQuestionnaire',
+	'vendorSecurityReviews.sendSecurityQuestionnaireForSecurityReview',
+]);
+const binaryDownloads = new Set<string>([]);
+const binaryUploads = new Set<string>([]);
 const cases: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
 );
@@ -54,7 +73,10 @@ const mock = jest
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
 function reply(data: unknown, status: number) {
-	return new Response(status === 204 ? null : JSON.stringify(data), { status });
+	return new Response(
+		status === 204 || data === null ? null : JSON.stringify(data),
+		{ status },
+	);
 }
 it('has an independent transport case for every operation', () => {
 	expect(cases.map((c) => c.id).sort()).toEqual(
@@ -64,7 +86,13 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		mock.mockResolvedValueOnce(
+			binaryDownloads.has(c.id)
+				? new Response('test', {
+						headers: { 'Content-Type': 'application/octet-stream' },
+					})
+				: reply(c.response, c.status),
+		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
@@ -94,13 +122,44 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			c.args.body,
-		);
+		if (multipart.has(c.id)) {
+			const form = init?.body;
+			if (!(form instanceof FormData))
+				throw new Error('Missing multipart body');
+			const expected = c.args.body as Record<string, unknown>;
+			for (const [name, input] of Object.entries(expected)) {
+				const values = form.getAll(name);
+				const items = Array.isArray(input) ? input : [input];
+				expect(values).toHaveLength(items.length);
+				for (const [idx, v] of values.entries()) {
+					const item = items[idx];
+					if (typeof v === 'string')
+						expect(v).toBe(
+							typeof item === 'object' ? JSON.stringify(item) : String(item),
+						);
+					else
+						expect({
+							fileName: v.name,
+							contentType: v.type,
+							contentBase64: Buffer.from(await v.arrayBuffer()).toString(
+								'base64',
+							),
+						}).toEqual(item);
+				}
+			}
+		} else if (binaryUploads.has(c.id)) {
+			expect(Buffer.isBuffer(init?.body)).toBe(true);
+			expect(String(init?.body)).toBe('test');
+		} else
+			expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+				c.args.body,
+			);
 		const h = new Headers(init?.headers);
 		expect(h.get('Authorization')).toBe('Bearer ' + key);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-		mock.mockResolvedValueOnce(new Response('invalid JSON'));
+		mock.mockResolvedValueOnce(
+			new Response(binaryDownloads.has(c.id) ? '' : 'invalid JSON'),
+		);
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 		expect(mock).toHaveBeenCalledTimes(2);
 	},
@@ -135,7 +194,7 @@ it('limits each credential fallback to an implicit default account', async () =>
 
 	expect(mock).not.toHaveBeenCalled();
 });
-it.each([301, 401, 403, 429, 500])(
+it.each([301, 403, 429, 500])(
 	'preserves HTTP %i, hides echoed credentials and does not replay the request',
 	async (status) => {
 		const c = cases.find((x) => x.risk === 'destructive') ?? cases[0]!;
@@ -161,7 +220,7 @@ it('rejects empty success bodies and malformed input before a second request', a
 it('rejects invalid path segments before sending credentials', async () => {
 	const c = cases.find((c) => routes[c.id].path.includes('{'))!;
 	const name = routes[c.id].path.match(/\{(\w+)\}/)![1]!;
-	for (const value of ['..', '%2f', '?x', 'a/b', '#fragment', ''])
+	for (const value of ['..', '.', 'a/b', 'a\\b', 'a\u007f', ''])
 		await expect(call(c.id, { ...c.args, [name]: value })).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
@@ -227,4 +286,114 @@ it('exchanges client credentials only at the regional issuer and reuses a valid 
 	expect(
 		new Headers(mock.mock.calls[1]![1]?.headers).get('Authorization'),
 	).toBe('Bearer ' + token);
+});
+
+it('sends indexed personnel filters using bracketed keys', async () => {
+	const c = cases.find(
+		(x) => x.id === 'personnel.searchPersonnelAcrossWorkspaces',
+	)!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call(c.id, {
+		...c.args,
+		customFields: [{ customFieldId: 42, value: 'Engineering' }],
+	});
+	const q = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	expect(q.get('customFields[0][customFieldId]')).toBe('42');
+	expect(q.get('customFields[0][value]')).toBe('Engineering');
+});
+
+it('drops nested access credentials without changing numeric values', async () => {
+	const c = cases.find((c) => c.id === 'accessReview.listApplications')!;
+	const wire = {
+		...(c.response as object),
+		more: { count: 123, api_key: key },
+	};
+	mock.mockResolvedValueOnce(Response.json(wire));
+	expect(await call(c.id, c.args)).toMatchObject({ more: { count: 123 } });
+	mock.mockResolvedValueOnce(Response.json(wire));
+	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+});
+
+it.each([200, 201, 202, 204])(
+	'accepts empty HTTP %i for a documented no-content operation',
+	async (status) => {
+		const c = cases.find(
+			(x) => x.id === 'customConnections.deleteCustomConnection',
+		)!;
+		mock.mockResolvedValueOnce(new Response(null, { status }));
+		expect(await call(c.id, c.args)).toBeNull();
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+it('encodes reserved characters exactly once in a path identifier', async () => {
+	const c = cases.find(
+		(x) => x.id === 'auditRequests.listAuditRequestControls',
+	)!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, auditId: 'x#?%' });
+	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
+});
+it('refuses non-printable keys without echoing the value', async () => {
+	const invalid = key + '\ninvalid';
+	const client = createCorsair({
+		plugins: [drata({ key: invalid, region: 'us', clientId: '', scope: '' })],
+	}).drata;
+	const error = await client.api.workspaces
+		.list({ size: 1 })
+		.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('preserves customer map keys and content but strips credential fields', async () => {
+	const c = cases.find((x) => x.id === 'workspaces.list')!;
+	const metadata = { password: 'label', api_key: 'column', token: 'name' };
+	const payload = {
+		...(c.response as object),
+		metadata,
+		details: {
+			api_key: key,
+			body: 'content',
+			has_password: true,
+			headers: { count: 1 },
+		},
+	};
+	mock.mockResolvedValueOnce(Response.json(payload));
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		metadata,
+		details: { body: 'content', has_password: true, headers: { count: 1 } },
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('coalesces cold grants and refreshes a rejected token just once', async () => {
+	const instance = createCorsair({
+		plugins: [drata({ key, clientId: 'cold' })],
+	}).drata;
+	const get = () => instance.api.workspaces.list({});
+	const grant = () =>
+		Response.json({
+			access_token: randomBytes(24).toString('hex'),
+			expires_in: 3600,
+		});
+	const ok = () => Response.json({ data: [], pagination: { cursor: null } });
+	mock
+		.mockResolvedValueOnce(grant())
+		.mockResolvedValueOnce(ok())
+		.mockResolvedValueOnce(ok());
+	await Promise.all([get(), get()]);
+	expect(mock).toHaveBeenCalledTimes(3);
+	mock
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockResolvedValueOnce(grant())
+		.mockResolvedValueOnce(ok());
+	await get();
+	expect(mock).toHaveBeenCalledTimes(6);
+	mock
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockResolvedValueOnce(grant())
+		.mockResolvedValueOnce(new Response(null, { status: 401 }));
+	await expect(get()).rejects.toMatchObject({ status: 401 });
+	expect(mock).toHaveBeenCalledTimes(9);
 });

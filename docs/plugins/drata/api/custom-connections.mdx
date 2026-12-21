@@ -1,0 +1,438 @@
+---
+title: "Drata API: Custom Connections"
+sidebarTitle: "Custom Connections"
+description: "Drata API reference for Custom Connections: 6 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustomConnection
+
+`customConnections.createCustomConnection`
+
+Create Custom Connection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.customConnections.createCustomConnection({
+	body: {
+		name: 'example',
+		providerTypes: ['CUSTOM'],
+		schema: {},
+		sampleData: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  providerTypes: (CUSTOM | MDM | HRIS)[],
+  workspaceIds?: number[],
+  schema: Record<string, any>,
+  sampleData: Record<string, any>,
+  description?: string | null,
+  displayNameKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `clientAlias` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `providerTypes` | `string[] \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `createdById` | `number \| string \| null` | No | — |
+| `customResources` | `object[] \| null` | No | — |
+| `createdByUser` | `object \| null` | No | — |
+| `workspaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customResources full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  schema: Record<string, any>,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="createdByUser full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="workspaces full type">
+
+```text
+{
+  id: number | string,
+  primary: boolean,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCustomConnection
+
+`customConnections.deleteCustomConnection`
+
+Delete Custom Connection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.customConnections.deleteCustomConnection({ connectionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getCustomConnection
+
+`customConnections.getCustomConnection`
+
+Get Custom Connection
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.customConnections.getCustomConnection({ connectionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `number` | Yes | — |
+| `expand[]` | `(createdByUser \| customResources \| workspaces)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `clientAlias` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `providerTypes` | `string[] \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `createdById` | `number \| string \| null` | No | — |
+| `customResources` | `object[] \| null` | No | — |
+| `createdByUser` | `object \| null` | No | — |
+| `workspaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customResources full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  schema: Record<string, any>,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="createdByUser full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="workspaces full type">
+
+```text
+{
+  id: number | string,
+  primary: boolean,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomConnectionResourceAttributes
+
+`customConnections.getCustomConnectionResourceAttributes`
+
+Get Custom Connection Resource Attributes
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.customConnections.getCustomConnectionResourceAttributes({ workspaceId: 1, resourceId: 1, connectionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `resourceId` | `number \| string` | Yes | — |
+| `connectionId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | — |
+| `resource` | `string` | Yes | — |
+| `properties` | `object[]` | Yes | — |
+| `evaluatorSchema` | `Record<string, any> \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name: string,
+  types: string[],
+  arrayTypes: string[] | null,
+  operators: {
+    operator: string,
+    valueTypes: string[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomConnections
+
+`customConnections.listCustomConnections`
+
+List Custom Connections
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.customConnections.listCustomConnections({ size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `(createdByUser \| customResources \| workspaces)[]` | No | — |
+| `name` | `string` | No | — |
+| `workspaceId` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  clientAlias: string | null,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomConnection
+
+`customConnections.updateCustomConnection`
+
+Update Custom Connection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.customConnections.updateCustomConnection({
+	connectionId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clientAlias?: string | null,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `clientAlias` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `providerTypes` | `string[] \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `createdById` | `number \| string \| null` | No | — |
+| `customResources` | `object[] \| null` | No | — |
+| `createdByUser` | `object \| null` | No | — |
+| `workspaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customResources full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  schema: Record<string, any>,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="createdByUser full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="workspaces full type">
+
+```text
+{
+  id: number | string,
+  primary: boolean,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,13 +1,185 @@
 ---
 title: "Drata API: Assets"
 sidebarTitle: "Assets"
-description: "Drata API reference for Assets: 2 `drata.api.*` operations with input and output types."
+description: "Drata API reference for Assets: 5 `drata.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createAsset
+
+`assets.createAsset`
+
+Create Asset
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.assets.createAsset({
+	body: {
+		name: 'example',
+		description: 'example',
+		assetClassTypes: ['HARDWARE'],
+		assetType: 'PHYSICAL',
+		ownerId: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description: string,
+  notes?: string,
+  assetClassTypes: (HARDWARE | POLICY | DOCUMENT | PERSONNEL | SOFTWARE | CODE | CONTAINER | COMPUTE | NETWORKING | DATABASE | STORAGE)[],
+  assetType: PHYSICAL | VIRTUAL,
+  ownerId: number,
+  associatedId?: string,
+  removedAt?: string,
+  externalId?: string,
+  externalOwnerId?: string,
+  customFields?: {
+    id?: number,
+    name?: string,
+    value: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `assetType` | `string` | Yes | — |
+| `assetProvider` | `string` | Yes | — |
+| `removedAt` | `string \| null` | Yes | — |
+| `assetClassTypes` | `object[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `notes` | `string \| null` | Yes | — |
+| `assetReferenceType` | `string \| null` | Yes | — |
+| `associatedId` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `device` | `object \| null` | Yes | — |
+| `externalId` | `string \| null` | Yes | — |
+| `externalOwnerId` | `string \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assetClassTypes full type">
+
+```text
+{
+  id: number | string,
+  assetClassType: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  id: number | string,
+  assetId: number | string | null,
+  osVersion: string | null,
+  serialNumber: string | null,
+  model: string | null,
+  macAddress: string | null,
+  lastCheckedAt: string | null,
+  sourceType: string,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null,
+  appsCount: number | string | null,
+  screenLockTime: number | string | null,
+  screenLockExplanation: Record<string, any> | null,
+  antivirusEnabled: boolean | null,
+  antivirusExplanation: Record<string, any> | null,
+  autoUpdateEnabled: boolean | null,
+  autoUpdateExplanation: Record<string, any> | null,
+  encryptionEnabled: boolean | null,
+  encryptionExplanation: Record<string, any> | null,
+  firewallEnabled: boolean | null,
+  firewallExplanation: Record<string, any> | null,
+  personnelId: number | string,
+  externalId: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: number | string,
+  name: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAsset
+
+`assets.deleteAsset`
+
+Remove Asset
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.assets.deleteAsset({ assetId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
 
 ## get
 
@@ -215,6 +387,145 @@ await corsair.drata.api.assets.list({ size: 1 });
   cursor: string | null,
   totalCount?: number | string | null
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAsset
+
+`assets.updateAsset`
+
+Update Asset
+
+**Risk:** `write`
+
+```ts
+await corsair.drata.api.assets.updateAsset({
+	assetId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  notes?: string,
+  ownerId?: number,
+  assetClassTypes?: (HARDWARE | POLICY | DOCUMENT | PERSONNEL | SOFTWARE | CODE | CONTAINER | COMPUTE | NETWORKING | DATABASE | STORAGE)[],
+  assetType?: PHYSICAL | VIRTUAL,
+  customFields?: {
+    id?: number,
+    name?: string,
+    value: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `assetType` | `string` | Yes | — |
+| `assetProvider` | `string` | Yes | — |
+| `removedAt` | `string \| null` | Yes | — |
+| `assetClassTypes` | `object[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `notes` | `string \| null` | Yes | — |
+| `assetReferenceType` | `string \| null` | Yes | — |
+| `associatedId` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `device` | `object \| null` | Yes | — |
+| `externalId` | `string \| null` | Yes | — |
+| `externalOwnerId` | `string \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assetClassTypes full type">
+
+```text
+{
+  id: number | string,
+  assetClassType: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  id: number | string,
+  assetId: number | string | null,
+  osVersion: string | null,
+  serialNumber: string | null,
+  model: string | null,
+  macAddress: string | null,
+  lastCheckedAt: string | null,
+  sourceType: string,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null,
+  appsCount: number | string | null,
+  screenLockTime: number | string | null,
+  screenLockExplanation: Record<string, any> | null,
+  antivirusEnabled: boolean | null,
+  antivirusExplanation: Record<string, any> | null,
+  autoUpdateEnabled: boolean | null,
+  autoUpdateExplanation: Record<string, any> | null,
+  encryptionEnabled: boolean | null,
+  encryptionExplanation: Record<string, any> | null,
+  firewallEnabled: boolean | null,
+  firewallExplanation: Record<string, any> | null,
+  personnelId: number | string,
+  externalId: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: number | string,
+  name: string
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>

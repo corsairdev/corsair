@@ -1,13 +1,167 @@
 ---
 title: "Drata API: Evidence Library"
 sidebarTitle: "Evidence Library"
-description: "Drata API reference for Evidence Library: 2 `drata.api.*` operations with input and output types."
+description: "Drata API reference for Evidence Library: 6 `drata.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createEvidenceLibrary
+
+`evidenceLibrary.createEvidenceLibrary`
+
+Create Evidence Library Item
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.evidenceLibrary.createEvidenceLibrary({
+	workspaceId: 1,
+	body: {
+		name: 'example',
+		file: { fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  base64File?: string,
+  controlIds?: number[],
+  description?: string,
+  filedAt?: string,
+  file?: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  },
+  fileKey?: string,
+  implementationGuidance?: string,
+  ownerId?: number,
+  renewalDate?: string,
+  renewalScheduleType?: ONE_MONTH | TWO_MONTHS | THREE_MONTHS | SIX_MONTHS | ONE_YEAR | CUSTOM | NONE,
+  ticketUrl?: string,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `implementationGuidance` | `string \| null` | Yes | — |
+| `evidenceTemplateCode` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `versions` | `object[] \| null` | No | — |
+| `renewalSchema` | `object \| null` | No | — |
+| `controls` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+  id: number | string,
+  source: string,
+  type: string,
+  current: boolean,
+  createdAt: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="renewalSchema full type">
+
+```text
+{
+  id: number | string,
+  renewalDate: string | null,
+  renewalScheduleType: string
+} | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteEvidenceLibrary
+
+`evidenceLibrary.deleteEvidenceLibrary`
+
+Delete Evidence Library Item
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.evidenceLibrary.deleteEvidenceLibrary({ workspaceId: 1, evidenceLibraryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `evidenceLibraryId` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
 
 ## get
 
@@ -105,6 +259,46 @@ await corsair.drata.api.evidenceLibrary.get({ workspaceId: 1, evidenceLibraryId:
 
 ---
 
+## getEvidenceLibraryVersion
+
+`evidenceLibrary.getEvidenceLibraryVersion`
+
+Get Evidence Library Version
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.evidenceLibrary.getEvidenceLibraryVersion({ workspaceId: 1, evidenceLibraryId: 1, versionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `evidenceLibraryId` | `number` | Yes | — |
+| `versionId` | `number` | Yes | — |
+| `expand[]` | `downloadUrl[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `current` | `boolean` | Yes | — |
+| `filedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `downloadUrl` | `string \| null` | No | — |
+
+
+
+---
+
 ## list
 
 `evidenceLibrary.list`
@@ -163,6 +357,134 @@ await corsair.drata.api.evidenceLibrary.list({ workspaceId: 1, size: 1 });
   cursor: string | null,
   totalCount?: number | string | null
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEvidenceLibrary
+
+`evidenceLibrary.updateEvidenceLibrary`
+
+Update Evidence Library Item
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.evidenceLibrary.updateEvidenceLibrary({
+	workspaceId: 1,
+	evidenceLibraryId: 1,
+	body: {
+		file: { fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `evidenceLibraryId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  base64File?: string,
+  controlIds?: number[],
+  description?: string,
+  filedAt?: string,
+  file?: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  },
+  implementationGuidance?: string,
+  name?: string,
+  ownerId?: number,
+  renewalDate?: string,
+  renewalScheduleType?: ONE_MONTH | TWO_MONTHS | THREE_MONTHS | SIX_MONTHS | ONE_YEAR | CUSTOM | NONE,
+  ticketUrl?: string,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `implementationGuidance` | `string \| null` | Yes | — |
+| `evidenceTemplateCode` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `versions` | `object[] \| null` | No | — |
+| `renewalSchema` | `object \| null` | No | — |
+| `controls` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+  id: number | string,
+  source: string,
+  type: string,
+  current: boolean,
+  createdAt: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="renewalSchema full type">
+
+```text
+{
+  id: number | string,
+  renewalDate: string | null,
+  renewalScheduleType: string
+} | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
