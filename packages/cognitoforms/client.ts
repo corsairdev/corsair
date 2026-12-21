@@ -107,12 +107,10 @@ export async function send(
 		const isFile = path === 'files' || /\/(files|documents)\//.test(path);
 		// A JSON reviver sees arbitrary values before the endpoint validates them.
 		const data: unknown = JSON.parse(text, (field, value: unknown) => {
+			const credentialField =
+				/^(?:access_token|authorization|api_key|refresh_token)$/i.test(field);
 			if (
-				(!entryData &&
-					!schemaData &&
-					/^(access_token|authorization|api_key|refresh_token)$/i.test(
-						field,
-					)) ||
+				(credentialField && !entryData && !schemaData) ||
 				(isImport && /^(ImportLink|ErrorMessage)$/i.test(field))
 			)
 				return undefined;
@@ -129,11 +127,7 @@ export async function send(
 			}
 			if (typeof value === 'string') {
 				if (
-					(((!entryData && !schemaData) ||
-						/^(?:access_token|authorization|api_key|refresh_token)$/i.test(
-							field,
-						)) &&
-						/^(?:bearer|basic)\s+\S+$/i.test(value)) ||
+					(credentialField && /^(?:bearer|basic)\s+\S+$/i.test(value)) ||
 					value === key ||
 					(key.length >= 8 && value.includes(key))
 				)

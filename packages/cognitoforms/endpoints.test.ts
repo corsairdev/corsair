@@ -414,3 +414,17 @@ it('keeps customer schema keys and ordinary plan labels without echoing the conf
 		Description: 'Bearer bonds',
 	});
 });
+
+it('keeps form names that resemble auth schemes while removing credential fields and key echoes', async () => {
+	const forms = [
+		{ Id: 1, Name: 'Basic plan' },
+		{ Id: 2, Name: 'Bearer bonds' },
+	];
+	mock().mockResolvedValueOnce(
+		Response.json([
+			{ ...forms[0], Authorization: 'Basic redacted', extra: key },
+			{ ...forms[1], api_key: 'private', note: 'Bearer ' + key },
+		]),
+	);
+	await expect(api.forms.list({})).resolves.toEqual(forms);
+});
