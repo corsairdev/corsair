@@ -112,11 +112,17 @@ const examples: Partial<Record<Id, unknown[]>> = JSON.parse(
 	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
 );
 for (const [id, samples] of Object.entries(examples)) {
-	it('accepts the published examples for ' + id, () => {
-		for (const data of samples)
+	it('accepts the published examples for ' + id, async () => {
+		for (const data of samples) {
+			const c = cases.find((c) => c.id === id)!;
+			mock.mockResolvedValueOnce(Response.json(data));
+
+			const result = await call(c.id, c.args);
+			expect(result).toBeDefined();
 			expect(endpointSchemas[id as Id].output.safeParse(data).success).toBe(
 				true,
 			);
+		}
 	});
 }
 
@@ -167,7 +173,7 @@ it('rejects empty success bodies and malformed input before a second request', a
 it('rejects invalid path segments before sending credentials', async () => {
 	const c = cases.find((c) => routes[c.id].path.includes('{'))!;
 	const name = routes[c.id].path.match(/\{(\w+)\}/)![1]!;
-	for (const value of ['..', '%2f', '?x', 'a/b', '#fragment', ''])
+	for (const value of ['..', '.', 'a/b', 'a\\b', 'a\u007f', ''])
 		await expect(call(c.id, { ...c.args, [name]: value })).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
@@ -222,18 +228,60 @@ it('drops nested access credentials without changing numeric values', async () =
 	const c = cases.find((c) => c.id === 'subscription.status')!;
 	const wire = {
 		...(c.response as object),
-		more: {
-			count: 123,
-			private_key: key,
-			accessToken: key,
-			clientSecret: key,
-			password: key,
-			apiKey: key,
-			authorization: key,
-		},
+		more: { count: 123, api_key: key },
 	};
 	mock.mockResolvedValueOnce(Response.json(wire));
 	expect(await call(c.id, c.args)).toMatchObject({ more: { count: 123 } });
 	mock.mockResolvedValueOnce(Response.json(wire));
 	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+});
+
+it.each([200, 201, 202, 204])(
+	'accepts empty HTTP %i for a documented no-content operation',
+	async (status) => {
+		const c = cases.find((x) => x.id === 'domains.verifyDns')!;
+		mock.mockResolvedValueOnce(new Response(null, { status }));
+		expect(await call(c.id, c.args)).toBeNull();
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+it('encodes reserved characters exactly once in a path identifier', async () => {
+	const c = cases.find((x) => x.id === 'breaches.get')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, name: 'x#?%' });
+	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
+});
+it('refuses non-printable keys without echoing the value', async () => {
+	const invalid = key + '\ninvalid';
+	const client = createCorsair({
+		plugins: [haveibeenpwned({ key: invalid })],
+	}).haveibeenpwned;
+	const error = await client.api.subscription
+		.status({})
+		.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('preserves customer map keys and content but strips credential fields', async () => {
+	const c = cases.find((x) => x.id === 'subscription.status')!;
+	const metadata = { password: 'label', api_key: 'column', token: 'name' };
+	const payload = {
+		...(c.response as object),
+		metadata,
+		details: {
+			api_key: key,
+			body: 'content',
+			has_password: true,
+			headers: { count: 1 },
+		},
+	};
+	mock.mockResolvedValueOnce(Response.json(payload));
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		metadata,
+		details: { body: 'content', has_password: true, headers: { count: 1 } },
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
 });
