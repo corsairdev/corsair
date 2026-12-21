@@ -25,6 +25,16 @@ test('the message names the replacement package when there is one', () => {
 	);
 });
 
+test('the message says when the service behind the package shut down', () => {
+	assert.equal(
+		deprecationMessage(
+			{ deprecated: true, shutDownOn: '2026-12-19' },
+			'@corsair-dev/twittrapi',
+		),
+		'Deprecated: use @corsair-dev/twittrapi instead. The service behind this package shut down on 2026-12-19, so its calls fail.',
+	);
+});
+
 test('a package is pending until every published version has the message', () => {
 	const want = 'Deprecated: use @corsair-dev/b instead.';
 	const packages = [

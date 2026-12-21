@@ -1,10 +1,75 @@
 ---
-title: "TwitterAPI.io plugin"
+title: "TwitterAPI.io (deprecated) plugin"
 sidebarTitle: "Overview"
-description: "Third-party X/Twitter data API for tweets, users, search, and social media analytics."
+description: "Deprecated: use the TwittrAPI plugin (twittrapi) to read X data or the X plugin (twitter) to post. TwitterAPI.io shut down on 19 December 2026, so calls made with this plugin fail."
 ---
 
-Use **TwitterAPI.io** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
+<Warning>
+This plugin no longer works: the service behind it shut down on 19 December 2026. Use the [TwittrAPI plugin](/plugins/twittrapi/overview) (`@corsair-dev/twittrapi`) instead.
+</Warning>
+
+Use **TwitterAPI.io (deprecated)** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
+
+TwitterAPI.io says it will refund unused paid balances and unused subscription time. Sign in at https://twitterapi.io to see the status.
+
+Two plugins cover most of what this one did:
+
+- The [TwittrAPI plugin](/plugins/twittrapi/overview) reads posts, profiles, lists, communities and trends, and sends new posts from accounts you watch to a webhook. It needs a TwittrAPI key, not an X developer account.
+- The [X plugin](/plugins/twitter/overview) uses the official X API. Use it to post, like, repost and follow.
+
+Page with `nextCursor` in TwittrAPI instead of `next_cursor`. Responses have different shapes in both plugins.
+
+| This plugin | Use | Operation | What changes |
+|-------------|-----|-----------|--------------|
+| `tweets.getByIds` | TwittrAPI | `tweets.getById` | one `tweetId` per call |
+| `tweets.search` | TwittrAPI | `tweets.search` | `query` → `searchItem`, `queryType` → `category` |
+| `tweets.advancedSearch` | TwittrAPI | `tweets.search` | write the filters as X search operators in `searchItem`, such as `from:jack since:2026-01-01` |
+| `tweets.getUserTimeline` | TwittrAPI | `users.getTweets` | same `userId` |
+| `tweets.getUserLastTweets` | TwittrAPI | `users.getTweets` | `userId: "-1"` with `username` |
+| `tweets.getUserMentions` | TwittrAPI | `tweets.search` | `searchItem: "@handle"`, `category: "Latest"` |
+| `tweets.getQuotations` | TwittrAPI | `tweets.getQuotes` |  |
+| `tweets.getRetweeters` | TwittrAPI | `tweets.getRetweeters` |  |
+| `tweets.getThreadContext` | TwittrAPI | `tweets.getReplies` | the tweet with its replies in display order |
+| `replies.get` | TwittrAPI | `tweets.getReplies` | no time range |
+| `replies.getV2` | TwittrAPI | `tweets.getReplies` | `queryType` → `rankingMode`, `Latest` → `Recency` |
+| `users.getByUsername` | TwittrAPI | `users.getByUsername` | `userName` → `username` |
+| `users.batchGetByIds` | TwittrAPI | `users.batchGetByIds` | `userIds` → `ids` |
+| `users.getFollowers` | TwittrAPI | `users.getFollowers` | `userId: "-1"` with `username` |
+| `users.getVerifiedFollowers` | TwittrAPI | `users.getVerifiedFollowers` | `userId: "-1"` with `username` |
+| `users.getFollowings` | TwittrAPI | `users.getFollowings` | `userId: "-1"` with `username` |
+| `users.checkFollowRelationship` | TwittrAPI | `users.getFriendship` | `sourceUserName` → `sourceScreenName`, `targetUserName` → `targetScreenName` |
+| `lists.getTweets` | TwittrAPI | `lists.getTweets` |  |
+| `lists.getMembers` | TwittrAPI | `lists.getMembers` |  |
+| `lists.getFollowers` | TwittrAPI | `lists.getFollowers` |  |
+| `communities.getById` | TwittrAPI | `communities.getById` |  |
+| `communities.getTweets` | TwittrAPI | `communities.getTweets` |  |
+| `communities.getMembers` | TwittrAPI | `communities.getMembers` |  |
+| `communities.getModerators` | TwittrAPI | `communities.getModerators` |  |
+| `trends.get` | TwittrAPI | `trends.getByLocation` | `woeid` → `locationId`, a string |
+| `stream.addUser` | TwittrAPI | `monitors.addAccounts` | needs a monitoring plan |
+| `stream.removeUser` | TwittrAPI | `monitors.removeAccount` | `userName` → `usernameOrId` |
+| `stream.listUsers` | TwittrAPI | `monitors.listAccounts` |  |
+| `users.search` | X (Twitter) | `users.search` |  |
+| `users.getMe` | X (Twitter) | `users.me` |  |
+| `users.follow` | X (Twitter) | `users.following.follow` |  |
+| `users.unfollow` | X (Twitter) | `users.following.unfollow` |  |
+| `tweets.create` | X (Twitter) | `posts.create` |  |
+| `tweets.delete` | X (Twitter) | `posts.delete` |  |
+| `tweets.like` | X (Twitter) | `users.likes.like` |  |
+| `tweets.unlike` | X (Twitter) | `users.likes.unlike` |  |
+| `tweets.retweet` | X (Twitter) | `users.reposts.create` |  |
+| `api.webhooks.addRule` | X (Twitter) | `posts.streamRules.update` | filtered-stream rules |
+| `api.webhooks.updateRule` | X (Twitter) | `posts.streamRules.update` | delete the rule and add the new one |
+| `api.webhooks.deleteRule` | X (Twitter) | `posts.streamRules.update` |  |
+| `api.webhooks.getRules` | X (Twitter) | `posts.streamRules.list` |  |
+| `users.login` | None |  | the X plugin signs in with OAuth, so there is no login cookie |
+| `communities.searchTweets` | None |  |  |
+| `communities.create` | None |  |  |
+| `communities.delete` | None |  |  |
+| `communities.join` | None |  |  |
+| `communities.leave` | None |  |  |
+
+For webhooks, `tweets.created` becomes `tweets.tweet` in TwittrAPI. `tweets.filterMatch` has no webhook in either plugin; with the X plugin, `posts.streamLinks.create` sends posts that match your stream rules to a webhook you host.
 
 **What you get:**
 
@@ -66,7 +131,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the TwitterAPI.io API key before the first call: `pnpm corsair setup --plugin=twitterapiio --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the TwitterAPI.io (deprecated) credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 Provider walkthrough: [Get Credentials](/plugins/twitterapiio/get-credentials).
 

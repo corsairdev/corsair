@@ -122,6 +122,8 @@ type PluginDocsFile = {
 	 * `overviewNote` (.github/PLUGIN_PR_RULES.md, R10).
 	 */
 	deprecated?: boolean;
+	/** The day the vendor's service shut down (YYYY-MM-DD), on a deprecated plugin. */
+	shutDownOn?: string;
 	/** The plugin id to use instead of a deprecated one. */
 	replacedBy?: string;
 	/**
