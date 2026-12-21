@@ -551,6 +551,7 @@ export const BaseProviders = [
 	'fitbit',
 	'fivetran',
 	'fixer',
+	'flagsmith',
 	'flatfile',
 	'fleetio',
 	'flexisign',
@@ -2216,6 +2217,7 @@ export const ProviderDisplayNames = {
 	fitbit: 'Fitbit',
 	fivetran: 'Fivetran',
 	fixer: 'Fixer',
+	flagsmith: 'Flagsmith',
 	flatfile: 'Flatfile',
 	fleetio: 'Fleetio',
 	flexisign: 'Flexisign',
@@ -3888,6 +3890,7 @@ export type AllProviders =
 	| 'fitbit'
 	| 'fivetran'
 	| 'fixer'
+	| 'flagsmith'
 	| 'flatfile'
 	| 'fleetio'
 	| 'flexisign'
