@@ -14,7 +14,13 @@ import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 
 import { errorHandlers } from './error-handlers';
 import { HackerOneSchema } from './schema';
-import { match, webhookContract, webhookSchemas, webhooks } from './webhooks';
+import {
+	match,
+	protectHooks,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 export const hackeroneAuthConfig = {
 	api_key: { account: ['username'] },
 } as const satisfies PluginAuthConfig;
@@ -24,6 +30,7 @@ export type HackerOnePluginOptions = {
 	/** HackerOne API key. A stored account key takes precedence. */
 	key?: string;
 	webhookSecret?: string;
+	webhookHooks?: HackerOnePlugin<HackerOnePluginOptions>['webhookHooks'];
 	username?: string;
 	hooks?: HackerOnePlugin<HackerOnePluginOptions>['hooks'];
 
@@ -78,6 +85,7 @@ export function hackerone<const T extends HackerOnePluginOptions>(
 		schema: HackerOneSchema,
 		options,
 		hooks: options.hooks,
+		webhookHooks: protectHooks(options.webhookHooks),
 
 		endpoints,
 		webhooks,

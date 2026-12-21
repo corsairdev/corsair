@@ -1,6 +1,6 @@
 displayName: HackerOne
 domain: hackerone.com
-description: Review HackerOne program membership, report status, activity and reward history for your organization.
+description: Manage HackerOne reports, triage, bounties, programs, assets, structured scope and attachments.
 category: security
 readmeAuthLine: API token from HackerOne organization settings.
 recommendedAuth: api_key
@@ -20,7 +20,10 @@ connect:
 overviewNote: 'Create an API token for your organization and copy its API identifier into Username. The token needs permission
   to list programs. Use page[number] and page[size] for pagination. The reports list accepts filter[program][] as an array.
   Configure a different webhook secret per connection and store it as webhook_signature. The events.received notification
-  covers signed report and program events. The event header is unsigned, so fetch current status before acting.
+  covers signed report and program events. The event header is unsigned, so fetch current status before acting. Use contentBase64,
+  fileName and contentType under body.file for uploads. Report actions can disclose information, send messages or spend money.
+  Check the program, recipient, amount and visibility before approving. Report filters accept custom field objects with id__eq
+  and value__eq.
 
 
   See the [HackerOne API reference](https://api.hackerone.com/customer-resources/).'
@@ -127,5 +130,871 @@ apiExamples:
       page[number]: 1
       page[size]: 1
   reports.get:
+    args:
+      id: '101'
+  activities.getActivity:
+    args:
+      id: '101'
+  activities.queryActivities:
+    args:
+      handle: example
+      page[number]: 1
+      page[size]: 1
+  analytics.getAnalyticsData:
+    args:
+      key: example
+      interval: example
+      start_at: example
+      end_at: example
+      organization_id: example
+  email.sendEmail:
+    args:
+      body:
+        data:
+          type: email-message
+          attributes:
+            email: string
+            subject: string
+            markdown_content: string
+  organizations.getAuditLog:
+    args:
+      id: '101'
+      page[number]: 1
+      page[size]: 1
+  organizations.getPendingInvitations:
+    args:
+      organization_id: '101'
+      page[number]: 1
+      page[size]: 1
+  organizations.createAnInvitation:
+    args:
+      organization_id: '101'
+      body:
+        data:
+          type: invitation-organization-member
+          attributes:
+            email: string
+            organization_member_group_ids:
+            - 0
+            organization_admin: true
+            notify: true
+  organizations.updateGroup:
+    args:
+      organization_id: '101'
+      id: '101'
+      body:
+        data:
+          type: organization-member-group
+          attributes:
+            name: string
+            eligibility_setting_id: 0
+            permissions:
+            - string
+          relationships:
+            organization_members:
+              data:
+              - id: 0
+                type: organization-member
+            programs:
+              data:
+              - id: 0
+                type: program
+            inboxes:
+              data:
+              - id: 0
+                type: inbox
+  organizations.createGroup:
+    args:
+      organization_id: '101'
+      body:
+        data:
+          type: organization-member-group
+          attributes:
+            name: string
+            permissions:
+            - string
+            eligibility_setting_id: 0
+          relationships:
+            organization_members:
+              data:
+              - id: 0
+                type: organization-member
+            programs:
+              data:
+              - id: 0
+                type: program
+            inboxes:
+              data:
+              - id: 0
+                type: inbox
+  organizations.removeMember:
+    args:
+      organization_id: '101'
+      id: '101'
+  organizations.updateMember:
+    args:
+      organization_id: '101'
+      id: '101'
+      body:
+        data:
+          type: organization-member
+          attributes:
+            organization_admin: true
+          relationships:
+            organization_member_groups:
+              data:
+              - id: 0
+                type: organization-member-group
+  programs.getAllowedReporterActivities:
+    args:
+      id: '101'
+      allowed_reporter_id: '101'
+      page[number]: 1
+      page[size]: 1
+  programs.getAllowedReporterUsernameHistory:
+    args:
+      id: '101'
+      allowed_reporter_id: '101'
+  programs.getAllowedReportersHistory:
+    args:
+      id: '101'
+      page[number]: 1
+      page[size]: 1
+  programs.getAuditLog:
+    args:
+      id: '101'
+      page[number]: 1
+      page[size]: 1
+  programs.getYourProgramsBalance:
+    args:
+      id: '101'
+  programs.getPaymentTransactions:
+    args:
+      id: '101'
+      page[number]: 1
+      page[size]: 1
+  programs.awardBounty:
+    args:
+      id: '101'
+      body:
+        data:
+          type: bounty
+          attributes:
+            recipient: string
+            recipient_id: string
+            amount: 0
+            reference: string
+            title: string
+            currency: USD
+            severity_rating: none
+  programs.createCampaign:
+    args:
+      id: '101'
+      body:
+        data:
+          type: campaign
+          attributes:
+            campaign_type: multiplier
+            campaign_objective_id: 0
+            researchers_information: string
+            critical: 0.1
+            high: 0.1
+            medium: 0.1
+            low: 0.1
+            bounty_pool_limit: 0
+            start_date: '2019-08-24T14:15:22Z'
+            end_date: '2019-08-24T14:15:22Z'
+            structured_scope_ids:
+            - 0
+            bounty_table_row_id: 0
+  programs.getCampaign:
+    args:
+      program_id: '101'
+      id: '101'
+  programs.updateCampaign:
+    args:
+      program_id: '101'
+      id: '101'
+      body:
+        data:
+          type: campaign
+          attributes:
+            researchers_information: string
+            critical: 0.1
+            high: 0.1
+            medium: 0.1
+            low: 0.1
+            start_date: '2019-08-24T14:15:22Z'
+            end_date: '2019-08-24T14:15:22Z'
+            structured_scope_ids:
+            - 0
+            bounty_table_row_id: 0
+  programs.launchCampaign:
+    args:
+      program_id: '101'
+      id: '101'
+  programs.endCampaignPrematurely:
+    args:
+      program_id: '101'
+      id: '101'
+  programs.createACveRequest:
+    args:
+      id: '101'
+      body:
+        data:
+          type: cve-request
+          attributes:
+            team_handle: string
+            versions:
+            - vendor: string
+              product: string
+              func: string
+              version: string
+              versionUpperBound: string
+              versionType: string
+              affected: true
+            metrics:
+            - vectorString: string
+            credits:
+            - lang: string
+              value: string
+              type: finder
+            weakness_id: 0
+            description: string
+            workaround: string
+            vulnerability_discovered_at: '2019-08-24T14:15:22Z'
+  programs.getAllCveRequests:
+    args:
+      id: '101'
+  programs.getHackerInvitations:
+    args:
+      id: '101'
+      page[number]: 1
+      page[size]: 1
+  programs.inviteHackersToProgram:
+    args:
+      id: '101'
+      body:
+        data:
+          type: hacker-invitation
+          attributes:
+            usernames:
+            - string
+            email_addresses:
+            - string
+            message: string
+            context: string
+            bcc_me: false
+  programs.notifyExternalPlatform:
+    args:
+      id: '101'
+      body:
+        data:
+          type: notify-external-platform
+          attributes:
+            message: string
+            targets:
+            - string
+            integration_id: string
+  programs.uploadPolicyAttachments:
+    args:
+      id: '101'
+      body:
+        file: &id001
+          fileName: report.txt
+          contentBase64: dGVzdA==
+          contentType: text/plain
+  programs.updatePolicy:
+    args:
+      id: '101'
+      body:
+        data:
+          type: program-policy
+          attributes:
+            policy: string
+  programs.getScopeExclusions:
+    args:
+      id: '101'
+  programs.createScopeExclusion:
+    args:
+      id: '101'
+      body:
+        data:
+          type: scope-exclusion
+          attributes:
+            category: string
+            details: string
+  programs.updateScopeExclusion:
+    args:
+      program_id: '101'
+      id: '101'
+      body:
+        data:
+          type: scope-exclusion
+          attributes:
+            category: string
+            details: string
+  programs.getStructuredScopes:
+    args:
+      id: '101'
+      page[number]: 1
+      page[size]: 1
+  programs.markSwagAsSent:
+    args:
+      program_id: '101'
+      id: '101'
+      body: {}
+  programs.sendMessagesToHackers:
+    args:
+      id: '101'
+      body:
+        data:
+          type: team-message
+          attributes:
+            message: Hello hackers! This is an important announcement.
+            subject: Important Announcement
+            reply_to_address: example@hackerone.com
+            send_me_copy: true
+            recipients: hacker1,hacker2,hacker3
+            message_invited_hackers: true
+            message_top_hackers: true
+            message_participating_hackers: true
+            message_bounty_claimed_hackers: true
+  programs.getIntegrations:
+    args:
+      id: '101'
+  programs.getWeaknesses:
+    args:
+      id: '101'
+      page[number]: 1
+      page[size]: 1
+  assets.importAssetsWithCsvFile:
+    args:
+      organization_id: '101'
+      body:
+        file: *id001
+  assets.retrieveAnAssetsImport:
+    args:
+      organization_id: '101'
+      asset_import_id: '101'
+  assets.attachScreenshotToAsset:
+    args:
+      organization_id: '101'
+      body:
+        file: *id001
+        asset_id: 0
+  assets.getAllAssetTagCategories:
+    args:
+      organization_id: '101'
+      page[number]: 1
+      page[size]: 1
+  assets.createAssetTagCategory:
+    args:
+      organization_id: '101'
+      body:
+        data:
+          type: asset-tag-category
+          attributes:
+            name: string
+  assets.getAllAssetTags:
+    args:
+      organization_id: '101'
+      page[number]: 1
+      page[size]: 1
+  assets.createAssetTag:
+    args:
+      organization_id: '101'
+      body:
+        data:
+          type: asset-tag
+          attributes:
+            category_id: 0
+            name: string
+  assets.listAssetPorts:
+    args:
+      organization_id: '101'
+      asset_id: '101'
+  assets.createAssetPort:
+    args:
+      organization_id: '101'
+      asset_id: '101'
+      body:
+        data:
+          type: asset-port
+          attributes:
+            port: 1
+            protocol: tcp
+  assets.addAssetToScope:
+    args:
+      organization_id: '101'
+      asset_id: '101'
+      body:
+        data:
+          type: structured-scope
+          attributes:
+            eligible_for_submission: true
+            eligible_for_bounty: true
+            instruction: string
+            notify_subscribers_on_changes: true
+          relationships:
+            programs:
+              data:
+              - id: 0
+                type: program
+  assets.updateAssetScope:
+    args:
+      organization_id: '101'
+      asset_id: '101'
+      id: '101'
+      body:
+        data:
+          type: structured-scope
+          attributes:
+            eligible_for_submission: true
+            eligible_for_bounty: true
+            instruction: string
+            notify_subscribers_of_changes: true
+  assets.archiveAssetScopes:
+    args:
+      organization_id: '101'
+      asset_id: '101'
+      body:
+        data:
+        - id: 0
+          type: program
+  assets.getAsset:
+    args:
+      organization_id: '101'
+      asset_id: '101'
+  assets.updateAsset:
+    args:
+      organization_id: '101'
+      asset_id: '101'
+      body:
+        data:
+          type: asset
+          attributes:
+            description: string
+            max_severity: none
+            confidentiality_requirement: none
+            integrity_requirement: none
+            availability_requirement: none
+            reference: string
+          relationships:
+            asset_tags:
+              data:
+              - id: 0
+  assets.getAllAssets:
+    args:
+      organization_id: '101'
+      page[number]: 1
+      page[size]: 1
+  assets.createAsset:
+    args:
+      organization_id: '101'
+      body:
+        data:
+          type: asset
+          attributes:
+            asset_type: domain
+            identifier: string
+            description: string
+            max_severity: none
+            confidentiality_requirement: none
+            integrity_requirement: none
+            availability_requirement: none
+            reference: string
+          relationships:
+            asset_tags:
+              data:
+              - id: 0
+  assets.archiveAssets:
+    args:
+      organization_id: '101'
+      body:
+        data:
+        - id: 0
+          type: asset
+  automations.getAllAutomations:
+    args:
+      organization_id: '101'
+      page[number]: 1
+      page[size]: 1
+  automations.getAutomation:
+    args:
+      organization_id: '101'
+      automation_id: '101'
+  automations.getAllAutomationRuns:
+    args:
+      organization_id: '101'
+      automation_id: '101'
+      page[number]: 1
+      page[size]: 1
+  automations.getAutomationRun:
+    args:
+      organization_id: '101'
+      automation_id: '101'
+      run_id: '101'
+  findings.getAllWorkboards:
+    args:
+      organization_id: '101'
+      page[size]: 1
+      page[after]: example
+  findings.createWorkboard:
+    args:
+      organization_id: '101'
+      body:
+        data:
+          attributes:
+            name: string
+  findings.getWorkboard:
+    args:
+      organization_id: '101'
+      id: '101'
+  findings.updateWorkboard:
+    args:
+      organization_id: '101'
+      id: '101'
+      body:
+        data:
+          attributes:
+            name: string
+  findings.deleteWorkboard:
+    args:
+      organization_id: '101'
+      id: '101'
+  findings.getAllViews:
+    args:
+      organization_id: '101'
+      workboard_id: '101'
+      page[size]: 1
+      page[after]: example
+  findings.createView:
+    args:
+      organization_id: '101'
+      workboard_id: '101'
+      body:
+        data:
+          attributes:
+            name: string
+            query: string
+            sort:
+              field: string
+              direction: asc
+            columns:
+            - string
+  findings.getView:
+    args:
+      organization_id: '101'
+      workboard_id: '101'
+      id: '101'
+  findings.updateView:
+    args:
+      organization_id: '101'
+      workboard_id: '101'
+      id: '101'
+      body:
+        data:
+          attributes:
+            query: string
+            sort:
+              field: string
+              direction: asc
+            columns:
+            - string
+  findings.deleteView:
+    args:
+      organization_id: '101'
+      workboard_id: '101'
+      id: '101'
+  findings.getViewReports:
+    args:
+      organization_id: '101'
+      workboard_id: '101'
+      view_id: '101'
+      page[size]: 1
+      page[number]: 1
+  reports.createComment:
+    args:
+      id: '101'
+      body:
+        data:
+          type: activity-comment
+          attributes:
+            message: string
+            internal: true
+            attachment_ids:
+            - 0
+  reports.updateAssignee:
+    args:
+      id: '101'
+      body:
+        data:
+          id: 0
+          type: user
+          attributes:
+            message: string
+  reports.uploadAttachments:
+    args:
+      body:
+        file: *id001
+  reports.awardBounty:
+    args:
+      id: '101'
+      body:
+        data:
+          message: string
+          amount: 0
+          bonus_amount: 0
+  reports.markAsIneligibleForBounty:
+    args:
+      id: '101'
+      body:
+        data:
+          type: report-ineligible-for-bounty
+  reports.listBountySuggestions:
+    args:
+      id: '101'
+  reports.createBountySuggestion:
+    args:
+      id: '101'
+      body:
+        data:
+          message: string
+          amount: 0
+          bonus_amount: 0
+  reports.closeComments:
+    args:
+      id: '101'
+      body:
+        data:
+          type: activity-comments-closed
+  reports.manageCustomFieldValues:
+    args:
+      id: '101'
+      body:
+        data:
+          attributes:
+            custom_field_attribute_id: 0
+            value: string
+  reports.updateCves:
+    args:
+      id: '101'
+      body:
+        data:
+          type: report-cves
+          attributes:
+            cve_ids:
+            - string
+  reports.updateDisclosureRequest:
+    args:
+      id: '101'
+      body:
+        data:
+          attributes:
+            substate: full
+            message: string
+  reports.cancelDisclosureRequest:
+    args:
+      id: '101'
+      body:
+        data:
+          attributes:
+            message: string
+  reports.updateInboxes:
+    args:
+      id: '101'
+      body:
+        data:
+          organization_inbox_ids:
+          - 0
+  reports.addParticipant:
+    args:
+      id: '101'
+      body:
+        data:
+          type: report-participant
+          attributes:
+            email: string
+            username: string
+  reports.generatePdf:
+    args:
+      id: '101'
+  reports.redactReport:
+    args:
+      id: '101'
+      body:
+        data:
+          type: report-redact
+          attributes:
+            string_to_redact: string
+            include_internal: false
+  reports.escalateReport:
+    args:
+      id: '101'
+      body:
+        data:
+          attributes:
+            integration_id: string
+  reports.removeEscalation:
+    args:
+      id: '101'
+  reports.updateReportTags:
+    args:
+      id: '101'
+      body:
+        data:
+          type: report-tags
+          attributes:
+            report_tags:
+            - string
+  reports.requestRetest:
+    args:
+      id: '101'
+      body:
+        data:
+          type: retest
+          attributes:
+            message: string
+            retest_award_amount: 0.1
+  reports.approveRetest:
+    args:
+      id: '101'
+      body:
+        data:
+          type: retest
+          attributes:
+            message: string
+            award_amount: 0.1
+  reports.rejectRetest:
+    args:
+      id: '101'
+      body:
+        data:
+          type: retest
+          attributes:
+            message: string
+  reports.cancelRetest:
+    args:
+      id: '101'
+      body:
+        data:
+          type: retest
+          attributes:
+            message: string
+  reports.updateSeverity:
+    args:
+      id: '101'
+      body:
+        data:
+          type: severity
+          attributes:
+            rating: none
+            attack_vector: network
+            attack_complexity: low
+            attack_requirements: none
+            privileges_required: none
+            user_interaction: none
+            scope: unchanged
+            confidentiality: none
+            integrity: none
+            availability: none
+            vulnerable_confidentiality: none
+            vulnerable_integrity: none
+            vulnerable_availability: none
+            subsequent_confidentiality: none
+            subsequent_integrity: none
+            subsequent_availability: none
+            calculation_method: cvss_3_0_hackerone
+            message: string
+            override_max_severity: true
+  reports.changeState:
+    args:
+      id: '101'
+      body:
+        data:
+          type: state-change
+          attributes:
+            message: string
+            state: new
+            original_report_id: 0
+            attachment_ids:
+            - 0
+  reports.updateStructuredScope:
+    args:
+      id: '101'
+      body:
+        data:
+          type: report-structured-scope
+          attributes:
+            structured_scope_id: 0
+  reports.addSummary:
+    args:
+      id: '101'
+      body:
+        data:
+          type: report-summary
+          attributes:
+            content: string
+  reports.awardSwag:
+    args:
+      id: '101'
+      body:
+        data:
+          message: string
+  reports.updateTitle:
+    args:
+      id: '101'
+      body:
+        data:
+          type: report-title
+          attributes:
+            title: string
+  reports.transferReport:
+    args:
+      id: '101'
+      body:
+        data:
+          type: report-transfer
+          attributes:
+            target_team_id: 0
+            no_notifications: true
+  reports.updateWeakness:
+    args:
+      id: '101'
+      body:
+        data:
+          type: report-weakness
+          attributes:
+            weakness_id: 0
+  reports.createReport:
+    args:
+      body:
+        data:
+          type: report
+          attributes:
+            team_handle: string
+            title: string
+            vulnerability_information: string
+            impact: string
+            severity_rating: none
+            weakness_id: 0
+            structured_scope_id: 0
+            source: string
+            attachment_ids:
+            - 0
+  reports.updateReference:
+    args:
+      id: '101'
+      body:
+        data:
+          type: issue-tracker-reference-id
+          attributes:
+            reference: string
+            message: string
+  users.getUser:
+    args:
+      username: '101'
+  users.getUserById:
     args:
       id: '101'

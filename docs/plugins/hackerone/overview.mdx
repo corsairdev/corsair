@@ -1,18 +1,18 @@
 ---
 title: "HackerOne plugin"
 sidebarTitle: "Overview"
-description: "Review HackerOne program membership, report status, activity and reward history for your organization."
+description: "Manage HackerOne reports, triage, bounties, programs, assets, structured scope and attachments."
 ---
 
 Use **HackerOne** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Create an API token for your organization and copy its API identifier into Username. The token needs permission to list programs. Use page[number] and page[size] for pagination. The reports list accepts filter[program][] as an array. Configure a different webhook secret per connection and store it as webhook_signature. The events.received notification covers signed report and program events. The event header is unsigned, so fetch current status before acting.
+Create an API token for your organization and copy its API identifier into Username. The token needs permission to list programs. Use page[number] and page[size] for pagination. The reports list accepts filter[program][] as an array. Configure a different webhook secret per connection and store it as webhook_signature. The events.received notification covers signed report and program events. The event header is unsigned, so fetch current status before acting. Use contentBase64, fileName and contentType under body.file for uploads. Report actions can disclose information, send messages or spend money. Check the program, recipient, amount and visibility before approving. Report filters accept custom field objects with id__eq and value__eq.
 
 See the [HackerOne API reference](https://api.hackerone.com/customer-resources/).
 
 **What you get:**
 
-- 22 typed API operations
+- 127 typed API operations
 - 1 incoming webhook event types
 
 ## Setup
@@ -108,6 +108,33 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.hackerone.api.programs.list({ 'page[size]': 1 });
+```
+
+
+**`assets.addAssetToScope`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hackerone.api.assets.addAssetToScope({
+	organization_id: '101',
+	asset_id: '101',
+	body: {
+		data: {
+			type: 'structured-scope',
+			attributes: {
+				eligible_for_submission: true,
+				eligible_for_bounty: true,
+				instruction: 'string',
+				notify_subscribers_on_changes: true,
+			},
+			relationships: {
+				programs: {
+					data: [{ id: 0, type: 'program' }],
+				},
+			},
+		},
+	},
+});
 ```
 
 

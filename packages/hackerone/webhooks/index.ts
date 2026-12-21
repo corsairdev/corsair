@@ -8,7 +8,14 @@ import { z } from 'zod';
 import type { HackerOneContext } from '../index';
 
 // Route all signed deliveries through one handler. Only the delivery category leaves the receiver.
-const eventSchema = z.object({ kind: z.literal('notification') });
+const opaque = z
+	.union([z.string().min(1).max(512), z.number().int()])
+	.transform(String);
+const eventSchema = z.object({
+	eventType: z.string().min(1).max(128),
+	deliveryId: opaque,
+	resourceId: opaque,
+});
 function header(headers: RawWebhookRequest['headers'], key: string) {
 	const values = Object.entries(headers).filter(
 		([name]) => name.toLowerCase() === key,
@@ -16,21 +23,30 @@ function header(headers: RawWebhookRequest['headers'], key: string) {
 	const value = values[0]?.[1];
 	return values.length === 1 && typeof value === 'string' ? value : undefined;
 }
-function parse(raw: unknown) {
+function parse(raw: unknown, headers?: RawWebhookRequest['headers']) {
 	try {
+		if (!raw || (typeof raw !== 'object' && typeof raw !== 'string')) return;
 		const body = typeof raw === 'string' ? JSON.parse(raw) : raw;
-		return body &&
-			typeof body === 'object' &&
-			!Array.isArray(body) &&
-			Object.keys(body).length
-			? { kind: 'notification' as const }
-			: undefined;
+		const activity = body?.data?.activity;
+		if (
+			typeof activity?.type !== 'string' ||
+			!/^activity-[a-z0-9-]+$/.test(activity.type)
+		)
+			return;
+		const data = {
+			eventType: activity.type,
+			deliveryId: activity.id,
+			resourceId: body.data.report?.id ?? body.data.program?.id ?? activity.id,
+		};
+		return eventSchema.safeParse(data).data;
 	} catch {
 		return undefined;
 	}
 }
 export function match(req: RawWebhookRequest) {
-	return Boolean(header(req.headers, 'x-h1-signature') && parse(req.body));
+	return Boolean(
+		header(req.headers, 'x-h1-signature') && parse(req.body, req.headers),
+	);
 }
 function verify(
 	req: { headers: RawWebhookRequest['headers']; rawBody?: string },
@@ -38,7 +54,7 @@ function verify(
 ) {
 	const raw = req.rawBody;
 	const sig = header(req.headers, 'x-h1-signature');
-	if (!secret?.trim() || !raw || !sig || !parse(raw)) return false;
+	if (!secret?.trim() || !raw || !sig || !parse(raw, req.headers)) return false;
 
 	if (!/^sha256=[0-9a-f]{64}$/i.test(sig)) return false;
 	return timingSafeEqual(
@@ -48,7 +64,8 @@ function verify(
 }
 export const webhookContract: PluginWebhookContract = {
 	verify,
-	eventName: (req) => (parse(req.rawBody) ? 'events.received' : null),
+	eventName: (req) =>
+		parse(req.rawBody, req.headers) ? 'events.received' : null,
 };
 const received: CorsairWebhook<
 	HackerOneContext,
@@ -59,7 +76,7 @@ const received: CorsairWebhook<
 	handler: async (ctx, req) => {
 		if (req.hubVerified !== true && !verify(req, ctx.key))
 			return { success: false, statusCode: 401, error: 'Invalid signature' };
-		const data = parse(req.rawBody ?? req.payload);
+		const data = parse(req.rawBody ?? req.payload, req.headers);
 		if (!data)
 			return { success: false, statusCode: 400, error: 'Invalid event' };
 		return { success: true, data };
@@ -73,3 +90,27 @@ export const webhookSchemas = {
 		description: 'Signed HackerOne delivery. Customer content is omitted.',
 	},
 };
+
+import type { HackerOnePluginOptions } from '../index';
+
+type Hooks = HackerOnePluginOptions['webhookHooks'];
+export function protectHooks(hooks: Hooks): Hooks {
+	const handler = hooks?.events?.received;
+	const before = handler?.before;
+	if (!before) return hooks;
+	return {
+		events: {
+			received: {
+				...handler,
+				before(ctx, request) {
+					if (
+						(request.hubVerified || verify(request, ctx.key)) &&
+						parse(request.rawBody ?? request.payload, request.headers)
+					)
+						return before(ctx, request);
+					return { ctx, args: request, continue: true as const };
+				},
+			},
+		},
+	};
+}
