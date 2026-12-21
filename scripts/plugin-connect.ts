@@ -83,6 +83,16 @@ const isMap = (value: unknown): value is Record<string, unknown> =>
 export function offeredAuthTypes(source: string): string[][] {
 	if (!source.includes('PickAuth')) return [];
 	const file = ts.createSourceFile('index.ts', source, ts.ScriptTarget.Latest);
+	// Resolve import names before walking uses, including type-only imports.
+	const names = new Set(['PickAuth']);
+	for (const statement of file.statements) {
+		if (!ts.isImportDeclaration(statement)) continue;
+		const bindings = statement.importClause?.namedBindings;
+		if (!bindings || !ts.isNamedImports(bindings)) continue;
+		for (const item of bindings.elements) {
+			if (item.propertyName?.text === 'PickAuth') names.add(item.name.text);
+		}
+	}
 	const offered: string[][] = [];
 	function visit(node: ts.Node): void {
 		// Standalone option snippets can parse as expressions with type arguments.
@@ -94,7 +104,12 @@ export function offeredAuthTypes(source: string): string[][] {
 				? node.typeName
 				: node.expression;
 			const argument = node.typeArguments?.[0];
-			if (ts.isIdentifier(name) && name.text === 'PickAuth' && argument) {
+			const isPickAuth = ts.isIdentifier(name)
+				? names.has(name.text)
+				: (ts.isQualifiedName(name) && name.right.text === 'PickAuth') ||
+					(ts.isPropertyAccessExpression(name) &&
+						name.name.text === 'PickAuth');
+			if (isPickAuth && argument) {
 				const types = ts.isUnionTypeNode(argument)
 					? argument.types
 					: [argument];

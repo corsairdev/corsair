@@ -17,6 +17,7 @@
  * independently. Display copy (`displayName`, `description`) is read from
  * `packages/<plugin>/plugin-docs.yaml` when present, with package.json fallbacks.
  */
+
 import { spawnSync } from 'node:child_process';
 import {
 	existsSync,
@@ -49,6 +50,7 @@ import type {
 } from '../packages/corsair/core/inspect/index.ts';
 import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
+import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
 import type { PluginConnect } from './plugin-connect.ts';
 import {
 	connectProblems,
@@ -104,6 +106,7 @@ function readPluginCategories(): PluginCategoriesFile {
 const FALLBACK_CATEGORY = 'other';
 
 type PluginDocsFile = {
+	credentialFree?: boolean;
 	displayName?: string;
 	description?: string;
 	/** Brand website hostname for plugin icons (see scripts/plugin-icon-domains.ts). */
@@ -221,15 +224,6 @@ function inferAuthTypesFromSource(source: string): PluginAuthType[] {
 	return best;
 }
 
-function inferDefaultAuthTypeFromSource(
-	source: string,
-): PluginAuthType | undefined {
-	const match = source.match(
-		/const\s+defaultAuthType\b\s*[^=]*=\s*['"](oauth_2|api_key|bot_token)['"]\s*(?:as\s+const)?/,
-	);
-	return match?.[1] as PluginAuthType | undefined;
-}
-
 function shortPathFromFullPath(fullPath: string, prefix: string): string {
 	return fullPath.startsWith(prefix) ? fullPath.slice(prefix.length) : fullPath;
 }
@@ -278,6 +272,7 @@ function hidesPlaceholderWebhooks(
 async function buildPluginEntry(
 	packagesDir: string,
 	dirName: string,
+	registry: PluginCategoriesFile,
 ): Promise<PluginEntry | { error: string }> {
 	const packageDir = join(packagesDir, dirName);
 	const entryPath = join(packageDir, 'index.ts');
@@ -325,7 +320,10 @@ async function buildPluginEntry(
 		const method = KNOWN_AUTH_TYPES.find((type) => type === selected);
 		if (method) authTypes.push(method);
 	}
-	const defaultAuthType = inferDefaultAuthTypeFromSource(entrySource);
+	const declaredDefault = declaredDefaultAuthType(entrySource);
+	const defaultAuthType = KNOWN_AUTH_TYPES.find(
+		(method) => method === declaredDefault,
+	);
 	let docsConfig: PluginDocsFile;
 	try {
 		docsConfig = readPluginDocsConfig(packageDir);
@@ -346,6 +344,25 @@ async function buildPluginEntry(
 		typeof docsConfig.docsUrl === 'string' ? docsConfig.docsUrl : undefined,
 	);
 
+	let category: string | undefined;
+	try {
+		category = catalogCategory(
+			docsConfig,
+			{
+				source: entrySource,
+				selected: plugin.options?.authType,
+				config: plugin.authConfig,
+			},
+			registry,
+			pluginId,
+		);
+	} catch (error) {
+		return {
+			error:
+				'plugin-docs.yaml: ' +
+				(error instanceof Error ? error.message : String(error)),
+		};
+	}
 	const deprecated = docsConfig.deprecated === true;
 	const replacedBy =
 		deprecated && typeof docsConfig.replacedBy === 'string'
@@ -402,9 +419,7 @@ async function buildPluginEntry(
 		...(docsUrl ? { docsUrl } : {}),
 		...(deprecated ? { deprecated: true as const } : {}),
 		...(replacedBy ? { replacedBy } : {}),
-		...(typeof docsConfig.category === 'string' && docsConfig.category.trim()
-			? { category: docsConfig.category.trim() }
-			: {}),
+		...(category ? { category } : {}),
 		auth,
 		...(docsConfig.connect ? { connect: docsConfig.connect } : {}),
 		api,
@@ -459,10 +474,11 @@ const CHUNK_FLAG = '--chunk';
 /** Child process: builds the given plugins and writes them to `outFile`. */
 async function buildChunk(outFile: string, dirs: string[]): Promise<void> {
 	const packagesDir = join(repoRoot(), 'packages');
+	const registry = readPluginCategories();
 	const chunk: Chunk = { plugins: [], failures: [] };
 	for (const dirName of dirs) {
 		process.stdout.write(`  - ${dirName} ... `);
-		const result = await buildPluginEntry(packagesDir, dirName);
+		const result = await buildPluginEntry(packagesDir, dirName, registry);
 		if ('error' in result) {
 			chunk.failures.push({ dir: dirName, error: result.error });
 			console.log(`FAILED (${result.error})`);
@@ -530,20 +546,14 @@ async function main(): Promise<void> {
 
 	plugins.sort((a, b) => a.id.localeCompare(b.id));
 
-	// Categories come from one map, applied here rather than in each plugin's
-	// build chunk, so a category change never has to load a plugin.
+	// Each chunk validates the resolved category while it still has the auth settings.
 	const pluginCategories = readPluginCategories();
-	const knownCategories = new Set(pluginCategories.categories.map((c) => c.id));
 	const uncategorized: string[] = [];
 	for (const plugin of plugins) {
-		// plugin-docs.yaml `category:` wins over the map, as docsUrl does.
-		const fromYaml =
-			plugin.category && knownCategories.has(plugin.category)
-				? plugin.category
-				: undefined;
-		const category = fromYaml ?? pluginCategories.plugins[plugin.id];
-		if (!category) uncategorized.push(plugin.id);
-		plugin.category = category ?? FALLBACK_CATEGORY;
+		if (!plugin.category) {
+			uncategorized.push(plugin.id);
+			plugin.category = FALLBACK_CATEGORY;
+		}
 	}
 	if (uncategorized.length > 0) {
 		console.warn(

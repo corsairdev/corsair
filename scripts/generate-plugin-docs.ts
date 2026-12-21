@@ -16,6 +16,7 @@ import {
 	mkdirSync,
 	readdirSync,
 	readFileSync,
+	renameSync,
 	rmdirSync,
 	unlinkSync,
 	writeFileSync,
@@ -67,6 +68,7 @@ import {
 	quoted,
 } from './example-args.ts';
 import { escapeMdxText } from './mdx-escape.ts';
+import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
 import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
 
 /** Optional per-plugin overrides for the doc generator (next to package.json). */
@@ -461,12 +463,8 @@ function longestAuthUnion(unions: string[][]): string[] {
 }
 
 function inferDefaultAuthTypeFromSource(source: string): string | undefined {
-	// Matches `const defaultAuthType = 'oauth_2'`, `const defaultAuthType: AuthTypes = 'oauth_2'`,
-	// and `const defaultAuthType: AuthTypes = 'api_key' as const` (optional `as const`).
-	const match = source.match(
-		/const\s+defaultAuthType\b\s*[^=]*=\s*['"](managed|oauth_2|api_key|bot_token)['"]\s*(?:as\s+const)?/,
-	);
-	return match?.[1];
+	const declared = declaredDefaultAuthType(source);
+	return KNOWN_AUTH_TYPES.find((method) => method === declared);
 }
 
 function authTypeHumanLabel(authType: string): string {
@@ -2458,15 +2456,21 @@ function readPluginCategories(repoRoot: string): {
 }
 
 /** Each package's plugin-docs.yaml `category:`, keyed by package folder. */
-function readYamlCategories(repoRoot: string): Record<string, string> {
+function readYamlCategories(
+	repoRoot: string,
+	registry: ReturnType<typeof readPluginCategories>,
+): Record<string, string> {
 	const out: Record<string, string> = {};
 	const packagesDir = join(repoRoot, 'packages');
 	for (const dir of readdirSync(packagesDir)) {
 		// Same parser as the plugin being generated; an unknown id lands in Other.
-		const { category } = readPluginDocsConfig(join(packagesDir, dir));
-		if (typeof category === 'string' && category.trim()) {
-			out[dir] = category.trim();
-		}
+		const category = catalogCategory(
+			readPluginDocsConfig(join(packagesDir, dir)),
+			null,
+			registry,
+			dir,
+		);
+		if (category) out[dir] = category;
 	}
 	return out;
 }
@@ -2482,7 +2486,7 @@ function readYamlCategories(repoRoot: string): Record<string, string> {
  * `webhooks/<slug>` pages in order) go in a hidden tab of their own
  * (`syncPluginReferenceTab`), not under the plugin's entry.
  */
-function syncPluginDocsJson(
+export function syncPluginDocsJson(
 	repoRoot: string,
 	pluginId: string,
 	displayGroupTitle: string,
@@ -2509,55 +2513,78 @@ function syncPluginDocsJson(
 		return;
 	}
 
-	const raw = readFileSync(docsJsonPath, 'utf8');
-	const doc = JSON.parse(raw) as DocsJson;
+	// Different plugins share this file. Reserve the update before reading it,
+	// then publish the complete replacement with a single rename.
+	const lockPath = docsJsonPath + '.lock';
+	try {
+		writeFileSync(lockPath, '', { flag: 'wx' });
+	} catch (error) {
+		if (error instanceof Error && 'code' in error && error.code === 'EEXIST') {
+			throw new Error(
+				`Another generator may be updating docs.json. Retry when it finishes. If no generator is running, remove ${lockPath} first.`,
+			);
+		}
+		throw error;
+	}
+	let published = false;
+	try {
+		const raw = readFileSync(docsJsonPath, 'utf8');
+		const doc = JSON.parse(raw) as DocsJson;
 
-	const pluginsTab = doc.navigation.tabs.find((t) => t.tab === 'Plugins');
-	if (!pluginsTab) {
-		console.warn(
-			'Could not find navigation.tabs → Plugins; skipping docs.json.',
+		const pluginsTab = doc.navigation.tabs.find((t) => t.tab === 'Plugins');
+		if (!pluginsTab) {
+			console.warn(
+				'Could not find navigation.tabs → Plugins; skipping docs.json.',
+			);
+			return;
+		}
+
+		const originalNavJson = JSON.stringify(doc.navigation);
+		const registry = readPluginCategories(repoRoot);
+		const { categories } = registry;
+		// plugin-docs.yaml `category:` wins over the map, as in the catalog.
+		const yamlCategories = pluginsTab.groups
+			? readYamlCategories(repoRoot, registry)
+			: {};
+		const categoryOf = (id: string) =>
+			id === pluginId && yamlCategory?.trim()
+				? yamlCategory.trim()
+				: (yamlCategories[id] ?? catalogCategory({}, null, registry, id));
+		// docs.json from before the Plugins tab was split by category.
+		groupPluginsTabByCategory(pluginsTab, categories, categoryOf);
+		const newEntry: DocsNavEntry =
+			pagePaths.length === 1
+				? pagePaths[0]!
+				: { group: displayGroupTitle, pages: pagePaths };
+		// Touches only this plugin's entry. Re-sorting a whole list moved other
+		// plugins' groups (2Captcha, Raisely) on every run, so a docs PR for one
+		// plugin showed hundreds of unrelated docs.json lines.
+		placePluginInCategory(
+			pluginsTab,
+			pluginId,
+			newEntry,
+			categoryOf(pluginId),
+			categories,
 		);
-		return;
+
+		syncPluginReferenceTab(
+			doc,
+			pluginId,
+			displayGroupTitle,
+			subpages,
+			navInsertIndex,
+		);
+
+		if (JSON.stringify(doc.navigation) === originalNavJson) {
+			return;
+		}
+
+		writeFileSync(lockPath, `${JSON.stringify(doc, null, 2)}\n`, 'utf8');
+		renameSync(lockPath, docsJsonPath);
+		published = true;
+	} finally {
+		if (!published) unlinkSync(lockPath);
 	}
-
-	const originalNavJson = JSON.stringify(doc.navigation);
-	const { categories, plugins: categoryMap } = readPluginCategories(repoRoot);
-	// plugin-docs.yaml `category:` wins over the map, as in the catalog.
-	const yamlCategories = pluginsTab.groups ? readYamlCategories(repoRoot) : {};
-	const categoryOf = (id: string) =>
-		id === pluginId && yamlCategory?.trim()
-			? yamlCategory.trim()
-			: (yamlCategories[id] ?? categoryMap[id]);
-	// docs.json from before the Plugins tab was split by category.
-	groupPluginsTabByCategory(pluginsTab, categories, categoryOf);
-	const newEntry: DocsNavEntry =
-		pagePaths.length === 1
-			? pagePaths[0]!
-			: { group: displayGroupTitle, pages: pagePaths };
-	// Touches only this plugin's entry. Re-sorting a whole list moved other
-	// plugins' groups (2Captcha, Raisely) on every run, so a docs PR for one
-	// plugin showed hundreds of unrelated docs.json lines.
-	placePluginInCategory(
-		pluginsTab,
-		pluginId,
-		newEntry,
-		categoryOf(pluginId),
-		categories,
-	);
-
-	syncPluginReferenceTab(
-		doc,
-		pluginId,
-		displayGroupTitle,
-		subpages,
-		navInsertIndex,
-	);
-
-	if (JSON.stringify(doc.navigation) === originalNavJson) {
-		return;
-	}
-
-	writeFileSync(docsJsonPath, `${JSON.stringify(doc, null, 2)}\n`, 'utf8');
 }
 
 type GeneratePluginDocsOpts = {
@@ -2648,6 +2675,23 @@ export async function generatePluginDocsForEntry(
 	);
 	const authTypes = longestAuthUnion(offeredAuthTypes(entrySource));
 	const defaultAuthType = inferDefaultAuthTypeFromSource(entrySource);
+	// A literal method rules out public access, but does not describe the
+	// credentials required for setup. Keep it out of the generated auth tabs.
+	const selected = plugin.options?.authType;
+	let category: string | undefined;
+	try {
+		category = catalogCategory(
+			docsConfig,
+			{ source: entrySource, selected, config: plugin.authConfig },
+			readPluginCategories(root),
+			pluginId,
+		);
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		return { ok: false, error: `Invalid plugin-docs.yaml: ${reason}` };
+	}
+	// Category-map opt-ins need the same standalone setup as YAML opt-ins.
+	if (category === 'publicdata') docsConfig.credentialFree = true;
 	const pkgMeta = readPackageMeta(packageDir);
 	const frontmatterDescription =
 		docsConfig.description?.trim() ??
@@ -2786,7 +2830,7 @@ export async function generatePluginDocsForEntry(
 			api: apiDocs.pages.map((p) => p.slug),
 			webhooks: webhookDocs?.pages.map((p) => p.slug) ?? [],
 		},
-		docsConfig.category,
+		category,
 	);
 
 	const logBits = [
