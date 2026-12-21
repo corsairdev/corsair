@@ -279,3 +279,53 @@ it('accepts a verified audit envelope directly and returns only the normalized e
 	});
 	expect(result.data).toEqual({ kind: 'FEATURE', created_date: '2026-01-01' });
 });
+
+it('refuses a signed audit delivery routed to a tenant with a different secret', async () => {
+	const { createIntegrationAndAccount, createTestDatabase } = await import(
+		'corsair/tests'
+	);
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'flagsmith', 'north');
+		const row = await db
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.executeTakeFirstOrThrow();
+		await db
+			.insertInto('corsair_accounts')
+			.values({ ...row, id: 'other-account', tenant_id: 'south' })
+			.execute();
+		const after = jest.fn();
+		const app = createCorsair({
+			plugins: [flagsmith({ webhookHooks: { audit: { feature: { after } } } })],
+			multiTenancy: true,
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		for (const tenant of ['north', 'south']) {
+			const keys = app.withTenant(tenant).flagsmith.keys;
+			await keys.issue_new_dek();
+			await keys.set_webhook_signature(
+				tenant === 'north' ? secret : randomBytes(32).toString('hex'),
+			);
+		}
+		const req = delivery('FEATURE', 'AUDIT_LOG_CREATED');
+		const receive = (tenantId: string) =>
+			processWebhook(
+				app,
+				req.headers,
+				req.rawBody,
+				{ tenantId },
+				{ plugin: 'flagsmith' },
+			);
+		expect((await receive('south')).response).toMatchObject({
+			success: false,
+			statusCode: 401,
+		});
+		expect(after).not.toHaveBeenCalled();
+		expect((await receive('north')).response).toMatchObject({ success: true });
+		expect(after).toHaveBeenCalledTimes(1);
+	} finally {
+		cleanup();
+	}
+});

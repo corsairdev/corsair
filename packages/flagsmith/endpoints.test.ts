@@ -23,9 +23,10 @@ const cases: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
 );
 const key = randomBytes(24).toString('hex');
+const webhookSecret = randomBytes(32).toString('hex');
 const plugin = flagsmith({
 	key,
-	webhookSecret: key,
+	webhookSecret,
 	permissions: { mode: 'open' },
 });
 const api = createCorsair({ plugins: [plugin] }).flagsmith.api;
@@ -135,7 +136,7 @@ it('uses the stored webhook signature before the implicit default fallback', asy
 		};
 		return build(ctx as Parameters<typeof build>[0], 'webhook');
 	};
-	await expect(resolve(false, null)).resolves.toBe(key);
+	await expect(resolve(false, null)).resolves.toBe(webhookSecret);
 	await expect(resolve(false, saved)).resolves.toBe(saved);
 	await expect(resolve(true, saved)).resolves.toBe(saved);
 	await expect(resolve(true, null)).rejects.toThrow();
