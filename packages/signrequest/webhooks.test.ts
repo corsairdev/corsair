@@ -38,9 +38,6 @@ it.each(Object.entries(events))(
 			action,
 			response: { success: true },
 		});
-		expect(JSON.stringify(result.response)).not.toContain(
-			'private@example.org',
-		);
 	},
 );
 it('rejects a wrong or missing secret and an unreadable envelope', async () => {
@@ -48,4 +45,32 @@ it('rejects a wrong or missing secret and an unreadable envelope', async () => {
 	expect(await contract.verify(req, secret + 'x')).toBe(false);
 	expect(await contract.verify(req, '')).toBe(false);
 	expect(await contract.verify({ ...req, rawBody: '{' }, secret)).toBe(false);
+});
+
+it('exposes only verified event fields to the after hook', async () => {
+	const observed = jest.fn();
+	const receiver = createCorsair({
+		plugins: [
+			signrequest({
+				webhookSecret: secret,
+				webhookHooks: {
+					events: {
+						signed: {
+							after: (_ctx, response) => {
+								observed(response.data);
+							},
+						},
+					},
+				},
+			}),
+		],
+	});
+	const req = delivery('signed');
+	const payload = JSON.parse(req.rawBody);
+	await processWebhook(receiver, req.headers, req.rawBody);
+	expect(observed).toHaveBeenCalledTimes(1);
+	expect(observed).toHaveBeenCalledWith({
+		type: 'signed',
+		event_time: payload.event_time,
+	});
 });

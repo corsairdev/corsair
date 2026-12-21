@@ -54,6 +54,7 @@ const delivery = z.object({
 	event_type: eventSchema.shape.type,
 	event_hash: z.string().regex(/^[a-f0-9]{64}$/),
 });
+// Incoming deliveries may be raw JSON or an unvalidated object.
 function decode(body: unknown) {
 	try {
 		const result = delivery.safeParse(
@@ -64,6 +65,7 @@ function decode(body: unknown) {
 		return undefined;
 	}
 }
+// Only decode can establish the shape of an external event.
 function parse(body: unknown) {
 	const evt = decode(body);
 	if (!evt) return undefined;
@@ -161,6 +163,8 @@ export const webhookSchemas = Object.fromEntries(
 type Hooks = SignrequestPluginOptions['webhookHooks'];
 export function protectHooks(hooks: Hooks): Hooks {
 	if (!hooks) return hooks;
+	// Each wrapper keeps the original group and action keys. Object.entries
+	// loses that relationship between the hook name and its payload.
 	return Object.fromEntries(
 		Object.entries(hooks).map(([group, actions]) => [
 			group,

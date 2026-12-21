@@ -212,11 +212,11 @@ const outputDocument = z.object({
 	url: z.string().optional(),
 	team: outputDocumentTeam.optional(),
 	uuid: z.string().optional(),
-	user: outputUser.optional(),
+	user: outputUser.nullish(),
 	file_as_pdf: z.string().optional(),
 	name: z.string().nullable().optional(),
 	external_id: z.string().nullable().optional(),
-	frontend_id: z.string().nullable().optional(),
+
 	file: z.string().nullable().optional(),
 	file_from_url: z.string().nullable().optional(),
 	events_callback_url: z.string().nullable().optional(),
@@ -245,9 +245,9 @@ const outputDocument = z.object({
 			'xp',
 		])
 		.optional(),
-	signrequest: outputDocumentSignrequest.optional(),
+	signrequest: outputDocumentSignrequest.nullish(),
 	api_used: z.boolean().optional(),
-	signing_log: outputDocumentSigningLog.optional(),
+	signing_log: outputDocumentSigningLog.nullish(),
 	attachments: z.array(outputDocumentAttachment).optional(),
 	auto_delete_after: z.string().nullable().optional(),
 	sandbox: z.boolean().nullable().optional(),
@@ -281,6 +281,7 @@ const inputFileFromSf = z.strictObject({
 });
 const inputDocument = z
 	.strictObject({
+		frontend_id: z.string().max(255).nullish(),
 		name: z.string().max(255).nullable().optional(),
 		external_id: z.string().max(255).nullable().optional(),
 		file_from_url: z
@@ -318,11 +319,11 @@ const outputDocumentSchema25 = z
 		url: z.string().optional(),
 		team: outputDocumentTeam.optional(),
 		uuid: z.string().optional(),
-		user: outputUser.optional(),
+		user: outputUser.nullish(),
 		file_as_pdf: z.string().optional(),
 		name: z.string().nullable().optional(),
 		external_id: z.string().nullable().optional(),
-		frontend_id: z.string().nullable().optional(),
+
 		file: z.string().nullable().optional(),
 		file_from_url: z.string().nullable().optional(),
 		events_callback_url: z.string().nullable().optional(),
@@ -351,9 +352,9 @@ const outputDocumentSchema25 = z
 				'xp',
 			])
 			.optional(),
-		signrequest: outputDocumentSignrequest.optional(),
+		signrequest: outputDocumentSignrequest.nullish(),
 		api_used: z.boolean().optional(),
-		signing_log: outputDocumentSigningLog.optional(),
+		signing_log: outputDocumentSigningLog.nullish(),
 		attachments: z.array(outputDocumentAttachment).optional(),
 		auto_delete_after: z.string().nullable().optional(),
 		sandbox: z.boolean().nullable().optional(),
@@ -390,8 +391,8 @@ const outputEvent = z.object({
 	callback_status_code: z.int().nullable().optional(),
 	timestamp: z.string().optional(),
 	team: outputDocumentTeam.optional(),
-	document: outputDocument.optional(),
-	signer: outputSigner.optional(),
+	document: outputDocument.nullish(),
+	signer: outputSigner.nullish(),
 });
 const eventsListResult = z.object({
 	count: z.int(),
@@ -409,8 +410,8 @@ const outputEventSchema29 = z
 		callback_status_code: z.int().nullable().optional(),
 		timestamp: z.string().optional(),
 		team: outputDocumentTeam.optional(),
-		document: outputDocument.optional(),
-		signer: outputSigner.optional(),
+		document: outputDocument.nullish(),
+		signer: outputSigner.nullish(),
 	})
 	.refine((item) => Object.keys(item).length > 0);
 const inputRequiredAttachment = z.strictObject({
@@ -550,7 +551,7 @@ const outputSignRequestQuickCreate = z.object({
 	integration_data: z.record(z.string(), z.json()).nullable().optional(),
 	name: z.string().nullable().optional(),
 	external_id: z.string().nullable().optional(),
-	frontend_id: z.string().nullable().optional(),
+
 	file: z.string().nullable().optional(),
 	file_from_url: z.string().nullable().optional(),
 	events_callback_url: z.string().nullable().optional(),
@@ -643,7 +644,7 @@ const signrequestsResendSignrequestEmailResult = z.object({
 const outputTeamMember = z.object({
 	uuid: z.string().optional(),
 	url: z.string().optional(),
-	user: outputUser.optional(),
+	user: outputUser.nullish(),
 	team: outputDocumentTeam.optional(),
 	is_admin: z.boolean().optional(),
 	is_active: z.boolean().optional(),
@@ -659,7 +660,7 @@ const outputTeamMemberSchema42 = z
 	.object({
 		uuid: z.string().optional(),
 		url: z.string().optional(),
-		user: outputUser.optional(),
+		user: outputUser.nullish(),
 		team: outputDocumentTeam.optional(),
 		is_admin: z.boolean().optional(),
 		is_active: z.boolean().optional(),
@@ -669,7 +670,7 @@ const outputTeamMemberSchema42 = z
 const outputInlineTeamMember = z.object({
 	uuid: z.string().optional(),
 	url: z.string().optional(),
-	user: outputUser.optional(),
+	user: outputUser.nullish(),
 	is_admin: z.boolean().optional(),
 	is_active: z.boolean().optional(),
 	is_owner: z.boolean().optional(),
@@ -739,7 +740,7 @@ const outputTemplate = z.object({
 	url: z.string().optional(),
 	name: z.string().optional(),
 	uuid: z.string().optional(),
-	user: outputUser.optional(),
+	user: outputUser.nullish(),
 	team: outputDocumentTeam.optional(),
 	who: z.enum(['m', 'mo', 'o']).optional(),
 	signers: z.array(outputDocumentSignerTemplateConf).optional(),
@@ -755,7 +756,7 @@ const outputTemplateSchema53 = z
 		url: z.string().optional(),
 		name: z.string().optional(),
 		uuid: z.string().optional(),
-		user: outputUser.optional(),
+		user: outputUser.nullish(),
 		team: outputDocumentTeam.optional(),
 		who: z.enum(['m', 'mo', 'o']).optional(),
 		signers: z.array(outputDocumentSignerTemplateConf).optional(),
@@ -850,7 +851,7 @@ export const signrequestEndpointInputSchemas = {
 		signer_emails: z.string().optional(),
 		status: z.string().optional(),
 		who: z.string().optional(),
-		format: z.string().optional(),
+		format: z.literal('json').optional(),
 		signer_data: z.number().optional(),
 	}),
 	'documents.list': z.strictObject({
@@ -923,7 +924,9 @@ export const signrequestEndpointInputSchemas = {
 	'teams.get': z.strictObject({ subdomain: z.string() }),
 	'teams.partialUpdate': z.strictObject({
 		subdomain: z.string(),
-		body: inputTeam,
+		body: inputTeam
+			.partial()
+			.refine((v) => Object.values(v).some((x) => x !== undefined)),
 	}),
 	'teams.delete': z.strictObject({ subdomain: z.string() }),
 	'teams.inviteMember': z.strictObject({
@@ -947,7 +950,9 @@ export const signrequestEndpointInputSchemas = {
 	}),
 	'webhooks.partialUpdate': z.strictObject({
 		uuid: z.string(),
-		body: inputWebhookSubscription,
+		body: inputWebhookSubscription
+			.partial()
+			.refine((v) => Object.values(v).some((x) => x !== undefined)),
 	}),
 	'webhooks.delete': z.strictObject({ uuid: z.string() }),
 };

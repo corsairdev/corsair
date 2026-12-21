@@ -13,6 +13,7 @@ type Fixture = {
 	status: number;
 	risk: string;
 	query: Record<string, string | number | string[]>;
+	// One table covers unrelated responses. Each endpoint parses its own fixture.
 	reply: unknown;
 };
 const cases: Fixture[] = require('./wire.json');
@@ -24,14 +25,17 @@ const wire = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => wire.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => wire.mockRestore());
-// Test fixtures span all methods, including deliberately invalid input and response data.
+// The operation name comes from JSON, so its result cannot be typed
+// until the matching endpoint validates the provider response.
 async function invoke(id: string, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing group');
+	// A dynamic group lookup may return a non-object.
 	const tree: unknown = Reflect.get(api, group);
 	if (!tree || typeof tree !== 'object')
 		throw new Error('Expected operation group');
+	// A fixture-supplied name is not guaranteed to select a callable member.
 	const method: unknown = Reflect.get(tree, action);
 	if (typeof method !== 'function') throw new Error('Missing operation');
 	return method(args);
@@ -85,12 +89,14 @@ it.each(cases)(
 it('keeps provider failures and credentials out of errors and never retries an uncertain write', async () => {
 	const item = cases.find((x) => x.risk !== 'read')!;
 	wire.mockResolvedValueOnce(new Response(key, { status: 503 }));
-	const err: unknown = await invoke(item.op, item.args).catch(
-		(e: unknown) => e,
-	);
-	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 503 });
-	expect(JSON.stringify(err) + String(err)).not.toContain(key);
+	try {
+		await invoke(item.op, item.args);
+		throw new Error('Expected a provider error');
+	} catch (err) {
+		expect(err).toBeInstanceOf(ApiError);
+		expect(err).toMatchObject({ status: 503 });
+		expect(JSON.stringify(err) + String(err)).not.toContain(key);
+	}
 	expect(wire).toHaveBeenCalledTimes(1);
 });
 it('fails closed on malformed success and surfaces long rate limits', async () => {
@@ -143,5 +149,49 @@ it('requires a document source before creation or an immediate invitation', () =
 	expect(endpointMeta['signrequestQuickCreate.create'].riskLevel).toBe(
 		'destructive',
 	);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('allows partial edits without weakening creation requirements', () => {
+	const team = { subdomain: 'review', body: { name: 'New name' } };
+	expect(
+		endpointSchemas['teams.partialUpdate'].input.safeParse(team).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['teams.create'].input.safeParse({ body: team.body })
+			.success,
+	).toBe(false);
+	const hook = { uuid: '123', body: { event_type: 'signed' } };
+	expect(
+		endpointSchemas['webhooks.partialUpdate'].input.safeParse(hook).success,
+	).toBe(true);
+	expect(endpointSchemas['webhooks.update'].input.safeParse(hook).success).toBe(
+		false,
+	);
+});
+it('accepts a frontend selector on input and omits it from returned documents', () => {
+	const body = {
+		file_from_url: 'https://example.org/contract.pdf',
+		frontend_id: key,
+	};
+	expect(endpointSchemas['documents.create'].input.parse({ body })).toEqual({
+		body,
+	});
+	const doc = { user: null, signrequest: null, signing_log: null };
+	const event = { signer: null, document: { ...doc, frontend_id: key } };
+	expect(endpointSchemas['events.get'].output.parse(event)).toEqual({
+		signer: null,
+		document: doc,
+	});
+	expect(
+		endpointSchemas['documents.get'].output.parse({ ...doc, frontend_id: key }),
+	).toEqual(doc);
+});
+
+it('rejects spreadsheet exports before issuing a JSON request', async () => {
+	for (const format of ['xls', 'csv'])
+		await expect(invoke('documentsSearch.list', { format })).rejects.toThrow(
+			'Invalid',
+		);
 	expect(wire).not.toHaveBeenCalled();
 });
