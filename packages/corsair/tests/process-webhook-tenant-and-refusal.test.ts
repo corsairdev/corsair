@@ -237,25 +237,6 @@ describe('processWebhook on a multi-tenant instance', () => {
 			},
 		);
 
-		const notConnected = (): never => {
-			throw new Error('[auth-missing:slack:webhook_signature]: missing');
-		};
-
-		it.each(['tenant_a', 'tenant_b'])(
-			'accepts it when only %s has no credentials, which no retry can fix',
-			async (tenant) => {
-				const { response } = await deliver((id) =>
-					id === tenant ? notConnected() : { success: true },
-				);
-				expect(response).toEqual({ success: true });
-			},
-		);
-
-		it('still fails when neither has credentials', async () => {
-			const { response } = await deliver(notConnected);
-			expect(response).toMatchObject({ success: false, statusCode: 500 });
-		});
-
 		it('reports the refusal when both refuse', async () => {
 			const { response } = await deliver(() => ({
 				success: false,

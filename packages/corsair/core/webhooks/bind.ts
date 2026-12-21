@@ -1,3 +1,4 @@
+import { AuthMissingError } from '../auth/errors/auth-missing';
 import type { CorsairKeyBuilderBase, WebhookHooks } from '../plugins';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -21,6 +22,18 @@ export function isWebhook(
 		typeof (value as Record<string, unknown>).handler === 'function'
 	);
 }
+
+// Errors from reading an account's own webhook key. A hook can throw the same
+// kind of error for another app, and only this set tells the two apart.
+const webhookKeyErrors = new WeakSet<Error>();
+
+/** The account has no key to handle webhooks with, so sending the event again can't help. */
+export const isWebhookKeyMissing = (error: unknown): boolean =>
+	error instanceof Error &&
+	webhookKeyErrors.has(error) &&
+	// Most plugins write this message themselves instead of throwing the class.
+	(error instanceof AuthMissingError ||
+		error.message.includes('[auth-missing:'));
 
 /**
  * Recursively binds webhooks in a tree structure with context and hooks.
@@ -64,6 +77,7 @@ export function bindWebhooksRecursively({
 					try {
 						key = await keyBuilder(ctx, 'webhook');
 					} catch (err) {
+						if (err instanceof Error) webhookKeyErrors.add(err);
 						if ((request as { hubVerified?: boolean })?.hubVerified !== true)
 							throw err;
 					}

@@ -1,5 +1,4 @@
 import { clientCanRunAs } from '../core/account-lookup';
-import { AuthMissingError } from '../core/auth/errors/auth-missing';
 import { BaseProviders } from '../core/constants';
 import { tryGetCorsairInternal } from '../core/utils/corsair-instance';
 import type {
@@ -9,6 +8,7 @@ import type {
 	RawWebhookRequest,
 	WebhookResponse,
 } from '../core/webhooks';
+import { isWebhookKeyMissing } from '../core/webhooks/bind';
 import {
 	AmbiguousWebhookAccountError,
 	resolveAccountFromWebhookLink,
@@ -243,11 +243,6 @@ function combineOutcomes(outcomes: Outcome[]): WebhookFilterResult {
 	return chosen.result;
 }
 
-/** The account isn't connected, or lost its credentials. Plugins write the message themselves. */
-const isAuthMissing = (error: unknown) =>
-	error instanceof AuthMissingError ||
-	(error instanceof Error && error.message.includes('[auth-missing:'));
-
 /**
  * Filters an incoming webhook request through all plugins in a corsair instance.
  *
@@ -479,7 +474,7 @@ export async function processWebhook(
 				);
 				return {
 					// Sending it again can't connect the account.
-					retry: !isAuthMissing(error),
+					retry: !isWebhookKeyMissing(error),
 					result: {
 						plugin: pluginId,
 						action,
