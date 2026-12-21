@@ -12,7 +12,10 @@ export const signalwireEndpointInputSchemas = {
 		body: z.strictObject({ number: z.string().min(1) }),
 	}),
 	'calling.callCommands': z.strictObject({
-		body: z.record(z.string(), z.json()),
+		body: z.looseObject({
+			command: z.string().min(1),
+			params: z.record(z.string(), z.json()).optional(),
+		}),
 	}),
 	'datasphere.listDocuments': z.strictObject({
 		page_number: z.number().int().optional(),

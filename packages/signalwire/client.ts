@@ -33,7 +33,7 @@ async function read(response: Response) {
 }
 
 const privateField =
-	/^(?:api_token|token|password|signing_key|auth_password|secret|credentials|private_key|access_token|web_hook_auth_password|authorization|headers|auth_token|stream_key|__proto__|constructor|prototype)$/i;
+	/^(?:api_token|token|password|signing_key|auth_password|secret|credentials|private_key|access_token|web_hook_auth_password|authorization|auth_token|stream_key|__proto__|constructor|prototype)$/i;
 const userMap =
 	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields)$/;
 function scrub(value: unknown): unknown {
@@ -41,7 +41,12 @@ function scrub(value: unknown): unknown {
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([k]) => !privateField.test(k))
+			.filter(
+				([k, v]) =>
+					!privateField.test(k) ||
+					v === null ||
+					(typeof v !== 'object' && typeof v !== 'string'),
+			)
 			.map(([k, v]) => [k, userMap.test(k) ? v : scrub(v)]),
 	);
 }
@@ -60,7 +65,7 @@ export async function send(
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid SignalWire path');
 		delete fields[name];
@@ -147,7 +152,11 @@ export async function send(
 		);
 	}
 	try {
-		if (route.empty) return response.status === 204 ? null : undefined;
+		if (route.empty) {
+			const data = await read(response);
+			if (!data.trim()) return null;
+			return scrub(JSON.parse(data));
+		}
 		const text = await read(response);
 		return scrub(JSON.parse(text));
 	} catch {
