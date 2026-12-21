@@ -115,7 +115,8 @@
     "id": "files.unfinished",
     "args": {
       "bucketId": "example",
-      "maxFileCount": 1
+      "maxFileCount": 1,
+      "namePrefix": "samples/"
     },
     "response": {
       "files": [
@@ -290,6 +291,200 @@
     ],
     "method": "GET",
     "path": "/b2api/v4/b2_get_bucket_notification_rules",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "keys.create",
+    "args": {
+      "body": {
+        "keyName": "limited",
+        "capabilities": ["listBuckets"]
+      }
+    },
+    "response": {
+      "applicationKeyId": "example-key-id",
+      "keyName": "example",
+      "capabilities": ["listBuckets"]
+    },
+    "method": "POST",
+    "path": "/b2api/v4/b2_create_key",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "keys.remove",
+    "args": {
+      "body": {
+        "applicationKeyId": "example-key-id"
+      }
+    },
+    "response": {
+      "applicationKeyId": "example-key-id",
+      "keyName": "example",
+      "capabilities": ["listBuckets"]
+    },
+    "method": "POST",
+    "path": "/b2api/v4/b2_delete_key",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "keys.list",
+    "args": {
+      "maxKeyCount": 1
+    },
+    "response": {
+      "keys": [
+        {
+          "applicationKeyId": "example-key-id",
+          "keyName": "example",
+          "capabilities": ["listBuckets"]
+        }
+      ]
+    },
+    "method": "GET",
+    "path": "/b2api/v4/b2_list_keys",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "files.start",
+    "args": {
+      "body": {
+        "bucketId": "bucket-1",
+        "fileName": "example.txt",
+        "contentType": "text/plain"
+      }
+    },
+    "response": {
+      "fileId": "file-1",
+      "fileName": "example.txt",
+      "action": "upload"
+    },
+    "method": "POST",
+    "path": "/b2api/v4/b2_start_large_file",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "files.finish",
+    "args": {
+      "body": {
+        "fileId": "file-1",
+        "partSha1Array": ["0000000000000000000000000000000000000000"]
+      }
+    },
+    "response": {
+      "fileId": "file-1",
+      "fileName": "example.txt",
+      "action": "upload"
+    },
+    "method": "POST",
+    "path": "/b2api/v4/b2_finish_large_file",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "files.copyPart",
+    "args": {
+      "body": {
+        "sourceFileId": "file-2",
+        "largeFileId": "file-1",
+        "partNumber": 1
+      }
+    },
+    "response": {
+      "fileId": "file-1",
+      "partNumber": 1,
+      "contentSha1": "0000000000000000000000000000000000000000"
+    },
+    "method": "POST",
+    "path": "/b2api/v4/b2_copy_part",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "buckets.setNotificationRules",
+    "args": {
+      "body": {
+        "bucketId": "bucket-1",
+        "eventNotificationRules": []
+      }
+    },
+    "response": [
+      {
+        "bucketId": "bucket-1",
+        "eventNotificationRules": []
+      }
+    ],
+    "method": "POST",
+    "path": "/b2api/v4/b2_set_bucket_notification_rules",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "files.upload",
+    "args": {
+      "bucketId": "bucket-1",
+      "fileName": "example.txt",
+      "file": {
+        "base64": "SGk=",
+        "filename": "example.txt",
+        "contentType": "text/plain"
+      }
+    },
+    "response": {
+      "fileId": "file-1",
+      "fileName": "example.txt",
+      "action": "upload"
+    },
+    "method": "POST",
+    "path": "/b2api/v4/b2_upload_file",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "files.uploadPart",
+    "args": {
+      "fileId": "file-1",
+      "partNumber": 1,
+      "file": {
+        "base64": "SGk=",
+        "filename": "example.txt",
+        "contentType": "text/plain"
+      }
+    },
+    "response": {
+      "fileId": "file-1",
+      "partNumber": 1,
+      "contentSha1": "0000000000000000000000000000000000000000"
+    },
+    "method": "POST",
+    "path": "/b2api/v4/b2_upload_part",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "files.download",
+    "args": {
+      "fileId": "file-1"
+    },
+    "response": "Hi",
+    "method": "GET",
+    "path": "/b2api/v4/b2_download_file_by_id",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "files.downloadByName",
+    "args": {
+      "bucketName": "example-bucket",
+      "fileName": "example.txt"
+    },
+    "response": "Hi",
+    "method": "GET",
+    "path": "/file/example-bucket/example.txt",
     "status": 200,
     "risk": "read"
   }

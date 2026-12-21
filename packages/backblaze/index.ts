@@ -11,11 +11,16 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
-
 import { errorHandlers } from './error-handlers';
 import { BackblazeSchema } from './schema';
-
-import { match, webhookContract, webhookSchemas, webhooks } from './webhooks';
+import type { DeliveryHooks } from './webhooks';
+import {
+	match,
+	protectHooks,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 
 export const backblazeAuthConfig = {
 	api_key: { account: ['key_id'] },
@@ -28,6 +33,7 @@ export type BackblazePluginOptions = {
 	keyId?: string;
 	/** Fallback signing secret for the default tenant without an explicit account. */
 	webhookSecret?: string;
+	webhookHooks?: DeliveryHooks;
 	hooks?: BackblazePlugin<BackblazePluginOptions>['hooks'];
 
 	errorHandlers?: CorsairErrorHandler;
@@ -81,6 +87,7 @@ export function backblaze<const T extends BackblazePluginOptions>(
 		schema: BackblazeSchema,
 		options,
 		hooks: options.hooks,
+		webhookHooks: protectHooks(options.webhookHooks),
 
 		endpoints,
 		webhooks,
@@ -125,7 +132,8 @@ export function backblaze<const T extends BackblazePluginOptions>(
 			const key =
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key?.trim() : undefined);
-			if (!key) throw new AuthMissingError('backblaze', 'api_key');
+			if (!key || /[^\x21-\x7e]/.test(key))
+				throw new AuthMissingError('backblaze', 'api_key');
 			return JSON.stringify({ key, keyId });
 		},
 	};

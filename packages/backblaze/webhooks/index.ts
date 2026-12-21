@@ -9,17 +9,28 @@ import type { BackblazeContext } from '../index';
 export const events = { notification: 'bucket.notification' } as const;
 type Event = keyof typeof events;
 const eventSchema = z
-	.object({
-		events: z
-			.array(
-				z.object({
-					eventId: z.string().min(1),
-					eventType: z.string().regex(/^b2:[A-Za-z]+:[A-Za-z]+$/),
-					eventTimestamp: z.number().int(),
-				}),
-			)
-			.min(1),
-	})
+	.union([
+		z.object({
+			events: z
+				.array(
+					z.object({
+						eventId: z.string().min(1),
+						bucketId: z.string().optional(),
+						objectVersionId: z.string().optional(),
+						eventType: z.union([
+							z.literal('b2:TestEvent'),
+							z.string().regex(/^b2:[A-Za-z]+:[A-Za-z]+$/),
+						]),
+						eventTimestamp: z.number().int().optional(),
+					}),
+				)
+				.min(1),
+		}),
+		z.object({
+			eventType: z.literal('b2:TestEvent'),
+			eventId: z.string().optional(),
+		}),
+	])
 	.transform((data) => ({ ...data, kind: 'notification' as const }));
 // Webhook bodies are untrusted until the event parser has checked their shape.
 function parse(body: unknown) {
@@ -52,9 +63,10 @@ function verify(
 	const { rawBody, headers } = request;
 	const supplied = header(headers, 'x-bz-event-notification-signature');
 	if (!secret?.trim() || !supplied || !rawBody || !parse(rawBody)) return false;
-	if (!/^[a-f0-9]{64}$/.test(supplied)) return false;
+	const digest = /^v1=([0-9a-f]{64})$/.exec(supplied)?.[1];
+	if (!digest) return false;
 	return timingSafeEqual(
-		Buffer.from(supplied, 'hex'),
+		Buffer.from(digest, 'hex'),
 		createHmac('sha256', secret).update(rawBody).digest(),
 	);
 }
@@ -100,3 +112,56 @@ export const webhookSchemas = Object.fromEntries(
 		},
 	]),
 );
+
+import type { WebhookRequest, WebhookResponse } from 'corsair/core';
+import type { BackblazePlugin, BackblazePluginOptions } from '../index';
+
+type Delivery = z.output<typeof eventSchema>;
+export type DeliveryHooks = {
+	[G in keyof typeof webhooks]?: {
+		[A in keyof (typeof webhooks)[G]]?: {
+			before?: (
+				ctx: BackblazeContext,
+				request: WebhookRequest<Delivery>,
+			) => void | Promise<void>;
+			after?: (
+				ctx: BackblazeContext,
+				response: WebhookResponse<Delivery>,
+			) => void | Promise<void>;
+		};
+	};
+};
+type Hooks = BackblazePlugin<BackblazePluginOptions>['webhookHooks'];
+export function protectHooks(hooks: DeliveryHooks | undefined): Hooks {
+	if (!hooks) return;
+	return Object.fromEntries(
+		Object.entries(hooks).map(([group, actions]) => [
+			group,
+			Object.fromEntries(
+				Object.entries(actions ?? {}).map(([action, hook]) => [
+					action,
+					{
+						async before(ctx: BackblazeContext, request: WebhookRequest) {
+							if (request.hubVerified === true || verify(request, ctx.key)) {
+								const payload = parse(request.rawBody ?? request.payload);
+								if (payload && events[payload.kind] === group + '.' + action)
+									await hook?.before?.(ctx, {
+										headers: { ...request.headers },
+										query: request.query,
+										payload,
+									});
+							}
+							return { ctx, args: request, continue: true };
+						},
+						async after(
+							ctx: BackblazeContext,
+							response: WebhookResponse<Delivery>,
+						) {
+							if (response.success) await hook?.after?.(ctx, response);
+						},
+					},
+				]),
+			),
+		]),
+	) as Hooks;
+}

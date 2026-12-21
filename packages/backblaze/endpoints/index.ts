@@ -53,6 +53,7 @@ export const endpoints = {
 		update: operation('buckets.update'),
 		remove: operation('buckets.remove'),
 		notificationRules: operation('buckets.notificationRules'),
+		setNotificationRules: operation('buckets.setNotificationRules'),
 	},
 	files: {
 		list: operation('files.list'),
@@ -66,5 +67,17 @@ export const endpoints = {
 		cancelUpload: operation('files.cancelUpload'),
 		legalHold: operation('files.legalHold'),
 		retention: operation('files.retention'),
+		start: operation('files.start'),
+		finish: operation('files.finish'),
+		copyPart: operation('files.copyPart'),
+		upload: operation('files.upload'),
+		uploadPart: operation('files.uploadPart'),
+		download: operation('files.download'),
+		downloadByName: operation('files.downloadByName'),
+	},
+	keys: {
+		create: operation('keys.create'),
+		remove: operation('keys.remove'),
+		list: operation('keys.list'),
 	},
 };

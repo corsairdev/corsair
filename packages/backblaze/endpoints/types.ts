@@ -6,7 +6,9 @@ const pathId = z
 	.trim()
 	.min(1)
 	.max(512)
-	.refine((s) => s !== '.' && s !== '..' && !/[\\/?#%\u0000-\u001f]/.test(s));
+	.refine(
+		(s) => s !== '.' && s !== '..' && !/[\\/\u0000-\u001f\u007f]/.test(s),
+	);
 const numeric = z.union([
 	z.number(),
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
@@ -23,6 +25,20 @@ const file = z.looseObject({
 	action: z.string().nullish(),
 	contentLength: numeric.nullish(),
 	uploadTimestamp: numeric.nullish(),
+});
+
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+
+const keyMeta = z.looseObject({
+	applicationKeyId: z.string(),
+	keyName: z.string().nullish(),
+	capabilities: z.array(z.string()).nullish(),
+	expirationTimestamp: numeric.nullish(),
+});
+const part = z.looseObject({
+	fileId: z.string(),
+	partNumber: numeric,
+	contentSha1: z.string(),
 });
 
 export const backblazeEndpointInputSchemas = {
@@ -65,7 +81,7 @@ export const backblazeEndpointInputSchemas = {
 	'files.unfinished': z.strictObject({
 		bucketId: z.string().min(1),
 		maxFileCount: z.number().int().positive().optional(),
-		prefix: z.string().min(1).optional(),
+		namePrefix: z.string().min(1).optional(),
 		startFileId: z.string().min(1).optional(),
 	}),
 	'files.get': z.strictObject({ fileId: z.string().min(1) }),
@@ -114,6 +130,80 @@ export const backblazeEndpointInputSchemas = {
 		}),
 	}),
 	'buckets.notificationRules': z.strictObject({ bucketId: z.string().min(1) }),
+	'keys.create': z.strictObject({
+		body: z.strictObject({
+			keyName: z.string().min(1),
+			capabilities: z.array(z.string()).min(1),
+			validDurationInSeconds: z.number().int().positive().optional(),
+			bucketIds: z.array(z.string()).optional(),
+			namePrefix: z.string().optional(),
+		}),
+	}),
+	'keys.remove': z.strictObject({
+		body: z.strictObject({ applicationKeyId: z.string().min(1) }),
+	}),
+	'keys.list': z.strictObject({
+		maxKeyCount: z.number().int().positive().optional(),
+		startApplicationKeyId: z.string().optional(),
+	}),
+	'files.start': z.strictObject({
+		body: z.strictObject({
+			bucketId: z.string(),
+			fileName: z.string(),
+			contentType: z.string(),
+			fileInfo: z.record(z.string(), z.string()).optional(),
+		}),
+	}),
+	'files.finish': z.strictObject({
+		body: z.strictObject({
+			fileId: z.string(),
+			partSha1Array: z.array(z.string().regex(/^[a-f0-9]{40}$/i)).min(1),
+		}),
+	}),
+	'files.copyPart': z.strictObject({
+		body: z.strictObject({
+			sourceFileId: z.string(),
+			largeFileId: z.string(),
+			partNumber: z.number().int().min(1).max(10000),
+			range: z.string().optional(),
+		}),
+	}),
+	'buckets.setNotificationRules': z.strictObject({
+		body: z.strictObject({
+			bucketId: z.string(),
+			eventNotificationRules: z.array(
+				z.object({
+					name: z.string(),
+					isEnabled: z.boolean(),
+					eventTypes: z.array(z.string()),
+					objectNamePrefix: z.string(),
+					targetConfiguration: z.object({
+						targetType: z.literal('webhook'),
+						url: z.string().url(),
+						hmacSha256SigningSecret: z.string().length(32),
+						customHeaders: z
+							.array(z.object({ name: z.string(), value: z.string() }))
+							.optional(),
+					}),
+				}),
+			),
+		}),
+	}),
+	'files.upload': z.strictObject({
+		bucketId: pathId,
+		fileName: z.string().min(1),
+		file: FileInputSchema,
+	}),
+	'files.uploadPart': z.strictObject({
+		fileId: pathId,
+		partNumber: z.number().int().min(1).max(10000),
+		file: FileInputSchema,
+	}),
+	'files.download': z.strictObject({ fileId: z.string().min(1) }),
+	'files.downloadByName': z.strictObject({
+		bucketName: pathId,
+		fileName: z.string().min(1),
+	}),
 };
 export const backblazeEndpointOutputSchemas = {
 	'buckets.list': z.looseObject({ buckets: z.array(bucket) }),
@@ -155,4 +245,26 @@ export const backblazeEndpointOutputSchemas = {
 		),
 		z.looseObject({ eventNotificationRules: z.array(z.json()) }),
 	]),
+	'keys.create': keyMeta.extend({ applicationKey: z.string().optional() }),
+	'keys.remove': keyMeta,
+	'keys.list': z.looseObject({
+		keys: z.array(keyMeta),
+		nextApplicationKeyId: z.string().nullish(),
+	}),
+	'files.start': file,
+	'files.finish': file,
+	'files.copyPart': part,
+	'buckets.setNotificationRules': z.union([
+		z.array(
+			z.looseObject({
+				bucketId: z.string(),
+				eventNotificationRules: z.array(z.json()),
+			}),
+		),
+		z.looseObject({ eventNotificationRules: z.array(z.json()) }),
+	]),
+	'files.upload': file,
+	'files.uploadPart': part,
+	'files.download': FileOutputSchema,
+	'files.downloadByName': FileOutputSchema,
 };

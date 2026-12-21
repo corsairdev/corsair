@@ -2,6 +2,7 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { authorize } from './authorize';
 import { routes } from './endpoints/routes';
+import { transfer } from './transfer';
 
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
@@ -37,7 +38,7 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:root_password|authorizationToken|applicationKey|hmacSha256SigningSecret|customHeaders|customerKey|customerKeyMd5|fileInfo|bucketInfo|url|api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|webhook_url|secret_key|environment_api_key|server_key|token_key)$/i;
+	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|authorizationToken|applicationKey|hmacSha256SigningSecret|customHeaders|customerKey|customerKeyMd5|uploadUrl|downloadAuthorizationToken|url)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
 	if (depth > 48) throw new Error('Response too deep');
@@ -45,12 +46,33 @@ function scrub(value: unknown, depth = 0): unknown {
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([k]) => !privateField.test(k))
-			.map(([k, x]) => [k, scrub(x, depth + 1)]),
+			.filter(
+				([k, v]) =>
+					!privateField.test(k) ||
+					v === null ||
+					typeof v === 'number' ||
+					typeof v === 'boolean',
+			)
+			.map(([k, x]) => [
+				k,
+				[
+					'labels',
+					'tags',
+					'metadata',
+					'properties',
+					'attributes',
+					'preferences',
+					'fileInfo',
+					'bucketInfo',
+				].includes(k)
+					? x
+					: scrub(x, depth + 1),
+			]),
 	);
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
-export async function send(
+async function once(
+	session: Awaited<ReturnType<typeof authorize>>,
 	key: string,
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
@@ -59,18 +81,23 @@ export async function send(
 	const route = routes[id];
 	const { method, path } = route;
 	const fields = { ...args };
+	if (id === 'files.downloadByName') {
+		const value = String(fields.fileName);
+		if (value.split('/').some((p) => !p || p === '.' || p === '..'))
+			throw new Error('Invalid B2 file path');
+		fields.fileName = 'file';
+	}
 	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid Backblaze path');
 		delete fields[name];
 		return encodeURIComponent(String(value));
 	});
-	const session = await authorize(key);
 	key = session.token;
 	if (
 		[
@@ -78,9 +105,18 @@ export async function send(
 			'buckets.create',
 			'buckets.update',
 			'buckets.remove',
+			'keys.create',
 		].includes(id)
 	)
 		fields.body = { ...(fields.body as object), accountId: session.accountId };
+	if (id === 'keys.list') fields.accountId = session.accountId;
+	if (
+		id === 'files.upload' ||
+		id === 'files.uploadPart' ||
+		id === 'files.download' ||
+		id === 'files.downloadByName'
+	)
+		return scrub(await transfer(session, id, args));
 	const url = new URL(session.apiUrl + target);
 	const headers = new Headers({ Accept: 'application/json' });
 	if (!key || /[^\x21-\x7e]/.test(key))
@@ -139,8 +175,44 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
-		return scrub(JSON.parse(text));
+		const decoded: unknown = JSON.parse(text);
+		const safe = scrub(decoded);
+		if (
+			id === 'keys.create' &&
+			decoded &&
+			typeof decoded === 'object' &&
+			'applicationKey' in decoded &&
+			typeof decoded.applicationKey === 'string'
+		)
+			return { ...(safe as object), applicationKey: decoded.applicationKey };
+		return safe;
 	} catch {
 		return undefined;
 	}
+}
+
+const sessions = new Map<
+	string,
+	Promise<Awaited<ReturnType<typeof authorize>>>
+>();
+export async function send(
+	key: string,
+	id: keyof typeof routes,
+	args: Record<string, unknown>,
+): Promise<unknown> {
+	for (let attempt = 0; attempt < 2; attempt++) {
+		const pending = sessions.get(key) ?? authorize(key);
+		sessions.set(key, pending);
+		try {
+			const session = await pending;
+			return await once(session, key, id, args);
+		} catch (error) {
+			if (sessions.get(key) === pending) sessions.delete(key);
+			if (!(error instanceof ApiError) || error.status !== 401 || attempt > 0)
+				throw error;
+		} finally {
+			if (sessions.get(key) === pending) sessions.delete(key);
+		}
+	}
+	throw new Error('Authorization failed');
 }

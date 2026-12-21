@@ -6,6 +6,10 @@ const reply = z.object({
 	authorizationToken: z.string().regex(/^[!-~]+$/),
 	apiInfo: z.object({
 		storageApi: z.object({
+			downloadUrl: z
+				.string()
+				.regex(/^https:\/\/f[0-9]+\.backblazeb2\.com$/)
+				.optional(),
 			apiUrl: z.string().regex(/^https:\/\/api[0-9]+\.backblazeb2\.com$/),
 		}),
 	}),
@@ -57,6 +61,7 @@ export async function authorize(connection: string) {
 	if (!parsed.success) throw new Error('Invalid B2 authorization response');
 	const data = parsed.data;
 	return {
+		downloadUrl: data.apiInfo.storageApi.downloadUrl,
 		token: data.authorizationToken,
 		apiUrl: data.apiInfo.storageApi.apiUrl,
 		accountId: data.accountId,

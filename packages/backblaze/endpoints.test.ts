@@ -28,6 +28,7 @@ const sessionToken = randomBytes(24).toString('hex');
 const authorize = jest.spyOn(auth, 'authorize').mockResolvedValue({
 	token: sessionToken,
 	apiUrl: 'https://api001.backblazeb2.com',
+	downloadUrl: 'https://f001.backblazeb2.com',
 	accountId: 'example-account',
 });
 afterAll(() => authorize.mockRestore());
@@ -70,6 +71,68 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
+		if (c.id === 'files.download' || c.id === 'files.downloadByName') {
+			mock.mockResolvedValueOnce(
+				new Response('Hi', { headers: { 'Content-Type': 'text/plain' } }),
+			);
+			const data = await call(c.id, c.args);
+			expect(data).toMatchObject({ byteLength: 2, contentType: 'text/plain' });
+			const [url, init] = mock.mock.calls[0]!;
+			expect(url).toBe(
+				'https://f001.backblazeb2.com' +
+					c.path +
+					(c.id === 'files.download' ? '?fileId=file-1' : ''),
+			);
+			expect(init).toMatchObject({
+				method: 'GET',
+				redirect: 'manual',
+				credentials: 'omit',
+			});
+			expect(init?.body).toBeUndefined();
+			expect(new Headers(init?.headers).get('Authorization')).toBe(
+				sessionToken,
+			);
+			expect(endpointMeta[c.id].riskLevel).toBe('read');
+			return;
+		}
+		if (c.id === 'files.upload' || c.id === 'files.uploadPart') {
+			const part = c.id === 'files.uploadPart';
+			const uploadUrl =
+				'https://pod-000-1016-09.backblaze.com' + c.path + '/example';
+			const ticket = randomBytes(24).toString('hex');
+			mock
+				.mockResolvedValueOnce(
+					Response.json({ uploadUrl, authorizationToken: ticket }),
+				)
+				.mockResolvedValueOnce(Response.json(c.response));
+			expect(await call(c.id, c.args)).toMatchObject(c.response as object);
+			const [[first, req], [last, send]] = mock.mock.calls as [
+				Parameters<typeof fetch>,
+				Parameters<typeof fetch>,
+			];
+			expect(first).toBe(
+				'https://api001.backblazeb2.com/b2api/v4/b2_get_upload' +
+					(part ? '_part_url?fileId=file-1' : '_url?bucketId=bucket-1'),
+			);
+			expect(req?.method).toBe('GET');
+			expect(req?.body).toBeUndefined();
+			expect(new Headers(req?.headers).get('Authorization')).toBe(sessionToken);
+			expect(last).toBe(uploadUrl);
+			expect(send).toMatchObject({
+				method: 'POST',
+				redirect: 'manual',
+				credentials: 'omit',
+			});
+			expect(send?.body).toEqual(new Uint8Array([72, 105]));
+			const headers = new Headers(send?.headers);
+			expect(headers.get('Authorization')).toBe(ticket);
+			expect(headers.get('X-Bz-Content-Sha1')).toHaveLength(40);
+			expect(headers.get(part ? 'X-Bz-Part-Number' : 'X-Bz-File-Name')).toBe(
+				part ? '1' : 'example.txt',
+			);
+			expect(endpointMeta[c.id].riskLevel).toBe('destructive');
+			return;
+		}
 		mock.mockResolvedValueOnce(reply(c.response, c.status));
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
@@ -95,6 +158,7 @@ it.each(cases)(
 					typeof item === 'object' ? JSON.stringify(item) : String(item),
 				);
 		}
+		if (c.id === 'keys.list') expected.set('accountId', 'example-account');
 		expected.sort();
 		url.searchParams.sort();
 		expect([...url.searchParams]).toEqual([...expected]);
@@ -109,6 +173,7 @@ it.each(cases)(
 				'buckets.create',
 				'buckets.update',
 				'buckets.remove',
+				'keys.create',
 			].includes(c.id)
 				? { ...(c.args.body as object), accountId: 'example-account' }
 				: c.args.body,
@@ -149,7 +214,7 @@ it('limits each credential fallback to an implicit default account', async () =>
 	expect(mock).not.toHaveBeenCalled();
 });
 
-it.each([301, 401, 403, 429, 500])(
+it.each([301, 403, 429, 500])(
 	'preserves HTTP %i, hides echoed credentials and never repeats a mutation',
 	async (status) => {
 		const c = cases.find((x) => x.risk === 'destructive')!;
@@ -184,6 +249,55 @@ it('rejects empty reads and removes nested credentials', async () => {
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
 });
+it('only returns a new application key on create', async () => {
+	const c = cases.find((c) => c.id === 'keys.create')!;
+	const value = { applicationKeyId: 'example', applicationKey: key };
+	mock
+		.mockResolvedValueOnce(Response.json(value))
+		.mockResolvedValueOnce(Response.json({ keys: [value] }));
+	expect(await call(c.id, c.args)).toMatchObject({ applicationKey: key });
+	expect(await call('keys.list', {})).toEqual({
+		keys: [{ applicationKeyId: 'example' }],
+	});
+});
+it('shares concurrent authorization, replaces a rejected session once and stops on a second 401', async () => {
+	const c = cases.find((c) => c.id === 'buckets.list')!;
+	authorize.mockClear();
+	mock
+		.mockResolvedValueOnce(Response.json(c.response))
+		.mockResolvedValueOnce(Response.json(c.response));
+	await Promise.all([call(c.id, c.args), call(c.id, c.args)]);
+	expect(authorize).toHaveBeenCalledTimes(1);
+	authorize.mockClear();
+	const renewed = randomBytes(24).toString('hex');
+	authorize
+		.mockResolvedValueOnce({
+			apiUrl: 'https://api001.backblazeb2.com',
+			token: sessionToken,
+			accountId: 'a',
+			downloadUrl: undefined,
+		})
+		.mockResolvedValueOnce({
+			apiUrl: 'https://api001.backblazeb2.com',
+			token: renewed,
+			accountId: 'a',
+			downloadUrl: undefined,
+		});
+	mock
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockResolvedValueOnce(Response.json(c.response));
+	await call(c.id, c.args);
+	expect(authorize).toHaveBeenCalledTimes(2);
+	expect(
+		new Headers(mock.mock.calls.at(-1)?.[1]?.headers).get('Authorization'),
+	).toBe(renewed);
+	mock.mockClear();
+	mock
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockResolvedValueOnce(new Response(null, { status: 401 }));
+	await expect(call(c.id, c.args)).rejects.toMatchObject({ status: 401 });
+	expect(mock).toHaveBeenCalledTimes(2);
+});
 it('combines the stored account key with individual default settings only when allowed', async () => {
 	const saved = randomBytes(16).toString('hex');
 	const keys = { get_api_key: async () => saved, get_key_id: async () => null };
@@ -199,3 +313,28 @@ it('combines the stored account key with individual default settings only when a
 	await expect(connect(true)).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
+it('rejects a malformed token without exposing its contents', async () => {
+	const broken = key + '\ninvalid';
+	const e = await Promise.resolve(
+		plugin.keyBuilder!(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				keys: { get_api_key: async () => broken },
+			} as never,
+			'endpoint',
+		),
+	).catch((error: unknown) => error);
+	expect(e).toBeInstanceOf(Error);
+	expect(String(e)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+it.each(examples)(
+	'passes the published $id response through the client',
+	async (ex) => {
+		const c = cases.find((item) => item.id === ex.id)!;
+		mock.mockResolvedValueOnce(reply(ex.response, c.status));
+		const value = await call(c.id, c.args);
+		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+	},
+);

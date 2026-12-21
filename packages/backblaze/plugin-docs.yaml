@@ -1,6 +1,6 @@
 displayName: Backblaze B2
 domain: backblaze.com
-description: "Manage Backblaze B2 buckets, file versions, large uploads and retention through the Native API and verify signed notifications."
+description: "Manage B2 buckets, files, multipart uploads, file versions, retention, application keys and signed bucket notifications."
 category: developer
 readmeAuthLine: "Create an application key under B2 Cloud Storage → Application Keys."
 recommendedAuth: api_key
@@ -8,7 +8,7 @@ connect:
   fields: {"api_key": {"required": true, "label": "Application key", "placeholder": "Create an application key under B2 Cloud Storage → Application Keys"}, "key_id": {"required": true, "label": "Application key ID", "placeholder": "Copy the keyID beside the application key", "example": "example-id"}}
   check: {"op": "buckets.list", "args": {"body": {}}}
 overviewNote: |
-  Create an application key under B2 Cloud Storage → Application Keys. Save the key ID and application key together. Connect authorizes the key and lists buckets, so allow listBuckets. Each call obtains the account storage endpoint from the v4 authorization response. Use nextFileName and nextFileId as the starting values on the following page. For notifications, configure a 32-character signing secret on a bucket rule and store it as webhook_signature. The receiver checks the raw HMAC-SHA256 signature and returns only event IDs, event types and timestamps. Deduplicate by event ID.
+  Create an application key under B2 Cloud Storage → Application Keys. Save the key ID and application key together. Connect authorizes the key and lists buckets, so allow listBuckets. Each call obtains the account storage endpoint from the v4 authorization response. Use nextFileName and nextFileId as the starting values on the following page. For notifications, configure a 32-character signing secret on a bucket rule and store it as webhook_signature. The receiver checks the raw HMAC-SHA256 signature and returns only event IDs, event types and timestamps. Deduplicate by event ID. Upload a Corsair file or a part up to 25 MiB. For larger files, start an upload, send numbered parts, then finish with their SHA-1 values in order. Downloads are limited to 25 MiB. Only key creation returns the new application key. Save it immediately.
 
   See the [Backblaze B2 API reference](https://www.backblaze.com/apidocs/b2-authorize-account).
 examples:
@@ -30,7 +30,7 @@ apiExamples:
   files.versions:
     args: {"bucketId": "example", "maxFileCount": 1}
   files.unfinished:
-    args: {"bucketId": "example", "maxFileCount": 1}
+    args: {"bucketId": "example", "maxFileCount": 1, "namePrefix": "samples/"}
   files.get:
     args: {"fileId": "example"}
   files.parts:
@@ -49,3 +49,25 @@ apiExamples:
     args: {"body": {"fileName": "example.txt", "fileId": "example", "fileRetention": {"mode": "governance", "retainUntilTimestamp": 2000000000000}}}
   buckets.notificationRules:
     args: {"bucketId": "example"}
+  keys.create:
+    args: {"body": {"keyName": "limited", "capabilities": ["listBuckets"]}}
+  keys.remove:
+    args: {"body": {"applicationKeyId": "example-key-id"}}
+  keys.list:
+    args: {"maxKeyCount": 1}
+  files.start:
+    args: {"body": {"bucketId": "bucket-1", "fileName": "example.txt", "contentType": "text/plain"}}
+  files.finish:
+    args: {"body": {"fileId": "file-1", "partSha1Array": ["0000000000000000000000000000000000000000"]}}
+  files.copyPart:
+    args: {"body": {"sourceFileId": "file-2", "largeFileId": "file-1", "partNumber": 1}}
+  buckets.setNotificationRules:
+    args: {"body": {"bucketId": "bucket-1", "eventNotificationRules": []}}
+  files.upload:
+    args: {"bucketId": "bucket-1", "fileName": "example.txt", "file": {"base64": "SGk=", "filename": "example.txt", "contentType": "text/plain"}}
+  files.uploadPart:
+    args: {"fileId": "file-1", "partNumber": 1, "file": {"base64": "SGk=", "filename": "example.txt", "contentType": "text/plain"}}
+  files.download:
+    args: {"fileId": "file-1"}
+  files.downloadByName:
+    args: {"bucketName": "example-bucket", "fileName": "example.txt"}
