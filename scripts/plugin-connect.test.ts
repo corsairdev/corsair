@@ -164,3 +164,13 @@ it('tells a change to the form from a change to the docs', () => {
 		true,
 	);
 });
+
+it('reads real authentication declarations between template literals and block comments', () => {
+	const source = [
+		'const route = `https://${host}/api/*`;',
+		"type Options = { authType?: PickAuth<'bot_token'> };",
+		"/** Legacy example: PickAuth<'api_key' | 'oauth_2'> */",
+		"const example = `PickAuth<'oauth_2' | 'managed'>`;",
+	].join('\n');
+	assert.deepEqual(offeredAuthTypes(source), [['bot_token']]);
+});

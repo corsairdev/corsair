@@ -2076,6 +2076,28 @@ export function buildWebhooksMdx(
 
 Keep an existing shared endpoint on \`processWebhook(corsair, headers, body, query)\` so Corsair can dispatch deliveries to all configured plugins.\n\n`
 		: '';
+	const accountRoute =
+		pluginId === 'jiraservicemanagement'
+			? `
+### Multiple service desk accounts
+
+The tenant-only handler above assumes one account per tenant. With multiple accounts, configure a separate route and unique signing secret for each subscription. Enable \`multiTenancy\` and \`multiAccount\`. Replace the block from \`const query\` through \`const result\` in the handler above. Give each route its own pair of server environment variables by changing the \`JSM_\` prefix for each subscription. Set \`JSM_ACCOUNT_ID\` to the Corsair account row ID. Never accept an account or tenant override from the request.
+
+\`\`\`ts
+const tenantId = process.env.JSM_TENANT_ID?.trim();
+const accountId = process.env.JSM_ACCOUNT_ID?.trim();
+if (!tenantId || !accountId) {
+    return Response.json({ success: false }, { status: 503 });
+}
+const body = await request.text();
+const result = await processWebhook(corsair, headers, body, { tenantId }, {
+    plugin: 'jiraservicemanagement', accountId, accountRequired: true,
+});
+\`\`\`
+
+Keep the response handling above. If the account is disconnected, the handler refuses delivery instead of choosing another account.
+`
+			: '';
 	const entries = data.webhooks
 		.map((wh) => {
 			const shortPath = wh.path.replace(`${pluginId}.webhooks.`, '');
@@ -2224,7 +2246,7 @@ export async function POST(request: Request) {
     });
 }
 \`\`\`
-
+${accountRoute}
 ## Events
 
 ${events}

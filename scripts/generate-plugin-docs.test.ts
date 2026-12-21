@@ -352,3 +352,26 @@ test('Connect uses the declared bot token even when comments show longer PickAut
 		assert.equal(readFileSync(overview, 'utf8'), text);
 	}
 });
+
+test('the JSM guide binds multiple accounts to configured routes and refuses missing IDs', () => {
+	const pluginId = 'jiraservicemanagement';
+	const page = buildWebhooksMdx(pluginId, 'Jira Service Management', {
+		...data,
+		pluginId,
+		webhooks: [
+			{
+				path: pluginId + '.webhooks.issues.created',
+				payload: { kind: 'object', fields: [] },
+				usageExample: '',
+			},
+		],
+	}).index;
+	assert.match(page, /process\.env\.JSM_ACCOUNT_ID/);
+	assert.match(page, /process\.env\.JSM_TENANT_ID/);
+	assert.match(page, /if \(!tenantId \|\| !accountId\)/);
+	assert.match(
+		page,
+		/plugin: 'jiraservicemanagement', accountId, accountRequired: true/,
+	);
+	assert.doesNotMatch(page, /query\.accountId|hubVerified/);
+});
