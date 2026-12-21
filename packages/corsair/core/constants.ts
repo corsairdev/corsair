@@ -1354,6 +1354,7 @@ export const BaseProviders = [
 	'shortio',
 	'shortpixel',
 	'shotstack',
+	'signalwire',
 	'signeasy',
 	'signnow',
 	'signpath',
@@ -3029,6 +3030,7 @@ export const ProviderDisplayNames = {
 	shortio: 'Short.io',
 	shortpixel: 'ShortPixel',
 	shotstack: 'Shotstack',
+	signalwire: 'SignalWire',
 	signeasy: 'Signeasy',
 	signnow: 'SignNow',
 	signpath: 'SignPath',
@@ -4711,6 +4713,7 @@ export type AllProviders =
 	| 'shortio'
 	| 'shortpixel'
 	| 'shotstack'
+	| 'signalwire'
 	| 'signeasy'
 	| 'signnow'
 	| 'signpath'
