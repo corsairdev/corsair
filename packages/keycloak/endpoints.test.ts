@@ -17,6 +17,8 @@ type Case = {
 	method: string;
 	status: number;
 	risk: string;
+	reply: string;
+	encoding: string;
 	query: Record<string, string>;
 	form: boolean;
 	location: string | null;
@@ -61,7 +63,13 @@ afterAll(() => mock.mockRestore());
 
 function reply(c: Case) {
 	return new Response(
-		c.status === 204 || c.location ? null : JSON.stringify(c.response),
+		['empty', 'created'].includes(c.reply) || c.location
+			? null
+			: c.reply === 'text'
+				? String(c.response)
+				: c.reply === 'binary'
+					? 'file'
+					: JSON.stringify(c.response),
 		{ status: c.status, headers: c.location ? { Location: c.location } : {} },
 	);
 }
@@ -77,7 +85,11 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	const [target, init] = mock.mock.calls.at(-1)!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe('https://login.example/auth' + c.path);
-	expect(Object.fromEntries(url.searchParams)).toEqual(c.query);
+	expect([...new Set(url.searchParams.keys())].sort()).toEqual(
+		Object.keys(c.query).sort(),
+	);
+	for (const [k, v] of Object.entries(c.query))
+		expect(url.searchParams.getAll(k)).toEqual(Array.isArray(v) ? v : [v]);
 	expect(init).toMatchObject({
 		method: c.method,
 		redirect: 'manual',
@@ -85,17 +97,27 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	});
 	expect(
 		init?.body
-			? c.form
-				? Object.fromEntries(new URLSearchParams(String(init.body)))
-				: JSON.parse(String(init.body))
+			? ['xml', 'text'].includes(c.encoding)
+				? init.body
+				: c.form
+					? Object.fromEntries(new URLSearchParams(String(init.body)))
+					: JSON.parse(String(init.body))
 			: undefined,
-	).toEqual(c.args.body);
+	).toEqual(
+		c.form
+			? Object.fromEntries(
+					Object.entries(c.args.body as object).map(([k, v]) => [k, String(v)]),
+				)
+			: c.args.body,
+	);
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Bearer ' + access,
 	);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 	grant();
-	mock.mockResolvedValueOnce(new Response('broken'));
+	mock.mockResolvedValueOnce(
+		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
+	);
 	await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
@@ -131,6 +153,10 @@ it.each([301, 401, 403, 429, 500])(
 	async (status) => {
 		const c = cases.find((c) => c.risk === 'destructive') ?? cases[0]!;
 		grant();
+		if (status === 401) {
+			mock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+			grant();
+		}
 		mock.mockResolvedValueOnce(
 			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
@@ -140,7 +166,7 @@ it.each([301, 401, 403, 429, 500])(
 		expect(JSON.stringify(err)).not.toContain(key);
 		expect(
 			mock.mock.calls.filter(([target]) => String(target).includes(c.path)),
-		).toHaveLength(1);
+		).toHaveLength(status === 401 ? 2 : 1);
 	},
 );
 const access = randomBytes(30).toString('hex');
@@ -171,28 +197,25 @@ it('exchanges credentials once, reuses the grant and drops it after rejection', 
 		client_secret: key,
 	});
 	mock.mockResolvedValueOnce(new Response(null, { status: 401 }));
-	await expect(call(c.id, c.args)).rejects.toThrow();
-	expect(mock).toHaveBeenCalledTimes(3);
+
 	grant();
 	mock.mockResolvedValueOnce(reply(c));
 	await call(c.id, c.args);
 	expect(mock).toHaveBeenCalledTimes(5);
 });
 
-it.each([
-	'http://outside.example',
-	'https://name@host',
-	'https://host?x',
-	'https://host#fragment',
-])('refuses %s before transport', async (baseUrl) => {
-	const account = createCorsair({
-		plugins: [keycloak({ key, ...settings, baseUrl })],
-	}).keycloak;
-	await expect(
-		account.api.realms.list({ briefRepresentation: true }),
-	).rejects.toThrow();
-	expect(mock).not.toHaveBeenCalled();
-});
+it.each(['http://outside.example', 'https://name@host'])(
+	'refuses %s before transport',
+	async (baseUrl) => {
+		const account = createCorsair({
+			plugins: [keycloak({ key, ...settings, baseUrl })],
+		}).keycloak;
+		await expect(
+			account.api.realms.list({ briefRepresentation: true }),
+		).rejects.toThrow();
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
 
 it('reads through a temporary stored account and fills missing default fields independently', async () => {
 	const { db, cleanup } = createTestDatabase();
@@ -218,4 +241,88 @@ it('reads through a temporary stored account and fills missing default fields in
 	} finally {
 		cleanup();
 	}
+});
+
+it('ignores browser query and hash while preserving a real context path', async () => {
+	const c = cases[0]!;
+	for (const suffix of ['', '/admin/master/console/']) {
+		const base = 'https://example.org/tools';
+		const account = createCorsair({
+			plugins: [
+				keycloak({
+					...settings,
+					key,
+					baseUrl: base + suffix + '?tab=1#/details',
+				}),
+			],
+		}).keycloak;
+		grant();
+		mock.mockResolvedValueOnce(reply(c));
+		await account.api.realms.list({ briefRepresentation: true });
+		const url = new URL(String(mock.mock.calls.at(-1)![0]));
+		expect(url.origin + url.pathname).toBe(base + c.path);
+		expect(url.searchParams.has('tab')).toBe(false);
+		expect(url.hash).toBe('');
+	}
+});
+it('accepts a documented empty response on a different 2xx status', async () => {
+	const c = cases.find((x) => x.reply === 'empty')!;
+	grant();
+	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
+	expect(await call(c.id, c.args)).toBeNull();
+});
+it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
+	const c = cases[0]!;
+	const sample = {
+		message: 'review',
+		metadata: { secret: 'label' },
+		description: 'notes',
+		inviteLink: key,
+	};
+	const wire = Array.isArray(c.response)
+		? [sample]
+		: { ...(c.response as object), ...sample };
+	grant();
+	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
+	const value = await call(c.id, c.args);
+	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
+		message: 'review',
+		metadata: { secret: 'label' },
+		description: 'notes',
+	});
+	expect(JSON.stringify(value)).not.toContain(key);
+});
+it('reads a nested group and drops invitation links', async () => {
+	const c = cases.find((x) => x.path.includes('/group-by-path/'))!;
+	grant();
+	mock.mockResolvedValueOnce(Response.json({ id: 'g', inviteLink: key }));
+	const result = await call(c.id, { ...c.args, path: 'parent/child' });
+	expect(String(mock.mock.calls.at(-1)![0])).toContain(
+		'/group-by-path/parent/child',
+	);
+	expect(result).not.toHaveProperty('inviteLink');
+});
+it('extracts the new object ID without following Location', async () => {
+	const c = cases.find((x) => x.reply === 'created')!;
+	grant();
+	mock.mockResolvedValueOnce(reply(c));
+	expect(await call(c.id, c.args)).toEqual({ id: 'new-id' });
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+
+it('shares a single in-flight exchange across parallel calls', async () => {
+	const c = cases[0]!;
+	grant();
+	mock.mockResolvedValueOnce(reply(c)).mockResolvedValueOnce(reply(c));
+	await Promise.all([call(c.id, c.args), call(c.id, c.args)]);
+	expect(mock).toHaveBeenCalledTimes(3);
+});
+it('rejects a malformed issued token before a bearer header is built', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ access_token: key + 'é', expires_in: 120 }),
+	);
+	const err = await call(cases[0]!.id, cases[0]!.args).catch((e: unknown) => e);
+	expect(err).toBeInstanceOf(Error);
+	expect(String(err)).not.toContain(key);
+	expect(mock).toHaveBeenCalledTimes(1);
 });

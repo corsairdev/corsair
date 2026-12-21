@@ -1,13 +1,426 @@
 ---
 title: "Keycloak API: Organizations"
 sidebarTitle: "Organizations"
-description: "Keycloak API reference for Organizations: 22 `keycloak.api.*` operations with input and output types."
+description: "Keycloak API reference for Organizations: 49 `keycloak.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Keycloak API reference](/plugins/keycloak/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createOrganizations
+
+`organizations.createOrganizations`
+
+Creates a new organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.createOrganizations({
+	realm: 'acme',
+	body: { name: 'sample', description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  alias?: string,
+  enabled?: boolean,
+  description?: string,
+  redirectUrl?: string,
+  attributes?: Record<string, JsonValue>,
+  domains?: Record<string, JsonValue>[],
+  members?: Record<string, JsonValue>[],
+  identityProviders?: Record<string, JsonValue>[],
+  groups?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+
+
+
+---
+
+## createOrganizationsGroups
+
+`organizations.createOrganizationsGroups`
+
+Creates a new top-level group or moves an existing group to top-level.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.createOrganizationsGroups({
+	realm: 'acme',
+	'org-id': 'sample',
+	body: { name: 'sample', description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string,
+  path?: string,
+  parentId?: string,
+  subGroupCount?: number,
+  subGroups?: Record<string, JsonValue>[],
+  attributes?: Record<string, JsonValue>,
+  realmRoles?: string[],
+  clientRoles?: Record<string, JsonValue>,
+  access?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+
+
+
+---
+
+## createOrganizationsGroupsChildren
+
+`organizations.createOrganizationsGroupsChildren`
+
+Create or move a subgroup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.createOrganizationsGroupsChildren({
+	realm: 'acme',
+	'org-id': 'sample',
+	'group-id': 'sample',
+	body: { name: 'sample', description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `group-id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string,
+  path?: string,
+  parentId?: string,
+  subGroupCount?: number,
+  subGroups?: Record<string, JsonValue>[],
+  attributes?: Record<string, JsonValue>,
+  realmRoles?: string[],
+  clientRoles?: Record<string, JsonValue>,
+  access?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+
+
+
+---
+
+## createOrganizationsGroupsRoleMappingsClients
+
+`organizations.createOrganizationsGroupsRoleMappingsClients`
+
+Add client-level roles to the user or group role mapping.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.createOrganizationsGroupsRoleMappingsClients({
+	realm: 'acme',
+	'org-id': 'sample',
+	'group-id': 'sample',
+	'client-id': 'sample',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `group-id` | `string` | Yes | — |
+| `client-id` | `string` | Yes | — |
+| `body` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## createOrganizationsGroupsRoleMappingsRealm
+
+`organizations.createOrganizationsGroupsRoleMappingsRealm`
+
+Add realm-level role mappings to the user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.createOrganizationsGroupsRoleMappingsRealm({
+	realm: 'acme',
+	'org-id': 'sample',
+	'group-id': 'sample',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `group-id` | `string` | Yes | — |
+| `body` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## createOrganizationsIdentityProviders
+
+`organizations.createOrganizationsIdentityProviders`
+
+Adds the identity provider with the specified id to the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.createOrganizationsIdentityProviders({ realm: 'acme', 'org-id': 'sample', body: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## createOrganizationsInvitationsResend
+
+`organizations.createOrganizationsInvitationsResend`
+
+Resend an invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.createOrganizationsInvitationsResend({ realm: 'acme', 'org-id': 'sample', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## createOrganizationsMembers
+
+`organizations.createOrganizationsMembers`
+
+Adds the user with the specified id as a member of the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.createOrganizationsMembers({ realm: 'acme', 'org-id': 'sample', body: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+
+
+
+---
+
+## createOrganizationsMembersInviteExistingUser
+
+`organizations.createOrganizationsMembersInviteExistingUser`
+
+Invites an existing user to the organization, using the specified user id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.createOrganizationsMembersInviteExistingUser({
+	realm: 'acme',
+	'org-id': 'sample',
+	body: { id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `client_id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## createOrganizationsMembersInviteUser
+
+`organizations.createOrganizationsMembersInviteUser`
+
+Invites an existing user or sends a registration link to a new user, based on the provided e-mail address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.createOrganizationsMembersInviteUser({
+	realm: 'acme',
+	'org-id': 'sample',
+	body: { email: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `client_id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  firstName?: string,
+  lastName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
 
 ## get
 
@@ -262,7 +675,6 @@ await corsair.keycloak.api.organizations.getInvitations({ realm: 'acme', 'org-id
 | `sentDate` | `number \| string \| null` | No | — |
 | `expiresAt` | `number \| string \| null` | No | — |
 | `status` | `string \| null` | No | — |
-| `inviteLink` | `string \| null` | No | — |
 
 
 
@@ -344,6 +756,148 @@ await corsair.keycloak.api.organizations.getMembers({ realm: 'acme', 'org-id': '
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+## getOrganizationsIdentityProviders
+
+`organizations.getOrganizationsIdentityProviders`
+
+Returns all identity providers associated with the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.organizations.getOrganizationsIdentityProviders({ realm: 'acme', 'org-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getOrganizationsIdentityProviders2
+
+`organizations.getOrganizationsIdentityProviders2`
+
+Returns the identity provider associated with the organization that has the specified alias.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.organizations.getOrganizationsIdentityProviders2({ realm: 'acme', 'org-id': 'sample', alias: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `internalId` | `string \| null` | No | — |
+| `providerId` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `updateProfileFirstLoginMode` | `string \| null` | No | — |
+| `trustEmail` | `boolean \| null` | No | — |
+| `authenticateByDefault` | `boolean \| null` | No | — |
+| `linkOnly` | `boolean \| null` | No | — |
+| `hideOnLogin` | `boolean \| null` | No | — |
+| `firstBrokerLoginFlowAlias` | `string \| null` | No | — |
+| `postBrokerLoginFlowAlias` | `string \| null` | No | — |
+| `organizationLinks` | `Record<string, JsonValue>[] \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `types` | `string[] \| null` | No | — |
+| `updateProfileFirstLogin` | `boolean \| null` | No | — |
+| `organizationId` | `string \| null` | No | — |
+
+
+
+---
+
+## getOrganizationsIdentityProvidersGroups
+
+`organizations.getOrganizationsIdentityProvidersGroups`
+
+Returns organization groups for the identity provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.organizations.getOrganizationsIdentityProvidersGroups({
+	realm: 'acme',
+	'org-id': 'sample',
+	alias: 'sample',
+	first: 0,
+	max: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+| `exact` | `boolean` | No | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+| `q` | `string` | No | — |
+| `search` | `string` | No | — |
+| `subGroupsCount` | `boolean` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getOrganizationsMembersOrganizations
+
+`organizations.getOrganizationsMembersOrganizations`
+
+Returns the organizations associated with the user that has the specified id.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.organizations.getOrganizationsMembersOrganizations({ realm: 'acme', 'org-id': 'sample', 'member-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `member-id` | `string` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
 
 
 ---
@@ -978,8 +1532,7 @@ await corsair.keycloak.api.organizations.listInvitations({
   lastName?: string | null,
   sentDate?: number | string | null,
   expiresAt?: number | string | null,
-  status?: string | null,
-  inviteLink?: string | null
+  status?: string | null
 }[]
 ```
 </Accordion>
@@ -1227,6 +1780,459 @@ await corsair.keycloak.api.organizations.listMembersOrganizations({ realm: 'acme
 ```
 </Accordion>
 </AccordionGroup>
+
+
+---
+
+## removeOrganizations
+
+`organizations.removeOrganizations`
+
+Deletes the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.removeOrganizations({ realm: 'acme', 'org-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeOrganizationsGroups
+
+`organizations.removeOrganizationsGroups`
+
+Delete the organization group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.removeOrganizationsGroups({ realm: 'acme', 'org-id': 'sample', 'group-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `group-id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeOrganizationsGroupsMembers
+
+`organizations.removeOrganizationsGroupsMembers`
+
+Remove a user from this organization group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.removeOrganizationsGroupsMembers({
+	realm: 'acme',
+	'org-id': 'sample',
+	'group-id': 'sample',
+	userId: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `group-id` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeOrganizationsGroupsRoleMappingsClients
+
+`organizations.removeOrganizationsGroupsRoleMappingsClients`
+
+Delete client-level roles from user or group role mapping.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.removeOrganizationsGroupsRoleMappingsClients({
+	realm: 'acme',
+	'org-id': 'sample',
+	'group-id': 'sample',
+	'client-id': 'sample',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `group-id` | `string` | Yes | — |
+| `client-id` | `string` | Yes | — |
+| `body` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeOrganizationsGroupsRoleMappingsRealm
+
+`organizations.removeOrganizationsGroupsRoleMappingsRealm`
+
+Delete realm-level role mappings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.removeOrganizationsGroupsRoleMappingsRealm({
+	realm: 'acme',
+	'org-id': 'sample',
+	'group-id': 'sample',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `group-id` | `string` | Yes | — |
+| `body` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeOrganizationsIdentityProviders
+
+`organizations.removeOrganizationsIdentityProviders`
+
+Removes the identity provider with the specified alias from the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.removeOrganizationsIdentityProviders({ realm: 'acme', 'org-id': 'sample', alias: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeOrganizationsInvitations
+
+`organizations.removeOrganizationsInvitations`
+
+Delete an invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.removeOrganizationsInvitations({ realm: 'acme', 'org-id': 'sample', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeOrganizationsMembers
+
+`organizations.removeOrganizationsMembers`
+
+Removes the user with the specified id from the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.removeOrganizationsMembers({ realm: 'acme', 'org-id': 'sample', 'member-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `member-id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateOrganizations
+
+`organizations.updateOrganizations`
+
+Updates the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.updateOrganizations({
+	realm: 'acme',
+	'org-id': 'sample',
+	body: { name: 'sample', description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  alias?: string,
+  enabled?: boolean,
+  description?: string,
+  redirectUrl?: string,
+  attributes?: Record<string, JsonValue>,
+  domains?: Record<string, JsonValue>[],
+  members?: Record<string, JsonValue>[],
+  identityProviders?: Record<string, JsonValue>[],
+  groups?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateOrganizationsGroups
+
+`organizations.updateOrganizationsGroups`
+
+Update organization group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.updateOrganizationsGroups({
+	realm: 'acme',
+	'org-id': 'sample',
+	'group-id': 'sample',
+	body: { name: 'sample', description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `group-id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string,
+  path?: string,
+  parentId?: string,
+  subGroupCount?: number,
+  subGroups?: Record<string, JsonValue>[],
+  attributes?: Record<string, JsonValue>,
+  realmRoles?: string[],
+  clientRoles?: Record<string, JsonValue>,
+  access?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateOrganizationsGroupsMembers
+
+`organizations.updateOrganizationsGroupsMembers`
+
+Add a user to this organization group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.updateOrganizationsGroupsMembers({
+	realm: 'acme',
+	'org-id': 'sample',
+	'group-id': 'sample',
+	userId: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `group-id` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateOrganizationsIdentityProviders
+
+`organizations.updateOrganizationsIdentityProviders`
+
+Updates the per-association config for the identity provider linked to the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.updateOrganizationsIdentityProviders({
+	realm: 'acme',
+	'org-id': 'sample',
+	alias: 'sample',
+	body: { organizationId: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organizationId?: string,
+  autoMembership?: boolean,
+  membershipType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateOrganizationsMembersMembershipType
+
+`organizations.updateOrganizationsMembersMembershipType`
+
+Updates the membership type of the member with the specified id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.organizations.updateOrganizationsMembersMembershipType({
+	realm: 'acme',
+	'org-id': 'sample',
+	'member-id': 'sample',
+	body: 'UNMANAGED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `org-id` | `string` | Yes | — |
+| `member-id` | `string` | Yes | — |
+| `body` | `UNMANAGED \| MANAGED` | Yes | — |
+
+
+
+**Output:** `null`
 
 
 ---

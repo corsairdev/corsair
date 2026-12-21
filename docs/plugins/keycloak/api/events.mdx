@@ -1,0 +1,150 @@
+---
+title: "Keycloak API: Events"
+sidebarTitle: "Events"
+description: "Keycloak API reference for Events: 4 `keycloak.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Keycloak API reference](/plugins/keycloak/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getEvents
+
+`events.getEvents`
+
+Get events Returns all events, or filters them based on URL query parameters listed here.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.events.getEvents({ realm: 'acme', first: 0, max: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client` | `string` | No | — |
+| `dateFrom` | `string` | No | — |
+| `dateTo` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `first` | `number` | No | — |
+| `ipAddress` | `string` | No | — |
+| `max` | `number` | No | — |
+| `type` | `string[]` | No | — |
+| `user` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getEventsConfig
+
+`events.getEventsConfig`
+
+Get the events provider configuration Returns JSON object with events provider configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.events.getEventsConfig({ realm: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventsEnabled` | `boolean \| null` | No | — |
+| `eventsExpiration` | `number \| string \| null` | No | — |
+| `eventsListeners` | `string[] \| null` | No | — |
+| `enabledEventTypes` | `string[] \| null` | No | — |
+| `adminEventsEnabled` | `boolean \| null` | No | — |
+| `adminEventsDetailsEnabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removeEvents
+
+`events.removeEvents`
+
+Delete all events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.events.removeEvents({ realm: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateEventsConfig
+
+`events.updateEventsConfig`
+
+Update the events provider Change the events provider and/or its configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.events.updateEventsConfig({
+	realm: 'acme',
+	body: { eventsEnabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  eventsEnabled?: boolean,
+  eventsExpiration?: number,
+  eventsListeners?: string[],
+  enabledEventTypes?: string[],
+  adminEventsEnabled?: boolean,
+  adminEventsDetailsEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
