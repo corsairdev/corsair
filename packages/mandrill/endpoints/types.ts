@@ -227,7 +227,10 @@ const messagesSendBodyMessageMergeVarsItem = z.strictObject({
 	rcpt: z.string().email(),
 	vars: z.array(mctemplatesRenderBodyMergeVarsItem).optional(),
 });
-const messageMetadata = z.record(z.string(), z.json());
+const messageMetadata = z.record(
+	z.string(),
+	z.union([z.string(), z.number(), z.boolean(), z.null()]),
+);
 const messagesSendBodyMessageRecipientMetadataItem = z.strictObject({
 	rcpt: z.string().email().optional(),
 	values: messageMetadata.optional(),

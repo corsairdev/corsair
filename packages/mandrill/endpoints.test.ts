@@ -219,3 +219,50 @@ it('allows email prefixes for listing only and parses custom DNS and webhook res
 	};
 	expect(endpointSchemas['webhooks.update'].output.parse(hook)).toEqual(hook);
 });
+
+it.each([
+	'messages.send',
+	'messages.sendTemplate',
+	'messages.sendMcTemplate',
+] as const)(
+	'%s accepts scalar metadata only, including on individual recipients',
+	async (op) => {
+		const to = 'recipient@example.org';
+		const fields = {
+			order_id: 'A3',
+			amount: 18.5,
+			is_trial: false,
+			coupon: null,
+		};
+		const extra =
+			op === 'messages.sendTemplate'
+				? { template_name: 'receipt', template_content: [] }
+				: op === 'messages.sendMcTemplate'
+					? { mc_template_id: 7 }
+					: {};
+		const sendArgs = (metadata: object, values: object) => ({
+			body: {
+				...extra,
+				message: {
+					from_email: 'sender@example.org',
+					to: [{ email: to }],
+					subject: 'Order',
+					text: 'Receipt',
+					metadata,
+					recipient_metadata: [{ rcpt: to, values }],
+				},
+			},
+		});
+		const valid = sendArgs(fields, fields);
+		expect(endpointSchemas[op].input.parse(valid)).toEqual(valid);
+		for (const nested of [{ order: { id: 'A3' } }, { order: ['A3'] }]) {
+			await expect(invoke(op, sendArgs(nested, fields))).rejects.toThrow(
+				'Invalid',
+			);
+			await expect(invoke(op, sendArgs(fields, nested))).rejects.toThrow(
+				'Invalid',
+			);
+		}
+		expect(wire).not.toHaveBeenCalled();
+	},
+);
