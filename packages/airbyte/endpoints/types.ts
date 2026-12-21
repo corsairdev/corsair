@@ -1,19 +1,19 @@
 import { z } from 'zod';
 
 const numeric = z.union([z.number(), z.string()]);
-const modelWorkspaceResponse1 = z.object({
+const modelWorkspaceResponse1 = z.looseObject({
 	workspaceId: z.string().nullish(),
 	name: z.string().nullish(),
 	dataResidency: z.string().nullish(),
 });
-const modelWorkspacesResponse = z.object({
+const modelWorkspacesResponse = z.looseObject({
 	previous: z.string().nullish(),
 	next: z.string().nullish(),
 	data: z
 		.union([z.array(modelWorkspaceResponse1), modelWorkspaceResponse1])
 		.nullish(),
 });
-const modelJobResponse1 = z.object({
+const modelJobResponse1 = z.looseObject({
 	jobId: numeric.nullish(),
 	status: z.string().nullish(),
 	jobType: z.string().nullish(),
@@ -25,12 +25,12 @@ const modelJobResponse1 = z.object({
 	rowsSynced: numeric.nullish(),
 	id: z.string().nullish(),
 });
-const modelJobsResponse = z.object({
+const modelJobsResponse = z.looseObject({
 	previous: z.string().nullish(),
 	next: z.string().nullish(),
 	data: z.array(modelJobResponse1).nullish(),
 });
-const modelJobResponse = z.object({
+const modelJobResponse = z.looseObject({
 	jobId: numeric.nullish(),
 	status: z.string().nullish(),
 	jobType: z.string().nullish(),
@@ -42,7 +42,7 @@ const modelJobResponse = z.object({
 	rowsSynced: numeric.nullish(),
 	id: z.string().nullish(),
 });
-const modelRegionResponse1 = z.object({
+const modelRegionResponse1 = z.looseObject({
 	regionId: z.string().nullish(),
 	name: z.string().nullish(),
 	organizationId: z.string().nullish(),
@@ -50,10 +50,10 @@ const modelRegionResponse1 = z.object({
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 });
-const modelRegionsResponse = z.object({
+const modelRegionsResponse = z.looseObject({
 	data: z.array(modelRegionResponse1).nullish(),
 });
-const modelRegionResponse = z.object({
+const modelRegionResponse = z.looseObject({
 	regionId: z.string().nullish(),
 	name: z.string().nullish(),
 	organizationId: z.string().nullish(),
@@ -61,7 +61,7 @@ const modelRegionResponse = z.object({
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 });
-const modelDataplaneResponse1 = z.object({
+const modelDataplaneResponse1 = z.looseObject({
 	dataplaneId: z.string().nullish(),
 	name: z.string().nullish(),
 	regionId: z.string().nullish(),
@@ -69,10 +69,10 @@ const modelDataplaneResponse1 = z.object({
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 });
-const modelDataplanesResponse = z.object({
+const modelDataplanesResponse = z.looseObject({
 	data: z.array(modelDataplaneResponse1).nullish(),
 });
-const modelDataplaneResponse = z.object({
+const modelDataplaneResponse = z.looseObject({
 	dataplaneId: z.string().nullish(),
 	name: z.string().nullish(),
 	regionId: z.string().nullish(),
@@ -80,16 +80,16 @@ const modelDataplaneResponse = z.object({
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 });
-const modelConnectorDefinitionResponse1 = z.object({
+const modelConnectorDefinitionResponse1 = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	connectorDefinitionType: z.string().nullish(),
 	version: z.string().nullish(),
 });
-const modelConnectorDefinitionsResponse = z.object({
+const modelConnectorDefinitionsResponse = z.looseObject({
 	data: z.array(modelConnectorDefinitionResponse1).nullish(),
 });
-const modelSourceResponse1 = z.object({
+const modelSourceResponse1 = z.looseObject({
 	sourceId: z.string().nullish(),
 	name: z.string().nullish(),
 	sourceType: z.string().nullish(),
@@ -97,14 +97,14 @@ const modelSourceResponse1 = z.object({
 	workspaceId: z.string().nullish(),
 	createdAt: numeric.nullish(),
 });
-const modelSourcesResponse = z.object({
+const modelSourcesResponse = z.looseObject({
 	previous: z.string().nullish(),
 	next: z.string().nullish(),
 	data: z
 		.union([z.array(modelSourceResponse1), modelSourceResponse1])
 		.nullish(),
 });
-const modelResourceRequirements2 = z.object({
+const modelResourceRequirements2 = z.looseObject({
 	cpu_request: z.string().nullish(),
 	cpu_limit: z.string().nullish(),
 	memory_request: z.string().nullish(),
@@ -112,12 +112,14 @@ const modelResourceRequirements2 = z.object({
 	ephemeral_storage_request: z.string().nullish(),
 	ephemeral_storage_limit: z.string().nullish(),
 });
-const modelJobTypeResourceLimit2 = z.object({ jobType: z.string().nullish() });
-const modelScopedResourceRequirements1 = z.object({
+const modelJobTypeResourceLimit2 = z.looseObject({
+	jobType: z.string().nullish(),
+});
+const modelScopedResourceRequirements1 = z.looseObject({
 	default: modelResourceRequirements2.nullish(),
 	jobSpecific: z.array(modelJobTypeResourceLimit2).nullish(),
 });
-const modelSourceResponse = z.object({
+const modelSourceResponse = z.looseObject({
 	sourceId: z.string().nullish(),
 	name: z.string().nullish(),
 	sourceType: z.string().nullish(),
@@ -126,7 +128,7 @@ const modelSourceResponse = z.object({
 	createdAt: numeric.nullish(),
 	resourceAllocation: modelScopedResourceRequirements1.nullish(),
 });
-const modelDestinationResponse1 = z.object({
+const modelDestinationResponse1 = z.looseObject({
 	destinationId: z.string().nullish(),
 	name: z.string().nullish(),
 	destinationType: z.string().nullish(),
@@ -134,14 +136,14 @@ const modelDestinationResponse1 = z.object({
 	workspaceId: z.string().nullish(),
 	createdAt: numeric.nullish(),
 });
-const modelDestinationsResponse = z.object({
+const modelDestinationsResponse = z.looseObject({
 	previous: z.string().nullish(),
 	next: z.string().nullish(),
 	data: z
 		.union([z.array(modelDestinationResponse1), modelDestinationResponse1])
 		.nullish(),
 });
-const modelDestinationResponse = z.object({
+const modelDestinationResponse = z.looseObject({
 	destinationId: z.string().nullish(),
 	name: z.string().nullish(),
 	destinationType: z.string().nullish(),
@@ -150,18 +152,18 @@ const modelDestinationResponse = z.object({
 	createdAt: numeric.nullish(),
 	resourceAllocation: modelScopedResourceRequirements1.nullish(),
 });
-const modelConnectionScheduleResponse2 = z.object({
+const modelConnectionScheduleResponse2 = z.looseObject({
 	scheduleType: z.string().nullish(),
 	cronExpression: z.string().nullish(),
 	basicTiming: z.string().nullish(),
 });
-const modelTag2 = z.object({
+const modelTag2 = z.looseObject({
 	tagId: z.string().nullish(),
 	workspaceId: z.string().nullish(),
 	name: z.string().nullish(),
 	color: z.string().nullish(),
 });
-const modelConnectionResponse1 = z.object({
+const modelConnectionResponse1 = z.looseObject({
 	connectionId: z.string().nullish(),
 	name: z.string().nullish(),
 	sourceId: z.string().nullish(),
@@ -178,23 +180,23 @@ const modelConnectionResponse1 = z.object({
 	tags: z.array(modelTag2).nullish(),
 	statusReason: z.string().nullish(),
 });
-const modelConnectionsResponse = z.object({
+const modelConnectionsResponse = z.looseObject({
 	previous: z.string().nullish(),
 	next: z.string().nullish(),
 	data: z.array(modelConnectionResponse1).nullish(),
 });
-const modelConnectionScheduleResponse1 = z.object({
+const modelConnectionScheduleResponse1 = z.looseObject({
 	scheduleType: z.string().nullish(),
 	cronExpression: z.string().nullish(),
 	basicTiming: z.string().nullish(),
 });
-const modelTag1 = z.object({
+const modelTag1 = z.looseObject({
 	tagId: z.string().nullish(),
 	workspaceId: z.string().nullish(),
 	name: z.string().nullish(),
 	color: z.string().nullish(),
 });
-const modelConnectionResponse = z.object({
+const modelConnectionResponse = z.looseObject({
 	connectionId: z.string().nullish(),
 	name: z.string().nullish(),
 	sourceId: z.string().nullish(),
@@ -211,93 +213,93 @@ const modelConnectionResponse = z.object({
 	tags: z.array(modelTag1).nullish(),
 	statusReason: z.string().nullish(),
 });
-const modelWorkspaceResponse = z.object({
+const modelWorkspaceResponse = z.looseObject({
 	workspaceId: z.string().nullish(),
 	name: z.string().nullish(),
 	dataResidency: z.string().nullish(),
 });
-const modelPermissionResponse = z.object({
+const modelPermissionResponse = z.looseObject({
 	permissionId: z.string().nullish(),
 	permissionType: z.string().nullish(),
 	userId: z.string().nullish(),
 	workspaceId: z.string().nullish(),
 	organizationId: z.string().nullish(),
 });
-const modelPermissionResponseRead1 = z.object({
+const modelPermissionResponseRead1 = z.looseObject({
 	permissionId: z.string().nullish(),
 	permissionType: z.string().nullish(),
 	userId: z.string().nullish(),
 	scopeId: z.string().nullish(),
 	scope: z.string().nullish(),
 });
-const modelPermissionsResponse = z.object({
+const modelPermissionsResponse = z.looseObject({
 	data: z.array(modelPermissionResponseRead1).nullish(),
 });
-const modelOrganizationResponse1 = z.object({
+const modelOrganizationResponse1 = z.looseObject({
 	organizationId: z.string().nullish(),
 	organizationName: z.string().nullish(),
 });
-const modelOrganizationsResponse = z.object({
+const modelOrganizationsResponse = z.looseObject({
 	data: z.array(modelOrganizationResponse1).nullish(),
 });
-const modelUserResponse1 = z.object({
+const modelUserResponse1 = z.looseObject({
 	name: z.string().nullish(),
 	id: z.string().nullish(),
 });
-const modelUsersResponse = z.object({
+const modelUsersResponse = z.looseObject({
 	data: z.array(modelUserResponse1).nullish(),
 });
-const modelGroupResponse1 = z.object({
+const modelGroupResponse1 = z.looseObject({
 	groupId: z.string().nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	organizationId: z.string().nullish(),
 	memberCount: numeric.nullish(),
 });
-const modelGroupsResponse = z.object({
+const modelGroupsResponse = z.looseObject({
 	data: z.array(modelGroupResponse1).nullish(),
 	next: z.string().nullish(),
 	previous: z.string().nullish(),
 });
-const modelGroupResponse = z.object({
+const modelGroupResponse = z.looseObject({
 	groupId: z.string().nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	organizationId: z.string().nullish(),
 	memberCount: numeric.nullish(),
 });
-const modelGroupMemberResponse1 = z.object({
+const modelGroupMemberResponse1 = z.looseObject({
 	memberId: z.string().nullish(),
 	groupId: z.string().nullish(),
 	userId: z.string().nullish(),
 	userEmail: z.string().nullish(),
 	userName: z.string().nullish(),
 });
-const modelGroupMembersResponse = z.object({
+const modelGroupMembersResponse = z.looseObject({
 	data: z.array(modelGroupMemberResponse1).nullish(),
 	next: z.string().nullish(),
 	previous: z.string().nullish(),
 });
-const modelGroupPermissionResponse1 = z.object({
+const modelGroupPermissionResponse1 = z.looseObject({
 	permissionId: z.string().nullish(),
 	groupId: z.string().nullish(),
 	permissionType: z.string().nullish(),
 	workspaceId: z.string().nullish(),
 	organizationId: z.string().nullish(),
 });
-const modelGroupPermissionsResponse = z.object({
+const modelGroupPermissionsResponse = z.looseObject({
 	data: z.array(modelGroupPermissionResponse1).nullish(),
 });
-const modelTagResponse1 = z.object({
+const modelTagResponse1 = z.looseObject({
 	tagId: z.string().nullish(),
 	name: z.string().nullish(),
 	color: z.string().nullish(),
 	workspaceId: z.string().nullish(),
 });
-const modelTagsResponse = z.object({
+const modelTagsResponse = z.looseObject({
 	data: z.array(modelTagResponse1).nullish(),
 });
-const modelTagResponse = z.object({
+const modelTagResponse = z.looseObject({
 	tagId: z.string().nullish(),
 	name: z.string().nullish(),
 	color: z.string().nullish(),
@@ -627,7 +629,7 @@ const responseEmbeddedOrganizationsList = z.looseObject({
 
 export const airbyteEndpointInputSchemas = {
 	'workspaces.listWorkspaces': z.strictObject({
-		workspaceIds: z.string().min(1).optional(),
+		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
 		includeDeleted: z.boolean().optional(),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
@@ -637,7 +639,7 @@ export const airbyteEndpointInputSchemas = {
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 		jobType: z.enum(['sync', 'reset', 'refresh', 'clear']).optional(),
-		workspaceIds: z.string().min(1).optional(),
+		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
 		status: z
 			.enum([
 				'pending',
@@ -659,7 +661,7 @@ export const airbyteEndpointInputSchemas = {
 	'regions.listRegions': z.strictObject({ organizationId: z.string().min(1) }),
 	'regions.getRegion': z.strictObject({ regionId: z.string().min(1) }),
 	'dataplanes.listDataplanes': z.strictObject({
-		regionIds: z.string().min(1).optional(),
+		regionIds: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'dataplanes.getDataplane': z.strictObject({ dataplaneId: z.string().min(1) }),
 	'connectorDefinitions.listConnectorDefinitions': z.strictObject({
@@ -667,14 +669,14 @@ export const airbyteEndpointInputSchemas = {
 		workspaceId: z.string().min(1).optional(),
 	}),
 	'sources.listSources': z.strictObject({
-		workspaceIds: z.string().min(1).optional(),
+		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
 		includeDeleted: z.boolean().optional(),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
 	'sources.getSource': z.strictObject({ sourceId: z.string().min(1) }),
 	'destinations.listDestinations': z.strictObject({
-		workspaceIds: z.string().min(1).optional(),
+		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
 		includeDeleted: z.boolean().optional(),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
@@ -683,8 +685,8 @@ export const airbyteEndpointInputSchemas = {
 		destinationId: z.string().min(1),
 	}),
 	'connections.listConnections': z.strictObject({
-		workspaceIds: z.string().min(1).optional(),
-		tagIds: z.string().min(1).optional(),
+		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
+		tagIds: z.union([z.string(), z.array(z.string())]).optional(),
 		includeDeleted: z.boolean().optional(),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
@@ -703,8 +705,8 @@ export const airbyteEndpointInputSchemas = {
 	'organizations.listOrganizationsForUser': z.strictObject({}),
 	'users.listUsersWithinAnOrganization': z.strictObject({
 		organizationId: z.string().min(1),
-		ids: z.string().min(1).optional(),
-		emails: z.string().min(1).optional(),
+		ids: z.union([z.string(), z.array(z.string())]).optional(),
+		emails: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'groups.listGroups': z.strictObject({
 		organizationId: z.string().min(1),
@@ -719,7 +721,7 @@ export const airbyteEndpointInputSchemas = {
 	}),
 	'groups.listGroupPermissions': z.strictObject({ groupId: z.string().min(1) }),
 	'tags.listTags': z.strictObject({
-		workspaceIds: z.string().min(1).optional(),
+		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'tags.getTag': z.strictObject({ tagId: z.string().min(1) }),
 	'jobs.create': z.strictObject({

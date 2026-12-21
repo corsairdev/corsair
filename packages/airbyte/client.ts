@@ -11,7 +11,10 @@ function retryAfter(response: Response) {
 }
 
 async function read(response: Response) {
-	if (!response.body) return '';
+	return (await readBytes(response)).toString('utf8');
+}
+async function readBytes(response: Response) {
+	if (!response.body) return Buffer.alloc(0);
 	const reader = response.body.getReader();
 	const parts: Uint8Array[] = [];
 	let size = 0;
@@ -26,7 +29,7 @@ async function read(response: Response) {
 			}
 			parts.push(chunk.value);
 		}
-		return Buffer.concat(parts).toString('utf8');
+		return Buffer.concat(parts);
 	} finally {
 		reader.releaseLock();
 	}
@@ -42,7 +45,7 @@ function server(raw: string) {
 	if (
 		url.username ||
 		url.password ||
-		/[?#@\\]/.test(raw) ||
+		/[@\\]/.test(raw.split(/[?#]/)[0] ?? '') ||
 		!url.hostname ||
 		(url.protocol !== 'https:' &&
 			!(
@@ -53,19 +56,17 @@ function server(raw: string) {
 		throw new Error('Invalid server URL');
 	if (url.origin === 'https://cloud.airbyte.com')
 		return 'https://api.airbyte.com/v1';
+	const path = url.pathname
+		.replace(/\/+$/, '')
+		.replace(/\/workspaces\/[^/]+(?:\/.*)?$/, '');
 	return (
 		url.origin +
-		url.pathname
-			.replace(/\/+$/, '')
-			.replace(/\/(?:workspaces|settings)(?:\/.*)?$/, '')
-			.replace(/\/$/, '') +
-		(url.hostname === 'cloud.airbyte.com'
+		path +
+		(/\/v1$/.test(path)
 			? ''
-			: /\/(?:api\/public\/)?v1$/.test(url.pathname.replace(/\/+$/, ''))
-				? ''
-				: url.hostname === 'api.airbyte.com'
-					? '/v1'
-					: '/api/public/v1')
+			: url.hostname === 'api.airbyte.com'
+				? '/v1'
+				: '/api/public/v1')
 	);
 }
 
@@ -78,6 +79,10 @@ const grantResponse = z.object({
 	access_token: z.string().regex(/^[!-~]+$/),
 	expires_in: z.number().positive(),
 });
+const flights = new Map<
+	string,
+	Promise<{ token: string; fingerprint: string }>
+>();
 async function exchange(
 	url: string,
 	clientId: string,
@@ -91,48 +96,58 @@ async function exchange(
 	const started = Date.now();
 	if (saved && saved.expires > started)
 		return { token: saved.token, fingerprint };
-	const response = await fetch(url, {
-		method: 'POST',
-		redirect: 'manual',
-		credentials: 'omit',
-		headers: {
-			'Content-Type': 'application/x-www-form-urlencoded',
-			Accept: 'application/json',
-		},
-		body: new URLSearchParams({
-			client_id: clientId,
-			client_secret: secret,
-			grant_type: 'client_credentials',
-		}).toString(),
-		signal: AbortSignal.timeout(30000),
-	}).catch(() => {
-		throw new Error('Unable to reach the token endpoint');
-	});
-	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
-		throw new ApiError(
-			{ method: 'POST', url: 'token' },
-			{
-				status: response.status,
-				ok: false,
-				statusText: 'Authorization failed',
-				url: 'token',
-				body: undefined,
+	const flight = flights.get(fingerprint);
+	if (flight) return flight;
+	const pending = (async () => {
+		const response = await fetch(url, {
+			method: 'POST',
+			redirect: 'manual',
+			credentials: 'omit',
+			headers: {
+				'Content-Type': 'application/x-www-form-urlencoded',
+				Accept: 'application/json',
 			},
-			'Authorization failed',
-			{ retryAfter: retryAfter(response) },
-		);
-	}
+			body: new URLSearchParams({
+				client_id: clientId,
+				client_secret: secret,
+				grant_type: 'client_credentials',
+			}).toString(),
+			signal: AbortSignal.timeout(30000),
+		}).catch(() => {
+			throw new Error('Unable to reach the token endpoint');
+		});
+		if (!response.ok) {
+			await response.body?.cancel().catch(() => undefined);
+			throw new ApiError(
+				{ method: 'POST', url: 'token' },
+				{
+					status: response.status,
+					ok: false,
+					statusText: 'Authorization failed',
+					url: 'token',
+					body: undefined,
+				},
+				'Authorization failed',
+				{ retryAfter: retryAfter(response) },
+			);
+		}
+		try {
+			const { access_token: token, expires_in } = grantResponse.parse(
+				JSON.parse(await read(response)),
+			);
+			if (grants.size >= 128) grants.clear();
+			const expires = started + expires_in * 1000 - 30000;
+			if (expires > started) grants.set(fingerprint, { token, expires });
+			return { token, fingerprint };
+		} catch {
+			throw new Error('Invalid authorization response');
+		}
+	})();
+	flights.set(fingerprint, pending);
 	try {
-		const { access_token: token, expires_in } = grantResponse.parse(
-			JSON.parse(await read(response)),
-		);
-		if (grants.size >= 128) grants.clear();
-		const expires = started + expires_in * 1000 - 30000;
-		if (expires > started) grants.set(fingerprint, { token, expires });
-		return { token, fingerprint };
-	} catch {
-		throw new Error('Invalid authorization response');
+		return await pending;
+	} finally {
+		flights.delete(fingerprint);
 	}
 }
 
@@ -140,6 +155,7 @@ export async function send(
 	resolved: string,
 	id: keyof typeof routes,
 	args: Record<string, unknown>,
+	retried = false,
 ): Promise<unknown> {
 	const {
 		scope,
@@ -162,14 +178,20 @@ export async function send(
 		delete fields[name];
 		if (typeof value !== 'string' && typeof value !== 'number')
 			throw new Error('Invalid path');
-		const parts = [String(value)];
+		const parts =
+			name === 'path' ||
+			name === 'filePath' ||
+			name === 'file_path' ||
+			name === 'subresource'
+				? String(value).split('/')
+				: [String(value)];
 		return parts
 			.map((part) => {
-				if (!part.trim() || /^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(part))
+				if (!part.trim() || /^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(part))
 					throw new Error('Invalid path');
 				return encodeURIComponent(part);
 			})
-			.join('/job/');
+			.join('/');
 	});
 	const url = new URL(server(baseUrl) + target);
 	const headers = new Headers({ Accept: 'application/json' });
@@ -202,7 +224,11 @@ export async function send(
 					: ['text', 'xml'].includes(route.encoding)
 						? String(body)
 						: String(route.encoding) === 'form'
-							? new URLSearchParams(body as Record<string, string>).toString()
+							? new URLSearchParams(
+									Object.entries(body as Record<string, unknown>)
+										.filter(([, v]) => v !== undefined)
+										.map(([k, v]): [string, string] => [k, String(v)]),
+								).toString()
 							: JSON.stringify(body),
 			redirect: 'manual',
 			credentials: 'omit',
@@ -217,7 +243,13 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		if (response.status === 401) grants.delete(fingerprint);
+		if (response.status === 401 && fingerprint) {
+			if (grants.get(fingerprint)?.token === token) grants.delete(fingerprint);
+			if (!retried) {
+				await response.body?.cancel().catch(() => undefined);
+				return send(resolved, id, args, true);
+			}
+		}
 		await response.body?.cancel().catch(() => undefined);
 		throw new ApiError(
 			{ method, url: id },
@@ -241,8 +273,8 @@ export async function send(
 	}
 	try {
 		const format = String(route.reply);
+		if (format === 'optional' && response.status === 204) return null;
 		if (format === 'empty') {
-			if (response.status !== Number(route.status)) return;
 			return (await read(response)).trim() === '' ? null : undefined;
 		}
 		if (format === 'text') {
@@ -251,7 +283,7 @@ export async function send(
 			return value;
 		}
 		if (format === 'binary') {
-			const data = await response.arrayBuffer();
+			const data = await readBytes(response);
 			if (data.byteLength === 0 || data.byteLength > 25 * 1024 * 1024) return;
 			return { base64: Buffer.from(data).toString('base64') };
 		}
@@ -268,24 +300,33 @@ function sanitize(value: unknown, depth = 0): unknown {
 	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1));
 	if (value === null || typeof value !== 'object') return value;
 	const fields = Object.entries(value);
-	const sensitive = fields.some(
-		([k, v]) =>
-			/^(?:name|key)$/i.test(k) &&
-			typeof v === 'string' &&
-			/secret|password|token|credential|private.?key|api.?key|^env\./i.test(v),
-	);
+
 	return Object.fromEntries(
 		fields
-			.filter(([k]) => {
-				if (sensitive && /^value$/i.test(k)) return false;
-				if (
-					/^(?:nextToken|pageToken|continuationToken|nextPageToken)$/i.test(k)
-				)
+			.filter(([k, v]) => {
+				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
+				if (v === null || typeof v === 'boolean' || typeof v === 'number')
 					return true;
-				return !/(?:password|credential|private.?key|token|secret|signature|authorization|api.?key|access.?key|bypass.?code|recovery.?code|connection.?string|^env$|^environmentVariables$|^configuration$|^notifications$|^headers$|^__proto__$|^prototype$|^constructor$)/i.test(
+
+				return !/^(?:configuration|connectionConfiguration|clientSecret|client_secret|access_token|refresh_token|password|secret|apiKey|privateKey|webhookConfigs|webhookConfig|accessToken|credential|credentials|authToken)$/i.test(
 					k,
 				);
 			})
-			.map(([k, v]) => [k, sanitize(v, depth + 1)]),
+			.map(([k, v]) => [
+				k,
+				[
+					'labels',
+					'tags',
+					'metadata',
+					'preferences',
+					'attributes',
+					'properties',
+				].includes(k) &&
+				v &&
+				typeof v === 'object' &&
+				!Array.isArray(v)
+					? v
+					: sanitize(v, depth + 1),
+			]),
 	);
 }
