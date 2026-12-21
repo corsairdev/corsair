@@ -1,0 +1,607 @@
+displayName: Drata
+domain: drata.com
+description: Read workspace controls, evidence, audits, personnel, vendors and risks from Drata.
+category: security
+readmeAuthLine: API key from Settings → API Keys, or OAuth client secret.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key from Settings → API Keys, or OAuth client secret
+    region:
+      optional: true
+      label: Account region (US, EU or APAC)
+      example: us
+    client_id:
+      optional: true
+      label: Client ID from Settings → OAuth Applications, only for a client secret
+      example: ''
+    scope:
+      optional: true
+      label: Space-separated scopes from the OAuth application
+      example: ''
+  check:
+    op: workspaces.list
+    args: &id001
+      size: 1
+overviewNote: 'Create a read-only API key under Settings → API Keys. Grant permission to list workspaces for the connection
+  check. Alternatively, enter a client secret, client ID and the scopes from Settings → OAuth Applications, including read:workspace.
+  Select the region of your Drata account (US by default). Use the workspace ID in controls and audit calls. For the next
+  page, pass pagination.cursor as cursor until it is null.
+
+
+  See the [Drata API reference](https://developers.drata.com/openapi/reference/v2/overview/).'
+examples:
+  read:
+    path: workspaces.list
+    title: List Workspaces
+    args: *id001
+apiExamples:
+  accessReview.listApplications:
+    args:
+      size: 1
+  accessReview.getApplication:
+    args:
+      applicationId: 1
+  accessReview.listApplicationUsers:
+    args:
+      size: 1
+      applicationId: 1
+  accessReview.listPeriods:
+    args:
+      size: 1
+  accessReview.getPeriod:
+    args:
+      periodId: 1
+  accessReview.getPeriodApplication:
+    args:
+      periodId: 1
+      reviewAppId: 1
+  accessReview.listPeriodApplicationUsers:
+    args:
+      size: 1
+      periodId: 1
+      reviewAppId: 1
+  agentReviews.getAgentReviewObservationSuggestions:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+  agentReviews.getAgentReviewFollowUpQuestionnaire:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+  assessments.list:
+    args:
+      size: 1
+      vendorId: 1
+      securityReviewId: 1
+  assessments.get:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      assessmentId: 1
+  assessments.getAssessmentsStats:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+  auditRequests.listAuditRequestControls:
+    args:
+      size: 1
+      workspaceId: 1
+      auditId: example
+      requestId: 1
+  auditRequestDcfSuggestions.listDcfSuggestions:
+    args:
+      size: 1
+      workspaceId: 1
+      auditId: example
+      requestId: 1
+  auditRequestDcfSuggestions.getDcfSuggestion:
+    args:
+      workspaceId: 1
+      auditId: example
+      requestId: 1
+      suggestionId: 1
+  auditRequestEvidenceAnalysis.getEvidenceAnalysis:
+    args:
+      workspaceId: 1
+      auditId: example
+      requestId: 1
+  auditRequests.list:
+    args:
+      size: 1
+      workspaceId: 1
+      auditId: example
+  auditRequests.get:
+    args:
+      workspaceId: 1
+      auditId: example
+      requestId: 1
+  auditRequests.listAuditRequestEvidence:
+    args:
+      size: 1
+      workspaceId: 1
+      auditId: example
+      requestId: 1
+  audits.list:
+    args:
+      size: 1
+      workspaceId: 1
+  audits.get:
+    args:
+      workspaceId: 1
+      auditId: example
+  audits.listAuditPersonnel:
+    args:
+      size: 1
+      auditPersonnelType: HIRED_WITHIN_DATE_RANGE
+      workspaceId: 1
+      auditId: example
+  audits.listAuditRequestOwners:
+    args:
+      size: 1
+      workspaceId: 1
+      auditId: example
+  assets.list:
+    args:
+      size: 1
+  assets.get:
+    args:
+      assetId: 1
+  companies.getCompany:
+    args: {}
+  complianceCheckExclusions.list:
+    args:
+      workspaceId: 1
+      size: 1
+  controlNotes.getControlNotes:
+    args:
+      workspaceId: 1
+      controlId: 1
+      size: 1
+  controlNotes.get:
+    args:
+      workspaceId: 1
+      controlId: 1
+      noteId: example
+  controlTickets.getControlTickets:
+    args:
+      workspaceId: 1
+      controlId: 1
+      size: 1
+  controlOwners.getControlOwnersForAControl:
+    args:
+      controlId: 1
+      workspaceId: 1
+      size: 1
+  controlWorkspaceGroups.get:
+    args:
+      workspaceId: 1
+      controlId: 1
+  controls.getControls:
+    args:
+      workspaceId: 1
+      size: 1
+  controls.getControlById:
+    args:
+      workspaceId: 1
+      size: 1
+      controlId: 1
+  controls.getMappedRequirements:
+    args:
+      workspaceId: 1
+      controlId: 1
+      size: 1
+  controls.compareControlRequirements:
+    args:
+      workspaceId: 1
+      controlIds[]:
+      - 1
+  customFieldDefinitions.list:
+    args:
+      size: 1
+  customFieldDefinitions.get:
+    args:
+      customFieldId: 1
+  deviceDocuments.getDeviceDocuments:
+    args:
+      deviceId: 1
+  devices.getDevices:
+    args:
+      size: 1
+  devices.getDevicesForPersonnel:
+    args:
+      personnelId: 1
+      size: 1
+  devices.get:
+    args:
+      deviceId: 1
+  devices.getDeviceApps:
+    args:
+      deviceId: 1
+      size: 1
+  events.list:
+    args:
+      size: 1
+  events.get:
+    args:
+      eventId: example
+      size: 1
+  evidenceLibrary.list:
+    args:
+      workspaceId: 1
+      size: 1
+  evidenceLibrary.get:
+    args:
+      workspaceId: 1
+      evidenceLibraryId: 1
+  evidence.list:
+    args:
+      workspaceId: 1
+      size: 1
+  evidence.get:
+    args:
+      workspaceId: 1
+      evidenceId: 1
+  frameworks.getFrameworks:
+    args:
+      workspaceId: 1
+      size: 1
+  frameworks.getFrameworkRequirementsLegacy:
+    args:
+      workspaceId: 1
+      size: 1
+  frameworks.listFrameworkRequirements:
+    args:
+      workspaceId: 1
+      frameworkId: 1
+      size: 1
+  frameworks.listFrameworkRequirementControls:
+    args:
+      workspaceId: 1
+      frameworkId: 1
+      requirementId: 1
+      size: 1
+  groups.list:
+    args:
+      size: 1
+  infrastructureUserIdentities.list:
+    args:
+      workspaceId: 1
+      size: 1
+  infrastructureUserIdentities.getInfrastructureUserIdentity:
+    args:
+      workspaceId: 1
+      identityId: 1
+  infrastructureUserIdentities.listInfrastructureUserIdentityActions:
+    args:
+      workspaceId: 1
+      identityId: 1
+  inherentRisk.getInherentRiskClassification:
+    args:
+      vendorId: 1
+  inherentRisk.getInherentRiskRules:
+    args: {}
+  versionControlUserIdentities.list:
+    args:
+      workspaceId: 1
+      size: 1
+  versionControlUserIdentities.getVersionControlUserIdentity:
+    args:
+      workspaceId: 1
+      identityId: 1
+  versionControlUserIdentities.listVersionControlUserIdentityActions:
+    args:
+      workspaceId: 1
+      identityId: 1
+  observations.list:
+    args:
+      size: 1
+      vendorId: 1
+      securityReviewId: 1
+  observations.get:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      observationId: 1
+  personnel.list:
+    args:
+      size: 1
+  personnel.searchPersonnelAcrossWorkspaces:
+    args:
+      size: 1
+  personnel.searchPersonnel:
+    args:
+      workspaceId: 1
+      size: 1
+  personnel.getPerson:
+    args:
+      personnelId: 1
+  policies.list:
+    args:
+      size: 1
+  policies.listPolicyVersions:
+    args:
+      policyId: 1
+      size: 1
+  policies.getPolicy:
+    args:
+      policyId: 1
+  policies.getApprovalConfiguration:
+    args:
+      policyId: 1
+  policies.listPolicyActions:
+    args:
+      policyId: 1
+  policies.getPolicyVersion:
+    args:
+      policyId: 1
+      policyVersionId: 1
+  policyLanguages.listPolicyLanguageSettings:
+    args: {}
+  policyLanguages.listPolicyLanguageVersions:
+    args:
+      size: 1
+  policyLanguages.listPolicyVersionLanguages:
+    args:
+      size: 1
+      policyId: 1
+      policyVersionId: 1
+  policyLanguages.getPolicyLanguageVersion:
+    args:
+      policyLanguageVersionId: 1
+  residualRisk.get:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+  riskDocuments.list:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      size: 1
+  riskLibrary.list:
+    args:
+      riskRegisterId: 1
+      size: 1
+  riskLibrary.getRiskLibraryItem:
+    args:
+      riskRegisterId: 1
+      riskLibraryId: 1
+  riskNotes.getRiskNotes:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      size: 1
+  riskNotes.get:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      noteId: 1
+  riskTickets.getRiskTickets:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+      size: 1
+  securityReviewNotes.listNotes:
+    args:
+      size: 1
+      vendorId: 1
+      securityReviewId: 1
+  securityReviewNotes.getNote:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      securityReviewNoteId: 1
+  riskRegister.listRiskRegisters:
+    args:
+      size: 1
+  riskRegister.get:
+    args:
+      riskRegisterId: 1
+  riskManagement.listRisks:
+    args:
+      riskRegisterId: 1
+      size: 1
+  riskManagement.searchRisks:
+    args:
+      riskRegisterId: 1
+      size: 1
+  riskManagement.searchRisksAcrossRegisters:
+    args:
+      size: 1
+  riskManagement.getRisk:
+    args:
+      riskRegisterId: 1
+      riskId: 1
+  riskManagement.getRiskInsights:
+    args:
+      riskRegisterId: 1
+  riskManagement.getRiskPostureOverTime:
+    args:
+      riskRegisterId: 1
+  riskManagement.getRiskStatistics:
+    args:
+      riskRegisterId: 1
+  riskManagement.getRiskReport:
+    args:
+      riskRegisterId: 1
+  riskManagement.listRiskCategories:
+    args:
+      size: 1
+  riskManagement.getRiskSettings:
+    args: {}
+  roles.list:
+    args:
+      size: 1
+  roles.get:
+    args:
+      roleId: 1
+  roles.listUsers:
+    args:
+      size: 1
+      roleId: 1
+  tasks.list:
+    args:
+      workspaceId: 1
+      size: 1
+  tasks.get:
+    args:
+      workspaceId: 1
+      taskId: 1
+  upcomingTasks.list:
+    args:
+      workspaceId: 1
+      size: 1
+  userDocuments.list:
+    args:
+      size: 1
+      userId: 1
+  usersPolicies.getPolicyVersionsForUser:
+    args:
+      size: 1
+      userId: 1
+  users.list:
+    args:
+      size: 1
+  users.get:
+    args:
+      userId: 1
+  monitoringTestTickets.getMonitoringTestTickets:
+    args:
+      workspaceId: 1
+      testId: 1
+      size: 1
+  monitoringTestTickets.get:
+    args:
+      workspaceId: 1
+      testId: 1
+      ticketId: 1
+  monitors.list:
+    args:
+      workspaceId: 1
+      size: 1
+  monitors.get:
+    args:
+      workspaceId: 1
+      testId: 1
+      size: 1
+  monitors.listMonitorExclusions:
+    args:
+      workspaceId: 1
+      testId: 1
+      size: 1
+  monitors.listMonitorCodebaseExclusions:
+    args:
+      size: 1
+      workspaceId: 1
+      testId: 1
+  monitors.listMonitorTestFailures:
+    args:
+      workspaceId: 1
+      testId: 1
+      size: 1
+  monitors.listMonitorTestPasses:
+    args:
+      workspaceId: 1
+      testId: 1
+      size: 1
+  vendorAssessmentSecurityReviews.getVendorSecurityReviewWorkflow:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+  vendorCriteriaCreations.list:
+    args:
+      workspaceId: 1
+      size: 1
+  vendorDocuments.getVendorDocuments:
+    args:
+      vendorId: 1
+      size: 1
+  vendorQuestionnaireTemplates.list:
+    args:
+      size: 1
+  vendorQuestionnaireTemplates.listVendorQuestionnaireTemplateQuestions:
+    args:
+      size: 1
+      questionnaireId: 1
+  vendorQuestionnaires.list:
+    args:
+      vendorId: 1
+      size: 1
+  vendorQuestionnaires.listVendorQuestionnaireQuestions:
+    args:
+      size: 1
+      vendorId: 1
+      questionnaireId: 1
+  vendorQuestionnaires.get:
+    args:
+      vendorId: 1
+      questionnaireId: 1
+  vendorRiskLevels.list:
+    args:
+      size: 1
+  vendorSecurityReviews.list:
+    args:
+      vendorId: 1
+      size: 1
+  vendorSecurityReviews.listVendorSecurityReviewsAcrossVendors:
+    args:
+      size: 1
+  vendorSecurityReviews.get:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+  vendorSecurityReviews.getVendorSecurityReviewSummaryStatus:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+  vendorSecurityReviews.listVendorSecurityReviewSecurityQuestionnaires:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+      size: 1
+  vendorSecurityReviews.listSecurityReviewActions:
+    args:
+      vendorId: 1
+      securityReviewId: 1
+  vendorTypes.list:
+    args:
+      size: 1
+  vendorCriteria.list:
+    args:
+      size: 1
+  vendorCriteria.getVendorCriterion:
+    args:
+      criterionId: 1
+  vendors.list:
+    args:
+      size: 1
+  vendors.searchVendors:
+    args:
+      size: 1
+  vendors.getVendorStats:
+    args:
+      expand[]:
+      - reminder
+  vendors.get:
+    args:
+      vendorId: 1
+  discoveredVendors.list:
+    args:
+      size: 1
+  vendorCatalog.searchVendorCatalog:
+    args: {}
+  trustOverview.get:
+    args:
+      vendorId: 1
+  scopedPersonnelGroups.list:
+    args:
+      workspaceId: 1
+      size: 1
+  scopedPersonnelGroups.getScopedPersonnelCounts:
+    args:
+      workspaceId: 1
+  workspaces.list:
+    args:
+      size: 1
