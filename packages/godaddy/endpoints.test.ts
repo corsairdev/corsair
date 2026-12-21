@@ -173,3 +173,13 @@ it('rejects empty reads and removes nested credentials', async () => {
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
 });
+it('requires between two and thirteen nameservers', () => {
+	const c = cases.find((item) => item.id === 'domainNames.updateNameservers')!;
+	for (const n of [0, 1, 14])
+		expect(
+			endpointSchemas['domainNames.updateNameservers'].input.safeParse({
+				...c.args,
+				body: Array(n).fill('ns.example.com'),
+			}).success,
+		).toBe(false);
+});

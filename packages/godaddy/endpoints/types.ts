@@ -67,7 +67,7 @@ export const godaddyEndpointInputSchemas = {
 			.min(16)
 			.max(64)
 			.regex(/^[!-~]+$/),
-		body: z.array(z.string()),
+		body: z.array(z.string().min(1)).min(2).max(13),
 	}),
 	'domainNames.setAutoRenew': z.strictObject({
 		'domain-name': pathId,

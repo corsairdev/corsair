@@ -1,0 +1,1029 @@
+---
+title: "GoDaddy API reference"
+sidebarTitle: "API"
+description: "API reference for the GoDaddy plugin in Corsair: every `godaddy.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Check Availability
+
+### checkAvailability
+
+`checkAvailability.checkAvailability`
+
+Check availability of one or more specific domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.checkAvailability.checkAvailability({
+	body: {
+		domains: ['example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domains: string[],
+  optimizeFor?: SPEED | ACCURACY,
+  iscCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getDomainAvailability
+
+`checkAvailability.getDomainAvailability`
+
+Check availability of a single domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.checkAvailability.getDomainAvailability({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `optimizeFor` | `SPEED \| ACCURACY` | No | — |
+| `iscCode` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `unicodeDomain` | `string \| null` | No | — |
+| `available` | `boolean \| null` | No | — |
+| `definitive` | `boolean \| null` | No | — |
+| `inventory` | `string \| null` | No | — |
+| `prices` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prices full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  name?: string | null,
+  correlationId?: string | null,
+  message?: string | null,
+  informationLink?: string | null,
+  details?: JsonValue[] | null,
+  links?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Domain Names
+
+### getDomain
+
+`domainNames.getDomain`
+
+Get a registered domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.domainNames.getDomain({ 'domain-name': 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain-name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `idnDomain` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `expiresAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `renewBy` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `autoRenew` | `boolean \| null` | No | — |
+| `privacy` | `boolean \| null` | No | — |
+| `transferLock` | `boolean \| null` | No | — |
+| `nameServers` | `string[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setAutoRenew
+
+`domainNames.setAutoRenew`
+
+Set auto-renew setting for a domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.domainNames.setAutoRenew({ 'domain-name': 'example.com', idempotencyKey: '01234567-89ab-4cde-8123-456789abcdef', body: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain-name` | `string` | Yes | — |
+| `idempotencyKey` | `string` | Yes | — |
+| `body` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `result` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  expiresAt?: string | null,
+  orderId?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  name?: string | null,
+  correlationId?: string | null,
+  message?: string | null,
+  informationLink?: string | null,
+  details?: JsonValue[] | null,
+  links?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setTransferLock
+
+`domainNames.setTransferLock`
+
+Set transfer-lock setting for a domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.domainNames.setTransferLock({ 'domain-name': 'example.com', idempotencyKey: '01234567-89ab-4cde-8123-456789abcdef', body: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain-name` | `string` | Yes | — |
+| `idempotencyKey` | `string` | Yes | — |
+| `body` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `result` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  expiresAt?: string | null,
+  orderId?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  name?: string | null,
+  correlationId?: string | null,
+  message?: string | null,
+  informationLink?: string | null,
+  details?: JsonValue[] | null,
+  links?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateNameservers
+
+`domainNames.updateNameservers`
+
+Replace the nameservers for a domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.domainNames.updateNameservers({
+	'domain-name': 'example.com',
+	idempotencyKey: '01234567-89ab-4cde-8123-456789abcdef',
+	body: ['ns1.example.com', 'ns2.example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain-name` | `string` | Yes | — |
+| `idempotencyKey` | `string` | Yes | — |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `result` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  expiresAt?: string | null,
+  orderId?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  name?: string | null,
+  correlationId?: string | null,
+  message?: string | null,
+  informationLink?: string | null,
+  details?: JsonValue[] | null,
+  links?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Domains
+
+### list
+
+`domains.list`
+
+List registered domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.domains.list({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | — |
+| `pageTokenDirection` | `backward \| forward` | No | — |
+| `pageSize` | `number` | No | — |
+| `statuses` | `(ACTIVE \| EXPIRED \| CANCELLED \| CANCELLED_REDEEMABLE \| PENDING_TRANSFER \| TRANSFERRED_OUT \| LOCKED)[]` | No | — |
+| `lifecycleGroups` | `string[]` | No | — |
+| `updatedAfter` | `string` | No | — |
+| `expiresBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Operations
+
+### getOperation
+
+`operations.getOperation`
+
+Poll an async domain operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.operations.getOperation({ operationId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `result` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  expiresAt?: string | null,
+  orderId?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  name?: string | null,
+  correlationId?: string | null,
+  message?: string | null,
+  informationLink?: string | null,
+  details?: JsonValue[] | null,
+  links?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Profile Schemas
+
+### getProfileSchema
+
+`profileSchemas.getProfileSchema`
+
+Retrieve the profile schema for a TLD.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.profileSchemas.getProfileSchema({ tld: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tld` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## Registrations
+
+### getRegistration
+
+`registrations.getRegistration`
+
+Get a registration record.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.registrations.getRegistration({ registrationId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrationId` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `period` | `number \| string \| null` | No | — |
+| `profileId` | `string \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `consent` | `object \| null` | No | — |
+| `price` | `object \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `operationId` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  contacts?: {
+  } | null,
+  autoRenew?: boolean | null,
+  privacy?: boolean | null,
+  nameServers?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="consent full type">
+
+```text
+{
+  agreementTypes?: string[] | null,
+  agreedAt?: string | null,
+  acknowledgedFees?: JsonValue[] | null,
+  agreedBy?: {
+    type?: string | null,
+    ip?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  currencyCode?: string | null,
+  value?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Renewals
+
+### getRenewal
+
+`renewals.getRenewal`
+
+Get a renewal record.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.renewals.getRenewal({ renewalId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `renewalId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `renewalId` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `orderId` | `string \| null` | No | — |
+| `period` | `number \| string \| null` | No | — |
+| `price` | `object \| null` | No | — |
+| `consent` | `object \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `operationId` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  currencyCode?: string | null,
+  value?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="consent full type">
+
+```text
+{
+  agreedAt?: string | null,
+  agreedBy?: {
+    type?: string | null,
+    ip?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Suggestions
+
+### suggestDomains
+
+`suggestions.suggestDomains`
+
+Suggest available domains for a query.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.suggestions.suggestDomains({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `tlds` | `string[]` | No | — |
+| `lengthMax` | `number` | No | — |
+| `lengthMin` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `sources` | `(CC_TLD \| EXTENSION \| KEYWORD_SPIN \| PREMIUM)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Zones
+
+### createDNSRecord
+
+`zones.createDNSRecord`
+
+Create a DNS record for a zone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.zones.createDNSRecord({
+	zone: 'fr-par-1',
+	body: {
+		name: 'example',
+		type: 'A',
+		data: 'example',
+		ttl: 600,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: A | AAAA | CNAME | MX | TXT | NS | SRV | SOA | CAA,
+  data: string,
+  ttl: number,
+  priority?: number,
+  service?: string,
+  port?: number,
+  weight?: number,
+  protocol?: string,
+  flag?: number,
+  tag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `string` | Yes | — |
+| `ttl` | `number \| string \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `service` | `string \| null` | No | — |
+| `port` | `number \| string \| null` | No | — |
+| `weight` | `number \| string \| null` | No | — |
+| `protocol` | `string \| null` | No | — |
+| `flag` | `number \| string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+
+
+
+---
+
+### deleteDNSRecord
+
+`zones.deleteDNSRecord`
+
+Delete a DNS record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.zones.deleteDNSRecord({ zone: 'fr-par-1', recordId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | — |
+| `recordId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### listDNSRecords
+
+`zones.listDNSRecords`
+
+List DNS records in a zone.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.zones.listDNSRecords({ zone: 'fr-par-1', page: 1, pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `totalRequired` | `boolean` | No | — |
+| `fields` | `string` | No | — |
+| `type` | `A \| AAAA \| CNAME \| MX \| TXT \| NS \| SRV \| SOA \| CAA` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalItems` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replaceDNSRecord
+
+`zones.replaceDNSRecord`
+
+Replace a DNS record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.zones.replaceDNSRecord({
+	zone: 'fr-par-1',
+	recordId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		name: 'example',
+		type: 'A',
+		data: 'example',
+		ttl: 600,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | — |
+| `recordId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: A | AAAA | CNAME | MX | TXT | NS | SRV | SOA | CAA,
+  data: string,
+  ttl: number,
+  priority?: number,
+  service?: string,
+  port?: number,
+  weight?: number,
+  protocol?: string,
+  flag?: number,
+  tag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `string` | Yes | — |
+| `ttl` | `number \| string \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `service` | `string \| null` | No | — |
+| `port` | `number \| string \| null` | No | — |
+| `weight` | `number \| string \| null` | No | — |
+| `protocol` | `string \| null` | No | — |
+| `flag` | `number \| string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+
+
+
+---
+
