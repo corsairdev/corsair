@@ -1,0 +1,279 @@
+---
+title: "SonarQube API: Qualityprofiles"
+sidebarTitle: "Qualityprofiles"
+description: "SonarQube API reference for Qualityprofiles: 4 `sonarqube.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changelog
+
+`qualityprofiles.changelog`
+
+Get the history of changes on a quality profile: rule activation/deactivation, change in parameters/severity.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.changelog({ organization: 'my-org', p: 1, ps: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | — |
+| `organization` | `string` | No | — |
+| `p` | `number` | No | — |
+| `ps` | `number` | No | — |
+| `qualityProfile` | `string` | No | — |
+| `since` | `string` | No | — |
+| `to` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string` | No | — |
+| `ps` | `number \| string` | No | — |
+| `p` | `number \| string` | No | — |
+| `events` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  date?: string | null,
+  action?: string | null,
+  authorLogin?: string | null,
+  authorName?: string | null,
+  ruleKey?: string | null,
+  ruleName?: string | null,
+  cleanCodeAttribute?: string | null,
+  cleanCodeAttributeCategory?: string | null,
+  impacts?: Record<string, any>[] | null,
+  params?: {
+    severity?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inheritance
+
+`qualityprofiles.inheritance`
+
+Show a quality profile's ancestors and children.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.inheritance({ organization: 'my-org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | — |
+| `organization` | `string` | No | — |
+| `qualityProfile` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `object` | No | — |
+| `ancestors` | `object[]` | No | — |
+| `children` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  parent?: string | null,
+  activeRuleCount?: number | string | null,
+  overridingRuleCount?: number | string | null,
+  isBuiltIn?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="ancestors full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  parent?: string | null,
+  activeRuleCount?: number | string | null,
+  isBuiltIn?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  activeRuleCount?: number | string | null,
+  isBuiltIn?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects
+
+`qualityprofiles.projects`
+
+List projects with their association status regarding a quality profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.projects({ key: 'AU-Tpxb--iU5OvuD2FLy', p: 1, ps: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `p` | `number` | No | — |
+| `ps` | `number` | No | — |
+| `q` | `string` | No | — |
+| `selected` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object` | No | — |
+| `results` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  total?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null,
+  selected?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`qualityprofiles.search`
+
+Search quality profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.search({ organization: 'my-org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaults` | `string` | No | — |
+| `language` | `string` | No | — |
+| `organization` | `string` | No | — |
+| `project` | `string` | No | — |
+| `qualityProfile` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[]` | No | — |
+| `actions` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  language?: string | null,
+  languageName?: string | null,
+  isInherited?: boolean | null,
+  isBuiltIn?: boolean | null,
+  activeRuleCount?: number | string | null,
+  activeDeprecatedRuleCount?: number | string | null,
+  isDefault?: boolean | null,
+  ruleUpdatedAt?: string | null,
+  lastUsed?: string | null,
+  actions?: {
+    edit?: boolean | null,
+    setAsDefault?: boolean | null,
+    copy?: boolean | null,
+    delete?: boolean | null,
+    associateProjects?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  create?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

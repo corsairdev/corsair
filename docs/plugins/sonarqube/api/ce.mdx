@@ -1,0 +1,244 @@
+---
+title: "SonarQube API: Ce"
+sidebarTitle: "Ce"
+description: "SonarQube API reference for Ce: 4 `sonarqube.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activity
+
+`ce.activity`
+
+Search for tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.ce.activity({ component: 'my_project', ps: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `component` | `string` | No | — |
+| `maxExecutedAt` | `string` | No | — |
+| `minSubmittedAt` | `string` | No | — |
+| `onlyCurrents` | `string` | No | — |
+| `ps` | `number` | No | — |
+| `q` | `string` | No | — |
+| `status` | `string` | No | — |
+| `type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  organization?: string | null,
+  id?: string | null,
+  type?: string | null,
+  componentId?: string | null,
+  componentKey?: string | null,
+  componentName?: string | null,
+  componentQualifier?: string | null,
+  analysisId?: string | null,
+  status?: string | null,
+  submittedAt?: string | null,
+  submitterLogin?: string | null,
+  startedAt?: string | null,
+  executedAt?: string | null,
+  executionTimeMs?: number | string | null,
+  logs?: boolean | null,
+  hasErrorStacktrace?: boolean | null,
+  hasScannerContext?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## activityStatus
+
+`ce.activityStatus`
+
+Returns CE activity related metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.ce.activityStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `componentId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pending` | `number \| string` | No | — |
+| `inProgress` | `number \| string` | No | — |
+| `failing` | `number \| string` | No | — |
+| `pendingTime` | `number \| string` | No | — |
+
+
+
+---
+
+## component
+
+`ce.component`
+
+Get the pending tasks, in-progress tasks and the last executed task of a given component (usually a project).
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.ce.component({ component: 'my_project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `component` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queue` | `object[]` | No | — |
+| `current` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="queue full type">
+
+```text
+{
+  organization?: string | null,
+  id?: string | null,
+  type?: string | null,
+  componentId?: string | null,
+  componentKey?: string | null,
+  componentName?: string | null,
+  componentQualifier?: string | null,
+  status?: string | null,
+  submittedAt?: string | null,
+  logs?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="current full type">
+
+```text
+{
+  organization?: string | null,
+  id?: string | null,
+  type?: string | null,
+  componentId?: string | null,
+  componentKey?: string | null,
+  componentName?: string | null,
+  componentQualifier?: string | null,
+  analysisId?: string | null,
+  status?: string | null,
+  submittedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  executionTimeMs?: number | string | null,
+  logs?: boolean | null,
+  errorMessage?: string | null,
+  errorType?: string | null,
+  hasErrorStacktrace?: boolean | null,
+  hasScannerContext?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## task
+
+`ce.task`
+
+Give Compute Engine task details such as type, status, duration and associated component.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.ce.task({ id: 'AU-Tpxb--iU5OvuD2FLy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  organization?: string | null,
+  id?: string | null,
+  type?: string | null,
+  componentId?: string | null,
+  componentKey?: string | null,
+  componentName?: string | null,
+  componentQualifier?: string | null,
+  analysisId?: string | null,
+  status?: string | null,
+  submittedAt?: string | null,
+  startedAt?: string | null,
+  executedAt?: string | null,
+  executionTimeMs?: number | string | null,
+  errorMessage?: string | null,
+  logs?: boolean | null,
+  hasErrorStacktrace?: boolean | null,
+  errorStacktrace?: string | null,
+  scannerContext?: string | null,
+  hasScannerContext?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

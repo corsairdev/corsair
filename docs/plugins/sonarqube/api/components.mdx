@@ -1,0 +1,220 @@
+---
+title: "SonarQube API: Components"
+sidebarTitle: "Components"
+description: "SonarQube API reference for Components: 3 `sonarqube.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`components.search`
+
+Search for projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.components.search({ organization: 'my-org', p: 1, ps: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | No | — |
+| `p` | `number` | No | — |
+| `ps` | `number` | No | — |
+| `q` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object` | No | — |
+| `components` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  total?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  organization?: string | null,
+  key?: string | null,
+  qualifier?: string | null,
+  name?: string | null,
+  project?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## show
+
+`components.show`
+
+Returns a component (file, directory, project) and its ancestors.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.components.show({ component: 'my_project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `component` | `string` | Yes | — |
+| `pullRequest` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `component` | `object` | No | — |
+| `ancestors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="component full type">
+
+```text
+{
+  organization?: string | null,
+  key?: string | null,
+  name?: string | null,
+  qualifier?: string | null,
+  language?: string | null,
+  path?: string | null,
+  analysisDate?: string | null,
+  leakPeriodDate?: string | null,
+  version?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="ancestors full type">
+
+```text
+{
+  organization?: string | null,
+  key?: string | null,
+  name?: string | null,
+  qualifier?: string | null,
+  path?: string | null,
+  analysisDate?: string | null,
+  version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tree
+
+`components.tree`
+
+Navigate through components based on the chosen strategy.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.components.tree({ component: 'my_project', p: 1, ps: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asc` | `string` | No | — |
+| `branch` | `string` | No | — |
+| `component` | `string` | Yes | — |
+| `p` | `number` | No | — |
+| `ps` | `number` | No | — |
+| `pullRequest` | `string` | No | — |
+| `q` | `string` | No | — |
+| `qualifiers` | `string` | No | — |
+| `s` | `string` | No | — |
+| `strategy` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object` | No | — |
+| `baseComponent` | `object` | No | — |
+| `components` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  total?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="baseComponent full type">
+
+```text
+{
+  organization?: string | null,
+  key?: string | null,
+  description?: string | null,
+  qualifier?: string | null,
+  tags?: any[] | null,
+  visibility?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  organization?: string | null,
+  key?: string | null,
+  name?: string | null,
+  qualifier?: string | null,
+  path?: string | null,
+  language?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

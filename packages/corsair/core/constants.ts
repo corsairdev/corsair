@@ -1389,6 +1389,7 @@ export const BaseProviders = [
 	'snowflake',
 	'snyk',
 	'softr',
+	'sonarqube',
 	'sophoscentral',
 	'sourcegraph',
 	'speechmatics',
@@ -3064,6 +3065,7 @@ export const ProviderDisplayNames = {
 	snowflake: 'Snowflake',
 	snyk: 'Snyk',
 	softr: 'Softr',
+	sonarqube: 'SonarQube',
 	sophoscentral: 'Sophos Central',
 	sourcegraph: 'Sourcegraph',
 	speechmatics: 'Speechmatics',
@@ -4746,6 +4748,7 @@ export type AllProviders =
 	| 'snowflake'
 	| 'snyk'
 	| 'softr'
+	| 'sonarqube'
 	| 'sophoscentral'
 	| 'sourcegraph'
 	| 'speechmatics'
