@@ -1,0 +1,34 @@
+import { randomBytes } from 'node:crypto';
+import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { prestashop } from './index';
+
+const key = process.env.PRESTASHOP_API_KEY?.trim();
+const baseUrl = process.env.PRESTASHOP_BASE_URL?.trim();
+const enabled = key && baseUrl;
+if (!enabled)
+	process.stderr.write(
+		'Skipping PrestaShop live read. Set PRESTASHOP_API_KEY and PRESTASHOP_BASE_URL to run it.\n',
+	);
+(enabled ? it : it.skip)(
+	'checks the account with a read',
+	async () => {
+		if (!(key && baseUrl)) throw new Error('Missing credentials');
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'prestashop');
+			const account = createCorsair({
+				plugins: [prestashop()],
+				database: db,
+				kek: randomBytes(32).toString('base64'),
+			}).prestashop;
+			await account.keys.issue_new_dek();
+			await account.keys.set_api_key(key);
+			await account.keys.set_base_url(baseUrl);
+			expect(await account.api.products.list({ limit: '0,1' })).toBeDefined();
+		} finally {
+			cleanup();
+		}
+	},
+	65000,
+);
