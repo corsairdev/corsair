@@ -81,3 +81,20 @@ it('accepts only authenticated B2 setup events with a v1 signature', async () =>
 		false,
 	);
 });
+
+it('does not accept a malformed event batch as a setup notification', async () => {
+	const rawBody = JSON.stringify({
+		eventType: 'b2:TestEvent',
+		events: [{ eventType: 'broken' }],
+	});
+	const headers = {
+		'X-Bz-Event-Notification-Signature':
+			'v1=' + createHmac('sha256', secret).update(rawBody).digest('hex'),
+	};
+	expect(
+		await contract.verify(
+			{ headers, rawBody, query: {}, url: 'https://example.org' },
+			secret,
+		),
+	).toBe(false);
+});

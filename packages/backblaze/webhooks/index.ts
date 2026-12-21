@@ -27,6 +27,7 @@ const eventSchema = z
 				.min(1),
 		}),
 		z.object({
+			events: z.never().optional(),
 			eventType: z.literal('b2:TestEvent'),
 			eventId: z.string().optional(),
 		}),
