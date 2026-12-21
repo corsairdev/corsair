@@ -1,0 +1,779 @@
+---
+title: "Backblaze B2 API reference"
+sidebarTitle: "API"
+description: "API reference for the Backblaze B2 plugin in Corsair: every `backblaze.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Buckets
+
+### create
+
+`buckets.create`
+
+Create bucket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.backblaze.api.buckets.create({
+	body: { bucketName: 'example-bucket', bucketType: 'allPrivate' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bucketName: string,
+  bucketType: allPrivate | allPublic
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `string` | Yes | — |
+| `bucketName` | `string \| null` | No | — |
+| `bucketType` | `string \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`buckets.list`
+
+List buckets.
+
+**Risk:** `read`
+
+```ts
+await corsair.backblaze.api.buckets.list({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bucketId?: string,
+  bucketName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  bucketId: string,
+  bucketName?: string | null,
+  bucketType?: string | null,
+  revision?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### notificationRules
+
+`buckets.notificationRules`
+
+Get bucket notification rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.backblaze.api.buckets.notificationRules({ bucketId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `string` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  bucketId: string,
+  eventNotificationRules: JsonValue[]
+}[] | {
+  eventNotificationRules: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### remove
+
+`buckets.remove`
+
+Delete bucket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.backblaze.api.buckets.remove({
+	body: { bucketId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bucketId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `string` | Yes | — |
+| `bucketName` | `string \| null` | No | — |
+| `bucketType` | `string \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`buckets.update`
+
+Update bucket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.backblaze.api.buckets.update({
+	body: { bucketId: 'example', bucketType: 'allPrivate' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bucketId: string,
+  bucketType: allPrivate | allPublic
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `string` | Yes | — |
+| `bucketName` | `string \| null` | No | — |
+| `bucketType` | `string \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Files
+
+### cancelUpload
+
+`files.cancelUpload`
+
+Cancel large file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.backblaze.api.files.cancelUpload({
+	body: { fileId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fileId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string \| null` | Yes | — |
+| `fileName` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `contentLength` | `number \| string \| null` | No | — |
+| `uploadTimestamp` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### copy
+
+`files.copy`
+
+Copy file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.backblaze.api.files.copy({
+	body: { sourceFileId: 'example', fileName: 'example.txt' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceFileId: string,
+  fileName: string,
+  destinationBucketId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string \| null` | Yes | — |
+| `fileName` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `contentLength` | `number \| string \| null` | No | — |
+| `uploadTimestamp` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`files.get`
+
+Get file info.
+
+**Risk:** `read`
+
+```ts
+await corsair.backblaze.api.files.get({ fileId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string \| null` | Yes | — |
+| `fileName` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `contentLength` | `number \| string \| null` | No | — |
+| `uploadTimestamp` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### hide
+
+`files.hide`
+
+Hide file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.backblaze.api.files.hide({
+	body: { bucketId: 'example', fileName: 'example.txt' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bucketId: string,
+  fileName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string \| null` | Yes | — |
+| `fileName` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `contentLength` | `number \| string \| null` | No | — |
+| `uploadTimestamp` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### legalHold
+
+`files.legalHold`
+
+Update file legal hold.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.backblaze.api.files.legalHold({
+	body: { fileName: 'example.txt', fileId: 'example', legalHold: 'on' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fileName: string,
+  fileId: string,
+  legalHold: on | off
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string \| null` | Yes | — |
+| `fileName` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `contentLength` | `number \| string \| null` | No | — |
+| `uploadTimestamp` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`files.list`
+
+List file names.
+
+**Risk:** `read`
+
+```ts
+await corsair.backblaze.api.files.list({ bucketId: 'example', maxFileCount: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `string` | Yes | — |
+| `maxFileCount` | `number` | No | — |
+| `prefix` | `string` | No | — |
+| `startFileName` | `string` | No | — |
+| `delimiter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+| `nextFileName` | `string \| null` | No | — |
+| `nextFileId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  fileId: string | null,
+  fileName: string,
+  action?: string | null,
+  contentLength?: number | string | null,
+  uploadTimestamp?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### parts
+
+`files.parts`
+
+List parts.
+
+**Risk:** `read`
+
+```ts
+await corsair.backblaze.api.files.parts({ fileId: 'example', startPartNumber: 1, maxPartCount: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | — |
+| `startPartNumber` | `number` | No | — |
+| `maxPartCount` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parts` | `object[]` | Yes | — |
+| `nextPartNumber` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parts full type">
+
+```text
+{
+  partNumber: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeVersion
+
+`files.removeVersion`
+
+Delete file version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.backblaze.api.files.removeVersion({
+	body: { fileName: 'example.txt', fileId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fileName: string,
+  fileId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string \| null` | Yes | — |
+| `fileName` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `contentLength` | `number \| string \| null` | No | — |
+| `uploadTimestamp` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### retention
+
+`files.retention`
+
+Update file retention.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.backblaze.api.files.retention({
+	body: {
+		fileName: 'example.txt',
+		fileId: 'example',
+		fileRetention: { mode: 'governance', retainUntilTimestamp: 2000000000000 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fileName: string,
+  fileId: string,
+  fileRetention: {
+    mode: governance | compliance,
+    retainUntilTimestamp: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string \| null` | Yes | — |
+| `fileName` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `contentLength` | `number \| string \| null` | No | — |
+| `uploadTimestamp` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### unfinished
+
+`files.unfinished`
+
+List unfinished large files.
+
+**Risk:** `read`
+
+```ts
+await corsair.backblaze.api.files.unfinished({ bucketId: 'example', maxFileCount: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `string` | Yes | — |
+| `maxFileCount` | `number` | No | — |
+| `prefix` | `string` | No | — |
+| `startFileId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+| `nextFileName` | `string \| null` | No | — |
+| `nextFileId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  fileId: string | null,
+  fileName: string,
+  action?: string | null,
+  contentLength?: number | string | null,
+  uploadTimestamp?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### versions
+
+`files.versions`
+
+List file versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.backblaze.api.files.versions({ bucketId: 'example', maxFileCount: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `string` | Yes | — |
+| `maxFileCount` | `number` | No | — |
+| `prefix` | `string` | No | — |
+| `startFileName` | `string` | No | — |
+| `delimiter` | `string` | No | — |
+| `startFileId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+| `nextFileName` | `string \| null` | No | — |
+| `nextFileId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  fileId: string | null,
+  fileName: string,
+  action?: string | null,
+  contentLength?: number | string | null,
+  uploadTimestamp?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

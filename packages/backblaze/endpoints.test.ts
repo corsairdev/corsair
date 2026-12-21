@@ -25,13 +25,11 @@ const cases: Case[] = JSON.parse(
 );
 const key = randomBytes(24).toString('hex');
 const sessionToken = randomBytes(24).toString('hex');
-const authorize = jest
-	.spyOn(auth, 'authorize')
-	.mockResolvedValue({
-		token: sessionToken,
-		apiUrl: 'https://api001.backblazeb2.com',
-		accountId: 'example-account',
-	});
+const authorize = jest.spyOn(auth, 'authorize').mockResolvedValue({
+	token: sessionToken,
+	apiUrl: 'https://api001.backblazeb2.com',
+	accountId: 'example-account',
+});
 afterAll(() => authorize.mockRestore());
 const plugin = backblaze({
 	key,
