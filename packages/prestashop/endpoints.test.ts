@@ -150,8 +150,6 @@ it('rejects empty success bodies', async () => {
 it.each([
 	'http://shop.example.org',
 	'https://user@shop.example.org',
-	'https://shop.example.org/?q=foo',
-	'https://shop.example.org/#x',
 	'file:///tmp/test',
 ])('refuses unsafe server %s', async (baseUrl) => {
 	const account = createCorsair({
@@ -160,6 +158,43 @@ it.each([
 	await expect(account.api.products.list({ limit: '0,1' })).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
+it('keeps vendor content and customer map keys while removing credential fields', async () => {
+	const c = cases.find((x) => x.id === 'products.list')!;
+	const content = {
+		description: 'sample',
+		request_body: 'request',
+		headers: { title: 'test' },
+		metadata: {
+			token: 'label',
+			'reset-password': 'notify',
+			secret: 'preference',
+		},
+		flags: { passwd: true },
+	};
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), ...content, passwd: key }, 200),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject(content);
+	expect(JSON.stringify(result)).not.toContain(key);
+});
+it.each(['/shop', '/shop/admin123/index.php?tab=1#section'])(
+	'preserves the context of a pasted browser address',
+	async (path) => {
+		const c = cases[0]!;
+		mock.mockResolvedValueOnce(reply(c.response, 200));
+		const account = createCorsair({
+			plugins: [
+				prestashop({ key, baseUrl: 'https://shop.example.org' + path }),
+			],
+		}).prestashop;
+		await account.api.products.list({ limit: '0,1' });
+		expect(String(mock.mock.calls[0]?.[0])).toContain(
+			'https://shop.example.org/shop/',
+		);
+		expect(String(mock.mock.calls[0]?.[0])).not.toMatch(/tab=|#section/);
+	},
+);
 it('runs the Connect read with a temporary stored account', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
@@ -177,4 +212,16 @@ it('runs the Connect read with a temporary stored account', async () => {
 	} finally {
 		cleanup();
 	}
+});
+it('rejects a malformed credential without echoing it', async () => {
+	const bad = key + '\ninvalid';
+	const account = createCorsair({
+		plugins: [prestashop({ key: bad, baseUrl })],
+	}).prestashop;
+	const error = await account.api.products
+		.list({ limit: '0,1' })
+		.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });
