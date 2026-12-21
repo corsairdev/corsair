@@ -108,6 +108,7 @@ export {
 	resolveManagedPricingApiKey,
 	respondToHubDelivery,
 	respondToHubDeliveryFromRequest,
+	runCredentialCheck,
 	type ServerDeliveryAckBody,
 	SIGNED_TUNNEL_REPLAY_WINDOW_MS,
 	type SignedDeliveryHeaders,

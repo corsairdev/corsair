@@ -1,3 +1,4 @@
+import ts from 'typescript';
 import { parse as parseYaml } from 'yaml';
 
 // The `connect:` block of a plugin's plugin-docs.yaml: what its connect form asks for and how a pasted key is tried
@@ -77,19 +78,54 @@ const TEXT = ['label', 'placeholder', 'example', 'needed_for'] as const;
 const isMap = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/**
- * The auth types a plugin's options offer, from each `PickAuth<…>` in its source. Not from comments: the generator's
- * example there made Telegram, which takes a bot token, read as a key or an OAuth app.
- */
+// Read syntax nodes so examples in strings, templates and comments cannot
+// supply credentials or hide a real declaration. No type checker is needed.
 export function offeredAuthTypes(source: string): string[][] {
-	// Strings are matched first and kept, so a '/*' inside one (a URL pattern) doesn't open a comment.
-	const code = source.replace(
-		/("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\*[\s\S]*?\*\/|\/\/.*$/gm,
-		(_, text?: string) => text ?? '',
-	);
-	return [...code.matchAll(/PickAuth<\s*([^>]+?)\s*>/g)].map((match) =>
-		match[1]!.split('|').map((type) => type.trim().replace(/['"]/g, '')),
-	);
+	if (!source.includes('PickAuth')) return [];
+	const file = ts.createSourceFile('index.ts', source, ts.ScriptTarget.Latest);
+	// Resolve import names before walking uses, including type-only imports.
+	const names = new Set(['PickAuth']);
+	for (const statement of file.statements) {
+		if (!ts.isImportDeclaration(statement)) continue;
+		const bindings = statement.importClause?.namedBindings;
+		if (!bindings || !ts.isNamedImports(bindings)) continue;
+		for (const item of bindings.elements) {
+			if (item.propertyName?.text === 'PickAuth') names.add(item.name.text);
+		}
+	}
+	const offered: string[][] = [];
+	function visit(node: ts.Node): void {
+		// Standalone option snippets can parse as expressions with type arguments.
+		if (
+			ts.isTypeReferenceNode(node) ||
+			ts.isExpressionWithTypeArguments(node)
+		) {
+			const name = ts.isTypeReferenceNode(node)
+				? node.typeName
+				: node.expression;
+			const argument = node.typeArguments?.[0];
+			const isPickAuth = ts.isIdentifier(name)
+				? names.has(name.text)
+				: (ts.isQualifiedName(name) && name.right.text === 'PickAuth') ||
+					(ts.isPropertyAccessExpression(name) &&
+						name.name.text === 'PickAuth');
+			if (isPickAuth && argument) {
+				const types = ts.isUnionTypeNode(argument)
+					? argument.types
+					: [argument];
+				offered.push(
+					types.flatMap((t) =>
+						ts.isLiteralTypeNode(t) && ts.isStringLiteral(t.literal)
+							? [t.literal.text]
+							: [],
+					),
+				);
+			}
+		}
+		ts.forEachChild(node, visit);
+	}
+	visit(file);
+	return offered;
 }
 
 /** The sign-ins the catalog can recommend. `managed_pricing` is Corsair's to offer, so a plugin doesn't recommend it. */

@@ -12,7 +12,8 @@ import {
 
 const index = readConnectMethods({
 	oneClick: ['dribbble', 'garmin'],
-	corsairAccount: ['scrapecreators'],
+	corsairAccount: ['scrapecreators', 'pexels'],
+	free: ['pexels'],
 });
 
 describe('readConnectMethods', () => {
@@ -37,6 +38,21 @@ describe('connectMethodFor', () => {
 		// ScrapeCreators takes a key, but runs on Corsair's account with no key at all.
 		assert.equal(
 			connectMethodFor('scrapecreators', ['api_key'], index),
+			'corsair_account',
+		);
+	});
+
+	it('knows an app that costs no credits, and reads a Hub that does not say as paid', () => {
+		assert.equal(
+			connectMethodFor('pexels', ['api_key'], index),
+			'corsair_account_free',
+		);
+		const older = readConnectMethods({
+			oneClick: [],
+			corsairAccount: ['pexels'],
+		});
+		assert.equal(
+			connectMethodFor('pexels', ['api_key'], older),
 			'corsair_account',
 		);
 	});
@@ -93,6 +109,18 @@ describe('copy', () => {
 			permissionsAnswer('corsair_account', 'ScrapeCreators') ?? '',
 			/^No\./,
 		);
+	});
+
+	it('says a free app costs no credits, everywhere it is described', () => {
+		assert.match(connectBadge('corsair_account_free', 'Pexels') ?? '', /free/);
+		for (const text of [
+			connectStep('corsair_account_free', 'Pexels'),
+			permissionsAnswer('corsair_account_free', 'Pexels') ?? '',
+		]) {
+			assert.match(text, /no credits/);
+			assert.doesNotMatch(text, /uses Corsair credits/);
+		}
+		assert.equal(needsNothingFromVendor('corsair_account_free'), true);
 	});
 
 	it("says an own OAuth app isn't one-click and takes time", () => {

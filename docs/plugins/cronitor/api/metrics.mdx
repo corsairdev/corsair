@@ -1,0 +1,107 @@
+---
+title: "Cronitor API: Metrics"
+sidebarTitle: "Metrics"
+description: "Cronitor API reference for Metrics: 2 `cronitor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cronitor API reference](/plugins/cronitor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## aggregates
+
+`metrics.aggregates`
+
+Aggregate monitor counts, durations, uptime and downtime over a time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.cronitor.api.metrics.aggregates({
+	monitor: ['nightly-backup'],
+	field: ['run_count', 'fail_count'],
+	time: '24h',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor` | `string[]` | No | — |
+| `group` | `string[]` | No | — |
+| `tag` | `string[]` | No | — |
+| `type` | `string[]` | No | — |
+| `time` | `string` | No | — |
+| `start` | `number` | No | — |
+| `end` | `number` | No | — |
+| `env` | `string` | No | — |
+| `region` | `string[]` | No | — |
+| `field` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitors` | `Record<string, Record<string, Record<string, number \| string \| null>>>` | Yes | — |
+
+
+
+---
+
+## series
+
+`metrics.series`
+
+Read time series for built-in or custom monitor metrics, or discover metric names.
+
+**Risk:** `read`
+
+```ts
+await corsair.cronitor.api.metrics.series({
+	monitor: ['nightly-backup'],
+	field: ['run_count', 'fail_count'],
+	time: '24h',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor` | `string[]` | No | — |
+| `group` | `string[]` | No | — |
+| `tag` | `string[]` | No | — |
+| `type` | `string[]` | No | — |
+| `time` | `string` | No | — |
+| `start` | `number` | No | — |
+| `end` | `number` | No | — |
+| `env` | `string` | No | — |
+| `region` | `string[]` | No | — |
+| `field` | `string[]` | No | — |
+| `withNulls` | `boolean` | No | — |
+| `metricNames` | `boolean` | No | — |
+| `metric` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  monitors: Record<string, Record<string, Record<string, number | string | null>[]>>
+} | {
+  metric_names: Record<string, Record<string, string[]>>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

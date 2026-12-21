@@ -42,7 +42,7 @@ import { BASE_AUTH_FIELDS } from './types';
 /**
  * Creates getter and setter functions for a list of field names.
  * Each field gets a `get_<field>` and `set_<field>` method that
- * reads/writes from encrypted config storage.
+ * uses the supplied storage callbacks.
  */
 function createFieldAccessors(
 	getDecryptedConfig: () => Promise<Record<string, string>>,
@@ -67,6 +67,34 @@ function createFieldAccessors(
 	}
 
 	return accessors;
+}
+
+/** Each verification owns its fields, including any tokens the plugin sets. */
+export function createMemoryAccountKeyManager<
+	T extends 'api_key' | 'bot_token',
+>(
+	fields: readonly string[],
+	credentials: readonly [string, string][],
+): AccountKeyManagerFor<T> {
+	const values: Record<string, string> = Object.create(null);
+	for (const [field, value] of credentials) values[field] = value;
+	const noDek = async (): Promise<never> => {
+		throw new Error('An in-memory check has no stored data key');
+	};
+	return {
+		...createFieldAccessors(
+			async () => values,
+			async (updates) => {
+				for (const [field, value] of Object.entries(updates)) {
+					if (value === null) delete values[field];
+					else values[field] = value;
+				}
+			},
+			fields,
+		),
+		get_dek: noDek,
+		issue_new_dek: noDek,
+	} as AccountKeyManagerFor<T>;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

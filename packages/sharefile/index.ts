@@ -12,7 +12,11 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import type { SharefileBoundKeySnapshot } from './client';
-import { sharefileBoundKeyMatches, tryGetStoredKey } from './client';
+import {
+	readSharefileCredential,
+	sharefileBoundKeyMatches,
+	tryGetStoredKey,
+} from './client';
 import {
 	sharefileEndpointMeta as generatedEndpointMeta,
 	sharefileEndpointSchemas,
@@ -165,16 +169,13 @@ export function sharefile<const T extends SharefilePluginOptions>(
 					? JSON.stringify({ subscriptionId, accountId, primary, secondary })
 					: '';
 			}
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
-			const selectedKey =
-				storedKey ||
-				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
-			if (!selectedKey) throw new AuthMissingError('sharefile', 'api_key');
+			const selected = await readSharefileCredential(ctx, options);
+			if (!selected.key) throw new AuthMissingError('sharefile', 'api_key');
 			Object.assign(ctx, {
-				[sharefileBoundKeyMatches]: (current: string | undefined) =>
-					current === selectedKey,
-			});
-			return selectedKey;
+				[sharefileBoundKeyMatches]: (key, origin) =>
+					key === selected.key && origin === selected.origin,
+			} satisfies SharefileBoundKeySnapshot);
+			return selected.key;
 		},
 	} satisfies InternalSharefilePlugin;
 }

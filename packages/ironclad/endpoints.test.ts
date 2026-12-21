@@ -271,3 +271,15 @@ it('resolves the stored credential and regional origin independently', async () 
 		testDb.cleanup();
 	}
 });
+
+it('reads the API origin from a key manager without a database', async () => {
+	const request = reply({ page: 0, pageSize: 20, count: 0, list: [] });
+	// The fixture supplies only the two getters a storage-free check can use,
+	// so it cannot satisfy the full key manager type.
+	const keys = {
+		get_api_key: async () => token,
+		get_api_origin: async () => region,
+	} as unknown as IroncladContext['keys'];
+	await find('records.list')({ ...ctx, tenantId: 'check', keys }, {});
+	expect(new URL(String(request.mock.calls[0]?.[0])).origin).toBe(region);
+});

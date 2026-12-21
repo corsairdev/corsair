@@ -1,0 +1,1240 @@
+{
+  "id": "openmeteo",
+  "displayName": "Open-Meteo",
+  "description": "Read commercial Open-Meteo forecasts, historical weather, air quality, marine and river data, climate projections, geocoding and elevation.",
+  "npmPackageName": "@corsair-dev/openmeteo",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 10,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "elevation.get",
+      "paid": true,
+      "args": {
+        "latitude": [52.52],
+        "longitude": [13.41]
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "openmeteo.api.airQuality.forecast",
+      "shortPath": "airQuality.forecast",
+      "description": "Get current and hourly pollutant concentrations, pollen and air quality indexes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "timeformat",
+            "optional": true,
+            "type": "iso8601 | unixtime"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cell_selection",
+            "optional": true,
+            "type": "land | sea | nearest"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "past_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "forecast_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "past_hours",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "forecast_hours",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "current",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "hourly",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "auto | cams_europe | cams_global"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "generationtime_ms",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "utc_offset_seconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone_abbreviation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elevation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "current",
+            "optional": true,
+            "type": "{ time: string | number, interval?: number }"
+          },
+          {
+            "key": "current_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "hourly",
+            "optional": true,
+            "type": "{ time: (string | number)[] }"
+          },
+          {
+            "key": "hourly_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openmeteo.api.climate.projections",
+      "shortPath": "climate.projections",
+      "description": "Compare daily climate projections from CMIP6 models on a Professional or Enterprise plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "temperature_unit",
+            "optional": true,
+            "type": "celsius | fahrenheit"
+          },
+          {
+            "key": "wind_speed_unit",
+            "optional": true,
+            "type": "kmh | ms | mph | kn"
+          },
+          {
+            "key": "precipitation_unit",
+            "optional": true,
+            "type": "mm | inch"
+          },
+          {
+            "key": "timeformat",
+            "optional": true,
+            "type": "iso8601 | unixtime"
+          },
+          {
+            "key": "daily",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "models",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "disable_bias_correction",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "generationtime_ms",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "utc_offset_seconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone_abbreviation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elevation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "daily",
+            "optional": false,
+            "type": "{ time: (string | number)[] }"
+          },
+          {
+            "key": "daily_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openmeteo.api.elevation.get",
+      "shortPath": "elevation.get",
+      "description": "Get terrain elevation in meters for up to 100 paired coordinates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number[]"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elevation",
+            "optional": false,
+            "type": "(number | null)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openmeteo.api.floods.discharge",
+      "shortPath": "floods.discharge",
+      "description": "Read daily river discharge estimates and GloFAS flood forecasts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "timeformat",
+            "optional": true,
+            "type": "iso8601 | unixtime"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cell_selection",
+            "optional": true,
+            "type": "land | sea | nearest"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "past_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "forecast_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "daily",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "ensemble",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "generationtime_ms",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "utc_offset_seconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone_abbreviation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elevation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "daily",
+            "optional": false,
+            "type": "{ time: (string | number)[] }"
+          },
+          {
+            "key": "daily_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openmeteo.api.marine.forecast",
+      "shortPath": "marine.forecast",
+      "description": "Read current sea conditions, hourly waves and daily marine forecasts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "timeformat",
+            "optional": true,
+            "type": "iso8601 | unixtime"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cell_selection",
+            "optional": true,
+            "type": "land | sea | nearest"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "past_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "forecast_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "past_hours",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "forecast_hours",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "current",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "hourly",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "daily",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "length_unit",
+            "optional": true,
+            "type": "metric | imperial"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "generationtime_ms",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "utc_offset_seconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone_abbreviation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elevation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "hourly",
+            "optional": true,
+            "type": "{ time: (string | number)[] }"
+          },
+          {
+            "key": "hourly_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "daily",
+            "optional": true,
+            "type": "{ time: (string | number)[] }"
+          },
+          {
+            "key": "daily_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "current",
+            "optional": true,
+            "type": "{ time: string | number, interval?: number }"
+          },
+          {
+            "key": "current_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openmeteo.api.places.get",
+      "shortPath": "places.get",
+      "description": "Look up a GeoNames location or administrative area by numeric ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "elevation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "feature_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "population",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "postcodes",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "admin1",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "admin2",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "admin3",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "admin4",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "admin1_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "admin2_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "admin3_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "admin4_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openmeteo.api.places.search",
+      "shortPath": "places.search",
+      "description": "Find places by name or postcode with optional country and language filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id: number, name: string, latitude: number, longitude: number, elevation?: number | null, feature_code?: string, country_code?: string, country?: string, country_id?: number, timezone?: string, population?: number, postcodes?: string[], admin1?: string, admin2?: string, admin3?: string, admin4?: string, admin1_id?: number, admin2_id?: number, admin3_id?: number, admin4_id?: number }[]"
+          },
+          {
+            "key": "generationtime_ms",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openmeteo.api.weather.ensemble",
+      "shortPath": "weather.ensemble",
+      "description": "Read ensemble forecasts by model and member on a Professional or Enterprise plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "timeformat",
+            "optional": true,
+            "type": "iso8601 | unixtime"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cell_selection",
+            "optional": true,
+            "type": "land | sea | nearest"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "past_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "forecast_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "temperature_unit",
+            "optional": true,
+            "type": "celsius | fahrenheit"
+          },
+          {
+            "key": "wind_speed_unit",
+            "optional": true,
+            "type": "kmh | ms | mph | kn"
+          },
+          {
+            "key": "precipitation_unit",
+            "optional": true,
+            "type": "mm | inch"
+          },
+          {
+            "key": "hourly",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "models",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "elevation",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "generationtime_ms",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "utc_offset_seconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone_abbreviation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elevation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "hourly",
+            "optional": false,
+            "type": "{ time: (string | number)[] }"
+          },
+          {
+            "key": "hourly_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openmeteo.api.weather.forecast",
+      "shortPath": "weather.forecast",
+      "description": "Get current weather, 15-minute intervals, hourly forecasts and daily aggregates with selectable units.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "timeformat",
+            "optional": true,
+            "type": "iso8601 | unixtime"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cell_selection",
+            "optional": true,
+            "type": "land | sea | nearest"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "past_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "forecast_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "past_hours",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "forecast_hours",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "temperature_unit",
+            "optional": true,
+            "type": "celsius | fahrenheit"
+          },
+          {
+            "key": "wind_speed_unit",
+            "optional": true,
+            "type": "kmh | ms | mph | kn"
+          },
+          {
+            "key": "precipitation_unit",
+            "optional": true,
+            "type": "mm | inch"
+          },
+          {
+            "key": "current",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "hourly",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "daily",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "minutely_15",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "models",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "elevation",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "generationtime_ms",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "utc_offset_seconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone_abbreviation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elevation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "hourly",
+            "optional": true,
+            "type": "{ time: (string | number)[] }"
+          },
+          {
+            "key": "hourly_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "daily",
+            "optional": true,
+            "type": "{ time: (string | number)[] }"
+          },
+          {
+            "key": "daily_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "current",
+            "optional": true,
+            "type": "{ time: string | number, interval?: number }"
+          },
+          {
+            "key": "current_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "minutely_15",
+            "optional": true,
+            "type": "{ time: (string | number)[] }"
+          },
+          {
+            "key": "minutely_15_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openmeteo.api.weather.historical",
+      "shortPath": "weather.historical",
+      "description": "Read historical reanalysis for a date range on a Professional or Enterprise plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "timeformat",
+            "optional": true,
+            "type": "iso8601 | unixtime"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cell_selection",
+            "optional": true,
+            "type": "land | sea | nearest"
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "temperature_unit",
+            "optional": true,
+            "type": "celsius | fahrenheit"
+          },
+          {
+            "key": "wind_speed_unit",
+            "optional": true,
+            "type": "kmh | ms | mph | kn"
+          },
+          {
+            "key": "precipitation_unit",
+            "optional": true,
+            "type": "mm | inch"
+          },
+          {
+            "key": "hourly",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "daily",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "models",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "elevation",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "generationtime_ms",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "utc_offset_seconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone_abbreviation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elevation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "hourly",
+            "optional": true,
+            "type": "{ time: (string | number)[] }"
+          },
+          {
+            "key": "hourly_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "daily",
+            "optional": true,
+            "type": "{ time: (string | number)[] }"
+          },
+          {
+            "key": "daily_units",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

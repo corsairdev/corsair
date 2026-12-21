@@ -94,6 +94,7 @@ export {
 	type BrowserDeliveryMode,
 	SIGNED_TUNNEL_REPLAY_WINDOW_MS,
 } from './contracts/tunnel';
+export { runCredentialCheck } from './credential-check';
 export {
 	type HubDeliveryRequest,
 	type HubDeliveryResult,
