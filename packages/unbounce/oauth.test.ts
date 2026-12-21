@@ -2,7 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { examples } from './examples';
-import { unbounce } from './index';
+import {
+	UnbounceDeletionReceiptError,
+	unbounce,
+	unbounceEndpointInputSchemas,
+	unbounceEndpointOutputSchemas,
+} from './index';
 
 const redirect = 'https://app.example.org/callback';
 const plugin = unbounce({ authType: 'oauth_2', key: randomUUID() });
@@ -20,6 +25,7 @@ async function connect() {
 			database: db,
 			kek: Buffer.alloc(32, 6).toString('base64'),
 			multiTenancy: true,
+			multiAccount: true,
 		});
 		const credentials = app.keys.unbounce;
 		const clientId = randomUUID(),
@@ -34,7 +40,16 @@ async function connect() {
 		await account.keys.issue_new_dek();
 		await account.keys.set_access_token(first);
 		await account.keys.set_refresh_token(refresh);
-		return { account, cleanup, first, clientId, clientSecret, refresh };
+		return {
+			app,
+			db,
+			account,
+			cleanup,
+			first,
+			clientId,
+			clientSecret,
+			refresh,
+		};
 	} catch (e) {
 		cleanup();
 		throw e;
@@ -136,6 +151,156 @@ it('sends owner-only deletion requests with an OAuth token and never replays fai
 					new Headers(init?.headers).get('authorization') === 'Bearer ' + first,
 			),
 		).toBe(true);
+	} finally {
+		cleanup();
+	}
+});
+
+it('uses the same explicit account and the receipt ID to poll a deletion', async () => {
+	const { app, db, first, cleanup } = await connect();
+	try {
+		const row = await db
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.executeTakeFirstOrThrow();
+		await db
+			.insertInto('corsair_accounts')
+			.values({ ...row, id: 'second-login' })
+			.execute();
+		await app
+			.withTenant('team', { accounts: { unbounce: 'second-login' } })
+			.unbounce.keys.set_access_token(randomUUID());
+		const owner = app.withTenant('team', {
+			accounts: { unbounce: row.id },
+		}).unbounce;
+		const pageId = examples['deletions.create'].page_id;
+		const wire = mock()
+			.mockResolvedValueOnce(Response.json(examples['deletions.create']))
+			.mockResolvedValueOnce(Response.json(examples['deletions.get']));
+		const receipt = await owner.api.deletions.create({
+			pageId,
+			lead_ids: ['lead-7'],
+		});
+		const poll = { pageId, requestId: receipt.id };
+		await expect(
+			app.withTenant('team').unbounce.api.deletions.get(poll),
+		).rejects.toMatchObject({ code: 'account_required' });
+		expect(await owner.api.deletions.get(poll)).toEqual(
+			examples['deletions.get'],
+		);
+		expect(
+			wire.mock.calls.map(([url, init]) => [init?.method, String(url)]),
+		).toEqual([
+			[
+				'POST',
+				'https://api.unbounce.com/pages/' + pageId + '/lead_deletion_request',
+			],
+			['GET', examples['deletions.create'].metadata.location],
+		]);
+		expect(
+			wire.mock.calls.every(
+				([, init]) =>
+					new Headers(init?.headers).get('authorization') === 'Bearer ' + first,
+			),
+		).toBe(true);
+	} finally {
+		cleanup();
+	}
+});
+it('only returns deletion IDs accepted by the polling endpoint', () => {
+	const create = unbounceEndpointOutputSchemas['deletions.create'];
+	const get = unbounceEndpointInputSchemas['deletions.get'];
+	for (const id of [7, '', '..', '?query', 'wrong/path', 'abc%2F123']) {
+		expect(create.safeParse({ id, status: 'pending' }).success).toBe(false);
+	}
+	const receipt = create.parse(examples['deletions.create']);
+	expect(get.parse({ pageId: 'sample', requestId: receipt.id }).requestId).toBe(
+		receipt.id,
+	);
+});
+
+it('recovers a polling handle from incomplete receipts without resubmitting', async () => {
+	const { account, cleanup } = await connect();
+	try {
+		const {
+			page_id: pageId,
+			id: requestId,
+			metadata,
+		} = examples['deletions.create'];
+		const wire = mock()
+			.mockResolvedValueOnce(Response.json({ metadata }))
+			.mockResolvedValueOnce(Response.json(examples['deletions.get']))
+			.mockResolvedValueOnce(Response.json({ id: requestId, status: false }))
+			.mockResolvedValueOnce(Response.json(examples['deletions.get']));
+		for (let i = 0; i < 2; i++) {
+			// A rejected promise may contain a non-Error value. Narrow it before reading the polling handle.
+			const error = await account.api.deletions
+				.create({ pageId, lead_ids: ['lead-7'] })
+				.catch((failure: unknown) => failure);
+			if (!(error instanceof UnbounceDeletionReceiptError) || !error.poll)
+				throw new Error('Missing polling handle');
+			expect(error.poll).toEqual({ pageId, requestId });
+			expect(await account.api.deletions.get(error.poll)).toEqual(
+				examples['deletions.get'],
+			);
+		}
+		expect(wire.mock.calls.map(([, init]) => init?.method)).toEqual([
+			'POST',
+			'GET',
+			'POST',
+			'GET',
+		]);
+	} finally {
+		cleanup();
+	}
+});
+
+it('never replays lost deletion requests or suggests an unsafe polling handle', async () => {
+	const { account, cleanup } = await connect();
+	try {
+		const pageId = 'abc-123';
+		const wire = mock()
+			.mockRejectedValueOnce(new Error('connection closed'))
+			.mockResolvedValueOnce(new Response('{'));
+		for (const data of [
+			{
+				metadata: {
+					location:
+						'https://example.org/pages/abc-123/lead_deletion_request/123',
+				},
+			},
+			{
+				metadata: {
+					location:
+						'https://api.unbounce.com/pages/another/lead_deletion_request/123',
+				},
+			},
+			{
+				metadata: {
+					location:
+						'https://api.unbounce.com/pages/abc-123/lead_deletion_request/123?next=other',
+				},
+			},
+			{
+				id: '123',
+				metadata: {
+					location:
+						'https://api.unbounce.com/pages/abc-123/lead_deletion_request/456',
+				},
+			},
+			{ id: '123', page_id: 'other' },
+			{ id: '../123' },
+		])
+			wire.mockResolvedValueOnce(Response.json(data));
+		for (let i = 0; i < 8; i++) {
+			// A rejected promise may contain a non-Error value. Check the error type before using it.
+			const failure = await account.api.deletions
+				.create({ pageId, all_leads: true })
+				.catch((error: unknown) => error);
+			expect(failure).toBeInstanceOf(UnbounceDeletionReceiptError);
+			expect(failure).toMatchObject({ poll: undefined });
+		}
+		expect(wire).toHaveBeenCalledTimes(8);
 	} finally {
 		cleanup();
 	}

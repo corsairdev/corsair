@@ -1,4 +1,5 @@
 import { ApiError } from 'corsair/http';
+import { UnbounceDeletionReceiptError } from './endpoints/deletion-receipt';
 
 export type Request = {
 	method: 'GET' | 'POST' | 'DELETE';
@@ -70,6 +71,8 @@ async function exchange(
 			signal: AbortSignal.timeout(30000),
 		});
 	} catch {
+		if (ownerOnly && method === 'POST')
+			throw new UnbounceDeletionReceiptError();
 		throw new Error(
 			'Unbounce request failed. Check the current state before retrying.',
 		);
@@ -119,6 +122,8 @@ async function exchange(
 		stripPrivateMetadata(parsed);
 		return parsed;
 	} catch {
+		if (ownerOnly && method === 'POST')
+			throw new UnbounceDeletionReceiptError();
 		throw new Error(
 			'Unexpected Unbounce response. Check the current state before retrying.',
 		);

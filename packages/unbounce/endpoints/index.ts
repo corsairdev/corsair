@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Request } from '../client';
 import { send } from '../client';
 import type { UnbounceContext } from '../index';
+import { deletionReceiptError } from './deletion-receipt';
 import {
 	account,
 	accounts,
@@ -37,6 +38,8 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	input: I,
 	output: O,
 	wire: (args: z.output<I>) => Request,
+	// The output parser rejected this payload. Each operation must validate any recoverable fields.
+	invalidOutput?: (args: z.output<I>, response: unknown) => Error,
 ) {
 	const endpoint: CorsairEndpoint<
 		UnbounceContext,
@@ -48,21 +51,22 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			throw new Error(
 				'Invalid Unbounce input (' + parsed.error.issues[0]?.code + ')',
 			);
-		const result = output.safeParse(
-			await send(
-				ctx.key,
-				wire(parsed.data),
-				(ctx as UnbounceContext & { _refreshAuth?: () => Promise<string> })
-					._refreshAuth,
-			),
+		const response = await send(
+			ctx.key,
+			wire(parsed.data),
+			(ctx as UnbounceContext & { _refreshAuth?: () => Promise<string> })
+				._refreshAuth,
 		);
-		if (!result.success)
+		const result = output.safeParse(response);
+		if (!result.success) {
+			if (invalidOutput) throw invalidOutput(parsed.data, response);
 			throw new Error(
 				'Unexpected Unbounce response. ' +
 					(riskLevel === 'read'
 						? 'Check the API version.'
 						: 'Check the account before resubmitting.'),
 			);
+		}
 		return result.data;
 	};
 	return { endpoint, description, riskLevel, input, output };
@@ -227,6 +231,7 @@ export const operations = {
 			ownerOnly: true,
 			body,
 		}),
+		deletionReceiptError,
 	),
 	'deletions.get': operation(
 		'Read the status and result of a lead deletion request',

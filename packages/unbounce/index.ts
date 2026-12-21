@@ -50,6 +50,7 @@ export type UnbouncePlugin<T extends UnbouncePluginOptions> = CorsairPlugin<
 	typeof unbounceAuthConfig
 >;
 
+export { UnbounceDeletionReceiptError } from './endpoints/deletion-receipt';
 export { unbounceEndpointSchemas };
 
 export function unbounce<const T extends UnbouncePluginOptions>(

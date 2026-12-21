@@ -157,7 +157,8 @@ export const lead = resource.extend({
 });
 export const leads = z.looseObject({ metadata: totals, leads: z.array(lead) });
 export const deletion = resource.extend({
-	page_id: scalar.nullish(),
+	id,
+	page_id: id.nullish(),
 	created_by: scalar.nullish(),
 	completed_at: z.string().nullish(),
 	total_leads_deleted: scalar.nullish(),

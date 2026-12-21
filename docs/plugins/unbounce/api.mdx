@@ -140,6 +140,21 @@ await corsair.unbounce.api.deletions.create({
 
 **Input:** `object`
 
+With multiple connections, select the owner’s Corsair account explicitly. Replace `owner-connection` with the saved account reference. Use this example instead of the single-account call above. Submit once and save the polling arguments with that reference.
+
+```ts
+const owner = corsair.withTenant('acme', { accounts: { unbounce: 'owner-connection' } }).unbounce;
+const pageId = '9f01a369-642e-45ce-b342-b2d86746e7c4';
+const receipt = await owner.api.deletions.create({
+  pageId,
+  lead_ids: ['d07de003-6b3d-4603-bea2-3fc84075fc57'],
+});
+const poll = { pageId, requestId: receipt.id };
+const result = await owner.api.deletions.get(poll);
+```
+
+If the response is incomplete, `UnbounceDeletionReceiptError.poll` can supply both IDs. When no ID is available, verify with Unbounce before making another request. A timeout can occur after acceptance.
+
 <AccordionGroup>
 <Accordion title="Input full type">
 
@@ -162,10 +177,10 @@ await corsair.unbounce.api.deletions.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
+| `id` | `string` | Yes | — |
 | `created_at` | `string \| null` | No | — |
 | `metadata` | `object \| null` | No | — |
-| `page_id` | `number \| string \| null` | No | — |
+| `page_id` | `string \| null` | No | — |
 | `created_by` | `number \| string \| null` | No | — |
 | `completed_at` | `string \| null` | No | — |
 | `total_leads_deleted` | `number \| string \| null` | No | — |
@@ -220,16 +235,26 @@ await corsair.unbounce.api.deletions.get({ pageId: '9f01a369-642e-45ce-b342-b2d8
 | `pageId` | `string` | Yes | — |
 | `requestId` | `string` | Yes | — |
 
+When several connections exist, a read needs an explicit account even if a default handled the write. Reuse the original tenant, account reference and page. Pass the receipt’s `id` as `requestId`.
+
+```ts
+const owner = corsair.withTenant('acme', { accounts: { unbounce: 'owner-connection' } }).unbounce;
+const result = await owner.api.deletions.get({
+  pageId: '9f01a369-642e-45ce-b342-b2d86746e7c4',
+  requestId: '97f0351b-2744-4155-9349-552fca447650',
+});
+```
+
 
 
 **Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
+| `id` | `string` | Yes | — |
 | `created_at` | `string \| null` | No | — |
 | `metadata` | `object \| null` | No | — |
-| `page_id` | `number \| string \| null` | No | — |
+| `page_id` | `string \| null` | No | — |
 | `created_by` | `number \| string \| null` | No | — |
 | `completed_at` | `string \| null` | No | — |
 | `total_leads_deleted` | `number \| string \| null` | No | — |
