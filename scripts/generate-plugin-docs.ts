@@ -91,7 +91,10 @@ type PluginDocsFile = {
 	/** Explicit opt-in for public plugins with no credentials or tenant setup. */
 	credentialFree?: boolean;
 	connect?: {
-		fields?: Record<string, { required?: boolean }>;
+		fields?: Record<
+			string,
+			{ required?: boolean; optional?: boolean; needed_for?: string }
+		>;
 		instead_of_key?: string[];
 	};
 	displayName?: string;
@@ -495,14 +498,23 @@ function authTypeCredentialInstructions(
 				[...new Set(keys)].map((key) => '`' + key + '`').join(', ');
 			const alternatives =
 				authType === 'api_key' ? connect?.instead_of_key : undefined;
+			const primary = connect?.fields?.[authType];
+			const usePrimary = !primary?.optional && !primary?.needed_for;
 			const credentials = alternatives?.length
-				? fields([
-						authType,
-						...extra.filter((field) => !alternatives.includes(field)),
-					]) +
-					' or ' +
-					fields([...alternatives, ...extra])
-				: fields([authType, ...extra]);
+				? [
+						usePrimary
+							? fields([
+									authType,
+									...extra.filter((field) => !alternatives.includes(field)),
+								])
+							: '',
+						fields([...alternatives, ...extra]),
+					]
+						.filter(Boolean)
+						.join(' or ')
+				: fields(usePrimary ? [authType, ...extra] : extra);
+			if (!credentials)
+				return `See [API key auth](/concepts/api-key) for connection options. Keep secrets out of shell arguments.`;
 			return `Before the first authenticated call, store the ${title} credentials for the selected tenant and account. Supply ${credentials}. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).`;
 		}
 		default:
@@ -2063,6 +2075,11 @@ export function buildWebhooksMdx(
 	limits: ApiPageLimits = API_PAGE_LIMITS,
 	splitLimits: ApiPageLimits = SPLIT_PAGE_LIMITS,
 ): SplitDocsOutput {
+	// Jira and Jira Service Management recognize overlapping issue events.
+	const route =
+		pluginId === 'jira' || pluginId === 'jiraservicemanagement'
+			? `, { plugin: '${pluginId}' }`
+			: '';
 	const entries = data.webhooks
 		.map((wh) => {
 			const shortPath = wh.path.replace(`${pluginId}.webhooks.`, '');
@@ -2192,7 +2209,7 @@ export async function POST(request: Request) {
     const query = Object.fromEntries(new URL(request.url).searchParams);
     // The raw text, not request.json(): signatures are checked over the exact bytes sent.
     const body = await request.text();
-    const result = await processWebhook(corsair, headers, body, query);
+    const result = await processWebhook(corsair, headers, body, query${route});
     if (!result.plugin) {
         return Response.json({ success: false }, { status: 404 });
     }
@@ -2559,6 +2576,15 @@ export async function generatePluginDocsForEntry(
 		};
 	}
 
+	if (
+		plugin.options?.authType != null &&
+		typeof plugin.options.authType !== 'string'
+	) {
+		return {
+			ok: false,
+			error: 'Invalid authentication method for ' + plugin.id,
+		};
+	}
 	const pluginId = plugin.id;
 	const title =
 		titleArg ??
@@ -2601,7 +2627,7 @@ export async function generatePluginDocsForEntry(
 		docsConfig,
 		docData,
 		authTypes,
-		defaultAuthType ?? plugin.options?.authType,
+		defaultAuthType ?? plugin.options?.authType ?? undefined,
 		hasGetCredentials,
 	);
 	if (problem) configErrors.push(problem);

@@ -222,3 +222,48 @@ for (const skipMain of [false, true]) {
 		},
 	);
 }
+
+test('Jira handlers select the intended receiver without bypassing verification', () => {
+	for (const pluginId of ['jira', 'jiraservicemanagement']) {
+		const page = buildWebhooksMdx(pluginId, pluginId, {
+			...data,
+			pluginId,
+			webhooks: [
+				{
+					path: pluginId + '.webhooks.issues.created',
+					payload: { kind: 'object', fields: [] },
+					usageExample: '',
+				},
+			],
+		}).index;
+		assert.ok(
+			page.includes(
+				"processWebhook(corsair, headers, body, query, { plugin: '" +
+					pluginId +
+					"' })",
+			),
+		);
+		assert.doesNotMatch(page, /hubVerified/);
+	}
+});
+test('setup excludes optional primary keys, including when there is an alternative', () => {
+	const render = (
+		fields: Record<string, { optional?: boolean; required?: boolean }>,
+		instead_of_key?: string[],
+	) =>
+		buildMainMdx({
+			...options,
+			docsConfig: { connect: { fields, instead_of_key } },
+		});
+	const fields = {
+		api_key: { optional: true },
+		client_id: { required: true },
+		client_secret: { required: true },
+	};
+	assert.match(render(fields), /Supply `client_id`, `client_secret`\./);
+	assert.match(
+		render(fields, ['client_id', 'client_secret']),
+		/Supply `client_id`, `client_secret`\./,
+	);
+	assert.doesNotMatch(render({ api_key: { optional: true } }), /Supply /);
+});
