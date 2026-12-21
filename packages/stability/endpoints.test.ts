@@ -118,11 +118,17 @@ const examples: Partial<Record<Id, unknown[]>> = JSON.parse(
 	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
 );
 for (const [id, samples] of Object.entries(examples)) {
-	it('accepts the published examples for ' + id, () => {
-		for (const data of samples)
+	it('accepts the published examples for ' + id, async () => {
+		for (const data of samples) {
+			const c = cases.find((c) => c.id === id)!;
+			mock.mockResolvedValueOnce(Response.json(data));
+
+			const result = await call(c.id, c.args);
+			expect(result).toBeDefined();
 			expect(endpointSchemas[id as Id].output.safeParse(data).success).toBe(
 				true,
 			);
+		}
 	});
 }
 
@@ -173,7 +179,7 @@ it('rejects empty success bodies and malformed input before a second request', a
 it('rejects invalid path segments before sending credentials', async () => {
 	const c = cases.find((c) => routes[c.id].path.includes('{'))!;
 	const name = routes[c.id].path.match(/\{(\w+)\}/)![1]!;
-	for (const value of ['..', '%2f', '?x', 'a/b', '#fragment', ''])
+	for (const value of ['..', '.', 'a/b', 'a\\b', 'a\u007f', ''])
 		await expect(call(c.id, { ...c.args, [name]: value })).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
@@ -206,6 +212,35 @@ it('preserves the pending audio receipt', async () => {
 		status: 'in-progress',
 	});
 });
+it('accepts a healthy model before profiling or training', async () => {
+	const c = cases.find((c) => c.id === 'models.get')!;
+	const wire = {
+		...(c.response as object),
+		error: null,
+		profile: null,
+		training_run: null,
+	};
+	mock.mockResolvedValueOnce(Response.json(wire));
+	expect(await call(c.id, c.args)).toMatchObject({
+		error: null,
+		profile: null,
+		training_run: null,
+	});
+});
+it('accepts supported audio lengths and full Signature Model strength', () => {
+	const audio = Buffer.alloc(18100000).toString('base64');
+	expect(
+		endpointSchemas['audio2.transform'].input.safeParse({
+			body: { prompt: 'Birds', audio },
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['audio.generate'].input.safeParse({
+			body: { prompt: 'Birds', fine_tunes: [{ id: 'model', strength: 2 }] },
+		}).success,
+	).toBe(true);
+});
+
 it.each(['123', '!!!'])(
 	'keeps %s credentials out of errors',
 	async (secret) => {
@@ -220,3 +255,51 @@ it.each(['123', '!!!'])(
 		expect(String(e)).not.toContain(secret);
 	},
 );
+
+it.each([200, 201, 202, 204])(
+	'accepts empty HTTP %i for a documented no-content operation',
+	async (status) => {
+		const c = cases.find((x) => x.id === 'models.remove')!;
+		mock.mockResolvedValueOnce(new Response(null, { status }));
+		expect(await call(c.id, c.args)).toBeNull();
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+it('encodes reserved characters exactly once in a path identifier', async () => {
+	const c = cases.find((x) => x.id === 'audio.result')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, id: 'x#?%' });
+	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
+});
+it('refuses non-printable keys without echoing the value', async () => {
+	const invalid = key + '\ninvalid';
+	const client = createCorsair({
+		plugins: [stability({ key: invalid })],
+	}).stability;
+	const error = await client.api.user.balance({}).catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('preserves customer map keys and content but strips credential fields', async () => {
+	const c = cases.find((x) => x.id === 'user.balance')!;
+	const metadata = { password: 'label', api_key: 'column', token: 'name' };
+	const payload = {
+		...(c.response as object),
+		metadata,
+		details: {
+			api_key: key,
+			body: 'content',
+			has_password: true,
+			headers: { count: 1 },
+		},
+	};
+	mock.mockResolvedValueOnce(Response.json(payload));
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		metadata,
+		details: { body: 'content', has_password: true, headers: { count: 1 } },
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
+});

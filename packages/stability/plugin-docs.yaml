@@ -1,6 +1,6 @@
 displayName: Stability AI
 domain: stability.ai
-description: Generate, transform and inpaint audio with Stable Audio. Track results and manage trained Signature Models.
+description: Generate and transform audio and manage the full Stable Audio Signature Model workflow.
 category: ai
 readmeAuthLine: API key from the Stability AI developer platform.
 recommendedAuth: api_key
@@ -12,10 +12,13 @@ connect:
   check:
     op: user.balance
     args: {}
-overviewNote: 'Copy your API key from the Stability AI developer platform. Check user.balance for available credits. Audio
-  3 returns a job ID. Poll audio.result with that ID for up to 24 hours. Audio 2 returns base64 audio directly. For transformations,
-  supply a base64 WAV recording you have permission to use. Generations and training spend credits. Verify job status before
-  retrying a failed request.
+overviewNote: 'Copy your API key from the Stability AI developer platform. Check user.balance for available credits. Audio 3 returns
+  a job ID. Poll audio.result with that ID for up to 24 hours. Audio 2 returns base64 audio directly. For transformations, supply a
+  base64 WAV recording you have permission to use. Generations and training spend credits. Verify job status before retrying a failed
+  request. Model creation requires the owner to explicitly accept the terms. Request upload URLs with filename and size_bytes, PUT the
+  exact bytes with the returned headers, then profile the complete file list. Reusing a filename replaces it. Profiling replaces the
+  training set. Poll models.get for results. The image and 3D endpoints retired on December 10, 2026. Audio examples read an original
+  track.wav in Node.js. Keep the complete multipart request within 50 MB for Audio 2 or 100 MB for Audio 3.
 
 
   See the [Stability AI API reference](https://docs.stability.ai/api-reference).'
@@ -57,36 +60,45 @@ apiExamples:
       id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
       body: {}
   audio2.transform:
-    args:
-      body:
-        prompt: Acoustic guitar and rain
-        output_format: wav
-        audio: UklGRg==
+    call: '{"body":{"prompt":"Acoustic guitar and rain","output_format":"wav","audio":await (await import(''node:fs/promises'')).readFile(''track.wav'',
+      ''base64'')}}'
   audio2.inpaint:
-    args:
-      body:
-        prompt: Acoustic guitar and rain
-        output_format: wav
-        audio: UklGRg==
+    call: '{"body":{"prompt":"Acoustic guitar and rain","output_format":"wav","audio":await (await import(''node:fs/promises'')).readFile(''track.wav'',
+      ''base64'')}}'
   audio2.generate:
     args:
       body:
         prompt: Acoustic guitar and rain
         output_format: wav
   audio.transform:
-    args:
-      body:
-        prompt: Acoustic guitar and rain
-        output_format: wav
-        audio: UklGRg==
+    call: '{"body":{"prompt":"Acoustic guitar and rain","output_format":"wav","audio":await (await import(''node:fs/promises'')).readFile(''track.wav'',
+      ''base64'')}}'
   audio.inpaint:
-    args:
-      body:
-        prompt: Acoustic guitar and rain
-        output_format: wav
-        audio: UklGRg==
+    call: '{"body":{"prompt":"Acoustic guitar and rain","output_format":"wav","audio":await (await import(''node:fs/promises'')).readFile(''track.wav'',
+      ''base64'')}}'
   audio.generate:
     args:
       body:
         prompt: Acoustic guitar and rain
         output_format: wav
+  models.create:
+    args:
+      body:
+        name: example
+        base_model: stable-audio-3
+        sample_prompts:
+        - example
+        accept_terms: true
+  models.uploadUrls:
+    args:
+      id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+      body:
+        files:
+        - filename: track.wav
+          size_bytes: 1
+  models.profile:
+    args:
+      id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+      body:
+        files:
+        - filename: track.wav

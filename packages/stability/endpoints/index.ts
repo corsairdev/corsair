@@ -65,6 +65,9 @@ export const endpoints = {
 		list: operation('models.list'),
 		train: operation('models.train'),
 		update: operation('models.update'),
+		create: operation('models.create'),
+		uploadUrls: operation('models.uploadUrls'),
+		profile: operation('models.profile'),
 	},
 	audio2: {
 		transform: operation('audio2.transform'),

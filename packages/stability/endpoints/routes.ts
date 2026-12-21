@@ -111,4 +111,25 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
+	'models.create': {
+		method: 'POST',
+		path: '/v2/fine-tuning',
+		description: 'Create a Signature Model',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'models.uploadUrls': {
+		method: 'POST',
+		path: '/v2/fine-tuning/{id}/uploads',
+		description: 'Get upload URLs for training data',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'models.profile': {
+		method: 'POST',
+		path: '/v2/fine-tuning/{id}/profile',
+		description: 'Profile the dataset',
+		riskLevel: 'destructive',
+		empty: false,
+	},
 } as const;

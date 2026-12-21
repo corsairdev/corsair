@@ -72,9 +72,7 @@ Start an asynchronous inpaint generation
 **Risk:** `destructive`
 
 ```ts
-await corsair.stability.api.audio.inpaint({
-	body: { prompt: 'Acoustic guitar and rain', output_format: 'wav', audio: 'UklGRg==' },
-});
+await corsair.stability.api.audio.inpaint({"body":{"prompt":"Acoustic guitar and rain","output_format":"wav","audio":await (await import('node:fs/promises')).readFile('track.wav', 'base64')}});
 ```
 
 **Input**
@@ -169,9 +167,7 @@ Start an asynchronous audio-to-audio generation
 **Risk:** `destructive`
 
 ```ts
-await corsair.stability.api.audio.transform({
-	body: { prompt: 'Acoustic guitar and rain', output_format: 'wav', audio: 'UklGRg==' },
-});
+await corsair.stability.api.audio.transform({"body":{"prompt":"Acoustic guitar and rain","output_format":"wav","audio":await (await import('node:fs/promises')).readFile('track.wav', 'base64')}});
 ```
 
 **Input**
@@ -277,9 +273,7 @@ Run a synchronous inpaint generation
 **Risk:** `destructive`
 
 ```ts
-await corsair.stability.api.audio2.inpaint({
-	body: { prompt: 'Acoustic guitar and rain', output_format: 'wav', audio: 'UklGRg==' },
-});
+await corsair.stability.api.audio2.inpaint({"body":{"prompt":"Acoustic guitar and rain","output_format":"wav","audio":await (await import('node:fs/promises')).readFile('track.wav', 'base64')}});
 ```
 
 **Input**
@@ -329,9 +323,7 @@ Run a synchronous audio-to-audio generation
 **Risk:** `destructive`
 
 ```ts
-await corsair.stability.api.audio2.transform({
-	body: { prompt: 'Acoustic guitar and rain', output_format: 'wav', audio: 'UklGRg==' },
-});
+await corsair.stability.api.audio2.transform({"body":{"prompt":"Acoustic guitar and rain","output_format":"wav","audio":await (await import('node:fs/promises')).readFile('track.wav', 'base64')}});
 ```
 
 **Input**
@@ -405,7 +397,7 @@ await corsair.stability.api.models.cancel({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd
 | `status` | `string` | Yes | — |
 | `profile_status` | `string \| null` | Yes | — |
 | `progress` | `object \| null` | Yes | — |
-| `error` | `object` | Yes | — |
+| `error` | `object \| null` | Yes | — |
 | `base_model` | `string` | Yes | — |
 | `metadata` | `Record<string, any>` | Yes | — |
 | `selected_checkpoint_id` | `string \| null` | Yes | — |
@@ -413,8 +405,8 @@ await corsair.stability.api.models.cancel({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd
 | `created_at` | `string` | Yes | — |
 | `updated_at` | `string` | Yes | — |
 | `sample_prompts` | `string[]` | Yes | — |
-| `profile` | `object` | Yes | — |
-| `training_run` | `object` | Yes | — |
+| `profile` | `object \| null` | Yes | — |
+| `training_run` | `object \| null` | Yes | — |
 | `checkpoints` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -434,7 +426,7 @@ await corsair.stability.api.models.cancel({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd
 {
   code: string,
   message: string
-}
+} | null
 ```
 </Accordion>
 
@@ -456,7 +448,7 @@ await corsair.stability.api.models.cancel({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd
     code: string,
     message: string
   }[]
-}
+} | null
 ```
 </Accordion>
 
@@ -467,7 +459,148 @@ await corsair.stability.api.models.cancel({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd
   queued_at: string,
   started_at: string | null,
   ended_at: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkpoints full type">
+
+```text
+{
+  id: string,
+  number: number | string,
+  created_at: string,
+  samples: {
+    prompt: string,
+    url: string,
+    content_type: string,
+    url_expires_at: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`models.create`
+
+Create a Signature Model
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stability.api.models.create({
+	body: {
+		name: 'example',
+		base_model: 'stable-audio-3',
+		sample_prompts: ['example'],
+		accept_terms: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  base_model: stable-audio-3,
+  sample_prompts: string[],
+  accept_terms: true,
+  metadata?: Record<string, any>
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `profile_status` | `string \| null` | Yes | — |
+| `progress` | `object \| null` | Yes | — |
+| `error` | `object \| null` | Yes | — |
+| `base_model` | `string` | Yes | — |
+| `metadata` | `Record<string, any>` | Yes | — |
+| `selected_checkpoint_id` | `string \| null` | Yes | — |
+| `expires_at` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `sample_prompts` | `string[]` | Yes | — |
+| `profile` | `object \| null` | Yes | — |
+| `training_run` | `object \| null` | Yes | — |
+| `checkpoints` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+  checkpoints_completed: number | string,
+  checkpoints_total: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  status: string,
+  profiled_at: string | null,
+  summary: {
+    file_count: number | string,
+    total_duration_seconds: number | string
+  } | null,
+  issues: {
+    code: string,
+    message: string
+  }[],
+  warnings: {
+    code: string,
+    message: string
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="training_run full type">
+
+```text
+{
+  queued_at: string,
+  started_at: string | null,
+  ended_at: string | null
+} | null
 ```
 </Accordion>
 
@@ -538,7 +671,7 @@ await corsair.stability.api.models.finalize({
 | `status` | `string` | Yes | — |
 | `profile_status` | `string \| null` | Yes | — |
 | `progress` | `object \| null` | Yes | — |
-| `error` | `object` | Yes | — |
+| `error` | `object \| null` | Yes | — |
 | `base_model` | `string` | Yes | — |
 | `metadata` | `Record<string, any>` | Yes | — |
 | `selected_checkpoint_id` | `string \| null` | Yes | — |
@@ -546,8 +679,8 @@ await corsair.stability.api.models.finalize({
 | `created_at` | `string` | Yes | — |
 | `updated_at` | `string` | Yes | — |
 | `sample_prompts` | `string[]` | Yes | — |
-| `profile` | `object` | Yes | — |
-| `training_run` | `object` | Yes | — |
+| `profile` | `object \| null` | Yes | — |
+| `training_run` | `object \| null` | Yes | — |
 | `checkpoints` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -567,7 +700,7 @@ await corsair.stability.api.models.finalize({
 {
   code: string,
   message: string
-}
+} | null
 ```
 </Accordion>
 
@@ -589,7 +722,7 @@ await corsair.stability.api.models.finalize({
     code: string,
     message: string
   }[]
-}
+} | null
 ```
 </Accordion>
 
@@ -600,7 +733,7 @@ await corsair.stability.api.models.finalize({
   queued_at: string,
   started_at: string | null,
   ended_at: string | null
-}
+} | null
 ```
 </Accordion>
 
@@ -656,7 +789,7 @@ await corsair.stability.api.models.get({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2be
 | `status` | `string` | Yes | — |
 | `profile_status` | `string \| null` | Yes | — |
 | `progress` | `object \| null` | Yes | — |
-| `error` | `object` | Yes | — |
+| `error` | `object \| null` | Yes | — |
 | `base_model` | `string` | Yes | — |
 | `metadata` | `Record<string, any>` | Yes | — |
 | `selected_checkpoint_id` | `string \| null` | Yes | — |
@@ -664,8 +797,8 @@ await corsair.stability.api.models.get({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2be
 | `created_at` | `string` | Yes | — |
 | `updated_at` | `string` | Yes | — |
 | `sample_prompts` | `string[]` | Yes | — |
-| `profile` | `object` | Yes | — |
-| `training_run` | `object` | Yes | — |
+| `profile` | `object \| null` | Yes | — |
+| `training_run` | `object \| null` | Yes | — |
 | `checkpoints` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -685,7 +818,7 @@ await corsair.stability.api.models.get({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2be
 {
   code: string,
   message: string
-}
+} | null
 ```
 </Accordion>
 
@@ -707,7 +840,7 @@ await corsair.stability.api.models.get({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2be
     code: string,
     message: string
   }[]
-}
+} | null
 ```
 </Accordion>
 
@@ -718,7 +851,7 @@ await corsair.stability.api.models.get({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2be
   queued_at: string,
   started_at: string | null,
   ended_at: string | null
-}
+} | null
 ```
 </Accordion>
 
@@ -791,13 +924,151 @@ await corsair.stability.api.models.list({ limit: 1 });
   error: {
     code: string,
     message: string
-  },
+  } | null,
   base_model: string,
   metadata: Record<string, any>,
   selected_checkpoint_id: string | null,
   expires_at: string | null,
   created_at: string,
   updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### profile
+
+`models.profile`
+
+Profile the dataset
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stability.api.models.profile({
+	id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5',
+	body: {
+		files: [{ filename: 'track.wav' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  files: {
+    filename: string,
+    caption?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `profile_status` | `string \| null` | Yes | — |
+| `progress` | `object \| null` | Yes | — |
+| `error` | `object \| null` | Yes | — |
+| `base_model` | `string` | Yes | — |
+| `metadata` | `Record<string, any>` | Yes | — |
+| `selected_checkpoint_id` | `string \| null` | Yes | — |
+| `expires_at` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `sample_prompts` | `string[]` | Yes | — |
+| `profile` | `object \| null` | Yes | — |
+| `training_run` | `object \| null` | Yes | — |
+| `checkpoints` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+  checkpoints_completed: number | string,
+  checkpoints_total: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  status: string,
+  profiled_at: string | null,
+  summary: {
+    file_count: number | string,
+    total_duration_seconds: number | string
+  } | null,
+  issues: {
+    code: string,
+    message: string
+  }[],
+  warnings: {
+    code: string,
+    message: string
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="training_run full type">
+
+```text
+{
+  queued_at: string,
+  started_at: string | null,
+  ended_at: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkpoints full type">
+
+```text
+{
+  id: string,
+  number: number | string,
+  created_at: string,
+  samples: {
+    prompt: string,
+    url: string,
+    content_type: string,
+    url_expires_at: string
+  }[]
 }[]
 ```
 </Accordion>
@@ -862,7 +1133,7 @@ await corsair.stability.api.models.train({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2
 | `status` | `string` | Yes | — |
 | `profile_status` | `string \| null` | Yes | — |
 | `progress` | `object \| null` | Yes | — |
-| `error` | `object` | Yes | — |
+| `error` | `object \| null` | Yes | — |
 | `base_model` | `string` | Yes | — |
 | `metadata` | `Record<string, any>` | Yes | — |
 | `selected_checkpoint_id` | `string \| null` | Yes | — |
@@ -870,8 +1141,8 @@ await corsair.stability.api.models.train({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2
 | `created_at` | `string` | Yes | — |
 | `updated_at` | `string` | Yes | — |
 | `sample_prompts` | `string[]` | Yes | — |
-| `profile` | `object` | Yes | — |
-| `training_run` | `object` | Yes | — |
+| `profile` | `object \| null` | Yes | — |
+| `training_run` | `object \| null` | Yes | — |
 | `checkpoints` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -891,7 +1162,7 @@ await corsair.stability.api.models.train({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2
 {
   code: string,
   message: string
-}
+} | null
 ```
 </Accordion>
 
@@ -913,7 +1184,7 @@ await corsair.stability.api.models.train({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2
     code: string,
     message: string
   }[]
-}
+} | null
 ```
 </Accordion>
 
@@ -924,7 +1195,7 @@ await corsair.stability.api.models.train({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2
   queued_at: string,
   started_at: string | null,
   ended_at: string | null
-}
+} | null
 ```
 </Accordion>
 
@@ -998,7 +1269,7 @@ await corsair.stability.api.models.update({
 | `status` | `string` | Yes | — |
 | `profile_status` | `string \| null` | Yes | — |
 | `progress` | `object \| null` | Yes | — |
-| `error` | `object` | Yes | — |
+| `error` | `object \| null` | Yes | — |
 | `base_model` | `string` | Yes | — |
 | `metadata` | `Record<string, any>` | Yes | — |
 | `selected_checkpoint_id` | `string \| null` | Yes | — |
@@ -1006,8 +1277,8 @@ await corsair.stability.api.models.update({
 | `created_at` | `string` | Yes | — |
 | `updated_at` | `string` | Yes | — |
 | `sample_prompts` | `string[]` | Yes | — |
-| `profile` | `object` | Yes | — |
-| `training_run` | `object` | Yes | — |
+| `profile` | `object \| null` | Yes | — |
+| `training_run` | `object \| null` | Yes | — |
 | `checkpoints` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -1027,7 +1298,7 @@ await corsair.stability.api.models.update({
 {
   code: string,
   message: string
-}
+} | null
 ```
 </Accordion>
 
@@ -1049,7 +1320,7 @@ await corsair.stability.api.models.update({
     code: string,
     message: string
   }[]
-}
+} | null
 ```
 </Accordion>
 
@@ -1060,7 +1331,7 @@ await corsair.stability.api.models.update({
   queued_at: string,
   started_at: string | null,
   ended_at: string | null
-}
+} | null
 ```
 </Accordion>
 
@@ -1077,6 +1348,70 @@ await corsair.stability.api.models.update({
     content_type: string,
     url_expires_at: string
   }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### uploadUrls
+
+`models.uploadUrls`
+
+Get upload URLs for training data
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stability.api.models.uploadUrls({
+	id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5',
+	body: {
+		files: [{ filename: 'track.wav', size_bytes: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  files: {
+    filename: string,
+    size_bytes: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="uploads full type">
+
+```text
+{
+  filename: string,
+  method: string,
+  url: string,
+  url_expires_at: string
 }[]
 ```
 </Accordion>

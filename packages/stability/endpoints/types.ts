@@ -6,7 +6,9 @@ const pathId = z
 	.trim()
 	.min(1)
 	.max(512)
-	.refine((s) => s !== '.' && s !== '..' && !/[\\/?#%\u0000-\u001f]/.test(s));
+	.refine(
+		(s) => s !== '.' && s !== '..' && !/[\\/\u0000-\u001f\u007f]/.test(s),
+	);
 const numeric = z.union([
 	z.number(),
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
@@ -17,6 +19,13 @@ const audio = z.looseObject({
 	finish_reason: z.string(),
 	seed: numeric.nullish(),
 });
+const recording = (max: number) =>
+	z
+		.string()
+		.min(4)
+		.max(4 * Math.ceil(max / 3))
+		.base64()
+		.refine((value) => Buffer.byteLength(value, 'base64') <= max);
 
 export const stabilityEndpointInputSchemas = {
 	'user.balance': z.strictObject({}),
@@ -56,11 +65,7 @@ export const stabilityEndpointInputSchemas = {
 			cfg_scale: z.number().min(1).max(25).optional(),
 			model: z.enum(['stable-audio-2.5', 'stable-audio-2']).optional(),
 			output_format: z.enum(['mp3', 'wav']).optional(),
-			audio: z
-				.string()
-				.min(4)
-				.max(24000000)
-				.regex(/^[a-zA-Z0-9+/]+={0,2}$/),
+			audio: recording(50000000),
 			strength: z.number().min(0).max(1).optional(),
 		}),
 	}),
@@ -71,11 +76,7 @@ export const stabilityEndpointInputSchemas = {
 			seed: z.number().min(0).max(4294967294).optional(),
 			steps: z.number().int().min(4).max(8).optional(),
 			output_format: z.enum(['mp3', 'wav']).optional(),
-			audio: z
-				.string()
-				.min(4)
-				.max(24000000)
-				.regex(/^[a-zA-Z0-9+/]+={0,2}$/),
+			audio: recording(50000000),
 			mask_start: z.number().min(0).max(190).optional(),
 			mask_end: z.number().min(0).max(190).optional(),
 		}),
@@ -105,17 +106,13 @@ export const stabilityEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						id: pathId,
-						strength: z.number().min(0).max(1).optional(),
+						strength: z.number().min(0).max(2).optional(),
 					}),
 				)
 				.min(1)
 				.max(14)
 				.optional(),
-			audio: z
-				.string()
-				.min(4)
-				.max(24000000)
-				.regex(/^[a-zA-Z0-9+/]+={0,2}$/),
+			audio: recording(100000000),
 		}),
 	}),
 	'audio.inpaint': z.strictObject({
@@ -133,17 +130,13 @@ export const stabilityEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						id: pathId,
-						strength: z.number().min(0).max(1).optional(),
+						strength: z.number().min(0).max(2).optional(),
 					}),
 				)
 				.min(1)
 				.max(14)
 				.optional(),
-			audio: z
-				.string()
-				.min(4)
-				.max(24000000)
-				.regex(/^[a-zA-Z0-9+/]+={0,2}$/),
+			audio: recording(100000000),
 		}),
 	}),
 	'audio.generate': z.strictObject({
@@ -159,12 +152,48 @@ export const stabilityEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						id: pathId,
-						strength: z.number().min(0).max(1).optional(),
+						strength: z.number().min(0).max(2).optional(),
 					}),
 				)
 				.min(1)
 				.max(14)
 				.optional(),
+		}),
+	}),
+	'models.create': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			description: z.string().min(1).optional(),
+			base_model: z.enum(['stable-audio-3']),
+			sample_prompts: z.array(z.string().min(1)).min(1),
+			accept_terms: z.literal(true),
+			metadata: z.record(z.string(), z.unknown()).optional(),
+		}),
+	}),
+	'models.uploadUrls': z.strictObject({
+		id: pathId,
+		body: z.strictObject({
+			files: z
+				.array(
+					z.strictObject({
+						filename: z.string().min(1),
+						size_bytes: z.number().int().min(1).max(157286400),
+					}),
+				)
+				.min(1),
+		}),
+	}),
+	'models.profile': z.strictObject({
+		id: pathId,
+		body: z.strictObject({
+			files: z
+				.array(
+					z.strictObject({
+						filename: z.string().min(1),
+						caption: z.string().min(1).optional(),
+					}),
+				)
+				.min(1),
 		}),
 	}),
 };
@@ -199,7 +228,7 @@ export const stabilityEndpointOutputSchemas = {
 				checkpoints_total: numeric,
 			})
 			.nullable(),
-		error: z.looseObject({ code: z.string(), message: z.string() }),
+		error: z.looseObject({ code: z.string(), message: z.string() }).nullable(),
 		base_model: z.string(),
 		metadata: z.record(z.string(), z.unknown()),
 		selected_checkpoint_id: z.string().nullable(),
@@ -207,22 +236,28 @@ export const stabilityEndpointOutputSchemas = {
 		created_at: z.string(),
 		updated_at: z.string(),
 		sample_prompts: z.array(z.string()),
-		profile: z.looseObject({
-			status: z.string(),
-			profiled_at: z.string().nullable(),
-			summary: z
-				.looseObject({ file_count: numeric, total_duration_seconds: numeric })
-				.nullable(),
-			issues: z.array(z.looseObject({ code: z.string(), message: z.string() })),
-			warnings: z.array(
-				z.looseObject({ code: z.string(), message: z.string() }),
-			),
-		}),
-		training_run: z.looseObject({
-			queued_at: z.string(),
-			started_at: z.string().nullable(),
-			ended_at: z.string().nullable(),
-		}),
+		profile: z
+			.looseObject({
+				status: z.string(),
+				profiled_at: z.string().nullable(),
+				summary: z
+					.looseObject({ file_count: numeric, total_duration_seconds: numeric })
+					.nullable(),
+				issues: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+				warnings: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+			})
+			.nullable(),
+		training_run: z
+			.looseObject({
+				queued_at: z.string(),
+				started_at: z.string().nullable(),
+				ended_at: z.string().nullable(),
+			})
+			.nullable(),
 		checkpoints: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -252,7 +287,7 @@ export const stabilityEndpointOutputSchemas = {
 				checkpoints_total: numeric,
 			})
 			.nullable(),
-		error: z.looseObject({ code: z.string(), message: z.string() }),
+		error: z.looseObject({ code: z.string(), message: z.string() }).nullable(),
 		base_model: z.string(),
 		metadata: z.record(z.string(), z.unknown()),
 		selected_checkpoint_id: z.string().nullable(),
@@ -260,22 +295,28 @@ export const stabilityEndpointOutputSchemas = {
 		created_at: z.string(),
 		updated_at: z.string(),
 		sample_prompts: z.array(z.string()),
-		profile: z.looseObject({
-			status: z.string(),
-			profiled_at: z.string().nullable(),
-			summary: z
-				.looseObject({ file_count: numeric, total_duration_seconds: numeric })
-				.nullable(),
-			issues: z.array(z.looseObject({ code: z.string(), message: z.string() })),
-			warnings: z.array(
-				z.looseObject({ code: z.string(), message: z.string() }),
-			),
-		}),
-		training_run: z.looseObject({
-			queued_at: z.string(),
-			started_at: z.string().nullable(),
-			ended_at: z.string().nullable(),
-		}),
+		profile: z
+			.looseObject({
+				status: z.string(),
+				profiled_at: z.string().nullable(),
+				summary: z
+					.looseObject({ file_count: numeric, total_duration_seconds: numeric })
+					.nullable(),
+				issues: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+				warnings: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+			})
+			.nullable(),
+		training_run: z
+			.looseObject({
+				queued_at: z.string(),
+				started_at: z.string().nullable(),
+				ended_at: z.string().nullable(),
+			})
+			.nullable(),
 		checkpoints: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -304,7 +345,7 @@ export const stabilityEndpointOutputSchemas = {
 				checkpoints_total: numeric,
 			})
 			.nullable(),
-		error: z.looseObject({ code: z.string(), message: z.string() }),
+		error: z.looseObject({ code: z.string(), message: z.string() }).nullable(),
 		base_model: z.string(),
 		metadata: z.record(z.string(), z.unknown()),
 		selected_checkpoint_id: z.string().nullable(),
@@ -312,22 +353,28 @@ export const stabilityEndpointOutputSchemas = {
 		created_at: z.string(),
 		updated_at: z.string(),
 		sample_prompts: z.array(z.string()),
-		profile: z.looseObject({
-			status: z.string(),
-			profiled_at: z.string().nullable(),
-			summary: z
-				.looseObject({ file_count: numeric, total_duration_seconds: numeric })
-				.nullable(),
-			issues: z.array(z.looseObject({ code: z.string(), message: z.string() })),
-			warnings: z.array(
-				z.looseObject({ code: z.string(), message: z.string() }),
-			),
-		}),
-		training_run: z.looseObject({
-			queued_at: z.string(),
-			started_at: z.string().nullable(),
-			ended_at: z.string().nullable(),
-		}),
+		profile: z
+			.looseObject({
+				status: z.string(),
+				profiled_at: z.string().nullable(),
+				summary: z
+					.looseObject({ file_count: numeric, total_duration_seconds: numeric })
+					.nullable(),
+				issues: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+				warnings: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+			})
+			.nullable(),
+		training_run: z
+			.looseObject({
+				queued_at: z.string(),
+				started_at: z.string().nullable(),
+				ended_at: z.string().nullable(),
+			})
+			.nullable(),
 		checkpoints: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -358,7 +405,9 @@ export const stabilityEndpointOutputSchemas = {
 						checkpoints_total: numeric,
 					})
 					.nullable(),
-				error: z.looseObject({ code: z.string(), message: z.string() }),
+				error: z
+					.looseObject({ code: z.string(), message: z.string() })
+					.nullable(),
 				base_model: z.string(),
 				metadata: z.record(z.string(), z.unknown()),
 				selected_checkpoint_id: z.string().nullable(),
@@ -381,7 +430,7 @@ export const stabilityEndpointOutputSchemas = {
 				checkpoints_total: numeric,
 			})
 			.nullable(),
-		error: z.looseObject({ code: z.string(), message: z.string() }),
+		error: z.looseObject({ code: z.string(), message: z.string() }).nullable(),
 		base_model: z.string(),
 		metadata: z.record(z.string(), z.unknown()),
 		selected_checkpoint_id: z.string().nullable(),
@@ -389,22 +438,28 @@ export const stabilityEndpointOutputSchemas = {
 		created_at: z.string(),
 		updated_at: z.string(),
 		sample_prompts: z.array(z.string()),
-		profile: z.looseObject({
-			status: z.string(),
-			profiled_at: z.string().nullable(),
-			summary: z
-				.looseObject({ file_count: numeric, total_duration_seconds: numeric })
-				.nullable(),
-			issues: z.array(z.looseObject({ code: z.string(), message: z.string() })),
-			warnings: z.array(
-				z.looseObject({ code: z.string(), message: z.string() }),
-			),
-		}),
-		training_run: z.looseObject({
-			queued_at: z.string(),
-			started_at: z.string().nullable(),
-			ended_at: z.string().nullable(),
-		}),
+		profile: z
+			.looseObject({
+				status: z.string(),
+				profiled_at: z.string().nullable(),
+				summary: z
+					.looseObject({ file_count: numeric, total_duration_seconds: numeric })
+					.nullable(),
+				issues: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+				warnings: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+			})
+			.nullable(),
+		training_run: z
+			.looseObject({
+				queued_at: z.string(),
+				started_at: z.string().nullable(),
+				ended_at: z.string().nullable(),
+			})
+			.nullable(),
 		checkpoints: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -433,7 +488,7 @@ export const stabilityEndpointOutputSchemas = {
 				checkpoints_total: numeric,
 			})
 			.nullable(),
-		error: z.looseObject({ code: z.string(), message: z.string() }),
+		error: z.looseObject({ code: z.string(), message: z.string() }).nullable(),
 		base_model: z.string(),
 		metadata: z.record(z.string(), z.unknown()),
 		selected_checkpoint_id: z.string().nullable(),
@@ -441,22 +496,28 @@ export const stabilityEndpointOutputSchemas = {
 		created_at: z.string(),
 		updated_at: z.string(),
 		sample_prompts: z.array(z.string()),
-		profile: z.looseObject({
-			status: z.string(),
-			profiled_at: z.string().nullable(),
-			summary: z
-				.looseObject({ file_count: numeric, total_duration_seconds: numeric })
-				.nullable(),
-			issues: z.array(z.looseObject({ code: z.string(), message: z.string() })),
-			warnings: z.array(
-				z.looseObject({ code: z.string(), message: z.string() }),
-			),
-		}),
-		training_run: z.looseObject({
-			queued_at: z.string(),
-			started_at: z.string().nullable(),
-			ended_at: z.string().nullable(),
-		}),
+		profile: z
+			.looseObject({
+				status: z.string(),
+				profiled_at: z.string().nullable(),
+				summary: z
+					.looseObject({ file_count: numeric, total_duration_seconds: numeric })
+					.nullable(),
+				issues: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+				warnings: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+			})
+			.nullable(),
+		training_run: z
+			.looseObject({
+				queued_at: z.string(),
+				started_at: z.string().nullable(),
+				ended_at: z.string().nullable(),
+			})
+			.nullable(),
 		checkpoints: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -479,4 +540,130 @@ export const stabilityEndpointOutputSchemas = {
 	'audio.transform': job,
 	'audio.inpaint': job,
 	'audio.generate': job,
+	'models.create': z.looseObject({
+		id: z.string(),
+		name: z.string(),
+		description: z.string().nullable(),
+		status: z.string(),
+		profile_status: z.string().nullable(),
+		progress: z
+			.looseObject({
+				checkpoints_completed: numeric,
+				checkpoints_total: numeric,
+			})
+			.nullable(),
+		error: z.looseObject({ code: z.string(), message: z.string() }).nullable(),
+		base_model: z.string(),
+		metadata: z.record(z.string(), z.unknown()),
+		selected_checkpoint_id: z.string().nullable(),
+		expires_at: z.string().nullable(),
+		created_at: z.string(),
+		updated_at: z.string(),
+		sample_prompts: z.array(z.string()),
+		profile: z
+			.looseObject({
+				status: z.string(),
+				profiled_at: z.string().nullable(),
+				summary: z
+					.looseObject({ file_count: numeric, total_duration_seconds: numeric })
+					.nullable(),
+				issues: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+				warnings: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+			})
+			.nullable(),
+		training_run: z
+			.looseObject({
+				queued_at: z.string(),
+				started_at: z.string().nullable(),
+				ended_at: z.string().nullable(),
+			})
+			.nullable(),
+		checkpoints: z.array(
+			z.looseObject({
+				id: z.string(),
+				number: numeric,
+				created_at: z.string(),
+				samples: z.array(
+					z.looseObject({
+						prompt: z.string(),
+						url: z.string(),
+						content_type: z.string(),
+						url_expires_at: z.string(),
+					}),
+				),
+			}),
+		),
+	}),
+	'models.uploadUrls': z.looseObject({
+		uploads: z.array(
+			z.looseObject({
+				filename: z.string(),
+				method: z.string(),
+				url: z.string(),
+				url_expires_at: z.string(),
+			}),
+		),
+	}),
+	'models.profile': z.looseObject({
+		id: z.string(),
+		name: z.string(),
+		description: z.string().nullable(),
+		status: z.string(),
+		profile_status: z.string().nullable(),
+		progress: z
+			.looseObject({
+				checkpoints_completed: numeric,
+				checkpoints_total: numeric,
+			})
+			.nullable(),
+		error: z.looseObject({ code: z.string(), message: z.string() }).nullable(),
+		base_model: z.string(),
+		metadata: z.record(z.string(), z.unknown()),
+		selected_checkpoint_id: z.string().nullable(),
+		expires_at: z.string().nullable(),
+		created_at: z.string(),
+		updated_at: z.string(),
+		sample_prompts: z.array(z.string()),
+		profile: z
+			.looseObject({
+				status: z.string(),
+				profiled_at: z.string().nullable(),
+				summary: z
+					.looseObject({ file_count: numeric, total_duration_seconds: numeric })
+					.nullable(),
+				issues: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+				warnings: z.array(
+					z.looseObject({ code: z.string(), message: z.string() }),
+				),
+			})
+			.nullable(),
+		training_run: z
+			.looseObject({
+				queued_at: z.string(),
+				started_at: z.string().nullable(),
+				ended_at: z.string().nullable(),
+			})
+			.nullable(),
+		checkpoints: z.array(
+			z.looseObject({
+				id: z.string(),
+				number: numeric,
+				created_at: z.string(),
+				samples: z.array(
+					z.looseObject({
+						prompt: z.string(),
+						url: z.string(),
+						content_type: z.string(),
+						url_expires_at: z.string(),
+					}),
+				),
+			}),
+		),
+	}),
 };
