@@ -297,7 +297,7 @@ Parse mime document.
 
 ```ts
 await corsair.mandrill.api.messages.parse({
-	body: { raw_message: 'example' },
+	body: { raw_message: 'From: sender@example.org\r\nTo: recipient@example.org\r\nSubject: Appointment\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nYour appointment is confirmed.' },
 });
 ```
 
@@ -643,14 +643,10 @@ await corsair.mandrill.api.messages.send({
     subaccount?: string,
     google_analytics_domains?: string[],
     google_analytics_campaign?: string,
-    metadata?: {
-      website?: string
-    },
+    metadata?: Record<string, JsonValue>,
     recipient_metadata?: {
       rcpt?: string,
-      values?: {
-        user_id?: number
-      }
+      values?: Record<string, JsonValue>
     }[],
     attachments?: {
       type?: string,
@@ -770,14 +766,10 @@ await corsair.mandrill.api.messages.sendMcTemplate({
     subaccount?: string,
     google_analytics_domains?: string[],
     google_analytics_campaign?: string,
-    metadata?: {
-      website?: string
-    },
+    metadata?: Record<string, JsonValue>,
     recipient_metadata?: {
       rcpt?: string,
-      values?: {
-        user_id?: number
-      }
+      values?: Record<string, JsonValue>
     }[],
     attachments?: {
       type?: string,
@@ -830,7 +822,7 @@ Send mime document.
 
 ```ts
 await corsair.mandrill.api.messages.sendRaw({
-	body: { raw_message: 'example' },
+	body: { raw_message: 'From: sender@example.org\r\nTo: recipient@example.org\r\nSubject: Appointment\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nYour appointment is confirmed.' },
 });
 ```
 
@@ -891,7 +883,14 @@ Send SMS message.
 ```ts
 await corsair.mandrill.api.messages.sendSms({
 	body: {
-		message: {},
+		message: {
+			sms: {
+				text: 'Your appointment is confirmed.',
+				from: '+12025550101',
+				to: ['+12025550102'],
+				consent: 'onetime',
+			},
+		},
 	},
 });
 ```
@@ -908,7 +907,7 @@ await corsair.mandrill.api.messages.sendSms({
 ```text
 {
   message: {
-    sms?: {
+    sms: {
       text: string,
       to: string[],
       from: string,
@@ -1026,14 +1025,10 @@ await corsair.mandrill.api.messages.sendTemplate({
     subaccount?: string,
     google_analytics_domains?: string[],
     google_analytics_campaign?: string,
-    metadata?: {
-      website?: string
-    },
+    metadata?: Record<string, JsonValue>,
     recipient_metadata?: {
       rcpt?: string,
-      values?: {
-        user_id?: number
-      }
+      values?: Record<string, JsonValue>
     }[],
     attachments?: {
       type?: string,

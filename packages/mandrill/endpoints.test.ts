@@ -13,6 +13,7 @@ type Fixture = {
 	status: number;
 	risk: string;
 	query: Record<string, string | number | string[]>;
+	// One table covers unrelated responses. Each endpoint parses its own fixture.
 	reply: unknown;
 };
 const cases: Fixture[] = require('./wire.json');
@@ -24,14 +25,17 @@ const wire = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => wire.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => wire.mockRestore());
-// Test fixtures span all methods, including deliberately invalid input and response data.
+// The operation name comes from JSON, so its result cannot be typed
+// until the matching endpoint validates the provider response.
 async function invoke(id: string, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing group');
+	// A dynamic group lookup may return a non-object.
 	const tree: unknown = Reflect.get(api, group);
 	if (!tree || typeof tree !== 'object')
 		throw new Error('Expected operation group');
+	// A fixture-supplied name is not guaranteed to select a callable member.
 	const method: unknown = Reflect.get(tree, action);
 	if (typeof method !== 'function') throw new Error('Missing operation');
 	return method(args);
@@ -86,12 +90,14 @@ it.each(cases)(
 it('keeps provider failures and credentials out of errors and never retries an uncertain write', async () => {
 	const item = cases.find((x) => x.risk !== 'read')!;
 	wire.mockResolvedValueOnce(new Response(key, { status: 503 }));
-	const err: unknown = await invoke(item.op, item.args).catch(
-		(e: unknown) => e,
-	);
-	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 503 });
-	expect(JSON.stringify(err) + String(err)).not.toContain(key);
+	try {
+		await invoke(item.op, item.args);
+		throw new Error('Expected a provider error');
+	} catch (err) {
+		expect(err).toBeInstanceOf(ApiError);
+		expect(err).toMatchObject({ status: 503 });
+		expect(JSON.stringify(err) + String(err)).not.toContain(key);
+	}
 	expect(wire).toHaveBeenCalledTimes(1);
 });
 it('fails closed on malformed success and surfaces long rate limits', async () => {
@@ -167,4 +173,49 @@ it('accepts a delivered message with no rejection or queue reason', async () => 
 		}),
 	).resolves.toEqual(reply);
 	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+it('accepts generic message metadata and preserves recipient values', () => {
+	const message = {
+		from_email: 'sender@example.org',
+		to: [{ email: 'recipient@example.org' }],
+		metadata: { order_id: 'order-1', quantity: 2 },
+		recipient_metadata: [
+			{ rcpt: 'recipient@example.org', values: { region: 'west' } },
+		],
+	};
+	expect(
+		endpointSchemas['messages.send'].input.parse({ body: { message } }),
+	).toEqual({ body: { message } });
+	expect(
+		endpointSchemas['messages.sendSms'].input.safeParse({
+			body: { message: {} },
+		}).success,
+	).toBe(false);
+});
+it('allows email prefixes for listing only and parses custom DNS and webhook results', () => {
+	const args = { body: { email: 'name' } };
+	expect(endpointSchemas['allowlists.list'].input.safeParse(args).success).toBe(
+		true,
+	);
+	expect(endpointSchemas['allowlists.add'].input.safeParse(args).success).toBe(
+		false,
+	);
+	expect(
+		endpointSchemas['ips.checkCustomDns'].output.parse({
+			valid: false,
+			error: null,
+		}),
+	).toEqual({ valid: false, error: null });
+	expect(
+		endpointSchemas['ips.checkCustomDns'].output.safeParse({ error: null })
+			.success,
+	).toBe(false);
+	const hook = {
+		id: 3,
+		events: ['blacklist', 'whitelist'],
+		last_error: null,
+		last_sent_at: null,
+	};
+	expect(endpointSchemas['webhooks.update'].output.parse(hook)).toEqual(hook);
 });

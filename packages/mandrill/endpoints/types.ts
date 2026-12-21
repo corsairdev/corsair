@@ -10,7 +10,7 @@ const allowlistsAddResult = z.object({
 	added: z.boolean().optional(),
 });
 const allowlistsListBody = z.strictObject({
-	email: z.string().email().optional(),
+	email: z.string().optional(),
 });
 const allowlistsListResultItem = z.object({
 	email: z.string().optional(),
@@ -110,9 +110,10 @@ const ipsCheckCustomDnsBody = z.strictObject({
 	ip: z.string(),
 	domain: z.string(),
 });
-const ipsCheckCustomDnsResult = z
-	.object({ valid: z.string().optional(), error: z.string().optional() })
-	.refine((item) => Object.keys(item).length > 0);
+const ipsCheckCustomDnsResult = z.object({
+	valid: z.boolean(),
+	error: z.string().nullish(),
+});
 const mctemplatesInfoBody = z.strictObject({ mc_template_id: z.int() });
 const mctemplatesInfoResult = z
 	.object({
@@ -179,14 +180,14 @@ const mctemplatesTimeSeriesResultItem = z.object({
 	unique_clicks: z.int().optional(),
 });
 const messagesSendSmsBodyMessageSms = z.strictObject({
-	text: z.string(),
-	to: z.array(z.string()),
-	from: z.string(),
+	text: z.string().min(1),
+	to: z.array(z.string().min(1)).min(1),
+	from: z.string().min(1),
 	consent: z.enum(['onetime', 'recurring', 'recurring-no-confirm']),
 	track_clicks: z.boolean().optional(),
 });
 const messagesSendSmsBodyMessage = z.strictObject({
-	sms: messagesSendSmsBodyMessageSms.optional(),
+	sms: messagesSendSmsBodyMessageSms,
 });
 const messagesSendSmsBody = z.strictObject({
 	message: messagesSendSmsBodyMessage,
@@ -226,15 +227,10 @@ const messagesSendBodyMessageMergeVarsItem = z.strictObject({
 	rcpt: z.string().email(),
 	vars: z.array(mctemplatesRenderBodyMergeVarsItem).optional(),
 });
-const messagesSendBodyMessageMetadata = z.strictObject({
-	website: z.string().optional(),
-});
-const messagesSendBodyMessageRecipientMetadataItemValues = z.strictObject({
-	user_id: z.int().optional(),
-});
+const messageMetadata = z.record(z.string(), z.json());
 const messagesSendBodyMessageRecipientMetadataItem = z.strictObject({
 	rcpt: z.string().email().optional(),
-	values: messagesSendBodyMessageRecipientMetadataItemValues.optional(),
+	values: messageMetadata.optional(),
 });
 const messagesSendBodyMessageAttachmentsItem = z.strictObject({
 	type: z.string().optional(),
@@ -271,7 +267,7 @@ const messagesSendBodyMessage = z
 		subaccount: z.string().optional(),
 		google_analytics_domains: z.array(z.string()).optional(),
 		google_analytics_campaign: z.string().optional(),
-		metadata: messagesSendBodyMessageMetadata.optional(),
+		metadata: messageMetadata.optional(),
 		recipient_metadata: z
 			.array(messagesSendBodyMessageRecipientMetadataItem)
 			.optional(),
@@ -348,7 +344,7 @@ const messagesSendTemplateBodyMessage = z.strictObject({
 	subaccount: z.string().optional(),
 	google_analytics_domains: z.array(z.string()).optional(),
 	google_analytics_campaign: z.string().optional(),
-	metadata: messagesSendBodyMessageMetadata.optional(),
+	metadata: messageMetadata.optional(),
 	recipient_metadata: z
 		.array(messagesSendBodyMessageRecipientMetadataItem)
 		.optional(),
@@ -911,54 +907,42 @@ const usersInfoResult = z.object({
 const usersPing2Result = z
 	.object({ PING: z.string().optional() })
 	.refine((item) => Object.keys(item).length > 0);
+const webhookEvents = z.array(
+	z.enum([
+		'send',
+		'hard_bounce',
+		'soft_bounce',
+		'open',
+		'click',
+		'spam',
+		'unsub',
+		'reject',
+		'blacklist',
+		'whitelist',
+	]),
+);
 const webhooksListResultItem = z.object({
 	id: z.int().optional(),
 	url: z.string().optional(),
 	description: z.string().optional(),
-	events: z
-		.array(
-			z.enum([
-				'send',
-				'hard_bounce',
-				'soft_bounce',
-				'open',
-				'click',
-				'spam',
-				'unsub',
-				'reject',
-			]),
-		)
-		.optional(),
+	events: webhookEvents.optional(),
 	created_at: z.string().optional(),
-	last_sent_at: z.string().optional(),
+	last_sent_at: z.string().nullish(),
 	batches_sent: z.int().optional(),
 	events_sent: z.int().optional(),
-	last_error: z.string().optional(),
+	last_error: z.string().nullish(),
 });
 const webhooksInfoBody = z.strictObject({ id: z.int() });
 const webhooksInfoResult = z.object({
 	id: z.int(),
 	url: z.string().optional(),
 	description: z.string().optional(),
-	events: z
-		.array(
-			z.enum([
-				'send',
-				'hard_bounce',
-				'soft_bounce',
-				'open',
-				'click',
-				'spam',
-				'unsub',
-				'reject',
-			]),
-		)
-		.optional(),
+	events: webhookEvents.optional(),
 	created_at: z.string().optional(),
-	last_sent_at: z.string().optional(),
+	last_sent_at: z.string().nullish(),
 	batches_sent: z.int().optional(),
 	events_sent: z.int().optional(),
-	last_error: z.string().optional(),
+	last_error: z.string().nullish(),
 });
 const webhooksUpdateBody = z.strictObject({
 	id: z.number(),
@@ -966,22 +950,7 @@ const webhooksUpdateBody = z.strictObject({
 		.string()
 		.refine((value) => z.url({ protocol: /^https$/ }).safeParse(value).success),
 	description: z.string().optional(),
-	events: z
-		.array(
-			z.enum([
-				'send',
-				'hard_bounce',
-				'soft_bounce',
-				'open',
-				'click',
-				'spam',
-				'unsub',
-				'reject',
-				'blacklist',
-				'whitelist',
-			]),
-		)
-		.optional(),
+	events: webhookEvents.optional(),
 });
 const rejectsAddSmsBody = z.strictObject({
 	phone: z.string(),

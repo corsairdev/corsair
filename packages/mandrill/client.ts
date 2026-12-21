@@ -50,6 +50,8 @@ async function read(response: Response) {
 
 // Request schemas validate each operation before serialization. Only named
 // path tokens are substituted. Remaining inputs are query fields or the body.
+// The transport cannot know which response schema applies. Keep the result
+// unknown until the endpoint selected by the caller validates it.
 export async function send(
 	key: string,
 	route: Route,
@@ -76,14 +78,9 @@ export async function send(
 		for (const item of items)
 			url.searchParams.append(field, String(scalar.parse(item)));
 	}
-	const payload: unknown = Reflect.get(args, 'body');
-	let body: string | undefined;
-	if (payload !== undefined) {
-		headers['Content-Type'] = 'application/json';
-		body = JSON.stringify(payload);
-	}
+	const payload = 'body' in args ? args.body : undefined;
 	headers['Content-Type'] = 'application/json';
-	body = JSON.stringify({
+	const body = JSON.stringify({
 		...(payload && typeof payload === 'object' ? payload : {}),
 		key,
 	});

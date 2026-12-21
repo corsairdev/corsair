@@ -25,7 +25,12 @@
       }
     },
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "email": "recipient@example.org",
+        "detail": "Order confirmations"
+      }
+    ],
     "risk": "read",
     "query": {}
   },
@@ -229,7 +234,8 @@
     },
     "status": 200,
     "reply": {
-      "valid": "123"
+      "valid": true,
+      "error": null
     },
     "risk": "read",
     "query": {}
@@ -300,11 +306,24 @@
     "path": "/messages/send-sms.json",
     "args": {
       "body": {
-        "message": {}
+        "message": {
+          "sms": {
+            "text": "Your appointment is confirmed.",
+            "from": "+12025550101",
+            "to": ["+12025550102"],
+            "consent": "onetime"
+          }
+        }
       }
     },
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "to": "+12025550102",
+        "from": "+12025550101",
+        "status": "sent"
+      }
+    ],
     "risk": "destructive",
     "query": {}
   },
@@ -327,7 +346,15 @@
       }
     },
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "email": "recipient@example.org",
+        "_id": "message-1",
+        "status": "sent",
+        "reject_reason": null,
+        "queued_reason": null
+      }
+    ],
     "risk": "destructive",
     "query": {}
   },
@@ -352,7 +379,15 @@
       }
     },
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "email": "recipient@example.org",
+        "_id": "message-1",
+        "status": "sent",
+        "reject_reason": null,
+        "queued_reason": null
+      }
+    ],
     "risk": "destructive",
     "query": {}
   },
@@ -376,7 +411,15 @@
       }
     },
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "email": "recipient@example.org",
+        "_id": "message-1",
+        "status": "sent",
+        "reject_reason": null,
+        "queued_reason": null
+      }
+    ],
     "risk": "destructive",
     "query": {}
   },
@@ -390,7 +433,17 @@
       }
     },
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "_id": "m1",
+        "state": "sent",
+        "opens": 1,
+        "tags": ["trial"],
+        "metadata": {
+          "order_id": "42"
+        }
+      }
+    ],
     "risk": "read",
     "query": {}
   },
@@ -446,7 +499,7 @@
     "path": "/messages/parse.json",
     "args": {
       "body": {
-        "raw_message": "example"
+        "raw_message": "From: sender@example.org\r\nTo: recipient@example.org\r\nSubject: Appointment\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nYour appointment is confirmed."
       }
     },
     "status": 200,
@@ -462,11 +515,19 @@
     "path": "/messages/send-raw.json",
     "args": {
       "body": {
-        "raw_message": "example"
+        "raw_message": "From: sender@example.org\r\nTo: recipient@example.org\r\nSubject: Appointment\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nYour appointment is confirmed."
       }
     },
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "email": "recipient@example.org",
+        "_id": "message-1",
+        "status": "sent",
+        "reject_reason": null,
+        "queued_reason": null
+      }
+    ],
     "risk": "destructive",
     "query": {}
   },
@@ -480,7 +541,16 @@
       }
     },
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "_id": "message-1",
+        "created_at": "2026-03-18 10:15:00",
+        "send_at": "2026-03-19 09:30:00",
+        "from_email": "sender@example.org",
+        "to": "recipient@example.org",
+        "subject": "Order confirmation"
+      }
+    ],
     "risk": "read",
     "query": {}
   },
@@ -494,7 +564,16 @@
       }
     },
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "_id": "message-1",
+        "created_at": "2026-03-18 10:15:00",
+        "send_at": "2026-03-19 09:30:00",
+        "from_email": "sender@example.org",
+        "to": "recipient@example.org",
+        "subject": "Order confirmation"
+      }
+    ],
     "risk": "destructive",
     "query": {}
   },
@@ -509,7 +588,16 @@
       }
     },
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "_id": "message-1",
+        "created_at": "2026-03-18 10:15:00",
+        "send_at": "2026-03-19 09:30:00",
+        "from_email": "sender@example.org",
+        "to": "recipient@example.org",
+        "subject": "Order confirmation"
+      }
+    ],
     "risk": "destructive",
     "query": {}
   },
@@ -519,7 +607,12 @@
     "path": "/metadata/list.json",
     "args": {},
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "name": "order_id",
+        "state": "active"
+      }
+    ],
     "risk": "read",
     "query": {}
   },
@@ -849,7 +942,13 @@
     "path": "/tags/list.json",
     "args": {},
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "tag": "trial",
+        "opens": 1,
+        "sent": 2
+      }
+    ],
     "risk": "read",
     "query": {}
   },
@@ -999,7 +1098,13 @@
       }
     },
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "name": "Receipt",
+        "slug": "receipt",
+        "labels": ["orders"]
+      }
+    ],
     "risk": "read",
     "query": {}
   },
@@ -1147,7 +1252,16 @@
     "path": "/webhooks/list.json",
     "args": {},
     "status": 200,
-    "reply": [],
+    "reply": [
+      {
+        "id": 1,
+        "url": "https://example.org/events",
+        "description": "Delivery changes",
+        "events": ["send", "blacklist", "whitelist"],
+        "last_error": null,
+        "last_sent_at": null
+      }
+    ],
     "risk": "read",
     "query": {}
   },
@@ -1162,7 +1276,12 @@
     },
     "status": 200,
     "reply": {
-      "id": 1
+      "id": 1,
+      "url": "https://example.org/events",
+      "description": "Delivery changes",
+      "events": ["send", "blacklist", "whitelist"],
+      "last_error": null,
+      "last_sent_at": null
     },
     "risk": "read",
     "query": {}
@@ -1179,7 +1298,12 @@
     },
     "status": 200,
     "reply": {
-      "id": 1
+      "id": 1,
+      "url": "https://example.org/events",
+      "description": "Delivery changes",
+      "events": ["send", "blacklist", "whitelist"],
+      "last_error": null,
+      "last_sent_at": null
     },
     "risk": "destructive",
     "query": {}
@@ -1195,7 +1319,12 @@
     },
     "status": 200,
     "reply": {
-      "id": 1
+      "id": 1,
+      "url": "https://example.org/events",
+      "description": "Delivery changes",
+      "events": ["send", "blacklist", "whitelist"],
+      "last_error": null,
+      "last_sent_at": null
     },
     "risk": "destructive",
     "query": {}
