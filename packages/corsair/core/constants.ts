@@ -1580,6 +1580,7 @@ export const BaseProviders = [
 	'vivaengage',
 	'vlmrun',
 	'voiceflow',
+	'vonage',
 	'voyage',
 	'vpndetection',
 	'vtex',
@@ -3255,6 +3256,7 @@ export const ProviderDisplayNames = {
 	vivaengage: 'Viva Engage',
 	vlmrun: 'VLM Run',
 	voiceflow: 'Voiceflow',
+	vonage: 'Vonage',
 	voyage: 'Voyage',
 	vpndetection: 'VPNDetection',
 	vtex: 'VTEX',
@@ -4937,6 +4939,7 @@ export type AllProviders =
 	| 'vivaengage'
 	| 'vlmrun'
 	| 'voiceflow'
+	| 'vonage'
 	| 'voyage'
 	| 'vpndetection'
 	| 'vtex'

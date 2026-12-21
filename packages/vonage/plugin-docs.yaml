@@ -1,0 +1,37 @@
+displayName: Vonage
+domain: vonage.com
+category: chat
+description: "Read a Vonage account balance, search and rent numbers, configure SMS routing and send text messages."
+recommendedAuth: api_key
+readmeAuthLine: "Copy the API key and secret from the Vonage dashboard."
+connect:
+  fields:
+    api_key: {"required": true, "label": "API secret from the Vonage dashboard"}
+    api_id: {"required": true, "label": "API key shown next to your secret"}
+  check:
+    op: account.balance
+    args: {}
+overviewNote: |
+  Copy the API key and secret from the Vonage dashboard. Pass the secret as key and the key as apiId. For number lists, increment index starting at 1 and use size to set the page length. Use international numbers without a leading plus. Check each SMS status before retrying. Status 0 means accepted, not delivered. Enable signed POST callbacks with SHA-256 HMAC in Vonage and save the signature secret as webhook_signature. The plugin verifies form fields and a five-minute timestamp window. Handlers receive only the notification type. See the [API reference](https://developer.vonage.com/en/api/sms).
+examples:
+  read:
+    path: account.balance
+    title: "Read the current balance and auto-reload setting."
+    args: {}
+apiExamples:
+  account.balance:
+    args: {}
+  account.update:
+    args: {"moCallBackUrl": "https://example.org/inbound", "drCallBackUrl": "https://example.org/receipts"}
+  numbers.list:
+    args: {"index": 1, "size": 10}
+  numbers.search:
+    args: {"index": 1, "country": "GB"}
+  numbers.buy:
+    args: {"country": "GB", "msisdn": "447700900000"}
+  numbers.cancel:
+    args: {"country": "GB", "msisdn": "447700900000"}
+  numbers.update:
+    args: {"country": "GB", "msisdn": "447700900000", "moHttpUrl": "https://example.org/inbound"}
+  sms.send:
+    args: {"to": "447700900000", "text": "Your order is ready.", "from": "Acme"}
