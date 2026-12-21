@@ -1,0 +1,535 @@
+---
+title: "Copernicus Data Space API: Openeo"
+sidebarTitle: "Openeo"
+description: "Copernicus Data Space API reference for Openeo: 11 `copernicus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Copernicus Data Space API reference](/plugins/copernicus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAccount
+
+`openeo.getAccount`
+
+Get the openEO account this connection signs in as.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.openeo.getAccount({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## getCollection
+
+`openeo.getCollection`
+
+Get an openEO collection with its bands and dimensions. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.openeo.getCollection({ collectionId: 'SENTINEL2_L2A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `license` | `string \| null` | No | — |
+| `extent` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extent full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProcess
+
+`openeo.getProcess`
+
+Get one process with its parameters and return value. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.openeo.getProcess({ processId: 'ndvi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `summary` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `categories` | `string[] \| null` | No | — |
+| `parameters` | `object[] \| null` | No | — |
+| `returns` | `object \| null` | No | — |
+| `process_graph` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="returns full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="process_graph full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCollections
+
+`openeo.listCollections`
+
+List the collections openEO can load, by ID and title. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.openeo.listCollections({ query: 'sentinel-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Only entries whose ID, title or summary contains this text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  summary?: string | null,
+  categories?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFileFormats
+
+`openeo.listFileFormats`
+
+List the file formats openEO reads and writes. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.openeo.listFileFormats({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+| `output` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobOptions
+
+`openeo.listJobOptions`
+
+List the memory and compute options a job accepts. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.openeo.listJobOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create_job_parameters` | `object[] \| null` | No | — |
+| `create_synchronous_parameters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="create_job_parameters full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="create_synchronous_parameters full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProcesses
+
+`openeo.listProcesses`
+
+List the processes a graph can use, by ID and summary. Use openeo.getProcess for the parameters. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.openeo.listProcesses({ query: 'ndvi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Only entries whose ID, title or summary contains this text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="processes full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  summary?: string | null,
+  categories?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQueryables
+
+`openeo.listQueryables`
+
+List the properties load_collection can filter an openEO collection on. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.openeo.listQueryables({ collectionId: 'SENTINEL2_L2A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | — |
+| `properties` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## listUdfRuntimes
+
+`openeo.listUdfRuntimes`
+
+List the languages and libraries for your own openEO functions. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.openeo.listUdfRuntimes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## run
+
+`openeo.run`
+
+Run a small process graph and wait for its result file. Uses openEO credits. Use jobs.create for anything that takes over a few minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.openeo.run({
+	processGraph: {
+		add: {
+			process_id: 'add',
+			arguments: { x: 1, y: 2 },
+			result: true,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processGraph` | `object` | Yes | An openEO process graph: nodes by name, each with a process_id and arguments. Mark the last one with result: true. For example &#123;"add":&#123;"process_id":"add","arguments":&#123;"x":1,"y":2&#125;,"result":true&#125;&#125;. |
+| `jobOptions` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="processGraph full type">
+
+```text
+Record<string, {
+  process_id: string,
+  arguments: {
+  }
+}>
+```
+</Accordion>
+
+<Accordion title="jobOptions full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## validate
+
+`openeo.validate`
+
+Check a process graph for mistakes without running it.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.openeo.validate({
+	processGraph: {
+		add: {
+			process_id: 'add',
+			arguments: { x: 1, y: 2 },
+			result: true,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processGraph` | `object` | Yes | An openEO process graph: nodes by name, each with a process_id and arguments. Mark the last one with result: true. For example &#123;"add":&#123;"process_id":"add","arguments":&#123;"x":1,"y":2&#125;,"result":true&#125;&#125;. |
+| `parameters` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="processGraph full type">
+
+```text
+Record<string, {
+  process_id: string,
+  arguments: {
+  }
+}>
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  name: string,
+  description: string,
+  schema: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

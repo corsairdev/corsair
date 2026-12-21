@@ -1,0 +1,251 @@
+displayName: Copernicus Data Space
+domain: dataspace.copernicus.eu
+category: data
+description: "Search and use Copernicus satellite data. Find Sentinel images by place, date and cloud cover, render them as pictures, measure vegetation or water over time, and run openEO jobs."
+recommendedAuth: api_key
+connect:
+  fields:
+    client_id: { required: true, label: Client ID, placeholder: sh-1a2b3c4d-…, example: sh-1a2b3c4d }
+    api_key: { required: true, label: Client secret, placeholder: Shown once when you create the client }
+  check:
+    op: openeo.getAccount
+overviewNote: |
+  ## Get your client ID and secret
+
+  1. [Create a free Copernicus account](https://dataspace.copernicus.eu/) and confirm your email.
+  2. Open **User settings** in the [Sentinel Hub dashboard](https://shapps.dataspace.copernicus.eu/dashboard/#/account/settings). Under **OAuth clients**, choose **Create**.
+  3. Name the client and pick an expiry date. Leave the single-page application option off.
+  4. Copy the client secret right away, since the dashboard shows it once. In Corsair, enter the client ID and the client secret.
+
+  An account can have 10 active clients. For a single default SDK account, pass `copernicus({ clientId, key })`, where `key` is the client secret.
+
+  ## What works without an account
+
+  Every operation in `catalog`, `products` and `traces` runs without an account. In `openeo`, only `getAccount`, `validate` and `run` need one. Every other group signs in with your client.
+
+  ## Find and view an image
+
+  1. Call `catalog.search` with a collection such as `sentinel-2-l2a`, a `bbox` and a `datetime` range. Coordinates are longitude first. `filter` takes CQL2 JSON, for example `{"op":"<=","args":[{"property":"eo:cloud_cover"},20]}`.
+  2. Call `imagery.render` for the same place and time. The `evalscript` says how to color each pixel. This one draws true color from Sentinel-2:
+
+  ```js
+  //VERSION=3
+  function setup() {
+    return { input: ["B02", "B03", "B04"], output: { bands: 3 } };
+  }
+  function evaluatePixel(s) {
+    return [2.5 * s.B04, 2.5 * s.B03, 2.5 * s.B02];
+  }
+  ```
+
+  Use `imagery.statistics` for numbers over time. It returns the average, minimum and maximum for each interval without sending images.
+
+  `catalog` reads the public STAC catalog. `products` reads the full archive by product name and attribute. `imagery.search` covers only what Sentinel Hub can render.
+
+  ## Limits
+
+  A free account gets 10,000 Sentinel Hub requests, 10,000 processing units and 10,000 openEO credits a month. A 512 by 512 image costs about 1 processing unit. See [quotas and limitations](https://documentation.dataspace.copernicus.eu/Quotas.html).
+
+  - **Full product downloads aren't included.** Copernicus refuses client tokens for `.SAFE` archives and only accepts a personal sign-in. Render the area with `imagery.render`, or export it with an openEO job.
+  - **On-demand processing isn't included**, for the same reason.
+  - **Batch operations** need an account type with Batch Processing. General accounts get a 403.
+  - `imagery.startAsync`, `batch` and `batchStatistics` write to your own S3 bucket. Results that repeat your request leave out the storage keys.
+  - openEO treats your client as its own account. Jobs you made while signed in on the web don't appear in `jobs.list`.
+
+  ## Alerts
+
+  `subscriptions.create` watches the archive for new, changed or deleted products. Without an `endpoint`, notifications wait in a queue. Read them with `subscriptions.readNotifications`, then call `subscriptions.acknowledge` with the last `AckId` you handled. That also clears every older notification.
+examples:
+  read:
+    path: catalog.search
+    title: Find recent Sentinel-2 images of Rome with little cloud
+    args: {"collections":["sentinel-2-l2a"],"bbox":[12.4,41.8,12.6,42.0],"datetime":"2026-06-01T00:00:00Z/2026-06-30T00:00:00Z","filter":{"op":"<=","args":[{"property":"eo:cloud_cover"},20]},"limit":5}
+  write:
+    path: subscriptions.create
+    title: Get an alert for each new Sentinel-2 image over Rome
+    args: {"collection":"SENTINEL-2","productType":"S2MSI2A","point":{"latitude":41.89,"longitude":12.49}}
+apiExamples:
+  batch.analyse:
+    args: {"taskId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  batch.create:
+    args: {"description": "Italy true color", "processRequest": {"input": {"bounds": {"bbox": [12.45, 41.86, 12.53, 41.92]}, "data": [{"type": "sentinel-2-l2a", "dataFilter": {"timeRange": {"from": "2026-06-01T00:00:00Z", "to": "2026-06-30T00:00:00Z"}, "mosaickingOrder": "leastCC"}}]}, "output": {"responses": [{"identifier": "default", "format": {"type": "image/tiff"}}]}, "evalscript": "//VERSION=3\nfunction setup(){return{input:[\"B02\",\"B03\",\"B04\"],output:{bands:3}}}\nfunction evaluatePixel(s){return[2.5*s.B04,2.5*s.B03,2.5*s.B02]}"}, "input": {"type": "tiling-grid", "id": 1, "resolution": 10}, "output": {"type": "raster", "delivery": {"s3": {"url": "s3://my-bucket/italy"}}}}
+  batch.get:
+    args: {"taskId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  batch.getTilingGrid:
+    args: {"gridId": 1}
+  batch.list:
+    args: {"count": 10, "sort": "created:desc"}
+  batch.listTilingGrids:
+    args: {}
+  batch.start:
+    args: {"taskId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  batch.stop:
+    args: {"taskId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  batch.update:
+    args: {"taskId": "4be60c5f-7687-4a1b-a392-d53685717047", "description": "Italy, June 2026"}
+  batchStatistics.analyse:
+    args: {"requestId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  batchStatistics.create:
+    args: {"input": {"features": {"s3": {"url": "s3://my-bucket/fields.gpkg"}}, "data": [{"type": "sentinel-2-l2a"}]}, "aggregation": {"timeRange": {"from": "2026-06-01T00:00:00Z", "to": "2026-06-30T00:00:00Z"}, "aggregationInterval": {"of": "P10D"}, "evalscript": "//VERSION=3\nfunction setup(){return{input:[\"B04\",\"B08\",\"dataMask\"],output:[{id:\"ndvi\",bands:1},{id:\"dataMask\",bands:1}]}}\nfunction evaluatePixel(s){return{ndvi:[(s.B08-s.B04)/(s.B08+s.B04)],dataMask:[s.dataMask]}}", "resx": 10, "resy": 10}, "output": {"s3": {"url": "s3://my-bucket/statistics"}}}
+  batchStatistics.get:
+    args: {"requestId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  batchStatistics.getStatus:
+    args: {"requestId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  batchStatistics.list:
+    args: {"count": 10}
+  batchStatistics.start:
+    args: {"requestId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  batchStatistics.stop:
+    args: {"requestId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  catalog.getCollection:
+    args: {"collectionId": "sentinel-2-l2a"}
+  catalog.getItem:
+    args: {"collectionId": "sentinel-2-l2a", "itemId": "S2B_MSIL2A_20260628T100029_N0512_R122_T33TTG_20260628T135323"}
+  catalog.listCollections:
+    args: {"q": "sentinel-2", "limit": 5}
+  catalog.listQueryables:
+    args: {"collectionId": "sentinel-2-l2a"}
+  catalog.search:
+    args: {"collections": ["sentinel-2-l2a"], "bbox": [12.45, 41.86, 12.53, 41.92], "datetime": "2026-06-01T00:00:00Z/2026-06-30T00:00:00Z", "filter": {"op": "<=", "args": [{"property": "eo:cloud_cover"}, 20]}, "sortby": [{"field": "datetime", "direction": "desc"}], "limit": 5}
+  imagery.getAsync:
+    args: {"requestId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  imagery.getCollection:
+    args: {"collectionId": "sentinel-2-l2a"}
+  imagery.getItem:
+    args: {"collectionId": "sentinel-2-l2a", "itemId": "S2B_MSIL2A_20260628T100029_N0512_R122_T33TTG_20260628T135323.SAFE"}
+  imagery.listCollections:
+    args: {}
+  imagery.listQueryables:
+    args: {"collectionId": "sentinel-2-l2a"}
+  imagery.render:
+    args: {"input": {"bounds": {"bbox": [12.45, 41.86, 12.53, 41.92]}, "data": [{"type": "sentinel-2-l2a", "dataFilter": {"timeRange": {"from": "2026-06-01T00:00:00Z", "to": "2026-06-30T00:00:00Z"}, "mosaickingOrder": "leastCC"}}]}, "output": {"width": 512, "height": 512, "responses": [{"identifier": "default", "format": {"type": "image/png"}}]}, "evalscript": "//VERSION=3\nfunction setup(){return{input:[\"B02\",\"B03\",\"B04\"],output:{bands:3}}}\nfunction evaluatePixel(s){return[2.5*s.B04,2.5*s.B03,2.5*s.B02]}"}
+  imagery.search:
+    args: {"collections": ["sentinel-2-l2a"], "bbox": [12.45, 41.86, 12.53, 41.92], "datetime": "2026-06-01T00:00:00Z/2026-06-30T00:00:00Z", "filter": {"op": "<=", "args": [{"property": "eo:cloud_cover"}, 20]}, "limit": 5}
+  imagery.startAsync:
+    args: {"input": {"bounds": {"bbox": [12.45, 41.86, 12.53, 41.92]}, "data": [{"type": "sentinel-2-l2a", "dataFilter": {"timeRange": {"from": "2026-06-01T00:00:00Z", "to": "2026-06-30T00:00:00Z"}, "mosaickingOrder": "leastCC"}}]}, "output": {"width": 4000, "height": 4000, "responses": [{"identifier": "default", "format": {"type": "image/tiff"}}], "delivery": {"s3": {"url": "s3://my-bucket/rome"}}}, "evalscript": "//VERSION=3\nfunction setup(){return{input:[\"B02\",\"B03\",\"B04\"],output:{bands:3}}}\nfunction evaluatePixel(s){return[2.5*s.B04,2.5*s.B03,2.5*s.B02]}"}
+  imagery.statistics:
+    args: {"input": {"bounds": {"bbox": [12.45, 41.86, 12.53, 41.92]}, "data": [{"type": "sentinel-2-l2a"}]}, "aggregation": {"timeRange": {"from": "2026-06-01T00:00:00Z", "to": "2026-06-30T00:00:00Z"}, "aggregationInterval": {"of": "P10D"}, "width": 256, "height": 256, "evalscript": "//VERSION=3\nfunction setup(){return{input:[\"B04\",\"B08\",\"dataMask\"],output:[{id:\"ndvi\",bands:1},{id:\"dataMask\",bands:1}]}}\nfunction evaluatePixel(s){return{ndvi:[(s.B08-s.B04)/(s.B08+s.B04)],dataMask:[s.dataMask]}}"}, "calculations": {"ndvi": {"histograms": {"default": {"nBins": 4, "lowEdge": -1, "highEdge": 1}}, "statistics": {"default": {"percentiles": {"k": [25, 50, 75]}}}}}}
+  jobs.cancel:
+    args: {"jobId": "j-2612211853184ba488ffb13e8740c069"}
+  jobs.create:
+    args: {"processGraph": {"add": {"process_id": "add", "arguments": {"x": 1, "y": 2}, "result": true}}, "title": "Add two numbers"}
+  jobs.delete:
+    args: {"jobId": "j-2612211853184ba488ffb13e8740c069"}
+  jobs.get:
+    args: {"jobId": "j-2612211853184ba488ffb13e8740c069"}
+  jobs.list:
+    args: {"limit": 10}
+  jobs.listLogs:
+    args: {"jobId": "j-2612211853184ba488ffb13e8740c069", "level": "error"}
+  jobs.listResults:
+    args: {"jobId": "j-2612211853184ba488ffb13e8740c069"}
+  jobs.start:
+    args: {"jobId": "j-2612211853184ba488ffb13e8740c069"}
+  openeo.getAccount:
+    args: {}
+  openeo.getCollection:
+    args: {"collectionId": "SENTINEL2_L2A"}
+  openeo.getProcess:
+    args: {"processId": "ndvi"}
+  openeo.listCollections:
+    args: {"query": "sentinel-2"}
+  openeo.listFileFormats:
+    args: {}
+  openeo.listJobOptions:
+    args: {}
+  openeo.listProcesses:
+    args: {"query": "ndvi"}
+  openeo.listQueryables:
+    args: {"collectionId": "SENTINEL2_L2A"}
+  openeo.listUdfRuntimes:
+    args: {}
+  openeo.run:
+    args: {"processGraph": {"add": {"process_id": "add", "arguments": {"x": 1, "y": 2}, "result": true}}}
+  openeo.validate:
+    args: {"processGraph": {"add": {"process_id": "add", "arguments": {"x": 1, "y": 2}, "result": true}}}
+  ownData.copyTiles:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047", "toCollectionId": "91822f33-b15c-5b60-aa39-6d9f6f5c773b"}
+  ownData.createCollection:
+    args: {"name": "Drone survey", "s3Bucket": "my-bucket"}
+  ownData.createTile:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047", "path": "2026/06/(BAND).tif", "sensingTime": "2026-06-10T10:00:00Z"}
+  ownData.deleteCollection:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  ownData.deleteTile:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047", "tileId": "91822f33-b15c-5b60-aa39-6d9f6f5c773b"}
+  ownData.getCollection:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  ownData.getTile:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047", "tileId": "91822f33-b15c-5b60-aa39-6d9f6f5c773b"}
+  ownData.listCollections:
+    args: {"count": 10}
+  ownData.listTiles:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047", "status": "FAILED"}
+  ownData.reingestTile:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047", "tileId": "91822f33-b15c-5b60-aa39-6d9f6f5c773b"}
+  ownData.updateCollection:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047", "name": "Drone survey 2026", "s3Bucket": "my-bucket"}
+  ownData.updateTile:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047", "tileId": "91822f33-b15c-5b60-aa39-6d9f6f5c773b", "sensingTime": "2026-06-10T10:30:00Z"}
+  processGraphs.delete:
+    args: {"graphId": "ndvi_max"}
+  processGraphs.get:
+    args: {"graphId": "ndvi_max"}
+  processGraphs.list:
+    args: {}
+  processGraphs.save:
+    args: {"graphId": "ndvi_max", "processGraph": {"add": {"process_id": "add", "arguments": {"x": 1, "y": 2}, "result": true}}, "summary": "Add two numbers"}
+  products.findByNames:
+    args: {"names": ["S2B_MSIL2A_20260628T100029_N0512_R122_T33TTG_20260628T135323.SAFE"]}
+  products.get:
+    args: {"productId": "91822f33-b15c-5b60-aa39-6d9f6f5c773b"}
+  products.getQuicklook:
+    args: {"assetId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  products.listAttributes:
+    args: {"collection": "SENTINEL-2"}
+  products.listDeleted:
+    args: {"collection": "SENTINEL-2", "cause": "Duplicated product", "deletedFrom": "2026-01-01", "limit": 10}
+  products.listFiles:
+    args: {"productId": "91822f33-b15c-5b60-aa39-6d9f6f5c773b", "path": ["S2B_MSIL2A_20260628T100029_N0512_R122_T33TTG_20260628T135323.SAFE", "GRANULE"]}
+  products.search:
+    args: {"collection": "SENTINEL-2", "productType": "S2MSI2A", "point": {"latitude": 41.89, "longitude": 12.49}, "sensedFrom": "2026-06-01", "sensedTo": "2026-06-30", "maxCloudCover": 20, "orderBy": "ContentDate/Start desc", "limit": 5, "includeAssets": true}
+  subscriptions.acknowledge:
+    args: {"subscriptionId": "4be60c5f-7687-4a1b-a392-d53685717047", "ackId": "MTc1NjI4NTcwNjU4MS0w"}
+  subscriptions.cancel:
+    args: {"subscriptionId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  subscriptions.create:
+    args: {"collection": "SENTINEL-2", "productType": "S2MSI2A", "point": {"latitude": 41.89, "longitude": 12.49}}
+  subscriptions.get:
+    args: {"subscriptionId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  subscriptions.list:
+    args: {}
+  subscriptions.readNotifications:
+    args: {"subscriptionId": "4be60c5f-7687-4a1b-a392-d53685717047", "limit": 10}
+  subscriptions.update:
+    args: {"subscriptionId": "4be60c5f-7687-4a1b-a392-d53685717047", "status": "paused"}
+  traces.getByHash:
+    args: {"hash": "75ba1ccda75c3474341a13530888e5e85a8228eafa968045257194f1953f47aa"}
+  traces.getById:
+    args: {"traceId": "c2fdb832-5de4-5077-a3b3-408a3b6dec5f"}
+  traces.getByProduct:
+    args: {"productName": "S2B_MSIL2A_20260628T100029_N0512_R122_T33TTG_20260628T135323.SAFE"}
+  traces.listObsolete:
+    args: {"namePrefix": "S2B_MSIL2A", "start": "2026-06-01", "end": "2026-06-30"}
+  traces.validate:
+    args: {"productName": "S2B_MSIL2A_20260628T100029_N0512_R122_T33TTG_20260628T135323.SAFE", "fileHash": "75ba1ccda75c3474341a13530888e5e85a8228eafa968045257194f1953f47aa"}
+  zarr.createCollection:
+    args: {"name": "Sea temperature", "s3Bucket": "my-bucket", "path": "sst.zarr", "crs": "http://www.opengis.net/def/crs/EPSG/0/4326"}
+  zarr.deleteCollection:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  zarr.getArray:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047", "arrayName": "sst"}
+  zarr.getCollection:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  zarr.listArrays:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  zarr.listCollections:
+    args: {}
+  zarr.reingestCollection:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047"}
+  zarr.renameCollection:
+    args: {"collectionId": "4be60c5f-7687-4a1b-a392-d53685717047", "name": "Sea surface temperature"}

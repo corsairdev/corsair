@@ -342,6 +342,7 @@ export const BaseProviders = [
 	'convertapi',
 	'convex',
 	'convoloai',
+	'copernicus',
 	'copper',
 	'coresignal',
 	'coros',
@@ -2016,6 +2017,7 @@ export const ProviderDisplayNames = {
 	convertapi: 'ConvertAPI',
 	convex: 'Convex',
 	convoloai: 'ConvoloAi',
+	copernicus: 'Copernicus Data Space',
 	copper: 'Copper',
 	coresignal: 'Coresignal',
 	coros: 'COROS',
@@ -3697,6 +3699,7 @@ export type AllProviders =
 	| 'convertapi'
 	| 'convex'
 	| 'convoloai'
+	| 'copernicus'
 	| 'copper'
 	| 'coresignal'
 	| 'coros'
