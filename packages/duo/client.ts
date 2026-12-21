@@ -34,18 +34,65 @@ async function read(response: Response) {
 	}
 }
 
-// Responses can include credentials. Strip them even
-// in nested objects and undocumented fields before handing data to a caller.
-const privateField =
-	/^(?:api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|webhook_url|secret_key|environment_api_key|.*(?:secret|password|private[_-]?key|access[_-]?token|api[_-]?key|recovery[_-]?codes?|session[_-]?token|refresh[_-]?token|credentials|auth[_-]?headers?)|env|environment_variables|skey|ikey|akey|activation_url|activation_code|bypass_codes?|qr_code|server_key|token_key)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
+// Preserve user-defined map keys even when they overlap an account field.
+const credentialFields = new Set([
+	'skey',
+	'secretkey',
+	'integrationsecret',
+	'secret',
+	'privateid',
+	'aeskey',
+	'activationurl',
+	'activationcode',
+	'activationlink',
+	'activationbarcode',
+	'activationqrcode',
+	'activation',
+	'enrollurl',
+	'enrollmentcode',
+	'enrollmenturl',
+	'qrcode',
+	'barcode',
+	'bypasscode',
+	'bypasscodes',
+	'passcode',
+	'passcodes',
+	'recoverycodes',
+	'code',
+	'password',
+	'seed',
+	'clientsecret',
+	'oauthtoken',
+	'accesstoken',
+	'refreshtoken',
+]);
+const ownedMaps = new Set([
+	'metadata',
+	'labels',
+	'tags',
+	'properties',
+	'preferences',
+	'custom_fields',
+	'customFields',
+	'attributes',
+]);
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([k]) => !privateField.test(k))
-			.map(([k, x]) => [k, scrub(x)]),
+			.filter(([key, field]) => {
+				if (['__proto__', 'prototype', 'constructor'].includes(key))
+					return false;
+				if (
+					field == null ||
+					typeof field === 'boolean' ||
+					typeof field === 'number'
+				)
+					return true;
+				return !credentialFields.has(key.toLowerCase().replace(/[_-]/g, ''));
+			})
+			.map(([key, field]) => [key, ownedMaps.has(key) ? field : scrub(field)]),
 	);
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
@@ -69,21 +116,24 @@ export async function send(
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid Duo path');
 		delete fields[name];
 		return encodeURIComponent(String(value));
 	});
 
-	const hostname =
-		apiHost
-			.toLowerCase()
-			.replace(/^https:\/\//, '')
-			.split('/')[0] ?? '';
+	if (/[\\]/.test(apiHost)) throw new Error('Invalid Duo API host');
+	const parsed = new URL(
+		apiHost.includes('://') ? apiHost : 'https://' + apiHost,
+	);
+	const hostname = parsed.hostname;
 	if (
-		!/^api-[a-z0-9]{8}\.duosecurity\.com$/.test(hostname) ||
-		/[?#@\\]/.test(apiHost) ||
+		parsed.protocol !== 'https:' ||
+		parsed.port ||
+		parsed.username ||
+		parsed.password ||
+		!/^api-[a-z0-9]{8}\.(?:duosecurity|duofederal)\.com$/.test(hostname) ||
 		!/^[a-zA-Z0-9_-]+$/.test(integrationKey)
 	)
 		throw new Error('Invalid Duo API connection');
@@ -99,10 +149,11 @@ export async function send(
 	for (const [k, value] of Object.entries(fields)) {
 		if (value === undefined || value === null) continue;
 		for (const item of Array.isArray(value) ? value : [value])
-			url.searchParams.append(
-				k,
-				typeof item === 'object' ? JSON.stringify(item) : String(item),
-			);
+			if (item != null)
+				url.searchParams.append(
+					k,
+					typeof item === 'object' ? JSON.stringify(item) : String(item),
+				);
 	}
 
 	const escapePart = (v: string) =>
@@ -118,13 +169,27 @@ export async function send(
 	url.search = canonicalQuery;
 	const date = new Date().toUTCString();
 	const empty = createHash('sha512').update('').digest('hex');
+	const serialized =
+		body === undefined
+			? undefined
+			: JSON.stringify(body, (_k, v) =>
+					v && typeof v === 'object' && !Array.isArray(v)
+						? Object.fromEntries(
+								Object.entries(v).sort(([a], [b]) =>
+									a < b ? -1 : a > b ? 1 : 0,
+								),
+							)
+						: v,
+				);
 	const canonical = [
 		date,
 		method,
 		hostname,
 		url.pathname,
 		canonicalQuery,
-		empty,
+		serialized === undefined
+			? empty
+			: createHash('sha512').update(serialized).digest('hex'),
 		empty,
 	].join('\n');
 	const signature = createHmac('sha512', key).update(canonical).digest('hex');
@@ -139,7 +204,7 @@ export async function send(
 		response = await fetch(url.toString(), {
 			method,
 			headers,
-			body: body === undefined ? undefined : JSON.stringify(body),
+			body: serialized,
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(180000),

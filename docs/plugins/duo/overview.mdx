@@ -1,18 +1,18 @@
 ---
 title: "Cisco Duo plugin"
 sidebarTitle: "Overview"
-description: "Check Duo account usage and review users, groups, enrolled phones, devices and administrators."
+description: "Manage Duo users, phones, tokens, groups, administrators, policies and integrations. Review authentication logs and Trust Monitor events."
 ---
 
 Use **Cisco Duo** through Corsair: one client, typed API calls.
 
-In the Duo Admin Panel, add an Admin API application. Enable Grant read information for the connection check and grant only the additional read permissions you need. Copy the integration key, secret key and API hostname from the same application. Use the account’s API hostname, never its login page. Pass metadata.next_offset as offset for subsequent pages. The signing clock must be accurate.
+In the Duo Admin Panel, add an Admin API application. Enable Grant read information for the connection check and grant only the additional read permissions you need. Copy the integration key, secret key and API hostname from the same application. Use the account’s API hostname, never its login page. Pass metadata.next_offset as offset for subsequent pages. The signing clock must be accurate. The Admin API application also needs write permissions for mutations. The client signs JSON bytes using Duo v5. Use the integration key as the path ID for integration management. Enrollments and SMS or email actions can contact users. Use log timestamps in the units documented by the selected endpoint.
 
 See the [Cisco Duo API reference](https://duo.com/docs/adminapi).
 
 **What you get:**
 
-- 25 typed API operations
+- 145 typed API operations
 
 ## Setup
 
@@ -107,6 +107,16 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.duo.api.info.summary({});
+```
+
+
+**`administrativeUnits.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.duo.api.administrativeUnits.create({
+	body: { name: 'example', description: 'example', restrict_by_groups: 'example' },
+});
 ```
 
 

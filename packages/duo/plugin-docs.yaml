@@ -1,6 +1,7 @@
 displayName: Cisco Duo
 domain: duo.com
-description: Check Duo account usage and review users, groups, enrolled phones, devices and administrators.
+description: Manage Duo users, phones, tokens, groups, administrators, policies and integrations. Review authentication logs
+  and Trust Monitor events.
 category: security
 readmeAuthLine: Secret key from the Duo Admin API application.
 recommendedAuth: api_key
@@ -23,7 +24,9 @@ connect:
 overviewNote: 'In the Duo Admin Panel, add an Admin API application. Enable Grant read information for the connection check
   and grant only the additional read permissions you need. Copy the integration key, secret key and API hostname from the
   same application. Use the account’s API hostname, never its login page. Pass metadata.next_offset as offset for subsequent
-  pages. The signing clock must be accurate.
+  pages. The signing clock must be accurate. The Admin API application also needs write permissions for mutations. The client
+  signs JSON bytes using Duo v5. Use the integration key as the path ID for integration management. Enrollments and SMS or
+  email actions can contact users. Use log timestamps in the units documented by the selected endpoint.
 
 
   See the [Cisco Duo API reference](https://duo.com/docs/adminapi).'
@@ -90,9 +93,6 @@ apiExamples:
     args:
       limit: 1
       offset: 1
-  registeredDevices.get:
-    args:
-      compkey: example
   admins.list:
     args:
       limit: 1
@@ -114,4 +114,439 @@ apiExamples:
   info.dashboardSummary:
     args: {}
   info.telephonyCreditsUsed:
+    args: {}
+  registeredDevices.getBlocked:
+    args:
+      compkey: example
+  users.create:
+    args:
+      body:
+        username: example
+  users.createBulkRestore:
+    args:
+      body:
+        user_id_list: example
+  users.createBulkSendToTrash:
+    args:
+      body:
+        user_id_list: example
+  users.update:
+    args:
+      user_id: example
+      body: {}
+  users.remove:
+    args:
+      user_id: example
+  users.enroll:
+    args:
+      body:
+        username: example
+        email: example
+  users.createGroups:
+    args:
+      user_id: example
+      body:
+        group_id: example
+  users.removeGroups:
+    args:
+      user_id: example
+      group_id: example
+  users.createPhones:
+    args:
+      user_id: example
+      body:
+        phone_id: example
+  users.removePhones:
+    args:
+      user_id: example
+      phone_id: example
+  users.listTokens:
+    args:
+      user_id: example
+      limit: 1
+  users.createTokens:
+    args:
+      user_id: example
+      body:
+        token_id: example
+  users.removeTokens:
+    args:
+      user_id: example
+      token_id: example
+  users.listWebauthncredentials:
+    args:
+      user_id: example
+  users.listDesktopauthenticators:
+    args:
+      user_id: example
+      limit: 1
+  users.listDirectorysync:
+    args: {}
+  users.createSyncuser:
+    args:
+      directory_key: example
+      body:
+        username: example
+  groups.create:
+    args:
+      body:
+        name: example
+  groups.update:
+    args:
+      group_id: example
+      body: {}
+  groups.remove:
+    args:
+      group_id: example
+  identityVerification.listStatus:
+    args:
+      user_id: example
+  identityVerification.createCancel:
+    args:
+      user_id: example
+      body:
+        inquiry_id: example
+  phones.create:
+    args:
+      body: {}
+  phones.update:
+    args:
+      phone_id: example
+      body: {}
+  phones.createQuarantineStatus:
+    args:
+      phone_id: example
+      body:
+        quarantine_status: example
+  phones.remove:
+    args:
+      phone_id: example
+  phones.createSendSmsActivation:
+    args:
+      phone_id: example
+      body: {}
+  phones.createSendSmsInstallation:
+    args:
+      phone_id: example
+      body: {}
+  tokens.list:
+    args:
+      limit: 1
+  tokens.create:
+    args:
+      body:
+        type: example
+        serial: example
+  tokens.get:
+    args:
+      token_id: example
+  tokens.remove:
+    args:
+      token_id: example
+  webauthncredentials.list:
+    args:
+      limit: 1
+  webauthncredentials.get:
+    args:
+      webauthnkey: example
+  webauthncredentials.remove:
+    args:
+      webauthnkey: example
+  desktopAuthenticators.list:
+    args:
+      limit: 1
+  desktopAuthenticators.get:
+    args:
+      dakey: example
+  desktopAuthenticators.remove:
+    args:
+      dakey: example
+  desktopAuthenticators.listSharedDeviceAuth:
+    args:
+      limit: 1
+  desktopAuthenticators.getSharedDeviceAuth:
+    args:
+      shared_device_key: example
+  desktopAuthenticators.createSharedDeviceAuth:
+    args:
+      body:
+        group_id_list: example
+        trusted_endpoint_integration_id_list: example
+  desktopAuthenticators.updateSharedDeviceAuth:
+    args:
+      shared_device_key: example
+      body: {}
+  desktopAuthenticators.removeSharedDeviceAuth:
+    args:
+      shared_device_key: example
+  integrations.list:
+    args:
+      limit: 1
+  integrations.create:
+    args:
+      body:
+        name: example
+        type: example
+  integrations.get:
+    args:
+      integration_key: example
+  integrations.update:
+    args:
+      integration_key: example
+      body: {}
+  integrations.remove:
+    args:
+      integration_key: example
+  policies.listSummary:
+    args: {}
+  policies.list:
+    args:
+      limit: 1
+  policies.get:
+    args:
+      policy_key: example
+  policies.listGlobal:
+    args: {}
+  policies.listCalculate:
+    args:
+      user_id: example
+      integration_key: example
+  policies.createCopy:
+    args:
+      body:
+        policy_key: example
+  policies.create:
+    args:
+      body:
+        policy_name: example
+  policies.updateUpdate:
+    args:
+      body:
+        policies_to_update: example
+        policy_changes: example
+  policies.update:
+    args:
+      policy_key: example
+      body: {}
+  policies.remove:
+    args:
+      policy_key: example
+  agentClasses.list:
+    args:
+      limit: 1
+  agentClasses.get:
+    args:
+      agent_class_key: example
+  agentInstances.list:
+    args:
+      limit: 1
+  agentClasses.listAgentInstances:
+    args:
+      agent_class_key: example
+      limit: 1
+  agentClientInstances.list:
+    args:
+      limit: 1
+  agentClasses.listAgentClientInstances:
+    args:
+      agent_class_key: example
+      agent_instance_key: example
+      limit: 1
+  agentClientInstances.get:
+    args:
+      agent_client_instance_key: example
+  registeredDevices.remove:
+    args:
+      compkey: example
+  registeredDevices.get:
+    args:
+      compkey: example
+  registeredDevices.createBlocked:
+    args:
+      body:
+        registered_device_key_list: example
+  registeredDevices.updateBlocked:
+    args:
+      compkey: example
+      body: {}
+  registeredDevices.removeBlocked:
+    args:
+      registered_device_key_list: example
+  registeredDevices.removeBlocked6:
+    args:
+      compkey: example
+  nonHumanIdentities.list:
+    args:
+      limit: 1
+  nonHumanIdentities.get:
+    args:
+      nhi_key: example
+  passport.listConfig:
+    args: {}
+  passport.createConfig:
+    args:
+      body:
+        enabled_groups: example
+        enabled_status: example
+        custom_supported_browsers: example
+  admins.create:
+    args:
+      body:
+        email: example
+        name: example
+  admins.update:
+    args:
+      admin_id: example
+      body: {}
+  admins.remove:
+    args:
+      admin_id: example
+  admins.createReset:
+    args:
+      admin_id: example
+      body: {}
+  admins.createClearInactivity:
+    args:
+      admin_id: example
+      body: {}
+  admins.createEmail:
+    args:
+      admin_id: example
+      body: {}
+  admins.createActivations:
+    args:
+      body:
+        email: example
+  admins.listActivations:
+    args:
+      limit: 1
+  admins.removeActivations:
+    args:
+      admin_activation_id: example
+  admins.createSyncadmin:
+    args:
+      directory_key: example
+      body:
+        email: example
+  admins.listPasswordMgmt:
+    args:
+      limit: 1
+  admins.listPasswordMgmt6:
+    args:
+      admin_id: example
+  admins.createPasswordMgmt:
+    args:
+      admin_id: example
+      body: {}
+  admins.createAllowedAuthMethods:
+    args:
+      body: {}
+  adminRoles.list:
+    args: {}
+  adminRoles.get:
+    args:
+      role_id: example
+  administrativeUnits.create:
+    args:
+      body:
+        name: example
+        description: example
+        restrict_by_groups: example
+  administrativeUnits.update:
+    args:
+      admin_unit_id: example
+      body: {}
+  administrativeUnits.updateAdmin:
+    args:
+      admin_unit_id: example
+      admin_id: example
+      body: {}
+  administrativeUnits.removeAdmin:
+    args:
+      admin_unit_id: example
+      admin_id: example
+  administrativeUnits.updateGroup:
+    args:
+      admin_unit_id: example
+      group_id: example
+      body: {}
+  administrativeUnits.removeGroup:
+    args:
+      admin_unit_id: example
+      group_id: example
+  administrativeUnits.updateIntegration:
+    args:
+      admin_unit_id: example
+      integration_key: example
+      body: {}
+  administrativeUnits.removeIntegration:
+    args:
+      admin_unit_id: example
+      integration_key: example
+  administrativeUnits.remove:
+    args:
+      admin_unit_id: example
+  logs.authentication:
+    args:
+      limit: 1
+      mintime: 1767225600000
+      maxtime: 1767229200000
+  logs.authorization:
+    args:
+      mintime: 1767225600000
+      maxtime: 1767229200000
+      limit: 1
+  logs.activity:
+    args:
+      mintime: 1767225600000
+      maxtime: 1767229200000
+      limit: 1
+  logs.administrator:
+    args: {}
+  logs.telephony:
+    args:
+      mintime: 1767225600000
+      maxtime: 1767229200000
+      limit: 1
+  logs.offlineEnrollment:
+    args: {}
+  trustMonitor.listEvents:
+    args:
+      limit: 1
+      mintime: 1767225600000
+      maxtime: 1767229200000
+  settings.list:
+    args: {}
+  settings.create:
+    args:
+      body: {}
+  branding.list:
+    args: {}
+  branding.create:
+    args:
+      body: {}
+  branding.listDraft:
+    args: {}
+  branding.createDraft:
+    args:
+      body: {}
+  branding.updateUsers:
+    args:
+      user_id: example
+      body: {}
+  branding.removeUsers:
+    args:
+      user_id: example
+  branding.createPublish:
+    args:
+      body: {}
+  branding.listCustomMessaging:
+    args: {}
+  branding.createCustomMessaging:
+    args:
+      body:
+        locale: example
+  info.authenticationAttempts:
+    args: {}
+  info.userAuthenticationAttempts:
     args: {}

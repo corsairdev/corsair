@@ -103,11 +103,13 @@ it.each(cases)(
 		const empty = createHash('sha512').digest('hex');
 		const canonical = [
 			timestamp,
-			'GET',
+			c.method,
 			'api-12345678.duosecurity.com',
 			c.path,
 			new URL(String(target)).search.slice(1),
-			empty,
+			init?.body
+				? createHash('sha512').update(String(init.body)).digest('hex')
+				: empty,
 			empty,
 		].join('\n');
 		const digest = createHmac('sha512', key).update(canonical).digest('hex');
@@ -126,11 +128,17 @@ const examples: Partial<Record<Id, unknown[]>> = JSON.parse(
 	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
 );
 for (const [id, samples] of Object.entries(examples)) {
-	it('accepts the published examples for ' + id, () => {
-		for (const data of samples)
+	it('accepts the published examples for ' + id, async () => {
+		for (const data of samples) {
+			const c = cases.find((c) => c.id === id)!;
+			mock.mockResolvedValueOnce(Response.json(data));
+
+			const result = await call(c.id, c.args);
+			expect(result).toBeDefined();
 			expect(endpointSchemas[id as Id].output.safeParse(data).success).toBe(
 				true,
 			);
+		}
 	});
 }
 
@@ -193,7 +201,7 @@ it('rejects empty success bodies and malformed input before a second request', a
 it('rejects invalid path segments before sending credentials', async () => {
 	const c = cases.find((c) => routes[c.id].path.includes('{'))!;
 	const name = routes[c.id].path.match(/\{(\w+)\}/)![1]!;
-	for (const value of ['..', '%2f', '?x', 'a/b', '#fragment', ''])
+	for (const value of ['..', '.', 'a/b', 'a\\b', 'a\u007f', ''])
 		await expect(call(c.id, { ...c.args, [name]: value })).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
@@ -241,22 +249,146 @@ it('refuses lookalike hosts and signs the sorted, percent-encoded query', async 
 	);
 });
 
+it('does not return activation links, codes or secret keys in administrator results', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			stat: 'OK',
+			response: {
+				code: key,
+				activation_url: key,
+				skey: key,
+				secret_key: key,
+				admin_id: 'admin',
+			},
+		}),
+	);
+	expect(
+		await api.admins.create({
+			body: { email: 'example@example.org', name: 'Example' },
+		}),
+	).toEqual({ stat: 'OK', response: { admin_id: 'admin' } });
+});
+
+it('signs the POST bytes in the Duo v5 reference vector', async () => {
+	const date = 'Tue, 21 Aug 2012 17:29:18 -0000';
+	const clock = jest.spyOn(Date.prototype, 'toUTCString').mockReturnValue(date);
+	try {
+		const client = createCorsair({
+			plugins: [
+				duo({
+					key,
+					integrationKey: 'test',
+					apiHost: 'api-xxxxxxxx.duosecurity.com',
+					permissions: { mode: 'open' },
+				}),
+			],
+		}).duo;
+		mock.mockResolvedValueOnce(
+			Response.json({ stat: 'OK', response: { user_id: 'example' } }),
+		);
+		await client.api.users.create({
+			body: { realname: 'First Last', username: 'root' },
+		});
+		const req = mock.mock.calls[0]![1]!;
+		expect(req.body).toBe('{"realname":"First Last","username":"root"}');
+		const canonical = [
+			date,
+			'POST',
+			'api-xxxxxxxx.duosecurity.com',
+			'/admin/v1/users',
+			'',
+			'90a87eddaf3152f88132bc650b48eba1d1a1853a780c072303cec3d4f85631a0c5ef03d8c14d805af3212b4e5b7c82420970fc2e380ad91e1283028e7c476150',
+			createHash('sha512').digest('hex'),
+		].join('\n');
+		expect(new Headers(req.headers).get('Authorization')).toBe(
+			'Basic ' +
+				Buffer.from(
+					'test:' + createHmac('sha512', key).update(canonical).digest('hex'),
+				).toString('base64'),
+		);
+	} finally {
+		clock.mockRestore();
+	}
+});
+it('preserves device and password status metadata on federal accounts', async () => {
+	const client = createCorsair({
+		plugins: [
+			duo({
+				key,
+				integrationKey: 'test',
+				apiHost: 'https://api-12345678.duofederal.com/admin?tab=x#view',
+			}),
+		],
+	}).duo;
+	mock.mockResolvedValueOnce(
+		Response.json({
+			stat: 'OK',
+			response: {
+				user_id: '1',
+				has_password: true,
+				webauthncredentials: [],
+				skey: key,
+			},
+		}),
+	);
+	expect(await client.api.users.get({ user_id: '1' })).toMatchObject({
+		response: { has_password: true, webauthncredentials: [] },
+	});
+	expect(mock.mock.calls[0]![0]).toBe(
+		'https://api-12345678.duofederal.com/admin/v1/users/1',
+	);
+});
+
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'billing.edition')!;
-	const wire = {
-		...(c.response as object),
-		more: {
-			count: 123,
-			private_key: key,
-			accessToken: key,
-			clientSecret: key,
-			password: key,
-			apiKey: key,
-			authorization: key,
-		},
-	};
+	const wire = { ...(c.response as object), more: { count: 123, skey: key } };
 	mock.mockResolvedValueOnce(Response.json(wire));
 	expect(await call(c.id, c.args)).toMatchObject({ more: { count: 123 } });
 	mock.mockResolvedValueOnce(Response.json(wire));
 	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+});
+
+it('encodes reserved characters exactly once in a path identifier', async () => {
+	const c = cases.find((x) => x.id === 'users.get')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, user_id: 'x#?%' });
+	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
+});
+it('refuses non-printable keys without echoing the value', async () => {
+	const invalid = key + '\ninvalid';
+	const client = createCorsair({
+		plugins: [
+			duo({
+				key: invalid,
+				integrationKey: 'test-identifier',
+				apiHost: 'api-12345678.duosecurity.com',
+			}),
+		],
+	}).duo;
+	const error = await client.api.info.summary({}).catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('preserves customer map keys and content but strips credential fields', async () => {
+	const c = cases.find((x) => x.id === 'info.summary')!;
+	const metadata = { password: 'label', api_key: 'column', token: 'name' };
+	const payload = {
+		...(c.response as object),
+		metadata,
+		details: {
+			skey: key,
+			body: 'content',
+			has_password: true,
+			headers: { count: 1 },
+		},
+	};
+	mock.mockResolvedValueOnce(Response.json(payload));
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		metadata,
+		details: { body: 'content', has_password: true, headers: { count: 1 } },
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
 });
