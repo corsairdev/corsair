@@ -1,6 +1,6 @@
 displayName: Namecheap
 domain: namecheap.com
-description: "Check domain availability, read registration and transfer status, renew domains, and update DNS hosts, nameservers and registrar locks."
+description: "Register and renew domains, manage DNS, transfers, SSL certificates, domain privacy, customer profiles and saved addresses with Namecheap."
 category: developer
 readmeAuthLine: "Enable API Access under Profile → Tools and copy the key."
 recommendedAuth: api_key
@@ -8,7 +8,7 @@ connect:
   fields: {"api_key": {"required": true, "label": "Namecheap API key", "placeholder": "Enable API Access under Profile → Tools and copy the key"}, "api_user": {"required": true, "label": "Namecheap username", "placeholder": "Enter your Namecheap account username", "example": "exampleuser"}, "client_ip": {"required": true, "label": "Allowlisted IPv4 address", "placeholder": "Enter the public IPv4 address listed in API Access", "example": "192.0.2.1"}}
   check: {"op": "users.getBalances", "args": {}}
 overviewNote: |
-  Enable API Access under Profile → Tools and copy the key. Allowlist the public IPv4 address of the machine making requests. Use your Namecheap username for API access. Connect checks your balance. Namecheap sends credentials as query parameters. Disable URL logging on any proxy. Use Page and PageSize on domain lists. Setting DNS hosts replaces every record, so read the zone and include all records you intend to keep.
+  Enable API Access under Profile → Tools and copy the key. Allowlist the public IPv4 address of the machine making requests. Use your Namecheap username for API access. Connect checks your balance. Namecheap sends credentials as query parameters. Disable URL logging on any proxy. Use Page and PageSize on domain lists. Setting DNS hosts replaces every record, so read the zone and include all records you intend to keep. Use address operations for the account address book. The SSL methods accept certificate signing requests. Keep private keys on your own server. Domain registrations require a full contact set and an available balance. Set EmailType to MX and include MXPref on each MX record. For MXE use MXE or MX.
 
   See the [Namecheap API reference](https://github.com/namecheap/go-namecheap-sdk/blob/master/docs/namecheap-api-v2.md).
 examples:
@@ -57,3 +57,67 @@ apiExamples:
     args: {"Page": 1, "PageSize": 20}
   users.getBalances:
     args: {}
+  domains.create:
+    args: {"DomainName": "example.com", "Years": 1, "RegistrantFirstName": "Morgan", "RegistrantLastName": "Morgan", "RegistrantAddress1": "1", "RegistrantCity": "1", "RegistrantStateProvince": "1", "RegistrantCountry": "US", "RegistrantPhone": "+1.2025550101", "RegistrantEmailAddress": "admin@example.org", "RegistrantPostalCode": "1", "TechFirstName": "Morgan", "TechLastName": "Morgan", "TechAddress1": "1", "TechCity": "1", "TechStateProvince": "1", "TechPostalCode": "1", "TechCountry": "US", "TechPhone": "+1.2025550101", "TechEmailAddress": "admin@example.org", "AdminFirstName": "Morgan", "AdminLastName": "Morgan", "AdminAddress1": "1", "AdminCity": "1", "AdminStateProvince": "1", "AdminPostalCode": "1", "AdminCountry": "US", "AdminPhone": "+1.2025550101", "AdminEmailAddress": "admin@example.org", "AuxBillingFirstName": "Morgan", "AuxBillingLastName": "Morgan", "AuxBillingAddress1": "1", "AuxBillingCity": "1", "AuxBillingStateProvince": "1", "AuxBillingPostalCode": "1", "AuxBillingCountry": "US", "AuxBillingPhone": "+1.2025550101", "AuxBillingEmailAddress": "admin@example.org"}
+  dns.setEmailForwarding:
+    args: {"DomainName": "example.com", "MailBox1": "1", "ForwardTo1": "admin@example.org"}
+  domains.getContacts:
+    args: {"DomainName": "example.com"}
+  domains.reactivate:
+    args: {"DomainName": "example.com"}
+  domains.setContacts:
+    args: {"DomainName": "example.com", "RegistrantFirstName": "Morgan", "RegistrantLastName": "Morgan", "RegistrantAddress1": "1", "RegistrantCity": "1", "RegistrantStateProvince": "1", "RegistrantCountry": "US", "RegistrantPhone": "+1.2025550101", "RegistrantEmailAddress": "admin@example.org", "RegistrantPostalCode": "1", "TechFirstName": "Morgan", "TechLastName": "Morgan", "TechAddress1": "1", "TechCity": "1", "TechStateProvince": "1", "TechPostalCode": "1", "TechCountry": "US", "TechPhone": "+1.2025550101", "TechEmailAddress": "admin@example.org", "AdminFirstName": "Morgan", "AdminLastName": "Morgan", "AdminAddress1": "1", "AdminCity": "1", "AdminStateProvince": "1", "AdminPostalCode": "1", "AdminCountry": "US", "AdminPhone": "+1.2025550101", "AdminEmailAddress": "admin@example.org", "AuxBillingFirstName": "Morgan", "AuxBillingLastName": "Morgan", "AuxBillingAddress1": "1", "AuxBillingCity": "1", "AuxBillingStateProvince": "1", "AuxBillingPostalCode": "1", "AuxBillingCountry": "US", "AuxBillingPhone": "+1.2025550101", "AuxBillingEmailAddress": "admin@example.org"}
+  transfer.create:
+    args: {"DomainName": "example.com", "Years": 1, "EPPCode": "1"}
+  transfer.updateStatus:
+    args: {"TransferID": "1", "Resubmit": "1"}
+  ssl.activate:
+    args: {"CertificateID": "1", "CSR": "PEM-encoded CSR", "AdminEmailAddress": "admin@example.org"}
+  ssl.create:
+    args: {"Years": 1, "Type": "1"}
+  ssl.editDCVMethod:
+    args: {"CertificateID": "1", "DCVMethod": "1"}
+  ssl.getApproverEmailList:
+    args: {"DomainName": "example.com", "CertificateType": "1"}
+  ssl.getInfo:
+    args: {"CertificateID": "1"}
+  ssl.getList:
+    args: {"Page": 1, "PageSize": 20}
+  ssl.parseCSR:
+    args: {"csr": "PEM-encoded CSR"}
+  ssl.purchasemoresans:
+    args: {"CertificateID": "1", "NumberOfSANSToAdd": "1"}
+  ssl.reissue:
+    args: {"CertificateID": "1", "CSR": "PEM-encoded CSR"}
+  ssl.renew:
+    args: {"CertificateID": "1", "Years": 1, "SSLType": "1"}
+  ssl.resendApproverEmail:
+    args: {"CertificateID": "1"}
+  ssl.resendfulfillmentemail:
+    args: {"CertificateID": "1"}
+  ssl.revokecertificate:
+    args: {"CertificateID": "1", "CertificateType": "1"}
+  address.create:
+    args: {"AddressName": "Morgan", "EmailAddress": "admin@example.org", "FirstName": "Morgan", "LastName": "Morgan", "Address1": "1", "City": "1", "StateProvince": "1", "StateProvinceChoice": "1", "Zip": "1", "Country": "US", "Phone": "+1.2025550101"}
+  address.delete:
+    args: {"AddressId": "1"}
+  address.getInfo:
+    args: {"AddressId": "1"}
+  address.getList:
+    args: {}
+  address.setDefault:
+    args: {"AddressId": "1"}
+  address.update:
+    args: {"AddressId": "1", "AddressName": "Morgan", "EmailAddress": "admin@example.org", "FirstName": "Morgan", "LastName": "Morgan", "Address1": "1", "City": "1", "StateProvince": "1", "StateProvinceChoice": "1", "Zip": "1", "Country": "US", "Phone": "+1.2025550101"}
+  users.getPricing:
+    args: {"ProductType": "DOMAIN"}
+  users.update:
+    args: {"FirstName": "Morgan", "LastName": "Morgan", "Address1": "1", "City": "1", "StateProvince": "1", "Zip": "1", "Country": "US", "EmailAddress": "admin@example.org", "Phone": "+1.2025550101"}
+  whoisguard.changeemailaddress:
+    args: {"WhoisguardID": "1"}
+  whoisguard.disable:
+    args: {"WhoisguardID": "1"}
+  whoisguard.enable:
+    args: {"WhoisguardID": "1", "ForwardedToEmail": "admin@example.org"}
+  whoisguard.getlist:
+    args: {"Page": 1, "PageSize": 20}

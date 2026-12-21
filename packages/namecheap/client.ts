@@ -77,6 +77,95 @@ const commands = {
 		'TransferGetListResult',
 	],
 	'users.getBalances': ['namecheap.users.getBalances', 'UserGetBalancesResult'],
+	'domains.create': ['namecheap.domains.create', 'DomainCreateResult'],
+	'dns.setEmailForwarding': [
+		'namecheap.domains.dns.setEmailForwarding',
+		'DomainDNSSetEmailForwardingResult',
+	],
+	'domains.getContacts': [
+		'namecheap.domains.getContacts',
+		'DomainContactsResult',
+	],
+	'domains.reactivate': [
+		'namecheap.domains.reactivate',
+		'DomainReactivateResult',
+	],
+	'domains.setContacts': [
+		'namecheap.domains.setContacts',
+		'DomainSetContactResult',
+	],
+	'transfer.create': [
+		'namecheap.domains.transfer.create',
+		'DomainTransferCreateResult',
+	],
+	'transfer.updateStatus': [
+		'namecheap.domains.transfer.updateStatus',
+		'DomainTransferUpdateStatusResult',
+	],
+	'ssl.activate': ['namecheap.ssl.activate', 'SSLActivateResult'],
+	'ssl.create': ['namecheap.ssl.create', 'SSLCreateResult'],
+	'ssl.editDCVMethod': [
+		'namecheap.ssl.editDCVMethod',
+		'SSLEditDCVMethodResult',
+	],
+	'ssl.getApproverEmailList': [
+		'namecheap.ssl.getApproverEmailList',
+		'GetApproverEmailListResult',
+	],
+	'ssl.getInfo': ['namecheap.ssl.getInfo', 'SSLGetInfoResult'],
+	'ssl.getList': ['namecheap.ssl.getList', 'SSLListResult'],
+	'ssl.parseCSR': ['namecheap.ssl.parseCSR', 'SSLParseCSRResult'],
+	'ssl.purchasemoresans': [
+		'namecheap.ssl.purchasemoresans',
+		'SSLPurchaseMoreSansResult',
+	],
+	'ssl.reissue': ['namecheap.ssl.reissue', 'SSLReissueResult'],
+	'ssl.renew': ['namecheap.ssl.renew', 'SSLRenewResult'],
+	'ssl.resendApproverEmail': [
+		'namecheap.ssl.resendApproverEmail',
+		'SSLResendApproverEmailResult',
+	],
+	'ssl.resendfulfillmentemail': [
+		'namecheap.ssl.resendfulfillmentemail',
+		'SSLResendFulfillmentEmailResult',
+	],
+	'ssl.revokecertificate': [
+		'namecheap.ssl.revokecertificate',
+		'SSLRevokeCertificateResult',
+	],
+	'address.create': ['namecheap.users.address.create', 'AddressCreateResult'],
+	'address.delete': ['namecheap.users.address.delete', 'AddressDeleteResult'],
+	'address.getInfo': [
+		'namecheap.users.address.getInfo',
+		'GetAddressInfoResult',
+	],
+	'address.getList': [
+		'namecheap.users.address.getList',
+		'AddressGetListResult',
+	],
+	'address.setDefault': [
+		'namecheap.users.address.setDefault',
+		'AddressSetDefaultResult',
+	],
+	'address.update': ['namecheap.users.address.update', 'AddressUpdateResult'],
+	'users.getPricing': ['namecheap.users.getPricing', 'UserGetPricingResult'],
+	'users.update': ['namecheap.users.update', 'UserUpdateResult'],
+	'whoisguard.changeemailaddress': [
+		'namecheap.whoisguard.changeemailaddress',
+		'WhoisguardChangeEmailAddressResult',
+	],
+	'whoisguard.disable': [
+		'namecheap.whoisguard.disable',
+		'WhoisguardDisableResult',
+	],
+	'whoisguard.enable': [
+		'namecheap.whoisguard.enable',
+		'WhoisguardEnableResult',
+	],
+	'whoisguard.getlist': [
+		'namecheap.whoisguard.getlist',
+		'WhoisguardGetListResult',
+	],
 } as const;
 type Element = {
 	name: string;
@@ -145,7 +234,7 @@ export async function send(
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid Namecheap path');
 		delete fields[name];

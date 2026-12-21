@@ -113,7 +113,8 @@ export function namecheap<const T extends NamecheapPluginOptions>(
 			const key =
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key?.trim() : undefined);
-			if (!key) throw new AuthMissingError('namecheap', 'api_key');
+			if (!key || /[^\x21-\x7e]/.test(key))
+				throw new AuthMissingError('namecheap', 'api_key');
 			return JSON.stringify({ key, apiUser, clientIp });
 		},
 	};

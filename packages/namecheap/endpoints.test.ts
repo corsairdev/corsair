@@ -100,6 +100,39 @@ it.each(cases)(
 			'transfer.getStatus': 'namecheap.domains.transfer.getStatus',
 			'transfer.getList': 'namecheap.domains.transfer.getList',
 			'users.getBalances': 'namecheap.users.getBalances',
+			'domains.create': 'namecheap.domains.create',
+			'dns.setEmailForwarding': 'namecheap.domains.dns.setEmailForwarding',
+			'domains.getContacts': 'namecheap.domains.getContacts',
+			'domains.reactivate': 'namecheap.domains.reactivate',
+			'domains.setContacts': 'namecheap.domains.setContacts',
+			'transfer.create': 'namecheap.domains.transfer.create',
+			'transfer.updateStatus': 'namecheap.domains.transfer.updateStatus',
+			'ssl.activate': 'namecheap.ssl.activate',
+			'ssl.create': 'namecheap.ssl.create',
+			'ssl.editDCVMethod': 'namecheap.ssl.editDCVMethod',
+			'ssl.getApproverEmailList': 'namecheap.ssl.getApproverEmailList',
+			'ssl.getInfo': 'namecheap.ssl.getInfo',
+			'ssl.getList': 'namecheap.ssl.getList',
+			'ssl.parseCSR': 'namecheap.ssl.parseCSR',
+			'ssl.purchasemoresans': 'namecheap.ssl.purchasemoresans',
+			'ssl.reissue': 'namecheap.ssl.reissue',
+			'ssl.renew': 'namecheap.ssl.renew',
+			'ssl.resendApproverEmail': 'namecheap.ssl.resendApproverEmail',
+			'ssl.resendfulfillmentemail': 'namecheap.ssl.resendfulfillmentemail',
+			'ssl.revokecertificate': 'namecheap.ssl.revokecertificate',
+			'address.create': 'namecheap.users.address.create',
+			'address.delete': 'namecheap.users.address.delete',
+			'address.getInfo': 'namecheap.users.address.getInfo',
+			'address.getList': 'namecheap.users.address.getList',
+			'address.setDefault': 'namecheap.users.address.setDefault',
+			'address.update': 'namecheap.users.address.update',
+			'users.getPricing': 'namecheap.users.getPricing',
+			'users.update': 'namecheap.users.update',
+			'whoisguard.changeemailaddress':
+				'namecheap.whoisguard.changeemailaddress',
+			'whoisguard.disable': 'namecheap.whoisguard.disable',
+			'whoisguard.enable': 'namecheap.whoisguard.enable',
+			'whoisguard.getlist': 'namecheap.whoisguard.getlist',
 		} as const;
 		const expected = new URLSearchParams({
 			ApiUser: 'exampleuser',
@@ -185,6 +218,30 @@ it.each([
 	mock.mockResolvedValueOnce(new Response(xml));
 	await expect(call('users.getBalances', {})).rejects.toThrow();
 });
+it('requires an explicit mail mode when replacing the zone', async () => {
+	const c = cases.find((c) => c.id === 'dns.setHosts')!;
+	const payload = {
+		SLD: 'example',
+		TLD: 'org',
+		records: [
+			{
+				HostName: '@',
+				RecordType: 'MX',
+				MXPref: 10,
+				Address: 'mail.example.org',
+			},
+		],
+	};
+	for (const EmailType of [undefined, 'NONE', 'FWD', 'GMAIL', 'MXE'])
+		await expect(call(c.id, { ...payload, EmailType })).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(new Response(String(c.response)));
+	await call(c.id, { ...payload, EmailType: 'MX' });
+	const q = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	expect(q.get('EmailType')).toBe('MX');
+	expect(q.get('MXPref1')).toBe('10');
+});
+
 it('combines the stored account key with individual default settings only when allowed', async () => {
 	const saved = randomBytes(16).toString('hex');
 	const keys = {
@@ -203,5 +260,21 @@ it('combines the stored account key with individual default settings only when a
 		clientIp: '192.0.2.1',
 	});
 	await expect(connect(true)).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
+it('rejects a malformed token without exposing its contents', async () => {
+	const broken = key + '\ninvalid';
+	const e = await Promise.resolve(
+		plugin.keyBuilder!(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				keys: { get_api_key: async () => broken },
+			} as never,
+			'endpoint',
+		),
+	).catch((error: unknown) => error);
+	expect(e).toBeInstanceOf(Error);
+	expect(String(e)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });

@@ -1,8 +1,8 @@
 # Namecheap for Corsair
 
-Check domain availability, read registration and transfer status, renew domains, and update DNS hosts, nameservers and registrar locks.
+Register and renew domains, manage DNS, transfers, SSL certificates, domain privacy, customer profiles and saved addresses with Namecheap.
 
-Enable API Access under Profile → Tools and copy the key. Allowlist the public IPv4 address of the machine making requests. Use your Namecheap username for API access. Connect checks your balance. Namecheap sends credentials as query parameters. Disable URL logging on any proxy. Use Page and PageSize on domain lists. Setting DNS hosts replaces every record, so read the zone and include all records you intend to keep.
+Enable API Access under Profile → Tools and copy the key. Allowlist the public IPv4 address of the machine making requests. Use your Namecheap username for API access. Connect checks your balance. Namecheap sends credentials as query parameters. Disable URL logging on any proxy. Use Page and PageSize on domain lists. Setting DNS hosts replaces every record, so read the zone and include all records you intend to keep. Use address operations for the account address book. The SSL methods accept certificate signing requests. Keep private keys on your own server. Domain registrations require a full contact set and an available balance. Set EmailType to MX and include MXPref on each MX record. For MXE use MXE or MX.
 
 Install with `pnpm add corsair @corsair-dev/namecheap zod`.
 
