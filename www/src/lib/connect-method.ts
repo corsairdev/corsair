@@ -12,6 +12,8 @@ export type ConnectMethod =
 	| 'one_click'
 	/** Runs on Corsair's own account, paid with credits: nothing from the vendor. */
 	| 'corsair_account'
+	/** Runs on Corsair's own account and costs no credits, with a limit on calls (Pexels). */
+	| 'corsair_account_free'
 	| 'api_key'
 	| 'bot_token'
 	/** The person registers their own OAuth app and pastes its client ID and secret. */
@@ -22,19 +24,23 @@ export type ConnectMethod =
 export type ConnectMethodsIndex = {
 	oneClick: ReadonlySet<string>;
 	corsairAccount: ReadonlySet<string>;
+	/** Those of corsairAccount that cost no credits. Empty from a Hub that doesn't say. */
+	free: ReadonlySet<string>;
 } | null;
 
 /** Hub's body, checked field by field: anything else reads as unknown. */
 export function readConnectMethods(body: unknown): ConnectMethodsIndex {
 	if (!body || typeof body !== 'object') return null;
-	const { oneClick, corsairAccount } = body as Record<string, unknown>;
+	const { oneClick, corsairAccount, free } = body as Record<string, unknown>;
 	const ids = (v: unknown) =>
 		Array.isArray(v) && v.every((x) => typeof x === 'string')
 			? new Set(v as string[])
 			: null;
 	const a = ids(oneClick);
 	const b = ids(corsairAccount);
-	return a && b ? { oneClick: a, corsairAccount: b } : null;
+	return a && b
+		? { oneClick: a, corsairAccount: b, free: ids(free) ?? new Set() }
+		: null;
 }
 
 /**
@@ -48,7 +54,8 @@ export function connectMethodFor(
 ): ConnectMethod | null {
 	if (!index) return null;
 	if (index.oneClick.has(id)) return 'one_click';
-	if (index.corsairAccount.has(id)) return 'corsair_account';
+	if (index.corsairAccount.has(id))
+		return index.free.has(id) ? 'corsair_account_free' : 'corsair_account';
 	if (authTypes.includes('api_key')) return 'api_key';
 	if (authTypes.includes('bot_token')) return 'bot_token';
 	if (authTypes.includes('oauth_2')) return 'own_oauth_app';
@@ -60,6 +67,7 @@ export function needsNothingFromVendor(method: ConnectMethod | null): boolean {
 	return (
 		method === 'one_click' ||
 		method === 'corsair_account' ||
+		method === 'corsair_account_free' ||
 		method === 'nothing'
 	);
 }
@@ -74,6 +82,8 @@ export function connectBadge(
 			return `One-click sign-in: sign in to ${name} and approve. No API key.`;
 		case 'corsair_account':
 			return `No ${name} account needed: it runs on Corsair's account and uses Corsair credits.`;
+		case 'corsair_account_free':
+			return `No ${name} account or key needed: it runs on Corsair's account, free, with a limit on calls.`;
 		case 'api_key':
 			return `Needs your own ${name} API key. Get it from your ${name} account before you connect.`;
 		case 'bot_token':
@@ -98,6 +108,8 @@ export function connectStep(
 			return `Sign in to ${name} and approve access. That's all: Corsair has its own ${name} sign-in app. ${stored}`;
 		case 'corsair_account':
 			return `Nothing to bring: ${name} runs on Corsair's own account, and each call uses Corsair credits. You can add your own ${name} API key instead.`;
+		case 'corsair_account_free':
+			return `Nothing to bring: ${name} runs on Corsair's own account and costs no credits, with a limit on calls. If you have a ${name} API key, you can add it instead.`;
 		case 'api_key':
 			return `Paste your ${name} API key once. You get it from your ${name} account or developer settings. ${stored}`;
 		case 'bot_token':
@@ -121,6 +133,8 @@ export function permissionsAnswer(
 			return `No. Corsair has its own ${name} sign-in app, so connecting is one click: sign in to ${name} and approve access. You can use your own OAuth app instead if you prefer.`;
 		case 'corsair_account':
 			return `No. ${name} runs on Corsair's own account, so you don't need a ${name} account or key: each call uses Corsair credits (the Free plan includes 100 a month). If you already pay for ${name}, you can add your own API key instead.`;
+		case 'corsair_account_free':
+			return `No. ${name} runs on Corsair's own account, so you don't need a ${name} account or key, and calls cost no credits. Each workspace has a limit on calls; with your own ${name} API key, yours apply instead.`;
 		case 'api_key':
 			return `Yes: an API key from your ${name} account. Corsair has no sign-in app for ${name}, so you paste the key when you connect. Corsair stores it encrypted and your agent never sees it. Give the key only the access you want your agent to have.`;
 		case 'bot_token':
