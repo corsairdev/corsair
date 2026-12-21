@@ -18,6 +18,7 @@ import {
 	reEncryptConfig,
 } from './encryption';
 import type { ManagedGrant, RefreshedTokens } from './oauth-token-cache';
+import { rotationFingerprint } from './oauth-token-cache';
 import { singleFlight } from './single-flight';
 import type {
 	AccountKeyContext,
@@ -534,6 +535,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 	// In single-account mode a reconnect can give the same row to a
 	// different provider login. Labels and other preferences can change
 	// without changing that login.
+	const oauthKind = authType === 'managed' ? 'Managed' : 'OAuth';
 	const managedIdentity = (id: string, ref?: string) =>
 		JSON.stringify([id, ref ?? null]);
 	const getManagedAccountId = async () => {
@@ -633,7 +635,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				.where('id', '=', located.id)
 				.executeTakeFirst();
 			if (!locked && expectedGrant) {
-				throw new Error('Managed credentials changed during refresh');
+				throw new Error(`${oauthKind} credentials changed during refresh`);
 			}
 			const account = locked ?? located;
 			if (!account.dek) {
@@ -667,7 +669,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				(locked?.id !== scope.deliveryRowId ||
 					currentConfig.account_ref !== scope.ref)
 			) {
-				throw new Error('Managed account changed during delivery');
+				throw new Error(`${oauthKind} account changed during delivery`);
 			}
 			if (
 				expectedGrant?.accountId !== undefined &&
@@ -681,7 +683,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 					(currentConfig.access_token ?? null) === expectedGrant.accessToken &&
 					currentConfig.refresh_token === expectedGrant.refreshToken;
 				if (!namedExisting)
-					throw new Error('Managed account changed during refresh');
+					throw new Error(`${oauthKind} account changed during refresh`);
 			}
 			// Compare under the lock. A different refresh token belongs to
 			// a new grant and must never be replaced by this response.
@@ -689,7 +691,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				expectedGrant &&
 				currentConfig.refresh_token !== expectedGrant.refreshToken
 			) {
-				throw new Error('Managed credentials changed during refresh');
+				throw new Error(`${oauthKind} credentials changed during refresh`);
 			}
 			const accessChanged =
 				expectedGrant !== undefined &&
@@ -699,9 +701,25 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				// rotated. Advance only that token, as if delivery ran second.
 				// Never restore disconnected credentials or return the late access token.
 				if (!currentConfig.access_token || !updates.refresh_token) {
-					throw new Error('Managed credentials changed during refresh');
+					throw new Error(`${oauthKind} credentials changed during refresh`);
 				}
 				updates = { refresh_token: updates.refresh_token };
+			}
+
+			// Only a successful compare-and-save proves a BYO rotation. A new
+			// delivery, individual setter or retained-token repair breaks it.
+			if (
+				authType === 'oauth_2' &&
+				('access_token' in updates || 'refresh_token' in updates)
+			) {
+				updates._byo_rotation =
+					expectedGrant && !accessChanged && updates.access_token
+						? rotationFingerprint(expectedGrant, {
+								accessToken: updates.access_token,
+								refreshToken:
+									updates.refresh_token ?? expectedGrant.refreshToken,
+							})
+						: null;
 			}
 
 			const newConfig = { ...currentConfig };
@@ -723,7 +741,8 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		// A read already in flight started before this write.
 		accountRead = undefined;
 		// Reject only after committing the retained token's rotation.
-		if (stale) throw new Error('Managed credentials changed during refresh');
+		if (stale)
+			throw new Error(`${oauthKind} credentials changed during refresh`);
 	};
 
 	// Build the key manager
@@ -786,7 +805,21 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		...createFieldAccessors(getDecryptedConfig, updateConfig, allFields),
 	};
 
-	if (authType === 'managed') {
+	if (authType === 'oauth_2') {
+		manager.getByoRefreshContext = async () => {
+			const account = await ctx.getAccount();
+			const rotation = account.config._byo_rotation;
+			return {
+				unnamedAccountId: managedIdentity(account.id),
+				rotation:
+					typeof rotation === 'string'
+						? decryptWithDEK(rotation, await dekOf(account))
+						: undefined,
+			};
+		};
+	}
+
+	if (authType === 'managed' || authType === 'oauth_2') {
 		manager.getManagedAccountId = getManagedAccountId;
 		// A rotated refresh token must commit with the access token it belongs to.
 		manager.saveManagedTokens = function (

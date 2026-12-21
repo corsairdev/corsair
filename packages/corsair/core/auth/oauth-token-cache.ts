@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 // Shared local-cache mechanics for OAuth access tokens, used by every refresh
 // path (hub-side BYO, local BYO, and — after B4 — managed). Keeps the freshness
 // buffer and the persist-rotation tail in one place instead of per-path copies.
@@ -33,10 +35,30 @@ export type ManagedGrant = {
 	refreshToken: string;
 };
 
+// A delayed 401 may use the direct successor of its original pair. Bind both
+// ends so that even a token replaced outside the SDK invalidates the proof.
+export function rotationFingerprint(
+	previous: { accessToken: string | null; refreshToken: string | null },
+	current: { accessToken: string | null; refreshToken: string | null },
+) {
+	return createHash('sha256')
+		.update(
+			JSON.stringify([
+				previous.accessToken,
+				previous.refreshToken,
+				current.accessToken,
+				current.refreshToken,
+			]),
+		)
+		.digest('base64url');
+}
+
 export type ManagedTokenStore = {
 	/** Opaque identity from the same snapshot as the token getters. Changes when the provider login changes, even if its row is reused. */
 	getManagedAccountId?: () => Promise<string>;
-	/** Publish a delivery or compare the original grant and commit a rotation atomically. */
+	/** Publish a delivery or compare the original grant and commit a rotation atomically.
+	 * Required for BYO refresh when getManagedAccountId identifies a shared account.
+	 * Setter-only stores must have exclusive ownership during refresh. */
 	saveManagedTokens?: (
 		tokens: RefreshedTokens,
 		expiresAt?: string,
@@ -45,6 +67,8 @@ export type ManagedTokenStore = {
 };
 
 type TokenCacheKeys = ManagedTokenStore & {
+	get_access_token?: () => Promise<string | null>;
+	get_refresh_token?: () => Promise<string | null>;
 	set_access_token: (value: string) => Promise<void>;
 	set_expires_at: (value: string) => Promise<void>;
 	set_refresh_token: (value: string) => Promise<void>;
@@ -75,13 +99,41 @@ export async function cacheRefreshedTokens(
 		return nextExpiresAt;
 	}
 
+	// A legacy manager can expose individual setters only. Stop if a different
+	// grant appears between writes. Only saveManagedTokens can make the whole
+	// update atomic against a writer racing inside an individual setter.
+	const checkGrant = async (rotated = false) => {
+		if (!expectedGrant || !keys.get_access_token || !keys.get_refresh_token)
+			return;
+		const [accountId, access, refresh] = await Promise.all([
+			keys.getManagedAccountId?.(),
+			keys.get_access_token(),
+			keys.get_refresh_token(),
+		]);
+		// Some custom managers expose the original snapshot for the whole call.
+		const original =
+			access === expectedGrant.accessToken &&
+			refresh === expectedGrant.refreshToken;
+		const written =
+			access === tokens.access_token &&
+			refresh ===
+				(rotated && tokens.refresh_token
+					? tokens.refresh_token
+					: expectedGrant.refreshToken);
+		if (accountId !== expectedGrant.accountId || (!original && !written))
+			throw new Error('OAuth credentials changed during refresh');
+	};
 	await keys.set_access_token(tokens.access_token);
-	await keys.set_expires_at(String(nextExpiresAt));
+	await checkGrant();
 	if (tokens.refresh_token) {
 		await keys.set_refresh_token(tokens.refresh_token);
+		await checkGrant(true);
 	}
+	await keys.set_expires_at(String(nextExpiresAt));
+	await checkGrant(true);
 	if (tokens.scope) {
 		await keys.set_scope(tokens.scope);
+		await checkGrant(true);
 	}
 
 	return nextExpiresAt;
