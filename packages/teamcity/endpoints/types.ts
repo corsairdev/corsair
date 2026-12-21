@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
-const agentPoolInfo = z.object({
+const agentPoolInfo = z.looseObject({
 	id: z.number().nullish(),
 	name: z.string().nullish(),
 	href: z.string().nullish(),
 });
-const agentInfo = z.object({
+const agentInfo = z.looseObject({
 	id: z.number().nullish(),
 	name: z.string().nullish(),
 	connected: z.boolean().nullish(),
@@ -15,7 +15,7 @@ const agentInfo = z.object({
 	href: z.string().nullish(),
 	webUrl: z.string().nullish(),
 });
-const projectInfo = z.object({
+const projectInfo = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	parentProjectId: z.string().nullish(),
@@ -23,11 +23,11 @@ const projectInfo = z.object({
 	href: z.string().nullish(),
 	webUrl: z.string().nullish(),
 });
-const agentTypeInfo = z.object({
+const agentTypeInfo = z.looseObject({
 	name: z.string().nullish(),
 	id: z.number().nullish(),
 });
-const buildTypeInfo = z.object({
+const buildTypeInfo = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	type: z.string().nullish(),
@@ -36,7 +36,7 @@ const buildTypeInfo = z.object({
 	href: z.string().nullish(),
 	webUrl: z.string().nullish(),
 });
-const buildInfo = z.object({
+const buildInfo = z.looseObject({
 	id: z.number().nullish(),
 	buildTypeId: z.string().nullish(),
 	number: z.string().nullish(),
@@ -55,16 +55,12 @@ const buildInfo = z.object({
 	startDate: z.string().nullish(),
 	finishDate: z.string().nullish(),
 });
-const vcsLabelInfo = z.object({
-	status: z.string().nullish(),
-	buildId: z.number().nullish(),
-});
-const investigationInfo = z.object({
+const investigationInfo = z.looseObject({
 	id: z.string().nullish(),
 	state: z.string().nullish(),
 	href: z.string().nullish(),
 });
-const changeInfo = z.object({
+const changeInfo = z.looseObject({
 	id: z.number().nullish(),
 	version: z.string().nullish(),
 	username: z.string().nullish(),
@@ -74,43 +70,43 @@ const changeInfo = z.object({
 	webUrl: z.string().nullish(),
 	type: z.string().nullish(),
 });
-const muteInfo = z.object({
+const muteInfo = z.looseObject({
 	id: z.number().nullish(),
 	href: z.string().nullish(),
 });
-const problemOccurrenceInfo = z.object({
+const problemOccurrenceInfo = z.looseObject({
 	id: z.string().nullish(),
 	type: z.string().nullish(),
 	href: z.string().nullish(),
 	muted: z.boolean().nullish(),
 	newFailure: z.boolean().nullish(),
 });
-const problemInfo = z.object({
+const problemInfo = z.looseObject({
 	id: z.string().nullish(),
 	type: z.string().nullish(),
 	href: z.string().nullish(),
 });
-const roleInfo = z.object({
+const roleInfo = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	href: z.string().nullish(),
 });
-const serverInfo = z.object({
+const serverInfo = z.looseObject({
 	version: z.string().nullish(),
 	versionMajor: z.number().nullish(),
 	versionMinor: z.number().nullish(),
 	buildNumber: z.string().nullish(),
 	webUrl: z.string().nullish(),
 });
-const nodeInfo = z.object({
+const nodeInfo = z.looseObject({
 	id: z.string().nullish(),
 	state: z.string().nullish(),
 });
-const pluginInfo = z.object({
+const pluginInfo = z.looseObject({
 	name: z.string().nullish(),
 	version: z.string().nullish(),
 });
-const testOccurrenceInfo = z.object({
+const testOccurrenceInfo = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	status: z.string().nullish(),
@@ -120,35 +116,1431 @@ const testOccurrenceInfo = z.object({
 	muted: z.boolean().nullish(),
 	href: z.string().nullish(),
 });
-const testInfo = z.object({
+const testInfo = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	href: z.string().nullish(),
 });
-const groupInfo = z.object({
+const groupInfo = z.looseObject({
 	key: z.string().nullish(),
 	name: z.string().nullish(),
 	href: z.string().nullish(),
 });
-const roleAssignmentInfo = z.object({ href: z.string().nullish() });
-const userInfo = z.object({
+const roleAssignmentInfo = z.looseObject({ href: z.string().nullish() });
+const userInfo = z.looseObject({
 	username: z.string().nullish(),
 	name: z.string().nullish(),
 	id: z.number().nullish(),
 	lastLogin: z.string().nullish(),
 	href: z.string().nullish(),
 });
-const vcsRootInstanceInfo = z.object({
+const vcsRootInstanceInfo = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	vcsName: z.string().nullish(),
 	href: z.string().nullish(),
 });
-const vcsRootInfo = z.object({
+const vcsRootInfo = z.looseObject({
 	id: z.string().nullish(),
 	name: z.string().nullish(),
 	vcsName: z.string().nullish(),
 	href: z.string().nullish(),
+});
+
+const numeric = z.union([z.number(), z.string()]);
+
+const jsonValue = z.json();
+const jsonObject = z.record(z.string(), jsonValue);
+const requestagentPool = z.looseObject({
+	id: z.number().int().optional(),
+	name: z.string().optional(),
+	href: z.string().optional(),
+	maxAgents: z.number().int().optional(),
+	ownerProject: jsonObject.optional(),
+	projects: jsonObject.optional(),
+	agents: jsonObject.optional(),
+	locator: z.string().optional(),
+	agentTypes: jsonObject.optional(),
+});
+const responseagentPool = z.looseObject({
+	id: numeric.nullish(),
+	name: z.string().nullish(),
+	href: z.string().nullish(),
+	maxAgents: numeric.nullish(),
+	ownerProject: jsonObject.nullish(),
+	projects: jsonObject.nullish(),
+	agents: jsonObject.nullish(),
+	locator: z.string().nullish(),
+	agentTypes: jsonObject.nullish(),
+});
+const requestagent = z.looseObject({
+	id: z.number().int().optional(),
+	name: z.string().optional(),
+	typeId: z.number().int().optional(),
+	connected: z.boolean().optional(),
+	enabled: z.boolean().optional(),
+	authorized: z.boolean().optional(),
+	uptodate: z.boolean().optional(),
+	upgrading: z.boolean().optional(),
+	outdated: z.boolean().optional(),
+	pluginsOutdated: z.boolean().optional(),
+	javaOutdated: z.boolean().optional(),
+	ip: z.string().optional(),
+	protocol: z.enum(['unidirectional', 'bidirectional']).optional(),
+	version: z.string().optional(),
+	currentAgentVersion: z.string().optional(),
+	lastActivityTime: z.string().optional(),
+	idleSinceTime: z.string().optional(),
+	disconnectionComment: z.string().optional(),
+	registrationTimestamp: z.string().optional(),
+	host: z.string().optional(),
+	cpuRank: z.number().int().optional(),
+	port: z.number().int().optional(),
+	href: z.string().optional(),
+	webUrl: z.string().optional(),
+	build: jsonObject.optional(),
+	links: jsonObject.optional(),
+	enabledInfo: jsonObject.optional(),
+	authorizedInfo: jsonObject.optional(),
+	properties: jsonObject.optional(),
+	cloudInstance: jsonObject.optional(),
+	cloudImage: jsonObject.optional(),
+	environment: jsonObject.optional(),
+	pool: jsonObject.optional(),
+	compatibilityPolicy: jsonObject.optional(),
+	compatibleBuildTypes: jsonObject.optional(),
+	incompatibleBuildTypes: jsonObject.optional(),
+	builds: jsonObject.optional(),
+	removed: z.boolean().optional(),
+	locator: z.string().optional(),
+});
+const responseagent = z.looseObject({
+	id: numeric.nullish(),
+	name: z.string().nullish(),
+	typeId: numeric.nullish(),
+	connected: z.boolean().nullish(),
+	enabled: z.boolean().nullish(),
+	authorized: z.boolean().nullish(),
+	uptodate: z.boolean().nullish(),
+	upgrading: z.boolean().nullish(),
+	outdated: z.boolean().nullish(),
+	pluginsOutdated: z.boolean().nullish(),
+	javaOutdated: z.boolean().nullish(),
+	ip: z.string().nullish(),
+	protocol: z.string().nullish(),
+	version: z.string().nullish(),
+	currentAgentVersion: z.string().nullish(),
+	lastActivityTime: z.string().nullish(),
+	idleSinceTime: z.string().nullish(),
+	disconnectionComment: z.string().nullish(),
+	registrationTimestamp: z.string().nullish(),
+	host: z.string().nullish(),
+	cpuRank: numeric.nullish(),
+	port: numeric.nullish(),
+	href: z.string().nullish(),
+	webUrl: z.string().nullish(),
+	build: jsonObject.nullish(),
+	links: jsonObject.nullish(),
+	enabledInfo: jsonObject.nullish(),
+	authorizedInfo: jsonObject.nullish(),
+	properties: jsonObject.nullish(),
+	cloudInstance: jsonObject.nullish(),
+	cloudImage: jsonObject.nullish(),
+	environment: jsonObject.nullish(),
+	pool: jsonObject.nullish(),
+	compatibilityPolicy: jsonObject.nullish(),
+	compatibleBuildTypes: jsonObject.nullish(),
+	incompatibleBuildTypes: jsonObject.nullish(),
+	builds: jsonObject.nullish(),
+	removed: z.boolean().nullish(),
+	locator: z.string().nullish(),
+});
+const requestauthorizationTokensRequirements = z.looseObject({
+	timeToLiveSeconds: z.number().int().optional(),
+	count: z.number().int().optional(),
+});
+const responseitems = z.looseObject({ item: z.array(z.string()).nullish() });
+const requestproject = z.looseObject({
+	id: z.string().optional(),
+	internalId: z.string().optional(),
+	uuid: z.string().optional(),
+	name: z.string().optional(),
+	parentProjectId: z.string().optional(),
+	parentProjectInternalId: z.string().optional(),
+	parentProjectName: z.string().optional(),
+	archived: z.boolean().optional(),
+	virtual: z.boolean().optional(),
+	description: z.string().optional(),
+	href: z.string().optional(),
+	webUrl: z.string().optional(),
+	links: jsonObject.optional(),
+	parentProject: jsonObject.optional(),
+	readOnlyUI: jsonObject.optional(),
+	defaultTemplate: jsonObject.optional(),
+	buildTypes: jsonObject.optional(),
+	templates: jsonObject.optional(),
+	deploymentDashboards: jsonObject.optional(),
+	parameters: jsonObject.optional(),
+	vcsRoots: jsonObject.optional(),
+	projectFeatures: jsonObject.optional(),
+	projects: jsonObject.optional(),
+	cloudProfiles: jsonObject.optional(),
+	ancestorProjects: jsonObject.optional(),
+	holdsPipeline: z.boolean().optional(),
+	locator: z.string().optional(),
+});
+const responseproject = z.looseObject({
+	id: z.string().nullish(),
+	internalId: z.string().nullish(),
+	uuid: z.string().nullish(),
+	name: z.string().nullish(),
+	parentProjectId: z.string().nullish(),
+	parentProjectInternalId: z.string().nullish(),
+	parentProjectName: z.string().nullish(),
+	archived: z.boolean().nullish(),
+	virtual: z.boolean().nullish(),
+	description: z.string().nullish(),
+	href: z.string().nullish(),
+	webUrl: z.string().nullish(),
+	links: jsonObject.nullish(),
+	parentProject: jsonObject.nullish(),
+	readOnlyUI: jsonObject.nullish(),
+	defaultTemplate: jsonObject.nullish(),
+	buildTypes: jsonObject.nullish(),
+	templates: jsonObject.nullish(),
+	deploymentDashboards: jsonObject.nullish(),
+	parameters: jsonObject.nullish(),
+	vcsRoots: jsonObject.nullish(),
+	projectFeatures: jsonObject.nullish(),
+	projects: jsonObject.nullish(),
+	cloudProfiles: jsonObject.nullish(),
+	ancestorProjects: jsonObject.nullish(),
+	holdsPipeline: z.boolean().nullish(),
+	locator: z.string().nullish(),
+});
+const requestprojects = z.looseObject({
+	count: z.number().int().optional(),
+	href: z.string().optional(),
+	nextHref: z.string().optional(),
+	prevHref: z.string().optional(),
+	project: z.array(jsonObject).optional(),
+});
+const responseprojects = z.looseObject({
+	count: numeric.nullish(),
+	href: z.string().nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	project: z.array(jsonObject).nullish(),
+});
+const responseauthorizedInfo = z.looseObject({
+	status: z.boolean().nullish(),
+	comment: jsonObject.nullish(),
+});
+const requestauthorizedInfo = z.looseObject({
+	status: z.boolean().optional(),
+	comment: jsonObject.optional(),
+});
+const responsecompatibilityPolicy = z.looseObject({
+	policy: z.string().nullish(),
+	buildTypes: jsonObject.nullish(),
+});
+const requestcompatibilityPolicy = z.looseObject({
+	policy: z.string().optional(),
+	buildTypes: jsonObject.optional(),
+});
+const responseenabledInfo = z.looseObject({
+	status: z.boolean().nullish(),
+	comment: jsonObject.nullish(),
+	statusSwitchTime: z.string().nullish(),
+});
+const requestenabledInfo = z.looseObject({
+	status: z.boolean().optional(),
+	comment: jsonObject.optional(),
+	statusSwitchTime: z.string().optional(),
+});
+const responsecompatibilities = z.looseObject({
+	count: numeric.nullish(),
+	compatibility: z.array(jsonObject).nullish(),
+});
+const responseauditEvents = z.looseObject({
+	count: numeric.nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	href: z.string().nullish(),
+	auditEvent: z.array(jsonObject).nullish(),
+});
+const responseauditEvent = z.looseObject({
+	id: z.string().nullish(),
+	timestamp: z.string().nullish(),
+	comment: z.string().nullish(),
+	action: jsonObject.nullish(),
+	relatedEntities: jsonObject.nullish(),
+	user: jsonObject.nullish(),
+});
+const requestbuilds = z.looseObject({
+	href: z.string().optional(),
+	build: z.array(jsonObject).optional(),
+	nextHref: z.string().optional(),
+	prevHref: z.string().optional(),
+	count: z.number().int().optional(),
+});
+const responsebuilds = z.looseObject({
+	href: z.string().nullish(),
+	build: z.array(jsonObject).nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	count: numeric.nullish(),
+});
+const responsebuild = z.looseObject({
+	id: numeric.nullish(),
+	taskId: numeric.nullish(),
+	buildTypeId: z.string().nullish(),
+	buildTypeInternalId: z.string().nullish(),
+	number: z.string().nullish(),
+	status: z.string().nullish(),
+	state: z.string().nullish(),
+	running: z.boolean().nullish(),
+	composite: z.boolean().nullish(),
+	failedToStart: z.boolean().nullish(),
+	personal: z.boolean().nullish(),
+	percentageComplete: numeric.nullish(),
+	branchName: z.string().nullish(),
+	defaultBranch: z.boolean().nullish(),
+	unspecifiedBranch: z.boolean().nullish(),
+	history: z.boolean().nullish(),
+	pinned: z.boolean().nullish(),
+	href: z.string().nullish(),
+	webUrl: z.string().nullish(),
+	queuePosition: numeric.nullish(),
+	limitedChangesCount: numeric.nullish(),
+	artifactsDirectory: z.string().nullish(),
+	links: jsonObject.nullish(),
+	statusText: z.string().nullish(),
+	buildType: jsonObject.nullish(),
+	comment: jsonObject.nullish(),
+	tags: jsonObject.nullish(),
+	pinInfo: jsonObject.nullish(),
+	user: jsonObject.nullish(),
+	startEstimate: z.string().nullish(),
+	waitReason: z.string().nullish(),
+	finishEstimate: z.string().nullish(),
+	delayedByBuild: jsonObject.nullish(),
+	plannedAgent: jsonObject.nullish(),
+	approvalInfo: jsonObject.nullish(),
+	'running-info': jsonObject.nullish(),
+	canceledInfo: jsonObject.nullish(),
+	queuedDate: z.string().nullish(),
+	startDate: z.string().nullish(),
+	finishDate: z.string().nullish(),
+	triggered: jsonObject.nullish(),
+	lastChanges: jsonObject.nullish(),
+	changes: jsonObject.nullish(),
+	revisions: jsonObject.nullish(),
+	versionedSettingsRevision: jsonObject.nullish(),
+	artifactDependencyChanges: jsonObject.nullish(),
+	agent: jsonObject.nullish(),
+	compatibleAgents: jsonObject.nullish(),
+	compatibleCloudImages: jsonObject.nullish(),
+	testOccurrences: jsonObject.nullish(),
+	problemOccurrences: jsonObject.nullish(),
+	artifacts: jsonObject.nullish(),
+	relatedIssues: jsonObject.nullish(),
+	properties: jsonObject.nullish(),
+	resultingProperties: jsonObject.nullish(),
+	originalProperties: jsonObject.nullish(),
+	startProperties: jsonObject.nullish(),
+	attributes: jsonObject.nullish(),
+	statistics: jsonObject.nullish(),
+	metadata: jsonObject.nullish(),
+	'snapshot-dependencies': jsonObject.nullish(),
+	'artifact-dependencies': jsonObject.nullish(),
+	'custom-artifact-dependencies': jsonObject.nullish(),
+	settingsHash: z.string().nullish(),
+	currentSettingsHash: z.string().nullish(),
+	modificationId: z.string().nullish(),
+	chainModificationId: z.string().nullish(),
+	replacementIds: jsonObject.nullish(),
+	related: jsonObject.nullish(),
+	triggeringOptions: jsonObject.nullish(),
+	usedByOtherBuilds: z.boolean().nullish(),
+	statusChangeComment: jsonObject.nullish(),
+	vcsLabels: z.array(jsonObject).nullish(),
+	detachedFromAgent: z.boolean().nullish(),
+	finishOnAgentDate: z.string().nullish(),
+	customized: z.boolean().nullish(),
+	customization: jsonObject.nullish(),
+	changesCollectingInProgress: z.boolean().nullish(),
+	queuedWaitReasons: jsonObject.nullish(),
+	downloadedArtifacts: jsonObject.nullish(),
+	parallelized: z.boolean().nullish(),
+	matrixConfiguration: jsonObject.nullish(),
+	firstBuildWithSameChanges: jsonObject.nullish(),
+	executor: jsonObject.nullish(),
+	anchorBuild: jsonObject.nullish(),
+	locator: z.string().nullish(),
+});
+const requestbuild = z.looseObject({
+	id: z.number().int().optional(),
+	taskId: z.number().int().optional(),
+	buildTypeId: z.string().optional(),
+	buildTypeInternalId: z.string().optional(),
+	number: z.string().optional(),
+	status: z.string().optional(),
+	state: z
+		.enum(['queued', 'finished', 'running', 'deleted', 'unknown'])
+		.optional(),
+	running: z.boolean().optional(),
+	composite: z.boolean().optional(),
+	failedToStart: z.boolean().optional(),
+	personal: z.boolean().optional(),
+	percentageComplete: z.number().int().optional(),
+	branchName: z.string().optional(),
+	defaultBranch: z.boolean().optional(),
+	unspecifiedBranch: z.boolean().optional(),
+	history: z.boolean().optional(),
+	pinned: z.boolean().optional(),
+	href: z.string().optional(),
+	webUrl: z.string().optional(),
+	queuePosition: z.number().int().optional(),
+	limitedChangesCount: z.number().int().optional(),
+	artifactsDirectory: z.string().optional(),
+	links: jsonObject.optional(),
+	statusText: z.string().optional(),
+	buildType: jsonObject.optional(),
+	comment: jsonObject.optional(),
+	tags: jsonObject.optional(),
+	pinInfo: jsonObject.optional(),
+	user: jsonObject.optional(),
+	startEstimate: z.string().optional(),
+	waitReason: z.string().optional(),
+	finishEstimate: z.string().optional(),
+	delayedByBuild: jsonObject.optional(),
+	plannedAgent: jsonObject.optional(),
+	approvalInfo: jsonObject.optional(),
+	'running-info': jsonObject.optional(),
+	canceledInfo: jsonObject.optional(),
+	queuedDate: z.string().optional(),
+	startDate: z.string().optional(),
+	finishDate: z.string().optional(),
+	triggered: jsonObject.optional(),
+	lastChanges: jsonObject.optional(),
+	changes: jsonObject.optional(),
+	revisions: jsonObject.optional(),
+	versionedSettingsRevision: jsonObject.optional(),
+	artifactDependencyChanges: jsonObject.optional(),
+	agent: jsonObject.optional(),
+	compatibleAgents: jsonObject.optional(),
+	compatibleCloudImages: jsonObject.optional(),
+	testOccurrences: jsonObject.optional(),
+	problemOccurrences: jsonObject.optional(),
+	artifacts: jsonObject.optional(),
+	relatedIssues: jsonObject.optional(),
+	properties: jsonObject.optional(),
+	resultingProperties: jsonObject.optional(),
+	originalProperties: jsonObject.optional(),
+	startProperties: jsonObject.optional(),
+	attributes: jsonObject.optional(),
+	statistics: jsonObject.optional(),
+	metadata: jsonObject.optional(),
+	'snapshot-dependencies': jsonObject.optional(),
+	'artifact-dependencies': jsonObject.optional(),
+	'custom-artifact-dependencies': jsonObject.optional(),
+	settingsHash: z.string().optional(),
+	currentSettingsHash: z.string().optional(),
+	modificationId: z.string().optional(),
+	chainModificationId: z.string().optional(),
+	replacementIds: jsonObject.optional(),
+	related: jsonObject.optional(),
+	triggeringOptions: jsonObject.optional(),
+	usedByOtherBuilds: z.boolean().optional(),
+	statusChangeComment: jsonObject.optional(),
+	vcsLabels: z.array(jsonObject).optional(),
+	detachedFromAgent: z.boolean().optional(),
+	finishOnAgentDate: z.string().optional(),
+	customized: z.boolean().optional(),
+	customization: jsonObject.optional(),
+	changesCollectingInProgress: z.boolean().optional(),
+	queuedWaitReasons: jsonObject.optional(),
+	downloadedArtifacts: jsonObject.optional(),
+	parallelized: z.boolean().optional(),
+	matrixConfiguration: jsonObject.optional(),
+	firstBuildWithSameChanges: jsonObject.optional(),
+	executor: jsonObject.optional(),
+	anchorBuild: jsonObject.optional(),
+	locator: z.string().optional(),
+});
+const requestBuildQueueUpdate = z.looseObject({
+	paused: z.boolean().optional(),
+	reason: z.string().optional(),
+});
+const responseapprovalInfo = z.looseObject({
+	canBeApprovedByCurrentUser: z.boolean().nullish(),
+	timeoutTimestamp: z.string().nullish(),
+	configurationValid: z.boolean().nullish(),
+	userApprovals: jsonObject.nullish(),
+	groupApprovals: jsonObject.nullish(),
+	compositeApprovals: jsonObject.nullish(),
+	approvalReasons: z.array(jsonObject).nullish(),
+	buildChainBuilds: z.array(jsonObject).nullish(),
+	status: z.string().nullish(),
+});
+const responsetags = z.looseObject({
+	count: numeric.nullish(),
+	tag: z.array(jsonObject).nullish(),
+});
+const requesttags = z.looseObject({
+	count: z.number().int().optional(),
+	tag: z.array(jsonObject).optional(),
+});
+const requestbuildCancelRequest = z.looseObject({
+	comment: z.string().optional(),
+	readdIntoQueue: z.boolean().optional(),
+});
+const requestbuildType = z.looseObject({
+	id: z.string().optional(),
+	internalId: z.string().optional(),
+	name: z.string().optional(),
+	templateFlag: z.boolean().optional(),
+	type: z.enum(['regular', 'composite', 'deployment']).optional(),
+	paused: z.boolean().optional(),
+	uuid: z.string().optional(),
+	description: z.string().optional(),
+	projectName: z.string().optional(),
+	projectId: z.string().optional(),
+	projectInternalId: z.string().optional(),
+	href: z.string().optional(),
+	webUrl: z.string().optional(),
+	inherited: z.boolean().optional(),
+	links: jsonObject.optional(),
+	project: jsonObject.optional(),
+	templates: jsonObject.optional(),
+	template: jsonObject.optional(),
+	'vcs-root-entries': jsonObject.optional(),
+	settings: jsonObject.optional(),
+	parameters: jsonObject.optional(),
+	'output-parameters': jsonObject.optional(),
+	steps: jsonObject.optional(),
+	features: jsonObject.optional(),
+	triggers: jsonObject.optional(),
+	'snapshot-dependencies': jsonObject.optional(),
+	'artifact-dependencies': jsonObject.optional(),
+	'agent-requirements': jsonObject.optional(),
+	branches: jsonObject.optional(),
+	builds: jsonObject.optional(),
+	investigations: jsonObject.optional(),
+	compatibleAgents: jsonObject.optional(),
+	compatibleCloudImages: jsonObject.optional(),
+	vcsRootInstances: jsonObject.optional(),
+	externalStatusAllowed: z.boolean().optional(),
+	pauseComment: jsonObject.optional(),
+	locator: z.string().optional(),
+});
+const responsebuildType = z.looseObject({
+	id: z.string().nullish(),
+	internalId: z.string().nullish(),
+	name: z.string().nullish(),
+	templateFlag: z.boolean().nullish(),
+	type: z.string().nullish(),
+	paused: z.boolean().nullish(),
+	uuid: z.string().nullish(),
+	description: z.string().nullish(),
+	projectName: z.string().nullish(),
+	projectId: z.string().nullish(),
+	projectInternalId: z.string().nullish(),
+	href: z.string().nullish(),
+	webUrl: z.string().nullish(),
+	inherited: z.boolean().nullish(),
+	links: jsonObject.nullish(),
+	project: jsonObject.nullish(),
+	templates: jsonObject.nullish(),
+	template: jsonObject.nullish(),
+	'vcs-root-entries': jsonObject.nullish(),
+	settings: jsonObject.nullish(),
+	parameters: jsonObject.nullish(),
+	'output-parameters': jsonObject.nullish(),
+	steps: jsonObject.nullish(),
+	features: jsonObject.nullish(),
+	triggers: jsonObject.nullish(),
+	'snapshot-dependencies': jsonObject.nullish(),
+	'artifact-dependencies': jsonObject.nullish(),
+	'agent-requirements': jsonObject.nullish(),
+	branches: jsonObject.nullish(),
+	builds: jsonObject.nullish(),
+	investigations: jsonObject.nullish(),
+	compatibleAgents: jsonObject.nullish(),
+	compatibleCloudImages: jsonObject.nullish(),
+	vcsRootInstances: jsonObject.nullish(),
+	externalStatusAllowed: z.boolean().nullish(),
+	pauseComment: jsonObject.nullish(),
+	locator: z.string().nullish(),
+});
+const responseagentrequirements = z.looseObject({
+	count: numeric.nullish(),
+	'agent-requirement': z.array(jsonObject).nullish(),
+});
+const requestagentrequirement = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	type: z.string().optional(),
+	disabled: z.boolean().optional(),
+	inherited: z.boolean().optional(),
+	href: z.string().optional(),
+	properties: jsonObject.optional(),
+});
+const responseagentrequirement = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	type: z.string().nullish(),
+	disabled: z.boolean().nullish(),
+	inherited: z.boolean().nullish(),
+	href: z.string().nullish(),
+	properties: jsonObject.nullish(),
+});
+const requestagentrequirements = z.looseObject({
+	count: z.number().int().optional(),
+	'agent-requirement': z.array(jsonObject).optional(),
+});
+const responseartifactdependencies = z.looseObject({
+	count: numeric.nullish(),
+	'artifact-dependency': z.array(jsonObject).nullish(),
+	replace: z.string().nullish(),
+});
+const requestartifactdependency = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	type: z.string().optional(),
+	disabled: z.boolean().optional(),
+	inherited: z.boolean().optional(),
+	href: z.string().optional(),
+	properties: jsonObject.optional(),
+	'source-buildType': jsonObject.optional(),
+});
+const responseartifactdependency = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	type: z.string().nullish(),
+	disabled: z.boolean().nullish(),
+	inherited: z.boolean().nullish(),
+	href: z.string().nullish(),
+	properties: jsonObject.nullish(),
+	'source-buildType': jsonObject.nullish(),
+});
+const requestartifactdependencies = z.looseObject({
+	count: z.number().int().optional(),
+	'artifact-dependency': z.array(jsonObject).optional(),
+	replace: z.string().optional(),
+});
+const responsebranches = z.looseObject({
+	count: numeric.nullish(),
+	href: z.string().nullish(),
+	branch: z.array(jsonObject).nullish(),
+});
+const responsefeatures = z.looseObject({
+	count: numeric.nullish(),
+	feature: z.array(jsonObject).nullish(),
+});
+const requestfeature = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	type: z.string().optional(),
+	disabled: z.boolean().optional(),
+	inherited: z.boolean().optional(),
+	href: z.string().optional(),
+	properties: jsonObject.optional(),
+});
+const responsefeature = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	type: z.string().nullish(),
+	disabled: z.boolean().nullish(),
+	inherited: z.boolean().nullish(),
+	href: z.string().nullish(),
+	properties: jsonObject.nullish(),
+});
+const requestfeatures = z.looseObject({
+	count: z.number().int().optional(),
+	feature: z.array(jsonObject).optional(),
+});
+const responseproperties = z.looseObject({
+	href: z.string().nullish(),
+	count: numeric.nullish(),
+	property: z.array(jsonObject).nullish(),
+});
+const requestproperties = z.looseObject({
+	href: z.string().optional(),
+	count: z.number().int().optional(),
+	property: z.array(jsonObject).optional(),
+});
+const requestproperty = z.looseObject({
+	name: z.string().optional(),
+	value: z.string().optional(),
+	inherited: z.boolean().optional(),
+	type: jsonObject.optional(),
+});
+const responseproperty = z.looseObject({
+	name: z.string().nullish(),
+	value: z.string().nullish(),
+	inherited: z.boolean().nullish(),
+	type: jsonObject.nullish(),
+});
+const responsetype = z.looseObject({ rawValue: z.string().nullish() });
+const requesttype = z.looseObject({ rawValue: z.string().optional() });
+const responsesnapshotdependencies = z.looseObject({
+	count: numeric.nullish(),
+	'snapshot-dependency': z.array(jsonObject).nullish(),
+});
+const requestsnapshotdependency = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	type: z.string().optional(),
+	disabled: z.boolean().optional(),
+	inherited: z.boolean().optional(),
+	href: z.string().optional(),
+	properties: jsonObject.optional(),
+	'source-buildType': jsonObject.optional(),
+});
+const responsesnapshotdependency = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	type: z.string().nullish(),
+	disabled: z.boolean().nullish(),
+	inherited: z.boolean().nullish(),
+	href: z.string().nullish(),
+	properties: jsonObject.nullish(),
+	'source-buildType': jsonObject.nullish(),
+});
+const requestsnapshotdependencies = z.looseObject({
+	count: z.number().int().optional(),
+	'snapshot-dependency': z.array(jsonObject).optional(),
+});
+const responsesteps = z.looseObject({
+	count: numeric.nullish(),
+	step: z.array(jsonObject).nullish(),
+});
+const requeststep = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	type: z.string().optional(),
+	disabled: z.boolean().optional(),
+	inherited: z.boolean().optional(),
+	href: z.string().optional(),
+	properties: jsonObject.optional(),
+	shortDescription: z.string().optional(),
+});
+const responsestep = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	type: z.string().nullish(),
+	disabled: z.boolean().nullish(),
+	inherited: z.boolean().nullish(),
+	href: z.string().nullish(),
+	properties: jsonObject.nullish(),
+	shortDescription: z.string().nullish(),
+});
+const requeststeps = z.looseObject({
+	count: z.number().int().optional(),
+	step: z.array(jsonObject).optional(),
+});
+const requestbuildTypes = z.looseObject({
+	count: z.number().int().optional(),
+	href: z.string().optional(),
+	nextHref: z.string().optional(),
+	prevHref: z.string().optional(),
+	buildType: z.array(jsonObject).optional(),
+});
+const responsebuildTypes = z.looseObject({
+	count: numeric.nullish(),
+	href: z.string().nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	buildType: z.array(jsonObject).nullish(),
+});
+const responsetriggers = z.looseObject({
+	count: numeric.nullish(),
+	trigger: z.array(jsonObject).nullish(),
+});
+const requesttrigger = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	type: z.string().optional(),
+	disabled: z.boolean().optional(),
+	inherited: z.boolean().optional(),
+	href: z.string().optional(),
+	properties: jsonObject.optional(),
+	buildCustomization: jsonObject.optional(),
+});
+const responsetrigger = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	type: z.string().nullish(),
+	disabled: z.boolean().nullish(),
+	inherited: z.boolean().nullish(),
+	href: z.string().nullish(),
+	properties: jsonObject.nullish(),
+	buildCustomization: jsonObject.nullish(),
+});
+const requesttriggers = z.looseObject({
+	count: z.number().int().optional(),
+	trigger: z.array(jsonObject).optional(),
+});
+const responsevcsrootentries = z.looseObject({
+	count: numeric.nullish(),
+	'vcs-root-entry': z.array(jsonObject).nullish(),
+});
+const requestvcsrootentry = z.looseObject({
+	id: z.string().optional(),
+	inherited: z.boolean().optional(),
+	'vcs-root': jsonObject.optional(),
+	'checkout-rules': z.string().optional(),
+});
+const responsevcsrootentry = z.looseObject({
+	id: z.string().nullish(),
+	inherited: z.boolean().nullish(),
+	'vcs-root': jsonObject.nullish(),
+	'checkout-rules': z.string().nullish(),
+});
+const requestvcsrootentries = z.looseObject({
+	count: z.number().int().optional(),
+	'vcs-root-entry': z.array(jsonObject).optional(),
+});
+const responsefiles = z.looseObject({
+	count: numeric.nullish(),
+	href: z.string().nullish(),
+	file: z.array(jsonObject).nullish(),
+});
+const responsevcsrootinstances = z.looseObject({
+	count: numeric.nullish(),
+	href: z.string().nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	'vcs-root-instance': z.array(jsonObject).nullish(),
+});
+const responsemultipleOperationResult = z.looseObject({
+	count: numeric.nullish(),
+	errorCount: numeric.nullish(),
+	operationResult: z.array(jsonObject).nullish(),
+});
+const requestpinInfo = z.looseObject({
+	status: z.boolean().optional(),
+	comment: jsonObject.optional(),
+});
+const responsebuildChanges = z.looseObject({
+	count: numeric.nullish(),
+	buildChange: z.array(jsonObject).nullish(),
+});
+const responsefile = z.looseObject({
+	name: z.string().nullish(),
+	fullName: z.string().nullish(),
+	size: numeric.nullish(),
+	modificationTime: z.string().nullish(),
+	href: z.string().nullish(),
+	parent: jsonObject.nullish(),
+	content: jsonObject.nullish(),
+	children: jsonObject.nullish(),
+});
+const responsecomment = z.looseObject({
+	timestamp: z.string().nullish(),
+	text: z.string().nullish(),
+	user: jsonObject.nullish(),
+});
+const responsepinInfo = z.looseObject({
+	status: z.boolean().nullish(),
+	comment: jsonObject.nullish(),
+});
+const responseproblemOccurrences = z.looseObject({
+	count: numeric.nullish(),
+	href: z.string().nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	problemOccurrence: z.array(jsonObject).nullish(),
+	passed: numeric.nullish(),
+	failed: numeric.nullish(),
+	newFailed: numeric.nullish(),
+	ignored: numeric.nullish(),
+	muted: numeric.nullish(),
+});
+const responseproblemOccurrence = z.looseObject({
+	id: z.string().nullish(),
+	type: z.string().nullish(),
+	identity: z.string().nullish(),
+	href: z.string().nullish(),
+	muted: z.boolean().nullish(),
+	currentlyInvestigated: z.boolean().nullish(),
+	currentlyMuted: z.boolean().nullish(),
+	logAnchor: z.string().nullish(),
+	newFailure: z.boolean().nullish(),
+	details: z.string().nullish(),
+	additionalData: z.string().nullish(),
+	problem: jsonObject.nullish(),
+	mute: jsonObject.nullish(),
+	build: jsonObject.nullish(),
+});
+const responseissuesUsages = z.looseObject({
+	href: z.string().nullish(),
+	issueUsage: z.array(jsonObject).nullish(),
+	count: numeric.nullish(),
+});
+const requestBuildStatusUpdate = z.looseObject({
+	status: z.string().optional(),
+	comment: z.string().optional(),
+});
+const responsetestOccurrences = z.looseObject({
+	count: numeric.nullish(),
+	href: z.string().nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	testOccurrence: z.array(jsonObject).nullish(),
+	testCounters: jsonObject.nullish(),
+	ignored: numeric.nullish(),
+	failed: numeric.nullish(),
+	passed: numeric.nullish(),
+	newFailed: numeric.nullish(),
+	muted: numeric.nullish(),
+});
+const responsevcsLabels = z.looseObject({
+	count: numeric.nullish(),
+	vcsLabel: z.array(jsonObject).nullish(),
+});
+const responseentries = z.looseObject({
+	count: numeric.nullish(),
+	entry: z.array(jsonObject).nullish(),
+});
+const responsechanges = z.looseObject({
+	href: z.string().nullish(),
+	change: z.array(jsonObject).nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	count: numeric.nullish(),
+});
+const responseissues = z.looseObject({ issues: z.array(jsonObject).nullish() });
+const responsevcsrootinstance = z.looseObject({
+	id: z.string().nullish(),
+	'vcs-root-id': z.string().nullish(),
+	vcsRootInternalId: z.string().nullish(),
+	name: z.string().nullish(),
+	vcsName: z.string().nullish(),
+	modificationCheckInterval: numeric.nullish(),
+	commitHookMode: z.boolean().nullish(),
+	lastVersion: z.string().nullish(),
+	lastVersionInternal: z.string().nullish(),
+	href: z.string().nullish(),
+	'vcs-root': jsonObject.nullish(),
+	status: jsonObject.nullish(),
+	repositoryState: jsonObject.nullish(),
+	properties: jsonObject.nullish(),
+	repositoryIdStrings: jsonObject.nullish(),
+	projectLocator: z.string().nullish(),
+});
+const responsecloudImages = z.looseObject({
+	cloudImage: z.array(jsonObject).nullish(),
+	count: numeric.nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	href: z.string().nullish(),
+});
+const responsecloudImage = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	href: z.string().nullish(),
+	profile: jsonObject.nullish(),
+	instances: jsonObject.nullish(),
+	errorMessage: z.string().nullish(),
+	error: jsonObject.nullish(),
+	agentTypeId: numeric.nullish(),
+	agentType: jsonObject.nullish(),
+	agentPoolId: numeric.nullish(),
+	operatingSystemName: z.string().nullish(),
+	webUrl: z.string().nullish(),
+	newInstanceLimitation: z.string().nullish(),
+	locator: z.string().nullish(),
+});
+const responsecloudInstances = z.looseObject({
+	count: numeric.nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	href: z.string().nullish(),
+	cloudInstance: z.array(jsonObject).nullish(),
+});
+const requestcloudInstance = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	state: z.string().optional(),
+	startDate: z.string().optional(),
+	networkAddress: z.string().optional(),
+	href: z.string().optional(),
+	image: jsonObject.optional(),
+	agent: jsonObject.optional(),
+	errorMessage: z.string().optional(),
+	error: jsonObject.optional(),
+});
+const responsecloudInstance = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	state: z.string().nullish(),
+	startDate: z.string().nullish(),
+	networkAddress: z.string().nullish(),
+	href: z.string().nullish(),
+	image: jsonObject.nullish(),
+	agent: jsonObject.nullish(),
+	errorMessage: z.string().nullish(),
+	error: jsonObject.nullish(),
+});
+const responsecloudProfiles = z.looseObject({
+	count: numeric.nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	href: z.string().nullish(),
+	cloudProfile: z.array(jsonObject).nullish(),
+});
+const responsecloudProfile = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	cloudProviderId: z.string().nullish(),
+	href: z.string().nullish(),
+	project: jsonObject.nullish(),
+	images: jsonObject.nullish(),
+	error: jsonObject.nullish(),
+});
+const responsedeploymentDashboards = z.looseObject({
+	count: numeric.nullish(),
+	href: z.string().nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	deploymentDashboard: z.array(jsonObject).nullish(),
+});
+const requestdeploymentDashboard = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	deploymentInstances: jsonObject.optional(),
+	project: jsonObject.optional(),
+});
+const responsedeploymentDashboard = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	deploymentInstances: jsonObject.nullish(),
+	project: jsonObject.nullish(),
+});
+const responsedeploymentInstances = z.looseObject({
+	count: numeric.nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	href: z.string().nullish(),
+	deploymentInstance: z.array(jsonObject).nullish(),
+});
+const requestdeploymentInstance = z.looseObject({
+	id: z.string().optional(),
+	currentState: z
+		.enum(['IN_PROGRESS', 'SUCCESSFUL', 'FAILED', 'CANCELLED', 'UNKNOWN'])
+		.optional(),
+	attributes: jsonObject.optional(),
+	deploymentStateEntries: jsonObject.optional(),
+	deploymentDashboard: jsonObject.optional(),
+});
+const responsedeploymentInstance = z.looseObject({
+	id: z.string().nullish(),
+	currentState: z.string().nullish(),
+	attributes: jsonObject.nullish(),
+	deploymentStateEntries: jsonObject.nullish(),
+	deploymentDashboard: jsonObject.nullish(),
+});
+const requestdeploymentStateEntry = z.looseObject({
+	state: z
+		.enum(['IN_PROGRESS', 'SUCCESSFUL', 'FAILED', 'CANCELLED', 'UNKNOWN'])
+		.optional(),
+	deploymentDate: z.string().optional(),
+	entryFromPosted: jsonObject.optional(),
+	build: jsonObject.optional(),
+});
+const responsehealthStatusItems = z.looseObject({
+	count: numeric.nullish(),
+	healthItem: z.array(jsonObject).nullish(),
+	href: z.string().nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+});
+const responsehealthCategories = z.looseObject({
+	count: numeric.nullish(),
+	healthCategory: z.array(jsonObject).nullish(),
+	href: z.string().nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+});
+const responsehealthCategory = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	description: z.string().nullish(),
+	helpUrl: z.string().nullish(),
+});
+const responsehealthItem = z.looseObject({
+	identity: z.string().nullish(),
+	severity: z.string().nullish(),
+	healthCategory: jsonObject.nullish(),
+});
+const responseplugin = z.looseObject({
+	name: z.string().nullish(),
+	displayName: z.string().nullish(),
+	version: z.string().nullish(),
+	loadPath: z.string().nullish(),
+	loaded: z.boolean().nullish(),
+	disabled: z.boolean().nullish(),
+	parameters: jsonObject.nullish(),
+});
+const requestinvestigation = z.looseObject({
+	id: z.string().optional(),
+	state: z.enum(['TAKEN', 'FIXED', 'GIVEN_UP', 'NONE']).optional(),
+	href: z.string().optional(),
+	assignee: jsonObject.optional(),
+	assignment: jsonObject.optional(),
+	scope: jsonObject.optional(),
+	target: jsonObject.optional(),
+	resolution: jsonObject.optional(),
+	responsible: jsonObject.optional(),
+});
+const responseinvestigation = z.looseObject({
+	id: z.string().nullish(),
+	state: z.string().nullish(),
+	href: z.string().nullish(),
+	assignee: jsonObject.nullish(),
+	assignment: jsonObject.nullish(),
+	scope: jsonObject.nullish(),
+	target: jsonObject.nullish(),
+	resolution: jsonObject.nullish(),
+	responsible: jsonObject.nullish(),
+});
+const requestinvestigations = z.looseObject({
+	count: z.number().int().optional(),
+	nextHref: z.string().optional(),
+	prevHref: z.string().optional(),
+	href: z.string().optional(),
+	investigation: z.array(jsonObject).optional(),
+});
+const responseinvestigations = z.looseObject({
+	count: numeric.nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	href: z.string().nullish(),
+	investigation: z.array(jsonObject).nullish(),
+});
+const requestmute = z.looseObject({
+	id: z.number().int().optional(),
+	href: z.string().optional(),
+	assignment: jsonObject.optional(),
+	scope: jsonObject.optional(),
+	target: jsonObject.optional(),
+	resolution: jsonObject.optional(),
+});
+const responsemute = z.looseObject({
+	id: numeric.nullish(),
+	href: z.string().nullish(),
+	assignment: jsonObject.nullish(),
+	scope: jsonObject.nullish(),
+	target: jsonObject.nullish(),
+	resolution: jsonObject.nullish(),
+});
+const requestmutes = z.looseObject({
+	count: z.number().int().optional(),
+	nextHref: z.string().optional(),
+	prevHref: z.string().optional(),
+	href: z.string().optional(),
+	mute: z.array(jsonObject).optional(),
+});
+const responsemutes = z.looseObject({
+	count: numeric.nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	href: z.string().nullish(),
+	mute: z.array(jsonObject).nullish(),
+});
+const requestnewProjectDescription = z.looseObject({
+	copyAllAssociatedSettings: z.boolean().optional(),
+	projectsIdsMap: jsonObject.optional(),
+	buildTypesIdsMap: jsonObject.optional(),
+	vcsRootsIdsMap: jsonObject.optional(),
+	name: z.string().optional(),
+	id: z.string().optional(),
+	sourceProjectLocator: z.string().optional(),
+	sourceProject: jsonObject.optional(),
+	parentProject: jsonObject.optional(),
+	description: z.string().optional(),
+});
+const responseversionedSettingsConfig = z.looseObject({
+	applyChangesInDependenciesAndVcsSettings: z.boolean().nullish(),
+	synchronizationMode: z.string().nullish(),
+	showSettingsChanges: z.boolean().nullish(),
+	vcsRootId: z.string().nullish(),
+	dslAgentSelection: jsonObject.nullish(),
+	buildSettingsMode: z.string().nullish(),
+	dslExecutionMode: z.string().nullish(),
+	settingsPath: z.string().nullish(),
+	allowUIEditing: z.boolean().nullish(),
+	storeSecureValuesOutsideVcs: z.boolean().nullish(),
+	portableDsl: z.boolean().nullish(),
+	importDecision: z.string().nullish(),
+	format: z.string().nullish(),
+});
+const requestversionedSettingsConfig = z.looseObject({
+	applyChangesInDependenciesAndVcsSettings: z.boolean().optional(),
+	synchronizationMode: z
+		.enum(['useParentProjectSettings', 'disabled', 'enabled'])
+		.optional(),
+	showSettingsChanges: z.boolean().optional(),
+	vcsRootId: z.string().optional(),
+	dslAgentSelection: jsonObject.optional(),
+	buildSettingsMode: z
+		.enum(['alwaysUseCurrent', 'useCurrentByDefault', 'useFromVCS'])
+		.optional(),
+	dslExecutionMode: z.enum(['sandbox', 'agent']).optional(),
+	settingsPath: z.string().optional(),
+	allowUIEditing: z.boolean().optional(),
+	storeSecureValuesOutsideVcs: z.boolean().optional(),
+	portableDsl: z.boolean().optional(),
+	importDecision: z.enum(['overrideInVCS', 'importFromVCS']).optional(),
+	format: z.string().optional(),
+});
+const responseversionedSettingsEffectiveConfig = z.looseObject({
+	project: jsonObject.nullish(),
+	config: jsonObject.nullish(),
+});
+const responseversionedSettingsContextParameters = z.looseObject({
+	versionedSettingsContextParameter: z.array(jsonObject).nullish(),
+});
+const requestversionedSettingsContextParameters = z.looseObject({
+	versionedSettingsContextParameter: z.array(jsonObject).optional(),
+});
+const responseversionedSettingsStatus = z.looseObject({
+	missingContextParameters: z.array(z.string()).nullish(),
+	dslOutdated: z.boolean().nullish(),
+	message: z.string().nullish(),
+	type: z.string().nullish(),
+	timestamp: z.string().nullish(),
+	versionedSettingsError: z.array(jsonObject).nullish(),
+});
+const responseagentPools = z.looseObject({
+	count: numeric.nullish(),
+	href: z.string().nullish(),
+	nextHref: z.string().nullish(),
+	prevHref: z.string().nullish(),
+	agentPool: z.array(jsonObject).nullish(),
+});
+const requestagentPools = z.looseObject({
+	count: z.number().int().optional(),
+	href: z.string().optional(),
+	nextHref: z.string().optional(),
+	prevHref: z.string().optional(),
+	agentPool: z.array(jsonObject).optional(),
+});
+const requestnewBuildTypeDescription = z.looseObject({
+	copyAllAssociatedSettings: z.boolean().optional(),
+	projectsIdsMap: jsonObject.optional(),
+	buildTypesIdsMap: jsonObject.optional(),
+	vcsRootsIdsMap: jsonObject.optional(),
+	name: z.string().optional(),
+	id: z.string().optional(),
+	sourceBuildTypeLocator: z.string().optional(),
+	sourceBuildType: jsonObject.optional(),
+});
+const responsetypedValueSets = z.looseObject({
+	valueSet: z.array(jsonObject).nullish(),
+	count: numeric.nullish(),
+});
+const requestprojectFeature = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	type: z.string().optional(),
+	disabled: z.boolean().optional(),
+	inherited: z.boolean().optional(),
+	href: z.string().optional(),
+	properties: jsonObject.optional(),
+});
+const requestprojectFeatures = z.looseObject({
+	count: z.number().int().optional(),
+	href: z.string().optional(),
+	projectFeature: z.array(jsonObject).optional(),
+});
+const requestrole = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	included: jsonObject.optional(),
+	permissions: jsonObject.optional(),
+	href: z.string().optional(),
+});
+const responserole = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	included: jsonObject.nullish(),
+	permissions: jsonObject.nullish(),
+	href: z.string().nullish(),
+});
+const responsecleanup = z.looseObject({
+	enabled: z.boolean().nullish(),
+	maxCleanupDuration: numeric.nullish(),
+	daily: jsonObject.nullish(),
+	cron: jsonObject.nullish(),
+});
+const requestcleanup = z.looseObject({
+	enabled: z.boolean().optional(),
+	maxCleanupDuration: z.number().int().optional(),
+	daily: jsonObject.optional(),
+	cron: jsonObject.optional(),
+});
+const responselicensingData = z.looseObject({
+	licenseUseExceeded: z.boolean().nullish(),
+	maxAgents: numeric.nullish(),
+	unlimitedAgents: z.boolean().nullish(),
+	maxBuildTypes: numeric.nullish(),
+	unlimitedBuildTypes: z.boolean().nullish(),
+	buildTypesLeft: numeric.nullish(),
+	maxPipelines: numeric.nullish(),
+	unlimitedPipelines: z.boolean().nullish(),
+	pipelinesLeft: numeric.nullish(),
+	serverLicenseType: z.string().nullish(),
+	serverEffectiveReleaseDate: z.string().nullish(),
+	agentsLeft: numeric.nullish(),
+	licenseKeys: jsonObject.nullish(),
+});
+const responsemetrics = z.looseObject({
+	count: numeric.nullish(),
+	metric: z.array(jsonObject).nullish(),
+});
+const responsenode = z.looseObject({
+	id: z.string().nullish(),
+	url: z.string().nullish(),
+	state: z.string().nullish(),
+	role: z.string().nullish(),
+	current: z.boolean().nullish(),
+	enabledResponsibilities: jsonObject.nullish(),
+	disabledResponsibilities: jsonObject.nullish(),
+	effectiveResponsibilities: jsonObject.nullish(),
+});
+const responsedisabledResponsibilities = z.looseObject({
+	count: numeric.nullish(),
+	responsibility: z.array(jsonObject).nullish(),
+});
+const responseeffectiveResponsibilities = z.looseObject({
+	count: numeric.nullish(),
+	responsibility: z.array(jsonObject).nullish(),
+});
+const responseenabledResponsibilities = z.looseObject({
+	count: numeric.nullish(),
+	responsibility: z.array(jsonObject).nullish(),
+});
+const requestgroup = z.looseObject({
+	key: z.string().optional(),
+	name: z.string().optional(),
+	href: z.string().optional(),
+	description: z.string().optional(),
+	'parent-groups': jsonObject.optional(),
+	'child-groups': jsonObject.optional(),
+	users: jsonObject.optional(),
+	roles: jsonObject.optional(),
+	properties: jsonObject.optional(),
+});
+const responsegroup = z.looseObject({
+	key: z.string().nullish(),
+	name: z.string().nullish(),
+	href: z.string().nullish(),
+	description: z.string().nullish(),
+	'parent-groups': jsonObject.nullish(),
+	'child-groups': jsonObject.nullish(),
+	users: jsonObject.nullish(),
+	roles: jsonObject.nullish(),
+	properties: jsonObject.nullish(),
+});
+const responsegroups = z.looseObject({
+	count: numeric.nullish(),
+	group: z.array(jsonObject).nullish(),
+});
+const requestgroups = z.looseObject({
+	count: z.number().int().optional(),
+	group: z.array(jsonObject).optional(),
+});
+const requestroleAssignment = z.looseObject({
+	roleId: z.string().optional(),
+	scope: z.string().optional(),
+	href: z.string().optional(),
+});
+const responseroleAssignment = z.looseObject({
+	roleId: z.string().nullish(),
+	scope: z.string().nullish(),
+	href: z.string().nullish(),
+});
+const requestroleAssignments = z.looseObject({
+	role: z.array(jsonObject).optional(),
+});
+const responseroleAssignments = z.looseObject({
+	role: z.array(jsonObject).nullish(),
+});
+const requestuser = z.looseObject({
+	username: z.string().optional(),
+	name: z.string().optional(),
+	id: z.number().int().optional(),
+	email: z.string().optional(),
+	lastLogin: z.string().optional(),
+	password: z.string().optional(),
+	hasPassword: z.boolean().optional(),
+	realm: z.string().optional(),
+	href: z.string().optional(),
+	properties: jsonObject.optional(),
+	roles: jsonObject.optional(),
+	groups: jsonObject.optional(),
+	locator: z.string().optional(),
+	avatars: jsonObject.optional(),
+	enabled2FA: z.boolean().optional(),
+});
+const responseuser = z.looseObject({
+	username: z.string().nullish(),
+	name: z.string().nullish(),
+	id: numeric.nullish(),
+	email: z.string().nullish(),
+	lastLogin: z.string().nullish(),
+	realm: z.string().nullish(),
+	href: z.string().nullish(),
+	properties: jsonObject.nullish(),
+	roles: jsonObject.nullish(),
+	groups: jsonObject.nullish(),
+	locator: z.string().nullish(),
+	avatars: jsonObject.nullish(),
+	enabled2FA: z.boolean().nullish(),
+});
+const responsepermissionAssignments = z.looseObject({
+	count: numeric.nullish(),
+	permissionAssignment: z.array(jsonObject).nullish(),
+});
+const requestentries = z.looseObject({
+	count: z.number().int().optional(),
+	entry: z.array(jsonObject).optional(),
+});
+const requestvcsroot = z.looseObject({
+	id: z.string().optional(),
+	internalId: z.string().optional(),
+	uuid: z.string().optional(),
+	name: z.string().optional(),
+	vcsName: z.string().optional(),
+	modificationCheckInterval: z.number().int().optional(),
+	href: z.string().optional(),
+	project: jsonObject.optional(),
+	properties: jsonObject.optional(),
+	vcsRootInstances: jsonObject.optional(),
+	repositoryIdStrings: jsonObject.optional(),
+	locator: z.string().optional(),
+	projectLocator: z.string().optional(),
+	connectionId: z.string().optional(),
+});
+const responsevcsroot = z.looseObject({
+	id: z.string().nullish(),
+	internalId: z.string().nullish(),
+	uuid: z.string().nullish(),
+	name: z.string().nullish(),
+	vcsName: z.string().nullish(),
+	modificationCheckInterval: numeric.nullish(),
+	href: z.string().nullish(),
+	project: jsonObject.nullish(),
+	properties: jsonObject.nullish(),
+	vcsRootInstances: jsonObject.nullish(),
+	repositoryIdStrings: jsonObject.nullish(),
+	locator: z.string().nullish(),
+	projectLocator: z.string().nullish(),
+	connectionId: z.string().nullish(),
 });
 
 export const teamcityEndpointInputSchemas = {
@@ -244,134 +1636,1588 @@ export const teamcityEndpointInputSchemas = {
 		buildLocator: z.string().min(1),
 		body: z.strictObject({ comment: z.string(), readdIntoQueue: z.boolean() }),
 	}),
+	'server.getRootEndpointsOfRoot': z.strictObject({}),
+	'agentPools.createAgentPool': z.strictObject({ body: requestagentPool }),
+	'agentPools.deleteAgentPool': z.strictObject({
+		agentPoolLocator: z.string().min(1),
+	}),
+	'agentPools.addAgentToAgentPool': z.strictObject({
+		agentPoolLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestagent,
+	}),
+	'agentPools.generateAutomaticAgentAuthorizationTokens': z.strictObject({
+		agentPoolLocator: z.string().min(1),
+		body: requestauthorizationTokensRequirements,
+	}),
+	'agentPools.addProjectToAgentPool': z.strictObject({
+		agentPoolLocator: z.string().min(1),
+		body: requestproject,
+	}),
+	'agentPools.setAgentPoolProjects': z.strictObject({
+		agentPoolLocator: z.string().min(1),
+		body: requestprojects,
+	}),
+	'agentPools.deleteAllProjectsFromAgentPool': z.strictObject({
+		agentPoolLocator: z.string().min(1),
+	}),
+	'agentPools.deleteProjectFromAgentPool': z.strictObject({
+		agentPoolLocator: z.string().min(1),
+		projectLocator: z.string().min(1),
+	}),
+	'agentPools.setAgentPoolField': z.strictObject({
+		agentPoolLocator: z.string().min(1),
+		field: z.string().min(1),
+		body: z.string(),
+	}),
+	'agents.deleteAgent': z.strictObject({ agentLocator: z.string().min(1) }),
+	'agents.getAuthorizedInfo': z.strictObject({
+		agentLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'agents.setAuthorizedInfo': z.strictObject({
+		agentLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestauthorizedInfo,
+	}),
+	'agents.getBuildConfigurationRunPolicy': z.strictObject({
+		agentLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'agents.setBuildConfigurationRunPolicy': z.strictObject({
+		agentLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestcompatibilityPolicy,
+	}),
+	'agents.getEnabledInfo': z.strictObject({
+		agentLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'agents.setEnabledInfo': z.strictObject({
+		agentLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestenabledInfo,
+	}),
+	'agents.getIncompatibleBuildTypes': z.strictObject({
+		agentLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'agents.setAgentPool': z.strictObject({
+		agentLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestagentPool,
+	}),
+	'agents.setAgentField': z.strictObject({
+		agentLocator: z.string().min(1),
+		field: z.string().min(1),
+		body: z.string(),
+	}),
+	'apiVersion.getApiVersion': z.strictObject({}),
+	'audit.getAllAuditEvents': z.strictObject({
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'audit.getAuditEvent': z.strictObject({
+		auditEventLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'avatars.putAvatar': z.strictObject({
+		userLocator: z.string().min(1),
+		body: z.strictObject({ filename: z.string().min(1), base64: z.base64() }),
+	}),
+	'avatars.deleteAvatar': z.strictObject({ userLocator: z.string().min(1) }),
+	'avatars.getAvatar': z.strictObject({
+		userLocator: z.string().min(1),
+		size: z.number().int().min(2).max(300),
+	}),
+	'avatars.getAvatarWithHash': z.strictObject({
+		userLocator: z.string().min(1),
+		size: z.number().int().min(2).max(300),
+		hash: z.string().min(1),
+	}),
+	'buildQueue.deleteAllQueuedBuilds': z.strictObject({
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'buildQueue.setQueuedBuildsOrder': z.strictObject({
+		fields: z.string().optional(),
+		body: requestbuilds,
+	}),
+	'buildQueue.getQueuedBuildPosition': z.strictObject({
+		queuePosition: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildQueue.setQueuedBuildPosition': z.strictObject({
+		queuePosition: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestbuild,
+	}),
+	'buildQueue.updateBuildQueueStatus': z.strictObject({
+		body: requestBuildQueueUpdate,
+	}),
+	'buildQueue.getApprovalInfo': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildQueue.approveQueuedBuild': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+		approveAll: z.boolean().optional(),
+		body: z.string(),
+	}),
+	'buildQueue.getQueuedBuildTags': z.strictObject({
+		buildLocator: z.string().min(1),
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'buildQueue.addTagsToBuildOfBuildQueue': z.strictObject({
+		buildLocator: z.string().min(1),
+		body: requesttags,
+	}),
+	'buildQueue.cancelQueuedBuild': z.strictObject({
+		queuedBuildLocator: z.string().min(1),
+		body: requestbuildCancelRequest,
+	}),
+	'buildQueue.deleteQueuedBuild': z.strictObject({
+		queuedBuildLocator: z.string().min(1),
+	}),
+	'buildQueue.getCompatibilitiesForQueuedBuild': z.strictObject({
+		queuedBuildLocator: z.string().min(1),
+		compatible: z.boolean().optional(),
+		allPools: z.boolean().optional(),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.createBuildType': z.strictObject({
+		fields: z.string().optional(),
+		body: requestbuildType,
+	}),
+	'buildTypes.deleteBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+	}),
+	'buildTypes.getAllAgentRequirements': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.addAgentRequirementToBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestagentrequirement,
+	}),
+	'buildTypes.replaceAllAgentRequirements': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestagentrequirements,
+	}),
+	'buildTypes.getAgentRequirement': z.strictObject({
+		btLocator: z.string().min(1),
+		agentRequirementLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.replaceAgentRequirement': z.strictObject({
+		btLocator: z.string().min(1),
+		agentRequirementLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestagentrequirement,
+	}),
+	'buildTypes.deleteAgentRequirement': z.strictObject({
+		btLocator: z.string().min(1),
+		agentRequirementLocator: z.string().min(1),
+	}),
+	'buildTypes.getAgentRequirementParameter': z.strictObject({
+		btLocator: z.string().min(1),
+		agentRequirementLocator: z.string().min(1),
+		fieldName: z.string().min(1),
+	}),
+	'buildTypes.setAgentRequirementParameter': z.strictObject({
+		btLocator: z.string().min(1),
+		agentRequirementLocator: z.string().min(1),
+		fieldName: z.string().min(1),
+		body: z.string(),
+	}),
+	'buildTypes.getAliases': z.strictObject({
+		btLocator: z.string().min(1),
+		field: z.string().optional(),
+	}),
+	'buildTypes.getAllArtifactDependencies': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.addArtifactDependencyToBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestartifactdependency,
+	}),
+	'buildTypes.replaceAllArtifactDependencies': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestartifactdependencies,
+	}),
+	'buildTypes.getArtifactDependency': z.strictObject({
+		btLocator: z.string().min(1),
+		artifactDepLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.replaceArtifactDependency': z.strictObject({
+		btLocator: z.string().min(1),
+		artifactDepLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestartifactdependency,
+	}),
+	'buildTypes.deleteArtifactDependency': z.strictObject({
+		btLocator: z.string().min(1),
+		artifactDepLocator: z.string().min(1),
+	}),
+	'buildTypes.getArtifactDependencyParameter': z.strictObject({
+		btLocator: z.string().min(1),
+		artifactDepLocator: z.string().min(1),
+		fieldName: z.string().min(1),
+	}),
+	'buildTypes.setArtifactDependencyParameter': z.strictObject({
+		btLocator: z.string().min(1),
+		artifactDepLocator: z.string().min(1),
+		fieldName: z.string().min(1),
+		body: z.string(),
+	}),
+	'buildTypes.getAllBranchesOfBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.getBuildTypeBuildTags': z.strictObject({
+		btLocator: z.string().min(1),
+		field: z.string().optional(),
+	}),
+	'buildTypes.getAllBuildFeatures': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.addBuildFeatureToBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestfeature,
+	}),
+	'buildTypes.replaceAllBuildFeatures': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestfeatures,
+	}),
+	'buildTypes.getBuildFeature': z.strictObject({
+		btLocator: z.string().min(1),
+		featureId: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.replaceBuildFeature': z.strictObject({
+		btLocator: z.string().min(1),
+		featureId: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestfeature,
+	}),
+	'buildTypes.deleteFeatureOfBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+		featureId: z.string().min(1),
+	}),
+	'buildTypes.getAllBuildFeatureParameters': z.strictObject({
+		btLocator: z.string().min(1),
+		featureId: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.replaceBuildFeatureParameters': z.strictObject({
+		btLocator: z.string().min(1),
+		featureId: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestproperties,
+	}),
+	'buildTypes.addParameterToBuildFeature': z.strictObject({
+		btLocator: z.string().min(1),
+		featureId: z.string().min(1),
+		parameterName: z.string().min(1),
+		body: z.string(),
+	}),
+	'buildTypes.getBuildFeatureSetting': z.strictObject({
+		btLocator: z.string().min(1),
+		featureId: z.string().min(1),
+		name: z.string().min(1),
+	}),
+	'buildTypes.setBuildFeatureParameter': z.strictObject({
+		btLocator: z.string().min(1),
+		featureId: z.string().min(1),
+		name: z.string().min(1),
+		body: z.string(),
+	}),
+	'buildTypes.moveBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+		targetProjectId: z.string().optional(),
+	}),
+	'buildTypes.getBuildParametersOfBuildType': z.strictObject({
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+		btLocator: z.string().min(1),
+	}),
+	'buildTypes.createBuildParameterOfBuildType': z.strictObject({
+		fields: z.string().optional(),
+		btLocator: z.string().min(1),
+		body: requestproperty,
+	}),
+	'buildTypes.updateBuildParametersOfBuildType': z.strictObject({
+		fields: z.string().optional(),
+		btLocator: z.string().min(1),
+		body: requestproperties,
+	}),
+	'buildTypes.deleteBuildParametersOfBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+	}),
+	'buildTypes.getBuildParameterOfBuildType': z.strictObject({
+		name: z.string().min(1),
+		fields: z.string().optional(),
+		btLocator: z.string().min(1),
+	}),
+	'buildTypes.updateBuildParameterOfBuildType': z.strictObject({
+		name: z.string().min(1),
+		fields: z.string().optional(),
+		btLocator: z.string().min(1),
+		body: requestproperty,
+	}),
+	'buildTypes.deleteBuildParameterOfBuildType': z.strictObject({
+		name: z.string().min(1),
+		btLocator: z.string().min(1),
+	}),
+	'buildTypes.getBuildParameterValueOfBuildType': z.strictObject({
+		name: z.string().min(1),
+		btLocator: z.string().min(1),
+	}),
+	'buildTypes.updateBuildParameterValueOfBuildType': z.strictObject({
+		name: z.string().min(1),
+		btLocator: z.string().min(1),
+		body: z.string(),
+	}),
+	'buildTypes.getBuildParametersOfBuildType2': z.strictObject({
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+		btLocator: z.string().min(1),
+	}),
+	'buildTypes.createBuildParameterOfBuildType2': z.strictObject({
+		fields: z.string().optional(),
+		btLocator: z.string().min(1),
+		body: requestproperty,
+	}),
+	'buildTypes.updateBuildParametersOfBuildType2': z.strictObject({
+		fields: z.string().optional(),
+		btLocator: z.string().min(1),
+		body: requestproperties,
+	}),
+	'buildTypes.deleteBuildParametersOfBuildType2': z.strictObject({
+		btLocator: z.string().min(1),
+	}),
+	'buildTypes.updateBuildParameterOfBuildType2': z.strictObject({
+		name: z.string().min(1),
+		fields: z.string().optional(),
+		btLocator: z.string().min(1),
+		body: requestproperty,
+	}),
+	'buildTypes.deleteBuildParameterOfBuildType2': z.strictObject({
+		name: z.string().min(1),
+		btLocator: z.string().min(1),
+	}),
+	'buildTypes.getBuildParameterTypeOfBuildType': z.strictObject({
+		name: z.string().min(1),
+		btLocator: z.string().min(1),
+	}),
+	'buildTypes.updateBuildParameterTypeOfBuildType': z.strictObject({
+		name: z.string().min(1),
+		btLocator: z.string().min(1),
+		body: requesttype,
+	}),
+	'buildTypes.getBuildParameterSpecificationOfBuildType': z.strictObject({
+		name: z.string().min(1),
+		btLocator: z.string().min(1),
+	}),
+	'buildTypes.updateBuildParameterSpecificationOfBuildType': z.strictObject({
+		name: z.string().min(1),
+		btLocator: z.string().min(1),
+		body: z.string(),
+	}),
+	'buildTypes.getBuildTypeSettingsFile': z.strictObject({
+		btLocator: z.string().min(1),
+	}),
+	'buildTypes.getAllSnapshotDependencies': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.addSnapshotDependencyToBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestsnapshotdependency,
+	}),
+	'buildTypes.replaceAllSnapshotDependencies': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestsnapshotdependencies,
+	}),
+	'buildTypes.getSnapshotDependency': z.strictObject({
+		btLocator: z.string().min(1),
+		snapshotDepLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.replaceSnapshotDependency': z.strictObject({
+		btLocator: z.string().min(1),
+		snapshotDepLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestsnapshotdependency,
+	}),
+	'buildTypes.deleteSnapshotDependency': z.strictObject({
+		btLocator: z.string().min(1),
+		snapshotDepLocator: z.string().min(1),
+	}),
+	'buildTypes.getAllBuildSteps': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.addBuildStepToBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requeststep,
+	}),
+	'buildTypes.replaceAllBuildSteps': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requeststeps,
+	}),
+	'buildTypes.getBuildStep': z.strictObject({
+		btLocator: z.string().min(1),
+		stepId: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.replaceBuildStep': z.strictObject({
+		btLocator: z.string().min(1),
+		stepId: z.string().min(1),
+		fields: z.string().optional(),
+		body: requeststep,
+	}),
+	'buildTypes.deleteBuildStep': z.strictObject({
+		btLocator: z.string().min(1),
+		stepId: z.string().min(1),
+	}),
+	'buildTypes.getAllBuildStepParameters': z.strictObject({
+		btLocator: z.string().min(1),
+		stepId: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.deleteBuildStepParameters': z.strictObject({
+		btLocator: z.string().min(1),
+		stepId: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestproperties,
+	}),
+	'buildTypes.addParameterToBuildStep': z.strictObject({
+		btLocator: z.string().min(1),
+		stepId: z.string().min(1),
+		parameterName: z.string().min(1),
+		body: z.string(),
+	}),
+	'buildTypes.getBuildStepSetting': z.strictObject({
+		btLocator: z.string().min(1),
+		stepId: z.string().min(1),
+		fieldName: z.string().min(1),
+	}),
+	'buildTypes.setBuildStepParameter': z.strictObject({
+		btLocator: z.string().min(1),
+		stepId: z.string().min(1),
+		fieldName: z.string().min(1),
+		body: z.string(),
+	}),
+	'buildTypes.addBuildTemplate': z.strictObject({
+		btLocator: z.string().min(1),
+		optimizeSettings: z.boolean().optional(),
+		fields: z.string().optional(),
+		body: requestbuildType,
+	}),
+	'buildTypes.setBuildTypeTemplates': z.strictObject({
+		btLocator: z.string().min(1),
+		optimizeSettings: z.boolean().optional(),
+		fields: z.string().optional(),
+		body: requestbuildTypes,
+	}),
+	'buildTypes.removeAllTemplates': z.strictObject({
+		btLocator: z.string().min(1),
+		inlineSettings: z.boolean().optional(),
+	}),
+	'buildTypes.getBuildTemplate': z.strictObject({
+		btLocator: z.string().min(1),
+		templateLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.removeTemplate': z.strictObject({
+		btLocator: z.string().min(1),
+		templateLocator: z.string().min(1),
+		inlineSettings: z.boolean().optional(),
+	}),
+	'buildTypes.getAllTriggers': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.addTriggerToBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requesttrigger,
+	}),
+	'buildTypes.replaceAllTriggers': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requesttriggers,
+	}),
+	'buildTypes.getTrigger': z.strictObject({
+		btLocator: z.string().min(1),
+		triggerLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.replaceTrigger': z.strictObject({
+		btLocator: z.string().min(1),
+		triggerLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requesttrigger,
+	}),
+	'buildTypes.deleteTrigger': z.strictObject({
+		btLocator: z.string().min(1),
+		triggerLocator: z.string().min(1),
+	}),
+	'buildTypes.getTriggerParameter': z.strictObject({
+		btLocator: z.string().min(1),
+		triggerLocator: z.string().min(1),
+		fieldName: z.string().min(1),
+	}),
+	'buildTypes.setTriggerParameter': z.strictObject({
+		btLocator: z.string().min(1),
+		triggerLocator: z.string().min(1),
+		fieldName: z.string().min(1),
+		body: z.string(),
+	}),
+	'buildTypes.getAllVcsRootsOfBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.addVcsRootToBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestvcsrootentry,
+	}),
+	'buildTypes.replaceAllVcsRoots': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestvcsrootentries,
+	}),
+	'buildTypes.getVcsRoot': z.strictObject({
+		btLocator: z.string().min(1),
+		vcsRootLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.updateBuildTypeVcsRoot': z.strictObject({
+		btLocator: z.string().min(1),
+		vcsRootLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestvcsrootentry,
+	}),
+	'buildTypes.deleteVcsRootOfBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+		vcsRootLocator: z.string().min(1),
+	}),
+	'buildTypes.getVcsRootCheckoutRules': z.strictObject({
+		btLocator: z.string().min(1),
+		vcsRootLocator: z.string().min(1),
+	}),
+	'buildTypes.updateBuildTypeVcsRootCheckoutRules': z.strictObject({
+		btLocator: z.string().min(1),
+		vcsRootLocator: z.string().min(1),
+		body: z.string(),
+	}),
+	'buildTypes.getFilesListOfBuildType': z.strictObject({
+		basePath: z.string().optional(),
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+		btLocator: z.string().min(1),
+		resolveParameters: z.boolean().optional(),
+	}),
+	'buildTypes.getVcsRootInstancesOfBuildType': z.strictObject({
+		btLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'buildTypes.setBuildTypeField': z.strictObject({
+		btLocator: z.string().min(1),
+		field: z.string().min(1),
+		body: z.string(),
+	}),
+	'builds.getAggregatedBuildStatus': z.strictObject({
+		buildLocator: z.string().min(1),
+	}),
+	'builds.getAggregatedBuildStatusIcon': z.strictObject({
+		buildLocator: z.string().min(1),
+		suffix: z.string().min(1),
+	}),
+	'builds.getMultipleBuilds': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'builds.cancelMultiple': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestbuildCancelRequest,
+	}),
+	'builds.deleteMultipleBuilds': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'builds.setMultipleBuildComments': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: z.string(),
+	}),
+	'builds.deleteMultipleBuildComments': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'builds.pinMultipleBuilds': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestpinInfo,
+	}),
+	'builds.addTagsToMultipleBuilds': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requesttags,
+	}),
+	'builds.removeMultipleBuildTags': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requesttags,
+	}),
+	'builds.deleteBuild': z.strictObject({ buildLocator: z.string().min(1) }),
+	'builds.getArtifactDependencyChanges': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'builds.getFilesListOfBuild': z.strictObject({
+		basePath: z.string().optional(),
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+		buildLocator: z.string().min(1),
+		resolveParameters: z.boolean().optional(),
+		logBuildUsage: z.boolean().optional(),
+	}),
+	'builds.getZippedFileOfBuild': z.strictObject({
+		path: z.string().min(1),
+		basePath: z.string().optional(),
+		locator: z.string().optional(),
+		name: z.string().optional(),
+		buildLocator: z.string().min(1),
+		resolveParameters: z.boolean().optional(),
+		logBuildUsage: z.boolean().optional(),
+	}),
+	'builds.downloadFileOfBuild': z.strictObject({
+		path: z.string().min(1),
+		buildLocator: z.string().min(1),
+		resolveParameters: z.boolean().optional(),
+		logBuildUsage: z.boolean().optional(),
+	}),
+	'builds.getFileMetadataOfBuild': z.strictObject({
+		path: z.string().min(1),
+		fields: z.string().optional(),
+		buildLocator: z.string().min(1),
+		resolveParameters: z.boolean().optional(),
+		logBuildUsage: z.boolean().optional(),
+	}),
+	'builds.getFilesListForSubpathOfBuild': z.strictObject({
+		path: z.string().min(1),
+		basePath: z.string().optional(),
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+		buildLocator: z.string().min(1),
+		resolveParameters: z.boolean().optional(),
+		logBuildUsage: z.boolean().optional(),
+	}),
+	'builds.getArtifactsDirectory': z.strictObject({
+		buildLocator: z.string().min(1),
+	}),
+	'builds.resetBuildFinishProperties': z.strictObject({
+		buildLocator: z.string().min(1),
+	}),
+	'builds.getCanceledInfo': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'builds.setBuildComment': z.strictObject({
+		buildLocator: z.string().min(1),
+		body: z.string(),
+	}),
+	'builds.deleteBuildComment': z.strictObject({
+		buildLocator: z.string().min(1),
+	}),
+	'builds.setFinishedTime': z.strictObject({ buildLocator: z.string().min(1) }),
+	'builds.getBuildFinishDate': z.strictObject({
+		buildLocator: z.string().min(1),
+	}),
+	'builds.setBuildFinishDate': z.strictObject({
+		buildLocator: z.string().min(1),
+		body: z.string(),
+	}),
+	'builds.addLogMessageToBuild': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: z.string(),
+	}),
+	'builds.getBuildNumber': z.strictObject({ buildLocator: z.string().min(1) }),
+	'builds.setBuildNumber': z.strictObject({
+		buildLocator: z.string().min(1),
+		body: z.string(),
+	}),
+	'builds.getBuildOutputParametersOfBuild': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'builds.getBuildOutputParameters': z.strictObject({
+		buildLocator: z.string().min(1),
+		propertyName: z.string().min(1),
+	}),
+	'builds.getBuildPinInfo': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'builds.setBuildPinInfo': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestpinInfo,
+	}),
+	'builds.getBuildProblems': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'builds.addProblemToBuild': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: z.string(),
+	}),
+	'builds.getBuildRelatedIssues': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'builds.getBuildResolved': z.strictObject({
+		buildLocator: z.string().min(1),
+		value: z.string().min(1),
+	}),
+	'builds.getBuildActualParameters': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'builds.markBuildAsRunning': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: z.string(),
+	}),
+	'builds.getBuildSourceFile': z.strictObject({
+		buildLocator: z.string().min(1),
+		fileName: z.string().min(1),
+	}),
+	'builds.getBuildStatisticValues': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'builds.getBuildStatisticValue': z.strictObject({
+		buildLocator: z.string().min(1),
+		name: z.string().min(1),
+	}),
+	'builds.getBuildStatus': z.strictObject({ buildLocator: z.string().min(1) }),
+	'builds.setBuildStatus': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestBuildStatusUpdate,
+	}),
+	'builds.getBuildStatusIcon': z.strictObject({
+		buildLocator: z.string().min(1),
+		suffix: z.string().min(1),
+	}),
+	'builds.getBuildStatusText': z.strictObject({
+		buildLocator: z.string().min(1),
+	}),
+	'builds.setBuildStatusText': z.strictObject({
+		buildLocator: z.string().min(1),
+		body: z.string(),
+	}),
+	'builds.getBuildTags': z.strictObject({
+		buildLocator: z.string().min(1),
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'builds.addTagsToBuild': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requesttags,
+	}),
+	'builds.setBuildTags': z.strictObject({
+		buildLocator: z.string().min(1),
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+		body: requesttags,
+	}),
+	'builds.getBuildTestOccurrences': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'builds.getBuildVcsLabels': z.strictObject({
+		buildLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'builds.addBuildVcsLabel': z.strictObject({
+		buildLocator: z.string().min(1),
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+		body: z.string(),
+	}),
+	'changes.getChangeAttributes': z.strictObject({
+		changeLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'changes.getChangeDuplicates': z.strictObject({
+		changeLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'changes.getChangeFirstBuilds': z.strictObject({
+		changeLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'changes.getChangeIssue': z.strictObject({
+		changeLocator: z.string().min(1),
+	}),
+	'changes.getChangeParentChanges': z.strictObject({
+		changeLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'changes.getChangeParentRevisions': z.strictObject({
+		changeLocator: z.string().min(1),
+	}),
+	'changes.getChangeVcsRoot': z.strictObject({
+		changeLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'cloud.getAllCloudImages': z.strictObject({
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'cloud.getCloudImage': z.strictObject({
+		imageLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'cloud.getAllCloudInstances': z.strictObject({
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'cloud.startInstance': z.strictObject({
+		fields: z.string().optional(),
+		body: requestcloudInstance,
+	}),
+	'cloud.getCloudInstance': z.strictObject({
+		instanceLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'cloud.stopInstance': z.strictObject({ instanceLocator: z.string().min(1) }),
+	'cloud.forseTerminateInstance': z.strictObject({
+		instanceLocator: z.string().min(1),
+	}),
+	'cloud.terminateInstance': z.strictObject({
+		instanceLocator: z.string().min(1),
+	}),
+	'cloud.getAllCloudProfiles': z.strictObject({
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'cloud.getCloudProfile': z.strictObject({
+		profileLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'deploymentDashboards.getAllDashboards': z.strictObject({
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'deploymentDashboards.createDashboard': z.strictObject({
+		body: requestdeploymentDashboard,
+	}),
+	'deploymentDashboards.getDashboard': z.strictObject({
+		deploymentDashboardLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'deploymentDashboards.deleteDashboard': z.strictObject({
+		deploymentDashboardLocator: z.string().min(1),
+	}),
+	'deploymentDashboards.getInstances': z.strictObject({
+		deploymentDashboardLocator: z.string().min(1),
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'deploymentDashboards.createInstance': z.strictObject({
+		deploymentDashboardLocator: z.string().min(1),
+		body: requestdeploymentInstance,
+	}),
+	'deploymentDashboards.getInstance': z.strictObject({
+		deploymentDashboardLocator: z.string().min(1),
+		deploymentInstanceLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'deploymentDashboards.reportNewDeploymentForInstance': z.strictObject({
+		deploymentDashboardLocator: z.string().min(1),
+		deploymentInstanceLocator: z.string().min(1),
+		body: requestdeploymentStateEntry,
+	}),
+	'deploymentDashboards.deleteInstance': z.strictObject({
+		deploymentDashboardLocator: z.string().min(1),
+		deploymentInstanceLocator: z.string().min(1),
+	}),
+	'health.getHealthItems': z.strictObject({
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'health.getCategories': z.strictObject({
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'health.getSingleCategory': z.strictObject({
+		locator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'health.getSingleHealthItem': z.strictObject({
+		locator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'info.getPluginInfo': z.strictObject({ fields: z.string().optional() }),
+	'investigations.addInvestigation': z.strictObject({
+		fields: z.string().optional(),
+		body: requestinvestigation,
+	}),
+	'investigations.addMultipleInvestigations': z.strictObject({
+		fields: z.string().optional(),
+		body: requestinvestigations,
+	}),
+	'investigations.replaceInvestigation': z.strictObject({
+		investigationLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestinvestigation,
+	}),
+	'investigations.deleteInvestigation': z.strictObject({
+		investigationLocator: z.string().min(1),
+	}),
+	'mutes.muteTest': z.strictObject({
+		fields: z.string().optional(),
+		body: requestmute,
+	}),
+	'mutes.muteMultipleTests': z.strictObject({
+		fields: z.string().optional(),
+		body: requestmutes,
+	}),
+	'mutes.unmuteMultipleTests': z.strictObject({
+		fields: z.string().optional(),
+		body: requestmutes,
+	}),
+	'mutes.unmuteTest': z.strictObject({
+		muteLocator: z.string().min(1),
+		body: z.string(),
+	}),
+	'projects.addProject': z.strictObject({ body: requestnewProjectDescription }),
+	'projects.getVersionedSettingsProjectsToLoad': z.strictObject({
+		locator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'projects.checkForVersionedSettingsChanges': z.strictObject({
+		locator: z.string().min(1),
+	}),
+	'projects.commitCurrentSettings': z.strictObject({
+		locator: z.string().min(1),
+	}),
+	'projects.getVersionedSettingsConfig': z.strictObject({
+		locator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'projects.setVersionedSettingsConfig': z.strictObject({
+		locator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestversionedSettingsConfig,
+	}),
+	'projects.getEffectiveVersionedSettingsConfig': z.strictObject({
+		locator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'projects.setVersionedSettingsConfigParameter': z.strictObject({
+		locator: z.string().min(1),
+		name: z.string().min(1),
+		body: z.string(),
+	}),
+	'projects.deleteVersionedSettingsConfigParameter': z.strictObject({
+		locator: z.string().min(1),
+		name: z.string().min(1),
+	}),
+	'projects.getVersionedSettingsContextParameters': z.strictObject({
+		locator: z.string().min(1),
+	}),
+	'projects.setVersionedSettingsContextParameters': z.strictObject({
+		locator: z.string().min(1),
+		body: requestversionedSettingsContextParameters,
+	}),
+	'projects.loadSettingsFromVCS': z.strictObject({
+		locator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'projects.getVersionedSettingsStatus': z.strictObject({
+		locator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'projects.deleteProject': z.strictObject({
+		projectLocator: z.string().min(1),
+	}),
+	'projects.getAgentPoolsProject': z.strictObject({
+		projectLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'projects.addAgentPoolsProject': z.strictObject({
+		projectLocator: z.string().min(1),
+		body: requestagentPool,
+	}),
+	'projects.setAgentPoolsProject': z.strictObject({
+		projectLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestagentPools,
+	}),
+	'projects.removeProjectFromAgentPool': z.strictObject({
+		projectLocator: z.string().min(1),
+		agentPoolLocator: z.string().min(1),
+	}),
+	'projects.getAllBranches': z.strictObject({
+		projectLocator: z.string().min(1),
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'projects.addBuildType': z.strictObject({
+		projectLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestnewBuildTypeDescription,
+	}),
+	'projects.getDefaultTemplate': z.strictObject({
+		projectLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'projects.setDefaultTemplate': z.strictObject({
+		projectLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestbuildType,
+	}),
+	'projects.removeDefaultTemplate': z.strictObject({
+		projectLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'projects.getDefaultValueSets': z.strictObject({
+		projectLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'projects.getDeploymentDashboardsInProject': z.strictObject({
+		projectLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'projects.getDeploymentDashboardInProject': z.strictObject({
+		projectLocator: z.string().min(1),
+		dashboardLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'projects.getAllBuildTypesOrdered': z.strictObject({
+		projectLocator: z.string().min(1),
+		field: z.string().optional(),
+	}),
+	'projects.setBuildTypesOrder': z.strictObject({
+		projectLocator: z.string().min(1),
+		field: z.string().optional(),
+		body: requestbuildTypes,
+	}),
+	'projects.getAllSubprojectsOrdered': z.strictObject({
+		projectLocator: z.string().min(1),
+		field: z.string().optional(),
+	}),
+	'projects.setSubprojectsOrder': z.strictObject({
+		projectLocator: z.string().min(1),
+		field: z.string().optional(),
+		body: requestprojects,
+	}),
+	'projects.getBuildParameters': z.strictObject({
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+		projectLocator: z.string().min(1),
+	}),
+	'projects.createBuildParameter': z.strictObject({
+		fields: z.string().optional(),
+		projectLocator: z.string().min(1),
+		body: requestproperty,
+	}),
+	'projects.updateBuildParameters': z.strictObject({
+		fields: z.string().optional(),
+		projectLocator: z.string().min(1),
+		body: requestproperties,
+	}),
+	'projects.deleteBuildParameters': z.strictObject({
+		projectLocator: z.string().min(1),
+	}),
+	'projects.updateBuildParameter': z.strictObject({
+		name: z.string().min(1),
+		fields: z.string().optional(),
+		projectLocator: z.string().min(1),
+		body: requestproperty,
+	}),
+	'projects.deleteBuildParameter': z.strictObject({
+		name: z.string().min(1),
+		projectLocator: z.string().min(1),
+	}),
+	'projects.getBuildParameterType': z.strictObject({
+		name: z.string().min(1),
+		projectLocator: z.string().min(1),
+	}),
+	'projects.updateBuildParameterType': z.strictObject({
+		name: z.string().min(1),
+		projectLocator: z.string().min(1),
+		body: requesttype,
+	}),
+	'projects.getBuildParameterSpecification': z.strictObject({
+		name: z.string().min(1),
+		projectLocator: z.string().min(1),
+	}),
+	'projects.updateBuildParameterSpecification': z.strictObject({
+		name: z.string().min(1),
+		projectLocator: z.string().min(1),
+		body: z.string(),
+	}),
+	'projects.setParentProject': z.strictObject({
+		projectLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestproject,
+	}),
+	'projects.getFeatures': z.strictObject({
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+		projectLocator: z.string().min(1),
+	}),
+	'projects.addFeature': z.strictObject({
+		fields: z.string().optional(),
+		projectLocator: z.string().min(1),
+		body: requestprojectFeature,
+	}),
+	'projects.updateFeatures': z.strictObject({
+		fields: z.string().optional(),
+		projectLocator: z.string().min(1),
+		body: requestprojectFeatures,
+	}),
+	'projects.getFeature': z.strictObject({
+		featureLocator: z.string().min(1),
+		fields: z.string().optional(),
+		projectLocator: z.string().min(1),
+	}),
+	'projects.updateFeature': z.strictObject({
+		featureLocator: z.string().min(1),
+		fields: z.string().optional(),
+		projectLocator: z.string().min(1),
+		body: requestprojectFeature,
+	}),
+	'projects.deleteFeature': z.strictObject({
+		featureLocator: z.string().min(1),
+		projectLocator: z.string().min(1),
+	}),
+	'projects.getProjectSettingsFile': z.strictObject({
+		projectLocator: z.string().min(1),
+	}),
+	'projects.addTemplate': z.strictObject({
+		projectLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestnewBuildTypeDescription,
+	}),
+	'projects.setProjectField': z.strictObject({
+		projectLocator: z.string().min(1),
+		field: z.string().min(1),
+		body: z.string(),
+	}),
+	'roles.createRole': z.strictObject({
+		fields: z.string().optional(),
+		body: requestrole,
+	}),
+	'roles.deleteRole': z.strictObject({ id: z.string().min(1) }),
+	'roles.addIncludedRole': z.strictObject({
+		roleId: z.string().min(1),
+		includedId: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'roles.removeIncludedRole': z.strictObject({
+		roleId: z.string().min(1),
+		includedId: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'roles.addPermission': z.strictObject({
+		roleId: z.string().min(1),
+		permissionId: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'roles.removePermission': z.strictObject({
+		roleId: z.string().min(1),
+		permissionId: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'server.getBackupStatus': z.strictObject({}),
+	'server.startBackup': z.strictObject({
+		fileName: z.string().optional(),
+		addTimestamp: z.boolean().optional(),
+		includeConfigs: z.boolean().optional(),
+		includeDatabase: z.boolean().optional(),
+		includeBuildLogs: z.boolean().optional(),
+		includePersonalChanges: z.boolean().optional(),
+		includeRunningBuilds: z.boolean().optional(),
+		includeSupplimentaryData: z.boolean().optional(),
+	}),
+	'server.getCleanupSettings': z.strictObject({}),
+	'server.setCleanupSettings': z.strictObject({ body: requestcleanup }),
+	'server.getLicensingData': z.strictObject({ fields: z.string().optional() }),
+	'server.getAllMetrics': z.strictObject({ fields: z.string().optional() }),
+	'server.getNode': z.strictObject({
+		nodeLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'server.getDisabledResponsibilities': z.strictObject({
+		nodeLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'server.getEffectiveResponsibilities': z.strictObject({
+		nodeLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'server.getEnabledResponsibilities': z.strictObject({
+		nodeLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'server.changeNodeResponsibility': z.strictObject({
+		nodeLocator: z.string().min(1),
+		name: z.string().min(1),
+		body: z.string(),
+	}),
+	'userGroups.addGroup': z.strictObject({
+		fields: z.string().optional(),
+		body: requestgroup,
+	}),
+	'userGroups.deleteGroup': z.strictObject({ groupLocator: z.string().min(1) }),
+	'userGroups.getGroupParentGroups': z.strictObject({
+		groupLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'userGroups.setGroupParentGroups': z.strictObject({
+		groupLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestgroups,
+	}),
+	'userGroups.getGroupProperties': z.strictObject({
+		groupLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'userGroups.setGroupProperty': z.strictObject({
+		groupLocator: z.string().min(1),
+		name: z.string().min(1),
+		body: z.string(),
+	}),
+	'userGroups.removeGroupProperty': z.strictObject({
+		groupLocator: z.string().min(1),
+		name: z.string().min(1),
+	}),
+	'userGroups.addRoleToGroup': z.strictObject({
+		groupLocator: z.string().min(1),
+		body: requestroleAssignment,
+	}),
+	'userGroups.setGroupRoles': z.strictObject({
+		groupLocator: z.string().min(1),
+		body: requestroleAssignments,
+	}),
+	'userGroups.getGroupRoleAtScope': z.strictObject({
+		groupLocator: z.string().min(1),
+		roleId: z.string().min(1),
+		scope: z.string().min(1),
+	}),
+	'userGroups.addRoleAtScopeToGroup': z.strictObject({
+		groupLocator: z.string().min(1),
+		roleId: z.string().min(1),
+		scope: z.string().min(1),
+	}),
+	'userGroups.removeRoleAtScopeFromGroup': z.strictObject({
+		groupLocator: z.string().min(1),
+		roleId: z.string().min(1),
+		scope: z.string().min(1),
+	}),
+	'users.addUser': z.strictObject({
+		fields: z.string().optional(),
+		body: requestuser,
+	}),
+	'users.replaceUser': z.strictObject({
+		userLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestuser,
+	}),
+	'users.deleteUser': z.strictObject({ userLocator: z.string().min(1) }),
+	'users.setUserGroups': z.strictObject({
+		userLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestgroups,
+	}),
+	'users.getUserGroup': z.strictObject({
+		userLocator: z.string().min(1),
+		groupLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'users.removeUserFromGroup': z.strictObject({
+		userLocator: z.string().min(1),
+		groupLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'users.logoutUser': z.strictObject({ userLocator: z.string().min(1) }),
+	'users.getUserPermissions': z.strictObject({
+		userLocator: z.string().min(1),
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'users.getUserProperties': z.strictObject({
+		userLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'users.setUserProperty': z.strictObject({
+		userLocator: z.string().min(1),
+		name: z.string().min(1),
+		body: z.string(),
+	}),
+	'users.removeUserProperty': z.strictObject({
+		userLocator: z.string().min(1),
+		name: z.string().min(1),
+	}),
+	'users.addRoleToUser': z.strictObject({
+		userLocator: z.string().min(1),
+		body: requestroleAssignment,
+	}),
+	'users.setUserRoles': z.strictObject({
+		userLocator: z.string().min(1),
+		body: requestroleAssignments,
+	}),
+	'users.getUserRolesAtScope': z.strictObject({
+		userLocator: z.string().min(1),
+		roleId: z.string().min(1),
+		scope: z.string().min(1),
+	}),
+	'users.addRoleToUserAtScope': z.strictObject({
+		userLocator: z.string().min(1),
+		roleId: z.string().min(1),
+		scope: z.string().min(1),
+	}),
+	'users.removeUserRoleAtScope': z.strictObject({
+		userLocator: z.string().min(1),
+		roleId: z.string().min(1),
+		scope: z.string().min(1),
+	}),
+	'users.setUserField': z.strictObject({
+		userLocator: z.string().min(1),
+		field: z.string().min(1),
+		body: z.string(),
+	}),
+	'users.deleteUserField': z.strictObject({
+		userLocator: z.string().min(1),
+		field: z.string().min(1),
+	}),
+	'vcsRootInstances.requestPendingChangesCheck': z.strictObject({
+		locator: z.string().optional(),
+		requestor: z.string().optional(),
+		fields: z.string().optional(),
+	}),
+	'vcsRootInstances.triggerCommitHookNotification': z.strictObject({
+		locator: z.string().optional(),
+		okOnNothingFound: z.boolean().optional(),
+	}),
+	'vcsRootInstances.getFilesList': z.strictObject({
+		basePath: z.string().optional(),
+		locator: z.string().optional(),
+		fields: z.string().optional(),
+		vcsRootInstanceLocator: z.string().min(1),
+	}),
+	'vcsRootInstances.getVcsRootInstanceProperties': z.strictObject({
+		vcsRootInstanceLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'vcsRootInstances.getVcsRootInstanceRepositoryState': z.strictObject({
+		vcsRootInstanceLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'vcsRootInstances.setVcsRootInstanceRepositoryState': z.strictObject({
+		vcsRootInstanceLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestentries,
+	}),
+	'vcsRootInstances.deleteVcsRootInstanceRepositoryState': z.strictObject({
+		vcsRootInstanceLocator: z.string().min(1),
+	}),
+	'vcsRootInstances.getVcsRootInstanceCreationDate': z.strictObject({
+		vcsRootInstanceLocator: z.string().min(1),
+	}),
+	'vcsRootInstances.setVcsRootInstanceField': z.strictObject({
+		vcsRootInstanceLocator: z.string().min(1),
+		field: z.string().min(1),
+		body: z.string(),
+	}),
+	'vcsRootInstances.deleteVcsRootInstanceField': z.strictObject({
+		vcsRootInstanceLocator: z.string().min(1),
+		field: z.string().min(1),
+	}),
+	'vcsRoots.addVcsRoot': z.strictObject({
+		fields: z.string().optional(),
+		body: requestvcsroot,
+	}),
+	'vcsRoots.deleteVcsRoot': z.strictObject({
+		vcsRootLocator: z.string().min(1),
+	}),
+	'vcsRoots.getAllVcsRootProperties': z.strictObject({
+		vcsRootLocator: z.string().min(1),
+		fields: z.string().optional(),
+	}),
+	'vcsRoots.setVcsRootProperties': z.strictObject({
+		vcsRootLocator: z.string().min(1),
+		fields: z.string().optional(),
+		body: requestproperties,
+	}),
+	'vcsRoots.deleteAllVcsRootProperties': z.strictObject({
+		vcsRootLocator: z.string().min(1),
+	}),
+	'vcsRoots.setVcsRootProperty': z.strictObject({
+		vcsRootLocator: z.string().min(1),
+		name: z.string().min(1),
+		body: z.string(),
+	}),
+	'vcsRoots.deleteVcsRootProperty': z.strictObject({
+		vcsRootLocator: z.string().min(1),
+		name: z.string().min(1),
+	}),
+	'vcsRoots.getVcsRootSettingsFile': z.strictObject({
+		vcsRootLocator: z.string().min(1),
+	}),
+	'vcsRoots.setVcsRootField': z.strictObject({
+		vcsRootLocator: z.string().min(1),
+		field: z.string().min(1),
+		body: z.string(),
+	}),
+	'version.getVersion': z.strictObject({}),
 };
 export const teamcityEndpointOutputSchemas = {
-	'account.current': z.object({ id: z.number(), username: z.string() }),
-	'agentPools.list': z.object({
+	'account.current': z.looseObject({ id: z.number(), username: z.string() }),
+	'agentPools.list': z.looseObject({
 		agentPool: z.array(agentPoolInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'agentPools.get': agentPoolInfo,
-	'agentPools.agents': z.object({
+	'agentPools.agents': z.looseObject({
 		agent: z.array(agentInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'agentPools.projects': z.object({
+	'agentPools.projects': z.looseObject({
 		project: z.array(projectInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'agentTypes.get': agentTypeInfo,
-	'agents.list': z.object({
+	'agents.list': z.looseObject({
 		agent: z.array(agentInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'agents.get': agentInfo,
-	'agents.compatibleBuildTypes': z.object({
+	'agents.compatibleBuildTypes': z.looseObject({
 		buildType: z.array(buildTypeInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'agents.pool': agentPoolInfo,
-	'buildQueue.list': z.object({
+	'buildQueue.list': z.looseObject({
 		build: z.array(buildInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'buildQueue.get': z.object({
-		vcsLabels: z.array(vcsLabelInfo).nullish(),
-		count: z.number().nullish(),
-		nextHref: z.string().nullish(),
-		prevHref: z.string().nullish(),
-	}),
-	'buildQueue.compatibleAgents': z.object({
+	'buildQueue.get': buildInfo,
+	'buildQueue.compatibleAgents': z.looseObject({
 		agent: z.array(agentInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'buildTypes.list': z.object({
+	'buildTypes.list': z.looseObject({
 		buildType: z.array(buildTypeInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'buildTypes.get': buildTypeInfo,
-	'buildTypes.builds': z.object({
+	'buildTypes.builds': z.looseObject({
 		build: z.array(buildInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'buildTypes.investigations': z.object({
+	'buildTypes.investigations': z.looseObject({
 		investigation: z.array(investigationInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'buildTypes.templates': z.object({
+	'buildTypes.templates': z.looseObject({
 		buildType: z.array(buildTypeInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'builds.list': z.object({
+	'builds.list': z.looseObject({
 		build: z.array(buildInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'builds.get': z.object({
-		vcsLabels: z.array(vcsLabelInfo).nullish(),
-		count: z.number().nullish(),
-		nextHref: z.string().nullish(),
-		prevHref: z.string().nullish(),
-	}),
-	'changes.list': z.object({
+	'builds.get': buildInfo,
+	'changes.list': z.looseObject({
 		change: z.array(changeInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'changes.get': changeInfo,
-	'investigations.list': z.object({
+	'investigations.list': z.looseObject({
 		investigation: z.array(investigationInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'investigations.get': investigationInfo,
-	'mutes.list': z.object({
+	'mutes.list': z.looseObject({
 		mute: z.array(muteInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'mutes.get': muteInfo,
-	'problemOccurrences.list': z.object({
+	'problemOccurrences.list': z.looseObject({
 		problemOccurrence: z.array(problemOccurrenceInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'problemOccurrences.get': problemOccurrenceInfo,
-	'problems.list': z.object({
+	'problems.list': z.looseObject({
 		problem: z.array(problemInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'problems.get': problemInfo,
-	'projects.list': z.object({
+	'projects.list': z.looseObject({
 		project: z.array(projectInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
@@ -379,13 +3225,13 @@ export const teamcityEndpointOutputSchemas = {
 	}),
 	'projects.get': projectInfo,
 	'projects.parentProject': projectInfo,
-	'projects.templates': z.object({
+	'projects.templates': z.looseObject({
 		buildType: z.array(buildTypeInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'roles.list': z.object({
+	'roles.list': z.looseObject({
 		role: z.array(roleInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
@@ -393,79 +3239,79 @@ export const teamcityEndpointOutputSchemas = {
 	}),
 	'roles.get': roleInfo,
 	'server.get': serverInfo,
-	'server.nodes': z.object({
+	'server.nodes': z.looseObject({
 		node: z.array(nodeInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'server.plugins': z.object({
+	'server.plugins': z.looseObject({
 		plugin: z.array(pluginInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'testOccurrences.list': z.object({
+	'testOccurrences.list': z.looseObject({
 		testOccurrence: z.array(testOccurrenceInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'testOccurrences.get': testOccurrenceInfo,
-	'tests.list': z.object({
+	'tests.list': z.looseObject({
 		test: z.array(testInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'tests.get': testInfo,
-	'userGroups.list': z.object({
+	'userGroups.list': z.looseObject({
 		group: z.array(groupInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'userGroups.get': groupInfo,
-	'userGroups.roles': z.object({
+	'userGroups.roles': z.looseObject({
 		role: z.array(roleAssignmentInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'users.list': z.object({
+	'users.list': z.looseObject({
 		user: z.array(userInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'users.get': userInfo,
-	'users.groups': z.object({
+	'users.groups': z.looseObject({
 		group: z.array(groupInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'users.roles': z.object({
+	'users.roles': z.looseObject({
 		role: z.array(roleAssignmentInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'vcsRootInstances.list': z.object({
+	'vcsRootInstances.list': z.looseObject({
 		'vcs-root-instance': z.array(vcsRootInstanceInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'vcsRootInstances.get': vcsRootInstanceInfo,
-	'vcsRoots.list': z.object({
+	'vcsRoots.list': z.looseObject({
 		'vcs-root': z.array(vcsRootInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
 	'vcsRoots.get': vcsRootInfo,
-	'vcsRoots.instances': z.object({
+	'vcsRoots.instances': z.looseObject({
 		'vcs-root-instance': z.array(vcsRootInstanceInfo).nullish(),
 		count: z.number().nullish(),
 		nextHref: z.string().nullish(),
@@ -473,4 +3319,349 @@ export const teamcityEndpointOutputSchemas = {
 	}),
 	'buildQueue.add': buildInfo,
 	'builds.cancel': buildInfo,
+	'server.getRootEndpointsOfRoot': z.string(),
+	'agentPools.createAgentPool': responseagentPool,
+	'agentPools.deleteAgentPool': z.null(),
+	'agentPools.addAgentToAgentPool': responseagent,
+	'agentPools.generateAutomaticAgentAuthorizationTokens': responseitems,
+	'agentPools.addProjectToAgentPool': responseproject,
+	'agentPools.setAgentPoolProjects': responseprojects,
+	'agentPools.deleteAllProjectsFromAgentPool': z.null(),
+	'agentPools.deleteProjectFromAgentPool': z.null(),
+	'agentPools.setAgentPoolField': z.string(),
+	'agents.deleteAgent': z.null(),
+	'agents.getAuthorizedInfo': responseauthorizedInfo,
+	'agents.setAuthorizedInfo': responseauthorizedInfo,
+	'agents.getBuildConfigurationRunPolicy': responsecompatibilityPolicy,
+	'agents.setBuildConfigurationRunPolicy': responsecompatibilityPolicy,
+	'agents.getEnabledInfo': responseenabledInfo,
+	'agents.setEnabledInfo': responseenabledInfo,
+	'agents.getIncompatibleBuildTypes': responsecompatibilities,
+	'agents.setAgentPool': responseagentPool,
+	'agents.setAgentField': z.string(),
+	'apiVersion.getApiVersion': z.string(),
+	'audit.getAllAuditEvents': responseauditEvents,
+	'audit.getAuditEvent': responseauditEvent,
+	'avatars.putAvatar': z.null(),
+	'avatars.deleteAvatar': z.null(),
+	'avatars.getAvatar': z.looseObject({ base64: z.string() }),
+	'avatars.getAvatarWithHash': z.looseObject({ base64: z.string() }),
+	'buildQueue.deleteAllQueuedBuilds': z.null(),
+	'buildQueue.setQueuedBuildsOrder': responsebuilds,
+	'buildQueue.getQueuedBuildPosition': responsebuild,
+	'buildQueue.setQueuedBuildPosition': responsebuild,
+	'buildQueue.updateBuildQueueStatus': z.null(),
+	'buildQueue.getApprovalInfo': responseapprovalInfo,
+	'buildQueue.approveQueuedBuild': responseapprovalInfo,
+	'buildQueue.getQueuedBuildTags': responsetags,
+	'buildQueue.addTagsToBuildOfBuildQueue': z.null(),
+	'buildQueue.cancelQueuedBuild': responsebuild,
+	'buildQueue.deleteQueuedBuild': z.null(),
+	'buildQueue.getCompatibilitiesForQueuedBuild': responsecompatibilities,
+	'buildTypes.createBuildType': responsebuildType,
+	'buildTypes.deleteBuildType': z.null(),
+	'buildTypes.getAllAgentRequirements': responseagentrequirements,
+	'buildTypes.addAgentRequirementToBuildType': responseagentrequirement,
+	'buildTypes.replaceAllAgentRequirements': responseagentrequirements,
+	'buildTypes.getAgentRequirement': responseagentrequirement,
+	'buildTypes.replaceAgentRequirement': responseagentrequirement,
+	'buildTypes.deleteAgentRequirement': z.null(),
+	'buildTypes.getAgentRequirementParameter': z.string(),
+	'buildTypes.setAgentRequirementParameter': z.string(),
+	'buildTypes.getAliases': responseitems,
+	'buildTypes.getAllArtifactDependencies': responseartifactdependencies,
+	'buildTypes.addArtifactDependencyToBuildType': responseartifactdependency,
+	'buildTypes.replaceAllArtifactDependencies': responseartifactdependencies,
+	'buildTypes.getArtifactDependency': responseartifactdependency,
+	'buildTypes.replaceArtifactDependency': responseartifactdependency,
+	'buildTypes.deleteArtifactDependency': z.null(),
+	'buildTypes.getArtifactDependencyParameter': z.string(),
+	'buildTypes.setArtifactDependencyParameter': z.string(),
+	'buildTypes.getAllBranchesOfBuildType': responsebranches,
+	'buildTypes.getBuildTypeBuildTags': responsetags,
+	'buildTypes.getAllBuildFeatures': responsefeatures,
+	'buildTypes.addBuildFeatureToBuildType': responsefeature,
+	'buildTypes.replaceAllBuildFeatures': responsefeatures,
+	'buildTypes.getBuildFeature': responsefeature,
+	'buildTypes.replaceBuildFeature': responsefeature,
+	'buildTypes.deleteFeatureOfBuildType': z.null(),
+	'buildTypes.getAllBuildFeatureParameters': responseproperties,
+	'buildTypes.replaceBuildFeatureParameters': responseproperties,
+	'buildTypes.addParameterToBuildFeature': z.string(),
+	'buildTypes.getBuildFeatureSetting': z.string(),
+	'buildTypes.setBuildFeatureParameter': z.string(),
+	'buildTypes.moveBuildType': z.null(),
+	'buildTypes.getBuildParametersOfBuildType': responseproperties,
+	'buildTypes.createBuildParameterOfBuildType': responseproperty,
+	'buildTypes.updateBuildParametersOfBuildType': responseproperties,
+	'buildTypes.deleteBuildParametersOfBuildType': z.null(),
+	'buildTypes.getBuildParameterOfBuildType': responseproperty,
+	'buildTypes.updateBuildParameterOfBuildType': responseproperty,
+	'buildTypes.deleteBuildParameterOfBuildType': z.null(),
+	'buildTypes.getBuildParameterValueOfBuildType': z.string(),
+	'buildTypes.updateBuildParameterValueOfBuildType': z.string(),
+	'buildTypes.getBuildParametersOfBuildType2': responseproperties,
+	'buildTypes.createBuildParameterOfBuildType2': responseproperty,
+	'buildTypes.updateBuildParametersOfBuildType2': responseproperties,
+	'buildTypes.deleteBuildParametersOfBuildType2': z.null(),
+	'buildTypes.updateBuildParameterOfBuildType2': responseproperty,
+	'buildTypes.deleteBuildParameterOfBuildType2': z.null(),
+	'buildTypes.getBuildParameterTypeOfBuildType': responsetype,
+	'buildTypes.updateBuildParameterTypeOfBuildType': responsetype,
+	'buildTypes.getBuildParameterSpecificationOfBuildType': z.string(),
+	'buildTypes.updateBuildParameterSpecificationOfBuildType': z.string(),
+	'buildTypes.getBuildTypeSettingsFile': z.string(),
+	'buildTypes.getAllSnapshotDependencies': responsesnapshotdependencies,
+	'buildTypes.addSnapshotDependencyToBuildType': responsesnapshotdependency,
+	'buildTypes.replaceAllSnapshotDependencies': responsesnapshotdependencies,
+	'buildTypes.getSnapshotDependency': responsesnapshotdependency,
+	'buildTypes.replaceSnapshotDependency': responsesnapshotdependency,
+	'buildTypes.deleteSnapshotDependency': z.null(),
+	'buildTypes.getAllBuildSteps': responsesteps,
+	'buildTypes.addBuildStepToBuildType': responsestep,
+	'buildTypes.replaceAllBuildSteps': responsesteps,
+	'buildTypes.getBuildStep': responsestep,
+	'buildTypes.replaceBuildStep': responsestep,
+	'buildTypes.deleteBuildStep': z.null(),
+	'buildTypes.getAllBuildStepParameters': responseproperties,
+	'buildTypes.deleteBuildStepParameters': responseproperties,
+	'buildTypes.addParameterToBuildStep': z.string(),
+	'buildTypes.getBuildStepSetting': z.string(),
+	'buildTypes.setBuildStepParameter': z.string(),
+	'buildTypes.addBuildTemplate': responsebuildType,
+	'buildTypes.setBuildTypeTemplates': responsebuildTypes,
+	'buildTypes.removeAllTemplates': z.null(),
+	'buildTypes.getBuildTemplate': responsebuildType,
+	'buildTypes.removeTemplate': z.null(),
+	'buildTypes.getAllTriggers': responsetriggers,
+	'buildTypes.addTriggerToBuildType': responsetrigger,
+	'buildTypes.replaceAllTriggers': responsetriggers,
+	'buildTypes.getTrigger': responsetrigger,
+	'buildTypes.replaceTrigger': responsetrigger,
+	'buildTypes.deleteTrigger': z.null(),
+	'buildTypes.getTriggerParameter': z.string(),
+	'buildTypes.setTriggerParameter': z.string(),
+	'buildTypes.getAllVcsRootsOfBuildType': responsevcsrootentries,
+	'buildTypes.addVcsRootToBuildType': responsevcsrootentry,
+	'buildTypes.replaceAllVcsRoots': responsevcsrootentries,
+	'buildTypes.getVcsRoot': responsevcsrootentry,
+	'buildTypes.updateBuildTypeVcsRoot': responsevcsrootentry,
+	'buildTypes.deleteVcsRootOfBuildType': z.null(),
+	'buildTypes.getVcsRootCheckoutRules': z.string(),
+	'buildTypes.updateBuildTypeVcsRootCheckoutRules': z.string(),
+	'buildTypes.getFilesListOfBuildType': responsefiles,
+	'buildTypes.getVcsRootInstancesOfBuildType': responsevcsrootinstances,
+	'buildTypes.setBuildTypeField': z.string(),
+	'builds.getAggregatedBuildStatus': z.string(),
+	'builds.getAggregatedBuildStatusIcon': z.looseObject({ base64: z.string() }),
+	'builds.getMultipleBuilds': responsebuilds,
+	'builds.cancelMultiple': responsemultipleOperationResult,
+	'builds.deleteMultipleBuilds': responsemultipleOperationResult,
+	'builds.setMultipleBuildComments': responsemultipleOperationResult,
+	'builds.deleteMultipleBuildComments': responsemultipleOperationResult,
+	'builds.pinMultipleBuilds': responsemultipleOperationResult,
+	'builds.addTagsToMultipleBuilds': responsemultipleOperationResult,
+	'builds.removeMultipleBuildTags': responsemultipleOperationResult,
+	'builds.deleteBuild': z.null(),
+	'builds.getArtifactDependencyChanges': responsebuildChanges,
+	'builds.getFilesListOfBuild': responsefiles,
+	'builds.getZippedFileOfBuild': z.looseObject({ base64: z.string() }),
+	'builds.downloadFileOfBuild': z.looseObject({ base64: z.string() }),
+	'builds.getFileMetadataOfBuild': responsefile,
+	'builds.getFilesListForSubpathOfBuild': responsefiles,
+	'builds.getArtifactsDirectory': z.string(),
+	'builds.resetBuildFinishProperties': z.null(),
+	'builds.getCanceledInfo': responsecomment,
+	'builds.setBuildComment': z.null(),
+	'builds.deleteBuildComment': z.null(),
+	'builds.setFinishedTime': z.string(),
+	'builds.getBuildFinishDate': z.string(),
+	'builds.setBuildFinishDate': z.string(),
+	'builds.addLogMessageToBuild': z.null(),
+	'builds.getBuildNumber': z.string(),
+	'builds.setBuildNumber': z.string(),
+	'builds.getBuildOutputParametersOfBuild': responseproperties,
+	'builds.getBuildOutputParameters': z.string(),
+	'builds.getBuildPinInfo': responsepinInfo,
+	'builds.setBuildPinInfo': responsepinInfo,
+	'builds.getBuildProblems': responseproblemOccurrences,
+	'builds.addProblemToBuild': responseproblemOccurrence,
+	'builds.getBuildRelatedIssues': responseissuesUsages,
+	'builds.getBuildResolved': z.string(),
+	'builds.getBuildActualParameters': responseproperties,
+	'builds.markBuildAsRunning': responsebuild,
+	'builds.getBuildSourceFile': z.looseObject({ base64: z.string() }),
+	'builds.getBuildStatisticValues': responseproperties,
+	'builds.getBuildStatisticValue': z.string(),
+	'builds.getBuildStatus': z.string(),
+	'builds.setBuildStatus': z.null(),
+	'builds.getBuildStatusIcon': z.looseObject({ base64: z.string() }),
+	'builds.getBuildStatusText': z.string(),
+	'builds.setBuildStatusText': z.string(),
+	'builds.getBuildTags': responsetags,
+	'builds.addTagsToBuild': responsetags,
+	'builds.setBuildTags': responsetags,
+	'builds.getBuildTestOccurrences': responsetestOccurrences,
+	'builds.getBuildVcsLabels': responsevcsLabels,
+	'builds.addBuildVcsLabel': responsevcsLabels,
+	'changes.getChangeAttributes': responseentries,
+	'changes.getChangeDuplicates': responsechanges,
+	'changes.getChangeFirstBuilds': responsebuilds,
+	'changes.getChangeIssue': responseissues,
+	'changes.getChangeParentChanges': responsechanges,
+	'changes.getChangeParentRevisions': responseitems,
+	'changes.getChangeVcsRoot': responsevcsrootinstance,
+	'cloud.getAllCloudImages': responsecloudImages,
+	'cloud.getCloudImage': responsecloudImage,
+	'cloud.getAllCloudInstances': responsecloudInstances,
+	'cloud.startInstance': z.null(),
+	'cloud.getCloudInstance': responsecloudInstance,
+	'cloud.stopInstance': z.null(),
+	'cloud.forseTerminateInstance': z.null(),
+	'cloud.terminateInstance': z.null(),
+	'cloud.getAllCloudProfiles': responsecloudProfiles,
+	'cloud.getCloudProfile': responsecloudProfile,
+	'deploymentDashboards.getAllDashboards': responsedeploymentDashboards,
+	'deploymentDashboards.createDashboard': responsedeploymentDashboard,
+	'deploymentDashboards.getDashboard': responsedeploymentDashboard,
+	'deploymentDashboards.deleteDashboard': z.null(),
+	'deploymentDashboards.getInstances': responsedeploymentInstances,
+	'deploymentDashboards.createInstance': responsedeploymentInstance,
+	'deploymentDashboards.getInstance': responsedeploymentInstance,
+	'deploymentDashboards.reportNewDeploymentForInstance':
+		responsedeploymentInstance,
+	'deploymentDashboards.deleteInstance': z.null(),
+	'health.getHealthItems': responsehealthStatusItems,
+	'health.getCategories': responsehealthCategories,
+	'health.getSingleCategory': responsehealthCategory,
+	'health.getSingleHealthItem': responsehealthItem,
+	'info.getPluginInfo': responseplugin,
+	'investigations.addInvestigation': responseinvestigation,
+	'investigations.addMultipleInvestigations': responseinvestigations,
+	'investigations.replaceInvestigation': responseinvestigation,
+	'investigations.deleteInvestigation': z.null(),
+	'mutes.muteTest': responsemute,
+	'mutes.muteMultipleTests': responsemutes,
+	'mutes.unmuteMultipleTests': z.null(),
+	'mutes.unmuteTest': z.null(),
+	'projects.addProject': responseproject,
+	'projects.getVersionedSettingsProjectsToLoad': responseprojects,
+	'projects.checkForVersionedSettingsChanges': z.null(),
+	'projects.commitCurrentSettings': z.null(),
+	'projects.getVersionedSettingsConfig': responseversionedSettingsConfig,
+	'projects.setVersionedSettingsConfig': responseversionedSettingsConfig,
+	'projects.getEffectiveVersionedSettingsConfig':
+		responseversionedSettingsEffectiveConfig,
+	'projects.setVersionedSettingsConfigParameter': z.string(),
+	'projects.deleteVersionedSettingsConfigParameter': z.null(),
+	'projects.getVersionedSettingsContextParameters':
+		responseversionedSettingsContextParameters,
+	'projects.setVersionedSettingsContextParameters':
+		responseversionedSettingsContextParameters,
+	'projects.loadSettingsFromVCS': responseprojects,
+	'projects.getVersionedSettingsStatus': responseversionedSettingsStatus,
+	'projects.deleteProject': z.null(),
+	'projects.getAgentPoolsProject': responseagentPools,
+	'projects.addAgentPoolsProject': responseagentPool,
+	'projects.setAgentPoolsProject': responseagentPools,
+	'projects.removeProjectFromAgentPool': z.null(),
+	'projects.getAllBranches': responsebranches,
+	'projects.addBuildType': responsebuildType,
+	'projects.getDefaultTemplate': responsebuildType,
+	'projects.setDefaultTemplate': responsebuildType,
+	'projects.removeDefaultTemplate': z.null(),
+	'projects.getDefaultValueSets': responsetypedValueSets,
+	'projects.getDeploymentDashboardsInProject': responsedeploymentDashboards,
+	'projects.getDeploymentDashboardInProject': responsedeploymentDashboard,
+	'projects.getAllBuildTypesOrdered': responsebuildTypes,
+	'projects.setBuildTypesOrder': responsebuildTypes,
+	'projects.getAllSubprojectsOrdered': responseprojects,
+	'projects.setSubprojectsOrder': responseprojects,
+	'projects.getBuildParameters': responseproperties,
+	'projects.createBuildParameter': responseproperty,
+	'projects.updateBuildParameters': responseproperties,
+	'projects.deleteBuildParameters': z.null(),
+	'projects.updateBuildParameter': responseproperty,
+	'projects.deleteBuildParameter': z.null(),
+	'projects.getBuildParameterType': responsetype,
+	'projects.updateBuildParameterType': responsetype,
+	'projects.getBuildParameterSpecification': z.string(),
+	'projects.updateBuildParameterSpecification': z.string(),
+	'projects.setParentProject': responseproject,
+	'projects.getFeatures': jsonObject,
+	'projects.addFeature': jsonObject,
+	'projects.updateFeatures': jsonObject,
+	'projects.getFeature': jsonObject,
+	'projects.updateFeature': jsonObject,
+	'projects.deleteFeature': z.null(),
+	'projects.getProjectSettingsFile': z.string(),
+	'projects.addTemplate': responsebuildType,
+	'projects.setProjectField': z.string(),
+	'roles.createRole': responserole,
+	'roles.deleteRole': z.null(),
+	'roles.addIncludedRole': responserole,
+	'roles.removeIncludedRole': responserole,
+	'roles.addPermission': responserole,
+	'roles.removePermission': responserole,
+	'server.getBackupStatus': z.string(),
+	'server.startBackup': z.string(),
+	'server.getCleanupSettings': responsecleanup,
+	'server.setCleanupSettings': responsecleanup,
+	'server.getLicensingData': responselicensingData,
+	'server.getAllMetrics': responsemetrics,
+	'server.getNode': responsenode,
+	'server.getDisabledResponsibilities': responsedisabledResponsibilities,
+	'server.getEffectiveResponsibilities': responseeffectiveResponsibilities,
+	'server.getEnabledResponsibilities': responseenabledResponsibilities,
+	'server.changeNodeResponsibility': responseenabledResponsibilities,
+	'userGroups.addGroup': responsegroup,
+	'userGroups.deleteGroup': z.null(),
+	'userGroups.getGroupParentGroups': responsegroups,
+	'userGroups.setGroupParentGroups': responsegroups,
+	'userGroups.getGroupProperties': responseproperties,
+	'userGroups.setGroupProperty': z.string(),
+	'userGroups.removeGroupProperty': z.null(),
+	'userGroups.addRoleToGroup': responseroleAssignment,
+	'userGroups.setGroupRoles': responseroleAssignments,
+	'userGroups.getGroupRoleAtScope': responseroleAssignment,
+	'userGroups.addRoleAtScopeToGroup': responseroleAssignment,
+	'userGroups.removeRoleAtScopeFromGroup': z.null(),
+	'users.addUser': responseuser,
+	'users.replaceUser': responseuser,
+	'users.deleteUser': z.null(),
+	'users.setUserGroups': responsegroups,
+	'users.getUserGroup': responsegroup,
+	'users.removeUserFromGroup': z.null(),
+	'users.logoutUser': z.null(),
+	'users.getUserPermissions': responsepermissionAssignments,
+	'users.getUserProperties': responseproperties,
+	'users.setUserProperty': z.string(),
+	'users.removeUserProperty': z.null(),
+	'users.addRoleToUser': responseroleAssignment,
+	'users.setUserRoles': responseroleAssignments,
+	'users.getUserRolesAtScope': responseroleAssignment,
+	'users.addRoleToUserAtScope': responseroleAssignment,
+	'users.removeUserRoleAtScope': z.null(),
+	'users.setUserField': z.string(),
+	'users.deleteUserField': z.null(),
+	'vcsRootInstances.requestPendingChangesCheck': responsevcsrootinstances,
+	'vcsRootInstances.triggerCommitHookNotification': z.string(),
+	'vcsRootInstances.getFilesList': responsefiles,
+	'vcsRootInstances.getVcsRootInstanceProperties': responseproperties,
+	'vcsRootInstances.getVcsRootInstanceRepositoryState': responseentries,
+	'vcsRootInstances.setVcsRootInstanceRepositoryState': responseentries,
+	'vcsRootInstances.deleteVcsRootInstanceRepositoryState': z.null(),
+	'vcsRootInstances.getVcsRootInstanceCreationDate': z.string(),
+	'vcsRootInstances.setVcsRootInstanceField': z.string(),
+	'vcsRootInstances.deleteVcsRootInstanceField': z.null(),
+	'vcsRoots.addVcsRoot': responsevcsroot,
+	'vcsRoots.deleteVcsRoot': z.null(),
+	'vcsRoots.getAllVcsRootProperties': responseproperties,
+	'vcsRoots.setVcsRootProperties': responseproperties,
+	'vcsRoots.deleteAllVcsRootProperties': z.null(),
+	'vcsRoots.setVcsRootProperty': z.string(),
+	'vcsRoots.deleteVcsRootProperty': z.null(),
+	'vcsRoots.getVcsRootSettingsFile': z.string(),
+	'vcsRoots.setVcsRootField': z.string(),
+	'version.getVersion': z.string(),
 };

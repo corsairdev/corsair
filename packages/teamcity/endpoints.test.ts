@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { endpointMeta, endpointSchemas } from './endpoints';
 
 import { teamcity } from './index';
@@ -16,6 +17,8 @@ type Case = {
 	method: string;
 	status: number;
 	risk: string;
+	reply: string;
+	encoding: string;
 	query: Record<string, string>;
 	form: boolean;
 	location: string | null;
@@ -56,7 +59,13 @@ afterAll(() => mock.mockRestore());
 
 function reply(c: Case) {
 	return new Response(
-		c.status === 204 || c.location ? null : JSON.stringify(c.response),
+		['empty', 'created'].includes(c.reply) || c.location
+			? null
+			: c.reply === 'text'
+				? String(c.response)
+				: c.reply === 'binary'
+					? 'file'
+					: JSON.stringify(c.response),
 		{ status: c.status, headers: c.location ? { Location: c.location } : {} },
 	);
 }
@@ -73,22 +82,56 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	expect(url.origin + url.pathname).toBe(
 		'https://ci.example/teamcity' + c.path,
 	);
-	expect(Object.fromEntries(url.searchParams)).toEqual(c.query);
+	expect([...new Set(url.searchParams.keys())].sort()).toEqual(
+		Object.keys(c.query).sort(),
+	);
+	for (const [k, v] of Object.entries(c.query))
+		expect(url.searchParams.getAll(k)).toEqual(Array.isArray(v) ? v : [v]);
 	expect(init).toMatchObject({
 		method: c.method,
 		redirect: 'manual',
 		credentials: 'omit',
 	});
-	expect(
-		init?.body
-			? c.form
-				? Object.fromEntries(new URLSearchParams(String(init.body)))
-				: JSON.parse(String(init.body))
-			: undefined,
-	).toEqual(c.args.body);
+	if (c.encoding === 'multipart') {
+		expect(init?.body).toBeInstanceOf(FormData);
+		const file = (init?.body as FormData).get('avatar') as File;
+		expect({
+			filename: file.name,
+			base64: Buffer.from(await file.arrayBuffer()).toString('base64'),
+		}).toEqual(
+			c.form
+				? Object.fromEntries(
+						Object.entries(c.args.body as object).map(([k, v]) => [
+							k,
+							String(v),
+						]),
+					)
+				: c.args.body,
+		);
+	} else
+		expect(
+			init?.body
+				? ['xml', 'text'].includes(c.encoding)
+					? init.body
+					: c.form
+						? Object.fromEntries(new URLSearchParams(String(init.body)))
+						: JSON.parse(String(init.body))
+				: undefined,
+		).toEqual(
+			c.form
+				? Object.fromEntries(
+						Object.entries(c.args.body as object).map(([k, v]) => [
+							k,
+							String(v),
+						]),
+					)
+				: c.args.body,
+		);
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-	mock.mockResolvedValueOnce(new Response('broken'));
+	mock.mockResolvedValueOnce(
+		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
+	);
 	await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
@@ -134,15 +177,116 @@ it.each([301, 401, 403, 429, 500])(
 	},
 );
 
-it.each([
-	'http://outside.example',
-	'https://name@host',
-	'https://host?x',
-	'https://host#fragment',
-])('refuses %s before transport', async (baseUrl) => {
+it.each(['http://outside.example', 'https://name@host'])(
+	'refuses %s before transport',
+	async (baseUrl) => {
+		const account = createCorsair({
+			plugins: [teamcity({ key, ...settings, baseUrl })],
+		}).teamcity;
+		await expect(account.api.account.current({})).rejects.toThrow();
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
+
+it('reads through a temporary stored account and fills missing default fields independently', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'teamcity');
+		const account = createCorsair({
+			plugins: [
+				teamcity({ key: randomBytes(12).toString('hex'), ...settings }),
+			],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		}).teamcity;
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+
+		mock.mockResolvedValueOnce(reply(cases[0]!));
+		expect(await account.api.account.current({})).toBeDefined();
+		expect(
+			new Headers(mock.mock.calls.at(-1)![1]?.headers).get('Authorization'),
+		).toBe('Bearer ' + key);
+	} finally {
+		cleanup();
+	}
+});
+
+it('rejects a malformed key without echoing it', async () => {
+	const malformed = key + 'é';
 	const account = createCorsair({
-		plugins: [teamcity({ key, ...settings, baseUrl })],
+		plugins: [teamcity({ ...settings, key: malformed })],
 	}).teamcity;
-	await expect(account.api.account.current({})).rejects.toThrow();
+	const error = await account.api.account.current({}).catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
+it('ignores browser query and hash while preserving a real context path', async () => {
+	const c = cases[0]!;
+	for (const suffix of ['', '/overview.html']) {
+		const base = 'https://example.org/build';
+		const account = createCorsair({
+			plugins: [
+				teamcity({
+					...settings,
+					key,
+					baseUrl: base + suffix + '?tab=1#/details',
+				}),
+			],
+		}).teamcity;
+
+		mock.mockResolvedValueOnce(reply(c));
+		await account.api.account.current({});
+		const url = new URL(String(mock.mock.calls.at(-1)![0]));
+		expect(url.origin + url.pathname).toBe(base + c.path);
+		expect(url.searchParams.has('tab')).toBe(false);
+		expect(url.hash).toBe('');
+	}
+});
+it('accepts a documented empty response on a different 2xx status', async () => {
+	const c = cases.find((x) => x.reply === 'empty')!;
+
+	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
+	expect(await call(c.id, c.args)).toBeNull();
+});
+it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
+	const c = cases[0]!;
+	const sample = {
+		message: 'review',
+		metadata: { secret: 'label' },
+		description: 'notes',
+		password: key,
+	};
+	const wire = Array.isArray(c.response)
+		? [sample]
+		: { ...(c.response as object), ...sample };
+
+	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
+	const value = await call(c.id, c.args);
+	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
+		message: 'review',
+		metadata: { secret: 'label' },
+		description: 'notes',
+	});
+	expect(JSON.stringify(value)).not.toContain(key);
+});
+it.each(['builds.get', 'buildQueue.get'] as const)(
+	'returns the build from %s',
+	async (id) => {
+		const c = cases.find((x) => x.id === id)!;
+		mock.mockResolvedValueOnce(
+			Response.json({
+				id: 42,
+				number: '42',
+				buildTypeId: 'Checks',
+				status: 'SUCCESS',
+			}),
+		);
+		expect(await call(id, c.args)).toMatchObject({
+			id: 42,
+			number: '42',
+			status: 'SUCCESS',
+		});
+	},
+);
