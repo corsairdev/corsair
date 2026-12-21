@@ -10,6 +10,8 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { z } from 'zod';
+
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 
 import { errorHandlers } from './error-handlers';
@@ -22,6 +24,7 @@ import {
 	webhooks,
 } from './webhooks';
 
+const memberEmail = z.email();
 export const oneflowAuthConfig = {
 	api_key: { account: ['user_email'] as const },
 } as const satisfies PluginAuthConfig;
@@ -124,7 +127,7 @@ export function oneflow<const T extends OneflowPluginOptions>(
 			const email = useOptions ? options.userEmail?.trim() : storedUser;
 			if (!key || !/^[!-~]+$/.test(key))
 				throw new AuthMissingError('oneflow', 'api_key');
-			if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+			if (!email || email.length > 254 || !memberEmail.safeParse(email).success)
 				throw new AuthMissingError('oneflow', 'user_email');
 			return JSON.stringify({ key, email });
 		},

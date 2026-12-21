@@ -17,6 +17,7 @@ const delivery = z.object({
 	callback_id: eventSchema.shape.callback_id,
 	signature: z.string().regex(/^[a-f0-9]{40}$/),
 });
+// Incoming deliveries may be raw JSON or an unvalidated object.
 function decode(body: unknown) {
 	try {
 		const result = delivery.safeParse(
@@ -27,6 +28,7 @@ function decode(body: unknown) {
 		return undefined;
 	}
 }
+// Only decode can establish the shape of an external event.
 function parse(body: unknown) {
 	const evt = decode(body);
 	if (!evt) return undefined;
@@ -39,7 +41,9 @@ function verify(request: { rawBody?: string }, secret: string) {
 	if (!secret?.trim()) return false;
 	const evt = decode(request.rawBody);
 	if (!evt) return false;
-	// Oneflow authenticates the callback id alone. Do not surface contract data.
+	// Oneflow mandates SHA-1(callback_id + sign key) for this wire protocol.
+	// https://developer.oneflow.com/docs/webhooks-and-integration-responsibilities
+	// Only the callback ID is authenticated. Discard unsigned contract data.
 	const expected = createHash('sha1')
 		.update(evt.callback_id + secret)
 		.digest();
@@ -102,6 +106,8 @@ export const webhookSchemas = Object.fromEntries(
 type Hooks = OneflowPluginOptions['webhookHooks'];
 export function protectHooks(hooks: Hooks): Hooks {
 	if (!hooks) return hooks;
+	// Each wrapper keeps the original group and action keys. Object.entries
+	// loses that relationship between the hook name and its payload.
 	return Object.fromEntries(
 		Object.entries(hooks).map(([group, actions]) => [
 			group,

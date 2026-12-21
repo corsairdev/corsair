@@ -398,8 +398,17 @@ const contractsCreateContractBodyMyParty = z.strictObject({
 	name: z.string().min(1).max(100).optional(),
 	participants: z.array(contractsCreateContractBodyMyPartyParticipantsItem),
 });
-const contractsCreateContractBodyPartiesItemOption1Participant = z.strictObject(
-	{
+function hasDeliveryAddress(participant: {
+	delivery_channel: string;
+	email?: string;
+}) {
+	return (
+		!['email', 'email_and_sms'].includes(participant.delivery_channel) ||
+		Boolean(participant.email)
+	);
+}
+const contractsCreateContractBodyPartiesItemOption1Participant = z
+	.strictObject({
 		_permissions:
 			contractsCreateContractBodyMyPartyParticipantsItemPermissions.optional(),
 		_private_ownerside:
@@ -433,8 +442,8 @@ const contractsCreateContractBodyPartiesItemOption1Participant = z.strictObject(
 		two_step_authentication_method: z
 			.enum(['email', 'sms', 'personal_identification', 'none', 'unknown'])
 			.optional(),
-	},
-);
+	})
+	.refine(hasDeliveryAddress);
 const contractsCreateContractBodyPartiesItemOption1 = z.strictObject({
 	_private_ownerside:
 		contractsCreateContractBodyMyPartyPrivateOwnerside.optional(),
@@ -1168,40 +1177,21 @@ const contractsGetContractEventResultActor = z.object({
 	name: z.string().optional(),
 	party: contractsGetContractEventResultActorParty.nullable().optional(),
 });
-const contractsGetContractEventResultDataSubjectOption1 = z.object({
-	id: z.int(),
-});
-const contractsGetContractEventResultDataSubjectOption2 = z.object({
-	id: z.int(),
-	name: z.string(),
-	is_draft_approver: z.boolean().optional(),
-	is_pending_approver: z.boolean().optional(),
-	party: contractsGetContractsResultDataItemTagsItem.nullable(),
-});
-const contractsGetContractEventResultDataSubjectOption5 = z.object({
-	contract_id: z.int(),
-	custom_id: z.string().nullable(),
-	id: z.int(),
-	name: z.string(),
-});
-const contractsGetContractEventResultDataSubjectOption6 = z.object({
-	contract_id: z.int(),
-	id: z.int(),
-});
-const contractsGetContractEventResultDataSubjectOption7 = z.object({
-	id: z.int(),
-	result_id: z.int().optional(),
-	status: z.enum(['ready', 'failed']).optional(),
-});
-const contractsGetContractEventResultDataSubject = z.union([
-	contractsGetContractEventResultDataSubjectOption1,
-	contractsGetContractEventResultDataSubjectOption2,
-	contractsGetContractsResultDataItemTagsItem.nullable(),
-	contractsGetContractsResultDataItemTagsItem,
-	contractsGetContractEventResultDataSubjectOption5,
-	contractsGetContractEventResultDataSubjectOption6,
-	contractsGetContractEventResultDataSubjectOption7,
-]);
+// Subjects share an ID. An ID-only union member would match and strip
+// participant, attachment and extraction fields before they were validated.
+const contractsGetContractEventResultDataSubject = z
+	.object({
+		id: z.int(),
+		name: z.string().optional(),
+		is_draft_approver: z.boolean().optional(),
+		is_pending_approver: z.boolean().optional(),
+		party: contractsGetContractsResultDataItemTagsItem.nullish(),
+		contract_id: z.int().optional(),
+		custom_id: z.string().nullish(),
+		result_id: z.int().optional(),
+		status: z.enum(['ready', 'failed']).optional(),
+	})
+	.nullable();
 const contractsGetContractEventResultDataChangesItem = z.object({
 	attribute: z.string().optional(),
 	from: z.string().nullable().optional(),
@@ -1278,6 +1268,10 @@ const contractsGetContractFilesResultDataItem = z.object({
 	name: z.string().nullable(),
 	type: z.enum(['contract', 'verification', 'attachment', 'pdf', 'unknown']),
 });
+const fileResponse = z.union([
+	contractsGetContractFilesResultDataItem,
+	z.object({ downloadUrl: z.url({ protocol: /^https$/ }) }),
+]);
 const contractsGetContractFilesResult = z.object({
 	_links: accountsGetAccountRelatedInformationResultLinks.optional(),
 	count: z.int(),
@@ -1310,7 +1304,7 @@ const contractsCreateLinkBodyOption2 = z.strictObject({
 	external_title: z.string().min(1).max(130),
 });
 const contractsMarkContractAsSignedBody = z.strictObject({
-	mark_as_signed_date: z.string(),
+	mark_as_signed_date: z.iso.datetime({ offset: true }),
 });
 const contractsMarkContractAsSignedResult = z.object({
 	signed_by: contractsDeclineContractResultDeclinedBy,
@@ -1347,44 +1341,46 @@ const contractsCreateParticipantBodyOptions = z.strictObject({
 	invite: z.boolean().optional(),
 	message: contractsCreateParticipantBodyOptionsMessage.nullable().optional(),
 });
-const contractsCreateParticipantBody = z.strictObject({
-	_options: contractsCreateParticipantBodyOptions.optional(),
-	_permissions:
-		contractsCreateContractBodyMyPartyParticipantsItemPermissions.optional(),
-	_private_ownerside:
-		contractsCreateContractBodyMyPartyPrivateOwnerside.optional(),
-	delivery_channel: z.enum([
-		'email',
-		'sms',
-		'email_and_sms',
-		'same_device',
-		'none',
-		'unknown',
-	]),
-	email: z.string().email().optional(),
-	identification_number: z.string().max(25).optional(),
-	name: z.string().min(1).max(100),
-	organizer: z.boolean().optional(),
-	phone_number: z.string().max(50).nullable().optional(),
-	sign_method: z
-		.enum([
-			'standard_esign',
+const contractsCreateParticipantBody = z
+	.strictObject({
+		_options: contractsCreateParticipantBodyOptions.optional(),
+		_permissions:
+			contractsCreateContractBodyMyPartyParticipantsItemPermissions.optional(),
+		_private_ownerside:
+			contractsCreateContractBodyMyPartyPrivateOwnerside.optional(),
+		delivery_channel: z.enum([
+			'email',
 			'sms',
-			'swedish_bankid',
-			'norwegian_bankid',
-			'danish_mitid',
-			'finnish_bankid',
-			'handwritten_signature',
-			'eid_sign',
-		])
-		.optional(),
-	signatory: z.boolean().optional(),
-	title: z.string().max(100).optional(),
-	two_step_authentication_method: z
-		.enum(['email', 'sms', 'personal_identification', 'none', 'unknown'])
-		.optional(),
-	type: z.enum(['colleague', 'former_colleague']).optional(),
-});
+			'email_and_sms',
+			'same_device',
+			'none',
+			'unknown',
+		]),
+		email: z.string().email().optional(),
+		identification_number: z.string().max(25).optional(),
+		name: z.string().min(1).max(100),
+		organizer: z.boolean().optional(),
+		phone_number: z.string().max(50).nullable().optional(),
+		sign_method: z
+			.enum([
+				'standard_esign',
+				'sms',
+				'swedish_bankid',
+				'norwegian_bankid',
+				'danish_mitid',
+				'finnish_bankid',
+				'handwritten_signature',
+				'eid_sign',
+			])
+			.optional(),
+		signatory: z.boolean().optional(),
+		title: z.string().max(100).optional(),
+		two_step_authentication_method: z
+			.enum(['email', 'sms', 'personal_identification', 'none', 'unknown'])
+			.optional(),
+		type: z.enum(['colleague', 'former_colleague']).optional(),
+	})
+	.refine(hasDeliveryAddress);
 const contractsUpdateParticipantBody = z.strictObject({
 	_permissions:
 		contractsCreateContractBodyMyPartyParticipantsItemPermissions.optional(),
@@ -2368,7 +2364,7 @@ export const oneflowEndpointOutputSchemas = {
 		contractsStartDraftApprovalWorkflowOfContractResult,
 	'contracts.getContractEvent': contractsGetContractEventResult,
 	'contracts.getContractFiles': contractsGetContractFilesResult,
-	'contracts.getContractFile': contractsGetContractFilesResultDataItem,
+	'contracts.getContractFile': fileResponse,
 	'contracts.getContractImageGroupsWithImages':
 		contractsGetContractImageGroupsWithImagesResult,
 	'contracts.getContractImageGroup':
@@ -2474,7 +2470,7 @@ export const oneflowEndpointOutputSchemas = {
 	}),
 	'templates.getTemplates': templatesGetTemplatesResult,
 	'templates.getTemplate': contractsCreateTemplateFromContractResult,
-	'templates.getTemplateFile': contractsGetContractFilesResultDataItem,
+	'templates.getTemplateFile': fileResponse,
 	'users.getUsersInAccount': usersGetUsersInAccountResult,
 	'webhooks.createWebhook': webhooksCreateWebhookResult,
 	'webhooks.getWebhooks': webhooksGetWebhooksResult,

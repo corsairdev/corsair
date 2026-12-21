@@ -219,7 +219,7 @@ export const routes = {
 	'contracts.getContractFile': {
 		method: 'GET',
 		path: '/contracts/{contract_id}/files/{file_id}',
-		status: [200],
+		status: [200, 302],
 		description: 'Get a contract file by ID.',
 		riskLevel: 'read',
 		asUser: false,
@@ -739,7 +739,7 @@ export const routes = {
 	'templates.getTemplateFile': {
 		method: 'GET',
 		path: '/templates/{template_id}/files/{file_id}',
-		status: [200],
+		status: [200, 302],
 		description: 'Get a template file by ID.',
 		riskLevel: 'read',
 		asUser: false,

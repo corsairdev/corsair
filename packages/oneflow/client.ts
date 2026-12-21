@@ -51,6 +51,8 @@ async function read(response: Response) {
 
 // Request schemas validate each operation before serialization. Only named
 // path tokens are substituted. Remaining inputs are query fields or the body.
+// The transport cannot know which response schema applies. Keep the result
+// unknown until the endpoint selected by the caller validates it.
 export async function send(
 	key: string,
 	route: Route,
@@ -77,7 +79,7 @@ export async function send(
 		for (const item of items)
 			url.searchParams.append(field, String(scalar.parse(item)));
 	}
-	const payload: unknown = Reflect.get(args, 'body');
+	const payload = 'body' in args ? args.body : undefined;
 	let body: string | undefined;
 	if (payload !== undefined) {
 		headers['Content-Type'] = 'application/json';
@@ -106,6 +108,26 @@ export async function send(
 				'Oneflow transport failed.' +
 					(riskLevel === 'read' ? '' : ' Verify the result before retrying.'),
 			);
+		}
+		// Never forward the account token to a file host. Only an explicit
+		// download request can surface the provider's short-lived HTTPS URL.
+		if (
+			response.status === 302 &&
+			route.status.includes(302) &&
+			Reflect.get(args, 'download') === true
+		) {
+			await response.body?.cancel().catch(() => undefined);
+			const location = response.headers.get('location');
+			if (location && URL.canParse(location)) {
+				const target = new URL(location);
+				if (
+					target.protocol === 'https:' &&
+					!target.username &&
+					!target.password
+				)
+					return { downloadUrl: target.href };
+			}
+			throw new Error('Invalid Oneflow download location');
 		}
 		const retryAfter = delay(response);
 		if (!response.ok || !route.status.includes(response.status)) {

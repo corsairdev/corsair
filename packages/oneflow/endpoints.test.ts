@@ -13,6 +13,7 @@ type Fixture = {
 	status: number;
 	risk: string;
 	query: Record<string, string | number | string[]>;
+	// One table covers unrelated responses. Each endpoint parses its own fixture.
 	reply: unknown;
 };
 const cases: Fixture[] = require('./wire.json');
@@ -28,14 +29,17 @@ const wire = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => wire.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => wire.mockRestore());
-// Test fixtures span all methods, including deliberately invalid input and response data.
+// The operation name comes from JSON, so its result cannot be typed
+// until the matching endpoint validates the provider response.
 async function invoke(id: string, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing group');
+	// A dynamic group lookup may return a non-object.
 	const tree: unknown = Reflect.get(api, group);
 	if (!tree || typeof tree !== 'object')
 		throw new Error('Expected operation group');
+	// A fixture-supplied name is not guaranteed to select a callable member.
 	const method: unknown = Reflect.get(tree, action);
 	if (typeof method !== 'function') throw new Error('Missing operation');
 	return method(args);
@@ -94,12 +98,14 @@ it.each(cases)(
 it('keeps provider failures and credentials out of errors and never retries an uncertain write', async () => {
 	const item = cases.find((x) => x.risk !== 'read')!;
 	wire.mockResolvedValueOnce(new Response(key, { status: 503 }));
-	const err: unknown = await invoke(item.op, item.args).catch(
-		(e: unknown) => e,
-	);
-	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 503 });
-	expect(JSON.stringify(err) + String(err)).not.toContain(key);
+	try {
+		await invoke(item.op, item.args);
+		throw new Error('Expected a provider error');
+	} catch (err) {
+		expect(err).toBeInstanceOf(ApiError);
+		expect(err).toMatchObject({ status: 503 });
+		expect(JSON.stringify(err) + String(err)).not.toContain(key);
+	}
 	expect(wire).toHaveBeenCalledTimes(1);
 });
 it('fails closed on malformed success and surfaces long rate limits', async () => {
@@ -154,4 +160,105 @@ it('does not pair a stored token with a different member from factory options', 
 	expect(endpointMeta['contracts.markContractAsSigned'].riskLevel).toBe(
 		'destructive',
 	);
+});
+
+it.each([
+	{ id: 1, name: 'Team', party: { id: 4, name: 'Operations' } },
+	{ id: 2, name: 'File', custom_id: 'file-4', contract_id: 5 },
+	{ id: 3, result_id: 9, status: 'ready' },
+	{ id: 4, contract_id: 10 },
+])('preserves event subject fields for $id', async (subject) => {
+	const reply = {
+		actor: {},
+		created_time: '2026-03-01T00:00:00Z',
+		id: 1,
+		type: 'contract:content_update',
+		data: { subject, changes: [] },
+	};
+	wire.mockResolvedValueOnce(Response.json(reply));
+	await expect(
+		api.contracts.getContractEvent({ contract_id: 5, event_id: 1 }),
+	).resolves.toEqual(reply);
+});
+it('returns download redirects without forwarding the Oneflow credentials', async () => {
+	const url = 'https://files.example.org/document.pdf';
+	const redirect = () =>
+		new Response(null, { status: 302, headers: { location: url } });
+	wire.mockResolvedValueOnce(redirect()).mockResolvedValueOnce(redirect());
+	await expect(
+		api.contracts.getContractFile({
+			contract_id: 1,
+			file_id: 3,
+			download: true,
+		}),
+	).resolves.toEqual({ downloadUrl: url });
+	await expect(
+		api.templates.getTemplateFile({
+			template_id: 1,
+			file_id: 3,
+			download: true,
+		}),
+	).resolves.toEqual({ downloadUrl: url });
+	expect(wire).toHaveBeenCalledTimes(2);
+	for (const [target, options] of wire.mock.calls) {
+		expect(new URL(String(target)).hostname).toBe('api.oneflow.com');
+		expect(options?.redirect).toBe('manual');
+	}
+});
+it('rejects unexpected, absent or unsafe file redirects', async () => {
+	for (const location of [
+		'',
+		'http://files.example.org/file',
+		'https://user:password@files.example.org/file',
+	]) {
+		wire.mockResolvedValueOnce(
+			new Response(null, { status: 302, headers: { location } }),
+		);
+		await expect(
+			api.contracts.getContractFile({
+				contract_id: 1,
+				file_id: 3,
+				download: true,
+			}),
+		).rejects.toThrow();
+	}
+	wire.mockResolvedValueOnce(
+		new Response(null, {
+			status: 302,
+			headers: { location: 'https://files.example.org' },
+		}),
+	);
+	await expect(
+		api.contracts.getContractFile({ contract_id: 1, file_id: 3 }),
+	).rejects.toMatchObject({ status: 302 });
+});
+it('refuses malformed or unbounded member emails before making a request', async () => {
+	for (const userEmail of [
+		'bad@localhost',
+		'!@' + '!.'.repeat(5000) + '!',
+		'x@x.org\r\nInvalid: header',
+	]) {
+		const guarded = createCorsair({ plugins: [oneflow({ key, userEmail })] })
+			.oneflow.api;
+		await expect(
+			guarded.contracts.getContracts({ limit: 1 }),
+		).rejects.toThrow();
+	}
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('validates signing times and email delivery addresses', () => {
+	expect(
+		endpointSchemas['contracts.markContractAsSigned'].input.safeParse({
+			contract_id: 1,
+			body: { mark_as_signed_date: 'example' },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['contracts.createParticipant'].input.safeParse({
+			contract_id: 1,
+			party_id: 3,
+			body: { name: 'Example', delivery_channel: 'email' },
+		}).success,
+	).toBe(false);
 });
