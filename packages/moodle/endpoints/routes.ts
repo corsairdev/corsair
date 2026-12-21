@@ -161,7 +161,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'destructive',
 		description: 'Add group memberships. Calls core_group_add_group_members.',
-		empty: false,
+		empty: true,
 		fn: 'core_group_add_group_members',
 	},
 	'groups.deleteMembers': {
@@ -170,7 +170,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Delete group memberships. Calls core_group_delete_group_members.',
-		empty: false,
+		empty: true,
 		fn: 'core_group_delete_group_members',
 	},
 	'groups.remove': {
@@ -178,7 +178,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'destructive',
 		description: 'Delete the selected groups. Calls core_group_delete_groups.',
-		empty: false,
+		empty: true,
 		fn: 'core_group_delete_groups',
 	},
 	'calendar.getCalendarMonthlyView': {
@@ -232,7 +232,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Delete calendar events. Calls core_calendar_delete_calendar_events.',
-		empty: false,
+		empty: true,
 		fn: 'core_calendar_delete_calendar_events',
 	},
 	'calendar.getCalendarEvents': {
@@ -329,7 +329,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Deletes cohort members. Calls core_cohort_delete_cohort_members.',
-		empty: false,
+		empty: true,
 		fn: 'core_cohort_delete_cohort_members',
 	},
 	'cohort.deleteCohorts': {
@@ -338,7 +338,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Deletes all specified cohorts. Calls core_cohort_delete_cohorts.',
-		empty: false,
+		empty: true,
 		fn: 'core_cohort_delete_cohorts',
 	},
 	'cohort.getCohortMembers': {
@@ -371,7 +371,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'destructive',
 		description: 'Updates existing cohorts. Calls core_cohort_update_cohorts.',
-		empty: false,
+		empty: true,
 		fn: 'core_cohort_update_cohorts',
 	},
 	'course.createCategories': {
@@ -397,7 +397,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Delete course categories. Calls core_course_delete_categories.',
-		empty: false,
+		empty: true,
 		fn: 'core_course_delete_categories',
 	},
 	'course.deleteCourses': {
@@ -415,7 +415,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Deletes all specified module instances. Calls core_course_delete_modules.',
-		empty: false,
+		empty: true,
 		fn: 'core_course_delete_modules',
 	},
 	'course.duplicateCourse': {
@@ -460,7 +460,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Import course data from a course into another course. Does not include any user data. Calls core_course_import_course.',
-		empty: false,
+		empty: true,
 		fn: 'core_course_import_course',
 	},
 	'course.updateCategories': {
@@ -468,7 +468,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'destructive',
 		description: 'Update categories. Calls core_course_update_categories.',
-		empty: false,
+		empty: true,
 		fn: 'core_course_update_categories',
 	},
 	'course.updateCourses': {
@@ -698,7 +698,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Assing groups from groupings. Calls core_group_assign_grouping.',
-		empty: false,
+		empty: true,
 		fn: 'core_group_assign_grouping',
 	},
 	'group.createGroupings': {
@@ -715,7 +715,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Deletes all specified groupings. Calls core_group_delete_groupings.',
-		empty: false,
+		empty: true,
 		fn: 'core_group_delete_groupings',
 	},
 	'group.getActivityAllowedGroups': {
@@ -768,7 +768,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Unassing groups from groupings. Calls core_group_unassign_grouping.',
-		empty: false,
+		empty: true,
 		fn: 'core_group_unassign_grouping',
 	},
 	'group.updateGroupings': {
@@ -777,7 +777,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Updates existing groupings. Calls core_group_update_groupings.',
-		empty: false,
+		empty: true,
 		fn: 'core_group_update_groupings',
 	},
 	'message.getContactRequests': {
@@ -813,7 +813,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Remove contacts from the contact list. Calls core_message_delete_contacts.',
-		empty: false,
+		empty: true,
 		fn: 'core_message_delete_contacts',
 	},
 	'message.deleteMessage': {
@@ -965,7 +965,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Mark all conversation messages as read for a given user. Calls core_message_mark_all_conversation_messages_as_read.',
-		empty: false,
+		empty: true,
 		fn: 'core_message_mark_all_conversation_messages_as_read',
 	},
 	'message.markMessageRead': {
@@ -992,7 +992,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Process the message processor config form. Calls core_message_message_processor_config_form.',
-		empty: false,
+		empty: true,
 		fn: 'core_message_message_processor_config_form',
 	},
 	'message.searchContacts': {
@@ -1087,7 +1087,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'destructive',
 		description: 'Manual role assignments. Calls core_role_assign_roles.',
-		empty: false,
+		empty: true,
 		fn: 'core_role_assign_roles',
 	},
 	'role.unassignRoles': {
@@ -1095,7 +1095,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'destructive',
 		description: 'Manual role unassignments. Calls core_role_unassign_roles.',
-		empty: false,
+		empty: true,
 		fn: 'core_role_unassign_roles',
 	},
 	'tag.getTagindex': {
@@ -1173,7 +1173,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Copy files from a draft area to users private files area. Calls core_user_add_user_private_files.',
-		empty: false,
+		empty: true,
 		fn: 'core_user_add_user_private_files',
 	},
 	'user.getCourseUserProfiles': {
@@ -1199,7 +1199,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'destructive',
 		description: 'Update a user\\. Calls core_user_update_user_preferences.',
-		empty: false,
+		empty: true,
 		fn: 'core_user_update_user_preferences',
 	},
 	'user.viewUserList': {

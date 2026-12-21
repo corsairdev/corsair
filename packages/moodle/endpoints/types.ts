@@ -560,7 +560,16 @@ export const moodleEndpointInputSchemas = {
 		onlymycourses: z.boolean().optional(),
 	}),
 	'message.sendInstantMessages': z.strictObject({
-		messages: z.array(z.record(z.string(), z.unknown())).min(1).optional(),
+		messages: z
+			.array(
+				z.strictObject({
+					touserid: z.number().int().positive(),
+					text: z.string().min(1),
+					textformat: z.number().int().nonnegative().optional(),
+					clientmsgid: z.string().min(1).optional(),
+				}),
+			)
+			.min(1),
 	}),
 	'message.sendMessagesToConversation': z.strictObject({
 		conversationid: z.number().int(),
