@@ -371,7 +371,7 @@ export const hetznerEndpointInputSchemas = {
 	}),
 	'floatingIps.changeFloatingIpDnsPtr': z.strictObject({
 		id: z.number().int().positive(),
-		body: z.strictObject({ ip: z.string(), dns_ptr: z.string() }),
+		body: z.strictObject({ ip: z.string(), dns_ptr: z.string().nullable() }),
 	}),
 	'floatingIps.changeFloatingIpProtection': z.strictObject({
 		id: z.number().int().positive(),
@@ -723,7 +723,7 @@ export const hetznerEndpointInputSchemas = {
 				retries: z.number().int(),
 				http: z
 					.strictObject({
-						domain: z.string().optional(),
+						domain: z.string().nullish(),
 						path: z.string().optional(),
 						response: z.string().optional(),
 						status_codes: z.array(z.string()).optional(),
@@ -771,7 +771,7 @@ export const hetznerEndpointInputSchemas = {
 	}),
 	'loadBalancers.changeLoadBalancerDnsPtr': z.strictObject({
 		id: z.number().int().positive(),
-		body: z.strictObject({ ip: z.string(), dns_ptr: z.string() }),
+		body: z.strictObject({ ip: z.string(), dns_ptr: z.string().nullable() }),
 	}),
 	'loadBalancers.changeLoadBalancerProtection': z.strictObject({
 		id: z.number().int().positive(),
@@ -822,7 +822,7 @@ export const hetznerEndpointInputSchemas = {
 					retries: z.number().int().optional(),
 					http: z
 						.strictObject({
-							domain: z.string().optional(),
+							domain: z.string().nullish(),
 							path: z.string().optional(),
 							response: z.string().optional(),
 							status_codes: z.array(z.string()).optional(),
@@ -1187,7 +1187,7 @@ export const hetznerEndpointInputSchemas = {
 	}),
 	'primaryIps.changePrimaryIpDnsPtr': z.strictObject({
 		id: z.number().int().positive(),
-		body: z.strictObject({ ip: z.string(), dns_ptr: z.string() }),
+		body: z.strictObject({ ip: z.string(), dns_ptr: z.string().nullable() }),
 	}),
 	'primaryIps.changePrimaryIpProtection': z.strictObject({
 		id: z.number().int().positive(),
@@ -1364,7 +1364,7 @@ export const hetznerEndpointInputSchemas = {
 	}),
 	'servers.changeServerDnsPtr': z.strictObject({
 		id: z.number().int().positive(),
-		body: z.strictObject({ ip: z.string(), dns_ptr: z.string() }),
+		body: z.strictObject({ ip: z.string(), dns_ptr: z.string().nullable() }),
 	}),
 	'servers.changeServerProtection': z.strictObject({
 		id: z.number().int().positive(),
@@ -1729,7 +1729,7 @@ export const hetznerEndpointInputSchemas = {
 	}),
 	'zones.changeZoneTtl': z.strictObject({
 		id_or_name: pathId,
-		body: z.strictObject({ ttl: z.number().int() }),
+		body: z.strictObject({ ttl: z.number().int().nullable() }),
 	}),
 	'zones.importZoneZonefile': z.strictObject({
 		id_or_name: pathId,
@@ -1834,7 +1834,7 @@ export const hetznerEndpointInputSchemas = {
 		id_or_name: pathId,
 		rr_name: pathId,
 		rr_type: pathId,
-		body: z.strictObject({ ttl: z.number().int() }),
+		body: z.strictObject({ ttl: z.number().int().nullable() }),
 	}),
 	'zones.setZoneRrsetRecords': z.strictObject({
 		id_or_name: pathId,
