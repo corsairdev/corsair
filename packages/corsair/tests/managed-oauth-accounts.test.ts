@@ -29,6 +29,7 @@ import {
 } from '../hub/managed-oauth';
 import { subscribeAndReport } from '../oauth/subscribe-report';
 import { resolveOAuthWebhookTenantLink } from '../webhooks/resolve-oauth-tenant-link';
+import * as tenantLinks from '../webhooks/tenant-links';
 
 const KEK = 'test-kek-with-at-least-32-characters!!';
 const SECRET = 'csec_accounts';
@@ -278,6 +279,24 @@ describe('managed oauth delivery by account identity', () => {
 		expect(err.code).toBe('account_limit');
 		expect(await rows()).toHaveLength(5);
 		expect(await km('id1').get_access_token()).toBe('at-1');
+	});
+
+	it('still tells Hub about the link when the local copy cannot be saved', async () => {
+		getCorsairInternal(corsair).hub = {
+			apiUrl: 'https://hub.example',
+			projectApiKey: 'fixture',
+			signingSecret: 'fixture',
+		};
+		const link = { linkType: 'team_id', externalId: 'T1' };
+		jest.mocked(resolveOAuthWebhookTenantLink).mockResolvedValueOnce(link);
+		const save = jest
+			.spyOn(tenantLinks, 'setWebhookTenantLink')
+			.mockRejectedValueOnce(new Error('db down'));
+		await deliver('at', { id: 'a' }).finally(() => save.mockRestore());
+		expect(registerHubWebhookTenantLink).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({ link }),
+		);
 	});
 
 	it('ignores a late managed webhook lookup after a second delivery', async () => {

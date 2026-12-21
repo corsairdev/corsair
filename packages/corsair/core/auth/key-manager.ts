@@ -305,6 +305,15 @@ export function createIntegrationKeyManager<T extends AuthTypes>(
 // Account Key Manager Factory
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Someone signed in again on this account while the old login was still being set up. */
+export class OAuthLoginChangedError extends Error {
+	constructor() {
+		super('OAuth login changed during webhook link resolution');
+		Object.setPrototypeOf(this, new.target.prototype);
+		this.name = 'OAuthLoginChangedError';
+	}
+}
+
 export type AccountKeyManagerOptions<T extends AuthTypes> = {
 	authType: T;
 	integrationName: string;
@@ -702,7 +711,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 					!options.expectedAccessToken ||
 					currentConfig.access_token !== options.expectedAccessToken)
 			) {
-				throw new Error('OAuth login changed during webhook link resolution');
+				throw new OAuthLoginChangedError();
 			}
 			if (
 				scope?.deliveryRowId &&

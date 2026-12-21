@@ -118,7 +118,11 @@ describe('processWebhook on a multi-tenant instance', () => {
 			const client = instance(database, seen, undefined, true);
 			const event = { team_id: 'T222' };
 			const result = await processWebhook(client, headers, event);
-			expect(result.response?.success).toBe(false);
+			// Sending it again can't say which account it is for, so not a 5xx.
+			expect(result.response).toMatchObject({
+				success: false,
+				statusCode: 409,
+			});
 			expect(seen).toEqual([]);
 			await processWebhook(client, headers, event, { tenantId: 'tenant_b' });
 			expect(seen).toEqual(['tenant_b']);

@@ -4,6 +4,7 @@ import {
 	listAccountSummaries,
 	upsertAccount,
 } from '../core/account-lookup';
+import { OAuthLoginChangedError } from '../core/auth/key-manager';
 import { getCallableProperty } from '../core/utils/callable';
 import {
 	getCorsairInternal,
@@ -269,18 +270,28 @@ export async function processManagedOAuthDelivery(
 			},
 		);
 		if (tenantLink) {
-			await setWebhookTenantLink({
-				database: internal.database,
-				kek: internal.kek,
-				pluginId,
-				tenantId,
-				link: tenantLink,
-				expectedAccessToken: accessToken,
-				authType,
-				extraAccountFields,
-				accountId,
-				accountRef: account?.id,
-			});
+			try {
+				await setWebhookTenantLink({
+					database: internal.database,
+					kek: internal.kek,
+					pluginId,
+					tenantId,
+					link: tenantLink,
+					expectedAccessToken: accessToken,
+					authType,
+					extraAccountFields,
+					accountId,
+					accountRef: account?.id,
+				});
+			} catch (error) {
+				// The newer login reports its own link. Any other failure is only
+				// about our copy, and Hub can still route by its own.
+				if (error instanceof OAuthLoginChangedError) throw error;
+				console.warn(
+					`[corsair:managed-oauth] Failed to persist webhook tenant link for '${pluginId}' tenant '${tenantId}':`,
+					error,
+				);
+			}
 
 			// Hub mode: forward the identity so Hub can route inbound webhooks.
 			// Fire-and-forget: never block the OAuth delivery on Hub availability.

@@ -8,7 +8,10 @@ import type {
 	RawWebhookRequest,
 	WebhookResponse,
 } from '../core/webhooks';
-import { resolveAccountFromWebhookLink } from './tenant-links';
+import {
+	AmbiguousWebhookAccountError,
+	resolveAccountFromWebhookLink,
+} from './tenant-links';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -175,7 +178,11 @@ async function resolveTenantForPlugin(
 	pluginId: string,
 	request: RawWebhookRequest,
 	tenantId?: string,
-): Promise<{ tenantId?: string; accountId?: string; failed?: true }> {
+): Promise<{
+	tenantId?: string;
+	accountId?: string;
+	failed?: { error: string; statusCode: number };
+}> {
 	const internal = tryGetCorsairInternal(corsair);
 	if (!internal?.multiTenancy || !internal.database) return {};
 	const plugin = internal.plugins.find((p) => p.id === pluginId);
@@ -194,10 +201,18 @@ async function resolveTenantForPlugin(
 		return account
 			? { tenantId: account.tenant_id, accountId: account.id }
 			: {};
-	} catch {
+	} catch (error) {
+		// A 4xx: the same delivery would be just as ambiguous next time.
+		if (error instanceof AmbiguousWebhookAccountError)
+			return { failed: { error: error.message, statusCode: 409 } };
 		// An explicit tenant normally allows a best-effort account lookup.
 		if (tenantId && !plugin?.requireUniqueWebhookAccount) return {};
-		return { failed: true };
+		return {
+			failed: {
+				error: 'Could not look up the tenant for this delivery',
+				statusCode: 500,
+			},
+		};
 	}
 }
 
@@ -353,11 +368,7 @@ export async function processWebhook(
 					plugin: pluginId,
 					action: matched.path.join('.'),
 					body: parsedBody,
-					response: {
-						success: false,
-						error: 'Could not look up the tenant for this delivery',
-						statusCode: 500,
-					},
+					response: { success: false, ...resolved.failed },
 				};
 			}
 			// `?tenantId=` names no tenant, so an empty one falls back too.
