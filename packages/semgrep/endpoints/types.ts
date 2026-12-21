@@ -6,7 +6,9 @@ const pathId = z
 	.trim()
 	.min(1)
 	.max(512)
-	.refine((s) => s !== '.' && s !== '..' && !/[\\/?#%\u0000-\u001f]/.test(s));
+	.refine(
+		(s) => s !== '.' && s !== '..' && !/[\\/\u0000-\u001f\u007f]/.test(s),
+	);
 const numeric = z.union([
 	z.number(),
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
