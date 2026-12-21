@@ -1,0 +1,47 @@
+displayName: Infobip
+domain: infobip.com
+category: chat
+description: "Send and schedule Infobip SMS messages, preview text, inspect logs and receive signed SMS reports."
+recommendedAuth: api_key
+readmeAuthLine: "In the Infobip portal, create an API key with SMS log access for the connection check."
+connect:
+  fields:
+    api_key: {"required": true, "label": "API key from Developer tools, API keys"}
+    base_url: {"required": true, "label": "API base URL from the Infobip home page", "example": "https://demo.api.infobip.com/"}
+  check:
+    op: sms.logs
+    args: {"limit": 1}
+overviewNote: |
+  In the Infobip portal, create an API key with SMS log access for the connection check. Grant send access only if needed. Paste your API base URL as baseUrl. Use useCursor and cursor for log pagination. Fetching reports can consume them. Check the returned status of every recipient before resending. Set the notification profile to HMAC_SHA_256 with the default X-Hub-Signature header. Set webhook_signature to a unique signing secret for each account. The event reports only the batch type. Deduplicate retries because the signature has no timestamp. See the [API reference](https://www.infobip.com/docs/api/sms-api).
+examples:
+  read:
+    path: sms.logs
+    title: "Get outbound SMS message logs."
+    args: {"limit": 1}
+apiExamples:
+  sms.logs:
+    args: {"limit": 1}
+  sms.send:
+    args: {"body": {"messages": [{"sender": "InfoSMS", "destinations": [{"to": "41793026727"}], "content": {"text": "This is a sample message"}}]}}
+  sms.previewSmsMessage:
+    args: {"body": {"text": "Let's see how many characters remain unused in this message."}}
+  sms.sendText:
+    args: {"body": {"messages": [{"destinations": [{"to": "41793026727"}], "from": "InfoSMS", "text": "This is a sample message"}]}}
+  sms.sendBinary:
+    args: {"body": {"bulkId": "BULK-ID-123-xyz", "messages": [{"binary": {"dataCoding": 0, "esmClass": 0, "hex": "54 65 73 74 20 6d 65 73 73 61 67 65 2e"}, "callbackData": "DLR callback data", "destinations": [{"messageId": "MESSAGE-ID-123-xyz", "to": "41793026727"}, {"to": "41793026834"}], "from": "InfoSMS", "intermediateReport": true, "notifyContentType": "application/json", "notifyUrl": "https://www.example.com/sms/advanced", "validityPeriod": 720, "campaignReferenceId": "summersale"}, {"binary": {"dataCoding": 0, "esmClass": 0, "hex": "41 20 6C 6F 6E 67 20 74 \u202620 45 6D 70 69 72 65 2E"}, "deliveryTimeWindow": {"days": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"], "from": {"hour": 6, "minute": 0}, "to": {"hour": 15, "minute": 30}}, "destinations": [{"to": "41793026700"}], "from": "41793026700", "sendAt": "2021-08-25T16:00:00.000+0000"}]}}
+  sms.getScheduledSmsMessages:
+    args: {"bulkId": "123456789"}
+  sms.rescheduleSmsMessages:
+    args: {"body": {"sendAt": "2021-08-25T16:00:00.000+0000"}, "bulkId": "batch-1"}
+  sms.getScheduledSmsMessagesStatus:
+    args: {"bulkId": "123456789"}
+  sms.updateScheduledSmsMessagesStatus:
+    args: {"body": {"status": "PAUSED"}, "bulkId": "batch-1"}
+  sms.logEndTag:
+    args: {"messageId": "123456789"}
+  sms.inbound:
+    args: {"limit": 1}
+  sms.deliveryReports:
+    args: {"limit": 1}
+  sms.legacyReports:
+    args: {"limit": 1}
