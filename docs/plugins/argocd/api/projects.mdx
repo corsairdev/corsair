@@ -1,0 +1,409 @@
+---
+title: "Argo CD API: Projects"
+sidebarTitle: "Projects"
+description: "Argo CD API reference for Projects: 10 `argocd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Argo CD API reference](/plugins/argocd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a new project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.projects.create({
+	body: {
+		project: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  project?: Record<string, JsonValue>,
+  upsert?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `spec` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete deletes a project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.projects.delete({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## events
+
+`projects.events`
+
+List project events.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.projects.events({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  reason?: string | null,
+  type?: string | null,
+  count?: number | null,
+  lastTimestamp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Read one project by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.projects.get({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `spec` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name: string,
+  namespace?: string | null,
+  uid?: string | null,
+  creationTimestamp?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  destinations?: {
+    name?: string | null,
+    namespace?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetailedProject
+
+`projects.getDetailedProject`
+
+GetDetailedProject returns a project that include project, global project and scoped resources by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.projects.getDetailedProject({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusters` | `Record<string, JsonValue>[] \| null` | No | — |
+| `globalProjects` | `Record<string, JsonValue>[] \| null` | No | — |
+| `project` | `Record<string, JsonValue> \| null` | No | — |
+| `repositories` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getGlobalProjects
+
+`projects.getGlobalProjects`
+
+Get returns a virtual project by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.projects.getGlobalProjects({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getSyncWindowsState
+
+`projects.getSyncWindowsState`
+
+GetSchedulesState returns true if there are any active sync syncWindows.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.projects.getSyncWindowsState({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `windows` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  metadata: {
+    name: string,
+    namespace?: string | null,
+    uid?: string | null,
+    creationTimestamp?: string | null
+  },
+  spec?: {
+    destinations?: {
+      name?: string | null,
+      namespace?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinks
+
+`projects.listLinks`
+
+ListLinks returns all deep links for the particular project.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.projects.listLinks({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Update updates a project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.projects.update({
+	'project.metadata.name': 'sample',
+	body: {
+		project: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project.metadata.name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  project?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `spec` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

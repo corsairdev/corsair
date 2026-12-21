@@ -8,1083 +8,185 @@ description: "API reference for the Argo CD plugin in Corsair: every `argocd.api
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+Argo CD has 83 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
 ## Accounts
 
-### canI
+Reference: [Accounts](/plugins/argocd/api/accounts)
 
-`accounts.canI`
-
-Check an RBAC decision.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.accounts.canI({ resource: 'frontend', action: 'frontend', subresource: 'frontend' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `resource` | `string` | Yes | — |
-| `action` | `string` | Yes | — |
-| `subresource` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `value` | `string` | Yes | — |
-
-
-
----
-
-### get
-
-`accounts.get`
-
-Read one account by name.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.accounts.get({ name: 'frontend' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `enabled` | `boolean \| null` | No | — |
-| `capabilities` | `string[] \| null` | No | — |
-
-
-
----
-
-### list
-
-`accounts.list`
-
-List accounts.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.accounts.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  name: string,
-  enabled?: boolean | null,
-  capabilities?: string[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`accounts.canI`](/plugins/argocd/api/accounts#cani) | `read` | Check an RBAC decision. |
+| [`accounts.get`](/plugins/argocd/api/accounts#get) | `read` | Read one account by name. |
+| [`accounts.list`](/plugins/argocd/api/accounts#list) | `read` | List accounts. |
 
 ## Applications
 
-### events
-
-`applications.events`
-
-List application events.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.applications.events({ name: 'frontend', appNamespace: 'argocd' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `resourceNamespace` | `string` | No | — |
-| `resourceName` | `string` | No | — |
-| `resourceUID` | `string` | No | — |
-| `appNamespace` | `string` | No | — |
-| `project` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  reason?: string | null,
-  type?: string | null,
-  count?: number | null,
-  lastTimestamp?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### get
-
-`applications.get`
-
-Read one application by name.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.applications.get({ name: 'frontend', appNamespace: 'argocd' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `selector` | `string` | No | — |
-| `appNamespace` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `metadata` | `object` | Yes | — |
-| `spec` | `object \| null` | No | — |
-| `status` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="metadata full type">
-
-```text
-{
-  name: string,
-  namespace?: string | null,
-  uid?: string | null,
-  creationTimestamp?: string | null
-}
-```
-</Accordion>
-
-<Accordion title="spec full type">
-
-```text
-{
-  project?: string | null,
-  destination?: {
-    name?: string | null,
-    namespace?: string | null,
-    server?: string | null
-  } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="status full type">
-
-```text
-{
-  health?: {
-    status?: string | null
-  } | null,
-  sync?: {
-    status?: string | null,
-    revision?: string | null
-  } | null,
-  resources?: {
-    name?: string | null,
-    kind?: string | null,
-    namespace?: string | null,
-    group?: string | null,
-    version?: string | null,
-    health?: {
-      status?: string | null
-    } | null,
-    status?: string | null
-  }[] | null,
-  history?: {
-    id: string | number,
-    revision?: string | null,
-    deployedAt?: string | null
-  }[] | null,
-  operationState?: {
-    phase?: string | null,
-    startedAt?: string | null,
-    finishedAt?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### list
-
-`applications.list`
-
-List applications.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.applications.list({ appNamespace: 'argocd' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | No | — |
-| `selector` | `string` | No | — |
-| `appNamespace` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  metadata: {
-    name: string,
-    namespace?: string | null,
-    uid?: string | null,
-    creationTimestamp?: string | null
-  },
-  spec?: {
-    project?: string | null,
-    destination?: {
-      name?: string | null,
-      namespace?: string | null,
-      server?: string | null
-    } | null
-  } | null,
-  status?: {
-    health?: {
-      status?: string | null
-    } | null,
-    sync?: {
-      status?: string | null,
-      revision?: string | null
-    } | null,
-    resources?: {
-      name?: string | null,
-      kind?: string | null,
-      namespace?: string | null,
-      group?: string | null,
-      version?: string | null,
-      health?: {
-        status?: string | null
-      } | null,
-      status?: string | null
-    }[] | null,
-    history?: {
-      id: string | number,
-      revision?: string | null,
-      deployedAt?: string | null
-    }[] | null,
-    operationState?: {
-      phase?: string | null,
-      startedAt?: string | null,
-      finishedAt?: string | null
-    } | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### resources
-
-`applications.resources`
-
-List application resources.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.applications.resources({ applicationName: 'frontend', appNamespace: 'argocd' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `applicationName` | `string` | Yes | — |
-| `namespace` | `string` | No | — |
-| `name` | `string` | No | — |
-| `version` | `string` | No | — |
-| `group` | `string` | No | — |
-| `kind` | `string` | No | — |
-| `appNamespace` | `string` | No | — |
-| `project` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `nodes` | `object[] \| null` | No | — |
-| `orphanedNodes` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="nodes full type">
-
-```text
-{
-  name?: string | null,
-  kind?: string | null,
-  namespace?: string | null,
-  group?: string | null,
-  version?: string | null,
-  health?: {
-    status?: string | null
-  } | null,
-  status?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="orphanedNodes full type">
-
-```text
-{
-  name?: string | null,
-  kind?: string | null,
-  namespace?: string | null,
-  group?: string | null,
-  version?: string | null,
-  health?: {
-    status?: string | null
-  } | null,
-  status?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### rollback
-
-`applications.rollback`
-
-Start an application rollback.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.argocd.api.applications.rollback({
-	name: 'frontend',
-	body: { id: 1 },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  appNamespace?: string,
-  id: number,
-  prune?: boolean,
-  dryRun?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `metadata` | `object` | Yes | — |
-| `spec` | `object \| null` | No | — |
-| `status` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="metadata full type">
-
-```text
-{
-  name: string,
-  namespace?: string | null,
-  uid?: string | null,
-  creationTimestamp?: string | null
-}
-```
-</Accordion>
-
-<Accordion title="spec full type">
-
-```text
-{
-  project?: string | null,
-  destination?: {
-    name?: string | null,
-    namespace?: string | null,
-    server?: string | null
-  } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="status full type">
-
-```text
-{
-  health?: {
-    status?: string | null
-  } | null,
-  sync?: {
-    status?: string | null,
-    revision?: string | null
-  } | null,
-  resources?: {
-    name?: string | null,
-    kind?: string | null,
-    namespace?: string | null,
-    group?: string | null,
-    version?: string | null,
-    health?: {
-      status?: string | null
-    } | null,
-    status?: string | null
-  }[] | null,
-  history?: {
-    id: string | number,
-    revision?: string | null,
-    deployedAt?: string | null
-  }[] | null,
-  operationState?: {
-    phase?: string | null,
-    startedAt?: string | null,
-    finishedAt?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### sync
-
-`applications.sync`
-
-Start an application sync.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.argocd.api.applications.sync({
-	name: 'frontend',
-	body: { revision: 'main', prune: false },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  appNamespace?: string,
-  revision?: string,
-  prune?: boolean,
-  dryRun?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `metadata` | `object` | Yes | — |
-| `spec` | `object \| null` | No | — |
-| `status` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="metadata full type">
-
-```text
-{
-  name: string,
-  namespace?: string | null,
-  uid?: string | null,
-  creationTimestamp?: string | null
-}
-```
-</Accordion>
-
-<Accordion title="spec full type">
-
-```text
-{
-  project?: string | null,
-  destination?: {
-    name?: string | null,
-    namespace?: string | null,
-    server?: string | null
-  } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="status full type">
-
-```text
-{
-  health?: {
-    status?: string | null
-  } | null,
-  sync?: {
-    status?: string | null,
-    revision?: string | null
-  } | null,
-  resources?: {
-    name?: string | null,
-    kind?: string | null,
-    namespace?: string | null,
-    group?: string | null,
-    version?: string | null,
-    health?: {
-      status?: string | null
-    } | null,
-    status?: string | null
-  }[] | null,
-  history?: {
-    id: string | number,
-    revision?: string | null,
-    deployedAt?: string | null
-  }[] | null,
-  operationState?: {
-    phase?: string | null,
-    startedAt?: string | null,
-    finishedAt?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+Reference: [Applications](/plugins/argocd/api/applications)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`applications.create`](/plugins/argocd/api/applications#create) | `destructive` | Create creates an application. |
+| [`applications.delete`](/plugins/argocd/api/applications#delete) | `destructive` | Delete deletes an application. |
+| [`applications.deleteResource`](/plugins/argocd/api/applications#deleteresource) | `destructive` | DeleteResource deletes a single application resource. |
+| [`applications.events`](/plugins/argocd/api/applications#events) | `read` | List application events. |
+| [`applications.get`](/plugins/argocd/api/applications#get) | `read` | Read one application by name. |
+| [`applications.getApplicationSyncWindows`](/plugins/argocd/api/applications#getapplicationsyncwindows) | `read` | Get returns sync windows of the application. |
+| [`applications.getManifests`](/plugins/argocd/api/applications#getmanifests) | `read` | GetManifests returns application manifests. |
+| [`applications.getManifestsWithFiles`](/plugins/argocd/api/applications#getmanifestswithfiles) | `destructive` | GetManifestsWithFiles returns application manifests using provided files to generate them. |
+| [`applications.getOCIMetadata`](/plugins/argocd/api/applications#getocimetadata) | `read` | Get the chart metadata (description, maintainers, home) for a specific revision of the application. |
+| [`applications.list`](/plugins/argocd/api/applications#list) | `read` | List applications. |
+| [`applications.listLinks`](/plugins/argocd/api/applications#listlinks) | `read` | ListLinks returns the list of all application deep links. |
+| [`applications.listResourceActions`](/plugins/argocd/api/applications#listresourceactions) | `read` | ListResourceActions returns list of resource actions. |
+| [`applications.listResourceLinks`](/plugins/argocd/api/applications#listresourcelinks) | `read` | ListResourceLinks returns the list of all resource deep links. |
+| [`applications.patch`](/plugins/argocd/api/applications#patch) | `destructive` | Patch patch an application. |
+| [`applications.patchResource`](/plugins/argocd/api/applications#patchresource) | `destructive` | PatchResource patch single application resource. |
+| [`applications.podLogs`](/plugins/argocd/api/applications#podlogs) | `read` | PodLogs returns stream of log entries for the specified pod. |
+| [`applications.podLogs2`](/plugins/argocd/api/applications#podlogs2) | `read` | PodLogs returns stream of log entries for the specified pod. |
+| [`applications.resources`](/plugins/argocd/api/applications#resources) | `read` | List application resources. |
+| [`applications.revisionChartDetails`](/plugins/argocd/api/applications#revisionchartdetails) | `read` | Get the chart metadata (description, maintainers, home) for a specific revision of the application. |
+| [`applications.revisionMetadata`](/plugins/argocd/api/applications#revisionmetadata) | `read` | Get the meta-data (author, date, tags, message) for a specific revision of the application. |
+| [`applications.rollback`](/plugins/argocd/api/applications#rollback) | `destructive` | Start an application rollback. |
+| [`applications.runResourceAction`](/plugins/argocd/api/applications#runresourceaction) | `destructive` | RunResourceAction runs a resource action. |
+| [`applications.runResourceActionV2`](/plugins/argocd/api/applications#runresourceactionv2) | `destructive` | RunResourceActionV2 runs a resource action with parameters. |
+| [`applications.sync`](/plugins/argocd/api/applications#sync) | `destructive` | Start an application sync. |
+| [`applications.terminateOperation`](/plugins/argocd/api/applications#terminateoperation) | `destructive` | TerminateOperation terminates the currently running operation. |
+| [`applications.update`](/plugins/argocd/api/applications#update) | `destructive` | Update updates an application. |
+| [`applications.updateSpec`](/plugins/argocd/api/applications#updatespec) | `destructive` | UpdateSpec updates an application spec. |
+
+## Applicationsets
+
+Reference: [Applicationsets](/plugins/argocd/api/applicationsets)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`applicationsets.create`](/plugins/argocd/api/applicationsets#create) | `destructive` | Create creates an applicationset. |
+| [`applicationsets.delete`](/plugins/argocd/api/applicationsets#delete) | `destructive` | Delete deletes an application set. |
+| [`applicationsets.generate`](/plugins/argocd/api/applicationsets#generate) | `destructive` | Generate generates. |
 
 ## Application Sets
 
-### events
-
-`applicationSets.events`
-
-List applicationSet events.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.applicationSets.events({ name: 'frontend' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `appsetNamespace` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  reason?: string | null,
-  type?: string | null,
-  count?: number | null,
-  lastTimestamp?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### get
-
-`applicationSets.get`
-
-Read one applicationSet by name.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.applicationSets.get({ name: 'frontend' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `appsetNamespace` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `metadata` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="metadata full type">
-
-```text
-{
-  name: string,
-  namespace?: string | null,
-  uid?: string | null,
-  creationTimestamp?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### list
-
-`applicationSets.list`
-
-List applicationSets.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.applicationSets.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `selector` | `string` | No | — |
-| `appsetNamespace` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  metadata: {
-    name: string,
-    namespace?: string | null,
-    uid?: string | null,
-    creationTimestamp?: string | null
-  }
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### resources
-
-`applicationSets.resources`
-
-List applicationSet resources.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.applicationSets.resources({ name: 'frontend' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `appsetNamespace` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `nodes` | `object[] \| null` | No | — |
-| `orphanedNodes` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="nodes full type">
-
-```text
-{
-  name?: string | null,
-  kind?: string | null,
-  namespace?: string | null,
-  group?: string | null,
-  version?: string | null,
-  health?: {
-    status?: string | null
-  } | null,
-  status?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="orphanedNodes full type">
-
-```text
-{
-  name?: string | null,
-  kind?: string | null,
-  namespace?: string | null,
-  group?: string | null,
-  version?: string | null,
-  health?: {
-    status?: string | null
-  } | null,
-  status?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+Reference: [Application Sets](/plugins/argocd/api/application-sets)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`applicationSets.events`](/plugins/argocd/api/application-sets#events) | `read` | List applicationSet events. |
+| [`applicationSets.get`](/plugins/argocd/api/application-sets#get) | `read` | Read one applicationSet by name. |
+| [`applicationSets.list`](/plugins/argocd/api/application-sets#list) | `read` | List applicationSets. |
+| [`applicationSets.resources`](/plugins/argocd/api/application-sets#resources) | `read` | List applicationSet resources. |
+
+## Certificates
+
+Reference: [Certificates](/plugins/argocd/api/certificates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`certificates.createCertificate`](/plugins/argocd/api/certificates#createcertificate) | `destructive` | Creates repository certificates on the server. |
+| [`certificates.deleteCertificate`](/plugins/argocd/api/certificates#deletecertificate) | `destructive` | Delete the certificates that match the RepositoryCertificateQuery. |
+| [`certificates.listCertificates`](/plugins/argocd/api/certificates#listcertificates) | `read` | List all available repository certificates. |
 
 ## Clusters
 
-### list
+Reference: [Clusters](/plugins/argocd/api/clusters)
 
-`clusters.list`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`clusters.create`](/plugins/argocd/api/clusters#create) | `destructive` | Create creates a cluster. |
+| [`clusters.delete`](/plugins/argocd/api/clusters#delete) | `destructive` | Delete deletes a cluster. |
+| [`clusters.get`](/plugins/argocd/api/clusters#get) | `read` | Get returns a cluster by server address. |
+| [`clusters.invalidateCache`](/plugins/argocd/api/clusters#invalidatecache) | `destructive` | InvalidateCache invalidates cluster cache. |
+| [`clusters.list`](/plugins/argocd/api/clusters#list) | `read` | List cluster names, addresses and versions. |
+| [`clusters.rotateAuth`](/plugins/argocd/api/clusters#rotateauth) | `destructive` | RotateAuth rotates the bearer token used for a cluster. |
+| [`clusters.update`](/plugins/argocd/api/clusters#update) | `destructive` | Update updates a cluster. |
 
-List cluster names, addresses and versions.
+## Gpgkeys
 
-**Risk:** `read`
+Reference: [Gpgkeys](/plugins/argocd/api/gpgkeys)
 
-```ts
-await corsair.argocd.api.clusters.list({});
-```
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`gpgkeys.create`](/plugins/argocd/api/gpgkeys#create) | `destructive` | Create one or more GPG public keys in the server's configuration. |
+| [`gpgkeys.delete`](/plugins/argocd/api/gpgkeys#delete) | `destructive` | Delete specified GPG public key from the server's configuration. |
+| [`gpgkeys.get`](/plugins/argocd/api/gpgkeys#get) | `read` | Get information about specified GPG public key from the server. |
+| [`gpgkeys.list`](/plugins/argocd/api/gpgkeys#list) | `read` | List all available repository certificates. |
 
-**Input**
+## Notifications
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `server` | `string` | No | — |
-| `name` | `string` | No | — |
-| `id.type` | `string` | No | — |
-| `id.value` | `string` | No | — |
+Reference: [Notifications](/plugins/argocd/api/notifications)
 
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  name?: string | null,
-  server?: string | null,
-  serverVersion?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`notifications.listServices`](/plugins/argocd/api/notifications#listservices) | `read` | List returns list of services. |
+| [`notifications.listTemplates`](/plugins/argocd/api/notifications#listtemplates) | `read` | List returns list of templates. |
+| [`notifications.listTriggers`](/plugins/argocd/api/notifications#listtriggers) | `read` | List returns list of triggers. |
 
 ## Projects
 
-### events
+Reference: [Projects](/plugins/argocd/api/projects)
 
-`projects.events`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`projects.create`](/plugins/argocd/api/projects#create) | `destructive` | Create a new project. |
+| [`projects.delete`](/plugins/argocd/api/projects#delete) | `destructive` | Delete deletes a project. |
+| [`projects.events`](/plugins/argocd/api/projects#events) | `read` | List project events. |
+| [`projects.get`](/plugins/argocd/api/projects#get) | `read` | Read one project by name. |
+| [`projects.getDetailedProject`](/plugins/argocd/api/projects#getdetailedproject) | `read` | GetDetailedProject returns a project that include project, global project and scoped resources by name. |
+| [`projects.getGlobalProjects`](/plugins/argocd/api/projects#getglobalprojects) | `read` | Get returns a virtual project by name. |
+| [`projects.getSyncWindowsState`](/plugins/argocd/api/projects#getsyncwindowsstate) | `read` | GetSchedulesState returns true if there are any active sync syncWindows. |
+| [`projects.list`](/plugins/argocd/api/projects#list) | `read` | List projects. |
+| [`projects.listLinks`](/plugins/argocd/api/projects#listlinks) | `read` | ListLinks returns all deep links for the particular project. |
+| [`projects.update`](/plugins/argocd/api/projects#update) | `destructive` | Update updates a project. |
 
-List project events.
+## Repositories
 
-**Risk:** `read`
+Reference: [Repositories](/plugins/argocd/api/repositories)
 
-```ts
-await corsair.argocd.api.projects.events({ name: 'frontend' });
-```
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`repositories.createRepository`](/plugins/argocd/api/repositories#createrepository) | `destructive` | CreateRepository creates a new repository configuration. |
+| [`repositories.deleteRepository`](/plugins/argocd/api/repositories#deleterepository) | `destructive` | DeleteRepository deletes a repository from the configuration. |
+| [`repositories.get`](/plugins/argocd/api/repositories#get) | `read` | Get returns a repository or its credentials. |
+| [`repositories.getAppDetails`](/plugins/argocd/api/repositories#getappdetails) | `destructive` | GetAppDetails returns application details by given path. |
+| [`repositories.getHelmCharts`](/plugins/argocd/api/repositories#gethelmcharts) | `read` | GetHelmCharts returns list of helm charts in the specified repository. |
+| [`repositories.listApps`](/plugins/argocd/api/repositories#listapps) | `read` | ListApps returns list of apps in the repo. |
+| [`repositories.listOCITags`](/plugins/argocd/api/repositories#listocitags) | `read` | List ocitags. |
+| [`repositories.listRefs`](/plugins/argocd/api/repositories#listrefs) | `read` | List refs. |
+| [`repositories.listRepositories`](/plugins/argocd/api/repositories#listrepositories) | `read` | ListRepositories gets a list of all configured repositories. |
+| [`repositories.updateRepository`](/plugins/argocd/api/repositories#updaterepository) | `destructive` | UpdateRepository updates a repository configuration. |
 
-**Input**
+## Server
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
+Reference: [Server](/plugins/argocd/api/server)
 
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  reason?: string | null,
-  type?: string | null,
-  count?: number | null,
-  lastTimestamp?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### get
-
-`projects.get`
-
-Read one project by name.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.projects.get({ name: 'frontend' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `metadata` | `object` | Yes | — |
-| `spec` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="metadata full type">
-
-```text
-{
-  name: string,
-  namespace?: string | null,
-  uid?: string | null,
-  creationTimestamp?: string | null
-}
-```
-</Accordion>
-
-<Accordion title="spec full type">
-
-```text
-{
-  destinations?: {
-    name?: string | null,
-    namespace?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### list
-
-`projects.list`
-
-List projects.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.projects.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  metadata: {
-    name: string,
-    namespace?: string | null,
-    uid?: string | null,
-    creationTimestamp?: string | null
-  },
-  spec?: {
-    destinations?: {
-      name?: string | null,
-      namespace?: string | null
-    }[] | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`server.version`](/plugins/argocd/api/server#version) | `read` | Version returns version information of the API server. |
 
 ## Session
 
-### current
+Reference: [Session](/plugins/argocd/api/session)
 
-`session.current`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`session.current`](/plugins/argocd/api/session#current) | `read` | Verify the signed-in account. |
 
-Verify the signed-in account.
+## Settings
 
-**Risk:** `read`
+Reference: [Settings](/plugins/argocd/api/settings)
 
-```ts
-await corsair.argocd.api.session.current({});
-```
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`settings.get`](/plugins/argocd/api/settings#get) | `read` | Get returns Argo CD settings. |
+| [`settings.getPlugins`](/plugins/argocd/api/settings#getplugins) | `read` | Get returns Argo CD plugins. |
 
-**Input:** _empty object_
+## Write Repositories
 
+Reference: [Write Repositories](/plugins/argocd/api/write-repositories)
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `loggedIn` | `true` | Yes | — |
-| `username` | `string \| null` | No | — |
-| `groups` | `string[] \| null` | No | — |
-
-
-
----
-
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`writeRepositories.createWriteRepository`](/plugins/argocd/api/write-repositories#createwriterepository) | `destructive` | CreateWriteRepository creates a new write repository configuration. |
+| [`writeRepositories.deleteWriteRepository`](/plugins/argocd/api/write-repositories#deletewriterepository) | `destructive` | DeleteWriteRepository deletes a write repository from the configuration. |
+| [`writeRepositories.getWrite`](/plugins/argocd/api/write-repositories#getwrite) | `read` | GetWrite returns a repository or its write credentials. |
+| [`writeRepositories.listWriteRepositories`](/plugins/argocd/api/write-repositories#listwriterepositories) | `read` | ListWriteRepositories gets a list of all configured write repositories. |
+| [`writeRepositories.updateWriteRepository`](/plugins/argocd/api/write-repositories#updatewriterepository) | `destructive` | UpdateWriteRepository updates a write repository configuration. |

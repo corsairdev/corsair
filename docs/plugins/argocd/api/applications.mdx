@@ -1,0 +1,1438 @@
+---
+title: "Argo CD API: Applications"
+sidebarTitle: "Applications"
+description: "Argo CD API reference for Applications: 27 `argocd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Argo CD API reference](/plugins/argocd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`applications.create`
+
+Create creates an application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applications.create({
+	body: {
+		metadata: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upsert` | `boolean` | No | — |
+| `validate` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata?: Record<string, JsonValue>,
+  operation?: Record<string, JsonValue>,
+  spec?: Record<string, JsonValue>,
+  status?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `operation` | `Record<string, JsonValue> \| null` | No | — |
+| `spec` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`applications.delete`
+
+Delete deletes an application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applications.delete({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `cascade` | `boolean` | No | — |
+| `propagationPolicy` | `string` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## deleteResource
+
+`applications.deleteResource`
+
+DeleteResource deletes a single application resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applications.deleteResource({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `resourceName` | `string` | No | — |
+| `version` | `string` | No | — |
+| `group` | `string` | No | — |
+| `kind` | `string` | No | — |
+| `force` | `boolean` | No | — |
+| `orphan` | `boolean` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## events
+
+`applications.events`
+
+List application events.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.events({ name: 'frontend', appNamespace: 'argocd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `resourceNamespace` | `string` | No | — |
+| `resourceName` | `string` | No | — |
+| `resourceUID` | `string` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  reason?: string | null,
+  type?: string | null,
+  count?: number | null,
+  lastTimestamp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`applications.get`
+
+Read one application by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.get({ name: 'frontend', appNamespace: 'argocd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `projects` | `string[]` | No | — |
+| `selector` | `string` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string[]` | No | — |
+| `names` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `spec` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name: string,
+  namespace?: string | null,
+  uid?: string | null,
+  creationTimestamp?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  project?: string | null,
+  destination?: {
+    name?: string | null,
+    namespace?: string | null,
+    server?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  health?: {
+    status?: string | null
+  } | null,
+  sync?: {
+    status?: string | null,
+    revision?: string | null
+  } | null,
+  resources?: {
+    name?: string | null,
+    kind?: string | null,
+    namespace?: string | null,
+    group?: string | null,
+    version?: string | null,
+    health?: {
+      status?: string | null
+    } | null,
+    status?: string | null
+  }[] | null,
+  history?: {
+    id: string | number,
+    revision?: string | null,
+    deployedAt?: string | null
+  }[] | null,
+  operationState?: {
+    phase?: string | null,
+    startedAt?: string | null,
+    finishedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getApplicationSyncWindows
+
+`applications.getApplicationSyncWindows`
+
+Get returns sync windows of the application.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.getApplicationSyncWindows({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeWindows` | `Record<string, JsonValue>[] \| null` | No | — |
+| `assignedWindows` | `Record<string, JsonValue>[] \| null` | No | — |
+| `canSync` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getManifests
+
+`applications.getManifests`
+
+GetManifests returns application manifests.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.getManifests({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `revision` | `string` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+| `sourcePositions` | `string[]` | No | — |
+| `revisions` | `string[]` | No | — |
+| `noCache` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commands` | `string[] \| null` | No | — |
+| `manifests` | `string[] \| null` | No | — |
+| `namespace` | `string \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+| `server` | `string \| null` | No | — |
+| `sourceIntegrityResult` | `Record<string, JsonValue> \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `verifyResult` | `string \| null` | No | — |
+
+
+
+---
+
+## getManifestsWithFiles
+
+`applications.getManifestsWithFiles`
+
+GetManifestsWithFiles returns application manifests using provided files to generate them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applications.getManifestsWithFiles({
+	body: {
+		chunk: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  chunk?: Record<string, JsonValue>,
+  query?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commands` | `string[] \| null` | No | — |
+| `manifests` | `string[] \| null` | No | — |
+| `namespace` | `string \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+| `server` | `string \| null` | No | — |
+| `sourceIntegrityResult` | `Record<string, JsonValue> \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `verifyResult` | `string \| null` | No | — |
+
+
+
+---
+
+## getOCIMetadata
+
+`applications.getOCIMetadata`
+
+Get the chart metadata (description, maintainers, home) for a specific revision of the application.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.getOCIMetadata({ name: 'frontend', revision: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `revision` | `string` | Yes | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+| `sourceIndex` | `number` | No | — |
+| `versionId` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authors` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `docsUrl` | `string \| null` | No | — |
+| `imageUrl` | `string \| null` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`applications.list`
+
+List applications.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.list({ appNamespace: 'argocd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `projects` | `string[]` | No | — |
+| `selector` | `string` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string[]` | No | — |
+| `names` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  metadata: {
+    name: string,
+    namespace?: string | null,
+    uid?: string | null,
+    creationTimestamp?: string | null
+  },
+  spec?: {
+    project?: string | null,
+    destination?: {
+      name?: string | null,
+      namespace?: string | null,
+      server?: string | null
+    } | null
+  } | null,
+  status?: {
+    health?: {
+      status?: string | null
+    } | null,
+    sync?: {
+      status?: string | null,
+      revision?: string | null
+    } | null,
+    resources?: {
+      name?: string | null,
+      kind?: string | null,
+      namespace?: string | null,
+      group?: string | null,
+      version?: string | null,
+      health?: {
+        status?: string | null
+      } | null,
+      status?: string | null
+    }[] | null,
+    history?: {
+      id: string | number,
+      revision?: string | null,
+      deployedAt?: string | null
+    }[] | null,
+    operationState?: {
+      phase?: string | null,
+      startedAt?: string | null,
+      finishedAt?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinks
+
+`applications.listLinks`
+
+ListLinks returns the list of all application deep links.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.listLinks({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `project` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## listResourceActions
+
+`applications.listResourceActions`
+
+ListResourceActions returns list of resource actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.listResourceActions({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `resourceName` | `string` | No | — |
+| `version` | `string` | No | — |
+| `group` | `string` | No | — |
+| `kind` | `string` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## listResourceLinks
+
+`applications.listResourceLinks`
+
+ListResourceLinks returns the list of all resource deep links.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.listResourceLinks({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `resourceName` | `string` | No | — |
+| `version` | `string` | No | — |
+| `group` | `string` | No | — |
+| `kind` | `string` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## patch
+
+`applications.patch`
+
+Patch patch an application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applications.patch({
+	name: 'frontend',
+	body: { name: 'frontend' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appNamespace?: string,
+  name?: string,
+  patch?: string,
+  patchType?: string,
+  project?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `operation` | `Record<string, JsonValue> \| null` | No | — |
+| `spec` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## patchResource
+
+`applications.patchResource`
+
+PatchResource patch single application resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applications.patchResource({ name: 'frontend', body: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `resourceName` | `string` | No | — |
+| `version` | `string` | No | — |
+| `group` | `string` | No | — |
+| `kind` | `string` | No | — |
+| `patchType` | `string` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manifest` | `string \| null` | No | — |
+
+
+
+---
+
+## podLogs
+
+`applications.podLogs`
+
+PodLogs returns stream of log entries for the specified pod. Pod.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.podLogs({ name: 'frontend', podName: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `podName` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `container` | `string` | No | — |
+| `sinceSeconds` | `string` | No | — |
+| `sinceTime.seconds` | `string` | No | — |
+| `sinceTime.nanos` | `number` | No | — |
+| `tailLines` | `string` | No | — |
+| `follow` | `boolean` | No | — |
+| `untilTime` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `kind` | `string` | No | — |
+| `group` | `string` | No | — |
+| `resourceName` | `string` | No | — |
+| `previous` | `boolean` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+| `matchCase` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## podLogs2
+
+`applications.podLogs2`
+
+PodLogs returns stream of log entries for the specified pod. Pod.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.podLogs2({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `podName` | `string` | No | — |
+| `container` | `string` | No | — |
+| `sinceSeconds` | `string` | No | — |
+| `sinceTime.seconds` | `string` | No | — |
+| `sinceTime.nanos` | `number` | No | — |
+| `tailLines` | `string` | No | — |
+| `follow` | `boolean` | No | — |
+| `untilTime` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `kind` | `string` | No | — |
+| `group` | `string` | No | — |
+| `resourceName` | `string` | No | — |
+| `previous` | `boolean` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+| `matchCase` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## resources
+
+`applications.resources`
+
+List application resources.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.resources({ applicationName: 'frontend', appNamespace: 'argocd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationName` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `name` | `string` | No | — |
+| `version` | `string` | No | — |
+| `group` | `string` | No | — |
+| `kind` | `string` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `orphanedNodes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  name?: string | null,
+  kind?: string | null,
+  namespace?: string | null,
+  group?: string | null,
+  version?: string | null,
+  health?: {
+    status?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="orphanedNodes full type">
+
+```text
+{
+  name?: string | null,
+  kind?: string | null,
+  namespace?: string | null,
+  group?: string | null,
+  version?: string | null,
+  health?: {
+    status?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revisionChartDetails
+
+`applications.revisionChartDetails`
+
+Get the chart metadata (description, maintainers, home) for a specific revision of the application.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.revisionChartDetails({ name: 'frontend', revision: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `revision` | `string` | Yes | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+| `sourceIndex` | `number` | No | — |
+| `versionId` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | — |
+| `home` | `string \| null` | No | — |
+| `maintainers` | `string[] \| null` | No | — |
+
+
+
+---
+
+## revisionMetadata
+
+`applications.revisionMetadata`
+
+Get the meta-data (author, date, tags, message) for a specific revision of the application.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.revisionMetadata({ name: 'frontend', revision: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `revision` | `string` | Yes | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+| `sourceIndex` | `number` | No | — |
+| `versionId` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `references` | `Record<string, JsonValue>[] \| null` | No | — |
+| `signatureInfo` | `string \| null` | No | — |
+| `sourceIntegrityResult` | `Record<string, JsonValue> \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+## rollback
+
+`applications.rollback`
+
+Start an application rollback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applications.rollback({
+	name: 'frontend',
+	body: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appNamespace?: string,
+  id: number,
+  prune?: boolean,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `spec` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name: string,
+  namespace?: string | null,
+  uid?: string | null,
+  creationTimestamp?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  project?: string | null,
+  destination?: {
+    name?: string | null,
+    namespace?: string | null,
+    server?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  health?: {
+    status?: string | null
+  } | null,
+  sync?: {
+    status?: string | null,
+    revision?: string | null
+  } | null,
+  resources?: {
+    name?: string | null,
+    kind?: string | null,
+    namespace?: string | null,
+    group?: string | null,
+    version?: string | null,
+    health?: {
+      status?: string | null
+    } | null,
+    status?: string | null
+  }[] | null,
+  history?: {
+    id: string | number,
+    revision?: string | null,
+    deployedAt?: string | null
+  }[] | null,
+  operationState?: {
+    phase?: string | null,
+    startedAt?: string | null,
+    finishedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runResourceAction
+
+`applications.runResourceAction`
+
+RunResourceAction runs a resource action.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applications.runResourceAction({ name: 'frontend', body: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `resourceName` | `string` | No | — |
+| `version` | `string` | No | — |
+| `group` | `string` | No | — |
+| `kind` | `string` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## runResourceActionV2
+
+`applications.runResourceActionV2`
+
+RunResourceActionV2 runs a resource action with parameters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applications.runResourceActionV2({
+	name: 'frontend',
+	body: { name: 'frontend' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action?: string,
+  appNamespace?: string,
+  group?: string,
+  kind?: string,
+  name?: string,
+  namespace?: string,
+  project?: string,
+  resourceActionParameters?: Record<string, JsonValue>[],
+  resourceName?: string,
+  version?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## sync
+
+`applications.sync`
+
+Start an application sync.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applications.sync({
+	name: 'frontend',
+	body: { revision: 'main', prune: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appNamespace?: string,
+  revision?: string,
+  prune?: boolean,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `spec` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name: string,
+  namespace?: string | null,
+  uid?: string | null,
+  creationTimestamp?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  project?: string | null,
+  destination?: {
+    name?: string | null,
+    namespace?: string | null,
+    server?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  health?: {
+    status?: string | null
+  } | null,
+  sync?: {
+    status?: string | null,
+    revision?: string | null
+  } | null,
+  resources?: {
+    name?: string | null,
+    kind?: string | null,
+    namespace?: string | null,
+    group?: string | null,
+    version?: string | null,
+    health?: {
+      status?: string | null
+    } | null,
+    status?: string | null
+  }[] | null,
+  history?: {
+    id: string | number,
+    revision?: string | null,
+    deployedAt?: string | null
+  }[] | null,
+  operationState?: {
+    phase?: string | null,
+    startedAt?: string | null,
+    finishedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terminateOperation
+
+`applications.terminateOperation`
+
+TerminateOperation terminates the currently running operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applications.terminateOperation({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## update
+
+`applications.update`
+
+Update updates an application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applications.update({
+	'application.metadata.name': 'sample',
+	body: {
+		metadata: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application.metadata.name` | `string` | Yes | — |
+| `validate` | `boolean` | No | — |
+| `project` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata?: Record<string, JsonValue>,
+  operation?: Record<string, JsonValue>,
+  spec?: Record<string, JsonValue>,
+  status?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `operation` | `Record<string, JsonValue> \| null` | No | — |
+| `spec` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateSpec
+
+`applications.updateSpec`
+
+UpdateSpec updates an application spec.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applications.updateSpec({
+	name: 'frontend',
+	body: {
+		destination: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `validate` | `boolean` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  destination?: Record<string, JsonValue>,
+  ignoreDifferences?: Record<string, JsonValue>[],
+  info?: Record<string, JsonValue>[],
+  project?: string,
+  revisionHistoryLimit?: number,
+  source?: Record<string, JsonValue>,
+  sourceHydrator?: Record<string, JsonValue>,
+  sources?: Record<string, JsonValue>[],
+  syncPolicy?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination` | `Record<string, JsonValue> \| null` | No | — |
+| `ignoreDifferences` | `Record<string, JsonValue>[] \| null` | No | — |
+| `info` | `Record<string, JsonValue>[] \| null` | No | — |
+| `project` | `string \| null` | No | — |
+| `revisionHistoryLimit` | `number \| string \| null` | No | — |
+| `source` | `Record<string, JsonValue> \| null` | No | — |
+| `sourceHydrator` | `Record<string, JsonValue> \| null` | No | — |
+| `sources` | `Record<string, JsonValue>[] \| null` | No | — |
+| `syncPolicy` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
