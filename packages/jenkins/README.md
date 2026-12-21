@@ -1,6 +1,6 @@
 # @corsair-dev/jenkins
 
-Inspect Jenkins jobs, build results, queue entries and agents. Queue builds and follow them to completion.
+Manage Jenkins jobs, folders, views, agents and build queues. Download artifacts, inspect console output and control scheduling.
 
 Install with `pnpm add corsair @corsair-dev/jenkins zod`.
 
@@ -20,7 +20,7 @@ const app = createCorsair({
 const result = await app.jenkins.api.account.current({});
 ```
 
-Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS unless testing on loopback. Pass a nested job as `folder/job-name`. Build lists return the recent builds exposed by Jenkins. Poll `queue.get` with the returned queue ID to find the build number. Check the queue before retrying an interrupted launch. Only pass non-sensitive build parameters.
+Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS unless testing on loopback. Pass a nested job as `folder/job-name`. Build lists return the recent builds exposed by Jenkins. Poll `queue.get` with the returned queue ID to find the build number. Check the queue before retrying an interrupted launch. Only pass non-sensitive build parameters. Provide config.xml as body for job, folder and view writes. Rebuild queues the current job configuration using default parameters. Only download trusted artifacts. Redirect receipts indicate that Jenkins handled the request, not that a running build stopped. Recheck job or queue state after each action.
 
 [API reference](https://www.jenkins.io/doc/book/using/remote-access-api/)
 
@@ -44,3 +44,41 @@ Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS un
 | `views.jobs` | read | List jobs in a dashboard view. |
 | `jobs.build` | destructive | Queue a build and return its queue ID. |
 | `jobs.buildWithParameters` | destructive | Queue a parameterized build and return its queue ID. |
+| `jobs.create` | destructive | Create a top-level job from Jenkins XML. |
+| `jobs.createInFolder` | destructive | Create a child job under an existing folder. |
+| `jobs.configure` | destructive | Replace the complete job configuration. |
+| `jobs.rename` | destructive | Rename a job. |
+| `jobs.remove` | destructive | Delete a job and its contents. |
+| `jobs.copy` | destructive | Copy an existing job to a new top-level item. |
+| `folders.create` | destructive | Create a top-level folder from Jenkins XML. |
+| `folders.createInFolder` | destructive | Create a child folder under an existing folder. |
+| `folders.configure` | destructive | Replace the complete folder configuration. |
+| `folders.rename` | destructive | Rename a folder. |
+| `folders.remove` | destructive | Delete a folder and its contents. |
+| `folders.copy` | destructive | Copy an existing folder to a new top-level item. |
+| `jobs.enable` | destructive | Enable scheduling for a job. |
+| `jobs.disable` | destructive | Disable scheduling for a job. |
+| `builds.rebuild` | destructive | Rebuild a job using its current default parameters. |
+| `builds.stop` | destructive | Stop a build by number. |
+| `builds.remove` | destructive | Remove a build by number. |
+| `builds.artifacts` | read | List archived artifacts for a build. |
+| `builds.download` | read | Download a build artifact as base64, up to 25 MiB. |
+| `builds.console` | read | Read console output with common credential assignments masked. |
+| `queue.cancel` | destructive | Cancel an item that has not started. |
+| `agents.create` | destructive | Register an agent with Jenkins form JSON. |
+| `agents.toggleOffline` | destructive | Toggleoffline a Jenkins agent. |
+| `agents.remove` | destructive | Remove a Jenkins agent. |
+| `agents.launch` | destructive | Launch a Jenkins agent. |
+| `agents.disconnect` | destructive | Disconnect a Jenkins agent. |
+| `agents.configure` | destructive | Replace node configuration XML. |
+| `views.create` | destructive | Create a view from XML. |
+| `views.configure` | destructive | Configure a view from XML. |
+| `views.remove` | destructive | Delete a view. |
+| `views.addJobToView` | destructive | Add job to view. |
+| `views.removeJobFromView` | destructive | Remove job from view. |
+| `plugins.list` | read | List installed plugins and versions. |
+| `plugins.install` | destructive | Install the plugins requested in the XML document. |
+| `controller.status` | read | Read the controller scheduling state. |
+| `controller.quietDown` | destructive | Suspend new build starts. |
+| `controller.cancelQuietDown` | destructive | Resume build scheduling. |
+| `credentials.list` | read | List IDs and types in the system credentials domain. |

@@ -1,16 +1,16 @@
 ---
 title: "Jenkins plugin"
 sidebarTitle: "Overview"
-description: "Inspect Jenkins jobs, build results, queue entries and agents. Queue builds and follow them to completion."
+description: "Manage Jenkins jobs, folders, views, agents and build queues. Download artifacts, inspect console output and control scheduling."
 ---
 
 Use **Jenkins** through Corsair: one client, typed API calls.
 
-Use Jenkins 2.479.3 LTS or later. Open your profile, select Security and create an API token. Set the user ID, token and server URL on the same account. Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS unless testing on loopback. Pass a nested job as `folder/job-name`. Build lists return the recent builds exposed by Jenkins. Poll `queue.get` with the returned queue ID to find the build number. Check the queue before retrying an interrupted launch. Only pass non-sensitive build parameters. See the [Jenkins API reference](https://www.jenkins.io/doc/book/using/remote-access-api/).
+Use Jenkins 2.479.3 LTS or later. Open your profile, select Security and create an API token. Set the user ID, token and server URL on the same account. Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS unless testing on loopback. Pass a nested job as `folder/job-name`. Build lists return the recent builds exposed by Jenkins. Poll `queue.get` with the returned queue ID to find the build number. Check the queue before retrying an interrupted launch. Only pass non-sensitive build parameters. Provide config.xml as body for job, folder and view writes. Rebuild queues the current job configuration using default parameters. Only download trusted artifacts. Redirect receipts indicate that Jenkins handled the request, not that a running build stopped. Recheck job or queue state after each action. See the [Jenkins API reference](https://www.jenkins.io/doc/book/using/remote-access-api/).
 
 **What you get:**
 
-- 18 typed API operations
+- 56 typed API operations
 
 ## Setup
 
@@ -108,11 +108,11 @@ await tenant.jenkins.api.account.current({});
 ```
 
 
-**`jobs.build`**
+**`agents.configure`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.jenkins.api.jobs.build({ jobPath: 'platform/test job' });
+await tenant.jenkins.api.agents.configure({ name: 'linux', body: '<slave><name>linux</name></slave>' });
 ```
 
 

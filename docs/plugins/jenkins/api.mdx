@@ -39,6 +39,94 @@ await corsair.jenkins.api.account.current({});
 
 ## Agents
 
+### configure
+
+`agents.configure`
+
+Replace node configuration XML.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.agents.configure({ name: 'linux', body: '<slave><name>linux</name></slave>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### create
+
+`agents.create`
+
+Register an agent with Jenkins form JSON.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.agents.create({ name: 'runner', type: 'hudson.slaves.DumbSlave', json: '{"name":"runner","numExecutors":"1","remoteFS":"/work","launcher":{"stapler-class":"hudson.slaves.JNLPLauncher"}}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `json` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### disconnect
+
+`agents.disconnect`
+
+Disconnect a Jenkins agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.agents.disconnect({ name: 'linux' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
 ### get
 
 `agents.get`
@@ -68,6 +156,36 @@ await corsair.jenkins.api.agents.get({ name: 'linux' });
 | `temporarilyOffline` | `boolean \| null` | No | — |
 | `idle` | `boolean \| null` | No | — |
 | `numExecutors` | `number \| null` | No | — |
+
+
+
+---
+
+### launch
+
+`agents.launch`
+
+Launch a Jenkins agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.agents.launch({ name: 'linux' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
 
 
 
@@ -113,7 +231,168 @@ await corsair.jenkins.api.agents.list({});
 
 ---
 
+### remove
+
+`agents.remove`
+
+Remove a Jenkins agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.agents.remove({ name: 'linux' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### toggleOffline
+
+`agents.toggleOffline`
+
+Toggleoffline a Jenkins agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.agents.toggleOffline({ name: 'linux' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
 ## Builds
+
+### artifacts
+
+`builds.artifacts`
+
+List archived artifacts for a build.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.artifacts({ jobPath: 'platform/test job', number: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `number` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artifacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="artifacts full type">
+
+```text
+{
+  fileName: string,
+  relativePath: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### console
+
+`builds.console`
+
+Read console output with common credential assignments masked.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.console({ jobPath: 'platform/test job', number: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `number` | `number` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+### download
+
+`builds.download`
+
+Download a build artifact as base64, up to 25 MiB.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.download({ jobPath: 'platform/test job', number: 5, filePath: 'report.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `number` | `number` | Yes | — |
+| `filePath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base64` | `string` | Yes | — |
+
+
+
+---
 
 ### get
 
@@ -349,6 +628,390 @@ await corsair.jenkins.api.builds.list({ jobPath: 'platform/test job' });
 
 ---
 
+### rebuild
+
+`builds.rebuild`
+
+Rebuild a job using its current default parameters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.builds.rebuild({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queueId` | `number` | Yes | — |
+
+
+
+---
+
+### remove
+
+`builds.remove`
+
+Remove a build by number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.builds.remove({ jobPath: 'platform/test job', number: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `number` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### stop
+
+`builds.stop`
+
+Stop a build by number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.builds.stop({ jobPath: 'platform/test job', number: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `number` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+## Controller
+
+### cancelQuietDown
+
+`controller.cancelQuietDown`
+
+Resume build scheduling.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.controller.cancelQuietDown({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### quietDown
+
+`controller.quietDown`
+
+Suspend new build starts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.controller.quietDown({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### status
+
+`controller.status`
+
+Read the controller scheduling state.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.controller.status({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quietingDown` | `boolean` | Yes | — |
+| `numExecutors` | `number \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+
+
+
+---
+
+## Credentials
+
+### list
+
+`credentials.list`
+
+List IDs and types in the system credentials domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.credentials.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credentials` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  id: string,
+  typeName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Folders
+
+### configure
+
+`folders.configure`
+
+Replace the complete folder configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.folders.configure({ jobPath: 'platform/test job', body: '<com.cloudbees.hudson.plugins.folder.Folder/>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### copy
+
+`folders.copy`
+
+Copy an existing folder to a new top-level item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.folders.copy({ name: 'Checks', mode: 'copy', from: 'platform/tests' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `from` | `string` | Yes | — |
+| `mode` | `copy` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### create
+
+`folders.create`
+
+Create a top-level folder from Jenkins XML.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.folders.create({ name: 'Checks', body: '<com.cloudbees.hudson.plugins.folder.Folder/>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### createInFolder
+
+`folders.createInFolder`
+
+Create a child folder under an existing folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.folders.createInFolder({ jobPath: 'platform/test job', name: 'Checks', body: '<com.cloudbees.hudson.plugins.folder.Folder/>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### remove
+
+`folders.remove`
+
+Delete a folder and its contents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.folders.remove({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### rename
+
+`folders.rename`
+
+Rename a folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.folders.rename({ jobPath: 'platform/test job', newName: 'Checks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `newName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
 ## Jobs
 
 ### build
@@ -462,6 +1125,177 @@ await corsair.jenkins.api.jobs.children({ jobPath: 'platform/test job' });
 
 ---
 
+### configure
+
+`jobs.configure`
+
+Replace the complete job configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.configure({ jobPath: 'platform/test job', body: '<project><description>Integration tests</description></project>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### copy
+
+`jobs.copy`
+
+Copy an existing job to a new top-level item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.copy({ name: 'Checks', mode: 'copy', from: 'platform/tests' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `from` | `string` | Yes | — |
+| `mode` | `copy` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### create
+
+`jobs.create`
+
+Create a top-level job from Jenkins XML.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.create({ name: 'Checks', body: '<project><description>Integration tests</description></project>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### createInFolder
+
+`jobs.createInFolder`
+
+Create a child job under an existing folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.createInFolder({ jobPath: 'platform/test job', name: 'Checks', body: '<project><description>Integration tests</description></project>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### disable
+
+`jobs.disable`
+
+Disable scheduling for a job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.disable({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### enable
+
+`jobs.enable`
+
+Enable scheduling for a job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.enable({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
 ### get
 
 `jobs.get`
@@ -540,7 +1374,165 @@ await corsair.jenkins.api.jobs.list({});
 
 ---
 
+### remove
+
+`jobs.remove`
+
+Delete a job and its contents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.remove({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### rename
+
+`jobs.rename`
+
+Rename a job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.rename({ jobPath: 'platform/test job', newName: 'Checks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `newName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+## Plugins
+
+### install
+
+`plugins.install`
+
+Install the plugins requested in the XML document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.plugins.install({ body: '<jenkins><install plugin="git@latest"/></jenkins>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `data` | `any` | No | — |
+
+
+
+---
+
+### list
+
+`plugins.list`
+
+List installed plugins and versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.plugins.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plugins` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="plugins full type">
+
+```text
+{
+  shortName: string,
+  version?: string | null,
+  active?: boolean | null,
+  enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Queue
+
+### cancel
+
+`queue.cancel`
+
+Cancel an item that has not started.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.queue.cancel({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
 
 ### get
 
@@ -674,6 +1666,84 @@ await corsair.jenkins.api.queue.list({});
 
 ## Views
 
+### addJobToView
+
+`views.addJobToView`
+
+Add job to view.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.views.addJobToView({ view: 'Checks', name: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### configure
+
+`views.configure`
+
+Configure a view from XML.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.views.configure({ name: 'Checks', body: '<hudson.model.ListView><name>Checks</name></hudson.model.ListView>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### create
+
+`views.create`
+
+Create a view from XML.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.views.create({ name: 'Checks', body: '<hudson.model.ListView><name>Checks</name></hudson.model.ListView>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
 ### jobs
 
 `views.jobs`
@@ -754,6 +1824,62 @@ await corsair.jenkins.api.views.list({});
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+### remove
+
+`views.remove`
+
+Delete a view.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.views.remove({ name: 'Checks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### removeJobFromView
+
+`views.removeJobFromView`
+
+Remove job from view.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.views.removeJobFromView({ view: 'Checks', name: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
 
 
 ---

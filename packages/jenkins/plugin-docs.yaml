@@ -1,6 +1,7 @@
 displayName: Jenkins
 domain: jenkins.io
-description: Inspect Jenkins jobs, build results, queue entries and agents. Queue builds and follow them to completion.
+description: Manage Jenkins jobs, folders, views, agents and build queues. Download artifacts, inspect console output
+  and control scheduling.
 category: developer
 readmeAuthLine: Use Jenkins 2.479.3 LTS or later. Open your profile, select Security and create an API token. Set the
   user ID, token and server URL on the same account.
@@ -25,7 +26,10 @@ overviewNote: Use Jenkins 2.479.3 LTS or later. Open your profile, select Securi
   ID, token and server URL on the same account. Paste the dashboard URL, including a context path such as /jenkins. Use
   HTTPS unless testing on loopback. Pass a nested job as `folder/job-name`. Build lists return the recent builds exposed
   by Jenkins. Poll `queue.get` with the returned queue ID to find the build number. Check the queue before retrying an
-  interrupted launch. Only pass non-sensitive build parameters. See the [Jenkins API reference](https://www.jenkins.io/doc/book/using/remote-access-api/).
+  interrupted launch. Only pass non-sensitive build parameters. Provide config.xml as body for job, folder and view writes.
+  Rebuild queues the current job configuration using default parameters. Only download trusted artifacts. Redirect receipts
+  indicate that Jenkins handled the request, not that a running build stopped. Recheck job or queue state after each
+  action. See the [Jenkins API reference](https://www.jenkins.io/doc/book/using/remote-access-api/).
 examples:
   read:
     path: account.current
@@ -84,3 +88,139 @@ apiExamples:
       jobPath: platform/test job
       body:
         BRANCH: main
+  jobs.create:
+    args:
+      name: Checks
+      body: <project><description>Integration tests</description></project>
+  jobs.createInFolder:
+    args:
+      jobPath: platform/test job
+      name: Checks
+      body: <project><description>Integration tests</description></project>
+  jobs.configure:
+    args:
+      jobPath: platform/test job
+      body: <project><description>Integration tests</description></project>
+  jobs.rename:
+    args:
+      jobPath: platform/test job
+      newName: Checks
+  jobs.remove:
+    args:
+      jobPath: platform/test job
+  jobs.copy:
+    args:
+      name: Checks
+      mode: copy
+      from: platform/tests
+  folders.create:
+    args:
+      name: Checks
+      body: <com.cloudbees.hudson.plugins.folder.Folder/>
+  folders.createInFolder:
+    args:
+      jobPath: platform/test job
+      name: Checks
+      body: <com.cloudbees.hudson.plugins.folder.Folder/>
+  folders.configure:
+    args:
+      jobPath: platform/test job
+      body: <com.cloudbees.hudson.plugins.folder.Folder/>
+  folders.rename:
+    args:
+      jobPath: platform/test job
+      newName: Checks
+  folders.remove:
+    args:
+      jobPath: platform/test job
+  folders.copy:
+    args:
+      name: Checks
+      mode: copy
+      from: platform/tests
+  jobs.enable:
+    args:
+      jobPath: platform/test job
+  jobs.disable:
+    args:
+      jobPath: platform/test job
+  builds.rebuild:
+    args:
+      jobPath: platform/test job
+  builds.stop:
+    args:
+      jobPath: platform/test job
+      number: 5
+  builds.remove:
+    args:
+      jobPath: platform/test job
+      number: 5
+  builds.artifacts:
+    args:
+      jobPath: platform/test job
+      number: 5
+  builds.download:
+    args:
+      jobPath: platform/test job
+      number: 5
+      filePath: report.txt
+  builds.console:
+    args:
+      jobPath: platform/test job
+      number: 5
+  queue.cancel:
+    args:
+      id: 42
+  agents.create:
+    args:
+      name: runner
+      type: hudson.slaves.DumbSlave
+      json: '{"name":"runner","numExecutors":"1","remoteFS":"/work","launcher":{"stapler-class":"hudson.slaves.JNLPLauncher"}}'
+  agents.toggleOffline:
+    args:
+      name: linux
+  agents.remove:
+    args:
+      name: linux
+  agents.launch:
+    args:
+      name: linux
+  agents.disconnect:
+    args:
+      name: linux
+  agents.configure:
+    args:
+      name: linux
+      body: <slave><name>linux</name></slave>
+  views.create:
+    args:
+      name: Checks
+      body: <hudson.model.ListView><name>Checks</name></hudson.model.ListView>
+  views.configure:
+    args:
+      name: Checks
+      body: <hudson.model.ListView><name>Checks</name></hudson.model.ListView>
+  views.remove:
+    args:
+      name: Checks
+  views.addJobToView:
+    args:
+      view: Checks
+      name: test
+  views.removeJobFromView:
+    args:
+      view: Checks
+      name: test
+  plugins.list:
+    args: {}
+  plugins.install:
+    args:
+      body: <jenkins><install plugin="git@latest"/></jenkins>
+  controller.status:
+    args: {}
+  controller.quietDown:
+    args: {}
+  controller.cancelQuietDown:
+    args: {}
+  credentials.list:
+    args: {}
