@@ -20,6 +20,7 @@ export const events = {
 } as const;
 type Event = keyof typeof events;
 const eventSchema = z.object({
+	data: z.object({ id: z.string().optional() }).optional(),
 	resource: z.enum(Object.keys(events) as Event[]),
 	action: z.enum(['create', 'update', 'destroy']),
 	webhook_metadata: z.object({ event: z.object({ id: z.string().min(1) }) }),
@@ -114,3 +115,59 @@ export const webhookSchemas = Object.fromEntries(
 		},
 	]),
 );
+
+import type { WebhookRequest, WebhookResponse } from 'corsair/core';
+import type { HerokuPlugin, HerokuPluginOptions } from '../index';
+
+type Delivery = z.output<typeof eventSchema>;
+export type DeliveryHooks = {
+	[G in keyof typeof webhooks]?: {
+		[A in keyof (typeof webhooks)[G]]?: {
+			before?: (
+				ctx: HerokuContext,
+				request: WebhookRequest<Delivery>,
+			) => void | Promise<void>;
+			after?: (
+				ctx: HerokuContext,
+				response: WebhookResponse<Delivery>,
+			) => void | Promise<void>;
+		};
+	};
+};
+type Hooks = HerokuPlugin<HerokuPluginOptions>['webhookHooks'];
+export function protectHooks(hooks: DeliveryHooks | undefined): Hooks {
+	if (!hooks) return;
+	return Object.fromEntries(
+		Object.entries(hooks).map(([group, actions]) => [
+			group,
+			Object.fromEntries(
+				Object.entries(actions ?? {}).map(([action, hook]) => [
+					action,
+					{
+						async before(ctx: HerokuContext, request: WebhookRequest) {
+							if (request.hubVerified === true || verify(request, ctx.key)) {
+								const payload = parse(request.rawBody ?? request.payload);
+								if (
+									payload &&
+									events[payload.resource] === group + '.' + action
+								)
+									await hook?.before?.(ctx, {
+										headers: { ...request.headers },
+										query: request.query,
+										payload,
+									});
+							}
+							return { ctx, args: request, continue: true };
+						},
+						async after(
+							ctx: HerokuContext,
+							response: WebhookResponse<Delivery>,
+						) {
+							if (response.success) await hook?.after?.(ctx, response);
+						},
+					},
+				]),
+			),
+		]),
+	) as Hooks;
+}

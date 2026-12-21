@@ -6,7 +6,7 @@ import { events } from './webhooks';
 
 const secret = randomBytes(32).toString('hex');
 const plugin = heroku({ webhookSecret: secret });
-const client = createCorsair({ plugins: [plugin] });
+
 const contract = plugin.webhookContract!;
 it.each(Object.entries(events))(
 	'accepts signed %s and rejects tampering',
@@ -15,7 +15,7 @@ it.each(Object.entries(events))(
 			resource: event,
 			action: 'create',
 			webhook_metadata: { event: { id: 'event-1' } },
-			data: { password: 'hidden' },
+			data: { id: 'app-123', password: 'hidden' },
 		});
 		const headers = {
 			'heroku-webhook-hmac-sha256': createHmac('sha256', secret)
@@ -30,7 +30,24 @@ it.each(Object.entries(events))(
 		};
 		expect(await contract.verify(req, secret)).toBe(true);
 		expect(contract.eventName(req)).toBe(action);
-		const result = await processWebhook(client, headers, rawBody);
+		const before = jest.fn(),
+			after = jest.fn();
+		const [group, name] = action.split('.');
+		const receiver = heroku({
+			webhookSecret: secret,
+			webhookHooks: { [group!]: { [name!]: { before, after } } },
+		});
+		const result = await processWebhook(
+			createCorsair({ plugins: [receiver] }),
+			headers,
+			rawBody,
+		);
+		expect(before).toHaveBeenCalledTimes(1);
+		expect(before.mock.calls[0]?.[1]?.payload.data).toEqual({ id: 'app-123' });
+		expect(after).toHaveBeenCalledTimes(1);
+		expect(JSON.stringify(before.mock.calls[0]?.[1]?.payload)).not.toContain(
+			'hidden',
+		);
 		expect(result).toMatchObject({
 			plugin: 'heroku',
 			action,

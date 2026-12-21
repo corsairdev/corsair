@@ -11,11 +11,16 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
-
 import { errorHandlers } from './error-handlers';
 import { HerokuSchema } from './schema';
-
-import { match, webhookContract, webhookSchemas, webhooks } from './webhooks';
+import type { DeliveryHooks } from './webhooks';
+import {
+	match,
+	protectHooks,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 
 export const herokuAuthConfig = {
 	api_key: {},
@@ -28,6 +33,7 @@ export type HerokuPluginOptions = {
 	key?: string;
 	/** Fallback signing secret for the default tenant without an explicit account. */
 	webhookSecret?: string;
+	webhookHooks?: DeliveryHooks;
 	hooks?: HerokuPlugin<HerokuPluginOptions>['hooks'];
 
 	errorHandlers?: CorsairErrorHandler;
@@ -91,6 +97,7 @@ export function heroku<const T extends HerokuPluginOptions>(
 		schema: HerokuSchema,
 		options,
 		hooks: options.hooks,
+		webhookHooks: protectHooks(options.webhookHooks),
 
 		endpoints,
 		webhooks,
@@ -137,7 +144,8 @@ export function heroku<const T extends HerokuPluginOptions>(
 			const key =
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key?.trim() : undefined);
-			if (!key) throw new AuthMissingError('heroku', 'api_key');
+			if (!key || /[^\x21-\x7e]/.test(key))
+				throw new AuthMissingError('heroku', 'api_key');
 			return key;
 		},
 	};
