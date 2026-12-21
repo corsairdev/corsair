@@ -876,6 +876,7 @@ export const BaseProviders = [
 	'litescrape',
 	'litmos',
 	'livechat',
+	'livekit',
 	'livesession',
 	'livestorm',
 	'llamacloud',
@@ -2551,6 +2552,7 @@ export const ProviderDisplayNames = {
 	litescrape: 'LiteScrape',
 	litmos: 'Litmos',
 	livechat: 'LiveChat',
+	livekit: 'LiveKit',
 	livesession: 'LiveSession',
 	livestorm: 'Livestorm',
 	llamacloud: 'LlamaCloud',
@@ -4233,6 +4235,7 @@ export type AllProviders =
 	| 'litescrape'
 	| 'litmos'
 	| 'livechat'
+	| 'livekit'
 	| 'livesession'
 	| 'livestorm'
 	| 'llamacloud'

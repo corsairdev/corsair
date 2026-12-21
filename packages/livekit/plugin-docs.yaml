@@ -1,0 +1,48 @@
+displayName: LiveKit
+domain: livekit.io
+category: chat
+description: "Manage LiveKit rooms, participants, subscriptions and data packets. Verify signed room, track, recording, ingress and agent events."
+recommendedAuth: api_key
+readmeAuthLine: "Copy the project URL and key pair from LiveKit Cloud Settings, or configure a key pair on LiveKit Server 1.9 or later."
+connect:
+  fields:
+    api_key: {"required": true, "label": "API secret from Project settings, Keys"}
+    api_id: {"required": true, "label": "API key from the same key pair"}
+    base_url: {"required": true, "label": "Project URL from Project settings or your LiveKit server", "example": "wss://demo.livekit.cloud/"}
+  check:
+    op: rooms.list
+    args: {}
+overviewNote: |
+  Copy the project URL and key pair from LiveKit Cloud Settings, or configure a key pair on LiveKit Server 1.9 or later. Pass the secret as key, the key ID as apiId and the server URL as baseUrl. Use HTTPS or WSS. HTTP and WS work only on loopback. The plugin signs short-lived RoomService grants for each call. List rooms by name or omit names for all active rooms. Send data as base64. Move and forward require server support and may require LiveKit Cloud. Configure the callback in LiveKit and store its dedicated API secret as webhook_signature. Verification checks the HS256 JWT, expiry and raw body hash. Use a different signing pair per account. Deduplicate retries before acting. Only the event type reaches handlers. See the [API reference](https://docs.livekit.io/reference/other/roomservice-api/).
+examples:
+  read:
+    path: rooms.list
+    title: "List active rooms, optionally filtering by name."
+    args: {}
+apiExamples:
+  rooms.list:
+    args: {"names": ["standup"]}
+  rooms.create:
+    args: {"name": "standup", "maxParticipants": 10}
+  rooms.remove:
+    args: {"room": "standup"}
+  rooms.updateMetadata:
+    args: {"room": "standup", "metadata": "ready"}
+  participants.list:
+    args: {"room": "standup"}
+  participants.get:
+    args: {"room": "standup", "identity": "speaker"}
+  participants.remove:
+    args: {"room": "standup", "identity": "speaker"}
+  participants.update:
+    args: {"room": "standup", "identity": "speaker", "name": "Host"}
+  participants.move:
+    args: {"room": "standup", "identity": "speaker", "destinationRoom": "green-room"}
+  participants.forward:
+    args: {"room": "standup", "identity": "speaker", "destinationRoom": "green-room"}
+  tracks.mute:
+    args: {"room": "standup", "identity": "speaker", "trackSid": "TR_1", "muted": true}
+  tracks.updateSubscriptions:
+    args: {"room": "standup", "identity": "speaker", "trackSids": ["TR_1"], "subscribe": true}
+  rooms.sendData:
+    args: {"room": "standup", "data": "SGk=", "kind": "RELIABLE", "destinationIdentities": ["speaker"]}
