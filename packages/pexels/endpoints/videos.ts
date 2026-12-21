@@ -56,14 +56,20 @@ export const popular: PexelsEndpoints['videosPopular'] = (ctx, input) =>
 
 type VideoFile = NonNullable<Video['video_files']>[number];
 
-/** The rendition asked for, or the largest that can be downloaded. */
-export function pickVideoFile(
+type Downloadable = VideoFile & { link: string };
+
+/**
+ * The rendition asked for, or the largest up to the limit. Pexels sends sizes
+ * but doesn't document them, so without any it is every rendition, largest
+ * first, to try in turn.
+ */
+export function pickVideoFiles(
 	files: readonly VideoFile[],
 	videoFileId?: number,
-): VideoFile & { link: string } {
+): Downloadable[] {
 	// An hls entry is a playlist, not a file.
 	const usable = files.filter(
-		(file): file is VideoFile & { link: string } =>
+		(file): file is Downloadable =>
 			Boolean(file.link) && file.quality !== 'hls',
 	);
 	if (videoFileId !== undefined) {
@@ -73,18 +79,32 @@ export function pickVideoFile(
 				`Pexels: this video has no file ${videoFileId}. It has ${usable.map((file) => file.id).join(', ') || 'none'}`,
 			);
 		}
-		return asked;
+		return [asked];
 	}
 	const pixels = (file: VideoFile) => (file.width ?? 0) * (file.height ?? 0);
-	const [largest] = usable
-		.filter((file) => (file.size ?? 0) <= MAX_FILE_BYTES)
-		.sort((a, b) => pixels(b) - pixels(a));
-	if (!largest) {
+	const sorted = usable.sort((a, b) => pixels(b) - pixels(a));
+	const fits = sorted.find((file) => file.size && file.size <= MAX_FILE_BYTES);
+	const picks = fits ? [fits] : sorted.filter((file) => !file.size);
+	if (picks.length === 0) {
 		throw new Error(
 			'Pexels: this video has no file up to 25 MB. Use a link from the video_files of videos.get',
 		);
 	}
-	return largest;
+	return picks;
+}
+
+/** Downloads the first that can be, and says which it was. */
+async function downloadFirst(files: Downloadable[]) {
+	// unknown: a rejected download can be any value; it is only thrown on.
+	let failed: unknown;
+	for (const file of files) {
+		try {
+			return { file, output: await downloadFile(file.link) };
+		} catch (error) {
+			failed = error;
+		}
+	}
+	throw failed;
 }
 
 export const download: PexelsEndpoints['videosDownload'] = (ctx, input) =>
@@ -100,9 +120,11 @@ export const download: PexelsEndpoints['videosDownload'] = (ctx, input) =>
 		{
 			shape: async (raw, { videoFileId }) => {
 				const video = Outputs.videosGet.parse(raw);
-				const file = pickVideoFile(video.video_files ?? [], videoFileId);
+				const { file, output } = await downloadFirst(
+					pickVideoFiles(video.video_files ?? [], videoFileId),
+				);
 				return {
-					...(await downloadFile(file.link)),
+					...output,
 					video: {
 						id: video.id,
 						url: video.url,

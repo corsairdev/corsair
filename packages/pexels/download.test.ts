@@ -1,7 +1,7 @@
 import { downloadPublicFile } from 'corsair/http';
 import { Photos, Videos } from './endpoints';
 import { MAX_FILE_BYTES } from './endpoints/file';
-import { pickVideoFile } from './endpoints/videos';
+import { pickVideoFiles } from './endpoints/videos';
 import { photo, video } from './test-fixtures';
 
 jest.mock('corsair/core', () => ({
@@ -139,18 +139,37 @@ describe('videos.download', () => {
 			file(2, 2160, 90 * MB),
 			file(3, 1080, 15 * MB),
 		];
-		expect(pickVideoFile(files).id).toBe(3);
+		expect(pickVideoFiles(files)[0]?.id).toBe(3);
 	});
 
 	it('takes the file asked for, and names the others when there is none', () => {
 		const files = [file(1, 360, 2 * MB), file(2, 1080, 15 * MB)];
-		expect(pickVideoFile(files, 1).id).toBe(1);
-		expect(() => pickVideoFile(files, 9)).toThrow('has no file 9. It has 1, 2');
+		expect(pickVideoFiles(files, 1)[0]?.id).toBe(1);
+		expect(() => pickVideoFiles(files, 9)).toThrow(
+			'has no file 9. It has 1, 2',
+		);
+	});
+
+	it('tries the next smaller file when Pexels gives no sizes', async () => {
+		respond({
+			...video,
+			video_files: [
+				file(1, 2160, null),
+				file(2, 1080, null),
+				file(3, 360, null),
+			],
+		});
+		mockDownload.mockRejectedValueOnce(
+			new Error('The file is larger than the 25 MB limit.'),
+		);
+		const got = await Videos.download(ctx, { videoId: video.id });
+		expect(got.video.height).toBe(1080);
+		expect(mockDownload).toHaveBeenCalledTimes(2);
 	});
 
 	it('skips playlists and refuses when every file is too large', () => {
 		expect(() =>
-			pickVideoFile([file(1, 2160, 90 * MB), file(2, 2160, null, 'hls')]),
+			pickVideoFiles([file(1, 2160, 90 * MB), file(2, 2160, null, 'hls')]),
 		).toThrow('no file up to 25 MB');
 	});
 });
