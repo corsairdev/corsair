@@ -351,6 +351,7 @@ export const BaseProviders = [
 	'creatomate',
 	'creem',
 	'crisp',
+	'cronitor',
 	'crossref',
 	'crowdin',
 	'crowdstrike',
@@ -2002,6 +2003,7 @@ export const ProviderDisplayNames = {
 	creatomate: 'Creatomate',
 	creem: 'Creem',
 	crisp: 'Crisp',
+	cronitor: 'Cronitor',
 	crossref: 'Crossref',
 	crowdin: 'Crowdin',
 	crowdstrike: 'CrowdStrike',
@@ -3660,6 +3662,7 @@ export type AllProviders =
 	| 'creatomate'
 	| 'creem'
 	| 'crisp'
+	| 'cronitor'
 	| 'crossref'
 	| 'crowdin'
 	| 'crowdstrike'
