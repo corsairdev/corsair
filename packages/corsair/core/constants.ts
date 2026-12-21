@@ -1374,6 +1374,7 @@ export const BaseProviders = [
 	'stormglass',
 	'strale',
 	'strava',
+	'streak',
 	'streamtime',
 	'stripe',
 	'storyblok',
@@ -2992,6 +2993,7 @@ export const ProviderDisplayNames = {
 	stormglass: 'Stormglass',
 	strale: 'Strale',
 	strava: 'Strava',
+	streak: 'Streak',
 	streamtime: 'Streamtime',
 	stripe: 'Stripe',
 	storyblok: 'Storyblok',
@@ -4617,6 +4619,7 @@ export type AllProviders =
 	| 'stormglass'
 	| 'strale'
 	| 'strava'
+	| 'streak'
 	| 'streamtime'
 	| 'stripe'
 	| 'storyblok'
