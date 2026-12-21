@@ -1,0 +1,1103 @@
+---
+title: "Courier API: Journeys"
+sidebarTitle: "Journeys"
+description: "Courier API reference for Journeys: 20 `courier.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Courier API reference](/plugins/courier/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`journeys.archive`
+
+Archive a Journey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.journeys.archive({ templateId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## archiveTemplate
+
+`journeys.archiveTemplate`
+
+Archive a Journey-scoped Notification Template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.journeys.archiveTemplate({ templateId: '123456789', notificationId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `notificationId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## cancel
+
+`journeys.cancel`
+
+Cancel Journey runs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.journeys.cancel({
+	body: { cancelation_token: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## create
+
+`journeys.create`
+
+Create a Journey.
+
+**Risk:** `write`
+
+```ts
+await corsair.courier.api.journeys.create({
+	body: {
+		name: 'sample',
+		nodes: [{ type: 'trigger', trigger_type: 'api-invoke' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  nodes: Record<string, JsonValue>[],
+  enabled?: boolean,
+  state?: DRAFT | PUBLISHED,
+  cancelation_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `nodes` | `Record<string, JsonValue>[]` | Yes | — |
+| `created` | `string \| number \| null` | Yes | — |
+| `creator` | `string \| null` | Yes | — |
+| `updated` | `string \| number \| null` | Yes | — |
+| `updater` | `string \| null` | Yes | — |
+| `published` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## createTemplate
+
+`journeys.createTemplate`
+
+Create a Notification Template scoped to a Journey.
+
+**Risk:** `write`
+
+```ts
+await corsair.courier.api.journeys.createTemplate({
+	templateId: '123456789',
+	body: {
+		channel: 'sample',
+		notification: {
+			name: 'sample',
+			tags: ['sample'],
+			brand: { id: '123456789' },
+			subscription: { topic_id: '123456789' },
+			content: {
+				elements: [{}],
+				version: '2022-01-01',
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state?: string,
+  channel: string,
+  notification: {
+    name: string,
+    tags: string[],
+    brand: {
+      id: string
+    },
+    subscription: {
+      topic_id: string
+    },
+    content: {
+      elements: JsonValue[],
+      version: 2022-01-01
+    }
+  },
+  providerKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `brand` | `object \| null` | Yes | — |
+| `subscription` | `object \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `updater` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="brand full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  topic_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  elements?: Record<string, JsonValue>[] | null,
+  version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`journeys.get`
+
+Fetch a Journey by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.journeys.get({ templateId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `nodes` | `Record<string, JsonValue>[]` | Yes | — |
+| `created` | `string \| number \| null` | Yes | — |
+| `creator` | `string \| null` | Yes | — |
+| `updated` | `string \| number \| null` | Yes | — |
+| `updater` | `string \| null` | Yes | — |
+| `published` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## getRun
+
+`journeys.getRun`
+
+Fetch a Journey run.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.journeys.getRun({ run_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  run_id?: string | null,
+  template_id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  source?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTemplate
+
+`journeys.getTemplate`
+
+Fetch a Journey-scoped Notification Template by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.journeys.getTemplate({ templateId: '123456789', notificationId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `notificationId` | `string` | Yes | — |
+| `version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `brand` | `object \| null` | Yes | — |
+| `subscription` | `object \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `updater` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="brand full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  topic_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  elements?: Record<string, JsonValue>[] | null,
+  version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoke
+
+`journeys.invoke`
+
+Invoke a Journey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.journeys.invoke({
+	templateId: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_id?: string,
+  profile?: Record<string, JsonValue>,
+  data?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`journeys.list`
+
+List Journeys.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.journeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `version` | `published \| draft` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`journeys.listRuns`
+
+List Journey runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.journeys.listRuns({ limit: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `string` | No | — |
+| `status` | `string` | No | — |
+| `template_id` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `prev_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  status?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRunSteps
+
+`journeys.listRunSteps`
+
+List steps for a Journey run.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.journeys.listRunSteps({ run_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `steps` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  status?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`journeys.listTemplates`
+
+List Notification Templates scoped to a Journey.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.journeys.listTemplates({ templateId: '123456789', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `paging` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplateVersions
+
+`journeys.listTemplateVersions`
+
+List versions of a Journey-scoped Notification Template.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.journeys.listTemplateVersions({ templateId: '123456789', notificationId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `notificationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[]` | Yes | — |
+| `paging` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`journeys.listVersions`
+
+List versions of a Journey.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.journeys.listVersions({ templateId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `paging` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`journeys.publish`
+
+Publish a Journey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.journeys.publish({
+	templateId: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  version?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `nodes` | `Record<string, JsonValue>[]` | Yes | — |
+| `created` | `string \| number \| null` | Yes | — |
+| `creator` | `string \| null` | Yes | — |
+| `updated` | `string \| number \| null` | Yes | — |
+| `updater` | `string \| null` | Yes | — |
+| `published` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## publishTemplate
+
+`journeys.publishTemplate`
+
+Publish a Journey-scoped Notification Template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.journeys.publishTemplate({
+	templateId: '123456789',
+	notificationId: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `notificationId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  version?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`journeys.replace`
+
+Replace a Journey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.journeys.replace({
+	templateId: '123456789',
+	body: {
+		name: 'sample',
+		nodes: [{ type: 'trigger', trigger_type: 'api-invoke' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  nodes: Record<string, JsonValue>[],
+  enabled?: boolean,
+  state?: DRAFT | PUBLISHED,
+  cancelation_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `nodes` | `Record<string, JsonValue>[]` | Yes | — |
+| `created` | `string \| number \| null` | Yes | — |
+| `creator` | `string \| null` | Yes | — |
+| `updated` | `string \| number \| null` | Yes | — |
+| `updater` | `string \| null` | Yes | — |
+| `published` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## replaceTemplate
+
+`journeys.replaceTemplate`
+
+Replace a Journey-scoped Notification Template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.journeys.replaceTemplate({
+	templateId: '123456789',
+	notificationId: '123456789',
+	body: {
+		notification: {
+			name: 'sample',
+			tags: ['sample'],
+			brand: { id: '123456789' },
+			subscription: { topic_id: '123456789' },
+			content: {
+				elements: [{}],
+				version: '2022-01-01',
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `notificationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  notification: {
+    name: string,
+    tags: string[],
+    brand: {
+      id: string
+    },
+    subscription: {
+      topic_id: string
+    },
+    content: {
+      elements: JsonValue[],
+      version: 2022-01-01
+    }
+  },
+  state?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `brand` | `object \| null` | Yes | — |
+| `subscription` | `object \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `updater` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="brand full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  topic_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  elements?: Record<string, JsonValue>[] | null,
+  version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceTemplateLocale
+
+`journeys.replaceTemplateLocale`
+
+Replace a locale of a Journey-scoped Notification Template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.journeys.replaceTemplateLocale({
+	templateId: '123456789',
+	notificationId: '123456789',
+	localeId: '123456789',
+	body: {
+		elements: [{ id: '123456789' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `notificationId` | `string` | Yes | — |
+| `localeId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  elements: {
+    id: string,
+    content?: string,
+    title?: string,
+    href?: string,
+    src?: string,
+    elements?: Record<string, JsonValue>[],
+    raw?: Record<string, JsonValue>
+  }[],
+  state?: DRAFT | PUBLISHED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `elements` | `object[]` | Yes | — |
+| `state` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

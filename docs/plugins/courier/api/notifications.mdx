@@ -1,0 +1,1042 @@
+---
+title: "Courier API: Notifications"
+sidebarTitle: "Notifications"
+description: "Courier API reference for Notifications: 16 `courier.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Courier API reference](/plugins/courier/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`notifications.archive`
+
+Archive Notification Template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.notifications.archive({ id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## cancelSubmission
+
+`notifications.cancelSubmission`
+
+Cancel submission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.notifications.cancelSubmission({ id: '123456789', submissionId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `submissionId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`notifications.create`
+
+Create Notification Template.
+
+**Risk:** `write`
+
+```ts
+await corsair.courier.api.notifications.create({
+	body: {
+		notification: {
+			name: 'sample',
+			tags: ['sample'],
+			brand: { id: '123456789' },
+			subscription: { topic_id: '123456789' },
+			routing: { strategy_id: '123456789' },
+			content: {
+				version: 'sample',
+				elements: [{}],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  notification: {
+    alias?: string,
+    name: string,
+    tags: string[],
+    brand: {
+      id: string
+    },
+    subscription: {
+      topic_id: string
+    },
+    routing: {
+      strategy_id: string
+    },
+    content: {
+      version: string,
+      elements: JsonValue[]
+    },
+    email?: {
+      from?: string,
+      reply_to?: string,
+      cc?: JsonValue[],
+      bcc?: JsonValue[]
+    }
+  },
+  state?: DRAFT | PUBLISHED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `JsonValue \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `creator` | `string` | Yes | — |
+| `updated` | `string \| number \| null` | No | — |
+| `updater` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `brand` | `object \| null` | Yes | — |
+| `subscription` | `object \| null` | Yes | — |
+| `routing` | `object \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+| `email` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="brand full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  topic_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  strategy_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  version?: string | null,
+  elements?: Record<string, JsonValue>[] | null
+}
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  from?: string | null,
+  reply_to?: string | null,
+  cc?: string[] | null,
+  bcc?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`notifications.getMetrics`
+
+Get Notification Template Metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.notifications.getMetrics({ id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `granularity` | `HOUR \| DAY \| WEEK \| MONTH` | No | — |
+| `lookback` | `string` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationId` | `string` | Yes | — |
+| `granularity` | `string` | Yes | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `series` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubmissionChecks
+
+`notifications.getSubmissionChecks`
+
+Get submission checks.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.notifications.getSubmissionChecks({ id: '123456789', submissionId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `submissionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+List Notification Templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.notifications.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `notes` | `boolean` | No | — |
+| `event_id` | `string` | No | — |
+| `tags` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object` | Yes | — |
+| `results` | `Record<string, JsonValue>[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`notifications.listVersions`
+
+List Notification Template Versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.notifications.listVersions({ id: '123456789', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[]` | Yes | — |
+| `paging` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewsRunsCreate
+
+`notifications.previewsRunsCreate`
+
+Create Preview Run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.notifications.previewsRunsCreate({
+	id: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  device_set_id?: string,
+  device_ids?: string[],
+  template_version?: string,
+  locale?: string,
+  data?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `template_id` | `string` | Yes | — |
+| `template_version` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `device_ids` | `string[]` | Yes | — |
+| `failure_reason` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+
+
+
+---
+
+## previewsRunsList
+
+`notifications.previewsRunsList`
+
+List Preview Runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.notifications.previewsRunsList({ id: '123456789', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewsRunsRetrieve
+
+`notifications.previewsRunsRetrieve`
+
+Get Preview Run.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.notifications.previewsRunsRetrieve({ id: '123456789', previewRunId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `previewRunId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `template_id` | `string` | Yes | — |
+| `template_version` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `device_ids` | `string[]` | Yes | — |
+| `failure_reason` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`notifications.publish`
+
+Publish Notification Template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.notifications.publish({
+	id: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  version?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## putElement
+
+`notifications.putElement`
+
+Replace Notification Element.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.notifications.putElement({
+	id: '123456789',
+	elementId: '123456789',
+	body: { type: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `elementId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: string,
+  channels?: string[],
+  data?: Record<string, JsonValue>,
+  if?: string,
+  loop?: string,
+  ref?: string,
+  state?: DRAFT | PUBLISHED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `elements` | `object[]` | Yes | — |
+| `state` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putLocale
+
+`notifications.putLocale`
+
+Replace Notification Locale.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.notifications.putLocale({
+	id: '123456789',
+	localeId: '123456789',
+	body: {
+		elements: [{ id: '123456789' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `localeId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  elements: {
+    id: string,
+    content?: string,
+    title?: string,
+    href?: string,
+    src?: string,
+    elements?: Record<string, JsonValue>[],
+    raw?: Record<string, JsonValue>
+  }[],
+  state?: DRAFT | PUBLISHED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `elements` | `object[]` | Yes | — |
+| `state` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`notifications.replace`
+
+Replace Notification Template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.notifications.replace({
+	id: '123456789',
+	body: {
+		notification: {
+			name: 'sample',
+			tags: ['sample'],
+			brand: { id: '123456789' },
+			subscription: { topic_id: '123456789' },
+			routing: { strategy_id: '123456789' },
+			content: {
+				version: 'sample',
+				elements: [{}],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  notification: {
+    alias?: string,
+    name: string,
+    tags: string[],
+    brand: {
+      id: string
+    },
+    subscription: {
+      topic_id: string
+    },
+    routing: {
+      strategy_id: string
+    },
+    content: {
+      version: string,
+      elements: JsonValue[]
+    },
+    email?: {
+      from?: string,
+      reply_to?: string,
+      cc?: JsonValue[],
+      bcc?: JsonValue[]
+    }
+  },
+  state?: DRAFT | PUBLISHED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `JsonValue \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `creator` | `string` | Yes | — |
+| `updated` | `string \| number \| null` | No | — |
+| `updater` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `brand` | `object \| null` | Yes | — |
+| `subscription` | `object \| null` | Yes | — |
+| `routing` | `object \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+| `email` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="brand full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  topic_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  strategy_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  version?: string | null,
+  elements?: Record<string, JsonValue>[] | null
+}
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  from?: string | null,
+  reply_to?: string | null,
+  cc?: string[] | null,
+  bcc?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceSubmissionChecks
+
+`notifications.replaceSubmissionChecks`
+
+Replace submission checks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.notifications.replaceSubmissionChecks({
+	id: '123456789',
+	submissionId: '123456789',
+	body: {
+		checks: [{ id: '123456789', status: 'RESOLVED', type: 'custom' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `submissionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  checks: {
+    id: string,
+    status: RESOLVED | FAILED | PENDING,
+    type: custom
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`notifications.retrieve`
+
+Get Notification Template.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.notifications.retrieve({ id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `JsonValue \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `creator` | `string` | Yes | — |
+| `updated` | `string \| number \| null` | No | — |
+| `updater` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `brand` | `object \| null` | Yes | — |
+| `subscription` | `object \| null` | Yes | — |
+| `routing` | `object \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+| `email` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="brand full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  topic_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  strategy_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  version?: string | null,
+  elements?: Record<string, JsonValue>[] | null
+}
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  from?: string | null,
+  reply_to?: string | null,
+  cc?: string[] | null,
+  bcc?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,251 @@
+---
+title: "Courier API: Automations"
+sidebarTitle: "Automations"
+description: "Courier API reference for Automations: 5 `courier.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Courier API reference](/plugins/courier/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## invokeAdHocAutomation
+
+`automations.invokeAdHocAutomation`
+
+Invoke an ad hoc Automation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.automations.invokeAdHocAutomation({
+	body: {
+		automation: {
+			steps: [{
+				action: {},
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  automation: {
+    cancelation_token?: string,
+    steps: Record<string, JsonValue>[]
+  },
+  brand?: string,
+  data?: Record<string, JsonValue>,
+  profile?: Record<string, JsonValue>,
+  recipient?: string,
+  template?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+
+
+
+---
+
+## invokeAutomationTemplate
+
+`automations.invokeAutomationTemplate`
+
+Invoke an Automation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.automations.invokeAutomationTemplate({
+	templateId: '123456789',
+	body: { recipient: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  brand?: string,
+  data?: Record<string, JsonValue>,
+  profile?: Record<string, JsonValue>,
+  recipient: string,
+  template?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`automations.list`
+
+List Automations.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.automations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `version` | `published \| draft` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`automations.listRuns`
+
+List Automation runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.automations.listRuns({ limit: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `string` | No | — |
+| `status` | `string` | No | — |
+| `template_id` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  status?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRunSteps
+
+`automations.listRunSteps`
+
+List steps for an Automation run.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.automations.listRunSteps({ id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `steps` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  status?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
