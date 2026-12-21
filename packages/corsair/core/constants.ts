@@ -512,6 +512,7 @@ export const BaseProviders = [
 	'exceptionless',
 	'exist',
 	'expensify',
+	'expo',
 	'extractaai',
 	'facebook',
 	'facebookleadads',
@@ -2187,6 +2188,7 @@ export const ProviderDisplayNames = {
 	exceptionless: 'Exceptionless',
 	exist: 'Exist',
 	expensify: 'Expensify',
+	expo: 'Expo',
 	extractaai: 'Extracta.ai',
 	facebook: 'Facebook',
 	facebookleadads: 'Facebook Lead Ads',
@@ -3869,6 +3871,7 @@ export type AllProviders =
 	| 'exceptionless'
 	| 'exist'
 	| 'expensify'
+	| 'expo'
 	| 'extractaai'
 	| 'facebook'
 	| 'facebookleadads'

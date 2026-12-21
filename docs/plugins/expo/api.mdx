@@ -1,0 +1,337 @@
+---
+title: "Expo API reference"
+sidebarTitle: "API"
+description: "API reference for the Expo plugin in Corsair: every `expo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### current
+
+`account.current`
+
+Verify the account or robot behind the token.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.account.current({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  meActor: {
+    id: string,
+    __typename: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Builds
+
+### get
+
+`builds.get`
+
+Read the state of a build.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.builds.get({ buildId: 'build-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  builds: {
+    byId: {
+      id: string,
+      status: string,
+      platform: string,
+      createdAt?: string | null,
+      completedAt?: string | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`builds.list`
+
+List builds by project with a zero-based offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.builds.list({ appId: 'app-id', offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app: {
+    byId: {
+      id: string,
+      builds: {
+        id: string,
+        status: string,
+        platform: string,
+        createdAt?: string | null,
+        completedAt?: string | null
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### get
+
+`projects.get`
+
+Read a project by EAS project ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.projects.get({ appId: 'app-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app: {
+    byId: {
+      id: string,
+      slug: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Push
+
+### receipts
+
+`push.receipts`
+
+Check receipt status for up to 1,000 ticket IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.push.receipts({
+	body: {
+		ids: ['ticket-id'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  status: error,
+  details?: {
+    error?: string | null
+  } | null
+} | {
+  status: ok
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### send
+
+`push.send`
+
+Send a batch of notifications for a single project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expo.api.push.send({
+	body: [{ to: 'ExpoPushToken[recipient]', body: 'Your order is ready' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string,
+  title?: string,
+  body?: string,
+  sound?: default | null,
+  badge?: number,
+  channelId?: string,
+  ttl?: number,
+  priority?: default | normal | high,
+  data?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    status: error,
+    details?: {
+      error?: string | null
+    } | null
+  } | {
+    status: ok,
+    id: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,52 @@
+displayName: Expo
+domain: expo.dev
+description: Read Expo projects and EAS builds, send push notifications, check delivery receipts and verify signed EAS
+  Build and Submit events.
+category: developer
+readmeAuthLine: Create an Expo access token under account settings, Access Tokens. Use a robot account with the roles
+  needed for your projects.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: Access token (Expo account settings, Access Tokens)
+      required: true
+  check:
+    op: account.current
+    args: {}
+overviewNote: Create an Expo access token under account settings, Access Tokens. Use a robot account with the roles needed
+  for your projects. Enable enhanced push security for each project. Send up to 100 messages for one project per request.
+  A ticket means Expo accepted a message. Save successful ticket IDs, check receipts later and stop sending to devices
+  reported as unregistered. The GraphQL reads use the queries in [EAS CLI](https://github.com/expo/eas-cli/tree/main/packages/eas-cli/src/graphql/queries).
+  See the [Expo API reference](https://docs.expo.dev/push-notifications/sending-notifications/). Configure [EAS webhooks](https://docs.expo.dev/eas/webhooks/)
+  with a unique secret per receiver. Save it as `webhook_signature` or use `webhookSecret` locally. Expo signs the raw
+  body with HMAC-SHA1. Deduplicate by ID. Events exclude artifact links and submission details.
+examples:
+  read:
+    path: account.current
+    title: Verify the account or robot behind the token.
+    args: {}
+apiExamples:
+  account.current:
+    args: {}
+  projects.get:
+    args:
+      appId: app-id
+  builds.get:
+    args:
+      buildId: build-id
+  builds.list:
+    args:
+      appId: app-id
+      offset: 0
+      limit: 10
+  push.send:
+    args:
+      body:
+      - to: ExpoPushToken[recipient]
+        body: Your order is ready
+  push.receipts:
+    args:
+      body:
+        ids:
+        - ticket-id
