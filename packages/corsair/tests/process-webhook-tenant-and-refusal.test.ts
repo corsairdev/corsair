@@ -135,10 +135,19 @@ describe('processWebhook on a multi-tenant instance', () => {
 				statusCode: 409,
 			});
 			expect(seen).toEqual([]);
-			await processWebhook(client, headers, event, { tenantId: 'tenant_b' });
+			const named = await processWebhook(
+				client,
+				headers,
+				{ ...event },
+				{ tenantId: 'tenant_b' },
+			);
+			expect(named.response).toEqual({ success: true });
 			expect(seen).toEqual(['tenant_b']);
 			// Without the rule, everyone linked to it gets the event.
-			await processWebhook(instance(database, seen), headers, event);
+			const shared = await processWebhook(instance(database, seen), headers, {
+				...event,
+			});
+			expect(shared.response).toEqual({ success: true });
 			expect(seen.slice(1).sort()).toEqual(['tenant_a', 'tenant_b']);
 		} finally {
 			cleanup();
@@ -227,6 +236,25 @@ describe('processWebhook on a multi-tenant instance', () => {
 				expect(response).toEqual({ success: true });
 			},
 		);
+
+		const notConnected = (): never => {
+			throw new Error('[auth-missing:slack:webhook_signature]: missing');
+		};
+
+		it.each(['tenant_a', 'tenant_b'])(
+			'accepts it when only %s has no credentials, which no retry can fix',
+			async (tenant) => {
+				const { response } = await deliver((id) =>
+					id === tenant ? notConnected() : { success: true },
+				);
+				expect(response).toEqual({ success: true });
+			},
+		);
+
+		it('still fails when neither has credentials', async () => {
+			const { response } = await deliver(notConnected);
+			expect(response).toMatchObject({ success: false, statusCode: 500 });
+		});
 
 		it('reports the refusal when both refuse', async () => {
 			const { response } = await deliver(() => ({

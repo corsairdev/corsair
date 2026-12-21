@@ -1,4 +1,5 @@
 import { clientCanRunAs } from '../core/account-lookup';
+import { AuthMissingError } from '../core/auth/errors/auth-missing';
 import { BaseProviders } from '../core/constants';
 import { tryGetCorsairInternal } from '../core/utils/corsair-instance';
 import type {
@@ -229,18 +230,23 @@ async function resolveReceivers(
 
 type Receiver = { tenantId: string; accountId?: string };
 
+type Outcome = { result: WebhookFilterResult; retry: boolean };
+
 /** One answer for a delivery several accounts received. */
-function combineResults(results: WebhookFilterResult[]): WebhookFilterResult {
-	const statusOf = (result: WebhookFilterResult) =>
-		(result.response as { statusCode?: number } | undefined)?.statusCode ?? 0;
-	return (
+function combineOutcomes(outcomes: Outcome[]): WebhookFilterResult {
+	const chosen =
 		// Our own failure for any account: the sender has to deliver again.
-		results.find((r) => !r.response?.success && statusOf(r) >= 500) ??
-		// A refusal counts only when no account accepted the delivery.
-		results.find((r) => r.response?.success) ??
-		results[0]!
-	);
+		outcomes.find((o) => o.retry) ??
+		// Any other failure counts only when no account accepted the delivery.
+		outcomes.find((o) => o.result.response?.success) ??
+		outcomes[0]!;
+	return chosen.result;
 }
+
+/** The account isn't connected, or lost its credentials. Plugins write the message themselves. */
+const isAuthMissing = (error: unknown) =>
+	error instanceof AuthMissingError ||
+	(error instanceof Error && error.message.includes('[auth-missing:'));
 
 /**
  * Filters an incoming webhook request through all plugins in a corsair instance.
@@ -411,7 +417,7 @@ export async function processWebhook(
 			...(options?.hubVerified ? { hubVerified: true } : {}),
 		};
 
-		const run = async (match: MatchedWebhook): Promise<WebhookFilterResult> => {
+		const run = async (match: MatchedWebhook): Promise<Outcome> => {
 			const action = match.path.join('.');
 			try {
 				const response = await match.webhook.handler(
@@ -430,35 +436,41 @@ export async function processWebhook(
 				// its error and status, instead of a success the sender never earned.
 				if (response.success === false) {
 					return {
-						plugin: pluginId,
-						action,
-						body: parsedBody,
-						response: {
-							success: false,
-							...(response.error ? { error: response.error } : {}),
-							...(response.statusCode
-								? { statusCode: response.statusCode }
-								: {}),
+						retry: (response.statusCode ?? 0) >= 500,
+						result: {
+							plugin: pluginId,
+							action,
+							body: parsedBody,
+							response: {
+								success: false,
+								...(response.error ? { error: response.error } : {}),
+								...(response.statusCode
+									? { statusCode: response.statusCode }
+									: {}),
+							},
+							...(response.responseHeaders && {
+								responseHeaders: response.responseHeaders,
+							}),
 						},
-						...(response.responseHeaders && {
-							responseHeaders: response.responseHeaders,
-						}),
 					};
 				}
 
 				return {
-					plugin: pluginId,
-					action,
-					body: parsedBody,
-					response: returnToSenderObjectExists
-						? { ...response?.returnToSender, success: true }
-						: { success: true },
-					...(returnToSenderObjectExists && {
-						returnToSender: response.returnToSender,
-					}),
-					...(response.responseHeaders && {
-						responseHeaders: response.responseHeaders,
-					}),
+					retry: false,
+					result: {
+						plugin: pluginId,
+						action,
+						body: parsedBody,
+						response: returnToSenderObjectExists
+							? { ...response?.returnToSender, success: true }
+							: { success: true },
+						...(returnToSenderObjectExists && {
+							returnToSender: response.returnToSender,
+						}),
+						...(response.responseHeaders && {
+							responseHeaders: response.responseHeaders,
+						}),
+					},
 				};
 			} catch (error) {
 				console.error(
@@ -466,23 +478,27 @@ export async function processWebhook(
 					error,
 				);
 				return {
-					plugin: pluginId,
-					action,
-					body: parsedBody,
-					response: {
-						success: false,
-						error: error instanceof Error ? error.message : 'Unknown error',
-						// A handler that threw failed on our side, not on the sender's:
-						// a 5xx keeps the delivery retryable.
-						statusCode: 500,
+					// Sending it again can't connect the account.
+					retry: !isAuthMissing(error),
+					result: {
+						plugin: pluginId,
+						action,
+						body: parsedBody,
+						response: {
+							success: false,
+							error: error instanceof Error ? error.message : 'Unknown error',
+							// A handler that threw failed on our side, not on the sender's:
+							// a 5xx keeps the delivery retryable.
+							statusCode: 500,
+						},
 					},
 				};
 			}
 		};
 
 		// No linked account: the tenant the URL names, or `default`.
-		if (receivers.length === 0) return run(matched);
-		return combineResults(
+		if (receivers.length === 0) return (await run(matched)).result;
+		return combineOutcomes(
 			await Promise.all(
 				receivers.map(({ tenantId, accountId }) => {
 					const scoped = corsair.withTenant?.(
