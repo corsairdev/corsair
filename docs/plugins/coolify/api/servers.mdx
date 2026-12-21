@@ -1,44 +1,13 @@
 ---
 title: "Coolify API: Servers"
 sidebarTitle: "Servers"
-description: "Coolify API reference for Servers: 16 `coolify.api.*` operations with input and output types."
+description: "Coolify API reference for Servers: 20 `coolify.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Coolify API reference](/plugins/coolify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
-
-## checkServerRegistryLogin
-
-`servers.checkServerRegistryLogin`
-
-Check a registry login on a server.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.coolify.api.servers.checkServerRegistryLogin({ uuid: '01234567-89ab-4cde-8123-456789abcdef', registry: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `registry` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message` | `string` | Yes | — |
-
-
-
----
 
 ## createHetznerServer
 
@@ -347,8 +316,8 @@ await corsair.coolify.api.servers.getServerByUuid({ uuid: '01234567-89ab-4cde-81
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `uuid` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string` | Yes | — |
 | `name` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
 | `ip` | `string \| null` | No | — |
@@ -409,6 +378,7 @@ await corsair.coolify.api.servers.getServerByUuid({ uuid: '01234567-89ab-4cde-81
   logdrain_cloudwatch_stream_prefix?: string | null,
   logdrain_custom_config?: string | null,
   logdrain_custom_config_parser?: string | null,
+  logdrain_newrelic_base_uri?: string | null,
   sentinel_metrics_history_days?: number | string | null,
   sentinel_metrics_refresh_rate_seconds?: number | string | null,
   docker_cleanup_frequency?: string | null,
@@ -433,16 +403,16 @@ await corsair.coolify.api.servers.getServerByUuid({ uuid: '01234567-89ab-4cde-81
 
 ---
 
-## getServerLogDrains
+## getServerDockerCleanup
 
-`servers.getServerLogDrains`
+`servers.getServerDockerCleanup`
 
-Get log drain settings.
+Get Docker cleanup settings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.coolify.api.servers.getServerLogDrains({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.coolify.api.servers.getServerDockerCleanup({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -457,17 +427,49 @@ await corsair.coolify.api.servers.getServerLogDrains({ uuid: '01234567-89ab-4cde
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `is_logdrain_newrelic_enabled` | `boolean \| null` | No | — |
-| `is_logdrain_axiom_enabled` | `boolean \| null` | No | — |
-| `logdrain_axiom_dataset_name` | `string \| null` | No | — |
-| `logdrain_axiom_domain` | `string \| null` | No | — |
-| `is_logdrain_custom_enabled` | `boolean \| null` | No | — |
-| `logdrain_custom_config` | `string \| null` | No | — |
-| `logdrain_custom_config_parser` | `string \| null` | No | — |
-| `is_logdrain_cloudwatch_enabled` | `boolean \| null` | No | — |
-| `logdrain_cloudwatch_region` | `string \| null` | No | — |
-| `logdrain_cloudwatch_group` | `string \| null` | No | — |
-| `logdrain_cloudwatch_stream_prefix` | `string \| null` | No | — |
+| `docker_cleanup_frequency` | `string \| null` | No | — |
+| `docker_cleanup_threshold` | `number \| string \| null` | No | — |
+| `force_docker_cleanup` | `boolean \| null` | No | — |
+| `delete_unused_volumes` | `boolean \| null` | No | — |
+| `delete_unused_networks` | `boolean \| null` | No | — |
+| `disable_application_image_retention` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getServerProxy
+
+`servers.getServerProxy`
+
+Get server proxy.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.servers.getServerProxy({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxy_type` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `redirect_enabled` | `boolean \| null` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `proxy_error_page` | `string \| null` | No | — |
+| `generate_exact_labels` | `boolean \| null` | No | — |
+| `traefik_certificate_resolver` | `string \| null` | No | — |
+| `configuration` | `string \| null` | No | — |
 
 
 
@@ -503,6 +505,7 @@ await corsair.coolify.api.servers.getServerSentinel({ uuid: '01234567-89ab-4cde-
 | `sentinel_metrics_refresh_rate_seconds` | `number \| string \| null` | No | — |
 | `sentinel_metrics_history_days` | `number \| string \| null` | No | — |
 | `sentinel_push_interval_seconds` | `number \| string \| null` | No | — |
+| `sentinel_custom_url` | `string \| null` | No | — |
 | `sentinel_updated_at` | `string \| null` | No | — |
 | `traffic_topn` | `number \| string \| null` | No | — |
 | `traffic_sample_threshold` | `number \| string \| null` | No | — |
@@ -558,16 +561,16 @@ await corsair.coolify.api.servers.listServerDestinations({ server_uuid: '0123456
 
 ---
 
-## listServerRegistries
+## listServerDockerCleanupExecutions
 
-`servers.listServerRegistries`
+`servers.listServerDockerCleanupExecutions`
 
-List server registry logins.
+List Docker cleanup executions.
 
 **Risk:** `read`
 
 ```ts
-await corsair.coolify.api.servers.listServerRegistries({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.coolify.api.servers.listServerDockerCleanupExecutions({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -578,23 +581,23 @@ await corsair.coolify.api.servers.listServerRegistries({ uuid: '01234567-89ab-4c
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `registries` | `object[] \| null` | No | — |
-| `error` | `string \| null` | No | — |
+**Output:** `object[]`
 
 <AccordionGroup>
-<Accordion title="registries full type">
+<Accordion title="Output full type">
 
 ```text
 {
-}[] | null
+  uuid?: string | null,
+  status?: string | null,
+  message?: string | null,
+  finished_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -648,18 +651,18 @@ await corsair.coolify.api.servers.listServers({});
 
 ---
 
-## loginServerRegistry
+## resetServerHostKeyByUuid
 
-`servers.loginServerRegistry`
+`servers.resetServerHostKeyByUuid`
 
-Log in to a registry on a server.
+Reset host key.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.coolify.api.servers.loginServerRegistry({
+await corsair.coolify.api.servers.resetServerHostKeyByUuid({
 	uuid: '01234567-89ab-4cde-8123-456789abcdef',
-	body: { registry: 'example', username: 'example', password: 'example' },
+	body: {},
 });
 ```
 
@@ -668,16 +671,14 @@ await corsair.coolify.api.servers.loginServerRegistry({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `uuid` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
+| `body` | `object` | No | — |
 
 <AccordionGroup>
 <Accordion title="body full type">
 
 ```text
 {
-  registry: string,
-  username: string,
-  password: string
+  ssh_host_key?: string
 }
 ```
 </Accordion>
@@ -695,16 +696,16 @@ await corsair.coolify.api.servers.loginServerRegistry({
 
 ---
 
-## logoutServerRegistry
+## restartServerProxy
 
-`servers.logoutServerRegistry`
+`servers.restartServerProxy`
 
-Log out from a registry on a server.
+Restart server proxy.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.coolify.api.servers.logoutServerRegistry({ uuid: '01234567-89ab-4cde-8123-456789abcdef', registry: 'example' });
+await corsair.coolify.api.servers.restartServerProxy({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -712,7 +713,52 @@ await corsair.coolify.api.servers.logoutServerRegistry({ uuid: '01234567-89ab-4c
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `uuid` | `string` | Yes | — |
-| `registry` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## runServerDockerCleanup
+
+`servers.runServerDockerCleanup`
+
+Run Docker cleanup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.runServerDockerCleanup({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  delete_unused_volumes?: boolean,
+  delete_unused_networks?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -786,8 +832,8 @@ await corsair.coolify.api.servers.updateServerByUuid({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `uuid` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string` | Yes | — |
 | `name` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
 | `ip` | `string \| null` | No | — |
@@ -848,6 +894,7 @@ await corsair.coolify.api.servers.updateServerByUuid({
   logdrain_cloudwatch_stream_prefix?: string | null,
   logdrain_custom_config?: string | null,
   logdrain_custom_config_parser?: string | null,
+  logdrain_newrelic_base_uri?: string | null,
   sentinel_metrics_history_days?: number | string | null,
   sentinel_metrics_refresh_rate_seconds?: number | string | null,
   docker_cleanup_frequency?: string | null,
@@ -867,6 +914,163 @@ await corsair.coolify.api.servers.updateServerByUuid({
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## updateServerDockerCleanup
+
+`servers.updateServerDockerCleanup`
+
+Update Docker cleanup settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.updateServerDockerCleanup({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  docker_cleanup_frequency?: string,
+  docker_cleanup_threshold?: number,
+  force_docker_cleanup?: boolean,
+  delete_unused_volumes?: boolean,
+  delete_unused_networks?: boolean,
+  disable_application_image_retention?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docker_cleanup_frequency` | `string \| null` | No | — |
+| `docker_cleanup_threshold` | `number \| string \| null` | No | — |
+| `force_docker_cleanup` | `boolean \| null` | No | — |
+| `delete_unused_volumes` | `boolean \| null` | No | — |
+| `delete_unused_networks` | `boolean \| null` | No | — |
+| `disable_application_image_retention` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateServerProxy
+
+`servers.updateServerProxy`
+
+Update server proxy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.updateServerProxy({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  redirect_enabled?: boolean,
+  redirect_url?: string,
+  proxy_error_page?: string,
+  generate_exact_labels?: boolean,
+  traefik_certificate_resolver?: string,
+  proxy_type?: traefik | caddy | nginx | none
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxy_type` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `redirect_enabled` | `boolean \| null` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `proxy_error_page` | `string \| null` | No | — |
+| `generate_exact_labels` | `boolean \| null` | No | — |
+| `traefik_certificate_resolver` | `string \| null` | No | — |
+| `configuration` | `string \| null` | No | — |
+
+
+
+---
+
+## validateServerByUuid
+
+`servers.validateServerByUuid`
+
+Validate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.validateServerByUuid({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  install?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
 
 
 

@@ -62,15 +62,48 @@ export const endpoints = {
 		),
 		listApplications: operation('applications.listApplications'),
 		createPublicApplication: operation('applications.createPublicApplication'),
+		createPrivateGithubAppApplication: operation(
+			'applications.createPrivateGithubAppApplication',
+		),
+		createPrivateGiteaAppApplication: operation(
+			'applications.createPrivateGiteaAppApplication',
+		),
+		createPrivateDeployKeyApplication: operation(
+			'applications.createPrivateDeployKeyApplication',
+		),
+		createDockerfileApplication: operation(
+			'applications.createDockerfileApplication',
+		),
+		createDockerimageApplication: operation(
+			'applications.createDockerimageApplication',
+		),
 		getApplicationByUuid: operation('applications.getApplicationByUuid'),
 		deleteApplicationByUuid: operation('applications.deleteApplicationByUuid'),
 		updateApplicationByUuid: operation('applications.updateApplicationByUuid'),
+		getApplicationLogsByUuid: operation(
+			'applications.getApplicationLogsByUuid',
+		),
+		getPreviewApplicationLogsByPullRequestId: operation(
+			'applications.getPreviewApplicationLogsByPullRequestId',
+		),
 		startApplicationByUuid: operation('applications.startApplicationByUuid'),
 		stopApplicationByUuid: operation('applications.stopApplicationByUuid'),
 		restartApplicationByUuid: operation(
 			'applications.restartApplicationByUuid',
 		),
 		moveApplicationByUuid: operation('applications.moveApplicationByUuid'),
+		listStoragesByApplicationUuid: operation(
+			'applications.listStoragesByApplicationUuid',
+		),
+		createStorageByApplicationUuid: operation(
+			'applications.createStorageByApplicationUuid',
+		),
+		updateStorageByApplicationUuid: operation(
+			'applications.updateStorageByApplicationUuid',
+		),
+		deleteStorageByApplicationUuid: operation(
+			'applications.deleteStorageByApplicationUuid',
+		),
 		listTagsByApplicationUuid: operation(
 			'applications.listTagsByApplicationUuid',
 		),
@@ -106,21 +139,61 @@ export const endpoints = {
 		updateScheduledTaskByApplicationUuid: operation(
 			'applications.updateScheduledTaskByApplicationUuid',
 		),
+		listScheduledTaskExecutionsByApplicationUuid: operation(
+			'applications.listScheduledTaskExecutionsByApplicationUuid',
+		),
+		setApplicationStorageBackupSchedule: operation(
+			'applications.setApplicationStorageBackupSchedule',
+		),
+		listApplicationStorageBackupExecutions: operation(
+			'applications.listApplicationStorageBackupExecutions',
+		),
+		runApplicationStorageBackup: operation(
+			'applications.runApplicationStorageBackup',
+		),
 		getApplicationVulnerabilities: operation(
 			'applications.getApplicationVulnerabilities',
 		),
 	},
 	databases: {
-		getDatabaseImport: operation('databases.getDatabaseImport'),
 		listDatabases: operation('databases.listDatabases'),
+		getDatabaseBackupsByUuid: operation('databases.getDatabaseBackupsByUuid'),
+		createDatabaseBackup: operation('databases.createDatabaseBackup'),
 		getDatabaseByUuid: operation('databases.getDatabaseByUuid'),
 		deleteDatabaseByUuid: operation('databases.deleteDatabaseByUuid'),
+		deleteBackupConfigurationByUuid: operation(
+			'databases.deleteBackupConfigurationByUuid',
+		),
+		getDatabaseLogsByUuid: operation('databases.getDatabaseLogsByUuid'),
+		deleteBackupExecutionByUuid: operation(
+			'databases.deleteBackupExecutionByUuid',
+		),
+		listBackupExecutions: operation('databases.listBackupExecutions'),
 		moveDatabaseByUuid: operation('databases.moveDatabaseByUuid'),
 		startDatabaseByUuid: operation('databases.startDatabaseByUuid'),
 		stopDatabaseByUuid: operation('databases.stopDatabaseByUuid'),
 		restartDatabaseByUuid: operation('databases.restartDatabaseByUuid'),
+		listStoragesByDatabaseUuid: operation(
+			'databases.listStoragesByDatabaseUuid',
+		),
+		createStorageByDatabaseUuid: operation(
+			'databases.createStorageByDatabaseUuid',
+		),
+		updateStorageByDatabaseUuid: operation(
+			'databases.updateStorageByDatabaseUuid',
+		),
+		deleteStorageByDatabaseUuid: operation(
+			'databases.deleteStorageByDatabaseUuid',
+		),
 		listTagsByDatabaseUuid: operation('databases.listTagsByDatabaseUuid'),
 		createTagByDatabaseUuid: operation('databases.createTagByDatabaseUuid'),
+		setDatabaseStorageBackupSchedule: operation(
+			'databases.setDatabaseStorageBackupSchedule',
+		),
+		listDatabaseStorageBackupExecutions: operation(
+			'databases.listDatabaseStorageBackupExecutions',
+		),
+		runDatabaseStorageBackup: operation('databases.runDatabaseStorageBackup'),
 		getDatabaseVulnerabilities: operation(
 			'databases.getDatabaseVulnerabilities',
 		),
@@ -142,11 +215,15 @@ export const endpoints = {
 		listServerDestinations: operation('servers.listServerDestinations'),
 		createServerDestination: operation('servers.createServerDestination'),
 		createHetznerServer: operation('servers.createHetznerServer'),
-		listServerRegistries: operation('servers.listServerRegistries'),
-		loginServerRegistry: operation('servers.loginServerRegistry'),
-		checkServerRegistryLogin: operation('servers.checkServerRegistryLogin'),
-		logoutServerRegistry: operation('servers.logoutServerRegistry'),
-		getServerLogDrains: operation('servers.getServerLogDrains'),
+		getServerDockerCleanup: operation('servers.getServerDockerCleanup'),
+		updateServerDockerCleanup: operation('servers.updateServerDockerCleanup'),
+		runServerDockerCleanup: operation('servers.runServerDockerCleanup'),
+		listServerDockerCleanupExecutions: operation(
+			'servers.listServerDockerCleanupExecutions',
+		),
+		getServerProxy: operation('servers.getServerProxy'),
+		updateServerProxy: operation('servers.updateServerProxy'),
+		restartServerProxy: operation('servers.restartServerProxy'),
 		getServerSentinel: operation('servers.getServerSentinel'),
 		listServers: operation('servers.listServers'),
 		createServer: operation('servers.createServer'),
@@ -155,7 +232,10 @@ export const endpoints = {
 		updateServerByUuid: operation('servers.updateServerByUuid'),
 		getResourcesByServerUuid: operation('servers.getResourcesByServerUuid'),
 		getDomainsByServerUuid: operation('servers.getDomainsByServerUuid'),
+		validateServerByUuid: operation('servers.validateServerByUuid'),
+		resetServerHostKeyByUuid: operation('servers.resetServerHostKeyByUuid'),
 	},
+	dns: { listDnsZones: operation('dns.listDnsZones') },
 	services: {
 		getServiceDns: operation('services.getServiceDns'),
 		createServiceDnsRecord: operation('services.createServiceDnsRecord'),
@@ -173,6 +253,9 @@ export const endpoints = {
 		updateScheduledTaskByServiceUuid: operation(
 			'services.updateScheduledTaskByServiceUuid',
 		),
+		listScheduledTaskExecutionsByServiceUuid: operation(
+			'services.listScheduledTaskExecutionsByServiceUuid',
+		),
 		listServiceApplicationsByServiceUuid: operation(
 			'services.listServiceApplicationsByServiceUuid',
 		),
@@ -181,6 +264,12 @@ export const endpoints = {
 		),
 		patchServiceApplicationByServiceAndAppUuid: operation(
 			'services.patchServiceApplicationByServiceAndAppUuid',
+		),
+		getServiceApplicationLogsByServiceAndAppUuid: operation(
+			'services.getServiceApplicationLogsByServiceAndAppUuid',
+		),
+		postServiceApplicationLogsByServiceAndAppUuid: operation(
+			'services.postServiceApplicationLogsByServiceAndAppUuid',
 		),
 		postStartServiceApplicationByServiceAndAppUuid: operation(
 			'services.postStartServiceApplicationByServiceAndAppUuid',
@@ -191,7 +280,6 @@ export const endpoints = {
 		postStopServiceApplicationByServiceAndAppUuid: operation(
 			'services.postStopServiceApplicationByServiceAndAppUuid',
 		),
-		getServiceDatabaseImport: operation('services.getServiceDatabaseImport'),
 		listServiceDatabasesByServiceUuid: operation(
 			'services.listServiceDatabasesByServiceUuid',
 		),
@@ -200,6 +288,9 @@ export const endpoints = {
 		),
 		patchServiceDatabaseByServiceAndDatabaseUuid: operation(
 			'services.patchServiceDatabaseByServiceAndDatabaseUuid',
+		),
+		getServiceDatabaseLogsByServiceAndDatabaseUuid: operation(
+			'services.getServiceDatabaseLogsByServiceAndDatabaseUuid',
 		),
 		startServiceDatabaseByServiceAndDatabaseUuid: operation(
 			'services.startServiceDatabaseByServiceAndDatabaseUuid',
@@ -215,13 +306,44 @@ export const endpoints = {
 		getServiceByUuid: operation('services.getServiceByUuid'),
 		deleteServiceByUuid: operation('services.deleteServiceByUuid'),
 		updateServiceByUuid: operation('services.updateServiceByUuid'),
+		getServiceLogsByUuid: operation('services.getServiceLogsByUuid'),
 		moveServiceByUuid: operation('services.moveServiceByUuid'),
 		startServiceByUuid: operation('services.startServiceByUuid'),
 		stopServiceByUuid: operation('services.stopServiceByUuid'),
 		restartServiceByUuid: operation('services.restartServiceByUuid'),
+		listStoragesByServiceUuid: operation('services.listStoragesByServiceUuid'),
+		createStorageByServiceUuid: operation(
+			'services.createStorageByServiceUuid',
+		),
+		updateStorageByServiceUuid: operation(
+			'services.updateStorageByServiceUuid',
+		),
+		deleteStorageByServiceUuid: operation(
+			'services.deleteStorageByServiceUuid',
+		),
 		listTagsByServiceUuid: operation('services.listTagsByServiceUuid'),
 		createTagByServiceUuid: operation('services.createTagByServiceUuid'),
+		setServiceStorageBackupSchedule: operation(
+			'services.setServiceStorageBackupSchedule',
+		),
+		listServiceStorageBackupExecutions: operation(
+			'services.listServiceStorageBackupExecutions',
+		),
+		runServiceStorageBackup: operation('services.runServiceStorageBackup'),
 		getServiceVulnerabilities: operation('services.getServiceVulnerabilities'),
+	},
+	hetzner: {
+		getHetznerLocations: operation('hetzner.getHetznerLocations'),
+		getHetznerServerTypes: operation('hetzner.getHetznerServerTypes'),
+		getHetznerImages: operation('hetzner.getHetznerImages'),
+		getHetznerSshKeys: operation('hetzner.getHetznerSshKeys'),
+		getHetznerFirewalls: operation('hetzner.getHetznerFirewalls'),
+		getHetznerNetworks: operation('hetzner.getHetznerNetworks'),
+	},
+	disable: { disableApi: operation('disable.disableApi') },
+	mcp: {
+		enableMcp: operation('mcp.enableMcp'),
+		disableMcp: operation('mcp.disableMcp'),
 	},
 	projects: {
 		list: operation('projects.list'),
@@ -229,8 +351,19 @@ export const endpoints = {
 		getProjectByUuid: operation('projects.getProjectByUuid'),
 		deleteProjectByUuid: operation('projects.deleteProjectByUuid'),
 		updateProjectByUuid: operation('projects.updateProjectByUuid'),
+		getEnvironmentByNameOrUuid: operation(
+			'projects.getEnvironmentByNameOrUuid',
+		),
+		getEnvironments: operation('projects.getEnvironments'),
+		createEnvironment: operation('projects.createEnvironment'),
+		deleteEnvironment: operation('projects.deleteEnvironment'),
+		updateEnvironment: operation('projects.updateEnvironment'),
 	},
 	resources: { listResources: operation('resources.listResources') },
+	resourceType: {
+		getSecretManagerSource: operation('resourceType.getSecretManagerSource'),
+		listSecretManagerKeys: operation('resourceType.listSecretManagerKeys'),
+	},
 	tags: {
 		listTags: operation('tags.listTags'),
 		createTag: operation('tags.createTag'),
@@ -246,5 +379,8 @@ export const endpoints = {
 		getTokenTeam: operation('team.getTokenTeam'),
 		updateTokenTeam: operation('team.updateTokenTeam'),
 		getTokenTeamMembers: operation('team.getTokenTeamMembers'),
+	},
+	vulnerabilities: {
+		listVulnerabilities: operation('vulnerabilities.listVulnerabilities'),
 	},
 };

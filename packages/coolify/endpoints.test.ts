@@ -25,7 +25,7 @@ const cases: Case[] = JSON.parse(
 const key = randomBytes(24).toString('hex');
 const plugin = coolify({
 	key,
-	baseUrl: 'https://app.coolify.io/projects',
+	baseUrl: 'https://app.coolify.io/dashboard',
 	permissions: { mode: 'open' },
 });
 const api = createCorsair({ plugins: [plugin] }).coolify.api;
@@ -153,20 +153,110 @@ it('rejects empty reads and removes nested credentials', async () => {
 	const item = Array.isArray(data) ? data[0] : data;
 	if (item && typeof item === 'object')
 		Object.assign(item, {
+			labels: { env: 'prod', token: 'label' },
 			root_password: key,
 			api_key: key,
 			nested: { private_key: key },
 		});
 	mock.mockResolvedValueOnce(reply(data, c.status));
-	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+	const received = JSON.stringify(await call(c.id, c.args));
+	expect(received).not.toContain(key);
+	if (item && typeof item === 'object')
+		expect(received).toContain('"env":"prod"');
+});
+it.each(['http://external.example', 'https://a:b@example.org'])(
+	'rejects unsafe host %s',
+	async (baseUrl) => {
+		const client = createCorsair({ plugins: [coolify({ key, baseUrl })] });
+		await expect(client.coolify.api.projects.list({})).rejects.toThrow();
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
+it('keeps commands, git source and logs while removing credentials', async () => {
+	const c = cases.find((c) => c.id === 'servers.getServerByUuid')!;
+	const data = {
+		uuid: 'server-uuid',
+		git_repository: 'https://example.org/app',
+		build_command: 'npm run build',
+		logs: ['ok'],
+		labels: { env: 'prod' },
+		postgres_conf: key,
+		redis_conf: key,
+		keydb_conf: key,
+		logdrain_custom_config: key,
+	};
+	mock.mockResolvedValueOnce(Response.json(data));
+	expect(await call(c.id, c.args)).toEqual({
+		uuid: 'server-uuid',
+		git_repository: data.git_repository,
+		build_command: data.build_command,
+		logs: data.logs,
+		labels: data.labels,
+	});
 });
 it.each([
-	'http://external.example',
-	'https://a:b@example.org',
-	'https://example.org/?q=1',
-	'https://example.org/#fragment',
-])('rejects unsafe host %s', async (baseUrl) => {
+	[
+		'https://console.example.org/ops/project/abc?panel=one#two',
+		'https://console.example.org/ops/api/v1/projects',
+	],
+	[
+		'console.example.org/ops/',
+		'https://console.example.org/ops/api/v1/projects',
+	],
+	['http://127.0.0.1:8000/dashboard', 'http://127.0.0.1:8000/api/v1/projects'],
+])('keeps the context root for %s', async (baseUrl, expected) => {
+	mock.mockResolvedValueOnce(Response.json([]));
 	const client = createCorsair({ plugins: [coolify({ key, baseUrl })] });
-	await expect(client.coolify.api.projects.list({})).rejects.toThrow();
+	await client.coolify.api.projects.list({});
+	expect(mock.mock.calls[0]![0]).toBe(expected);
+});
+it('combines the stored account key with individual default settings only when allowed', async () => {
+	const saved = randomBytes(16).toString('hex');
+	const keys = {
+		get_api_key: async () => saved,
+		get_base_url: async () => null,
+	};
+	const connect = (selected: boolean) =>
+		plugin.keyBuilder!(
+			{ keys, tenantId: 'default', hasExplicitAccount: selected } as never,
+			'endpoint',
+		);
+	expect(JSON.parse(await connect(false))).toEqual({
+		key: saved,
+		baseUrl: 'https://app.coolify.io/dashboard',
+	});
+	await expect(connect(true)).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
+});
+it('rejects a malformed token without exposing its contents', async () => {
+	const broken = key + '\ninvalid';
+	const e = await Promise.resolve(
+		plugin.keyBuilder!(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				keys: { get_api_key: async () => broken },
+			} as never,
+			'endpoint',
+		),
+	).catch((error: unknown) => error);
+	expect(e).toBeInstanceOf(Error);
+	expect(String(e)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('accepts encoded punctuation in identifiers and rejects traversal', async () => {
+	for (const c of cases) {
+		const id = routes[c.id].path.match(/\{([\w-]+)\}/)?.[1];
+		if (!id || typeof c.args[id] !== 'string') continue;
+		const args = { ...c.args, [id]: 'ref%?#' };
+		if (!endpointSchemas[c.id].input.safeParse(args).success) continue;
+		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		await call(c.id, args);
+		expect(String(mock.mock.calls[0]![0])).toContain('ref%25%3F%23');
+		for (const bad of ['.', '..', 'a\\b', 'a\nb'])
+			await expect(call(c.id, { ...args, [id]: bad })).rejects.toThrow();
+		expect(mock).toHaveBeenCalledTimes(1);
+		return;
+	}
+	throw new Error('Expected an operation with a string identifier');
 });

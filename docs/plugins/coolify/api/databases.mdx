@@ -1,13 +1,120 @@
 ---
 title: "Coolify API: Databases"
 sidebarTitle: "Databases"
-description: "Coolify API reference for Databases: 11 `coolify.api.*` operations with input and output types."
+description: "Coolify API reference for Databases: 23 `coolify.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Coolify API reference](/plugins/coolify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createDatabaseBackup
+
+`databases.createDatabaseBackup`
+
+Create Backup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.createDatabaseBackup({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { frequency: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  frequency: string,
+  enabled?: boolean,
+  save_s3?: boolean,
+  disable_local_backup?: boolean,
+  s3_storage_uuid?: string,
+  s3_storage_uuids?: string[],
+  databases_to_backup?: string,
+  dump_all?: boolean,
+  backup_now?: boolean,
+  database_backup_retention_amount_locally?: number,
+  database_backup_retention_days_locally?: number,
+  database_backup_retention_max_storage_locally?: number,
+  database_backup_retention_amount_s3?: number,
+  database_backup_retention_days_s3?: number,
+  database_backup_retention_max_storage_s3?: number,
+  timeout?: number,
+  missing_backup_notification_days?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## createStorageByDatabaseUuid
+
+`databases.createStorageByDatabaseUuid`
+
+Create Storage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.createStorageByDatabaseUuid({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { type: 'persistent', mount_path: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: persistent | file,
+  name?: string,
+  mount_path: string,
+  content?: string,
+  is_directory?: boolean,
+  fs_path?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
 
 ## createTagByDatabaseUuid
 
@@ -20,7 +127,7 @@ Create Tag.
 ```ts
 await corsair.coolify.api.databases.createTagByDatabaseUuid({
 	uuid: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
+	body: { tag_name: 'stable' },
 });
 ```
 
@@ -64,6 +171,71 @@ await corsair.coolify.api.databases.createTagByDatabaseUuid({
 
 ---
 
+## deleteBackupConfigurationByUuid
+
+`databases.deleteBackupConfigurationByUuid`
+
+Delete backup configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.deleteBackupConfigurationByUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef', scheduled_backup_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `scheduled_backup_uuid` | `string` | Yes | — |
+| `delete_s3` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## deleteBackupExecutionByUuid
+
+`databases.deleteBackupExecutionByUuid`
+
+Delete backup execution.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.deleteBackupExecutionByUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef', scheduled_backup_uuid: '01234567-89ab-4cde-8123-456789abcdef', execution_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `scheduled_backup_uuid` | `string` | Yes | — |
+| `execution_uuid` | `string` | Yes | — |
+| `delete_s3` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
 ## deleteDatabaseByUuid
 
 `databases.deleteDatabaseByUuid`
@@ -95,6 +267,62 @@ await corsair.coolify.api.databases.deleteDatabaseByUuid({ uuid: '01234567-89ab-
 |------|------|----------|-------------|
 | `message` | `string` | Yes | — |
 
+
+
+---
+
+## deleteStorageByDatabaseUuid
+
+`databases.deleteStorageByDatabaseUuid`
+
+Delete Storage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.deleteStorageByDatabaseUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef', storage_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `storage_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## getDatabaseBackupsByUuid
+
+`databases.getDatabaseBackupsByUuid`
+
+Get.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.getDatabaseBackupsByUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output:** `string`
 
 
 ---
@@ -141,6 +369,9 @@ await corsair.coolify.api.databases.getDatabaseByUuid({ uuid: '01234567-89ab-4cd
 | `ports_mappings` | `string \| null` | No | — |
 | `enable_ssl` | `boolean \| null` | No | — |
 | `ssl_mode` | `string \| null` | No | — |
+| `internal_db_url` | `string \| null` | No | — |
+| `external_db_url` | `string \| null` | No | — |
+| `init_scripts` | `object[] \| null` | No | — |
 | `custom_docker_run_options` | `string \| null` | No | — |
 | `is_log_drain_enabled` | `boolean \| null` | No | — |
 | `is_include_timestamps` | `boolean \| null` | No | — |
@@ -220,22 +451,30 @@ await corsair.coolify.api.databases.getDatabaseByUuid({ uuid: '01234567-89ab-4cd
 } | null
 ```
 </Accordion>
+
+<Accordion title="init_scripts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
 </AccordionGroup>
 
 
 
 ---
 
-## getDatabaseImport
+## getDatabaseLogsByUuid
 
-`databases.getDatabaseImport`
+`databases.getDatabaseLogsByUuid`
 
-Get database import status.
+Get database logs.
 
 **Risk:** `read`
 
 ```ts
-await corsair.coolify.api.databases.getDatabaseImport({ uuid: '01234567-89ab-4cde-8123-456789abcdef', activity_id: 1 });
+await corsair.coolify.api.databases.getDatabaseLogsByUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -243,7 +482,10 @@ await corsair.coolify.api.databases.getDatabaseImport({ uuid: '01234567-89ab-4cd
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `uuid` | `string` | Yes | — |
-| `activity_id` | `number` | Yes | — |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `lines` | `number \| all` | No | — |
+| `show_timestamps` | `boolean` | No | — |
 
 
 
@@ -251,13 +493,7 @@ await corsair.coolify.api.databases.getDatabaseImport({ uuid: '01234567-89ab-4cd
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
-| `status` | `string` | Yes | — |
-| `exit_code` | `number \| string \| null` | No | — |
-| `output` | `string \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-| `finished_at` | `string \| null` | No | — |
+| `logs` | `string \| null` | No | — |
 
 
 
@@ -345,6 +581,50 @@ await corsair.coolify.api.databases.getDatabaseVulnerabilities({ uuid: '01234567
 
 ---
 
+## listBackupExecutions
+
+`databases.listBackupExecutions`
+
+List backup executions.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.listBackupExecutions({ uuid: '01234567-89ab-4cde-8123-456789abcdef', scheduled_backup_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `scheduled_backup_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `executions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="executions full type">
+
+```text
+{
+  uuid?: string | null,
+  created_at?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## listDatabases
 
 `databases.listDatabases`
@@ -393,6 +673,9 @@ await corsair.coolify.api.databases.listDatabases({});
   ports_mappings?: string | null,
   enable_ssl?: boolean | null,
   ssl_mode?: string | null,
+  internal_db_url?: string | null,
+  external_db_url?: string | null,
+  init_scripts?: JsonValue[] | null,
   custom_docker_run_options?: string | null,
   is_log_drain_enabled?: boolean | null,
   is_include_timestamps?: boolean | null,
@@ -441,6 +724,94 @@ await corsair.coolify.api.databases.listDatabases({});
 ```
 </Accordion>
 </AccordionGroup>
+
+
+---
+
+## listDatabaseStorageBackupExecutions
+
+`databases.listDatabaseStorageBackupExecutions`
+
+List database storage backup executions.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.listDatabaseStorageBackupExecutions({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	storage_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	page: 1,
+	per_page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `storage_uuid` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `storage_uuid` | `string \| null` | No | — |
+| `message_included` | `boolean \| null` | No | — |
+| `executions` | `object[] \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="executions full type">
+
+```text
+{
+  uuid?: string | null,
+  status?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStoragesByDatabaseUuid
+
+`databases.listStoragesByDatabaseUuid`
+
+List Storages.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.listStoragesByDatabaseUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persistent_storages` | `Record<string, JsonValue>[] \| null` | No | — |
+| `file_storages` | `Record<string, JsonValue>[] \| null` | No | — |
+
 
 
 ---
@@ -562,6 +933,118 @@ await corsair.coolify.api.databases.restartDatabaseByUuid({ uuid: '01234567-89ab
 
 ---
 
+## runDatabaseStorageBackup
+
+`databases.runDatabaseStorageBackup`
+
+Run database storage backup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.runDatabaseStorageBackup({ uuid: '01234567-89ab-4cde-8123-456789abcdef', storage_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `storage_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `uuid` | `string` | Yes | — |
+| `execution_uuid` | `string \| null` | No | — |
+
+
+
+---
+
+## setDatabaseStorageBackupSchedule
+
+`databases.setDatabaseStorageBackupSchedule`
+
+Set database storage backup schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.setDatabaseStorageBackupSchedule({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	storage_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { frequency: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `storage_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  frequency: string,
+  enabled?: boolean,
+  save_s3?: boolean,
+  disable_local_backup?: boolean,
+  stop_during_backup?: boolean,
+  s3_storage_uuid?: string,
+  s3_storage_uuids?: string[],
+  retention_amount_locally?: number,
+  retention_days_locally?: number,
+  retention_max_storage_locally?: number,
+  retention_amount_s3?: number,
+  retention_days_s3?: number,
+  retention_max_storage_s3?: number,
+  timeout?: number,
+  missing_backup_notification_days?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `storage_uuid` | `string \| null` | No | — |
+| `storage_type` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `save_s3` | `boolean \| null` | No | — |
+| `disable_local_backup` | `boolean \| null` | No | — |
+| `stop_during_backup` | `boolean \| null` | No | — |
+| `s3_storage_uuid` | `string \| null` | No | — |
+| `s3_storage_uuids` | `string[] \| null` | No | — |
+| `retention_amount_locally` | `number \| string \| null` | No | — |
+| `retention_days_locally` | `number \| string \| null` | No | — |
+| `retention_max_storage_locally` | `number \| string \| null` | No | — |
+| `retention_amount_s3` | `number \| string \| null` | No | — |
+| `retention_days_s3` | `number \| string \| null` | No | — |
+| `retention_max_storage_s3` | `number \| string \| null` | No | — |
+| `timeout` | `number \| string \| null` | No | — |
+| `missing_backup_notification_days` | `number \| string \| null` | No | — |
+
+
+
+---
+
 ## startDatabaseByUuid
 
 `databases.startDatabaseByUuid`
@@ -619,6 +1102,52 @@ await corsair.coolify.api.databases.stopDatabaseByUuid({ uuid: '01234567-89ab-4c
 |------|------|----------|-------------|
 | `message` | `string` | Yes | — |
 
+
+
+---
+
+## updateStorageByDatabaseUuid
+
+`databases.updateStorageByDatabaseUuid`
+
+Update Storage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.updateStorageByDatabaseUuid({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { type: 'persistent' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  uuid?: string,
+  id?: number,
+  type: persistent | file,
+  is_preview_suffix_enabled?: boolean,
+  name?: string,
+  mount_path?: string,
+  content?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
 
 
 ---

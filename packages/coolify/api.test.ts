@@ -7,7 +7,7 @@ const key = process.env.COOLIFY_API_KEY;
 const baseUrl = process.env.COOLIFY_BASE_URL;
 if (!key || !baseUrl)
 	process.stderr.write(
-		'Skipping Coolify live tests. Set COOLIFY_API_KEY to enable them.\n',
+		'Skipping Coolify live tests. Set COOLIFY_API_KEY and COOLIFY_BASE_URL to enable them.\n',
 	);
 
 (key && baseUrl ? describe : describe.skip)('Coolify live API', () => {

@@ -1,7 +1,7 @@
 ---
 title: "Coolify API: Services"
 sidebarTitle: "Services"
-description: "Coolify API reference for Services: 33 `coolify.api.*` operations with input and output types."
+description: "Coolify API reference for Services: 44 `coolify.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -54,10 +54,11 @@ await corsair.coolify.api.services.createScheduledTaskByServiceUuid({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `uuid` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string` | Yes | — |
 | `enabled` | `boolean \| null` | No | — |
 | `name` | `string \| null` | No | — |
+| `command` | `string \| null` | No | — |
 | `frequency` | `string \| null` | No | — |
 | `container` | `string \| null` | No | — |
 | `timeout` | `number \| string \| null` | No | — |
@@ -196,6 +197,52 @@ await corsair.coolify.api.services.createServiceDnsRecord({
 
 ---
 
+## createStorageByServiceUuid
+
+`services.createStorageByServiceUuid`
+
+Create Storage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.services.createStorageByServiceUuid({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { type: 'persistent', resource_uuid: '01234567-89ab-4cde-8123-456789abcdef', mount_path: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: persistent | file,
+  resource_uuid: string,
+  name?: string,
+  mount_path: string,
+  content?: string,
+  is_directory?: boolean,
+  fs_path?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
 ## createTagByServiceUuid
 
 `services.createTagByServiceUuid`
@@ -207,7 +254,7 @@ Create Tag.
 ```ts
 await corsair.coolify.api.services.createTagByServiceUuid({
 	uuid: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
+	body: { tag_name: 'stable' },
 });
 ```
 
@@ -317,6 +364,37 @@ await corsair.coolify.api.services.deleteServiceByUuid({ uuid: '01234567-89ab-4c
 
 ---
 
+## deleteStorageByServiceUuid
+
+`services.deleteStorageByServiceUuid`
+
+Delete Storage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.services.deleteStorageByServiceUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef', storage_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `storage_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
 ## getServiceApplicationByServiceAndAppUuid
 
 `services.getServiceApplicationByServiceAndAppUuid`
@@ -339,6 +417,40 @@ await corsair.coolify.api.services.getServiceApplicationByServiceAndAppUuid({ uu
 
 
 **Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getServiceApplicationLogsByServiceAndAppUuid
+
+`services.getServiceApplicationLogsByServiceAndAppUuid`
+
+Get service application logs.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.services.getServiceApplicationLogsByServiceAndAppUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef', app_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `app_uuid` | `string` | Yes | — |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `lines` | `number \| all` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `string \| null` | No | — |
+
 
 
 ---
@@ -367,8 +479,8 @@ await corsair.coolify.api.services.getServiceByUuid({ uuid: '01234567-89ab-4cde-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `uuid` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string` | Yes | — |
 | `name` | `string \| null` | No | — |
 | `environment_id` | `number \| string \| null` | No | — |
 | `server_id` | `number \| string \| null` | No | — |
@@ -414,16 +526,16 @@ await corsair.coolify.api.services.getServiceDatabaseByServiceAndDatabaseUuid({ 
 
 ---
 
-## getServiceDatabaseImport
+## getServiceDatabaseLogsByServiceAndDatabaseUuid
 
-`services.getServiceDatabaseImport`
+`services.getServiceDatabaseLogsByServiceAndDatabaseUuid`
 
-Get service database import status.
+Get service database logs.
 
 **Risk:** `read`
 
 ```ts
-await corsair.coolify.api.services.getServiceDatabaseImport({ uuid: '01234567-89ab-4cde-8123-456789abcdef', database_uuid: '01234567-89ab-4cde-8123-456789abcdef', activity_id: 1 });
+await corsair.coolify.api.services.getServiceDatabaseLogsByServiceAndDatabaseUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef', database_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -432,7 +544,9 @@ await corsair.coolify.api.services.getServiceDatabaseImport({ uuid: '01234567-89
 |------|------|----------|-------------|
 | `uuid` | `string` | Yes | — |
 | `database_uuid` | `string` | Yes | — |
-| `activity_id` | `number` | Yes | — |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `lines` | `number \| all` | No | — |
 
 
 
@@ -440,13 +554,7 @@ await corsair.coolify.api.services.getServiceDatabaseImport({ uuid: '01234567-89
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
-| `status` | `string` | Yes | — |
-| `exit_code` | `number \| string \| null` | No | — |
-| `output` | `string \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-| `finished_at` | `string \| null` | No | — |
+| `logs` | `string \| null` | No | — |
 
 
 
@@ -489,6 +597,41 @@ await corsair.coolify.api.services.getServiceDns({ uuid: '01234567-89ab-4cde-812
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## getServiceLogsByUuid
+
+`services.getServiceLogsByUuid`
+
+Get service logs.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.services.getServiceLogsByUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef', sub_service_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `sub_service_name` | `string` | Yes | — |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `lines` | `number \| all` | No | — |
+| `show_timestamps` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `string \| null` | No | — |
 
 
 
@@ -576,6 +719,51 @@ await corsair.coolify.api.services.getServiceVulnerabilities({ uuid: '01234567-8
 
 ---
 
+## listScheduledTaskExecutionsByServiceUuid
+
+`services.listScheduledTaskExecutionsByServiceUuid`
+
+List Executions.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.services.listScheduledTaskExecutionsByServiceUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef', task_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `task_uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  status?: string | null,
+  message?: string | null,
+  retry_count?: number | string | null,
+  duration?: number | string | null,
+  started_at?: string | null,
+  finished_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## listScheduledTasksByServiceUuid
 
 `services.listScheduledTasksByServiceUuid`
@@ -607,6 +795,7 @@ await corsair.coolify.api.services.listScheduledTasksByServiceUuid({ uuid: '0123
   uuid?: string | null,
   enabled?: boolean | null,
   name?: string | null,
+  command?: string | null,
   frequency?: string | null,
   container?: string | null,
   timeout?: number | string | null,
@@ -716,6 +905,94 @@ await corsair.coolify.api.services.listServices({});
 ```
 </Accordion>
 </AccordionGroup>
+
+
+---
+
+## listServiceStorageBackupExecutions
+
+`services.listServiceStorageBackupExecutions`
+
+List service storage backup executions.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.services.listServiceStorageBackupExecutions({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	storage_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	page: 1,
+	per_page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `storage_uuid` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `storage_uuid` | `string \| null` | No | — |
+| `message_included` | `boolean \| null` | No | — |
+| `executions` | `object[] \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="executions full type">
+
+```text
+{
+  uuid?: string | null,
+  status?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStoragesByServiceUuid
+
+`services.listStoragesByServiceUuid`
+
+List Storages.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.services.listStoragesByServiceUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persistent_storages` | `Record<string, JsonValue>[] \| null` | No | — |
+| `file_storages` | `Record<string, JsonValue>[] \| null` | No | — |
+
 
 
 ---
@@ -938,6 +1215,40 @@ await corsair.coolify.api.services.postRestartServiceApplicationByServiceAndAppU
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `message` | `string` | Yes | — |
+
+
+
+---
+
+## postServiceApplicationLogsByServiceAndAppUuid
+
+`services.postServiceApplicationLogsByServiceAndAppUuid`
+
+Get service application logs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.services.postServiceApplicationLogsByServiceAndAppUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef', app_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `app_uuid` | `string` | Yes | — |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `lines` | `number \| all` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `string \| null` | No | — |
 
 
 
@@ -1166,6 +1477,118 @@ await corsair.coolify.api.services.restartServiceDatabaseByServiceAndDatabaseUui
 
 ---
 
+## runServiceStorageBackup
+
+`services.runServiceStorageBackup`
+
+Run service storage backup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.services.runServiceStorageBackup({ uuid: '01234567-89ab-4cde-8123-456789abcdef', storage_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `storage_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `uuid` | `string` | Yes | — |
+| `execution_uuid` | `string \| null` | No | — |
+
+
+
+---
+
+## setServiceStorageBackupSchedule
+
+`services.setServiceStorageBackupSchedule`
+
+Set service storage backup schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.services.setServiceStorageBackupSchedule({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	storage_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { frequency: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `storage_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  frequency: string,
+  enabled?: boolean,
+  save_s3?: boolean,
+  disable_local_backup?: boolean,
+  stop_during_backup?: boolean,
+  s3_storage_uuid?: string,
+  s3_storage_uuids?: string[],
+  retention_amount_locally?: number,
+  retention_days_locally?: number,
+  retention_max_storage_locally?: number,
+  retention_amount_s3?: number,
+  retention_days_s3?: number,
+  retention_max_storage_s3?: number,
+  timeout?: number,
+  missing_backup_notification_days?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `storage_uuid` | `string \| null` | No | — |
+| `storage_type` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `save_s3` | `boolean \| null` | No | — |
+| `disable_local_backup` | `boolean \| null` | No | — |
+| `stop_during_backup` | `boolean \| null` | No | — |
+| `s3_storage_uuid` | `string \| null` | No | — |
+| `s3_storage_uuids` | `string[] \| null` | No | — |
+| `retention_amount_locally` | `number \| string \| null` | No | — |
+| `retention_days_locally` | `number \| string \| null` | No | — |
+| `retention_max_storage_locally` | `number \| string \| null` | No | — |
+| `retention_amount_s3` | `number \| string \| null` | No | — |
+| `retention_days_s3` | `number \| string \| null` | No | — |
+| `retention_max_storage_s3` | `number \| string \| null` | No | — |
+| `timeout` | `number \| string \| null` | No | — |
+| `missing_backup_notification_days` | `number \| string \| null` | No | — |
+
+
+
+---
+
 ## startServiceByUuid
 
 `services.startServiceByUuid`
@@ -1338,10 +1761,11 @@ await corsair.coolify.api.services.updateScheduledTaskByServiceUuid({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `uuid` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string` | Yes | — |
 | `enabled` | `boolean \| null` | No | — |
 | `name` | `string \| null` | No | — |
+| `command` | `string \| null` | No | — |
 | `frequency` | `string \| null` | No | — |
 | `container` | `string \| null` | No | — |
 | `timeout` | `number \| string \| null` | No | — |
@@ -1410,6 +1834,52 @@ await corsair.coolify.api.services.updateServiceByUuid({
 | `uuid` | `string` | Yes | — |
 | `domains` | `string[] \| null` | No | — |
 
+
+
+---
+
+## updateStorageByServiceUuid
+
+`services.updateStorageByServiceUuid`
+
+Update Storage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.services.updateStorageByServiceUuid({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { type: 'persistent' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  uuid?: string,
+  id?: number,
+  type: persistent | file,
+  is_preview_suffix_enabled?: boolean,
+  name?: string,
+  mount_path?: string,
+  content?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
 
 
 ---
