@@ -161,6 +161,27 @@ export const endpoints = {
 			'products.deleteSkuWebsitesWebsiteId',
 		),
 	},
+	addresses: { deleteAddressId: operation('addresses.deleteAddressId') },
+	attributeMetadata: {
+		getCustomer: operation('attributeMetadata.getCustomer'),
+		getCustomerAttributeAttributeCode: operation(
+			'attributeMetadata.getCustomerAttributeAttributeCode',
+		),
+		getCustomerCustom: operation('attributeMetadata.getCustomerCustom'),
+		getCustomerFormFormCode: operation(
+			'attributeMetadata.getCustomerFormFormCode',
+		),
+		getCustomerAddress: operation('attributeMetadata.getCustomerAddress'),
+		getCustomerAddressAttributeAttributeCode: operation(
+			'attributeMetadata.getCustomerAddressAttributeAttributeCode',
+		),
+		getCustomerAddressCustom: operation(
+			'attributeMetadata.getCustomerAddressCustom',
+		),
+		getCustomerAddressFormFormCode: operation(
+			'attributeMetadata.getCustomerAddressFormFormCode',
+		),
+	},
 	bundleProducts: {
 		postOptionsAdd: operation('bundleProducts.postOptionsAdd'),
 		getOptionsTypes: operation('bundleProducts.getOptionsTypes'),
@@ -176,6 +197,41 @@ export const endpoints = {
 		deleteSkuOptionsOptionIdChildrenChildSku: operation(
 			'bundleProducts.deleteSkuOptionsOptionIdChildrenChildSku',
 		),
+	},
+	carts: {
+		postAll: operation('carts.postAll'),
+		getSearch: operation('carts.getSearch'),
+		getCartId: operation('carts.getCartId'),
+		putCartId: operation('carts.putCartId'),
+		postCartIdBalanceApply: operation('carts.postCartIdBalanceApply'),
+		deleteCartIdBalanceUnapply: operation('carts.deleteCartIdBalanceUnapply'),
+		getCartIdBillingaddress: operation('carts.getCartIdBillingaddress'),
+		postCartIdBillingaddress: operation('carts.postCartIdBillingaddress'),
+		getCartIdCoupons: operation('carts.getCartIdCoupons'),
+		deleteCartIdCoupons: operation('carts.deleteCartIdCoupons'),
+		putCartIdCouponsCouponCode: operation('carts.putCartIdCouponsCouponCode'),
+		postCartIdEstimateshippingmethods: operation(
+			'carts.postCartIdEstimateshippingmethods',
+		),
+		postCartIdEstimateshippingmethodsbyaddressid: operation(
+			'carts.postCartIdEstimateshippingmethodsbyaddressid',
+		),
+		getCartIdGiftmessage: operation('carts.getCartIdGiftmessage'),
+		postCartIdGiftmessage: operation('carts.postCartIdGiftmessage'),
+		getCartIdGiftmessageItemId: operation('carts.getCartIdGiftmessageItemId'),
+		postCartIdGiftmessageItemId: operation('carts.postCartIdGiftmessageItemId'),
+		getCartIdItems: operation('carts.getCartIdItems'),
+		putCartIdItemsItemId: operation('carts.putCartIdItemsItemId'),
+		deleteCartIdItemsItemId: operation('carts.deleteCartIdItemsItemId'),
+		putCartIdOrder: operation('carts.putCartIdOrder'),
+		postCartIdShippinginformation: operation(
+			'carts.postCartIdShippinginformation',
+		),
+		getCartIdShippingmethods: operation('carts.getCartIdShippingmethods'),
+		getCartIdTotals: operation('carts.getCartIdTotals'),
+		postCartIdTotalsinformation: operation('carts.postCartIdTotalsinformation'),
+		postQuoteIdItems: operation('carts.postQuoteIdItems'),
+		getGetV2CartsCartIdCoupons: operation('carts.getGetV2CartsCartIdCoupons'),
 	},
 	categories: {
 		postAll: operation('categories.postAll'),
@@ -213,6 +269,35 @@ export const endpoints = {
 		getPageId: operation('cmsPage.getPageId'),
 		deletePageId: operation('cmsPage.deletePageId'),
 	},
+	company: {
+		getAll: operation('company.getAll'),
+		postAll: operation('company.postAll'),
+		putAssignRoles: operation('company.putAssignRoles'),
+		getRelations: operation('company.getRelations'),
+		getRole: operation('company.getRole'),
+		postRole: operation('company.postRole'),
+		putRoleId: operation('company.putRoleId'),
+		getRoleRoleId: operation('company.getRoleRoleId'),
+		deleteRoleRoleId: operation('company.deleteRoleRoleId'),
+		getRoleRoleIdUsers: operation('company.getRoleRoleIdUsers'),
+		getCompanyId: operation('company.getCompanyId'),
+		deleteCompanyId: operation('company.deleteCompanyId'),
+		putCompanyId: operation('company.putCompanyId'),
+	},
+	companyCredits: {
+		getAll: operation('companyCredits.getAll'),
+		getCompanyCompanyId: operation('companyCredits.getCompanyCompanyId'),
+		getHistory: operation('companyCredits.getHistory'),
+		putHistoryHistoryId: operation('companyCredits.putHistoryHistoryId'),
+		getCreditId: operation('companyCredits.getCreditId'),
+		postCreditIdDecreaseBalance: operation(
+			'companyCredits.postCreditIdDecreaseBalance',
+		),
+		postCreditIdIncreaseBalance: operation(
+			'companyCredits.postCreditIdIncreaseBalance',
+		),
+		putId: operation('companyCredits.putId'),
+	},
 	configurableProducts: {
 		putVariation: operation('configurableProducts.putVariation'),
 		postSkuChild: operation('configurableProducts.postSkuChild'),
@@ -238,17 +323,80 @@ export const endpoints = {
 	},
 	creditmemo: {
 		postAll: operation('creditmemo.postAll'),
+		postRefund: operation('creditmemo.postRefund'),
 		putId: operation('creditmemo.putId'),
 		getId: operation('creditmemo.getId'),
 		getIdComments: operation('creditmemo.getIdComments'),
 		postIdComments: operation('creditmemo.postIdComments'),
 	},
 	creditmemos: { getAll: operation('creditmemos.getAll') },
+	customerGroups: {
+		postAll: operation('customerGroups.postAll'),
+		getDefault: operation('customerGroups.getDefault'),
+		putDefaultId: operation('customerGroups.putDefaultId'),
+		getDefaultStoreId: operation('customerGroups.getDefaultStoreId'),
+		getSearch: operation('customerGroups.getSearch'),
+		getId: operation('customerGroups.getId'),
+		putId: operation('customerGroups.putId'),
+		deleteId: operation('customerGroups.deleteId'),
+		getIdPermissions: operation('customerGroups.getIdPermissions'),
+	},
+	customers: {
+		postAll: operation('customers.postAll'),
+		postActivate: operation('customers.postActivate'),
+		getAddressesAddressId: operation('customers.getAddressesAddressId'),
+		getCompanies: operation('customers.getCompanies'),
+		postConfirm: operation('customers.postConfirm'),
+		getSearch: operation('customers.getSearch'),
+		putValidate: operation('customers.putValidate'),
+		getCustomerId: operation('customers.getCustomerId'),
+		putCustomerId: operation('customers.putCustomerId'),
+		deleteCustomerId: operation('customers.deleteCustomerId'),
+		getCustomerIdBalanceWebsiteId: operation(
+			'customers.getCustomerIdBalanceWebsiteId',
+		),
+		getCustomerIdBillingAddress: operation(
+			'customers.getCustomerIdBillingAddress',
+		),
+		postCustomerIdCarts: operation('customers.postCustomerIdCarts'),
+		getCustomerIdCompanies: operation('customers.getCustomerIdCompanies'),
+		getCustomerIdCompaniesCompanyId: operation(
+			'customers.getCustomerIdCompaniesCompanyId',
+		),
+		getCustomerIdConfirm: operation('customers.getCustomerIdConfirm'),
+		getCustomerIdPermissionsReadonly: operation(
+			'customers.getCustomerIdPermissionsReadonly',
+		),
+		getCustomerIdShippingAddress: operation(
+			'customers.getCustomerIdShippingAddress',
+		),
+	},
 	directory: {
 		getCountries: operation('directory.getCountries'),
 		getCountriesCountryId: operation('directory.getCountriesCountryId'),
 		getCurrency: operation('directory.getCurrency'),
 	},
+	eav: {
+		postAttributesets: operation('eav.postAttributesets'),
+		getAttributesetsList: operation('eav.getAttributesetsList'),
+		getAttributesetsAttributeSetId: operation(
+			'eav.getAttributesetsAttributeSetId',
+		),
+		deleteAttributesetsAttributeSetId: operation(
+			'eav.deleteAttributesetsAttributeSetId',
+		),
+		putAttributesetsAttributeSetId: operation(
+			'eav.putAttributesetsAttributeSetId',
+		),
+	},
+	giftWrappings: {
+		postAll: operation('giftWrappings.postAll'),
+		getAll: operation('giftWrappings.getAll'),
+		getId: operation('giftWrappings.getId'),
+		deleteId: operation('giftWrappings.deleteId'),
+		putWrappingId: operation('giftWrappings.putWrappingId'),
+	},
+	hierarchy: { getId: operation('hierarchy.getId') },
 	inventory: {
 		getAreproductsalableforrequestedqty: operation(
 			'inventory.getAreproductsalableforrequestedqty',
@@ -312,6 +460,7 @@ export const endpoints = {
 		getStocksStockId: operation('inventory.getStocksStockId'),
 		putStocksStockId: operation('inventory.putStocksStockId'),
 	},
+	invoice: { postInvoiceIdRefund: operation('invoice.postInvoiceIdRefund') },
 	invoices: {
 		getAll: operation('invoices.getAll'),
 		postAll: operation('invoices.postAll'),
@@ -321,11 +470,62 @@ export const endpoints = {
 		getIdComments: operation('invoices.getIdComments'),
 		postIdVoid: operation('invoices.postIdVoid'),
 	},
+	negotiableCarts: {
+		getCartIdBillingaddress: operation(
+			'negotiableCarts.getCartIdBillingaddress',
+		),
+		postCartIdBillingaddress: operation(
+			'negotiableCarts.postCartIdBillingaddress',
+		),
+		deleteCartIdCoupons: operation('negotiableCarts.deleteCartIdCoupons'),
+		putCartIdCouponsCouponCode: operation(
+			'negotiableCarts.putCartIdCouponsCouponCode',
+		),
+		postCartIdEstimateshippingmethods: operation(
+			'negotiableCarts.postCartIdEstimateshippingmethods',
+		),
+		postCartIdEstimateshippingmethodsbyaddressid: operation(
+			'negotiableCarts.postCartIdEstimateshippingmethodsbyaddressid',
+		),
+		postCartIdShippinginformation: operation(
+			'negotiableCarts.postCartIdShippinginformation',
+		),
+		getCartIdTotals: operation('negotiableCarts.getCartIdTotals'),
+	},
+	negotiableQuote: {
+		getAttachmentContent: operation('negotiableQuote.getAttachmentContent'),
+		postDecline: operation('negotiableQuote.postDecline'),
+		postDraft: operation('negotiableQuote.postDraft'),
+		postPricesUpdated: operation('negotiableQuote.postPricesUpdated'),
+		postRequest: operation('negotiableQuote.postRequest'),
+		postSubmitToCustomer: operation('negotiableQuote.postSubmitToCustomer'),
+		postNegotiableQuoteIdDuplicate: operation(
+			'negotiableQuote.postNegotiableQuoteIdDuplicate',
+		),
+		getQuoteIdComments: operation('negotiableQuote.getQuoteIdComments'),
+		putQuoteIdShippingMethod: operation(
+			'negotiableQuote.putQuoteIdShippingMethod',
+		),
+	},
+	negotiableQuoteTemplate: {
+		getAll: operation('negotiableQuoteTemplate.getAll'),
+		postDraft: operation('negotiableQuoteTemplate.postDraft'),
+		postGenerateQuote: operation('negotiableQuoteTemplate.postGenerateQuote'),
+		getReferenceDocumentLink: operation(
+			'negotiableQuoteTemplate.getReferenceDocumentLink',
+		),
+		getReferenceDocumentLinkLinkId: operation(
+			'negotiableQuoteTemplate.getReferenceDocumentLinkLinkId',
+		),
+		postRequest: operation('negotiableQuoteTemplate.postRequest'),
+		getTemplateId: operation('negotiableQuoteTemplate.getTemplateId'),
+	},
 	order: {
 		postNotifyordersarereadyforpickup: operation(
 			'order.postNotifyordersarereadyforpickup',
 		),
 		postOrderIdInvoice: operation('order.postOrderIdInvoice'),
+		postOrderIdRefund: operation('order.postOrderIdRefund'),
 		postOrderIdShip: operation('order.postOrderIdShip'),
 	},
 	orders: {
@@ -342,6 +542,22 @@ export const endpoints = {
 		getIdStatuses: operation('orders.getIdStatuses'),
 		postIdUnhold: operation('orders.postIdUnhold'),
 		putParentId: operation('orders.putParentId'),
+	},
+	productsRenderInfo: { getAll: operation('productsRenderInfo.getAll') },
+	purchaseOrderCarts: {
+		postCartIdBillingaddress: operation(
+			'purchaseOrderCarts.postCartIdBillingaddress',
+		),
+		postCartIdEstimateshippingmethods: operation(
+			'purchaseOrderCarts.postCartIdEstimateshippingmethods',
+		),
+		postCartIdEstimateshippingmethodsbyaddressid: operation(
+			'purchaseOrderCarts.postCartIdEstimateshippingmethodsbyaddressid',
+		),
+		getCartIdTotals: operation('purchaseOrderCarts.getCartIdTotals'),
+	},
+	requisitionLists: {
+		postRequisitionLists: operation('requisitionLists.postRequisitionLists'),
 	},
 	returns: {
 		postAll: operation('returns.postAll'),
@@ -370,6 +586,31 @@ export const endpoints = {
 		getRuleId: operation('salesRules.getRuleId'),
 		putRuleId: operation('salesRules.putRuleId'),
 		deleteRuleId: operation('salesRules.deleteRuleId'),
+	},
+	search: { getAll: operation('search.getAll') },
+	sharedCatalog: {
+		postAll: operation('sharedCatalog.postAll'),
+		getAll: operation('sharedCatalog.getAll'),
+		putId: operation('sharedCatalog.putId'),
+		postIdAssignCategories: operation('sharedCatalog.postIdAssignCategories'),
+		postIdAssignProducts: operation('sharedCatalog.postIdAssignProducts'),
+		getIdCategories: operation('sharedCatalog.getIdCategories'),
+		getIdProducts: operation('sharedCatalog.getIdProducts'),
+		postIdUnassignCategories: operation(
+			'sharedCatalog.postIdUnassignCategories',
+		),
+		postIdUnassignProducts: operation('sharedCatalog.postIdUnassignProducts'),
+		getSharedCatalogId: operation('sharedCatalog.getSharedCatalogId'),
+		deleteSharedCatalogId: operation('sharedCatalog.deleteSharedCatalogId'),
+		postSharedCatalogIdAssignCompanies: operation(
+			'sharedCatalog.postSharedCatalogIdAssignCompanies',
+		),
+		getSharedCatalogIdCompanies: operation(
+			'sharedCatalog.getSharedCatalogIdCompanies',
+		),
+		postSharedCatalogIdUnassignCompanies: operation(
+			'sharedCatalog.postSharedCatalogIdUnassignCompanies',
+		),
 	},
 	shipment: {
 		postAll: operation('shipment.postAll'),
@@ -412,5 +653,14 @@ export const endpoints = {
 		getSearch: operation('taxRules.getSearch'),
 		deleteRuleId: operation('taxRules.deleteRuleId'),
 		getRuleId: operation('taxRules.getRuleId'),
+	},
+	team: {
+		getAll: operation('team.getAll'),
+		getTeamId: operation('team.getTeamId'),
+		putTeamId: operation('team.putTeamId'),
+	},
+	transactions: {
+		getAll: operation('transactions.getAll'),
+		getId: operation('transactions.getId'),
 	},
 };
