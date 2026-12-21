@@ -12,8 +12,9 @@ export class UnbounceDeletionReceiptError extends Error {
 	}
 }
 
-// A successful POST may return a usable polling handle even if other fields fail validation.
-// Never follow a provider-supplied URL. Extract only an ID from the exact page route.
+// Only a missing ID can be recovered from the exact page location. A present
+// ID must be valid and agree with that location, even if other fields are bad.
+// Never follow a provider-supplied URL.
 const partialReceipt = z.object({
 	id: id.optional(),
 	page_id: id.nullish(),

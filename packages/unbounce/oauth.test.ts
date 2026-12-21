@@ -255,6 +255,31 @@ it('recovers a polling handle from incomplete receipts without resubmitting', as
 	}
 });
 
+it('refuses a malformed deletion ID even when the location identifies the original page', async () => {
+	const { account, cleanup } = await connect();
+	try {
+		const { page_id: pageId, metadata } = examples['deletions.create'];
+		const wire = mock();
+		const invalid = [null, 7, '', '../123'];
+		for (const id of invalid) {
+			wire.mockResolvedValueOnce(
+				Response.json({ id, metadata, page_id: pageId, status: 'pending' }),
+			);
+			await expect(
+				account.api.deletions.create({ pageId, lead_ids: ['lead-7'] }),
+			).rejects.toMatchObject({
+				name: 'UnbounceDeletionReceiptError',
+				poll: undefined,
+			});
+		}
+		expect(wire.mock.calls.map(([, init]) => init?.method)).toEqual(
+			invalid.map(() => 'POST'),
+		);
+	} finally {
+		cleanup();
+	}
+});
+
 it('never replays lost deletion requests or suggests an unsafe polling handle', async () => {
 	const { account, cleanup } = await connect();
 	try {
