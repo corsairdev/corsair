@@ -1,0 +1,2435 @@
+---
+title: "LINE API reference"
+sidebarTitle: "API"
+description: "API reference for the LINE plugin in Corsair: every `line.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Bot
+
+### closeCoupon
+
+`bot.closeCoupon`
+
+Close coupon.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.bot.closeCoupon({ couponId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `couponId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### createCoupon
+
+`bot.createCoupon`
+
+Create a new coupon. Define coupon details such as type, title, and validity period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.bot.createCoupon({
+	body: {
+		acquisitionCondition: { type: 'sample' },
+		maxUseCountPerTicket: 1,
+		startTimestamp: 1,
+		title: 'sample',
+		visibility: 'UNLISTED',
+		timezone: 'ETC_GMT_MINUS_12',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  acquisitionCondition: {
+    type: string
+  },
+  barcodeImageUrl?: string,
+  couponCode?: string,
+  description?: string,
+  endTimestamp?: number,
+  acquireEndTimestamp?: number,
+  expirationDay?: number,
+  imageUrl?: string,
+  maxUseCountPerTicket: number,
+  startTimestamp: number,
+  title: string,
+  usageCondition?: string,
+  reward?: {
+    type: string
+  },
+  visibility: UNLISTED | PUBLIC,
+  timezone: ETC_GMT_MINUS_12 | ETC_GMT_MINUS_11 | PACIFIC_HONOLULU | AMERICA_ANCHORAGE | AMERICA_LOS_ANGELES | AMERICA_PHOENIX | AMERICA_CHICAGO | AMERICA_NEW_YORK | AMERICA_CARACAS | AMERICA_SANTIAGO | AMERICA_ST_JOHNS | AMERICA_SAO_PAULO | ETC_GMT_MINUS_2 | ATLANTIC_CAPE_VERDE | EUROPE_LONDON | EUROPE_PARIS | EUROPE_ISTANBUL | EUROPE_MOSCOW | ASIA_TEHRAN | ASIA_TBILISI | ASIA_KABUL | ASIA_TASHKENT | ASIA_COLOMBO | ASIA_KATHMANDU | ASIA_ALMATY | ASIA_RANGOON | ASIA_BANGKOK | ASIA_TAIPEI | ASIA_TOKYO | AUSTRALIA_DARWIN | AUSTRALIA_SYDNEY | ASIA_VLADIVOSTOK | ETC_GMT_PLUS_12 | PACIFIC_TONGATAPU
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `couponId` | `string` | Yes | — |
+
+
+
+---
+
+### getBotInfo
+
+`bot.getBotInfo`
+
+Get bot info.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getBotInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `basicId` | `string` | Yes | — |
+| `premiumId` | `string \| null` | No | — |
+| `displayName` | `string` | Yes | — |
+| `pictureUrl` | `string \| null` | No | — |
+| `chatMode` | `string` | Yes | — |
+| `markAsReadMode` | `string` | Yes | — |
+
+
+
+---
+
+### getCouponDetail
+
+`bot.getCouponDetail`
+
+Get coupon detail.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getCouponDetail({ couponId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `couponId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acquisitionCondition` | `object \| null` | No | — |
+| `barcodeImageUrl` | `string \| null` | No | — |
+| `couponCode` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `endTimestamp` | `string \| number \| null` | No | — |
+| `acquireEndTimestamp` | `string \| number \| null` | No | — |
+| `expirationDay` | `string \| number \| null` | No | — |
+| `imageUrl` | `string \| null` | No | — |
+| `maxAcquireCount` | `string \| number \| null` | No | — |
+| `maxUseCountPerTicket` | `string \| number \| null` | No | — |
+| `maxTicketPerUser` | `string \| number \| null` | No | — |
+| `startTimestamp` | `string \| number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `usageCondition` | `string \| null` | No | — |
+| `reward` | `object \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `couponId` | `string \| null` | No | — |
+| `createdTimestamp` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acquisitionCondition full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reward full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFollowers
+
+`bot.getFollowers`
+
+Get a list of users who added your LINE Official Account as a friend.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getFollowers({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+
+
+---
+
+### getGroupMemberCount
+
+`bot.getGroupMemberCount`
+
+Get number of users in a group chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getGroupMemberCount({ groupId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string \| number` | Yes | — |
+
+
+
+---
+
+### getGroupMemberProfile
+
+`bot.getGroupMemberProfile`
+
+Get group chat member profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getGroupMemberProfile({ groupId: '123456789', userId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `pictureUrl` | `string \| null` | No | — |
+
+
+
+---
+
+### getGroupMembersIds
+
+`bot.getGroupMembersIds`
+
+Get group chat member user IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getGroupMembersIds({ groupId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `start` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberIds` | `string[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+
+
+---
+
+### getGroupSummary
+
+`bot.getGroupSummary`
+
+Get group chat summary.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getGroupSummary({ groupId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `groupName` | `string` | Yes | — |
+| `pictureUrl` | `string \| null` | No | — |
+
+
+
+---
+
+### getJoinedMembershipUsers
+
+`bot.getJoinedMembershipUsers`
+
+Get a list of user IDs who joined the membership.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getJoinedMembershipUsers({ limit: 1, membershipId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `membershipId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+
+
+---
+
+### getMembershipList
+
+`bot.getMembershipList`
+
+Get a list of memberships.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getMembershipList({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberships` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="memberships full type">
+
+```text
+{
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMembershipSubscription
+
+`bot.getMembershipSubscription`
+
+Get a user's membership subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getMembershipSubscription({ userId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getProfile
+
+`bot.getProfile`
+
+Get profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getProfile({ userId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `pictureUrl` | `string \| null` | No | — |
+| `statusMessage` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+
+
+
+---
+
+### getRoomMemberCount
+
+`bot.getRoomMemberCount`
+
+Get number of users in a multi-person chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getRoomMemberCount({ roomId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string \| number` | Yes | — |
+
+
+
+---
+
+### getRoomMemberProfile
+
+`bot.getRoomMemberProfile`
+
+Get multi-person chat member profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getRoomMemberProfile({ roomId: '123456789', userId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `pictureUrl` | `string \| null` | No | — |
+
+
+
+---
+
+### getRoomMembersIds
+
+`bot.getRoomMembersIds`
+
+Get multi-person chat member user IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getRoomMembersIds({ roomId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | — |
+| `start` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberIds` | `string[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+
+
+---
+
+### getWebhookEndpoint
+
+`bot.getWebhookEndpoint`
+
+Get webhook endpoint information.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getWebhookEndpoint({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `string` | Yes | — |
+| `active` | `boolean` | Yes | — |
+
+
+
+---
+
+### leaveGroup
+
+`bot.leaveGroup`
+
+Leave group chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.bot.leaveGroup({ groupId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### leaveRoom
+
+`bot.leaveRoom`
+
+Leave multi-person chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.bot.leaveRoom({ roomId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### listCoupon
+
+`bot.listCoupon`
+
+Get a paginated list of coupons.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.listCoupon({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(DRAFT \| RUNNING \| CLOSED)[]` | No | — |
+| `start` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### markMessagesAsReadByToken
+
+`bot.markMessagesAsReadByToken`
+
+Mark messages from users as read by token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.bot.markMessagesAsReadByToken({
+	body: { markAsReadToken: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  markAsReadToken: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### richMenuBatch
+
+`bot.richMenuBatch`
+
+You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.bot.richMenuBatch({
+	body: {
+		operations: [{ type: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  operations: {
+    type: string
+  }[],
+  resumeRequestKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### setWebhookEndpoint
+
+`bot.setWebhookEndpoint`
+
+Set webhook endpoint URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.bot.setWebhookEndpoint({
+	body: { endpoint: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  endpoint: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### showLoadingAnimation
+
+`bot.showLoadingAnimation`
+
+Display a loading animation in one-on-one chats between users and LINE Official Accounts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.bot.showLoadingAnimation({
+	body: { chatId: '123456789' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  chatId: string,
+  loadingSeconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### testWebhookEndpoint
+
+`bot.testWebhookEndpoint`
+
+Test webhook endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.bot.testWebhookEndpoint({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  endpoint?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `timestamp` | `string` | Yes | — |
+| `statusCode` | `string \| number` | Yes | — |
+| `reason` | `string` | Yes | — |
+| `detail` | `string` | Yes | — |
+
+
+
+---
+
+## Menus
+
+### cancelDefaultRichMenu
+
+`menus.cancelDefaultRichMenu`
+
+Cancel default rich menu.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.cancelDefaultRichMenu({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+### createRichMenu
+
+`menus.createRichMenu`
+
+Create rich menu.
+
+**Risk:** `write`
+
+```ts
+await corsair.line.api.menus.createRichMenu({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  size?: {
+    width?: number,
+    height?: number
+  },
+  selected?: boolean,
+  name?: string,
+  chatBarText?: string,
+  areas?: {
+    bounds?: Record<string, JsonValue>,
+    action?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuId` | `string` | Yes | — |
+
+
+
+---
+
+### createRichMenuAlias
+
+`menus.createRichMenuAlias`
+
+Create rich menu alias.
+
+**Risk:** `write`
+
+```ts
+await corsair.line.api.menus.createRichMenuAlias({
+	body: { richMenuAliasId: '123456789', richMenuId: '123456789' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  richMenuAliasId: string,
+  richMenuId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### deleteRichMenu
+
+`menus.deleteRichMenu`
+
+Deletes a rich menu.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.deleteRichMenu({ richMenuId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### deleteRichMenuAlias
+
+`menus.deleteRichMenuAlias`
+
+Delete rich menu alias.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.deleteRichMenuAlias({ richMenuAliasId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuAliasId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### getDefaultRichMenuId
+
+`menus.getDefaultRichMenuId`
+
+Gets the ID of the default rich menu set with the Messaging API.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getDefaultRichMenuId({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuId` | `string` | Yes | — |
+
+
+
+---
+
+### getRichMenu
+
+`menus.getRichMenu`
+
+Gets a rich menu via a rich menu ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getRichMenu({ richMenuId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuId` | `string` | Yes | — |
+| `size` | `object` | Yes | — |
+| `selected` | `boolean` | Yes | — |
+| `name` | `string` | Yes | — |
+| `chatBarText` | `string` | Yes | — |
+| `areas` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="size full type">
+
+```text
+{
+  width?: string | number | null,
+  height?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="areas full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getRichMenuAlias
+
+`menus.getRichMenuAlias`
+
+Get rich menu alias information.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getRichMenuAlias({ richMenuAliasId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuAliasId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuAliasId` | `string` | Yes | — |
+| `richMenuId` | `string` | Yes | — |
+
+
+
+---
+
+### getRichMenuAliasList
+
+`menus.getRichMenuAliasList`
+
+Get list of rich menu alias.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getRichMenuAliasList({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aliases` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="aliases full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getRichMenuBatchProgress
+
+`menus.getRichMenuBatchProgress`
+
+Get the status of Replace or unlink a linked rich menus in batches.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getRichMenuBatchProgress({ requestId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phase` | `string` | Yes | — |
+| `acceptedTime` | `string` | Yes | — |
+| `completedTime` | `string \| null` | No | — |
+
+
+
+---
+
+### getRichMenuIdOfUser
+
+`menus.getRichMenuIdOfUser`
+
+Get rich menu ID of user.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getRichMenuIdOfUser({ userId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuId` | `string` | Yes | — |
+
+
+
+---
+
+### getRichMenuList
+
+`menus.getRichMenuList`
+
+Get rich menu list.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getRichMenuList({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richmenus` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="richmenus full type">
+
+```text
+{
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### linkRichMenuIdToUser
+
+`menus.linkRichMenuIdToUser`
+
+Link rich menu to user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.linkRichMenuIdToUser({ userId: '123456789', richMenuId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `richMenuId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### linkRichMenuIdToUsers
+
+`menus.linkRichMenuIdToUsers`
+
+Link rich menu to multiple users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.linkRichMenuIdToUsers({
+	body: {
+		richMenuId: '123456789',
+		userIds: ['123456789'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  richMenuId: string,
+  userIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### setDefaultRichMenu
+
+`menus.setDefaultRichMenu`
+
+Set default rich menu.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.setDefaultRichMenu({ richMenuId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unlinkRichMenuIdFromUser
+
+`menus.unlinkRichMenuIdFromUser`
+
+Unlink rich menu from user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.unlinkRichMenuIdFromUser({ userId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unlinkRichMenuIdFromUsers
+
+`menus.unlinkRichMenuIdFromUsers`
+
+Unlink rich menus from multiple users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.unlinkRichMenuIdFromUsers({
+	body: {
+		userIds: ['123456789'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  userIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### updateRichMenuAlias
+
+`menus.updateRichMenuAlias`
+
+Update rich menu alias.
+
+**Risk:** `write`
+
+```ts
+await corsair.line.api.menus.updateRichMenuAlias({
+	richMenuAliasId: '123456789',
+	body: { richMenuId: '123456789' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuAliasId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  richMenuId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### validateRichMenuBatchRequest
+
+`menus.validateRichMenuBatchRequest`
+
+Validate a request body of the Replace or unlink the linked rich menus in batches endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.validateRichMenuBatchRequest({
+	body: {
+		operations: [{ type: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  operations: {
+    type: string
+  }[],
+  resumeRequestKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### validateRichMenuObject
+
+`menus.validateRichMenuObject`
+
+Validate rich menu object.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.validateRichMenuObject({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  size?: {
+    width?: number,
+    height?: number
+  },
+  selected?: boolean,
+  name?: string,
+  chatBarText?: string,
+  areas?: {
+    bounds?: Record<string, JsonValue>,
+    action?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Messages
+
+### broadcast
+
+`messages.broadcast`
+
+Sends a message to multiple users at any time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.messages.broadcast({
+	body: {
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[],
+  notificationDisabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### getAggregationUnitNameList
+
+`messages.getAggregationUnitNameList`
+
+Get name list of units used this month.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getAggregationUnitNameList({ limit: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | — |
+| `start` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customAggregationUnits` | `string[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+
+
+---
+
+### getAggregationUnitUsage
+
+`messages.getAggregationUnitUsage`
+
+Get number of units used this month.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getAggregationUnitUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numOfCustomAggregationUnits` | `string \| number` | Yes | — |
+
+
+
+---
+
+### getMessageQuota
+
+`messages.getMessageQuota`
+
+Gets the target limit for sending messages in the current month. The total number of the free messages and the additional messages is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getMessageQuota({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `value` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### getMessageQuotaConsumption
+
+`messages.getMessageQuotaConsumption`
+
+Gets the number of messages sent in the current month.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getMessageQuotaConsumption({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalUsage` | `string \| number` | Yes | — |
+
+
+
+---
+
+### getNarrowcastProgress
+
+`messages.getNarrowcastProgress`
+
+Gets the status of a narrowcast message.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getNarrowcastProgress({ requestId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phase` | `string` | Yes | — |
+| `successCount` | `string \| number \| null` | No | — |
+| `failureCount` | `string \| number \| null` | No | — |
+| `targetCount` | `string \| number \| null` | No | — |
+| `failedDescription` | `string \| null` | No | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `acceptedTime` | `string` | Yes | — |
+| `completedTime` | `string \| null` | No | — |
+
+
+
+---
+
+### getNumberOfSentBroadcastMessages
+
+`messages.getNumberOfSentBroadcastMessages`
+
+Get number of sent broadcast messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getNumberOfSentBroadcastMessages({ date: '20261201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `success` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### getNumberOfSentMulticastMessages
+
+`messages.getNumberOfSentMulticastMessages`
+
+Get number of sent multicast messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getNumberOfSentMulticastMessages({ date: '20261201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `success` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### getNumberOfSentPushMessages
+
+`messages.getNumberOfSentPushMessages`
+
+Get number of sent push messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getNumberOfSentPushMessages({ date: '20261201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `success` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### getNumberOfSentReplyMessages
+
+`messages.getNumberOfSentReplyMessages`
+
+Get number of sent reply messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getNumberOfSentReplyMessages({ date: '20261201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `success` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### markMessagesAsRead
+
+`messages.markMessagesAsRead`
+
+Mark messages from users as read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.messages.markMessagesAsRead({
+	body: {
+		chat: { userId: '123456789' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  chat: {
+    userId: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### multicast
+
+`messages.multicast`
+
+An API that efficiently sends the same message to multiple user IDs. You can't send messages to group chats or multi-person chats.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.messages.multicast({
+	body: {
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+		to: ['U0123456789abcdef0123456789abcdef'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[],
+  to: string[],
+  notificationDisabled?: boolean,
+  customAggregationUnits?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### narrowcast
+
+`messages.narrowcast`
+
+Send narrowcast message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.messages.narrowcast({
+	body: {
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[],
+  recipient?: {
+    type?: string
+  },
+  filter?: {
+    demographic?: {
+      type?: string
+    }
+  },
+  limit?: {
+    max?: number,
+    upToRemainingQuota?: boolean,
+    forbidPartialDelivery?: boolean
+  },
+  notificationDisabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### pushMessage
+
+`messages.pushMessage`
+
+Sends a message to a user, group chat, or multi-person chat at any time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.messages.pushMessage({
+	body: {
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+		to: 'U0123456789abcdef0123456789abcdef',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string,
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[],
+  notificationDisabled?: boolean,
+  customAggregationUnits?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sentMessages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sentMessages full type">
+
+```text
+{
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replyMessage
+
+`messages.replyMessage`
+
+Send reply message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.messages.replyMessage({
+	body: {
+		replyToken: 'sample',
+		messages: [{ type: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  replyToken: string,
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[],
+  notificationDisabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sentMessages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sentMessages full type">
+
+```text
+{
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### validateBroadcast
+
+`messages.validateBroadcast`
+
+Validate message objects of a broadcast message.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.validateBroadcast({
+	body: {
+		messages: [{ type: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### validateMulticast
+
+`messages.validateMulticast`
+
+Validate message objects of a multicast message.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.validateMulticast({
+	body: {
+		messages: [{ type: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### validateNarrowcast
+
+`messages.validateNarrowcast`
+
+Validate message objects of a narrowcast message.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.validateNarrowcast({
+	body: {
+		messages: [{ type: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### validatePush
+
+`messages.validatePush`
+
+Validate message objects of a push message.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.validatePush({
+	body: {
+		messages: [{ type: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### validateReply
+
+`messages.validateReply`
+
+Validate message objects of a reply message.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.validateReply({
+	body: {
+		messages: [{ type: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
