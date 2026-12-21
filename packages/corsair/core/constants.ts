@@ -855,6 +855,7 @@ export const BaseProviders = [
 	'leiga',
 	'lemlist',
 	'lemonsqueezy',
+	'leonardo',
 	'letta',
 	'lever',
 	'lexoffice',
@@ -2530,6 +2531,7 @@ export const ProviderDisplayNames = {
 	leiga: 'Leiga',
 	lemlist: 'Lemlist',
 	lemonsqueezy: 'Lemon Squeezy',
+	leonardo: 'Leonardo.Ai',
 	letta: 'Letta',
 	lever: 'Lever',
 	lexoffice: 'Lexoffice',
@@ -4212,6 +4214,7 @@ export type AllProviders =
 	| 'leiga'
 	| 'lemlist'
 	| 'lemonsqueezy'
+	| 'leonardo'
 	| 'letta'
 	| 'lever'
 	| 'lexoffice'
