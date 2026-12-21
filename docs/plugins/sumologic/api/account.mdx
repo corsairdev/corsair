@@ -1,13 +1,129 @@
 ---
 title: "Sumo Logic API: Account"
 sidebarTitle: "Account"
-description: "Sumo Logic API reference for Account: 6 `sumologic.api.*` operations with input and output types."
+description: "Sumo Logic API reference for Account: 13 `sumologic.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Sumo Logic API reference](/plugins/sumologic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createSubdomain
+
+`account.createSubdomain`
+
+Create account subdomain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.account.createSubdomain({
+	body: { subdomain: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subdomain: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `modifiedBy` | `string \| null` | No | — |
+| `subdomain` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteSubdomain
+
+`account.deleteSubdomain`
+
+Delete the configured subdomain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.account.deleteSubdomain({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+## exportUsageReport
+
+`account.exportUsageReport`
+
+Export credits usage details as CSV.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.account.exportUsageReport({
+	body: { startDate: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string,
+  groupBy?: string,
+  reportType?: string,
+  includeDeploymentCharge?: boolean,
+  productType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | — |
+
+
+
+---
 
 ## getAccountOwner
 
@@ -183,6 +299,79 @@ await corsair.sumologic.api.account.getUsageForecast({});
 
 ---
 
+## provisionGranularUsageDashboard
+
+`account.provisionGranularUsageDashboard`
+
+Provision or re-provision the GUV dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.account.provisionGranularUsageDashboard({
+	body: {
+		tagFilters: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tagFilters?: Record<string, JsonValue>,
+  tierFilter?: string,
+  breakdownBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## recoverSubdomains
+
+`account.recoverSubdomains`
+
+Recover subdomains for a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.account.recoverSubdomains({ email: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
 ## status
 
 `account.status`
@@ -211,6 +400,110 @@ await corsair.sumologic.api.account.status({});
 | `totalCredits` | `number \| string \| null` | No | — |
 | `logModel` | `string \| null` | No | — |
 | `isSubscriptionV2` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateGranularUsageConfig
+
+`account.updateGranularUsageConfig`
+
+Update GUV attribution configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.account.updateGranularUsageConfig({
+	body: { enabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  customTags?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `dashboardId` | `string \| null` | No | — |
+| `templateVersion` | `number \| string \| null` | No | — |
+| `standardTags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `customTags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `lookupTableId` | `string \| null` | No | — |
+| `lookupKeyField` | `string \| null` | No | — |
+| `lookupColumns` | `string[] \| null` | No | — |
+| `breakdownByOptions` | `string[] \| null` | No | — |
+| `enabledAt` | `string \| null` | No | — |
+| `tagFilters` | `Record<string, JsonValue> \| null` | No | — |
+| `tierFilter` | `string \| null` | No | — |
+| `breakdownBy` | `string \| null` | No | — |
+
+
+
+---
+
+## updateSubdomain
+
+`account.updateSubdomain`
+
+Update account subdomain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.account.updateSubdomain({
+	body: { subdomain: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subdomain: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `modifiedBy` | `string \| null` | No | — |
+| `subdomain` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
 
 
 

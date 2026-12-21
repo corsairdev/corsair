@@ -1,13 +1,143 @@
 ---
 title: "Sumo Logic API: Lookup Tables"
 sidebarTitle: "Lookup Tables"
-description: "Sumo Logic API reference for Lookup Tables: 2 `sumologic.api.*` operations with input and output types."
+description: "Sumo Logic API reference for Lookup Tables: 8 `sumologic.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Sumo Logic API reference](/plugins/sumologic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createTable
+
+`lookupTables.createTable`
+
+Create a lookup table.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.lookupTables.createTable({
+	body: {
+		description: 'sample',
+		fields: [{}],
+		primaryKeys: ['sample'],
+		name: 'sample',
+		parentFolderId: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string,
+  fields: Record<string, JsonValue>[],
+  primaryKeys: string[],
+  ttl?: number,
+  sizeLimitAction?: string,
+  name: string,
+  parentFolderId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `modifiedBy` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `contentPath` | `string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `columns` | `string[][] \| null` | No | — |
+| `tableType` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteTable
+
+`lookupTables.deleteTable`
+
+Delete a lookup table.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.lookupTables.deleteTable({ id: '0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteTableRow
+
+`lookupTables.deleteTableRow`
+
+Delete a lookup table row.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.lookupTables.deleteTableRow({
+	id: '0000000000000001',
+	body: {
+		primaryKey: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  primaryKey: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
 
 ## lookupTableById
 
@@ -109,6 +239,133 @@ await corsair.sumologic.api.lookupTables.requestJobStatus({ jobId: 'sample' });
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+## truncateTable
+
+`lookupTables.truncateTable`
+
+Empty a lookup table.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.lookupTables.truncateTable({ id: '0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## updateTable
+
+`lookupTables.updateTable`
+
+Edit a lookup table.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.lookupTables.updateTable({
+	id: '0000000000000001',
+	body: { ttl: 1, description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ttl: number,
+  description: string,
+  sizeLimitAction?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `modifiedBy` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `contentPath` | `string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `columns` | `string[][] \| null` | No | — |
+| `tableType` | `string \| null` | No | — |
+
+
+
+---
+
+## updateTableRow
+
+`lookupTables.updateTableRow`
+
+Insert or Update a lookup table row.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.lookupTables.updateTableRow({
+	id: '0000000000000001',
+	body: {
+		row: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  row: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
 
 
 ---
