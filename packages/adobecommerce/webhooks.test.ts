@@ -8,13 +8,26 @@ const { publicKey, privateKey } = generateKeyPairSync('rsa', {
 	modulusLength: 2048,
 });
 const secret = publicKey.export({ type: 'spki', format: 'pem' }).toString();
-const plugin = adobecommerce({ webhookSecret: secret });
+const before = jest.fn((ctx, args) => ({ ctx, args }));
+const after = jest.fn();
+const plugin = adobecommerce({
+	webhookSecret: secret,
+	webhookHooks: {
+		events: Object.fromEntries(
+			Object.values(events).map((v) => [v.split('.')[1]!, { before, after }]),
+		),
+	},
+});
 const contract = plugin.webhookContract!;
 const client = createCorsair({ plugins: [plugin] });
 it.each(Object.entries(events))(
 	'verifies %s and dispatches %s without customer content',
 	async (event, action) => {
-		const rawBody = JSON.stringify({ type: event, data: 'sensitive' });
+		const rawBody = JSON.stringify({
+			type: event,
+			entity_id: 42,
+			data: 'sensitive',
+		});
 		const headers = {
 			'x-adobe-commerce-webhook-signature': createSign('SHA256')
 				.update(Buffer.from(rawBody).toString('base64'))
@@ -32,8 +45,15 @@ it.each(Object.entries(events))(
 		).toBe(false);
 		expect(await contract.verify(req, 'bad pem')).toBe(false);
 		expect(contract.eventName(req)).toBe(action);
+		before.mockClear();
+		after.mockClear();
 		const result = await processWebhook(client, headers, rawBody);
 		expect(result).toMatchObject({ action, response: { success: true } });
-		expect(JSON.stringify(result.response)).not.toContain('sensitive');
+		expect(after).toHaveBeenCalledTimes(1);
+		expect(before.mock.calls[0]?.[1].rawBody).toBeUndefined();
+		const delivered = after.mock.calls[0]?.[1].data;
+		expect(delivered).toEqual(before.mock.calls[0]?.[1].payload);
+		expect(delivered).toMatchObject({ resourceId: '42' });
+		expect(JSON.stringify(delivered)).not.toContain('sensitive');
 	},
 );

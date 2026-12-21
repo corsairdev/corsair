@@ -12,12 +12,27 @@ import type {
 } from '../index';
 export const events = { notification: 'events.notification' } as const;
 type Event = keyof typeof events;
-const eventSchema = z.object({ event_type: z.literal('notification') });
+const eventSchema = z.object({
+	event_type: z.literal('notification'),
+	resourceId: z
+		.string()
+		.regex(/^[a-zA-Z0-9_-]{1,128}$/)
+		.optional(),
+	eventId: z
+		.string()
+		.regex(/^[a-zA-Z0-9_-]{1,128}$/)
+		.optional(),
+});
 function parse(body: unknown) {
 	try {
 		const data = typeof body === 'string' ? JSON.parse(body) : body;
 		if (data && typeof data === 'object' && !Array.isArray(data))
-			return eventSchema.parse({ event_type: 'notification' });
+			return eventSchema.parse({
+				event_type: 'notification',
+				eventId: data.event_id,
+				resourceId:
+					data.entity_id !== undefined ? String(data.entity_id) : undefined,
+			});
 	} catch {
 		return undefined;
 	}
@@ -112,14 +127,20 @@ export function protectHooks(hooks: Hooks): Hooks {
 						action,
 						{
 							...hook,
-							before(ctx: AdobeCommerceContext, request: WebhookRequest) {
+							async before(ctx: AdobeCommerceContext, request: WebhookRequest) {
 								if (request.hubVerified === true || verify(request, ctx.key)) {
 									const payload = parse(request.rawBody ?? request.payload);
 									if (
 										payload &&
 										events[payload.event_type] === group + '.' + action
-									)
-										return before(ctx, { ...request, payload });
+									) {
+										const next = await before(ctx, {
+											headers: request.headers,
+											query: request.query,
+											payload,
+										});
+										return { ...next, args: request };
+									}
 								}
 								return { ctx, args: request, continue: true };
 							},

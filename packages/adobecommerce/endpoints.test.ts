@@ -56,7 +56,10 @@ const mock = jest
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
 function reply(data: unknown, status: number) {
-	return new Response(status === 204 ? null : JSON.stringify(data), { status });
+	return new Response(
+		status === 204 || data === null ? null : JSON.stringify(data),
+		{ status },
+	);
 }
 it('has an independent transport case for every operation', () => {
 	expect(cases.map((c) => c.id).sort()).toEqual(
@@ -148,8 +151,6 @@ it('rejects empty success bodies', async () => {
 it.each([
 	'http://shop.example.org',
 	'https://user@shop.example.org',
-	'https://shop.example.org/?q=foo',
-	'https://shop.example.org/#x',
 	'file:///tmp/test',
 ])('refuses unsafe server %s', async (baseUrl) => {
 	const account = createCorsair({
@@ -160,6 +161,51 @@ it.each([
 	).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
+it('keeps vendor content and customer map keys while removing credential fields', async () => {
+	const c = cases.find((x) => x.id === 'products.list')!;
+	const content = {
+		description: 'sample',
+		request_body: 'request',
+		headers: { title: 'test' },
+		metadata: {
+			token: 'label',
+			'reset-password': 'notify',
+			secret: 'preference',
+		},
+		flags: { password_hash: true },
+	};
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), ...content, password_hash: key }, 200),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject(content);
+	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('encodes punctuation in a single resource ID', async () => {
+	const c = cases.find(
+		(x) => x.id === 'attributeMetadata.getCustomerAttributeAttributeCode',
+	)!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, attributeCode: 'part%?#' });
+	expect(String(mock.mock.calls[0]?.[0])).toContain('part%25%3F%23');
+});
+it.each(['/shop', '/shop/rest/default/V1?tab=1#section'])(
+	'preserves the context of a pasted browser address',
+	async (path) => {
+		const c = cases[0]!;
+		mock.mockResolvedValueOnce(reply(c.response, 200));
+		const account = createCorsair({
+			plugins: [
+				adobecommerce({ key, baseUrl: 'https://shop.example.org' + path }),
+			],
+		}).adobecommerce;
+		await account.api.products.list({ 'searchCriteria[pageSize]': 1 });
+		expect(String(mock.mock.calls[0]?.[0])).toContain(
+			'https://shop.example.org/shop/',
+		);
+		expect(String(mock.mock.calls[0]?.[0])).not.toMatch(/tab=|#section/);
+	},
+);
 it('runs the Connect read with a temporary stored account', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
@@ -179,4 +225,16 @@ it('runs the Connect read with a temporary stored account', async () => {
 	} finally {
 		cleanup();
 	}
+});
+it('rejects a malformed credential without echoing it', async () => {
+	const bad = key + '\ninvalid';
+	const account = createCorsair({
+		plugins: [adobecommerce({ key: bad, baseUrl })],
+	}).adobecommerce;
+	const error = await account.api.products
+		.list({ 'searchCriteria[pageSize]': 1 })
+		.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });
