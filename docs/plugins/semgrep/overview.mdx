@@ -1,18 +1,18 @@
 ---
 title: "Semgrep plugin"
 sidebarTitle: "Overview"
-description: "Read your Semgrep deployments, projects, policies, dependencies and existing scan history."
+description: "Review and triage Semgrep findings, manage projects, tags, policies and teams, and track scans and tickets."
 ---
 
 Use **Semgrep** through Corsair: one client, typed API calls.
 
-Create a token with Web API access in Settings → Tokens. Call deployments.list to find the numeric ID and slug. Use the slug for project lookups and the ID for policy and scan history. Search requests read existing results. Use the cursor from the response to request another page.
+Create a token with Web API access in Settings → Tokens. Call deployments.list to find the numeric ID and slug. Use the slug for project lookups and the ID for policy and scan history. Search requests read existing results. Use the cursor from the response to request another page. Use findings.listFindings with issue_type for Code or Supply Chain. Secret findings include status and location only. Bulk triage can change every matching finding. Verify your filters before approving. Policy, permissions and reporting calls use the v2 beta API. Project names accept owner/repo.
 
 See the [Semgrep API reference](https://docs.semgrep.dev/api-reference/v1/).
 
 **What you get:**
 
-- 12 typed API operations
+- 60 typed API operations
 
 ## Setup
 
@@ -107,6 +107,20 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.semgrep.api.deployments.list({});
+```
+
+
+**`policies.applyDetectionPolicy`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.semgrep.api.policies.applyDetectionPolicy({
+	deploymentId: 120,
+	product: 'example',
+	body: {
+		bundle: {},
+	},
+});
 ```
 
 

@@ -1,0 +1,217 @@
+---
+title: "Semgrep API: Ticketing"
+sidebarTitle: "Ticketing"
+description: "Semgrep API reference for Ticketing: 4 `semgrep.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Semgrep API reference](/plugins/semgrep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTicket
+
+`ticketing.createTicket`
+
+Create Jira tickets
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semgrep.api.ticketing.createTicket({
+	deploymentSlug: 'example',
+	body: { issue_type: 'sast' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentSlug` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  autotriage_verdict?: true_positive | false_positive,
+  categories?: string[],
+  component_tags?: string[],
+  confidence?: low | medium | high,
+  dependencies?: string[],
+  epss_probability?: (low | medium | high | none)[],
+  exposures?: (reachable | always_reachable | conditionally_reachable | unpinned_dependency | unreachable | unknown)[],
+  group_issues?: boolean,
+  include_historical?: boolean,
+  issue_ids?: string[],
+  issue_type: sast | sca | secrets,
+  jira_project_id?: string,
+  limit?: number,
+  policies?: string[],
+  policy_mode?: (monitor | comment | block)[],
+  pro_only?: boolean,
+  project_tags?: string[],
+  ref?: string,
+  repos?: string[],
+  repository_visibility?: (public | private | unknown)[],
+  rules?: string[],
+  ruleset?: string[],
+  secret_types?: string[],
+  severities?: (low | medium | high | critical)[],
+  since?: string,
+  status?: open | fixed | ignored | reviewing | fixing | provisionally_ignored,
+  transitivities?: (direct | transitive | unknown)[],
+  triage_reasons?: (acceptable_risk | false_positive | no_time | no_triage_reason | duplicate)[],
+  validation_state?: (confirmed_valid | confirmed_invalid | validation_error | no_validator)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failed` | `Record<string, any>[] \| null` | No | — |
+| `skipped` | `Record<string, any>[] \| null` | No | — |
+| `succeeded` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## deleteTicket
+
+`ticketing.deleteTicket`
+
+Unlink a Jira ticket
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semgrep.api.ticketing.deleteTicket({ deploymentId: 120, externalTicketId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `externalTicketId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueIds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## linkTicket
+
+`ticketing.linkTicket`
+
+Link an existing ticket to findings
+
+**Risk:** `write`
+
+```ts
+await corsair.semgrep.api.ticketing.linkTicket({
+	deploymentId: 120,
+	body: {
+		issue_ids: ['example'],
+		ticket_url: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  issue_ids: string[],
+  ticket_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_slug` | `string \| null` | No | — |
+| `linked_issue_ids` | `string[] \| null` | No | — |
+| `replaced_issue_ids` | `string[] \| null` | No | — |
+| `ticket_id` | `number \| string \| null` | No | — |
+| `ticket_url` | `string \| null` | No | — |
+
+
+
+---
+
+## unlinkTicket
+
+`ticketing.unlinkTicket`
+
+Unlink a ticket from findings
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semgrep.api.ticketing.unlinkTicket({
+	deploymentId: 120,
+	body: {
+		issue_ids: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  issue_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unlinked_issue_ids` | `string[] \| null` | No | — |
+
+
+
+---
+

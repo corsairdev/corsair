@@ -51,10 +51,20 @@ export const endpoints = {
 	projects: {
 		getProject: operation('projects.getProject'),
 		listProjects: operation('projects.listProjects'),
+		addProjectTags: operation('projects.addProjectTags'),
+		deleteProjectTags: operation('projects.deleteProjectTags'),
+		deleteProject: operation('projects.deleteProject'),
+		updateProject: operation('projects.updateProject'),
+		toggleProjectManagedScan: operation('projects.toggleProjectManagedScan'),
+		bulkArchiveProjects: operation('projects.bulkArchiveProjects'),
+		archiveProject: operation('projects.archiveProject'),
 	},
 	scans: {
 		getScan: operation('scans.getScan'),
 		searchScans: operation('scans.searchScans'),
+		listScans: operation('scans.listScans'),
+		retryScans: operation('scans.retryScans'),
+		getScanV2: operation('scans.getScanV2'),
 	},
 	supplyChain: {
 		listDependencies: operation('supplyChain.listDependencies'),
@@ -64,11 +74,77 @@ export const endpoints = {
 		listRepositoriesForDependencies: operation(
 			'supplyChain.listRepositoriesForDependencies',
 		),
+		createSbomExport: operation('supplyChain.createSbomExport'),
+		getSbomExport: operation('supplyChain.getSbomExport'),
 	},
 	teams: {
 		checkRbacStatus: operation('teams.checkRbacStatus'),
 		getDeploymentTeam: operation('teams.getDeploymentTeam'),
 		listTeamUsers: operation('teams.listTeamUsers'),
 		listTeamRepos: operation('teams.listTeamRepos'),
+		createDeploymentTeam: operation('teams.createDeploymentTeam'),
+		listDeploymentTeams: operation('teams.listDeploymentTeams'),
+		deleteDeploymentTeam: operation('teams.deleteDeploymentTeam'),
+		updateDeploymentTeam: operation('teams.updateDeploymentTeam'),
+	},
+	findings: { listFindings: operation('findings.listFindings') },
+	secrets: { listSecretsPath: operation('secrets.listSecretsPath') },
+	ticketing: {
+		createTicket: operation('ticketing.createTicket'),
+		linkTicket: operation('ticketing.linkTicket'),
+		deleteTicket: operation('ticketing.deleteTicket'),
+		unlinkTicket: operation('ticketing.unlinkTicket'),
+	},
+	triage: { bulkTriage: operation('triage.bulkTriage') },
+	policies: {
+		getDetectionPolicySummary: operation('policies.getDetectionPolicySummary'),
+		getDetectionPolicy: operation('policies.getDetectionPolicy'),
+		applyDetectionPolicy: operation('policies.applyDetectionPolicy'),
+		dryRunDetectionPolicy: operation('policies.dryRunDetectionPolicy'),
+		getRemediationPolicies: operation('policies.getRemediationPolicies'),
+		applyRemediationPolicies: operation('policies.applyRemediationPolicies'),
+		dryRunRemediationPolicies: operation('policies.dryRunRemediationPolicies'),
+		getVocab: operation('policies.getVocab'),
+	},
+	reports: {
+		getReportFindings: operation('reports.getReportFindings'),
+		getFindingsActivityReport: operation('reports.getFindingsActivityReport'),
+		getBacklogByProductReport: operation('reports.getBacklogByProductReport'),
+		getBacklogByRuleReport: operation('reports.getBacklogByRuleReport'),
+		getBacklogBySeverityReport: operation('reports.getBacklogBySeverityReport'),
+		getFindingsByProjectAndProductReport: operation(
+			'reports.getFindingsByProjectAndProductReport',
+		),
+		getFindingsByProjectAndSeverityReport: operation(
+			'reports.getFindingsByProjectAndSeverityReport',
+		),
+		getFindingsFunnelReport: operation('reports.getFindingsFunnelReport'),
+		getGuardrailsActivityReport: operation(
+			'reports.getGuardrailsActivityReport',
+		),
+		getGuardrailsAdoptionReport: operation(
+			'reports.getGuardrailsAdoptionReport',
+		),
+		getMalwareFirewallBlockedMalDepsByAdvisoryReport: operation(
+			'reports.getMalwareFirewallBlockedMalDepsByAdvisoryReport',
+		),
+		getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystemReport: operation(
+			'reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystemReport',
+		),
+		getMalwareFirewallBlockedMalDepsByEcosystemReport: operation(
+			'reports.getMalwareFirewallBlockedMalDepsByEcosystemReport',
+		),
+		getMalwareFirewallScanActivityReport: operation(
+			'reports.getMalwareFirewallScanActivityReport',
+		),
+		getMalwareFirewallSummaryReport: operation(
+			'reports.getMalwareFirewallSummaryReport',
+		),
+		getMedianOpenAgeByProductReport: operation(
+			'reports.getMedianOpenAgeByProductReport',
+		),
+		getMedianOpenAgeBySeverityReport: operation(
+			'reports.getMedianOpenAgeBySeverityReport',
+		),
 	},
 };

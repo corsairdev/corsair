@@ -36,7 +36,7 @@ async function read(response: Response) {
 // Responses can include credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|webhook_url|secret_key|environment_api_key|.*(?:secret|password|private[_-]?key|access[_-]?token|api[_-]?key|recovery[_-]?codes?|session[_-]?token|refresh[_-]?token|credentials|auth[_-]?headers?)|env|environment_variables|snippet|source_code|code_snippet|server_key|token_key)$/i;
+	/^(?:api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|webhook_url|secret_key|environment_api_key|.*(?:secret|password|private[_-]?key|access[_-]?token|api[_-]?key|recovery[_-]?codes?|session[_-]?token|refresh[_-]?token|credentials|auth[_-]?headers?)|env|environment_variables|snippet|source_code|code_snippet|raw_value|matched_text|secret_value|matched_secret|server_key|token_key)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
@@ -59,17 +59,7 @@ export async function send(
 	const fields = { ...args };
 	const target = path.replace(/\{(\w+)\}/g, (_, name: string) => {
 		const value = fields[name];
-		// Project names may include a repository owner and nested groups.
 		if (name === 'projectName' && typeof value === 'string') {
-			for (const part of value.split('/')) {
-				if (
-					!part ||
-					part === '.' ||
-					part === '..' ||
-					/[\\?#%\u0000-\u001f]/.test(part)
-				)
-					throw new Error('Invalid Semgrep project');
-			}
 			delete fields[name];
 			return encodeURIComponent(value);
 		}

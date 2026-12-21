@@ -12,20 +12,30 @@ const numeric = z.union([
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
 
+const identifier = z.union([pathId, z.number().int().nonnegative()]);
+const repositoryPath = z
+	.string()
+	.trim()
+	.max(512)
+	.refine((v) => v.split('/').every((part) => pathId.safeParse(part).success));
+
 export const semgrepEndpointInputSchemas = {
 	'deployments.list': z.strictObject({}),
 	'projects.getProject': z.strictObject({
 		deploymentSlug: pathId,
-		projectName: z.string().trim().min(1).max(512),
+		projectName: repositoryPath,
 	}),
 	'projects.listProjects': z.strictObject({
 		deploymentSlug: pathId,
 		page: z.number().optional(),
 		page_size: z.number().optional(),
 	}),
-	'scans.getScan': z.strictObject({ deploymentId: pathId, scanId: pathId }),
+	'scans.getScan': z.strictObject({
+		deploymentId: identifier,
+		scanId: identifier,
+	}),
 	'scans.searchScans': z.strictObject({
-		deploymentId: pathId,
+		deploymentId: identifier,
 		body: z.strictObject({
 			branch: z.string().min(1).optional(),
 			cursor: z.string().min(1).optional(),
@@ -64,7 +74,7 @@ export const semgrepEndpointInputSchemas = {
 		}),
 	}),
 	'supplyChain.listDependencies': z.strictObject({
-		deploymentId: pathId,
+		deploymentId: identifier,
 		body: z.strictObject({
 			cursor: z.string().min(1).optional(),
 			dependencyFilter: z
@@ -126,8 +136,8 @@ export const semgrepEndpointInputSchemas = {
 		}),
 	}),
 	'supplyChain.listLockfilesForDependencies': z.strictObject({
-		deploymentId: pathId,
-		repositoryId: pathId,
+		deploymentId: identifier,
+		repositoryId: identifier,
 		body: z.strictObject({
 			cursor: z.string().min(1).optional(),
 			dependencyFilter: z
@@ -189,7 +199,7 @@ export const semgrepEndpointInputSchemas = {
 		}),
 	}),
 	'supplyChain.listRepositoriesForDependencies': z.strictObject({
-		deploymentId: pathId,
+		deploymentId: identifier,
 		body: z.strictObject({
 			cursor: z.number().optional(),
 			dependencyFilter: z
@@ -266,6 +276,2234 @@ export const semgrepEndpointInputSchemas = {
 		teamId: z.number().int(),
 		limit: z.number().int().optional(),
 		cursor: z.string().min(1).optional(),
+	}),
+	'findings.listFindings': z.strictObject({
+		deploymentSlug: pathId,
+		issue_type: z.enum(['sast', 'sca', 'ai_sast']).optional(),
+		since: z.number().optional(),
+		page: z.number().int().optional(),
+		dedup: z.boolean().optional(),
+		page_size: z.number().int().min(100.0).max(3000.0).optional(),
+		repos: z.array(z.string().min(1)).optional(),
+		repository_ids: z.array(z.number().int()).optional(),
+		status: z
+			.enum([
+				'open',
+				'fixed',
+				'ignored',
+				'reviewing',
+				'fixing',
+				'provisionally_ignored',
+			])
+			.optional(),
+		triage_reasons: z
+			.array(
+				z.enum([
+					'acceptable_risk',
+					'false_positive',
+					'no_time',
+					'no_triage_reason',
+					'duplicate',
+				]),
+			)
+			.optional(),
+		severities: z
+			.array(z.enum(['low', 'medium', 'high', 'critical']))
+			.optional(),
+		ref: z.string().min(1).optional(),
+		policies: z.array(z.string().min(1)).optional(),
+		rules: z.array(z.string().min(1)).optional(),
+		categories: z.array(z.string().min(1)).optional(),
+		confidence: z.enum(['low', 'medium', 'high']).optional(),
+		autotriage_verdict: z.enum(['true_positive', 'false_positive']).optional(),
+		component_tags: z.array(z.string().min(1)).optional(),
+		exposures: z
+			.array(
+				z.enum([
+					'reachable',
+					'always_reachable',
+					'conditionally_reachable',
+					'unpinned_dependency',
+					'unreachable',
+					'unknown',
+				]),
+			)
+			.optional(),
+		transitivities: z
+			.array(z.enum(['direct', 'transitive', 'unknown']))
+			.optional(),
+		is_malicious: z.boolean().optional(),
+		click_to_fix_pr_state: z.array(z.enum(['open', 'merged'])).optional(),
+	}),
+	'projects.addProjectTags': z.strictObject({
+		deploymentSlug: pathId,
+		projectName: repositoryPath,
+		body: z.strictObject({ tags: z.array(z.string().min(1)).optional() }),
+	}),
+	'projects.deleteProjectTags': z.strictObject({
+		deploymentSlug: pathId,
+		projectName: repositoryPath,
+		tags: z.array(z.string().min(1)).optional(),
+	}),
+	'projects.deleteProject': z.strictObject({
+		deploymentSlug: pathId,
+		projectName: repositoryPath,
+	}),
+	'projects.updateProject': z.strictObject({
+		deploymentSlug: pathId,
+		projectName: repositoryPath,
+		body: z.strictObject({
+			managed_scan_config: z
+				.strictObject({
+					diff_scan: z
+						.strictObject({ enabled: z.boolean().optional() })
+						.optional(),
+					full_scan: z
+						.strictObject({ enabled: z.boolean().optional() })
+						.optional(),
+				})
+				.optional(),
+			primary_branch: z.string().min(1).optional(),
+			tags: z.string().min(1).optional(),
+		}),
+	}),
+	'projects.toggleProjectManagedScan': z.strictObject({
+		deploymentSlug: pathId,
+		projectName: repositoryPath,
+		body: z.strictObject({
+			diff_scan: z.strictObject({ enabled: z.boolean().optional() }).optional(),
+			full_scan: z.strictObject({ enabled: z.boolean().optional() }).optional(),
+		}),
+	}),
+	'secrets.listSecretsPath': z.strictObject({
+		deploymentId: identifier,
+		cursor: z.string().min(1).optional(),
+		limit: z.number().int().optional(),
+		since: z.string().min(1).optional(),
+		validationState: z
+			.array(
+				z.enum([
+					'VALIDATION_STATE_UNSPECIFIED',
+					'VALIDATION_STATE_CONFIRMED_VALID',
+					'VALIDATION_STATE_CONFIRMED_INVALID',
+					'VALIDATION_STATE_VALIDATION_ERROR',
+					'VALIDATION_STATE_NO_VALIDATOR',
+				]),
+			)
+			.optional(),
+		status: z
+			.enum([
+				'FINDING_STATUS_UNSPECIFIED',
+				'FINDING_STATUS_OPEN',
+				'FINDING_STATUS_IGNORED',
+				'FINDING_STATUS_FIXED',
+				'FINDING_STATUS_REMOVED',
+				'FINDING_STATUS_UNKNOWN',
+				'FINDING_STATUS_PROVISIONALLY_IGNORED',
+			])
+			.optional(),
+		severity: z
+			.array(
+				z.enum([
+					'SEVERITY_UNSPECIFIED',
+					'SEVERITY_HIGH',
+					'SEVERITY_MEDIUM',
+					'SEVERITY_LOW',
+					'SEVERITY_CRITICAL',
+				]),
+			)
+			.optional(),
+		repo: z.array(z.string().min(1)).optional(),
+	}),
+	'supplyChain.createSbomExport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			formatVersion: z
+				.strictObject({
+					cyclonedxVersion: z
+						.enum([
+							'SBOM_CYCLONE_DX_VERSION_V1_4',
+							'SBOM_CYCLONE_DX_VERSION_V1_5',
+							'SBOM_CYCLONE_DX_VERSION_V1_6',
+							'SBOM_CYCLONE_DX_VERSION_V1_7',
+						])
+						.optional(),
+					format: z
+						.enum(['SBOM_FORMAT_CYCLONEDX', 'SBOM_FORMAT_SPDX'])
+						.optional(),
+					spdxVersion: z.enum(['SBOM_SPDX_VERSION_V2_3']).optional(),
+				})
+				.optional(),
+			metadataComponentType: z
+				.enum([
+					'SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_APPLICATION',
+					'SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_FRAMEWORK',
+					'SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_LIBRARY',
+					'SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_CONTAINER',
+					'SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_PLATFORM',
+					'SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_OPERATING_SYSTEM',
+					'SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_DEVICE',
+					'SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_DEVICE_DRIVER',
+					'SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_FIRMWARE',
+					'SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_FILE',
+					'SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_MACHINE_LEARNING_MODEL',
+					'SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_DATA',
+				])
+				.optional(),
+			metadataSupplier: z
+				.strictObject({
+					contact: z
+						.strictObject({
+							email: z.string().min(1).optional(),
+							name: z.string().min(1).optional(),
+							phone: z.string().min(1).optional(),
+						})
+						.optional(),
+					name: z.string().min(1).optional(),
+					url: z.string().min(1).optional(),
+				})
+				.optional(),
+			ref: z.string().min(1).optional(),
+			repositoryId: z.string().min(1).optional(),
+			sbomOutputFormat: z
+				.enum(['SBOM_OUTPUT_FORMAT_JSON', 'SBOM_OUTPUT_FORMAT_XML'])
+				.optional(),
+			spdxPrimaryPackagePurpose: z
+				.enum([
+					'SBOM_SPDX_PACKAGE_PURPOSE_OTHER',
+					'SBOM_SPDX_PACKAGE_PURPOSE_INSTALL',
+					'SBOM_SPDX_PACKAGE_PURPOSE_ARCHIVE',
+					'SBOM_SPDX_PACKAGE_PURPOSE_FIRMWARE',
+					'SBOM_SPDX_PACKAGE_PURPOSE_APPLICATION',
+					'SBOM_SPDX_PACKAGE_PURPOSE_FRAMEWORK',
+					'SBOM_SPDX_PACKAGE_PURPOSE_LIBRARY',
+					'SBOM_SPDX_PACKAGE_PURPOSE_CONTAINER',
+					'SBOM_SPDX_PACKAGE_PURPOSE_SOURCE',
+					'SBOM_SPDX_PACKAGE_PURPOSE_DEVICE',
+					'SBOM_SPDX_PACKAGE_PURPOSE_OPERATING_SYSTEM',
+					'SBOM_SPDX_PACKAGE_PURPOSE_FILE',
+				])
+				.optional(),
+		}),
+	}),
+	'supplyChain.getSbomExport': z.strictObject({
+		deploymentId: identifier,
+		taskToken: pathId,
+	}),
+	'ticketing.createTicket': z.strictObject({
+		deploymentSlug: pathId,
+		body: z.strictObject({
+			autotriage_verdict: z
+				.enum(['true_positive', 'false_positive'])
+				.optional(),
+			categories: z.array(z.string().min(1)).optional(),
+			component_tags: z.array(z.string().min(1)).optional(),
+			confidence: z.enum(['low', 'medium', 'high']).optional(),
+			dependencies: z.array(z.string().min(1)).optional(),
+			epss_probability: z
+				.array(z.enum(['low', 'medium', 'high', 'none']))
+				.optional(),
+			exposures: z
+				.array(
+					z.enum([
+						'reachable',
+						'always_reachable',
+						'conditionally_reachable',
+						'unpinned_dependency',
+						'unreachable',
+						'unknown',
+					]),
+				)
+				.optional(),
+			group_issues: z.boolean().optional(),
+			include_historical: z.boolean().optional(),
+			issue_ids: z.array(z.string().min(1)).optional(),
+			issue_type: z.enum(['sast', 'sca', 'secrets']),
+			jira_project_id: z.string().min(1).optional(),
+			limit: z.number().int().optional(),
+			policies: z.array(z.string().min(1)).optional(),
+			policy_mode: z.array(z.enum(['monitor', 'comment', 'block'])).optional(),
+			pro_only: z.boolean().optional(),
+			project_tags: z.array(z.string().min(1)).optional(),
+			ref: z.string().min(1).optional(),
+			repos: z.array(z.string().min(1)).optional(),
+			repository_visibility: z
+				.array(z.enum(['public', 'private', 'unknown']))
+				.optional(),
+			rules: z.array(z.string().min(1)).optional(),
+			ruleset: z.array(z.string().min(1)).optional(),
+			secret_types: z.array(z.string().min(1)).optional(),
+			severities: z
+				.array(z.enum(['low', 'medium', 'high', 'critical']))
+				.optional(),
+			since: z.string().min(1).optional(),
+			status: z
+				.enum([
+					'open',
+					'fixed',
+					'ignored',
+					'reviewing',
+					'fixing',
+					'provisionally_ignored',
+				])
+				.optional(),
+			transitivities: z
+				.array(z.enum(['direct', 'transitive', 'unknown']))
+				.optional(),
+			triage_reasons: z
+				.array(
+					z.enum([
+						'acceptable_risk',
+						'false_positive',
+						'no_time',
+						'no_triage_reason',
+						'duplicate',
+					]),
+				)
+				.optional(),
+			validation_state: z
+				.array(
+					z.enum([
+						'confirmed_valid',
+						'confirmed_invalid',
+						'validation_error',
+						'no_validator',
+					]),
+				)
+				.optional(),
+		}),
+	}),
+	'ticketing.linkTicket': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			issue_ids: z.array(z.string().min(1)),
+			ticket_url: z.string().min(1),
+		}),
+	}),
+	'ticketing.deleteTicket': z.strictObject({
+		deploymentId: identifier,
+		externalTicketId: z.number().int(),
+	}),
+	'ticketing.unlinkTicket': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({ issue_ids: z.array(z.string().min(1)) }),
+	}),
+	'triage.bulkTriage': z
+		.strictObject({
+			deploymentSlug: pathId,
+			body: z.strictObject({
+				autotriage_verdict: z
+					.enum(['true_positive', 'false_positive'])
+					.optional(),
+				categories: z.array(z.string().min(1)).optional(),
+				component_tags: z.array(z.string().min(1)).optional(),
+				confidence: z.enum(['low', 'medium', 'high']).optional(),
+				dependencies: z.array(z.string().min(1)).optional(),
+				epss_probability: z
+					.array(z.enum(['low', 'medium', 'high', 'none']))
+					.optional(),
+				exposures: z
+					.array(
+						z.enum([
+							'reachable',
+							'always_reachable',
+							'conditionally_reachable',
+							'unreachable',
+							'unknown',
+						]),
+					)
+					.optional(),
+				include_historical: z.boolean().optional(),
+				issue_ids: z.array(z.number().int()).optional(),
+				issue_type: z.enum(['sast', 'sca', 'secrets']),
+				limit: z.number().int().optional(),
+				new_note: z.string().min(1).optional(),
+				new_triage_reason: z
+					.enum([
+						'acceptable_risk',
+						'false_positive',
+						'no_time',
+						'no_triage_reason',
+						'duplicate',
+					])
+					.optional(),
+				new_triage_state: z
+					.enum([
+						'ignored',
+						'reviewing',
+						'fixing',
+						'reopened',
+						'provisionally_ignored',
+					])
+					.optional(),
+				policies: z.array(z.string().min(1)).optional(),
+				policy_mode: z
+					.array(z.enum(['monitor', 'comment', 'block']))
+					.optional(),
+				pro_only: z.boolean().optional(),
+				project_tags: z.array(z.string().min(1)).optional(),
+				ref: z.string().min(1).optional(),
+				repos: z.array(z.string().min(1)).optional(),
+				repository_visibility: z
+					.array(z.enum(['public', 'private', 'unknown']))
+					.optional(),
+				rules: z.array(z.string().min(1)).optional(),
+				ruleset: z.array(z.string().min(1)).optional(),
+				secret_types: z.array(z.string().min(1)).optional(),
+				severities: z
+					.array(z.enum(['low', 'medium', 'high', 'critical']))
+					.optional(),
+				since: z.string().min(1).optional(),
+				status: z
+					.enum([
+						'open',
+						'fixed',
+						'ignored',
+						'reviewing',
+						'fixing',
+						'provisionally_ignored',
+					])
+					.optional(),
+				transitivities: z
+					.array(z.enum(['direct', 'transitive', 'unknown']))
+					.optional(),
+				triage_reasons: z
+					.array(
+						z.enum([
+							'acceptable_risk',
+							'false_positive',
+							'no_time',
+							'no_triage_reason',
+							'duplicate',
+						]),
+					)
+					.optional(),
+				validation_state: z
+					.array(
+						z.enum([
+							'confirmed_valid',
+							'confirmed_invalid',
+							'validation_error',
+							'no_validator',
+						]),
+					)
+					.optional(),
+			}),
+		})
+		.refine(
+			(x) =>
+				x.body?.new_triage_state !== undefined ||
+				x.body?.new_note !== undefined,
+		),
+	'projects.bulkArchiveProjects': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					search: z.string().min(1).optional(),
+					codeAccess: z.boolean().optional(),
+					lastScanSince: z.string().min(1).optional(),
+					setup: z.boolean().optional(),
+					archived: z.boolean().optional(),
+					ids: z.array(z.string().min(1)).optional(),
+					hasSmsSetup: z.boolean().optional(),
+					isScmRepository: z.boolean().optional(),
+					invertSearch: z.boolean().optional(),
+					isLocalScanProject: z.boolean().optional(),
+					scmType: z
+						.enum([
+							'SCM_TYPE_GITHUB',
+							'SCM_TYPE_GITHUB_ENTERPRISE',
+							'SCM_TYPE_GITLAB',
+							'SCM_TYPE_GITLAB_SELFMANAGED',
+							'SCM_TYPE_BITBUCKET',
+							'SCM_TYPE_BITBUCKET_DATACENTER',
+							'SCM_TYPE_AZURE_DEVOPS',
+							'SCM_TYPE_UNKNOWN',
+							'SCM_TYPE_HARNESS',
+							'SCM_TYPE_CURSOR_ORIGIN',
+							'SCM_TYPE_CODE_STORAGE',
+						])
+						.optional(),
+					tagId: z.number().int().optional(),
+					latestScanStatus: z
+						.enum([
+							'LATEST_SCAN_STATUS_BUCKET_SUCCESSFUL',
+							'LATEST_SCAN_STATUS_BUCKET_HAD_PROBLEMS',
+							'LATEST_SCAN_STATUS_BUCKET_NEVER_SCANNED',
+							'LATEST_SCAN_STATUS_BUCKET_SUCCESSFUL_WITH_ISSUES',
+							'LATEST_SCAN_STATUS_BUCKET_SUCCESSFUL_WITHOUT_ISSUES',
+						])
+						.optional(),
+					cliUpgradeNeeded: z.boolean().optional(),
+				})
+				.optional(),
+			excludeIds: z.array(z.string().min(1)).optional(),
+			isArchived: z.boolean().optional(),
+		}),
+	}),
+	'projects.archiveProject': z.strictObject({
+		deploymentId: identifier,
+		repoId: pathId,
+		body: z.strictObject({ isArchived: z.boolean().optional() }),
+	}),
+	'teams.createDeploymentTeam': z.strictObject({
+		deploymentId: z.number().int(),
+		body: z.strictObject({
+			team: z
+				.strictObject({
+					name: z.string().min(1).optional(),
+					repositoryIds: z.array(z.string().min(1)).optional(),
+					users: z
+						.array(
+							z.strictObject({
+								userId: z.string().min(1).optional(),
+								role: z
+									.enum([
+										'TEAM_ROLE_MEMBER',
+										'TEAM_ROLE_MANAGER',
+										'TEAM_ROLE_READONLY',
+									])
+									.optional(),
+							}),
+						)
+						.optional(),
+					parentTeamId: z.string().min(1).optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'teams.listDeploymentTeams': z.strictObject({
+		deploymentId: z.number().int(),
+		body: z.strictObject({
+			limit: z.string().min(1).optional(),
+			cursor: z.string().min(1).optional(),
+			filter: z.strictObject({ name: z.string().min(1).optional() }).optional(),
+		}),
+	}),
+	'teams.deleteDeploymentTeam': z.strictObject({
+		deploymentId: z.number().int(),
+		teamId: z.number().int(),
+	}),
+	'teams.updateDeploymentTeam': z.strictObject({
+		deploymentId: z.number().int(),
+		teamId: z.number().int(),
+		body: z.strictObject({
+			team: z
+				.strictObject({
+					name: z.string().min(1).optional(),
+					repositories: z
+						.array(
+							z.strictObject({
+								repositoryId: z.string().min(1).optional(),
+								action: z
+									.enum([
+										'UPDATE_ACTION_ADD',
+										'UPDATE_ACTION_UPDATE',
+										'UPDATE_ACTION_REMOVE',
+									])
+									.optional(),
+							}),
+						)
+						.optional(),
+					users: z
+						.array(
+							z.strictObject({
+								userId: z.string().min(1).optional(),
+								action: z
+									.enum([
+										'UPDATE_ACTION_ADD',
+										'UPDATE_ACTION_UPDATE',
+										'UPDATE_ACTION_REMOVE',
+									])
+									.optional(),
+								role: z
+									.enum([
+										'TEAM_ROLE_MEMBER',
+										'TEAM_ROLE_MANAGER',
+										'TEAM_ROLE_READONLY',
+									])
+									.optional(),
+							}),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'policies.getDetectionPolicySummary': z.strictObject({
+		deploymentId: z.number().int(),
+	}),
+	'policies.getDetectionPolicy': z.strictObject({
+		deploymentId: z.number().int(),
+		product: pathId,
+	}),
+	'policies.applyDetectionPolicy': z.strictObject({
+		deploymentId: z.number().int(),
+		product: pathId,
+		body: z.strictObject({
+			bundle: z.strictObject({
+				deployment_slug: z.string().min(1).optional(),
+				product: z.string().min(1).optional(),
+				rulesets: z.array(z.string().min(1)).optional(),
+				rules: z.array(z.string().min(1)).optional(),
+				disabled: z.array(z.string().min(1)).optional(),
+				exceptions: z
+					.array(
+						z.strictObject({
+							exception_type: z.string().min(1),
+							project: z.string().min(1).optional(),
+							project_tag_name: z.string().min(1).optional(),
+							rule: z.string().min(1),
+							rule_type: z.string().min(1),
+						}),
+					)
+					.optional(),
+			}),
+		}),
+	}),
+	'policies.dryRunDetectionPolicy': z.strictObject({
+		deploymentId: z.number().int(),
+		product: pathId,
+		body: z.strictObject({
+			bundle: z.strictObject({
+				deployment_slug: z.string().min(1).optional(),
+				product: z.string().min(1).optional(),
+				rulesets: z.array(z.string().min(1)).optional(),
+				rules: z.array(z.string().min(1)).optional(),
+				disabled: z.array(z.string().min(1)).optional(),
+				exceptions: z
+					.array(
+						z.strictObject({
+							exception_type: z.string().min(1),
+							project: z.string().min(1).optional(),
+							project_tag_name: z.string().min(1).optional(),
+							rule: z.string().min(1),
+							rule_type: z.string().min(1),
+						}),
+					)
+					.optional(),
+			}),
+		}),
+	}),
+	'policies.getRemediationPolicies': z.strictObject({
+		deploymentId: z.number().int(),
+	}),
+	'policies.applyRemediationPolicies': z.strictObject({
+		deploymentId: z.number().int(),
+		body: z.strictObject({
+			bundle: z.strictObject({
+				deployment_slug: z.string().min(1).optional(),
+				policies: z
+					.array(
+						z.strictObject({
+							slug: z.string().min(1).optional(),
+							name: z.string().min(1),
+							description: z.string().min(1).optional(),
+							active: z.boolean().optional(),
+							filters: z.strictObject({
+								mode: z.unknown(),
+								conditions: z.unknown().optional(),
+							}),
+							actions: z.array(
+								z.strictObject({
+									type: z.unknown(),
+									config: z.unknown().optional(),
+								}),
+							),
+						}),
+					)
+					.optional(),
+			}),
+		}),
+	}),
+	'policies.dryRunRemediationPolicies': z.strictObject({
+		deploymentId: z.number().int(),
+		body: z.strictObject({
+			bundle: z.strictObject({
+				deployment_slug: z.string().min(1).optional(),
+				policies: z
+					.array(
+						z.strictObject({
+							slug: z.string().min(1).optional(),
+							name: z.string().min(1),
+							description: z.string().min(1).optional(),
+							active: z.boolean().optional(),
+							filters: z.strictObject({
+								mode: z.unknown(),
+								conditions: z.unknown().optional(),
+							}),
+							actions: z.array(
+								z.strictObject({
+									type: z.unknown(),
+									config: z.unknown().optional(),
+								}),
+							),
+						}),
+					)
+					.optional(),
+			}),
+		}),
+	}),
+	'policies.getVocab': z.strictObject({
+		deploymentId: z.number().int(),
+		product: z.string().min(1).optional(),
+	}),
+	'reports.getReportFindings': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			reportType: z
+				.enum([
+					'REPORT_TYPE_TOTAL_OPEN',
+					'REPORT_TYPE_TOTAL_FIXED',
+					'REPORT_TYPE_TOTAL_IGNORED',
+					'REPORT_TYPE_TOTAL_PROVISIONALLY_IGNORED',
+					'REPORT_TYPE_OPEN_BACKLOG',
+					'REPORT_TYPE_BACKLOG_ACTIVITY',
+					'REPORT_TYPE_PROJECT',
+					'REPORT_TYPE_GUARDRAILS_ACTIVITY',
+				])
+				.optional(),
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+					findingTypes: z
+						.array(
+							z.enum([
+								'FINDING_TYPE_CODE',
+								'FINDING_TYPE_SCA',
+								'FINDING_TYPE_SECRETS',
+							]),
+						)
+						.optional(),
+					findingSeverities: z
+						.array(
+							z.enum([
+								'FINDING_SEVERITY_LOW',
+								'FINDING_SEVERITY_MEDIUM',
+								'FINDING_SEVERITY_HIGH',
+								'FINDING_SEVERITY_CRITICAL',
+							]),
+						)
+						.optional(),
+					projects: z.array(z.string().min(1)).optional(),
+					tags: z.array(z.string().min(1)).optional(),
+					confidence: z
+						.array(
+							z.enum([
+								'FINDING_CONFIDENCE_LOW',
+								'FINDING_CONFIDENCE_MEDIUM',
+								'FINDING_CONFIDENCE_HIGH',
+							]),
+						)
+						.optional(),
+					reachability: z
+						.array(
+							z.enum([
+								'FINDING_REACHABILITY_REACHABLE',
+								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
+								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
+								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
+								'FINDING_REACHABILITY_UNREACHABLE',
+								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
+							]),
+						)
+						.optional(),
+					validity: z
+						.array(
+							z.enum([
+								'FINDING_VALIDITY_VALID',
+								'FINDING_VALIDITY_INVALID',
+								'FINDING_VALIDITY_ERROR',
+								'FINDING_VALIDITY_NO_VALIDATOR',
+							]),
+						)
+						.optional(),
+					teams: z.array(z.string().min(1)).optional(),
+					ruleIds: z.array(z.string().min(1)).optional(),
+					aiVerdicts: z
+						.array(
+							z.enum([
+								'VERDICT_TRUE_POSITIVE',
+								'VERDICT_FALSE_POSITIVE',
+								'VERDICT_NO_VERDICT',
+							]),
+						)
+						.optional(),
+					deploymentStatuses: z
+						.array(
+							z.enum([
+								'DEPLOYMENT_STATUS_UNKNOWN',
+								'DEPLOYMENT_STATUS_DEPLOYED',
+								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
+							]),
+						)
+						.optional(),
+					publicExposures: z
+						.array(
+							z.enum([
+								'PUBLIC_EXPOSURE_UNKNOWN',
+								'PUBLIC_EXPOSURE_PUBLIC',
+								'PUBLIC_EXPOSURE_NOT_PUBLIC',
+							]),
+						)
+						.optional(),
+					findingCategories: z.array(z.string().min(1)).optional(),
+					projectIds: z.array(z.string().min(1)).optional(),
+					detectionTypes: z
+						.array(
+							z.enum([
+								'DETECTION_TYPE_AI_POWERED',
+								'DETECTION_TYPE_RULE_BASED',
+							]),
+						)
+						.optional(),
+				})
+				.optional(),
+			cursor: z.string().min(1).optional(),
+			limit: z.number().int().optional(),
+			bucketStart: z.string().min(1).optional(),
+			findingState: z
+				.enum([
+					'AGGREGATE_ISSUE_STATE_OPEN',
+					'AGGREGATE_ISSUE_STATE_FIXED',
+					'AGGREGATE_ISSUE_STATE_REMOVED',
+					'AGGREGATE_ISSUE_STATE_IGNORED_APP',
+					'AGGREGATE_ISSUE_STATE_IGNORED_CODE',
+					'AGGREGATE_ISSUE_STATE_UNKNOWN',
+					'AGGREGATE_ISSUE_STATE_REVIEWING',
+					'AGGREGATE_ISSUE_STATE_FIXING',
+					'AGGREGATE_ISSUE_STATE_PROVISIONALLY_IGNORED_APP',
+				])
+				.optional(),
+			guardrailsState: z.string().min(1).optional(),
+		}),
+	}),
+	'reports.getFindingsActivityReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+					findingTypes: z
+						.array(
+							z.enum([
+								'FINDING_TYPE_CODE',
+								'FINDING_TYPE_SCA',
+								'FINDING_TYPE_SECRETS',
+							]),
+						)
+						.optional(),
+					findingSeverities: z
+						.array(
+							z.enum([
+								'FINDING_SEVERITY_LOW',
+								'FINDING_SEVERITY_MEDIUM',
+								'FINDING_SEVERITY_HIGH',
+								'FINDING_SEVERITY_CRITICAL',
+							]),
+						)
+						.optional(),
+					projects: z.array(z.string().min(1)).optional(),
+					tags: z.array(z.string().min(1)).optional(),
+					confidence: z
+						.array(
+							z.enum([
+								'FINDING_CONFIDENCE_LOW',
+								'FINDING_CONFIDENCE_MEDIUM',
+								'FINDING_CONFIDENCE_HIGH',
+							]),
+						)
+						.optional(),
+					reachability: z
+						.array(
+							z.enum([
+								'FINDING_REACHABILITY_REACHABLE',
+								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
+								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
+								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
+								'FINDING_REACHABILITY_UNREACHABLE',
+								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
+							]),
+						)
+						.optional(),
+					validity: z
+						.array(
+							z.enum([
+								'FINDING_VALIDITY_VALID',
+								'FINDING_VALIDITY_INVALID',
+								'FINDING_VALIDITY_ERROR',
+								'FINDING_VALIDITY_NO_VALIDATOR',
+							]),
+						)
+						.optional(),
+					teams: z.array(z.string().min(1)).optional(),
+					ruleIds: z.array(z.string().min(1)).optional(),
+					aiVerdicts: z
+						.array(
+							z.enum([
+								'VERDICT_TRUE_POSITIVE',
+								'VERDICT_FALSE_POSITIVE',
+								'VERDICT_NO_VERDICT',
+							]),
+						)
+						.optional(),
+					deploymentStatuses: z
+						.array(
+							z.enum([
+								'DEPLOYMENT_STATUS_UNKNOWN',
+								'DEPLOYMENT_STATUS_DEPLOYED',
+								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
+							]),
+						)
+						.optional(),
+					publicExposures: z
+						.array(
+							z.enum([
+								'PUBLIC_EXPOSURE_UNKNOWN',
+								'PUBLIC_EXPOSURE_PUBLIC',
+								'PUBLIC_EXPOSURE_NOT_PUBLIC',
+							]),
+						)
+						.optional(),
+					findingCategories: z.array(z.string().min(1)).optional(),
+					projectIds: z.array(z.string().min(1)).optional(),
+					detectionTypes: z
+						.array(
+							z.enum([
+								'DETECTION_TYPE_AI_POWERED',
+								'DETECTION_TYPE_RULE_BASED',
+							]),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'reports.getBacklogByProductReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+					findingTypes: z
+						.array(
+							z.enum([
+								'FINDING_TYPE_CODE',
+								'FINDING_TYPE_SCA',
+								'FINDING_TYPE_SECRETS',
+							]),
+						)
+						.optional(),
+					findingSeverities: z
+						.array(
+							z.enum([
+								'FINDING_SEVERITY_LOW',
+								'FINDING_SEVERITY_MEDIUM',
+								'FINDING_SEVERITY_HIGH',
+								'FINDING_SEVERITY_CRITICAL',
+							]),
+						)
+						.optional(),
+					projects: z.array(z.string().min(1)).optional(),
+					tags: z.array(z.string().min(1)).optional(),
+					confidence: z
+						.array(
+							z.enum([
+								'FINDING_CONFIDENCE_LOW',
+								'FINDING_CONFIDENCE_MEDIUM',
+								'FINDING_CONFIDENCE_HIGH',
+							]),
+						)
+						.optional(),
+					reachability: z
+						.array(
+							z.enum([
+								'FINDING_REACHABILITY_REACHABLE',
+								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
+								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
+								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
+								'FINDING_REACHABILITY_UNREACHABLE',
+								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
+							]),
+						)
+						.optional(),
+					validity: z
+						.array(
+							z.enum([
+								'FINDING_VALIDITY_VALID',
+								'FINDING_VALIDITY_INVALID',
+								'FINDING_VALIDITY_ERROR',
+								'FINDING_VALIDITY_NO_VALIDATOR',
+							]),
+						)
+						.optional(),
+					teams: z.array(z.string().min(1)).optional(),
+					ruleIds: z.array(z.string().min(1)).optional(),
+					aiVerdicts: z
+						.array(
+							z.enum([
+								'VERDICT_TRUE_POSITIVE',
+								'VERDICT_FALSE_POSITIVE',
+								'VERDICT_NO_VERDICT',
+							]),
+						)
+						.optional(),
+					deploymentStatuses: z
+						.array(
+							z.enum([
+								'DEPLOYMENT_STATUS_UNKNOWN',
+								'DEPLOYMENT_STATUS_DEPLOYED',
+								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
+							]),
+						)
+						.optional(),
+					publicExposures: z
+						.array(
+							z.enum([
+								'PUBLIC_EXPOSURE_UNKNOWN',
+								'PUBLIC_EXPOSURE_PUBLIC',
+								'PUBLIC_EXPOSURE_NOT_PUBLIC',
+							]),
+						)
+						.optional(),
+					findingCategories: z.array(z.string().min(1)).optional(),
+					projectIds: z.array(z.string().min(1)).optional(),
+					detectionTypes: z
+						.array(
+							z.enum([
+								'DETECTION_TYPE_AI_POWERED',
+								'DETECTION_TYPE_RULE_BASED',
+							]),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'reports.getBacklogByRuleReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+					findingTypes: z
+						.array(
+							z.enum([
+								'FINDING_TYPE_CODE',
+								'FINDING_TYPE_SCA',
+								'FINDING_TYPE_SECRETS',
+							]),
+						)
+						.optional(),
+					findingSeverities: z
+						.array(
+							z.enum([
+								'FINDING_SEVERITY_LOW',
+								'FINDING_SEVERITY_MEDIUM',
+								'FINDING_SEVERITY_HIGH',
+								'FINDING_SEVERITY_CRITICAL',
+							]),
+						)
+						.optional(),
+					projects: z.array(z.string().min(1)).optional(),
+					tags: z.array(z.string().min(1)).optional(),
+					confidence: z
+						.array(
+							z.enum([
+								'FINDING_CONFIDENCE_LOW',
+								'FINDING_CONFIDENCE_MEDIUM',
+								'FINDING_CONFIDENCE_HIGH',
+							]),
+						)
+						.optional(),
+					reachability: z
+						.array(
+							z.enum([
+								'FINDING_REACHABILITY_REACHABLE',
+								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
+								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
+								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
+								'FINDING_REACHABILITY_UNREACHABLE',
+								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
+							]),
+						)
+						.optional(),
+					validity: z
+						.array(
+							z.enum([
+								'FINDING_VALIDITY_VALID',
+								'FINDING_VALIDITY_INVALID',
+								'FINDING_VALIDITY_ERROR',
+								'FINDING_VALIDITY_NO_VALIDATOR',
+							]),
+						)
+						.optional(),
+					teams: z.array(z.string().min(1)).optional(),
+					ruleIds: z.array(z.string().min(1)).optional(),
+					aiVerdicts: z
+						.array(
+							z.enum([
+								'VERDICT_TRUE_POSITIVE',
+								'VERDICT_FALSE_POSITIVE',
+								'VERDICT_NO_VERDICT',
+							]),
+						)
+						.optional(),
+					deploymentStatuses: z
+						.array(
+							z.enum([
+								'DEPLOYMENT_STATUS_UNKNOWN',
+								'DEPLOYMENT_STATUS_DEPLOYED',
+								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
+							]),
+						)
+						.optional(),
+					publicExposures: z
+						.array(
+							z.enum([
+								'PUBLIC_EXPOSURE_UNKNOWN',
+								'PUBLIC_EXPOSURE_PUBLIC',
+								'PUBLIC_EXPOSURE_NOT_PUBLIC',
+							]),
+						)
+						.optional(),
+					findingCategories: z.array(z.string().min(1)).optional(),
+					projectIds: z.array(z.string().min(1)).optional(),
+					detectionTypes: z
+						.array(
+							z.enum([
+								'DETECTION_TYPE_AI_POWERED',
+								'DETECTION_TYPE_RULE_BASED',
+							]),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'reports.getBacklogBySeverityReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+					findingTypes: z
+						.array(
+							z.enum([
+								'FINDING_TYPE_CODE',
+								'FINDING_TYPE_SCA',
+								'FINDING_TYPE_SECRETS',
+							]),
+						)
+						.optional(),
+					findingSeverities: z
+						.array(
+							z.enum([
+								'FINDING_SEVERITY_LOW',
+								'FINDING_SEVERITY_MEDIUM',
+								'FINDING_SEVERITY_HIGH',
+								'FINDING_SEVERITY_CRITICAL',
+							]),
+						)
+						.optional(),
+					projects: z.array(z.string().min(1)).optional(),
+					tags: z.array(z.string().min(1)).optional(),
+					confidence: z
+						.array(
+							z.enum([
+								'FINDING_CONFIDENCE_LOW',
+								'FINDING_CONFIDENCE_MEDIUM',
+								'FINDING_CONFIDENCE_HIGH',
+							]),
+						)
+						.optional(),
+					reachability: z
+						.array(
+							z.enum([
+								'FINDING_REACHABILITY_REACHABLE',
+								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
+								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
+								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
+								'FINDING_REACHABILITY_UNREACHABLE',
+								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
+							]),
+						)
+						.optional(),
+					validity: z
+						.array(
+							z.enum([
+								'FINDING_VALIDITY_VALID',
+								'FINDING_VALIDITY_INVALID',
+								'FINDING_VALIDITY_ERROR',
+								'FINDING_VALIDITY_NO_VALIDATOR',
+							]),
+						)
+						.optional(),
+					teams: z.array(z.string().min(1)).optional(),
+					ruleIds: z.array(z.string().min(1)).optional(),
+					aiVerdicts: z
+						.array(
+							z.enum([
+								'VERDICT_TRUE_POSITIVE',
+								'VERDICT_FALSE_POSITIVE',
+								'VERDICT_NO_VERDICT',
+							]),
+						)
+						.optional(),
+					deploymentStatuses: z
+						.array(
+							z.enum([
+								'DEPLOYMENT_STATUS_UNKNOWN',
+								'DEPLOYMENT_STATUS_DEPLOYED',
+								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
+							]),
+						)
+						.optional(),
+					publicExposures: z
+						.array(
+							z.enum([
+								'PUBLIC_EXPOSURE_UNKNOWN',
+								'PUBLIC_EXPOSURE_PUBLIC',
+								'PUBLIC_EXPOSURE_NOT_PUBLIC',
+							]),
+						)
+						.optional(),
+					findingCategories: z.array(z.string().min(1)).optional(),
+					projectIds: z.array(z.string().min(1)).optional(),
+					detectionTypes: z
+						.array(
+							z.enum([
+								'DETECTION_TYPE_AI_POWERED',
+								'DETECTION_TYPE_RULE_BASED',
+							]),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'reports.getFindingsByProjectAndProductReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+					findingTypes: z
+						.array(
+							z.enum([
+								'FINDING_TYPE_CODE',
+								'FINDING_TYPE_SCA',
+								'FINDING_TYPE_SECRETS',
+							]),
+						)
+						.optional(),
+					findingSeverities: z
+						.array(
+							z.enum([
+								'FINDING_SEVERITY_LOW',
+								'FINDING_SEVERITY_MEDIUM',
+								'FINDING_SEVERITY_HIGH',
+								'FINDING_SEVERITY_CRITICAL',
+							]),
+						)
+						.optional(),
+					projects: z.array(z.string().min(1)).optional(),
+					tags: z.array(z.string().min(1)).optional(),
+					confidence: z
+						.array(
+							z.enum([
+								'FINDING_CONFIDENCE_LOW',
+								'FINDING_CONFIDENCE_MEDIUM',
+								'FINDING_CONFIDENCE_HIGH',
+							]),
+						)
+						.optional(),
+					reachability: z
+						.array(
+							z.enum([
+								'FINDING_REACHABILITY_REACHABLE',
+								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
+								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
+								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
+								'FINDING_REACHABILITY_UNREACHABLE',
+								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
+							]),
+						)
+						.optional(),
+					validity: z
+						.array(
+							z.enum([
+								'FINDING_VALIDITY_VALID',
+								'FINDING_VALIDITY_INVALID',
+								'FINDING_VALIDITY_ERROR',
+								'FINDING_VALIDITY_NO_VALIDATOR',
+							]),
+						)
+						.optional(),
+					teams: z.array(z.string().min(1)).optional(),
+					ruleIds: z.array(z.string().min(1)).optional(),
+					aiVerdicts: z
+						.array(
+							z.enum([
+								'VERDICT_TRUE_POSITIVE',
+								'VERDICT_FALSE_POSITIVE',
+								'VERDICT_NO_VERDICT',
+							]),
+						)
+						.optional(),
+					deploymentStatuses: z
+						.array(
+							z.enum([
+								'DEPLOYMENT_STATUS_UNKNOWN',
+								'DEPLOYMENT_STATUS_DEPLOYED',
+								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
+							]),
+						)
+						.optional(),
+					publicExposures: z
+						.array(
+							z.enum([
+								'PUBLIC_EXPOSURE_UNKNOWN',
+								'PUBLIC_EXPOSURE_PUBLIC',
+								'PUBLIC_EXPOSURE_NOT_PUBLIC',
+							]),
+						)
+						.optional(),
+					findingCategories: z.array(z.string().min(1)).optional(),
+					projectIds: z.array(z.string().min(1)).optional(),
+					detectionTypes: z
+						.array(
+							z.enum([
+								'DETECTION_TYPE_AI_POWERED',
+								'DETECTION_TYPE_RULE_BASED',
+							]),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'reports.getFindingsByProjectAndSeverityReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+					findingTypes: z
+						.array(
+							z.enum([
+								'FINDING_TYPE_CODE',
+								'FINDING_TYPE_SCA',
+								'FINDING_TYPE_SECRETS',
+							]),
+						)
+						.optional(),
+					findingSeverities: z
+						.array(
+							z.enum([
+								'FINDING_SEVERITY_LOW',
+								'FINDING_SEVERITY_MEDIUM',
+								'FINDING_SEVERITY_HIGH',
+								'FINDING_SEVERITY_CRITICAL',
+							]),
+						)
+						.optional(),
+					projects: z.array(z.string().min(1)).optional(),
+					tags: z.array(z.string().min(1)).optional(),
+					confidence: z
+						.array(
+							z.enum([
+								'FINDING_CONFIDENCE_LOW',
+								'FINDING_CONFIDENCE_MEDIUM',
+								'FINDING_CONFIDENCE_HIGH',
+							]),
+						)
+						.optional(),
+					reachability: z
+						.array(
+							z.enum([
+								'FINDING_REACHABILITY_REACHABLE',
+								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
+								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
+								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
+								'FINDING_REACHABILITY_UNREACHABLE',
+								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
+							]),
+						)
+						.optional(),
+					validity: z
+						.array(
+							z.enum([
+								'FINDING_VALIDITY_VALID',
+								'FINDING_VALIDITY_INVALID',
+								'FINDING_VALIDITY_ERROR',
+								'FINDING_VALIDITY_NO_VALIDATOR',
+							]),
+						)
+						.optional(),
+					teams: z.array(z.string().min(1)).optional(),
+					ruleIds: z.array(z.string().min(1)).optional(),
+					aiVerdicts: z
+						.array(
+							z.enum([
+								'VERDICT_TRUE_POSITIVE',
+								'VERDICT_FALSE_POSITIVE',
+								'VERDICT_NO_VERDICT',
+							]),
+						)
+						.optional(),
+					deploymentStatuses: z
+						.array(
+							z.enum([
+								'DEPLOYMENT_STATUS_UNKNOWN',
+								'DEPLOYMENT_STATUS_DEPLOYED',
+								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
+							]),
+						)
+						.optional(),
+					publicExposures: z
+						.array(
+							z.enum([
+								'PUBLIC_EXPOSURE_UNKNOWN',
+								'PUBLIC_EXPOSURE_PUBLIC',
+								'PUBLIC_EXPOSURE_NOT_PUBLIC',
+							]),
+						)
+						.optional(),
+					findingCategories: z.array(z.string().min(1)).optional(),
+					projectIds: z.array(z.string().min(1)).optional(),
+					detectionTypes: z
+						.array(
+							z.enum([
+								'DETECTION_TYPE_AI_POWERED',
+								'DETECTION_TYPE_RULE_BASED',
+							]),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'reports.getFindingsFunnelReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+					findingTypes: z
+						.array(
+							z.enum([
+								'FINDING_TYPE_CODE',
+								'FINDING_TYPE_SCA',
+								'FINDING_TYPE_SECRETS',
+							]),
+						)
+						.optional(),
+					findingSeverities: z
+						.array(
+							z.enum([
+								'FINDING_SEVERITY_LOW',
+								'FINDING_SEVERITY_MEDIUM',
+								'FINDING_SEVERITY_HIGH',
+								'FINDING_SEVERITY_CRITICAL',
+							]),
+						)
+						.optional(),
+					projects: z.array(z.string().min(1)).optional(),
+					tags: z.array(z.string().min(1)).optional(),
+					confidence: z
+						.array(
+							z.enum([
+								'FINDING_CONFIDENCE_LOW',
+								'FINDING_CONFIDENCE_MEDIUM',
+								'FINDING_CONFIDENCE_HIGH',
+							]),
+						)
+						.optional(),
+					reachability: z
+						.array(
+							z.enum([
+								'FINDING_REACHABILITY_REACHABLE',
+								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
+								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
+								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
+								'FINDING_REACHABILITY_UNREACHABLE',
+								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
+							]),
+						)
+						.optional(),
+					validity: z
+						.array(
+							z.enum([
+								'FINDING_VALIDITY_VALID',
+								'FINDING_VALIDITY_INVALID',
+								'FINDING_VALIDITY_ERROR',
+								'FINDING_VALIDITY_NO_VALIDATOR',
+							]),
+						)
+						.optional(),
+					teams: z.array(z.string().min(1)).optional(),
+					ruleIds: z.array(z.string().min(1)).optional(),
+					aiVerdicts: z
+						.array(
+							z.enum([
+								'VERDICT_TRUE_POSITIVE',
+								'VERDICT_FALSE_POSITIVE',
+								'VERDICT_NO_VERDICT',
+							]),
+						)
+						.optional(),
+					deploymentStatuses: z
+						.array(
+							z.enum([
+								'DEPLOYMENT_STATUS_UNKNOWN',
+								'DEPLOYMENT_STATUS_DEPLOYED',
+								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
+							]),
+						)
+						.optional(),
+					publicExposures: z
+						.array(
+							z.enum([
+								'PUBLIC_EXPOSURE_UNKNOWN',
+								'PUBLIC_EXPOSURE_PUBLIC',
+								'PUBLIC_EXPOSURE_NOT_PUBLIC',
+							]),
+						)
+						.optional(),
+					findingCategories: z.array(z.string().min(1)).optional(),
+					projectIds: z.array(z.string().min(1)).optional(),
+					detectionTypes: z
+						.array(
+							z.enum([
+								'DETECTION_TYPE_AI_POWERED',
+								'DETECTION_TYPE_RULE_BASED',
+							]),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'reports.getGuardrailsActivityReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+					findingTypes: z
+						.array(
+							z.enum([
+								'FINDING_TYPE_CODE',
+								'FINDING_TYPE_SCA',
+								'FINDING_TYPE_SECRETS',
+							]),
+						)
+						.optional(),
+					findingSeverities: z
+						.array(
+							z.enum([
+								'FINDING_SEVERITY_LOW',
+								'FINDING_SEVERITY_MEDIUM',
+								'FINDING_SEVERITY_HIGH',
+								'FINDING_SEVERITY_CRITICAL',
+							]),
+						)
+						.optional(),
+					projects: z.array(z.string().min(1)).optional(),
+					tags: z.array(z.string().min(1)).optional(),
+					confidence: z
+						.array(
+							z.enum([
+								'FINDING_CONFIDENCE_LOW',
+								'FINDING_CONFIDENCE_MEDIUM',
+								'FINDING_CONFIDENCE_HIGH',
+							]),
+						)
+						.optional(),
+					reachability: z
+						.array(
+							z.enum([
+								'FINDING_REACHABILITY_REACHABLE',
+								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
+								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
+								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
+								'FINDING_REACHABILITY_UNREACHABLE',
+								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
+							]),
+						)
+						.optional(),
+					validity: z
+						.array(
+							z.enum([
+								'FINDING_VALIDITY_VALID',
+								'FINDING_VALIDITY_INVALID',
+								'FINDING_VALIDITY_ERROR',
+								'FINDING_VALIDITY_NO_VALIDATOR',
+							]),
+						)
+						.optional(),
+					teams: z.array(z.string().min(1)).optional(),
+					ruleIds: z.array(z.string().min(1)).optional(),
+					aiVerdicts: z
+						.array(
+							z.enum([
+								'VERDICT_TRUE_POSITIVE',
+								'VERDICT_FALSE_POSITIVE',
+								'VERDICT_NO_VERDICT',
+							]),
+						)
+						.optional(),
+					deploymentStatuses: z
+						.array(
+							z.enum([
+								'DEPLOYMENT_STATUS_UNKNOWN',
+								'DEPLOYMENT_STATUS_DEPLOYED',
+								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
+							]),
+						)
+						.optional(),
+					publicExposures: z
+						.array(
+							z.enum([
+								'PUBLIC_EXPOSURE_UNKNOWN',
+								'PUBLIC_EXPOSURE_PUBLIC',
+								'PUBLIC_EXPOSURE_NOT_PUBLIC',
+							]),
+						)
+						.optional(),
+					findingCategories: z.array(z.string().min(1)).optional(),
+					projectIds: z.array(z.string().min(1)).optional(),
+					detectionTypes: z
+						.array(
+							z.enum([
+								'DETECTION_TYPE_AI_POWERED',
+								'DETECTION_TYPE_RULE_BASED',
+							]),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'reports.getGuardrailsAdoptionReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+					findingTypes: z
+						.array(
+							z.enum([
+								'FINDING_TYPE_CODE',
+								'FINDING_TYPE_SCA',
+								'FINDING_TYPE_SECRETS',
+							]),
+						)
+						.optional(),
+					findingSeverities: z
+						.array(
+							z.enum([
+								'FINDING_SEVERITY_LOW',
+								'FINDING_SEVERITY_MEDIUM',
+								'FINDING_SEVERITY_HIGH',
+								'FINDING_SEVERITY_CRITICAL',
+							]),
+						)
+						.optional(),
+					projects: z.array(z.string().min(1)).optional(),
+					tags: z.array(z.string().min(1)).optional(),
+					confidence: z
+						.array(
+							z.enum([
+								'FINDING_CONFIDENCE_LOW',
+								'FINDING_CONFIDENCE_MEDIUM',
+								'FINDING_CONFIDENCE_HIGH',
+							]),
+						)
+						.optional(),
+					reachability: z
+						.array(
+							z.enum([
+								'FINDING_REACHABILITY_REACHABLE',
+								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
+								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
+								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
+								'FINDING_REACHABILITY_UNREACHABLE',
+								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
+							]),
+						)
+						.optional(),
+					validity: z
+						.array(
+							z.enum([
+								'FINDING_VALIDITY_VALID',
+								'FINDING_VALIDITY_INVALID',
+								'FINDING_VALIDITY_ERROR',
+								'FINDING_VALIDITY_NO_VALIDATOR',
+							]),
+						)
+						.optional(),
+					teams: z.array(z.string().min(1)).optional(),
+					ruleIds: z.array(z.string().min(1)).optional(),
+					aiVerdicts: z
+						.array(
+							z.enum([
+								'VERDICT_TRUE_POSITIVE',
+								'VERDICT_FALSE_POSITIVE',
+								'VERDICT_NO_VERDICT',
+							]),
+						)
+						.optional(),
+					deploymentStatuses: z
+						.array(
+							z.enum([
+								'DEPLOYMENT_STATUS_UNKNOWN',
+								'DEPLOYMENT_STATUS_DEPLOYED',
+								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
+							]),
+						)
+						.optional(),
+					publicExposures: z
+						.array(
+							z.enum([
+								'PUBLIC_EXPOSURE_UNKNOWN',
+								'PUBLIC_EXPOSURE_PUBLIC',
+								'PUBLIC_EXPOSURE_NOT_PUBLIC',
+							]),
+						)
+						.optional(),
+					findingCategories: z.array(z.string().min(1)).optional(),
+					projectIds: z.array(z.string().min(1)).optional(),
+					detectionTypes: z
+						.array(
+							z.enum([
+								'DETECTION_TYPE_AI_POWERED',
+								'DETECTION_TYPE_RULE_BASED',
+							]),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'reports.getMalwareFirewallBlockedMalDepsByAdvisoryReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+				})
+				.optional(),
+			cursor: z.string().min(1).optional(),
+			limit: z.number().int().optional(),
+		}),
+	}),
+	'reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystemReport':
+		z.strictObject({
+			deploymentId: identifier,
+			body: z.strictObject({
+				filters: z
+					.strictObject({
+						timePeriod: z
+							.strictObject({
+								since: z.string().min(1).optional(),
+								until: z.string().min(1).optional(),
+							})
+							.optional(),
+						timeBucketSize: z
+							.enum([
+								'TIME_BUCKET_SIZE_DAY',
+								'TIME_BUCKET_SIZE_WEEK',
+								'TIME_BUCKET_SIZE_MONTH',
+							])
+							.optional(),
+					})
+					.optional(),
+				cursor: z.string().min(1).optional(),
+				limit: z.number().int().optional(),
+			}),
+		}),
+	'reports.getMalwareFirewallBlockedMalDepsByEcosystemReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+				})
+				.optional(),
+			cursor: z.string().min(1).optional(),
+			limit: z.number().int().optional(),
+		}),
+	}),
+	'reports.getMalwareFirewallScanActivityReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'reports.getMalwareFirewallSummaryReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'reports.getMedianOpenAgeByProductReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+					findingTypes: z
+						.array(
+							z.enum([
+								'FINDING_TYPE_CODE',
+								'FINDING_TYPE_SCA',
+								'FINDING_TYPE_SECRETS',
+							]),
+						)
+						.optional(),
+					findingSeverities: z
+						.array(
+							z.enum([
+								'FINDING_SEVERITY_LOW',
+								'FINDING_SEVERITY_MEDIUM',
+								'FINDING_SEVERITY_HIGH',
+								'FINDING_SEVERITY_CRITICAL',
+							]),
+						)
+						.optional(),
+					projects: z.array(z.string().min(1)).optional(),
+					tags: z.array(z.string().min(1)).optional(),
+					confidence: z
+						.array(
+							z.enum([
+								'FINDING_CONFIDENCE_LOW',
+								'FINDING_CONFIDENCE_MEDIUM',
+								'FINDING_CONFIDENCE_HIGH',
+							]),
+						)
+						.optional(),
+					reachability: z
+						.array(
+							z.enum([
+								'FINDING_REACHABILITY_REACHABLE',
+								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
+								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
+								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
+								'FINDING_REACHABILITY_UNREACHABLE',
+								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
+							]),
+						)
+						.optional(),
+					validity: z
+						.array(
+							z.enum([
+								'FINDING_VALIDITY_VALID',
+								'FINDING_VALIDITY_INVALID',
+								'FINDING_VALIDITY_ERROR',
+								'FINDING_VALIDITY_NO_VALIDATOR',
+							]),
+						)
+						.optional(),
+					teams: z.array(z.string().min(1)).optional(),
+					ruleIds: z.array(z.string().min(1)).optional(),
+					aiVerdicts: z
+						.array(
+							z.enum([
+								'VERDICT_TRUE_POSITIVE',
+								'VERDICT_FALSE_POSITIVE',
+								'VERDICT_NO_VERDICT',
+							]),
+						)
+						.optional(),
+					deploymentStatuses: z
+						.array(
+							z.enum([
+								'DEPLOYMENT_STATUS_UNKNOWN',
+								'DEPLOYMENT_STATUS_DEPLOYED',
+								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
+							]),
+						)
+						.optional(),
+					publicExposures: z
+						.array(
+							z.enum([
+								'PUBLIC_EXPOSURE_UNKNOWN',
+								'PUBLIC_EXPOSURE_PUBLIC',
+								'PUBLIC_EXPOSURE_NOT_PUBLIC',
+							]),
+						)
+						.optional(),
+					findingCategories: z.array(z.string().min(1)).optional(),
+					projectIds: z.array(z.string().min(1)).optional(),
+					detectionTypes: z
+						.array(
+							z.enum([
+								'DETECTION_TYPE_AI_POWERED',
+								'DETECTION_TYPE_RULE_BASED',
+							]),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'reports.getMedianOpenAgeBySeverityReport': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+					findingTypes: z
+						.array(
+							z.enum([
+								'FINDING_TYPE_CODE',
+								'FINDING_TYPE_SCA',
+								'FINDING_TYPE_SECRETS',
+							]),
+						)
+						.optional(),
+					findingSeverities: z
+						.array(
+							z.enum([
+								'FINDING_SEVERITY_LOW',
+								'FINDING_SEVERITY_MEDIUM',
+								'FINDING_SEVERITY_HIGH',
+								'FINDING_SEVERITY_CRITICAL',
+							]),
+						)
+						.optional(),
+					projects: z.array(z.string().min(1)).optional(),
+					tags: z.array(z.string().min(1)).optional(),
+					confidence: z
+						.array(
+							z.enum([
+								'FINDING_CONFIDENCE_LOW',
+								'FINDING_CONFIDENCE_MEDIUM',
+								'FINDING_CONFIDENCE_HIGH',
+							]),
+						)
+						.optional(),
+					reachability: z
+						.array(
+							z.enum([
+								'FINDING_REACHABILITY_REACHABLE',
+								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
+								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
+								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
+								'FINDING_REACHABILITY_UNREACHABLE',
+								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
+							]),
+						)
+						.optional(),
+					validity: z
+						.array(
+							z.enum([
+								'FINDING_VALIDITY_VALID',
+								'FINDING_VALIDITY_INVALID',
+								'FINDING_VALIDITY_ERROR',
+								'FINDING_VALIDITY_NO_VALIDATOR',
+							]),
+						)
+						.optional(),
+					teams: z.array(z.string().min(1)).optional(),
+					ruleIds: z.array(z.string().min(1)).optional(),
+					aiVerdicts: z
+						.array(
+							z.enum([
+								'VERDICT_TRUE_POSITIVE',
+								'VERDICT_FALSE_POSITIVE',
+								'VERDICT_NO_VERDICT',
+							]),
+						)
+						.optional(),
+					deploymentStatuses: z
+						.array(
+							z.enum([
+								'DEPLOYMENT_STATUS_UNKNOWN',
+								'DEPLOYMENT_STATUS_DEPLOYED',
+								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
+							]),
+						)
+						.optional(),
+					publicExposures: z
+						.array(
+							z.enum([
+								'PUBLIC_EXPOSURE_UNKNOWN',
+								'PUBLIC_EXPOSURE_PUBLIC',
+								'PUBLIC_EXPOSURE_NOT_PUBLIC',
+							]),
+						)
+						.optional(),
+					findingCategories: z.array(z.string().min(1)).optional(),
+					projectIds: z.array(z.string().min(1)).optional(),
+					detectionTypes: z
+						.array(
+							z.enum([
+								'DETECTION_TYPE_AI_POWERED',
+								'DETECTION_TYPE_RULE_BASED',
+							]),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'scans.listScans': z.strictObject({
+		deploymentId: identifier,
+		projectId: identifier,
+		body: z.strictObject({
+			cursor: z.string().min(1).optional(),
+			limit: z.number().int().optional(),
+			filters: z
+				.strictObject({
+					branch: z.string().min(1).optional(),
+					createdSince: z.string().min(1).optional(),
+					duration: z
+						.strictObject({
+							min: z.number().optional(),
+							max: z.number().optional(),
+						})
+						.optional(),
+					includeEnabledProducts: z
+						.array(
+							z.enum([
+								'PRODUCT_SAST',
+								'PRODUCT_SCA',
+								'PRODUCT_SECRETS',
+								'PRODUCT_AI_SAST',
+							]),
+						)
+						.optional(),
+					statuses: z
+						.array(
+							z.enum([
+								'SCAN_STATUS_RUNNING',
+								'SCAN_STATUS_COMPLETED',
+								'SCAN_STATUS_PENDING',
+								'SCAN_STATUS_CANCELLED',
+								'SCAN_STATUS_ERROR',
+								'SCAN_STATUS_NEVER_FINISHED',
+								'SCAN_STATUS_SKIPPED',
+							]),
+						)
+						.optional(),
+					types: z
+						.array(z.enum(['SCAN_TYPE_FULL', 'SCAN_TYPE_DIFF']))
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'scans.retryScans': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({ scanIds: z.array(z.string().min(1)).optional() }),
+	}),
+	'scans.getScanV2': z.strictObject({
+		deploymentId: identifier,
+		scanId: identifier,
 	}),
 };
 export const semgrepEndpointOutputSchemas = {
@@ -396,5 +2634,413 @@ export const semgrepEndpointOutputSchemas = {
 		repositoryIds: z.array(z.string()).optional().nullable(),
 		limit: z.string().optional().nullable(),
 		cursor: z.string().optional().nullable(),
+	}),
+	'findings.listFindings': z.looseObject({
+		findings: z.array(
+			z.looseObject({
+				id: z.union([z.string(), numeric]).nullish(),
+				severity: z.string().nullish(),
+				status: z.string().nullish(),
+			}),
+		),
+	}),
+	'projects.addProjectTags': z.looseObject({
+		project: z
+			.looseObject({
+				created_at: z.string().optional().nullable(),
+				default_branch: z.string().optional().nullable(),
+				id: numeric,
+				latest_scan_at: z.string().optional().nullable(),
+				managed_scan_config: z
+					.record(z.string(), z.unknown())
+					.optional()
+					.nullable(),
+				name: z.string(),
+				primary_branch: z.string().optional().nullable(),
+				tags: z.string(),
+				url: z.string().optional().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'projects.deleteProjectTags': z.looseObject({
+		project: z
+			.looseObject({
+				created_at: z.string().optional().nullable(),
+				default_branch: z.string().optional().nullable(),
+				id: numeric,
+				latest_scan_at: z.string().optional().nullable(),
+				managed_scan_config: z
+					.record(z.string(), z.unknown())
+					.optional()
+					.nullable(),
+				name: z.string(),
+				primary_branch: z.string().optional().nullable(),
+				tags: z.string(),
+				url: z.string().optional().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'projects.deleteProject': z.looseObject({
+		project_name: z.string().optional().nullable(),
+	}),
+	'projects.updateProject': z.looseObject({
+		project: z
+			.looseObject({
+				created_at: z.string().optional().nullable(),
+				default_branch: z.string().optional().nullable(),
+				id: numeric,
+				latest_scan_at: z.string().optional().nullable(),
+				managed_scan_config: z
+					.record(z.string(), z.unknown())
+					.optional()
+					.nullable(),
+				name: z.string(),
+				primary_branch: z.string().optional().nullable(),
+				tags: z.string(),
+				url: z.string().optional().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'projects.toggleProjectManagedScan': z.looseObject({
+		project: z
+			.looseObject({
+				created_at: z.string().optional().nullable(),
+				default_branch: z.string().optional().nullable(),
+				id: numeric,
+				latest_scan_at: z.string().optional().nullable(),
+				managed_scan_config: z
+					.record(z.string(), z.unknown())
+					.optional()
+					.nullable(),
+				name: z.string(),
+				primary_branch: z.string().optional().nullable(),
+				tags: z.string(),
+				url: z.string().optional().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'secrets.listSecretsPath': z.looseObject({
+		findings: z.array(
+			z.object({
+				id: numeric.or(z.string()).nullish(),
+				severity: z.string().nullish(),
+				status: z.string().nullish(),
+				type: z.string().nullish(),
+				confidence: z.string().nullish(),
+				validationState: z.string().nullish(),
+				findingPath: z.string().nullish(),
+				createdAt: z.string().nullish(),
+				updatedAt: z.string().nullish(),
+				repository: z.object({ name: z.string().nullish() }).nullish(),
+			}),
+		),
+		cursor: z.string().nullish(),
+		previous: z.string().nullish(),
+	}),
+	'supplyChain.createSbomExport': z.looseObject({
+		taskToken: z.string().optional().nullable(),
+	}),
+	'supplyChain.getSbomExport': z.looseObject({
+		downloadUrl: z.string().optional().nullable(),
+		errorMessage: z.string().optional().nullable(),
+		status: z.string(),
+	}),
+	'ticketing.createTicket': z.looseObject({
+		failed: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		skipped: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		succeeded: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+	}),
+	'ticketing.linkTicket': z.looseObject({
+		external_slug: z.string().optional().nullable(),
+		linked_issue_ids: z.array(z.string()).optional().nullable(),
+		replaced_issue_ids: z.array(z.string()).optional().nullable(),
+		ticket_id: numeric.optional().nullable(),
+		ticket_url: z.string().optional().nullable(),
+	}),
+	'ticketing.deleteTicket': z.looseObject({
+		issueIds: z.array(z.string()).optional().nullable(),
+	}),
+	'ticketing.unlinkTicket': z.looseObject({
+		unlinked_issue_ids: z.array(z.string()).optional().nullable(),
+	}),
+	'triage.bulkTriage': z.looseObject({
+		num_triaged: numeric,
+		triaged_issues: z.array(numeric),
+	}),
+	'projects.bulkArchiveProjects': z.looseObject({
+		updatedRepoIds: z.array(z.string()).optional().nullable(),
+		errors: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+	}),
+	'projects.archiveProject': z.looseObject({
+		repo: z
+			.looseObject({
+				id: z.string().optional().nullable(),
+				name: z.string().optional().nullable(),
+				tags: z.array(z.string()).optional().nullable(),
+				provisionedAt: z.string().optional().nullable(),
+				latestScan: z.record(z.string(), z.unknown()).optional().nullable(),
+				deploymentId: z.string().optional().nullable(),
+				url: z.string().optional().nullable(),
+				ignoredFiles: z.array(z.string()).optional().nullable(),
+				productIgnoredFiles: z
+					.record(z.string(), z.unknown())
+					.optional()
+					.nullable(),
+				firstScanId: z.string().optional().nullable(),
+				isArchived: z.boolean().optional().nullable(),
+				isDisconnected: z.boolean().optional().nullable(),
+				hasCodeAccess: z.boolean().optional().nullable(),
+				managedScans: z.record(z.string(), z.unknown()).optional().nullable(),
+				isSetup: z.boolean().optional().nullable(),
+				scmLastSyncedAt: numeric.optional().nullable(),
+				authorizedScopes: z.array(z.string()).optional().nullable(),
+				provider: z.string().optional().nullable(),
+				defaultBranch: z.string().optional().nullable(),
+				refs: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+				primaryRef: z.record(z.string(), z.unknown()).optional().nullable(),
+				defaultRef: z.record(z.string(), z.unknown()).optional().nullable(),
+				lastScannedRef: z.record(z.string(), z.unknown()).optional().nullable(),
+				latestFullScaScanParserErrors: z
+					.record(z.string(), z.unknown())
+					.optional()
+					.nullable(),
+				latestFullScaScanAt: z.string().optional().nullable(),
+				scaInfo: z.record(z.string(), z.unknown()).optional().nullable(),
+				linkedRepos: z.array(z.string()).optional().nullable(),
+				scmType: z.string().optional().nullable(),
+				repositoryScmLinkId: z.string().optional().nullable(),
+				tokenScopes: z.record(z.string(), z.unknown()).optional().nullable(),
+				cloudContext: z.record(z.string(), z.unknown()).optional().nullable(),
+				aiScans: z.record(z.string(), z.unknown()).optional().nullable(),
+				isScmArchived: z.boolean().optional().nullable(),
+				isSemgrepArchived: z.boolean().optional().nullable(),
+				archivedAt: z.string().optional().nullable(),
+				deletionPending: z.boolean().optional().nullable(),
+				latestWorkflow: z.record(z.string(), z.unknown()).optional().nullable(),
+				workflowAvailability: z.string().optional().nullable(),
+				refsTruncated: z.boolean().optional().nullable(),
+				cliVersionNotices: z
+					.array(z.record(z.string(), z.unknown()))
+					.optional()
+					.nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'teams.createDeploymentTeam': z.looseObject({
+		team: z.record(z.string(), z.unknown()).optional().nullable(),
+	}),
+	'teams.listDeploymentTeams': z.looseObject({
+		teams: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		cursor: z.string().optional().nullable(),
+	}),
+	'teams.deleteDeploymentTeam': z.record(z.string(), z.unknown()),
+	'teams.updateDeploymentTeam': z.looseObject({
+		team: z.record(z.string(), z.unknown()).optional().nullable(),
+	}),
+	'policies.getDetectionPolicySummary': z.looseObject({
+		deployment_slug: z.string().optional().nullable(),
+		code: z.record(z.string(), z.unknown()).optional().nullable(),
+	}),
+	'policies.getDetectionPolicy': z.looseObject({
+		bundle: z.record(z.string(), z.unknown()).optional().nullable(),
+		state_version: z.string().optional().nullable(),
+	}),
+	'policies.applyDetectionPolicy': z.looseObject({
+		bundle: z.record(z.string(), z.unknown()).optional().nullable(),
+		state_version: z.string().optional().nullable(),
+	}),
+	'policies.dryRunDetectionPolicy': z.looseObject({
+		creates: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		updates: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		deletes: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		state_version: z.string().optional().nullable(),
+		validation_errors: z
+			.array(z.record(z.string(), z.unknown()))
+			.optional()
+			.nullable(),
+	}),
+	'policies.getRemediationPolicies': z.looseObject({
+		bundle: z.record(z.string(), z.unknown()).optional().nullable(),
+		state_version: z.string().optional().nullable(),
+	}),
+	'policies.applyRemediationPolicies': z.looseObject({
+		bundle: z.record(z.string(), z.unknown()).optional().nullable(),
+		state_version: z.string().optional().nullable(),
+	}),
+	'policies.dryRunRemediationPolicies': z.looseObject({
+		creates: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		updates: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		deletes: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		state_version: z.string().optional().nullable(),
+		validation_errors: z
+			.array(z.record(z.string(), z.unknown()))
+			.optional()
+			.nullable(),
+	}),
+	'policies.getVocab': z.looseObject({
+		condition_types: z
+			.array(z.record(z.string(), z.unknown()))
+			.optional()
+			.nullable(),
+		action_types: z
+			.array(z.record(z.string(), z.unknown()))
+			.optional()
+			.nullable(),
+		value_enums: z
+			.array(z.record(z.string(), z.unknown()))
+			.optional()
+			.nullable(),
+		detection_constraints: z
+			.record(z.string(), z.unknown())
+			.optional()
+			.nullable(),
+	}),
+	'reports.getReportFindings': z.looseObject({
+		findings: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		cursor: z.string().optional().nullable(),
+		total: numeric.optional().nullable(),
+		totalCode: numeric.optional().nullable(),
+		totalSca: numeric.optional().nullable(),
+		brioFindings: z
+			.array(z.record(z.string(), z.unknown()))
+			.optional()
+			.nullable(),
+	}),
+	'reports.getFindingsActivityReport': z.looseObject({
+		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		totalNew: numeric.optional().nullable(),
+		totalFixed: numeric.optional().nullable(),
+		totalIgnored: numeric.optional().nullable(),
+		totalNetNew: numeric.optional().nullable(),
+		totalProvisionallyIgnored: numeric.optional().nullable(),
+		thisPeriod: z
+			.looseObject({
+				totalNew: numeric.optional().nullable(),
+				totalFixed: numeric.optional().nullable(),
+				totalIgnored: numeric.optional().nullable(),
+				totalNetNew: numeric.optional().nullable(),
+				totalProvisionallyIgnored: numeric.optional().nullable(),
+			})
+			.optional()
+			.nullable(),
+		previousPeriod: z
+			.looseObject({
+				totalNew: numeric.optional().nullable(),
+				totalFixed: numeric.optional().nullable(),
+				totalIgnored: numeric.optional().nullable(),
+				totalNetNew: numeric.optional().nullable(),
+				totalProvisionallyIgnored: numeric.optional().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'reports.getBacklogByProductReport': z.looseObject({
+		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+	}),
+	'reports.getBacklogByRuleReport': z.looseObject({
+		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+	}),
+	'reports.getBacklogBySeverityReport': z.looseObject({
+		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+	}),
+	'reports.getFindingsByProjectAndProductReport': z.looseObject({
+		byProject: z.record(z.string(), z.unknown()).optional().nullable(),
+	}),
+	'reports.getFindingsByProjectAndSeverityReport': z.looseObject({
+		byProject: z.record(z.string(), z.unknown()).optional().nullable(),
+	}),
+	'reports.getFindingsFunnelReport': z.looseObject({
+		allFindings: numeric.optional().nullable(),
+		possiblyExploitable: numeric.optional().nullable(),
+		internetExposed: numeric.optional().nullable(),
+		priorityFindings: numeric.optional().nullable(),
+		byProduct: z.record(z.string(), z.unknown()).optional().nullable(),
+	}),
+	'reports.getGuardrailsActivityReport': z.looseObject({
+		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		totalFixed: numeric.optional().nullable(),
+		totalOpened: numeric.optional().nullable(),
+	}),
+	'reports.getGuardrailsAdoptionReport': z.looseObject({
+		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		totalShownToDeveloper: numeric.optional().nullable(),
+		totalOpened: numeric.optional().nullable(),
+	}),
+	'reports.getMalwareFirewallBlockedMalDepsByAdvisoryReport': z.looseObject({
+		rows: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		cursor: z.string().optional().nullable(),
+	}),
+	'reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystemReport':
+		z.looseObject({
+			rows: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+			cursor: z.string().optional().nullable(),
+		}),
+	'reports.getMalwareFirewallBlockedMalDepsByEcosystemReport': z.looseObject({
+		rows: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		cursor: z.string().optional().nullable(),
+	}),
+	'reports.getMalwareFirewallScanActivityReport': z.looseObject({
+		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+	}),
+	'reports.getMalwareFirewallSummaryReport': z.looseObject({
+		thisPeriod: z
+			.looseObject({
+				totalScans: numeric.optional().nullable(),
+				totalBlockingScans: numeric.optional().nullable(),
+				totalScanningUsers: numeric.optional().nullable(),
+			})
+			.optional()
+			.nullable(),
+		previousPeriod: z
+			.looseObject({
+				totalScans: numeric.optional().nullable(),
+				totalBlockingScans: numeric.optional().nullable(),
+				totalScanningUsers: numeric.optional().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'reports.getMedianOpenAgeByProductReport': z.looseObject({
+		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+	}),
+	'reports.getMedianOpenAgeBySeverityReport': z.looseObject({
+		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+	}),
+	'scans.listScans': z.looseObject({
+		scans: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		cursor: z.string().optional().nullable(),
+	}),
+	'scans.retryScans': z.looseObject({
+		tasks: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		errors: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+	}),
+	'scans.getScanV2': z.looseObject({
+		scan: z
+			.looseObject({
+				id: z.string().optional().nullable(),
+				deploymentId: z.string().optional().nullable(),
+				projectId: z.string().optional().nullable(),
+				branchId: z.string().optional().nullable(),
+				commit: z.string().optional().nullable(),
+				startTime: z.string().optional().nullable(),
+				completeTime: z.string().optional().nullable(),
+				exitCode: z.string().optional().nullable(),
+				isFullScan: z.boolean().optional().nullable(),
+				duration: z.string().optional().nullable(),
+				findingsCounts: z.record(z.string(), z.unknown()).optional().nullable(),
+				reportedFindingsCounts: z
+					.record(z.string(), z.unknown())
+					.optional()
+					.nullable(),
+				status: z.string().optional().nullable(),
+				enabledProducts: z.array(z.string()).optional().nullable(),
+			})
+			.optional()
+			.nullable(),
 	}),
 };

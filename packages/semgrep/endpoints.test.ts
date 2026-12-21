@@ -174,6 +174,26 @@ it('checks the saved connection with the same read as the live suite', async () 
 	}
 });
 
+it('keeps secret metadata while dropping matched values and snippets', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			findings: [
+				{
+					id: 120,
+					status: 'open',
+					secret_value: key,
+					match: key,
+					reviewComments: [key],
+					snippet: key,
+				},
+			],
+		}),
+	);
+	expect(await api.secrets.listSecretsPath({ deploymentId: 120 })).toEqual({
+		findings: [{ id: 120, status: 'open' }],
+	});
+});
+
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'deployments.list')!;
 	const wire = {
