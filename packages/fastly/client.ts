@@ -95,10 +95,9 @@ export async function send(
 				body === undefined
 					? undefined
 					: new URLSearchParams(
-							Object.entries(body as Record<string, unknown>).map(([k, v]) => [
-								k,
-								String(v),
-							]),
+							Object.entries(body as Record<string, unknown>).map(
+								([k, v]): [string, string] => [k, String(v)],
+							),
 						).toString(),
 			redirect: 'manual',
 			credentials: 'omit',
