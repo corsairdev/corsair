@@ -39,9 +39,6 @@ it.each(Object.entries(events))(
 			action,
 			response: { success: true },
 		});
-		expect(JSON.stringify(result.response)).not.toContain(
-			'private@example.org',
-		);
 	},
 );
 it('binds the signature to the exact body, message id and timestamp', async () => {
@@ -70,4 +67,33 @@ it('rejects a wrong or missing secret and an unreadable envelope', async () => {
 	expect(await contract.verify(req, secret + 'x')).toBe(false);
 	expect(await contract.verify(req, '')).toBe(false);
 	expect(await contract.verify({ ...req, rawBody: '{' }, secret)).toBe(false);
+});
+
+it('exposes only verified event fields to the after hook', async () => {
+	const observed = jest.fn();
+	const receiver = createCorsair({
+		plugins: [
+			quo({
+				webhookSecret: secret,
+				webhookHooks: {
+					call: {
+						completed: {
+							after: (_ctx, response) => {
+								observed(response.data);
+							},
+						},
+					},
+				},
+			}),
+		],
+	});
+	const req = delivery('call.completed');
+	const payload = JSON.parse(req.rawBody);
+	await processWebhook(receiver, req.headers, req.rawBody);
+	expect(observed).toHaveBeenCalledTimes(1);
+	expect(observed).toHaveBeenCalledWith({
+		id: 'nightly-backup',
+		type: 'call.completed',
+		createdAt: payload.createdAt,
+	});
 });

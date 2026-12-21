@@ -70,7 +70,7 @@ pnpm add @corsair-dev/quo
 | `tasks.unlinkConversation` | `quo.api.tasks.unlinkConversation` | `destructive` | Unlink a task from a conversation. |
 | `tasks.update` | `quo.api.tasks.update` | `write` | Update task. |
 | `tasks.updateDueDate` | `quo.api.tasks.updateDueDate` | `write` | Update the due date of a task. |
-| `tasks.updateStatus` | `quo.api.tasks.updateStatus` | `write` | Update the status for a task. |
+| `tasks.updateStatus` | `quo.api.tasks.updateStatus` | `destructive` | Update the status for a task. |
 | `users.getUser` | `quo.api.users.getUser` | `read` | Get a user by ID. |
 | `users.listUserPhoneNumbers` | `quo.api.users.listUserPhoneNumbers` | `read` | List a user's phone numbers. |
 | `users.listUsers` | `quo.api.users.listUsers` | `read` | List users. |

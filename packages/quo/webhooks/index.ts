@@ -78,7 +78,7 @@ const eventSchema = z.object({
 		'task.duedate.removed',
 	]),
 });
-// Webhook bodies are untrusted until the event parser has checked their shape.
+// Deliveries can be raw JSON or untrusted objects. Only this parser knows their shape.
 function parse(body: unknown) {
 	try {
 		const parsed = eventSchema.safeParse(
@@ -237,6 +237,8 @@ export const webhookSchemas = Object.fromEntries(
 type Hooks = QuoPluginOptions['webhookHooks'];
 export function protectHooks(hooks: Hooks): Hooks {
 	if (!hooks) return hooks;
+	// Each wrapper keeps the original group and action keys. Object.entries
+	// loses that relationship between the hook name and its payload.
 	return Object.fromEntries(
 		Object.entries(hooks).map(([group, actions]) => [
 			group,

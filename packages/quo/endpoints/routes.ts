@@ -369,7 +369,8 @@ export const routes = {
 		path: '/tasks/{taskId}/status',
 		status: [200],
 		description: 'Update the status for a task.',
-		riskLevel: 'write',
+		// 'deleted' has the same effect as tasks.delete.
+		riskLevel: 'destructive',
 	},
 	'tasks.linkConversation': {
 		method: 'POST',
