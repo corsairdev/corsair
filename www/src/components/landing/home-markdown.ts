@@ -17,6 +17,7 @@ import {
 } from '@/lib/home-content';
 import { FAQ_ITEMS } from '@/lib/home-faq';
 import {
+	CORSAIR_TOOLS,
 	MANAGED_TOOLS,
 	MONTHLY_FREE_CREDITS,
 	priceText,
@@ -78,7 +79,7 @@ export function buildHomeMarkdown(): string {
 		'',
 		'## For people',
 		'',
-		`Claim yourname.lug.dev at ${SITE}/start, connect your apps once, and add that one URL to every AI tool you use. Manage paths, modes and apps at ${APP_URL}/me. Setup for every client: ${SITE}/connect.`,
+		`Sign up at ${APP_URL}/me to claim yourname.lug.dev, connect your apps once, and add that one URL to every AI tool you use. Manage paths, modes and apps on the same page. Setup for every client: ${SITE}/connect.`,
 		'',
 		'## One URL. Every app. Your rules.',
 		'',
@@ -124,6 +125,9 @@ export function buildHomeMarkdown(): string {
 		`These run on Corsair's own key and bill each call to your credits. ${MONTHLY_FREE_CREDITS.toLocaleString('en')} credits are free every month. When a call fails at the app, Corsair gives its credits back on a best-effort basis.`,
 		'',
 	);
+	for (const tool of CORSAIR_TOOLS) {
+		lines.push(`- ${tool.name}: ${tool.does} (${tool.cost})`);
+	}
 	for (const tool of MANAGED_TOOLS.filter((t) => t.live)) {
 		const calls = tool.calls
 			.filter((call) => call.price)

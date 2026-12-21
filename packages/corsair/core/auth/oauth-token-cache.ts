@@ -27,7 +27,24 @@ export type RefreshedTokens = {
 	scope?: string;
 };
 
-type TokenCacheKeys = {
+export type ManagedGrant = {
+	accountId?: string;
+	accessToken: string | null;
+	refreshToken: string;
+};
+
+export type ManagedTokenStore = {
+	/** Opaque identity from the same snapshot as the token getters. Changes when the provider login changes, even if its row is reused. */
+	getManagedAccountId?: () => Promise<string>;
+	/** Publish a delivery or compare the original grant and commit a rotation atomically. */
+	saveManagedTokens?: (
+		tokens: RefreshedTokens,
+		expiresAt?: string,
+		expectedGrant?: ManagedGrant,
+	) => Promise<void>;
+};
+
+type TokenCacheKeys = ManagedTokenStore & {
 	set_access_token: (value: string) => Promise<void>;
 	set_expires_at: (value: string) => Promise<void>;
 	set_refresh_token: (value: string) => Promise<void>;
@@ -42,6 +59,7 @@ export async function cacheRefreshedTokens(
 	keys: TokenCacheKeys,
 	tokens: RefreshedTokens,
 	prevExpiresAt?: string | null,
+	expectedGrant?: ManagedGrant,
 ): Promise<number> {
 	const now = Math.floor(Date.now() / 1000);
 	const prev = prevExpiresAt ? Number(prevExpiresAt) : Number.NaN;
@@ -51,6 +69,11 @@ export async function cacheRefreshedTokens(
 			: Number.isFinite(prev) && prev > now
 				? prev
 				: now + 3600;
+
+	if (keys.saveManagedTokens && expectedGrant) {
+		await keys.saveManagedTokens(tokens, String(nextExpiresAt), expectedGrant);
+		return nextExpiresAt;
+	}
 
 	await keys.set_access_token(tokens.access_token);
 	await keys.set_expires_at(String(nextExpiresAt));

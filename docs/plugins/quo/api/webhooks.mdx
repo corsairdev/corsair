@@ -1,0 +1,581 @@
+---
+title: "Quo API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Quo API reference for Webhooks: 8 `quo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Quo API reference](/plugins/quo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteWebhook
+
+`webhooks.deleteWebhook`
+
+Delete a webhook by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quo.api.webhooks.deleteWebhook({ webhookId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## getWebhook
+
+`webhooks.getWebhook`
+
+Get a webhook by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.webhooks.getWebhook({ webhookId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  orgId: string,
+  label: string | null,
+  status: enabled | disabled,
+  url: string,
+  createdAt: string,
+  updatedAt: string,
+  apiVersion?: 2026-03-30,
+  events: (message.received | message.delivered)[],
+  resourceIds: string[] | *[]
+} | {
+  id: string,
+  orgId: string,
+  label: string | null,
+  status: enabled | disabled,
+  url: string,
+  createdAt: string,
+  updatedAt: string,
+  apiVersion?: 2026-03-30,
+  events: (call.completed | call.ringing | call.recording.completed)[],
+  resourceIds: string[] | *[]
+} | {
+  id: string,
+  orgId: string,
+  label: string | null,
+  status: enabled | disabled,
+  url: string,
+  createdAt: string,
+  updatedAt: string,
+  apiVersion?: 2026-03-30,
+  events: call.summary.completed[],
+  resourceIds: string[] | *[]
+} | {
+  id: string,
+  orgId: string,
+  label: string | null,
+  status: enabled | disabled,
+  url: string,
+  createdAt: string,
+  updatedAt: string,
+  apiVersion?: 2026-03-30,
+  events: call.transcript.completed[],
+  resourceIds: string[] | *[]
+} | {
+  id: string,
+  orgId: string,
+  label: string | null,
+  status: enabled | disabled,
+  url: string,
+  createdAt: string,
+  updatedAt: string,
+  apiVersion?: 2026-03-30,
+  events: (contact.updated | contact.deleted)[],
+  resourceIds: *[]
+} | {
+  id: string,
+  orgId: string,
+  label: string | null,
+  status: enabled | disabled,
+  url: string,
+  createdAt: string,
+  updatedAt: string,
+  apiVersion?: 2026-03-30,
+  events: (message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated)[],
+  resourceIds: string[] | *[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWebhookDelivery
+
+`webhooks.getWebhookDelivery`
+
+Get webhook delivery details.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.webhooks.getWebhookDelivery({ webhookId: '123', deliveryId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  eventId: string | null,
+  resourceId: string | null,
+  eventType: string,
+  createdAt: string,
+  requestBody: JsonValue,
+  attempts: {
+    id: string,
+    timestamp: string,
+    status: success | pending | sending | failed,
+    responseStatusCode: number,
+    responseBody: string,
+    responseDurationMs: number,
+    triggerType: scheduled | manual,
+    url: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWebhookDeliveries
+
+`webhooks.listWebhookDeliveries`
+
+List deliveries for a webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.webhooks.listWebhookDeliveries({ webhookId: '123', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `status` | `success \| pending \| sending \| failed` | No | — |
+| `eventTypes` | `(message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.answered \| call.completed \| call.missed \| call.forwarded \| call.menu.selected \| call.recording.completed \| call.transcript.completed \| call.summary.completed \| call.voicemail.completed \| call.ended \| contact.created \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| integration.created \| integration.updated \| integration.deleted \| task.assigned \| task.created \| task.completed \| task.updated \| task.deleted \| task.unassigned \| task.reopened \| task.duedate.removed \| task.duedate.updated \| task.overdue \| task.linked \| task.unlinked \| a2p.registration.updated)[]` | No | — |
+| `eventType` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.answered \| call.completed \| call.missed \| call.forwarded \| call.menu.selected \| call.recording.completed \| call.transcript.completed \| call.summary.completed \| call.voicemail.completed \| call.ended \| contact.created \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| integration.created \| integration.updated \| integration.deleted \| task.assigned \| task.created \| task.completed \| task.updated \| task.deleted \| task.unassigned \| task.reopened \| task.duedate.removed \| task.duedate.updated \| task.overdue \| task.linked \| task.unlinked \| a2p.registration.updated \| object` | No | — |
+| `resourceId` | `string` | No | — |
+| `createdAt` | `object` | No | — |
+| `createdBefore` | `string` | No | — |
+| `createdAfter` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="eventType full type">
+
+```text
+message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated | {
+  in: (message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated)[]
+}
+```
+</Accordion>
+
+<Accordion title="createdAt full type">
+
+```text
+{
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  eventId: string | null,
+  resourceId: string | null,
+  eventType: string,
+  status: success | pending | sending | failed,
+  nextAttemptAt: string | null,
+  createdAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWebhooks
+
+`webhooks.listWebhooks`
+
+Lists all webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.webhooks.listWebhooks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id: string,
+    orgId: string,
+    label: string | null,
+    status: enabled | disabled,
+    url: string,
+    createdAt: string,
+    updatedAt: string,
+    apiVersion?: 2026-03-30,
+    events: (message.received | message.delivered)[],
+    resourceIds: string[] | *[]
+  } | {
+    id: string,
+    orgId: string,
+    label: string | null,
+    status: enabled | disabled,
+    url: string,
+    createdAt: string,
+    updatedAt: string,
+    apiVersion?: 2026-03-30,
+    events: (call.completed | call.ringing | call.recording.completed)[],
+    resourceIds: string[] | *[]
+  } | {
+    id: string,
+    orgId: string,
+    label: string | null,
+    status: enabled | disabled,
+    url: string,
+    createdAt: string,
+    updatedAt: string,
+    apiVersion?: 2026-03-30,
+    events: call.summary.completed[],
+    resourceIds: string[] | *[]
+  } | {
+    id: string,
+    orgId: string,
+    label: string | null,
+    status: enabled | disabled,
+    url: string,
+    createdAt: string,
+    updatedAt: string,
+    apiVersion?: 2026-03-30,
+    events: call.transcript.completed[],
+    resourceIds: string[] | *[]
+  } | {
+    id: string,
+    orgId: string,
+    label: string | null,
+    status: enabled | disabled,
+    url: string,
+    createdAt: string,
+    updatedAt: string,
+    apiVersion?: 2026-03-30,
+    events: (contact.updated | contact.deleted)[],
+    resourceIds: *[]
+  } | {
+    id: string,
+    orgId: string,
+    label: string | null,
+    status: enabled | disabled,
+    url: string,
+    createdAt: string,
+    updatedAt: string,
+    apiVersion?: 2026-03-30,
+    events: (message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated)[],
+    resourceIds: string[] | *[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retryWebhookDelivery
+
+`webhooks.retryWebhookDelivery`
+
+Retry a webhook delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quo.api.webhooks.retryWebhookDelivery({ webhookId: '123', deliveryId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## sendTestWebhookEvent
+
+`webhooks.sendTestWebhookEvent`
+
+Send a test event to a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quo.api.webhooks.sendTestWebhookEvent({
+	webhookId: '123',
+	body: { eventType: 'message.received' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  eventType: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `apiVersion` | `2026-03-30` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.answered \| call.completed \| call.missed \| call.forwarded \| call.menu.selected \| call.recording.completed \| call.transcript.completed \| call.summary.completed \| call.voicemail.completed \| call.ended \| contact.created \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| integration.created \| integration.updated \| integration.deleted \| task.assigned \| task.created \| task.completed \| task.updated \| task.deleted \| task.unassigned \| task.reopened \| task.duedate.removed \| task.duedate.updated \| task.overdue \| task.linked \| task.unlinked \| a2p.registration.updated` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## updateWebhook
+
+`webhooks.updateWebhook`
+
+Update a webhook by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quo.api.webhooks.updateWebhook({
+	webhookId: '123',
+	body: { url: 'https://example.org/callback' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url?: string,
+  events?: (message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated)[],
+  resourceIds?: string[] | string[] | *[] | null,
+  status?: enabled | disabled,
+  label?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  orgId: string,
+  label: string | null,
+  status: enabled | disabled,
+  url: string,
+  createdAt: string,
+  updatedAt: string,
+  apiVersion?: 2026-03-30,
+  events: (message.received | message.delivered)[],
+  resourceIds: string[] | *[]
+} | {
+  id: string,
+  orgId: string,
+  label: string | null,
+  status: enabled | disabled,
+  url: string,
+  createdAt: string,
+  updatedAt: string,
+  apiVersion?: 2026-03-30,
+  events: (call.completed | call.ringing | call.recording.completed)[],
+  resourceIds: string[] | *[]
+} | {
+  id: string,
+  orgId: string,
+  label: string | null,
+  status: enabled | disabled,
+  url: string,
+  createdAt: string,
+  updatedAt: string,
+  apiVersion?: 2026-03-30,
+  events: call.summary.completed[],
+  resourceIds: string[] | *[]
+} | {
+  id: string,
+  orgId: string,
+  label: string | null,
+  status: enabled | disabled,
+  url: string,
+  createdAt: string,
+  updatedAt: string,
+  apiVersion?: 2026-03-30,
+  events: call.transcript.completed[],
+  resourceIds: string[] | *[]
+} | {
+  id: string,
+  orgId: string,
+  label: string | null,
+  status: enabled | disabled,
+  url: string,
+  createdAt: string,
+  updatedAt: string,
+  apiVersion?: 2026-03-30,
+  events: (contact.updated | contact.deleted)[],
+  resourceIds: *[]
+} | {
+  id: string,
+  orgId: string,
+  label: string | null,
+  status: enabled | disabled,
+  url: string,
+  createdAt: string,
+  updatedAt: string,
+  apiVersion?: 2026-03-30,
+  events: (message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated)[],
+  resourceIds: string[] | *[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

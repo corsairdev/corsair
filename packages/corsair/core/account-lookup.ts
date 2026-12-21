@@ -534,14 +534,29 @@ export async function upsertAccount(i: {
 			);
 		}
 
+		// A named connect can re-seal an existing account's config. Read it
+		// under the same row lock as token writes so naming an account cannot
+		// restore a spent refresh token. SQLite already serializes writers.
 		const rows = await orderedAccountsQuery(trx, {
 			tenantId,
 			integrationId: integration.id,
-		}).execute();
+		})
+			.$if(database.isPg === true && !!i.identity, (query) => query.forUpdate())
+			.execute();
 
 		if (!i.identity) {
-			if (rows[0]) return { accountId: rows[0].id, created: false };
-			return insertRow(trx, integration.id, tenantId, kek);
+			const row = rows[0];
+			if (!row) return insertRow(trx, integration.id, tenantId, kek);
+			// This connect's tokens are saved after this commits. Until then an empty row must look as new as one just
+			// added, or a disconnect could take it for nobody's and end the sign-in (auth/revoke.ts, neverSignedIn).
+			if (Object.keys(parseConfig(row.config)).length === 0) {
+				await trx
+					.updateTable('corsair_accounts')
+					.set({ updated_at: new Date() })
+					.where('id', '=', row.id)
+					.execute();
+			}
+			return { accountId: row.id, created: false };
 		}
 
 		const known = await Promise.all(

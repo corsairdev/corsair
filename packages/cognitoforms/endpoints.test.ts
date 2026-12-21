@@ -387,3 +387,30 @@ it('retains the exact schema for each operation in all three maps', () => {
 	expect(create.safeParse({}).success).toBe(false);
 	expect(remove.parse(null)).toBeNull();
 });
+
+it('keeps customer schema keys and ordinary plan labels without echoing the configured credential', async () => {
+	const properties = {
+		api_key: { type: 'string' },
+		Authorization: { type: 'string' },
+		nested: { properties: { access_token: { type: 'string' } } },
+	};
+	mock()
+		.mockResolvedValueOnce(Response.json({ type: 'object', properties }))
+		.mockResolvedValueOnce(
+			Response.json({
+				Id: entryId,
+				Plan: 'Basic plan',
+				Description: 'Bearer bonds',
+				Secret: 'Bearer ' + key,
+			}),
+		);
+	await expect(api.forms.schema({ formId })).resolves.toEqual({
+		type: 'object',
+		properties,
+	});
+	await expect(api.entries.get(ref)).resolves.toEqual({
+		Id: entryId,
+		Plan: 'Basic plan',
+		Description: 'Bearer bonds',
+	});
+});
