@@ -1,0 +1,1810 @@
+---
+title: "Sinch API reference"
+sidebarTitle: "API"
+description: "API reference for the Sinch plugin in Corsair: every `sinch.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Apps
+
+### getApp
+
+`apps.getApp`
+
+Get an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.apps.getApp({ app_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_metadata_report_view` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `rate_limits` | `object \| null` | No | — |
+| `retention_policy` | `object \| null` | No | — |
+| `dispatch_retention_policy` | `object \| null` | No | — |
+| `processing_mode` | `string \| null` | No | — |
+| `smart_conversation` | `object \| null` | No | — |
+| `queue_stats` | `object \| null` | No | — |
+| `callback_settings` | `object \| null` | No | — |
+| `delivery_report_based_fallback` | `object \| null` | No | — |
+| `message_retry_settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rate_limits full type">
+
+```text
+{
+  inbound?: string | number | null,
+  outbound?: string | number | null,
+  webhooks?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retention_policy full type">
+
+```text
+{
+  retention_type?: string | null,
+  ttl_days?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dispatch_retention_policy full type">
+
+```text
+{
+  retention_type?: string | null,
+  ttl_days?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="smart_conversation full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="queue_stats full type">
+
+```text
+{
+  outbound_size?: string | number | null,
+  outbound_limit?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="callback_settings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery_report_based_fallback full type">
+
+```text
+{
+  enabled?: boolean | null,
+  delivery_report_waiting_time?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message_retry_settings full type">
+
+```text
+{
+  retry_duration?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listApps
+
+`apps.listApps`
+
+List all apps for a given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.apps.listApps({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Capability
+
+### queryCapability
+
+`capability.queryCapability`
+
+Capability lookup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.capability.queryCapability({
+	body: {
+		app_id: '123456789',
+		recipient: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  app_id: string,
+  recipient: Record<string, JsonValue>,
+  request_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| null` | No | — |
+| `recipient` | `Record<string, JsonValue> \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Consents
+
+### getConsents
+
+`consents.getConsents`
+
+Get identities from consent list.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.consents.getConsents({ app_id: '123456789', list_type: 'OPT_OUT_ALL', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `list_type` | `OPT_OUT_ALL \| OPT_OUT_MARKETING \| OPT_OUT_NOTIFICATION` | Yes | — |
+| `page_size` | `number` | No | — |
+| `page_number` | `number` | No | — |
+| `page_token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identities full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getConsentsAuditRecords
+
+`consents.getConsentsAuditRecords`
+
+Get audit records from consent lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.consents.getConsentsAuditRecords({ app_id: '123456789', identity: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `object \| null` | No | — |
+| `audit_records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  identity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="audit_records full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Contacts
+
+### createContact
+
+`contacts.createContact`
+
+Create a Contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.sinch.api.contacts.createContact({
+	body: {
+		channel_identities: [{ channel: 'SMS', identity: '123456789' }],
+		language: 'AF',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel_identities: {
+    app_id?: string,
+    channel: SMS | RCS | WHATSAPP | MMS | KAKAOTALK | KAKAOTALKCHAT | VIBERBM | LINE | INSTAGRAM | MESSENGER | WECHAT | TELEGRAM | APPLEBC,
+    identity: string
+  }[],
+  channel_priority?: (SMS | RCS | WHATSAPP | MMS | KAKAOTALK | KAKAOTALKCHAT | VIBERBM | LINE | INSTAGRAM | MESSENGER | WECHAT | TELEGRAM | APPLEBC)[],
+  display_name?: string,
+  email?: string,
+  external_id?: string,
+  language: AF | SQ | AR | AZ | BN | BG | CA | ZH | ZH_CN | ZH_HK | ZH_TW | HR | CS | DA | NL | EN | EN_GB | EN_US | ET | FIL | FI | FR | DE | EL | GU | HA | HE | HI | HU | ID | GA | IT | JA | KN | KK | KO | LO | LV | LT | MK | MS | ML | MR | NB | FA | PL | PT | PT_BR | PT_PT | PA | RO | RU | SR | SK | SL | ES | ES_AR | ES_ES | ES_MX | SW | SV | TA | TE | TH | TR | UK | UR | UZ | VI | ZU,
+  metadata?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_identities` | `object[] \| null` | No | — |
+| `channel_priority` | `string[] \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel_identities full type">
+
+```text
+{
+  channel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getChannelProfile
+
+`contacts.getChannelProfile`
+
+Get Channel Profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.contacts.getChannelProfile({
+	body: {
+		app_id: '123456789',
+		recipient: {},
+		channel: 'MESSENGER',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  app_id: string,
+  recipient: Record<string, JsonValue>,
+  channel: MESSENGER | INSTAGRAM | VIBER | LINE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_name` | `string \| null` | No | — |
+
+
+
+---
+
+### getContact
+
+`contacts.getContact`
+
+Get a Contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.contacts.getContact({ contact_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_identities` | `object[] \| null` | No | — |
+| `channel_priority` | `string[] \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel_identities full type">
+
+```text
+{
+  channel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listContacts
+
+`contacts.listContacts`
+
+List Contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.contacts.listContacts({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `external_id` | `string` | No | — |
+| `channel` | `SMS \| RCS \| WHATSAPP \| MMS \| KAKAOTALK \| KAKAOTALKCHAT \| VIBERBM \| LINE \| INSTAGRAM \| MESSENGER \| WECHAT \| TELEGRAM \| APPLEBC` | No | — |
+| `identity` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listIdentityConflicts
+
+`contacts.listIdentityConflicts`
+
+Lists Contact Identity Conflicts.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.contacts.listIdentityConflicts({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conflicts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conflicts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### mergeContact
+
+`contacts.mergeContact`
+
+Merge two Contacts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.contacts.mergeContact({
+	destination_id: '123456789',
+	body: { source_id: '123456789' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  source_id: string,
+  strategy?: MERGE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_identities` | `object[] \| null` | No | — |
+| `channel_priority` | `string[] \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel_identities full type">
+
+```text
+{
+  channel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateContact
+
+`contacts.updateContact`
+
+Update a Contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.sinch.api.contacts.updateContact({
+	contact_id: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `update_mask` | `string[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel_identities?: {
+    app_id?: string,
+    channel: SMS | RCS | WHATSAPP | MMS | KAKAOTALK | KAKAOTALKCHAT | VIBERBM | LINE | INSTAGRAM | MESSENGER | WECHAT | TELEGRAM | APPLEBC,
+    identity: string
+  }[],
+  channel_priority?: (SMS | RCS | WHATSAPP | MMS | KAKAOTALK | KAKAOTALKCHAT | VIBERBM | LINE | INSTAGRAM | MESSENGER | WECHAT | TELEGRAM | APPLEBC)[],
+  display_name?: string,
+  email?: string,
+  external_id?: string,
+  id?: string,
+  language?: AF | SQ | AR | AZ | BN | BG | CA | ZH | ZH_CN | ZH_HK | ZH_TW | HR | CS | DA | NL | EN | EN_GB | EN_US | ET | FIL | FI | FR | DE | EL | GU | HA | HE | HI | HU | ID | GA | IT | JA | KN | KK | KO | LO | LV | LT | MK | MS | ML | MR | NB | FA | PL | PT | PT_BR | PT_PT | PA | RO | RU | SR | SK | SL | ES | ES_AR | ES_ES | ES_MX | SW | SV | TA | TE | TH | TR | UK | UR | UZ | VI | ZU,
+  metadata?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_identities` | `object[] \| null` | No | — |
+| `channel_priority` | `string[] \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel_identities full type">
+
+```text
+{
+  channel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Conversations
+
+### createConversation
+
+`conversations.createConversation`
+
+Create a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.sinch.api.conversations.createConversation({
+	body: { app_id: '123456789', contact_id: '123456789' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active?: boolean,
+  active_channel?: SMS | RCS | WHATSAPP | MMS | KAKAOTALK | KAKAOTALKCHAT | VIBERBM | LINE | INSTAGRAM | MESSENGER | WECHAT | TELEGRAM | APPLEBC,
+  app_id: string,
+  contact_id: string,
+  metadata?: string,
+  metadata_json?: Record<string, JsonValue>,
+  correlation_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `last_received` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `active_channel` | `string \| null` | No | — |
+| `app_id` | `string \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `metadata_json` | `Record<string, JsonValue> \| null` | No | — |
+| `correlation_id` | `string \| null` | No | — |
+
+
+
+---
+
+### getConversation
+
+`conversations.getConversation`
+
+Get a conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.conversations.getConversation({ conversation_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `last_received` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `active_channel` | `string \| null` | No | — |
+| `app_id` | `string \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `metadata_json` | `Record<string, JsonValue> \| null` | No | — |
+| `correlation_id` | `string \| null` | No | — |
+
+
+
+---
+
+### listConversations
+
+`conversations.listConversations`
+
+List conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.conversations.listConversations({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | No | — |
+| `contact_id` | `string` | No | — |
+| `only_active` | `boolean` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `active_channel` | `SMS \| RCS \| WHATSAPP \| MMS \| KAKAOTALK \| KAKAOTALKCHAT \| VIBERBM \| LINE \| INSTAGRAM \| MESSENGER \| WECHAT \| TELEGRAM \| APPLEBC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversations` | `object[] \| null` | No | — |
+| `total_size` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversations full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRecentConversations
+
+`conversations.listRecentConversations`
+
+List recent conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.conversations.listRecentConversations({ app_id: '123456789', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `only_active` | `boolean` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `order` | `ASC \| DESC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversations` | `object[] \| null` | No | — |
+| `total_size` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversations full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateConversation
+
+`conversations.updateConversation`
+
+Update a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.sinch.api.conversations.updateConversation({
+	conversation_id: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `update_mask` | `string[]` | No | — |
+| `metadata_update_strategy` | `REPLACE \| MERGE_PATCH` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  active?: boolean,
+  active_channel?: SMS | RCS | WHATSAPP | MMS | KAKAOTALK | KAKAOTALKCHAT | VIBERBM | LINE | INSTAGRAM | MESSENGER | WECHAT | TELEGRAM | APPLEBC,
+  app_id?: string,
+  contact_id?: string,
+  metadata?: string,
+  metadata_json?: Record<string, JsonValue>,
+  correlation_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `last_received` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `active_channel` | `string \| null` | No | — |
+| `app_id` | `string \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `metadata_json` | `Record<string, JsonValue> \| null` | No | — |
+| `correlation_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Events
+
+### injectEvent
+
+`events.injectEvent`
+
+Inject an event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.events.injectEvent({
+	conversation_id: '123456789',
+	body: { accept_time: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  conversation_id?: string,
+  contact_id?: string,
+  channel_identity?: {
+    app_id?: string,
+    channel: SMS | RCS | WHATSAPP | MMS | KAKAOTALK | KAKAOTALKCHAT | VIBERBM | LINE | INSTAGRAM | MESSENGER | WECHAT | TELEGRAM | APPLEBC,
+    identity: string
+  },
+  accept_time: string,
+  processing_mode?: CONVERSATION | DISPATCH
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| null` | No | — |
+| `accepted_time` | `string \| null` | No | — |
+
+
+
+---
+
+### sendEvent
+
+`events.sendEvent`
+
+Send an event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.events.sendEvent({
+	body: {
+		app_id: '123456789',
+		event: {},
+		recipient: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  app_id: string,
+  callback_url?: string,
+  channel_priority_order?: (SMS | RCS | WHATSAPP | MMS | KAKAOTALK | KAKAOTALKCHAT | VIBERBM | LINE | INSTAGRAM | MESSENGER | WECHAT | TELEGRAM | APPLEBC)[],
+  event: Record<string, JsonValue>,
+  event_metadata?: string,
+  queue?: NORMAL_PRIORITY | HIGH_PRIORITY,
+  recipient: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted_time` | `string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Messages
+
+### getMessage
+
+`messages.getMessage`
+
+Get a message.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.messages.getMessage({ message_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `messages_source` | `CONVERSATION_SOURCE \| DISPATCH_SOURCE` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accept_time` | `string \| null` | No | — |
+| `channel_identity` | `object \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `injected` | `boolean \| null` | No | — |
+| `sender_id` | `string \| null` | No | — |
+| `processing_mode` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel_identity full type">
+
+```text
+{
+  app_id?: string | null,
+  channel?: string | null,
+  identity?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listMessages
+
+`messages.listMessages`
+
+List messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.messages.listMessages({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | No | — |
+| `contact_id` | `string` | No | — |
+| `app_id` | `string` | No | — |
+| `channel_identity` | `string` | No | — |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `view` | `WITH_METADATA \| WITHOUT_METADATA` | No | — |
+| `messages_source` | `CONVERSATION_SOURCE \| DISPATCH_SOURCE` | No | — |
+| `only_recipient_originated` | `boolean` | No | — |
+| `channel` | `SMS \| RCS \| WHATSAPP \| MMS \| KAKAOTALK \| KAKAOTALKCHAT \| VIBERBM \| LINE \| INSTAGRAM \| MESSENGER \| WECHAT \| TELEGRAM \| APPLEBC` | No | — |
+| `direction` | `TO_APP \| TO_CONTACT` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listMessagesByChannelIdentity
+
+`messages.listMessagesByChannelIdentity`
+
+List messages by channel identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.messages.listMessagesByChannelIdentity({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel_identities?: string[],
+  contact_ids?: string[],
+  app_id?: string,
+  messages_source?: CONVERSATION_SOURCE | DISPATCH_SOURCE,
+  page_size?: number,
+  page_token?: string,
+  view?: WITH_METADATA | WITHOUT_METADATA,
+  start_time?: string,
+  end_time?: string,
+  channel?: SMS | RCS | WHATSAPP | MMS | KAKAOTALK | KAKAOTALKCHAT | VIBERBM | LINE | INSTAGRAM | MESSENGER | WECHAT | TELEGRAM | APPLEBC,
+  direction?: TO_APP | TO_CONTACT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sendMessage
+
+`messages.sendMessage`
+
+Send a message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.messages.sendMessage({
+	body: {
+		app_id: '01H8MBH185PVNAHSQBR0000001',
+		recipient: { contact_id: '01H8MBH185PVNAHSQBR0000002' },
+		message: {
+			text_message: { text: 'Your order is ready.' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  app_id: string,
+  callback_url?: string,
+  channel_priority_order?: (SMS | RCS | WHATSAPP | MMS | KAKAOTALK | KAKAOTALKCHAT | VIBERBM | LINE | INSTAGRAM | MESSENGER | WECHAT | TELEGRAM | APPLEBC)[],
+  channel_properties?: Record<string, JsonValue>,
+  message: {
+    explicit_channel_message?: Record<string, JsonValue>,
+    explicit_channel_omni_message?: Record<string, JsonValue>,
+    channel_specific_message?: Record<string, JsonValue>,
+    agent?: {
+      display_name?: string,
+      type?: UNKNOWN_AGENT_TYPE | HUMAN | BOT,
+      picture_url?: string
+    },
+    reply_to?: {
+      message_id: string
+    }
+  },
+  message_metadata?: string,
+  conversation_metadata?: Record<string, JsonValue>,
+  queue?: NORMAL_PRIORITY | HIGH_PRIORITY,
+  recipient: Record<string, JsonValue>,
+  ttl?: string,
+  processing_strategy?: DEFAULT | DISPATCH_ONLY,
+  correlation_id?: string,
+  conversation_metadata_update_strategy?: REPLACE | MERGE_PATCH,
+  message_content_type?: CONTENT_UNKNOWN | CONTENT_MARKETING | CONTENT_NOTIFICATION
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted_time` | `string \| null` | No | — |
+| `message_id` | `string \| null` | No | — |
+
+
+
+---
+
+### updateMessageMetadata
+
+`messages.updateMessageMetadata`
+
+Update message metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.sinch.api.messages.updateMessageMetadata({
+	message_id: '123456789',
+	body: { metadata: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `messages_source` | `CONVERSATION_SOURCE \| DISPATCH_SOURCE` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accept_time` | `string \| null` | No | — |
+| `channel_identity` | `object \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `injected` | `boolean \| null` | No | — |
+| `sender_id` | `string \| null` | No | — |
+| `processing_mode` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel_identity full type">
+
+```text
+{
+  app_id?: string | null,
+  channel?: string | null,
+  identity?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Project Settings
+
+### createSettings
+
+`projectSettings.createSettings`
+
+Create Project Settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.projectSettings.createSettings({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_settings?: {
+    unified_contact_id_enabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  contact_settings?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSettings
+
+`projectSettings.getSettings`
+
+Get Project Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.projectSettings.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  contact_settings?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateSettings
+
+`projectSettings.updateSettings`
+
+Update Project Settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.projectSettings.updateSettings({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_settings?: {
+    unified_contact_id_enabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  contact_settings?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Transcoding
+
+### transcodeMessage
+
+`transcoding.transcodeMessage`
+
+Transcode a message.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.transcoding.transcodeMessage({
+	body: {
+		app_id: '123456789',
+		app_message: {},
+		channels: ['SMS'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  app_id: string,
+  app_message: {
+    explicit_channel_message?: Record<string, JsonValue>,
+    explicit_channel_omni_message?: Record<string, JsonValue>,
+    channel_specific_message?: Record<string, JsonValue>,
+    agent?: {
+      display_name?: string,
+      type?: UNKNOWN_AGENT_TYPE | HUMAN | BOT,
+      picture_url?: string
+    },
+    reply_to?: {
+      message_id: string
+    }
+  },
+  channels: (SMS | RCS | WHATSAPP | MMS | KAKAOTALK | KAKAOTALKCHAT | VIBERBM | LINE | INSTAGRAM | MESSENGER | WECHAT | TELEGRAM | APPLEBC)[],
+  from?: string,
+  to?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcoded_message` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## Webhooks
+
+### createWebhook
+
+`webhooks.createWebhook`
+
+Create a new webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.webhooks.createWebhook({
+	body: { app_id: '123456789', target: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  app_id: string,
+  client_credentials?: {
+    client_id: string,
+    client_secret: string,
+    endpoint: string,
+    scope?: string,
+    response_type?: string,
+    token_request_type?: BASIC | FORM
+  },
+  secret?: string,
+  target: string,
+  target_type?: DISMISS | HTTP,
+  triggers?: (UNSPECIFIED_TRIGGER | MESSAGE_DELIVERY | EVENT_DELIVERY | MESSAGE_INBOUND | EVENT_INBOUND | CONVERSATION_START | CONVERSATION_STOP | CONTACT_CREATE | CONTACT_DELETE | CONTACT_MERGE | CONTACT_UPDATE | UNSUPPORTED | OPT_IN | OPT_OUT | CAPABILITY | CONVERSATION_DELETE | CONTACT_IDENTITIES_DUPLICATION | CHANNEL_EVENT | SMART_CONVERSATION | MESSAGE_INBOUND_SMART_CONVERSATION_REDACTION | RECORD_NOTIFICATION | MESSAGE_SUBMIT | MESSAGE_OBSERVED)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `target` | `string` | Yes | — |
+| `target_type` | `string \| null` | No | — |
+| `triggers` | `string[] \| null` | No | — |
+
+
+
+---
+
+### getWebhook
+
+`webhooks.getWebhook`
+
+Get a webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.webhooks.getWebhook({ webhook_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `target` | `string` | Yes | — |
+| `target_type` | `string \| null` | No | — |
+| `triggers` | `string[] \| null` | No | — |
+
+
+
+---
+
+### listWebhooks
+
+`webhooks.listWebhooks`
+
+List webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.webhooks.listWebhooks({ app_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateWebhook
+
+`webhooks.updateWebhook`
+
+Update an existing webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.webhooks.updateWebhook({
+	webhook_id: '123456789',
+	body: { target: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `update_mask` | `string[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  app_id?: string,
+  client_credentials?: {
+    client_id: string,
+    client_secret: string,
+    endpoint: string,
+    scope?: string,
+    response_type?: string,
+    token_request_type?: BASIC | FORM
+  },
+  secret?: string,
+  target: string,
+  target_type?: DISMISS | HTTP,
+  triggers?: (UNSPECIFIED_TRIGGER | MESSAGE_DELIVERY | EVENT_DELIVERY | MESSAGE_INBOUND | EVENT_INBOUND | CONVERSATION_START | CONVERSATION_STOP | CONTACT_CREATE | CONTACT_DELETE | CONTACT_MERGE | CONTACT_UPDATE | UNSUPPORTED | OPT_IN | OPT_OUT | CAPABILITY | CONVERSATION_DELETE | CONTACT_IDENTITIES_DUPLICATION | CHANNEL_EVENT | SMART_CONVERSATION | MESSAGE_INBOUND_SMART_CONVERSATION_REDACTION | RECORD_NOTIFICATION | MESSAGE_SUBMIT | MESSAGE_OBSERVED)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `target` | `string` | Yes | — |
+| `target_type` | `string \| null` | No | — |
+| `triggers` | `string[] \| null` | No | — |
+
+
+
+---
+

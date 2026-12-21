@@ -1,0 +1,1060 @@
+---
+title: "Sinch webhooks"
+sidebarTitle: "Webhooks"
+description: "Sinch incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Sinch plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/sinch/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `capabilityNotification` (`events.capabilityNotification`)
+  - `channelEventNotification` (`events.channelEventNotification`)
+  - `contactCreateNotification` (`events.contactCreateNotification`)
+  - `contactDeleteNotification` (`events.contactDeleteNotification`)
+  - `contactMergeNotification` (`events.contactMergeNotification`)
+  - `contactUpdateNotification` (`events.contactUpdateNotification`)
+  - `conversationDeleteNotification` (`events.conversationDeleteNotification`)
+  - `conversationStartNotification` (`events.conversationStartNotification`)
+  - `conversationStopNotification` (`events.conversationStopNotification`)
+  - `duplicatedContactIdentitiesNotification` (`events.duplicatedContactIdentitiesNotification`)
+  - `event` (`events.event`)
+  - `eventDeliveryReport` (`events.eventDeliveryReport`)
+  - `message` (`events.message`)
+  - `messageDeliveryReport` (`events.messageDeliveryReport`)
+  - `messageObservedNotification` (`events.messageObservedNotification`)
+  - `messageRedaction` (`events.messageRedaction`)
+  - `messageSubmitNotification` (`events.messageSubmitNotification`)
+  - `optInNotification` (`events.optInNotification`)
+  - `optOutNotification` (`events.optOutNotification`)
+  - `recordNotification` (`events.recordNotification`)
+  - `smartConversationNotification` (`events.smartConversationNotification`)
+  - `unsupportedCallback` (`events.unsupportedCallback`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Capability Notification
+
+`events.capabilityNotification`
+
+Sinch capability_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            capabilityNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Event Notification
+
+`events.channelEventNotification`
+
+Sinch channel_event_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            channelEventNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Contact Create Notification
+
+`events.contactCreateNotification`
+
+Sinch contact_create_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            contactCreateNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Contact Delete Notification
+
+`events.contactDeleteNotification`
+
+Sinch contact_delete_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            contactDeleteNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Contact Merge Notification
+
+`events.contactMergeNotification`
+
+Sinch contact_merge_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            contactMergeNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Contact Update Notification
+
+`events.contactUpdateNotification`
+
+Sinch contact_update_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            contactUpdateNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Conversation Delete Notification
+
+`events.conversationDeleteNotification`
+
+Sinch conversation_delete_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            conversationDeleteNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Conversation Start Notification
+
+`events.conversationStartNotification`
+
+Sinch conversation_start_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            conversationStartNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Conversation Stop Notification
+
+`events.conversationStopNotification`
+
+Sinch conversation_stop_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            conversationStopNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Duplicated Contact Identities Notification
+
+`events.duplicatedContactIdentitiesNotification`
+
+Sinch duplicated_contact_identities_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            duplicatedContactIdentitiesNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Event
+
+`events.event`
+
+Sinch event notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Event Delivery Report
+
+`events.eventDeliveryReport`
+
+Sinch event_delivery_report notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            eventDeliveryReport: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Message
+
+`events.message`
+
+Sinch message notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            message: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Message Delivery Report
+
+`events.messageDeliveryReport`
+
+Sinch message_delivery_report notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            messageDeliveryReport: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Message Observed Notification
+
+`events.messageObservedNotification`
+
+Sinch message_observed_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            messageObservedNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Message Redaction
+
+`events.messageRedaction`
+
+Sinch message_redaction notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            messageRedaction: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Message Submit Notification
+
+`events.messageSubmitNotification`
+
+Sinch message_submit_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            messageSubmitNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opt In Notification
+
+`events.optInNotification`
+
+Sinch opt_in_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            optInNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opt Out Notification
+
+`events.optOutNotification`
+
+Sinch opt_out_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            optOutNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Record Notification
+
+`events.recordNotification`
+
+Sinch record_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            recordNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Smart Conversation Notification
+
+`events.smartConversationNotification`
+
+Sinch smart_conversation_notification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            smartConversationNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unsupported Callback
+
+`events.unsupportedCallback`
+
+Sinch unsupported_callback notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `message \| message_redaction \| message_observed_notification \| message_submit_notification \| message_delivery_report \| event \| event_delivery_report \| conversation_start_notification \| conversation_stop_notification \| conversation_delete_notification \| contact_create_notification \| contact_update_notification \| contact_delete_notification \| contact_merge_notification \| duplicated_contact_identities_notification \| capability_notification \| opt_in_notification \| opt_out_notification \| channel_event_notification \| unsupported_callback \| smart_conversation_notification \| record_notification` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message | message_redaction | message_observed_notification | message_submit_notification | message_delivery_report | event | event_delivery_report | conversation_start_notification | conversation_stop_notification | conversation_delete_notification | contact_create_notification | contact_update_notification | contact_delete_notification | contact_merge_notification | duplicated_contact_identities_notification | capability_notification | opt_in_notification | opt_out_notification | channel_event_notification | unsupported_callback | smart_conversation_notification | record_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sinch({
+    webhookHooks: {
+        events: {
+            unsupportedCallback: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
