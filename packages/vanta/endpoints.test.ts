@@ -19,6 +19,27 @@ type Case = {
 	status: number;
 	risk: string;
 };
+
+const multipart = new Set<string>([
+	'contracts.uploadContract',
+	'customerTrust.createFileQuestionnaire',
+	'documents.uploadFileForDocument',
+	'knowledgeBase.createDocumentResource',
+	'knowledgeBase.replaceDocumentResourceFile',
+	'people.importReportingManagers',
+	'trustCenters.uploadComplianceFrameworkBadge',
+	'trustCenters.uploadTrustCenterFavicon',
+	'trustCenters.createTrustCenterResource',
+	'vendors.uploadDocumentForAssessment',
+	'vendors.uploadDocumentToVendor',
+	'vendors.uploadDocumentForSecurityReview',
+	'vendors.setStatusForVendor',
+]);
+const binaryDownloads = new Set<string>([
+	'documents.getUploadedfileMedia',
+	'trustCenters.getTrustCenterResourceMedia',
+]);
+const binaryUploads = new Set<string>([]);
 const cases: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
 );
@@ -27,6 +48,8 @@ const plugin = vanta({
 	key,
 	clientId: 'vci_example',
 	environment: 'commercial',
+	scope: '',
+	access: 'read',
 	permissions: { mode: 'open' },
 });
 const api = createCorsair({ plugins: [plugin] }).vanta.api;
@@ -64,7 +87,10 @@ const mock = jest
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => transport.mockRestore());
 function reply(data: unknown, status: number) {
-	return new Response(status === 204 ? null : JSON.stringify(data), { status });
+	return new Response(
+		status === 204 || data === null ? null : JSON.stringify(data),
+		{ status },
+	);
 }
 it('has an independent transport case for every operation', () => {
 	expect(cases.map((c) => c.id).sort()).toEqual(
@@ -74,7 +100,13 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		mock.mockResolvedValueOnce(
+			binaryDownloads.has(c.id)
+				? new Response('test', {
+						headers: { 'Content-Type': 'application/octet-stream' },
+					})
+				: reply(c.response, c.status),
+		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
@@ -102,13 +134,44 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			c.args.body,
-		);
+		if (multipart.has(c.id)) {
+			const form = init?.body;
+			if (!(form instanceof FormData))
+				throw new Error('Missing multipart body');
+			const expected = c.args.body as Record<string, unknown>;
+			for (const [name, input] of Object.entries(expected)) {
+				const values = form.getAll(name);
+				const items = Array.isArray(input) ? input : [input];
+				expect(values).toHaveLength(items.length);
+				for (const [idx, v] of values.entries()) {
+					const item = items[idx];
+					if (typeof v === 'string')
+						expect(v).toBe(
+							typeof item === 'object' ? JSON.stringify(item) : String(item),
+						);
+					else
+						expect({
+							fileName: v.name,
+							contentType: v.type,
+							contentBase64: Buffer.from(await v.arrayBuffer()).toString(
+								'base64',
+							),
+						}).toEqual(item);
+				}
+			}
+		} else if (binaryUploads.has(c.id)) {
+			expect(Buffer.isBuffer(init?.body)).toBe(true);
+			expect(String(init?.body)).toBe('test');
+		} else
+			expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+				c.args.body,
+			);
 		const h = new Headers(init?.headers);
 		expect(h.get('Authorization')).toBe('Bearer ' + token);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-		mock.mockResolvedValueOnce(new Response('invalid JSON'));
+		mock.mockResolvedValueOnce(
+			new Response(binaryDownloads.has(c.id) ? '' : 'invalid JSON'),
+		);
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 		expect(mock).toHaveBeenCalledTimes(2);
 	},
@@ -118,11 +181,17 @@ const examples: Partial<Record<Id, unknown[]>> = JSON.parse(
 	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
 );
 for (const [id, samples] of Object.entries(examples)) {
-	it('accepts the published examples for ' + id, () => {
-		for (const data of samples)
+	it('accepts the published examples for ' + id, async () => {
+		for (const data of samples) {
+			const c = cases.find((c) => c.id === id)!;
+			mock.mockResolvedValueOnce(Response.json(data));
+
+			const result = await call(c.id, c.args);
+			expect(result).toBeDefined();
 			expect(endpointSchemas[id as Id].output.safeParse(data).success).toBe(
 				true,
 			);
+		}
 	});
 }
 
@@ -141,9 +210,17 @@ it('limits each credential fallback to an implicit default account', async () =>
 				get_api_key: async () => saved,
 				get_client_id: async () => null,
 				get_environment: async () => null,
+				get_scope: async () => null,
+				get_access: async () => null,
 			}),
 		),
-	).toEqual({ key: saved, clientId: 'vci_example', environment: 'commercial' });
+	).toEqual({
+		key: saved,
+		clientId: 'vci_example',
+		environment: 'commercial',
+		scope: '',
+		access: 'read',
+	});
 	for (const s of [
 		{},
 		{ tenantId: 'default' },
@@ -155,7 +232,7 @@ it('limits each credential fallback to an implicit default account', async () =>
 
 	expect(mock).not.toHaveBeenCalled();
 });
-it.each([301, 401, 403, 429, 500])(
+it.each([301, 403, 429, 500])(
 	'preserves HTTP %i, hides echoed credentials and does not replay the request',
 	async (status) => {
 		const c = cases.find((x) => x.risk === 'destructive') ?? cases[0]!;
@@ -181,7 +258,7 @@ it('rejects empty success bodies and malformed input before a second request', a
 it('rejects invalid path segments before sending credentials', async () => {
 	const c = cases.find((c) => routes[c.id].path.includes('{'))!;
 	const name = routes[c.id].path.match(/\{(\w+)\}/)![1]!;
-	for (const value of ['..', '%2f', '?x', 'a/b', '#fragment', ''])
+	for (const value of ['..', '.', 'a/b', 'a\\b', 'a\u007f', ''])
 		await expect(call(c.id, { ...c.args, [name]: value })).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
@@ -204,11 +281,63 @@ it('checks the saved connection with the same read as the live suite', async () 
 		await account.keys.set_api_key(key);
 		await account.keys.set_client_id('vci_example');
 		await account.keys.set_environment('commercial');
+		await account.keys.set_scope('');
+		await account.keys.set_access('read');
 		const result = await account.api.organization.get({});
 		expect(result).toBeDefined();
 	} finally {
 		cleanup();
 	}
+});
+
+it.each(['eu', 'aus'])(
+	'maps the %s dashboard to the commercial API',
+	async (region) => {
+		const client = createCorsair({
+			plugins: [
+				vanta({
+					key,
+					clientId: 'test-' + region,
+					environment: 'https://app.' + region + '.vanta.com/home?a=1#top',
+					access: 'write',
+				}),
+			],
+		}).vanta;
+		issuer.mockClear();
+		mock.mockResolvedValueOnce(
+			Response.json({ id: '1', displayName: 'Example', region: 'us-east-1' }),
+		);
+		await client.api.organization.get({});
+		expect(mock.mock.calls[0]![0]).toBe(
+			'https://api.vanta.com/v1/organization',
+		);
+		expect(JSON.parse(String(issuer.mock.calls[0]![1]?.body)).scope).toBe(
+			'vanta-api.all:read vanta-api.all:write',
+		);
+	},
+);
+
+it('accepts JSON Schema array examples on questionnaire responses', async () => {
+	const c = cases.find(
+		(x) => x.id === 'customerTrust.getQuestionnaireResponse',
+	)!;
+	const data = {
+		...(c.response as object),
+		answerPartsSchema: { examples: [{ explanation: 'Yes' }] },
+	};
+	mock.mockResolvedValueOnce(Response.json(data));
+	expect(await call(c.id, c.args)).toEqual(data);
+});
+it('drops nested access credentials without changing numeric values', async () => {
+	const c = cases.find((c) => c.id === 'businessUnits.list')!;
+	const wire = {
+		...(c.response as object),
+		more: { count: 123, api_key: key },
+	};
+	mock.mockResolvedValueOnce(Response.json(wire));
+	expect(await call(c.id, c.args)).toMatchObject({ more: { count: 123 } });
+	mock.mockResolvedValueOnce(Response.json(wire));
+	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
 });
 
 it('reuses one client credentials grant for the same connection', async () => {
@@ -232,4 +361,103 @@ it('reuses one client credentials grant for the same connection', async () => {
 		scope: 'vanta-api.all:read',
 		grant_type: 'client_credentials',
 	});
+});
+
+it('shares a pending grant, evicts a rejected token and renews the grant once', async () => {
+	issuer.mockClear();
+	const client = createCorsair({
+		plugins: [
+			vanta({
+				clientId: 'concurrent',
+				key,
+				scope: 'vanta-api.all:read vanta-api.all:write',
+			}),
+		],
+	}).vanta;
+	const get = () => client.api.organization.get({});
+	const response = () =>
+		Response.json({ id: '1', displayName: 'Example', region: 'us-east-1' });
+	mock.mockResolvedValueOnce(response()).mockResolvedValueOnce(response());
+	await Promise.all([get(), get()]);
+	expect(issuer).toHaveBeenCalledTimes(1);
+	mock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+	mock.mockResolvedValueOnce(response());
+	await get();
+	expect(issuer).toHaveBeenCalledTimes(2);
+});
+
+it.each([200, 201, 202, 204])(
+	'accepts empty HTTP %i for a documented no-content operation',
+	async (status) => {
+		const c = cases.find((x) => x.id === 'contracts.deleteContract')!;
+		mock.mockResolvedValueOnce(new Response(null, { status }));
+		expect(await call(c.id, c.args)).toBeNull();
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+it('encodes reserved characters exactly once in a path identifier', async () => {
+	const c = cases.find((x) => x.id === 'businessUnits.get')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, businessUnitId: 'x#?%' });
+	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
+});
+it('refuses non-printable keys without echoing the value', async () => {
+	const invalid = key + '\ninvalid';
+	const client = createCorsair({
+		plugins: [
+			vanta({
+				key: invalid,
+				clientId: 'vci_example',
+				environment: 'commercial',
+				scope: '',
+				access: 'read',
+			}),
+		],
+	}).vanta;
+	const error = await client.api.organization.get({}).catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('preserves customer map keys and content but strips credential fields', async () => {
+	const c = cases.find((x) => x.id === 'organization.get')!;
+	const metadata = { password: 'label', api_key: 'column', token: 'name' };
+	const payload = {
+		...(c.response as object),
+		metadata,
+		details: {
+			api_key: key,
+			body: 'content',
+			has_password: true,
+			headers: { count: 1 },
+		},
+	};
+	mock.mockResolvedValueOnce(Response.json(payload));
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		metadata,
+		details: { body: 'content', has_password: true, headers: { count: 1 } },
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('retries a rejected grant once, then lets a second 401 through', async () => {
+	const client = createCorsair({
+		plugins: [vanta({ key, clientId: 'retry' })],
+	}).vanta;
+	const get = () => client.api.organization.get({});
+	const ok = () =>
+		Response.json({ id: 'example', displayName: 'example', region: 'example' });
+	const refused = () => new Response(null, { status: 401 });
+	issuer.mockClear();
+	mock.mockResolvedValueOnce(ok()).mockResolvedValueOnce(ok());
+	await Promise.all([get(), get()]);
+	expect(issuer).toHaveBeenCalledTimes(1);
+	mock.mockResolvedValueOnce(refused()).mockResolvedValueOnce(ok());
+	await get();
+	expect(issuer).toHaveBeenCalledTimes(2);
+	mock.mockResolvedValueOnce(refused()).mockResolvedValueOnce(refused());
+	await expect(get()).rejects.toMatchObject({ status: 401 });
+	expect(mock).toHaveBeenCalledTimes(6);
+	expect(issuer).toHaveBeenCalledTimes(3);
 });

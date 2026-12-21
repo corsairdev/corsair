@@ -1,6 +1,6 @@
 displayName: Vanta
 domain: vanta.com
-description: Read controls, audits, documents, tests, people, vendors and risk records in your Vanta organization.
+description: Manage Vanta controls, risks, evidence, trust center requests, people, vendors and security issues.
 category: security
 readmeAuthLine: Client secret from a Manage Vanta application.
 recommendedAuth: api_key
@@ -17,6 +17,13 @@ connect:
       optional: true
       label: Commercial or Gov
       example: commercial
+    scope:
+      optional: true
+      label: Space-separated scopes granted in the Vanta Developer Console
+    access:
+      optional: true
+      label: Access level for this application (read or write)
+      example: read
   check:
     op: organization.get
     args: {}
@@ -24,6 +31,10 @@ overviewNote: 'Create a Manage Vanta application for your own organization and g
   and secret. The connection checks the organization selected by that application. Choose Gov for a FedRAMP account. Use results.pageInfo.endCursor
   as pageCursor when hasNextPage is true. To receive notifications, register a webhook in Vanta and store its unique Svix
   signing secret as webhook_signature. Deduplicate on svix-id. All signed deliveries reach events.received without the payload.
+  For updates grant vanta-api.all:write and include it in scope alongside vanta-api.all:read. Document uploads can also require
+  vanta-api.documents:upload. Use fileName, contentType and contentBase64 for multipart files. Use one application per connection.
+  New grants invalidate older tokens. Select write to request both read and write. If the scope field is set, that exact space-separated
+  list is used for the entire connection.
 
 
   See the [Vanta API reference](https://developer.vanta.com/reference/manage-vanta/overview).'
@@ -454,3 +465,976 @@ apiExamples:
       vendorId: example
       securityReviewId: example
       pageSize: 1
+  contracts.uploadContract:
+    args:
+      body:
+        file: &id001
+          fileName: report.txt
+          contentBase64: dGVzdA==
+          contentType: text/plain
+  contracts.deleteContract:
+    args:
+      contractId: example
+  controls.createCustomControl:
+    args:
+      body:
+        externalId: example
+        name: example
+        description: example
+        effectiveDate: example
+        domain: ARTIFICIAL_&_AUTONOMOUS_TECHNOLOGY
+  controls.addControlFromLibrary:
+    args:
+      body:
+        controlId: example
+  controls.updateControlMetadata:
+    args:
+      controlId: example
+      body: {}
+  controls.deleteControl:
+    args:
+      controlId: example
+  controls.addDocumentToControl:
+    args:
+      controlId: example
+      body:
+        documentId: example
+  controls.addTestToControl:
+    args:
+      controlId: example
+      body:
+        testId: example
+  controls.deleteDocumentForcontrol:
+    args:
+      controlId: example
+      documentId: example
+  controls.setOwnerForControl:
+    args:
+      controlId: example
+      body:
+        userId: example
+  controls.deleteTestForControl:
+    args:
+      controlId: example
+      testId: example
+  customerTrust.createCustomerTrustAccount:
+    args:
+      body:
+        name: example
+        emailDomain: example
+  customerTrust.deleteCustomerTrustAccount:
+    args:
+      accountId: example
+  customerTrust.updateCustomerTrustAccount:
+    args:
+      accountId: example
+      body: {}
+  customerTrust.createDeletionRequest:
+    args:
+      body:
+        email: example
+  customerTrust.createQuestionnaireExport:
+    args:
+      body:
+        questionnaireId: example
+        format: original
+  customerTrust.getQuestionnaireExport:
+    args:
+      id: example
+  customerTrust.createFileQuestionnaire:
+    args:
+      body:
+        file: *id001
+        displayName: example
+  customerTrust.createWebsiteQuestionnaire:
+    args:
+      body:
+        displayName: example
+        url: example
+  customerTrust.deleteQuestionnaire:
+    args:
+      questionnaireId: example
+  customerTrust.updateQuestionnaire:
+    args:
+      questionnaireId: example
+      body: {}
+  customerTrust.approveQuestionnaire:
+    args:
+      questionnaireId: example
+      body: {}
+  customerTrust.completeQuestionnaire:
+    args:
+      questionnaireId: example
+      body: {}
+  customerTrust.updateQuestionnaireResponseContent:
+    args:
+      questionnaireId: example
+      responseId: example
+      body:
+        answerPartsValues: {}
+  customerTrust.updateQuestionnaireResponseOwner:
+    args:
+      questionnaireId: example
+      responseId: example
+      body:
+        ownerAssignment:
+          type: User
+          id: example
+  customerTrust.addTagCategoryProductContext:
+    args:
+      tagCategoryId: example
+      body:
+        productContextId: EXTERNAL_TRUST_CENTER
+  customerTrust.removeTagCategoryProductContext:
+    args:
+      tagCategoryId: example
+      productContextId: EXTERNAL_TRUST_CENTER
+  discoveredVendors.addDiscoveredVendorToManaged:
+    args:
+      discoveredVendorId: example
+  documents.createDocument:
+    args:
+      body:
+        title: example
+        description: example
+        timeSensitivity: MOST_RECENT
+        cadence: P0D
+        reminderWindow: P0D
+        isSensitive: true
+  documents.deleteDocument:
+    args:
+      documentId: example
+  documents.evaluateDocument:
+    args:
+      documentId: example
+  documents.createLinkForDocument:
+    args:
+      documentId: example
+      body:
+        url: example
+        title: example
+  documents.deleteLinkForDocument:
+    args:
+      documentId: example
+      linkId: example
+  documents.setOwnerForDocument:
+    args:
+      documentId: example
+      body:
+        userId: example
+  documents.submitDocumentCollection:
+    args:
+      documentId: example
+  documents.uploadFileForDocument:
+    args:
+      documentId: example
+      body:
+        file: *id001
+  documents.deleteFileForDocument:
+    args:
+      documentId: example
+      uploadedFileId: example
+  documents.getUploadedfileMedia:
+    args:
+      documentId: example
+      uploadedFileId: example
+  eventLogs.listEventLogs:
+    args:
+      pageSize: 1
+  frameworks.createFrameworkControlsExport:
+    args:
+      body:
+        frameworkId: example
+  frameworks.getFrameworkControlsExport:
+    args:
+      exportId: example
+  frameworks.deleteCustomFramework:
+    args:
+      frameworkId: example
+  frameworks.reactivateFramework:
+    args:
+      frameworkId: example
+  frameworks.snoozeFramework:
+    args:
+      frameworkId: example
+      body:
+        snoozedUntilDate: example
+  frameworks.setFrameworkVariant:
+    args:
+      frameworkId: example
+      body:
+        variantIds:
+        - example
+  groups.createGroup:
+    args:
+      body:
+        name: example
+  groups.importIdpGroups:
+    args:
+      body:
+        idpGroupIds:
+        - example
+  groups.updateGroup:
+    args:
+      groupId: example
+      body: {}
+  groups.deleteGroup:
+    args:
+      groupId: example
+  groups.addPeopleToGroup:
+    args:
+      groupId: example
+      body:
+        updates:
+        - id: example
+  groups.addPersonToGroup:
+    args:
+      groupId: example
+      body:
+        id: example
+  groups.removePersonFromGroup:
+    args:
+      groupId: example
+      personId: example
+  groups.removePeopleFromGroup:
+    args:
+      groupId: example
+      body:
+        updates:
+        - id: example
+  integrations.updateResources:
+    args:
+      integrationId: example
+      resourceKind: example
+      body:
+        updates:
+        - id: example
+  integrations.listResources:
+    args:
+      integrationId: example
+      resourceKind: example
+      pageSize: 1
+  integrations.updateResource:
+    args:
+      integrationId: example
+      resourceKind: example
+      resourceId: example
+      body: {}
+  integrations.getResource:
+    args:
+      integrationId: example
+      resourceKind: example
+      resourceId: example
+  knowledgeBase.createAnswerLibraryEntry:
+    args:
+      body:
+        question: example
+        answer: example
+  knowledgeBase.updateAnswerLibraryEntryRoute:
+    args:
+      id: example
+      body: {}
+  knowledgeBase.deleteAnswerLibraryEntryRoute:
+    args:
+      id: example
+  knowledgeBase.verifyAnswerLibraryEntryRoute:
+    args:
+      id: example
+      body: {}
+  knowledgeBase.listKnowledgeBaseResources:
+    args:
+      pageSize: 1
+  knowledgeBase.createDocumentResource:
+    args:
+      body:
+        file: *id001
+        title: example
+  knowledgeBase.updateDocumentResource:
+    args:
+      id: example
+      body: {}
+  knowledgeBase.replaceDocumentResourceFile:
+    args:
+      id: example
+      body:
+        file: *id001
+  knowledgeBase.createWebpageResource:
+    args:
+      body:
+        title: example
+        url: example
+  knowledgeBase.updateWebpageResource:
+    args:
+      id: example
+      body: {}
+  knowledgeBase.getKnowledgeBaseResource:
+    args:
+      id: example
+  knowledgeBase.deleteKnowledgeBaseResource:
+    args:
+      id: example
+  knowledgeBase.verifyKnowledgeBaseResource:
+    args:
+      id: example
+      body: {}
+  organization.updateCompanyProfile:
+    args:
+      body: {}
+  people.importReportingManagers:
+    args:
+      body:
+        file: *id001
+  people.markAsNotPeople:
+    args:
+      body:
+        updates:
+        - reason: example
+          id: example
+  people.markAsPeople:
+    args:
+      body:
+        updates:
+        - id: example
+  people.offboardPeople:
+    args:
+      body:
+        updates:
+        - acknowledgerId: example
+          id: example
+  people.updatePerson:
+    args:
+      personId: example
+      body: {}
+  people.clearLeaveForPerson:
+    args:
+      personId: example
+  people.setLeaveForPerson:
+    args:
+      personId: example
+      body:
+        endDate: example
+        startDate: example
+  personnelNotificationSettings.updateSettings:
+    args:
+      body: {}
+  riskScenarios.createRiskScenario:
+    args:
+      body:
+        description: example
+  riskScenarios.updateRiskScenario:
+    args:
+      riskScenarioId: example
+      body: {}
+  riskScenarios.archiveRiskScenario:
+    args:
+      riskScenarioId: example
+  riskScenarios.cancelRiskScenarioApprovalRequest:
+    args:
+      riskScenarioId: example
+  riskScenarios.createRiskScenarioControl:
+    args:
+      riskScenarioId: example
+      body:
+        controlId: example
+  riskScenarios.updateRiskScenarioControl:
+    args:
+      riskScenarioId: example
+      controlId: example
+      body:
+        controlType: EXISTING
+  riskScenarios.deleteRiskScenarioControl:
+    args:
+      riskScenarioId: example
+      controlId: example
+  riskScenarios.addAccountMappings:
+    args:
+      riskScenarioId: example
+      body:
+        accountsToLink:
+        - serviceId: example
+          accountId: example
+  riskScenarios.removeAccountMappings:
+    args:
+      riskScenarioId: example
+      body:
+        accountsToUnlink:
+        - serviceId: example
+          accountId: example
+  riskScenarios.addCustomAssetMappings:
+    args:
+      riskScenarioId: example
+      body:
+        customAssetIdsToLink:
+        - example
+  riskScenarios.removeCustomAssetMappings:
+    args:
+      riskScenarioId: example
+      body:
+        customAssetIdsToUnlink:
+        - example
+  riskScenarios.addEnterpriseRiskMappings:
+    args:
+      riskScenarioId: example
+      body:
+        enterpriseRiskIdsToLink:
+        - example
+  riskScenarios.removeEnterpriseRiskMappings:
+    args:
+      riskScenarioId: example
+      body:
+        enterpriseRiskIdsToUnlink:
+        - example
+  riskScenarios.addIntegrationMappings:
+    args:
+      riskScenarioId: example
+      body:
+        integrationIdsToAdd:
+        - example
+  riskScenarios.removeIntegrationMappings:
+    args:
+      riskScenarioId: example
+      body:
+        integrationIdsToRemove:
+        - example
+  riskScenarios.addIssueMappings:
+    args:
+      riskScenarioId: example
+      body:
+        issueIdsToLink:
+        - example
+  riskScenarios.removeIssueMappings:
+    args:
+      riskScenarioId: example
+      body:
+        issueIdsToUnlink:
+        - example
+  riskScenarios.listVendorFindingMappings:
+    args:
+      riskScenarioId: example
+      pageSize: 1
+  riskScenarios.addVendorFindingMappings:
+    args:
+      riskScenarioId: example
+      body:
+        vendorFindingIdsToLink:
+        - example
+  riskScenarios.removeVendorFindingMappings:
+    args:
+      riskScenarioId: example
+      body:
+        vendorFindingIdsToUnlink:
+        - example
+  riskScenarios.submitRiskForApproval:
+    args:
+      riskScenarioId: example
+      body: {}
+  riskTasks.updateRiskTask:
+    args:
+      riskTaskId: example
+      body:
+        dueDate: example
+  riskTasks.completeRiskTask:
+    args:
+      riskTaskId: example
+      body: {}
+  riskTasks.reopenRiskTask:
+    args:
+      riskTaskId: example
+  taskRequirementSets.createTaskRequirementSet:
+    args:
+      body:
+        name: example
+        isReusable: true
+        groupId: example
+  taskRequirementSets.createCustomRequirement:
+    args:
+      body:
+        requirementType: OFFBOARDING
+        title: example
+  taskRequirementSets.updateCustomRequirement:
+    args:
+      customRequirementId: example
+      body:
+        requirementType: OFFBOARDING
+  taskRequirementSets.updateTaskRequirementSetDetails:
+    args:
+      requirementSetId: example
+      body: {}
+  taskRequirementSets.updateTaskRequirementSetRequirements:
+    args:
+      requirementSetId: example
+      body: {}
+  tests.deactivateTestEntity:
+    args:
+      testId: example
+      entityId: example
+      body:
+        deactivateReason: example
+  tests.reactivateTestEntity:
+    args:
+      testId: example
+      entityId: example
+  trustCenters.updateTrustCenter:
+    args:
+      slugId: example
+      body: {}
+  trustCenters.approveTrustCenterAccessRequest:
+    args:
+      slugId: example
+      accessRequestId: example
+      body: {}
+  trustCenters.denyTrustCenterAccessRequest:
+    args:
+      slugId: example
+      accessRequestId: example
+      body: {}
+  trustCenters.listChatbotConversations:
+    args:
+      slugId: example
+      pageSize: 1
+  trustCenters.getChatbotConversationMessages:
+    args:
+      slugId: example
+      conversationId: example
+  trustCenters.createComplianceFramework:
+    args:
+      slugId: example
+      body:
+        name: example
+  trustCenters.updateComplianceFramework:
+    args:
+      slugId: example
+      frameworkId: example
+      body: {}
+  trustCenters.deleteComplianceFramework:
+    args:
+      slugId: example
+      frameworkId: example
+  trustCenters.uploadComplianceFrameworkBadge:
+    args:
+      slugId: example
+      frameworkId: example
+      body:
+        file: *id001
+  trustCenters.addTrustCenterControlCategory:
+    args:
+      slugId: example
+      body:
+        name: example
+  trustCenters.upsertTrustCenterControlCategoriesOrder:
+    args:
+      slugId: example
+      body:
+        orderedCategoryIds:
+        - example
+  trustCenters.updateTrustCenterControlCategory:
+    args:
+      slugId: example
+      categoryId: example
+      body: {}
+  trustCenters.deleteTrustCenterControlCategory:
+    args:
+      slugId: example
+      categoryId: example
+  trustCenters.updateTrustCenterControlsInCategory:
+    args:
+      slugId: example
+      categoryId: example
+      body:
+        controlsToAdd:
+        - example
+        controlsToRemove:
+        - example
+  trustCenters.upsertTrustCenterControlsInCategoryOrder:
+    args:
+      slugId: example
+      categoryId: example
+      body:
+        orderedControlIds:
+        - example
+  trustCenters.addControlToTrustCenter:
+    args:
+      slugId: example
+      body:
+        controlId: example
+        categoryIds:
+        - example
+  trustCenters.bulkAddTagsToControls:
+    args:
+      slugId: example
+      body:
+        controlIds:
+        - example
+        tagCategory: example
+        tags:
+        - example
+  trustCenters.bulkRemoveTagsFromControls:
+    args:
+      slugId: example
+      body:
+        controlIds:
+        - example
+        tagCategory: example
+        tags:
+        - example
+  trustCenters.deleteTrustCenterControl:
+    args:
+      slugId: example
+      controlId: example
+  trustCenters.upsertTrustCenterDataCollected:
+    args:
+      slugId: example
+      body:
+        dataCollected:
+        - dataCollected: example
+          status: COLLECTED
+  trustCenters.addTrustCenterFaqCategory:
+    args:
+      slugId: example
+      body:
+        name: example
+  trustCenters.updateTrustCenterFaqCategory:
+    args:
+      slugId: example
+      categoryId: example
+      body:
+        name: example
+  trustCenters.deleteTrustCenterFaqCategory:
+    args:
+      slugId: example
+      categoryId: example
+  trustCenters.createTrustCenterFaq:
+    args:
+      slugId: example
+      body:
+        question: example
+        answer: example
+  trustCenters.updateTrustCenterFaq:
+    args:
+      slugId: example
+      faqId: example
+      body:
+        question: example
+        answer: example
+  trustCenters.deleteTrustCenterFaq:
+    args:
+      slugId: example
+      faqId: example
+  trustCenters.uploadTrustCenterFavicon:
+    args:
+      slugId: example
+      body:
+        favicon: *id001
+  trustCenters.addTrustCenterResourceCategory:
+    args:
+      slugId: example
+      body:
+        name: example
+  trustCenters.upsertTrustCenterResourceCategoriesOrder:
+    args:
+      slugId: example
+      body:
+        categoryIds:
+        - example
+  trustCenters.updateTrustCenterResourceCategory:
+    args:
+      slugId: example
+      categoryId: example
+      body:
+        name: example
+  trustCenters.deleteTrustCenterResourceCategory:
+    args:
+      slugId: example
+      categoryId: example
+  trustCenters.listTrustCenterResources:
+    args:
+      slugId: example
+  trustCenters.createTrustCenterResource:
+    args:
+      slugId: example
+      body:
+        file: *id001
+        title: example
+        isPublic: example
+  trustCenters.getTrustCenterResource:
+    args:
+      slugId: example
+      resourceId: example
+  trustCenters.updateTrustCenterResource:
+    args:
+      slugId: example
+      resourceId: example
+      body: {}
+  trustCenters.deleteTrustCenterResource:
+    args:
+      slugId: example
+      resourceId: example
+  trustCenters.getTrustCenterResourceMedia:
+    args:
+      slugId: example
+      resourceId: example
+  trustCenters.createTrustCenterSubprocessor:
+    args:
+      slugId: example
+      body:
+        name: example
+  trustCenters.updateTrustCenterSubprocessor:
+    args:
+      slugId: example
+      subprocessorId: example
+      body: {}
+  trustCenters.deleteTrustCenterSubprocessor:
+    args:
+      slugId: example
+      subprocessorId: example
+  trustCenters.createTrustCenterSubscriberGroup:
+    args:
+      slugId: example
+      body:
+        name: example
+        subscriberIds:
+        - example
+  trustCenters.updateTrustCenterSubscriberGroup:
+    args:
+      slugId: example
+      subscriberGroupId: example
+      body:
+        name: example
+  trustCenters.deleteTrustCenterSubscriberGroup:
+    args:
+      slugId: example
+      subscriberGroupId: example
+  trustCenters.createTrustCenterSubscriber:
+    args:
+      slugId: example
+      body:
+        email: example
+  trustCenters.deleteTrustCenterSubscriber:
+    args:
+      slugId: example
+      subscriberId: example
+  trustCenters.upsertGroupsForTrustCenterSubscriber:
+    args:
+      slugId: example
+      subscriberId: example
+      body:
+        groupIds:
+        - example
+  trustCenters.createTrustCenterUpdate:
+    args:
+      slugId: example
+      body:
+        title: example
+        description: example
+        category: GENERAL
+  trustCenters.updateTrustCenterUpdate:
+    args:
+      slugId: example
+      updateId: example
+      body:
+        title: example
+        description: example
+        category: GENERAL
+  trustCenters.deleteTrustCenterUpdate:
+    args:
+      slugId: example
+      updateId: example
+  trustCenters.sendNotificationsToAllSubscribers:
+    args:
+      slugId: example
+      updateId: example
+  trustCenters.sendTrustCenterUpdateNotifications:
+    args:
+      slugId: example
+      updateId: example
+      body:
+        emails:
+        - example
+        subscriberGroupIds:
+        - example
+  trustCenters.upsertTrustCenterVideos:
+    args:
+      slugId: example
+      body:
+        videos:
+        - url: example
+          title: example
+  trustCenters.addTrustCenterViewer:
+    args:
+      slugId: example
+      body:
+        email: example
+        name: example
+        companyName: example
+        isNdaRequired: true
+        accessLevel: FULL_ACCESS
+  trustCenters.removeTrustCenterViewer:
+    args:
+      slugId: example
+      viewerId: example
+  trustCenters.updateTrustCenterViewer:
+    args:
+      slugId: example
+      viewerId: example
+      body: {}
+  trustCenters.sendTrustCenterViewerInviteReminder:
+    args:
+      slugId: example
+      viewerId: example
+  users.deactivateUsers:
+    args:
+      body:
+        updates:
+        - id: example
+  vendorAlertSettings.updateVendorAlertSettings:
+    args:
+      body:
+        changes:
+        - category: Application security
+  vendorAlerts.updateVendorAlerts:
+    args:
+      body:
+        alertIds:
+        - example
+        status: OPEN
+  vendorCategories.createVendorCategory:
+    args:
+      body:
+        label: example
+  vendorCategories.updateVendorCategory:
+    args:
+      categoryId: example
+      body: {}
+  vendorCategories.deleteVendorCategory:
+    args:
+      categoryId: example
+      body:
+        replacementCategoryId: example
+  vendorSecurityIncidentAlerts.updateVendorSecurityIncidentAlerts:
+    args:
+      body:
+        alertIds:
+        - example
+        resolutionState: OPEN
+  vendors.createVendor:
+    args:
+      body:
+        name: example
+  vendors.setEngagement:
+    args:
+      parentVendorId: example
+      engagementVendorId: example
+  vendors.removeEngagement:
+    args:
+      parentVendorId: example
+      engagementVendorId: example
+  vendors.deleteById:
+    args:
+      vendorId: example
+  vendors.updateVendor:
+    args:
+      vendorId: example
+      body: {}
+  vendors.startAssessmentForVendor:
+    args:
+      vendorId: example
+      body:
+        assessmentTypeId: example
+  vendors.uploadDocumentForAssessment:
+    args:
+      vendorId: example
+      assessmentId: example
+      body:
+        file: *id001
+        type: example
+  vendors.inviteToAssessment:
+    args:
+      vendorId: example
+      assessmentId: example
+      body:
+        emailRecipients:
+        - email: example
+          accessScope: EMAIL
+  vendors.uploadDocumentToVendor:
+    args:
+      vendorId: example
+      body:
+        file: *id001
+        type: example
+  vendors.listVendorExternalFindings:
+    args:
+      vendorId: example
+      pageSize: 1
+  vendors.getVendorExternalFinding:
+    args:
+      vendorId: example
+      findingId: example
+  vendors.listVendorFindings:
+    args:
+      vendorId: example
+      pageSize: 1
+  vendors.createVendorFinding:
+    args:
+      vendorId: example
+      body:
+        content: example
+        riskStatus: ACCEPT
+  vendors.updateVendorFinding:
+    args:
+      vendorId: example
+      findingId: example
+      body: {}
+  vendors.deleteFindingById:
+    args:
+      vendorId: example
+      findingId: example
+  vendors.uploadDocumentForSecurityReview:
+    args:
+      vendorId: example
+      securityReviewId: example
+      body:
+        file: *id001
+        type: example
+  vendors.deleteSecurityReviewDocumentById:
+    args:
+      vendorId: example
+      securityReviewId: example
+      documentId: example
+  vendors.setStatusForVendor:
+    args:
+      vendorId: example
+      body:
+        status: example
+  vulnerabilities.listVulnerabilities:
+    args:
+      pageSize: 1
+  vulnerabilities.deactivateVulnerabilities:
+    args:
+      body:
+        updates:
+        - id: example
+          deactivateReason: example
+          shouldReactivateWhenFixable: true
+  vulnerabilities.reactivateVulnerabilities:
+    args:
+      body:
+        updates:
+        - id: example
+  vulnerabilities.getVulnerability:
+    args:
+      vulnerabilityId: example
+  vulnerabilityRemediations.listVulnerabilityRemediations:
+    args:
+      pageSize: 1
+  vulnerabilityRemediations.acknowledgeSlaMissVulnerabilityRemediations:
+    args:
+      body:
+        updates:
+        - slaViolationComment: example
+          id: example
+  vulnerableAssets.listVulnerableAssets:
+    args:
+      pageSize: 1
+  vulnerableAssets.getVulnerableAsset:
+    args:
+      vulnerableAssetId: example

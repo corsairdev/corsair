@@ -1,13 +1,231 @@
 ---
 title: "Vanta API: Documents"
 sidebarTitle: "Documents"
-description: "Vanta API reference for Documents: 6 `vanta.api.*` operations with input and output types."
+description: "Vanta API reference for Documents: 16 `vanta.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createDocument
+
+`documents.createDocument`
+
+Create a custom document
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.documents.createDocument({
+	body: {
+		title: 'example',
+		description: 'example',
+		timeSensitivity: 'MOST_RECENT',
+		cadence: 'P0D',
+		reminderWindow: 'P0D',
+		isSensitive: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description: string,
+  timeSensitivity: MOST_RECENT | DURING_AUDIT_WINDOW,
+  cadence: P0D | P1D | P1W | P1M | P3M | P6M | P1Y | P2Y,
+  reminderWindow: P0D | P1D | P1W | P1M | P3M,
+  isSensitive: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `ownerId` | `string \| null` | Yes | — |
+| `category` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `isSensitive` | `boolean` | Yes | — |
+| `title` | `string` | Yes | — |
+| `uploadStatus` | `string` | Yes | — |
+| `uploadStatusDate` | `string \| null` | Yes | — |
+| `url` | `string \| null` | Yes | — |
+
+
+
+---
+
+## createLinkForDocument
+
+`documents.createLinkForDocument`
+
+Create document link
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.documents.createLinkForDocument({
+	documentId: 'example',
+	body: { url: 'example', title: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  title: string,
+  description?: string | null,
+  effectiveDate?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `creationDate` | `string` | Yes | — |
+| `effectiveDate` | `string \| null` | Yes | — |
+| `title` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+
+
+
+---
+
+## deleteDocument
+
+`documents.deleteDocument`
+
+Delete document by ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.documents.deleteDocument({ documentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteFileForDocument
+
+`documents.deleteFileForDocument`
+
+Delete file for a document
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.documents.deleteFileForDocument({ documentId: 'example', uploadedFileId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+| `uploadedFileId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteLinkForDocument
+
+`documents.deleteLinkForDocument`
+
+Remove document link
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.documents.deleteLinkForDocument({ documentId: 'example', linkId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+| `linkId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## evaluateDocument
+
+`documents.evaluateDocument`
+
+Evaluate document evidence
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.documents.evaluateDocument({ documentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
 
 ## get
 
@@ -97,6 +315,38 @@ await corsair.vanta.api.documents.getDocumentDraftEvaluation({ documentId: 'exam
 
 ---
 
+## getUploadedfileMedia
+
+`documents.getUploadedfileMedia`
+
+Download file for document
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.documents.getUploadedfileMedia({ documentId: 'example', uploadedFileId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+| `uploadedFileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | Yes | — |
+| `contentType` | `string` | Yes | — |
+
+
+
+---
+
 ## list
 
 `documents.list`
@@ -143,10 +393,10 @@ await corsair.vanta.api.documents.list({ pageSize: 1 });
     url: string | null
   }[],
   pageInfo: {
-    endCursor: string | null,
+    endCursor?: string | null,
     hasNextPage: boolean,
     hasPreviousPage: boolean,
-    startCursor: string | null
+    startCursor?: string | null
   }
 }
 ```
@@ -259,10 +509,10 @@ await corsair.vanta.api.documents.listFilesForDocument({ documentId: 'example', 
     url: string
   }[],
   pageInfo: {
-    endCursor: string | null,
+    endCursor?: string | null,
     hasNextPage: boolean,
     hasPreviousPage: boolean,
-    startCursor: string | null
+    startCursor?: string | null
   }
 }
 ```
@@ -315,12 +565,165 @@ await corsair.vanta.api.documents.listLinksForDocument({ documentId: 'example', 
     description: string
   }[],
   pageInfo: {
-    endCursor: string | null,
+    endCursor?: string | null,
     hasNextPage: boolean,
     hasPreviousPage: boolean,
-    startCursor: string | null
+    startCursor?: string | null
   }
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setOwnerForDocument
+
+`documents.setOwnerForDocument`
+
+Set document owner
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.documents.setOwnerForDocument({
+	documentId: 'example',
+	body: { userId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  userId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `ownerId` | `string \| null` | Yes | — |
+| `category` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `isSensitive` | `boolean` | Yes | — |
+| `title` | `string` | Yes | — |
+| `uploadStatus` | `string` | Yes | — |
+| `uploadStatusDate` | `string \| null` | Yes | — |
+| `url` | `string \| null` | Yes | — |
+
+
+
+---
+
+## submitDocumentCollection
+
+`documents.submitDocumentCollection`
+
+Submit document collection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.documents.submitDocumentCollection({ documentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## uploadFileForDocument
+
+`documents.uploadFileForDocument`
+
+Upload file for document
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.documents.uploadFileForDocument({
+	documentId: 'example',
+	body: {
+		file: { fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  },
+  effectiveAtDate?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `fileName` | `string \| null` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `mimeType` | `string` | Yes | — |
+| `uploadedBy` | `object \| null` | Yes | — |
+| `creationDate` | `string` | Yes | — |
+| `updatedDate` | `string` | Yes | — |
+| `deletionDate` | `string \| null` | Yes | — |
+| `effectiveDate` | `string \| null` | Yes | — |
+| `url` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="uploadedBy full type">
+
+```text
+{
+  type: string,
+  id: string
+} | null
 ```
 </Accordion>
 </AccordionGroup>

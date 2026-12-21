@@ -1,0 +1,149 @@
+---
+title: "Vanta API: Vulnerable Assets"
+sidebarTitle: "Vulnerable Assets"
+description: "Vanta API reference for Vulnerable Assets: 2 `vanta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getVulnerableAsset
+
+`vulnerableAssets.getVulnerableAsset`
+
+Get vulnerable asset by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.vulnerableAssets.getVulnerableAsset({ vulnerableAssetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vulnerableAssetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `assetType` | `string` | Yes | — |
+| `hasBeenScanned` | `boolean` | Yes | — |
+| `imageScanTag` | `string \| null` | Yes | — |
+| `scanners` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="scanners full type">
+
+```text
+{
+  resourceId: string,
+  integrationId: string,
+  imageDigest: string | null,
+  imagePushedAtDate: string | null,
+  imageTags: string[] | null,
+  assetTags: {
+    key: string,
+    value: string
+  }[] | null,
+  parentAccountOrOrganization: string | null,
+  biosUuid: string | null,
+  ipv4s: string[] | null,
+  ipv6s: string[] | null,
+  macAddresses: string[] | null,
+  hostnames: string[] | null,
+  fqdns: string[] | null,
+  operatingSystems: string[] | null,
+  targetId: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVulnerableAssets
+
+`vulnerableAssets.listVulnerableAssets`
+
+List assets associated with vulnerabilities
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.vulnerableAssets.listVulnerableAssets({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `integrationId` | `string` | No | — |
+| `assetType` | `SERVER \| SERVERLESS_FUNCTION \| CONTAINER \| CONTAINER_REPOSITORY \| CONTAINER_REPOSITORY_IMAGE \| CODE_REPOSITORY \| MANIFEST_FILE \| WORKSTATION \| OTHER` | No | — |
+| `assetExternalAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    name: string,
+    assetType: string,
+    hasBeenScanned: boolean,
+    imageScanTag: string | null,
+    scanners: {
+      resourceId: string,
+      integrationId: string,
+      imageDigest: string | null,
+      imagePushedAtDate: string | null,
+      imageTags: any[] | null,
+      assetTags: any[] | null,
+      parentAccountOrOrganization: string | null,
+      biosUuid: string | null,
+      ipv4s: any[] | null,
+      ipv6s: any[] | null,
+      macAddresses: any[] | null,
+      hostnames: any[] | null,
+      fqdns: any[] | null,
+      operatingSystems: any[] | null,
+      targetId: string | null
+    }[]
+  }[],
+  pageInfo: {
+    endCursor?: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

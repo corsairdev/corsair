@@ -27,6 +27,10 @@ if (!key)
 				await account.keys.set_client_id(process.env.VANTA_CLIENT_ID!);
 			if (process.env.VANTA_ENVIRONMENT)
 				await account.keys.set_environment(process.env.VANTA_ENVIRONMENT!);
+			if (process.env.VANTA_SCOPE)
+				await account.keys.set_scope(process.env.VANTA_SCOPE!);
+			if (process.env.VANTA_ACCESS)
+				await account.keys.set_access(process.env.VANTA_ACCESS!);
 			const result = await account.api.organization.get({});
 			expect(result).toBeDefined();
 		} finally {

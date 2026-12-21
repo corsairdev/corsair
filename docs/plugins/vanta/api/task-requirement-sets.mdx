@@ -1,13 +1,276 @@
 ---
 title: "Vanta API: Task Requirement Sets"
 sidebarTitle: "Task Requirement Sets"
-description: "Vanta API reference for Task Requirement Sets: 3 `vanta.api.*` operations with input and output types."
+description: "Vanta API reference for Task Requirement Sets: 8 `vanta.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createCustomRequirement
+
+`taskRequirementSets.createCustomRequirement`
+
+Create custom requirement
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.taskRequirementSets.createCustomRequirement({
+	body: { requirementType: 'OFFBOARDING', title: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requirementType: OFFBOARDING,
+  title: string,
+  instructions?: string | null
+} | {
+  requirementType: ONBOARDING,
+  title: string,
+  instructions?: string | null,
+  ownerType: ADMIN | EMPLOYEE,
+  textInputLabel?: string | null,
+  fileInputLabel?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `requirementType` | `string` | Yes | — |
+| `ownerType` | `string` | Yes | — |
+| `textInputLabel` | `string \| null` | Yes | — |
+| `fileInputLabel` | `string \| null` | Yes | — |
+| `instructions` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+## createTaskRequirementSet
+
+`taskRequirementSets.createTaskRequirementSet`
+
+Create task requirement set
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.taskRequirementSets.createTaskRequirementSet({
+	body: { name: 'example', isReusable: true, groupId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  isReusable: boolean,
+  onboarding?: {
+    policyAcceptance?: {
+      required: boolean
+    } | {
+      required: boolean,
+      acceptAll: boolean
+    } | {
+      required: boolean,
+      acceptAll: boolean,
+      policyTypes: string[]
+    },
+    backgroundCheck?: {
+      required: boolean
+    } | {
+      required: boolean,
+      cutoffDate: string | null
+    },
+    securityTraining?: {
+      required: boolean
+    } | {
+      required: boolean,
+      trainings: (
+        {
+          type: any,
+          category: any,
+          instructions: any | null,
+          url: any | null
+        } | {
+          type: any,
+          category: any,
+          instructions: any | null,
+          url: any | null
+        } | {
+          type: any,
+          category: any,
+          instructions: any | null,
+          url: any | null
+        }
+      )[]
+    },
+    deviceMonitoring?: {
+      required: boolean
+    } | {
+      required: boolean,
+      preferredPasswordManagerId: BITWARDEN | DASHLANE | ENPASS | KEEPER | LASTPASS | NORDPASS | ONEPASSWORD | PROTON | ROBOFORM | SAFEINCLOUD | TRENDMICRO | null,
+      installPrompt: INSTALL_VANTA_AGENT | NONE
+    },
+    custom?: {
+      required: boolean
+    } | {
+      required: boolean,
+      requirements: {
+        id: string,
+        effectiveDate: string | null
+      }[]
+    }
+  },
+  offboarding?: {
+    accountDeactivation?: {
+      required: boolean
+    } | {
+      required: boolean,
+      accounts: {
+        deactivateAll: boolean
+      } | {
+        deactivateAll: boolean,
+        accountIds: any[]
+      }
+    },
+    custom?: {
+      required: boolean
+    } | {
+      required: boolean,
+      requirements: {
+        id: string,
+        effectiveDate: string | null
+      }[]
+    }
+  },
+  groupId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `isReusable` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `taskRequirements` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="taskRequirements full type">
+
+```text
+{
+  onboarding: {
+    policyAcceptance: {
+      required: boolean
+    } | {
+      required: boolean,
+      acceptAll: boolean
+    } | {
+      required: boolean,
+      acceptAll: boolean,
+      policyTypes: string[]
+    },
+    backgroundCheck: {
+      required: boolean
+    } | {
+      required: boolean,
+      cutoffDate: string | null
+    },
+    securityTraining: {
+      required: boolean
+    } | {
+      required: boolean,
+      requiredCategories: string[],
+      requirementIds: string[]
+    },
+    deviceMonitoring: {
+      required: boolean
+    } | {
+      required: boolean,
+      installPrompt: string
+    },
+    custom: {
+      required: boolean
+    } | {
+      required: boolean,
+      requirements: {
+        id: any,
+        effectiveDate: any | null
+      }[]
+    }
+  },
+  offboarding: {
+    accountDeactivation: {
+      required: boolean
+    } | {
+      required: boolean,
+      accounts: {
+        deactivateAll: any
+      } | {
+        deactivateAll: any,
+        accountIds: any
+      }
+    },
+    custom: {
+      required: boolean
+    } | {
+      required: boolean,
+      requirements: {
+        id: any,
+        effectiveDate: any | null
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## get
 
@@ -172,10 +435,10 @@ await corsair.vanta.api.taskRequirementSets.list({ pageSize: 1 });
     }
   }[],
   pageInfo: {
-    endCursor: string | null,
+    endCursor?: string | null,
     hasNextPage: boolean,
     hasPreviousPage: boolean,
-    startCursor: string | null
+    startCursor?: string | null
   }
 }
 ```
@@ -231,10 +494,397 @@ await corsair.vanta.api.taskRequirementSets.listCustomRequirements({ pageSize: 1
     updatedAt: string
   }[],
   pageInfo: {
-    endCursor: string | null,
+    endCursor?: string | null,
     hasNextPage: boolean,
     hasPreviousPage: boolean,
-    startCursor: string | null
+    startCursor?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomRequirement
+
+`taskRequirementSets.updateCustomRequirement`
+
+Update custom requirement
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.taskRequirementSets.updateCustomRequirement({
+	customRequirementId: 'example',
+	body: { requirementType: 'OFFBOARDING' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customRequirementId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requirementType: OFFBOARDING,
+  title?: string,
+  instructions?: string | null
+} | {
+  requirementType: ONBOARDING,
+  title?: string,
+  instructions?: string | null,
+  ownerType?: ADMIN | EMPLOYEE,
+  textInputLabel?: string | null,
+  fileInputLabel?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `requirementType` | `string` | Yes | — |
+| `ownerType` | `string` | Yes | — |
+| `textInputLabel` | `string \| null` | Yes | — |
+| `fileInputLabel` | `string \| null` | Yes | — |
+| `instructions` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+## updateTaskRequirementSetDetails
+
+`taskRequirementSets.updateTaskRequirementSetDetails`
+
+Update task requirement set details
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.taskRequirementSets.updateTaskRequirementSetDetails({
+	requirementSetId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requirementSetId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `isReusable` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `taskRequirements` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="taskRequirements full type">
+
+```text
+{
+  onboarding: {
+    policyAcceptance: {
+      required: boolean
+    } | {
+      required: boolean,
+      acceptAll: boolean
+    } | {
+      required: boolean,
+      acceptAll: boolean,
+      policyTypes: string[]
+    },
+    backgroundCheck: {
+      required: boolean
+    } | {
+      required: boolean,
+      cutoffDate: string | null
+    },
+    securityTraining: {
+      required: boolean
+    } | {
+      required: boolean,
+      requiredCategories: string[],
+      requirementIds: string[]
+    },
+    deviceMonitoring: {
+      required: boolean
+    } | {
+      required: boolean,
+      installPrompt: string
+    },
+    custom: {
+      required: boolean
+    } | {
+      required: boolean,
+      requirements: {
+        id: any,
+        effectiveDate: any | null
+      }[]
+    }
+  },
+  offboarding: {
+    accountDeactivation: {
+      required: boolean
+    } | {
+      required: boolean,
+      accounts: {
+        deactivateAll: any
+      } | {
+        deactivateAll: any,
+        accountIds: any
+      }
+    },
+    custom: {
+      required: boolean
+    } | {
+      required: boolean,
+      requirements: {
+        id: any,
+        effectiveDate: any | null
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTaskRequirementSetRequirements
+
+`taskRequirementSets.updateTaskRequirementSetRequirements`
+
+Update task requirement set requirements
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.taskRequirementSets.updateTaskRequirementSetRequirements({
+	requirementSetId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requirementSetId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  onboarding?: {
+    policyAcceptance?: {
+      required: boolean
+    } | {
+      required: boolean,
+      acceptAll: boolean
+    } | {
+      required: boolean,
+      acceptAll: boolean,
+      policyTypes: string[]
+    },
+    backgroundCheck?: {
+      required: boolean
+    } | {
+      required: boolean,
+      cutoffDate: string | null
+    },
+    securityTraining?: {
+      required: boolean
+    } | {
+      required: boolean,
+      trainings: (
+        {
+          type: any,
+          category: any,
+          instructions: any | null,
+          url: any | null
+        } | {
+          type: any,
+          category: any,
+          instructions: any | null,
+          url: any | null
+        } | {
+          type: any,
+          category: any,
+          instructions: any | null,
+          url: any | null
+        }
+      )[]
+    },
+    deviceMonitoring?: {
+      required: boolean
+    } | {
+      required: boolean,
+      preferredPasswordManagerId: BITWARDEN | DASHLANE | ENPASS | KEEPER | LASTPASS | NORDPASS | ONEPASSWORD | PROTON | ROBOFORM | SAFEINCLOUD | TRENDMICRO | null,
+      installPrompt: INSTALL_VANTA_AGENT | NONE
+    },
+    custom?: {
+      required: boolean
+    } | {
+      required: boolean,
+      requirements: {
+        id: string,
+        effectiveDate: string | null
+      }[]
+    }
+  },
+  offboarding?: {
+    accountDeactivation?: {
+      required: boolean
+    } | {
+      required: boolean,
+      accounts: {
+        deactivateAll: boolean
+      } | {
+        deactivateAll: boolean,
+        accountIds: any[]
+      }
+    },
+    custom?: {
+      required: boolean
+    } | {
+      required: boolean,
+      requirements: {
+        id: string,
+        effectiveDate: string | null
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `isReusable` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `taskRequirements` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="taskRequirements full type">
+
+```text
+{
+  onboarding: {
+    policyAcceptance: {
+      required: boolean
+    } | {
+      required: boolean,
+      acceptAll: boolean
+    } | {
+      required: boolean,
+      acceptAll: boolean,
+      policyTypes: string[]
+    },
+    backgroundCheck: {
+      required: boolean
+    } | {
+      required: boolean,
+      cutoffDate: string | null
+    },
+    securityTraining: {
+      required: boolean
+    } | {
+      required: boolean,
+      requiredCategories: string[],
+      requirementIds: string[]
+    },
+    deviceMonitoring: {
+      required: boolean
+    } | {
+      required: boolean,
+      installPrompt: string
+    },
+    custom: {
+      required: boolean
+    } | {
+      required: boolean,
+      requirements: {
+        id: any,
+        effectiveDate: any | null
+      }[]
+    }
+  },
+  offboarding: {
+    accountDeactivation: {
+      required: boolean
+    } | {
+      required: boolean,
+      accounts: {
+        deactivateAll: any
+      } | {
+        deactivateAll: any,
+        accountIds: any
+      }
+    },
+    custom: {
+      required: boolean
+    } | {
+      required: boolean,
+      requirements: {
+        id: any,
+        effectiveDate: any | null
+      }[]
+    }
   }
 }
 ```

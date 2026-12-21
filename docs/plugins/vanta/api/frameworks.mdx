@@ -1,13 +1,83 @@
 ---
 title: "Vanta API: Frameworks"
 sidebarTitle: "Frameworks"
-description: "Vanta API reference for Frameworks: 3 `vanta.api.*` operations with input and output types."
+description: "Vanta API reference for Frameworks: 9 `vanta.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createFrameworkControlsExport
+
+`frameworks.createFrameworkControlsExport`
+
+Create framework controls export
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.frameworks.createFrameworkControlsExport({
+	body: { frameworkId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  frameworkId: string,
+  includeEvidenceStatus?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exportId` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## deleteCustomFramework
+
+`frameworks.deleteCustomFramework`
+
+Delete a custom framework
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.frameworks.deleteCustomFramework({ frameworkId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `frameworkId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
 
 ## get
 
@@ -113,6 +183,47 @@ await corsair.vanta.api.frameworks.get({ frameworkId: 'example' });
 
 ---
 
+## getFrameworkControlsExport
+
+`frameworks.getFrameworkControlsExport`
+
+Get framework controls export status
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.frameworks.getFrameworkControlsExport({ exportId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exportId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  exportId: string,
+  status: string
+} | {
+  exportId: string,
+  status: string,
+  downloadUrl: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## list
 
 `frameworks.list`
@@ -162,10 +273,10 @@ await corsair.vanta.api.frameworks.list({ pageSize: 1 });
     isPurchased: boolean
   }[],
   pageInfo: {
-    endCursor: string | null,
+    endCursor?: string | null,
     hasNextPage: boolean,
     hasPreviousPage: boolean,
-    startCursor: string | null
+    startCursor?: string | null
   }
 }
 ```
@@ -229,15 +340,144 @@ await corsair.vanta.api.frameworks.listControlsForFramework({ frameworkId: 'exam
     modificationDate: string | null
   }[],
   pageInfo: {
-    endCursor: string | null,
+    endCursor?: string | null,
     hasNextPage: boolean,
     hasPreviousPage: boolean,
-    startCursor: string | null
+    startCursor?: string | null
   }
 }
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## reactivateFramework
+
+`frameworks.reactivateFramework`
+
+Reactivate a snoozed framework
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.frameworks.reactivateFramework({ frameworkId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `frameworkId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `frameworkId` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `snoozedUntilDate` | `string \| null` | Yes | — |
+| `hasChanged` | `boolean` | Yes | — |
+
+
+
+---
+
+## setFrameworkVariant
+
+`frameworks.setFrameworkVariant`
+
+Set framework control sets
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.frameworks.setFrameworkVariant({
+	frameworkId: 'example',
+	body: {
+		variantIds: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `frameworkId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  variantIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `frameworkId` | `string` | Yes | — |
+| `variantIds` | `string[]` | Yes | — |
+
+
+
+---
+
+## snoozeFramework
+
+`frameworks.snoozeFramework`
+
+Snooze a framework
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.frameworks.snoozeFramework({
+	frameworkId: 'example',
+	body: { snoozedUntilDate: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `frameworkId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  snoozedUntilDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `frameworkId` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `snoozedUntilDate` | `string \| null` | Yes | — |
+| `hasChanged` | `boolean` | Yes | — |
 
 
 

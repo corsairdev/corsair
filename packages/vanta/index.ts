@@ -14,9 +14,15 @@ import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 
 import { errorHandlers } from './error-handlers';
 import { VantaSchema } from './schema';
-import { match, webhookContract, webhookSchemas, webhooks } from './webhooks';
+import {
+	match,
+	protectHooks,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 export const vantaAuthConfig = {
-	api_key: { account: ['client_id', 'environment'] },
+	api_key: { account: ['client_id', 'environment', 'scope', 'access'] },
 } as const satisfies PluginAuthConfig;
 
 export type VantaPluginOptions = {
@@ -24,8 +30,11 @@ export type VantaPluginOptions = {
 	/** Vanta API key. A stored account key takes precedence. */
 	key?: string;
 	webhookSecret?: string;
+	webhookHooks?: VantaPlugin<VantaPluginOptions>['webhookHooks'];
 	clientId?: string;
 	environment?: string;
+	scope?: string;
+	access?: string;
 	hooks?: VantaPlugin<VantaPluginOptions>['hooks'];
 
 	errorHandlers?: CorsairErrorHandler;
@@ -79,6 +88,7 @@ export function vanta<const T extends VantaPluginOptions>(
 		schema: VantaSchema,
 		options,
 		hooks: options.hooks,
+		webhookHooks: protectHooks(options.webhookHooks),
 
 		endpoints,
 		webhooks,
@@ -125,7 +135,13 @@ export function vanta<const T extends VantaPluginOptions>(
 			const environment =
 				(await storedValue(() => ctx.keys?.get_environment?.())) ??
 				(fallback ? options.environment?.trim() : undefined);
-			return JSON.stringify({ key, clientId, environment });
+			const scope =
+				(await storedValue(() => ctx.keys?.get_scope?.())) ??
+				(fallback ? options.scope?.trim() : undefined);
+			const access =
+				(await storedValue(() => ctx.keys?.get_access?.())) ??
+				(fallback ? options.access?.trim() : undefined);
+			return JSON.stringify({ key, clientId, environment, scope, access });
 		},
 	};
 }

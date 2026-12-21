@@ -1,13 +1,392 @@
 ---
 title: "Vanta API: Groups"
 sidebarTitle: "Groups"
-description: "Vanta API reference for Groups: 5 `vanta.api.*` operations with input and output types."
+description: "Vanta API reference for Groups: 13 `vanta.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## addPeopleToGroup
+
+`groups.addPeopleToGroup`
+
+Add people to group
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.groups.addPeopleToGroup({
+	groupId: 'example',
+	body: {
+		updates: [{ id: 'example' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  updates: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    id: string,
+    status: string
+  } | {
+    id: string,
+    status: string,
+    message: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addPersonToGroup
+
+`groups.addPersonToGroup`
+
+Add person to a group
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.groups.addPersonToGroup({
+	groupId: 'example',
+	body: { id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `emailAddress` | `string` | Yes | — |
+| `employment` | `object` | Yes | — |
+| `leaveInfo` | `object \| null` | Yes | — |
+| `groupIds` | `string[]` | Yes | — |
+| `name` | `object` | Yes | — |
+| `sources` | `object` | Yes | — |
+| `tasksSummary` | `object` | Yes | — |
+| `programScopeIds` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employment full type">
+
+```text
+{
+  status: string,
+  startDate: string,
+  jobTitle: string | null,
+  endDate: string | null
+}
+```
+</Accordion>
+
+<Accordion title="leaveInfo full type">
+
+```text
+{
+  startDate: string,
+  endDate: string | null,
+  status: string
+} | null
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  first: string | null,
+  last: string | null,
+  display: string
+}
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  employment: {
+    endDate: {
+      type: string
+    } | {
+      type: string
+    } | {
+      integrationId: string,
+      resourceId: string | null,
+      type: string
+    },
+    startDate: {
+      type: string
+    } | {
+      type: string
+    } | {
+      integrationId: string,
+      resourceId: string | null,
+      type: string
+    }
+  },
+  emailAddress: {
+    type: string
+  } | {
+    type: string
+  } | {
+    integrationId: string,
+    resourceId: string | null,
+    type: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tasksSummary full type">
+
+```text
+{
+  details: {
+    completeTrainings: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null,
+      incompleteTrainings: {
+        name: string
+      }[],
+      completedTrainings: {
+        name: string
+      }[]
+    },
+    acceptPolicies: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null,
+      unacceptedPolicies: {
+        name: string
+      }[],
+      acceptedPolicies: {
+        name: string
+      }[]
+    },
+    completeCustomTasks: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null,
+      incompleteCustomTasks: {
+        name: string
+      }[],
+      completedCustomTasks: {
+        name: string
+      }[]
+    },
+    completeOffboardingCustomTasks: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null,
+      incompleteCustomOffboardingTasks: {
+        name: string
+      }[],
+      completedCustomOffboardingTasks: {
+        name: string
+      }[]
+    },
+    installDeviceMonitoring: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null
+    },
+    completeBackgroundChecks: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null
+    }
+  },
+  status: string,
+  dueDate: string | null,
+  completionDate: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createGroup
+
+`groups.createGroup`
+
+Create group
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.groups.createGroup({
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pointOfContactEmail?: string | null,
+  description?: string | null,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `creationDate` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `source` | `string` | Yes | — |
+| `personnelCount` | `number \| string` | Yes | — |
+| `pointOfContact` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pointOfContact full type">
+
+```text
+{
+  email: string,
+  displayName: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteGroup
+
+`groups.deleteGroup`
+
+Delete group
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.groups.deleteGroup({ groupId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
 
 ## get
 
@@ -332,6 +711,71 @@ await corsair.vanta.api.groups.getGroupTaskRequirementSet({ groupId: 'example' }
 
 ---
 
+## importIdpGroups
+
+`groups.importIdpGroups`
+
+Import IdP groups
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.groups.importIdpGroups({
+	body: {
+		idpGroupIds: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  idpGroupIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    idpGroupId: string,
+    status: string,
+    groupId: string
+  } | {
+    idpGroupId: string,
+    status: string,
+    reason: string,
+    message: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## list
 
 `groups.list`
@@ -377,10 +821,10 @@ await corsair.vanta.api.groups.list({ pageSize: 1 });
     } | null
   }[],
   pageInfo: {
-    endCursor: string | null,
+    endCursor?: string | null,
     hasNextPage: boolean,
     hasPreviousPage: boolean,
-    startCursor: string | null
+    startCursor?: string | null
   }
 }
 ```
@@ -432,12 +876,354 @@ await corsair.vanta.api.groups.listImportableIdpGroups({ pageSize: 1 });
     externalAccountId: string | null
   }[],
   pageInfo: {
-    endCursor: string | null,
+    endCursor?: string | null,
     hasNextPage: boolean,
     hasPreviousPage: boolean,
-    startCursor: string | null
+    startCursor?: string | null
   }
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removePeopleFromGroup
+
+`groups.removePeopleFromGroup`
+
+Remove people from group
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.groups.removePeopleFromGroup({
+	groupId: 'example',
+	body: {
+		updates: [{ id: 'example' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  updates: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    id: string,
+    status: string
+  } | {
+    id: string,
+    status: string,
+    message: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removePersonFromGroup
+
+`groups.removePersonFromGroup`
+
+Remove person from a group
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.groups.removePersonFromGroup({ groupId: 'example', personId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `personId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `emailAddress` | `string` | Yes | — |
+| `employment` | `object` | Yes | — |
+| `leaveInfo` | `object \| null` | Yes | — |
+| `groupIds` | `string[]` | Yes | — |
+| `name` | `object` | Yes | — |
+| `sources` | `object` | Yes | — |
+| `tasksSummary` | `object` | Yes | — |
+| `programScopeIds` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employment full type">
+
+```text
+{
+  status: string,
+  startDate: string,
+  jobTitle: string | null,
+  endDate: string | null
+}
+```
+</Accordion>
+
+<Accordion title="leaveInfo full type">
+
+```text
+{
+  startDate: string,
+  endDate: string | null,
+  status: string
+} | null
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  first: string | null,
+  last: string | null,
+  display: string
+}
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  employment: {
+    endDate: {
+      type: string
+    } | {
+      type: string
+    } | {
+      integrationId: string,
+      resourceId: string | null,
+      type: string
+    },
+    startDate: {
+      type: string
+    } | {
+      type: string
+    } | {
+      integrationId: string,
+      resourceId: string | null,
+      type: string
+    }
+  },
+  emailAddress: {
+    type: string
+  } | {
+    type: string
+  } | {
+    integrationId: string,
+    resourceId: string | null,
+    type: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tasksSummary full type">
+
+```text
+{
+  details: {
+    completeTrainings: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null,
+      incompleteTrainings: {
+        name: string
+      }[],
+      completedTrainings: {
+        name: string
+      }[]
+    },
+    acceptPolicies: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null,
+      unacceptedPolicies: {
+        name: string
+      }[],
+      acceptedPolicies: {
+        name: string
+      }[]
+    },
+    completeCustomTasks: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null,
+      incompleteCustomTasks: {
+        name: string
+      }[],
+      completedCustomTasks: {
+        name: string
+      }[]
+    },
+    completeOffboardingCustomTasks: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null,
+      incompleteCustomOffboardingTasks: {
+        name: string
+      }[],
+      completedCustomOffboardingTasks: {
+        name: string
+      }[]
+    },
+    installDeviceMonitoring: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null
+    },
+    completeBackgroundChecks: {
+      taskType: string,
+      status: string,
+      dueDate: string | null,
+      completionDate: string | null,
+      disabled: {
+        date: string,
+        reason: string | null
+      } | null
+    }
+  },
+  status: string,
+  dueDate: string | null,
+  completionDate: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGroup
+
+`groups.updateGroup`
+
+Update group
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.groups.updateGroup({
+	groupId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pointOfContactEmail?: string | null,
+  description?: string | null,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `creationDate` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `source` | `string` | Yes | — |
+| `personnelCount` | `number \| string` | Yes | — |
+| `pointOfContact` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pointOfContact full type">
+
+```text
+{
+  email: string,
+  displayName: string
+} | null
 ```
 </Accordion>
 </AccordionGroup>

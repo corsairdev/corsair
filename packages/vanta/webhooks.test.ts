@@ -1,8 +1,13 @@
 import { createHmac, randomBytes } from 'node:crypto';
+import { processWebhook } from 'corsair';
+import { createCorsair } from 'corsair/core';
+import { vanta } from './index';
 import { webhookContract, webhooks } from './webhooks';
 
 it('requires an intact signed raw delivery and suppresses customer content', async () => {
-	const rawBody = JSON.stringify({ questionnaire: { id: 'example' } });
+	const rawBody = JSON.stringify({
+		questionnaire: { id: 'q1', title: 'private' },
+	});
 	const key = randomBytes(32);
 	const secret = 'whsec_' + key.toString('base64');
 	const make = (ts: number) => ({
@@ -39,9 +44,60 @@ it('requires an intact signed raw delivery and suppresses customer content', asy
 		await webhookContract.verify({ ...req, rawBody: rawBody + ' ' }, secret),
 	).toBe(false);
 	expect(await webhookContract.eventName(req)).toBe('events.received');
+	const after = jest.fn();
+	const client = createCorsair({
+		plugins: [
+			vanta({
+				webhookSecret: secret,
+				webhookHooks: { events: { received: { after } } },
+			}),
+		],
+	});
+	const result = await processWebhook(client, headers, rawBody);
+	expect(result.response).toMatchObject({ success: true });
+	expect(after.mock.calls[0]?.[1]).toMatchObject({
+		success: true,
+		data: {
+			eventType: 'questionnaire',
+			resourceId: 'q1',
+			deliveryId: 'msg_test',
+		},
+	});
+	expect(JSON.stringify(result.response)).not.toContain('private');
+	expect(after).toHaveBeenCalledTimes(1);
+	await processWebhook(client, headers, rawBody + ' ');
+	expect(after).toHaveBeenCalledTimes(1);
 	const ctx = { key: secret };
 	expect(await webhooks.events.received.handler(ctx as never, req)).toEqual({
 		success: true,
-		data: { kind: 'notification' },
+		data: {
+			eventType: 'questionnaire',
+			resourceId: 'q1',
+			deliveryId: 'msg_test',
+		},
 	});
+});
+
+import { match } from './webhooks';
+
+it('does not claim unrelated Svix deliveries', () => {
+	expect(
+		match({
+			headers: { 'svix-signature': 'v1,other' },
+			body: { type: 'episode.processed' },
+		} as never),
+	).toBe(false);
+});
+
+it('does not capture Clerk or invalid vendor-shaped messages', () => {
+	for (const body of [
+		{ type: 'user.created', data: { id: 'x' } },
+		{ vendor: { name: 'x' } },
+	])
+		expect(
+			match({
+				headers: { 'svix-signature': 'v1,other', 'svix-id': 'msg_1' },
+				body,
+			} as never),
+		).toBe(false);
 });
