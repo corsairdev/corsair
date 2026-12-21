@@ -10,7 +10,11 @@ Register your app and connect it to a tenant in the [developer portal](https://d
 
 Use the tenant’s OAuth client secret as `key` and set `clientId`, `appKey` and `tenantId`. The ServiceTitan tenant ID is distinct from the Corsair tenant. A new connection defaults to `production`. When reconnecting, set `environment` explicitly to `production` or `integration`. Omitting it can retain a previously stored environment. Set `environment` to `integration` to use test credentials and test data. ServiceTitan uses the OAuth client credentials grant. The plugin requests and reuses short-lived access tokens and obtains a new grant before expiry.
 
-Pages start at 1. Increase `page` while `hasMore` is true. Set `includeTotal` for counts where supported. Times use ISO 8601 with a UTC offset. Supply only the fields you intend to change on updates. Tag arrays replace the previous selection. Verify job and appointment state before retrying a failed write.
+For every create, update or delete, supply `target.tenantId` and `target.environment` alongside the other arguments. Use the ServiceTitan tenant ID and the environment you intend to change. Corsair saves both with the approval request. The plugin checks both against the active connection before sending a write and keeps them out of the request body.
+
+Pause calls and cancel outstanding approvals before reconnecting. After saving all fields, run `customers.list` and confirm the expected tenant’s records before resuming. Run each approval once. If a write is interrupted, check ServiceTitan before submitting it again.
+
+Pages start at 1. Increase `page` while `hasMore` is true. Set `includeTotal` for counts where supported. Times use ISO 8601 with a UTC offset. Supply only the fields you intend to change on updates. Tag arrays replace the previous selection.
 
 For each tenant, store the client secret, client ID, application key, tenant ID and environment together. API calls default to production, but connection status can remain partial until you store the environment. A client secret alone cannot authenticate this connection.
 
@@ -119,6 +123,7 @@ await tenant.servicetitan.api.customers.list({ page: 1, pageSize: 10, includeTot
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.servicetitan.api.customerNotes.create({
+	target: { tenantId: '123456', environment: 'production' },
 	id: 123,
 	body: { text: 'Follow up after inspection', pinToTop: false },
 });

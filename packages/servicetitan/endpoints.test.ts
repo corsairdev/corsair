@@ -1,5 +1,6 @@
 // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 // A promise may reject with any value. Check the failure before inspecting its fields.
+import { executePermission } from 'corsair';
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
@@ -14,6 +15,10 @@ const config = {
 	appKey: 'test-app',
 	tenantId: '101',
 };
+const target = {
+	tenantId: config.tenantId,
+	environment: 'production',
+} as const;
 const create = () =>
 	createCorsair({ plugins: [servicetitan(config)] }).servicetitan.api;
 let api: ReturnType<typeof create>;
@@ -536,6 +541,7 @@ const cases: Record<
 	'customerNotes.create': {
 		invoke: () =>
 			api.customerNotes.create({
+				target,
 				id: 123,
 				body: { text: 'Follow up after inspection', pinToTop: false },
 			}),
@@ -547,7 +553,7 @@ const cases: Record<
 		headers: { 'st-app-key': 'test-app' },
 	},
 	'customerNotes.delete': {
-		invoke: () => api.customerNotes.delete({ id: 123, noteId: 123 }),
+		invoke: () => api.customerNotes.delete({ target, id: 123, noteId: 123 }),
 		method: 'DELETE',
 		path: 'https://api.servicetitan.io/crm/v2/tenant/101/customers/123/notes/123',
 		query: {},
@@ -588,6 +594,7 @@ const cases: Record<
 	'locationNotes.create': {
 		invoke: () =>
 			api.locationNotes.create({
+				target,
 				id: 123,
 				body: { text: 'Follow up after inspection', pinToTop: false },
 			}),
@@ -599,7 +606,7 @@ const cases: Record<
 		headers: { 'st-app-key': 'test-app' },
 	},
 	'locationNotes.delete': {
-		invoke: () => api.locationNotes.delete({ id: 123, noteId: 123 }),
+		invoke: () => api.locationNotes.delete({ target, id: 123, noteId: 123 }),
 		method: 'DELETE',
 		path: 'https://api.servicetitan.io/crm/v2/tenant/101/locations/123/notes/123',
 		query: {},
@@ -635,6 +642,7 @@ const cases: Record<
 	'jobNotes.create': {
 		invoke: () =>
 			api.jobNotes.create({
+				target,
 				id: 123,
 				body: { text: 'Follow up after inspection', pinToTop: false },
 			}),
@@ -663,6 +671,7 @@ const cases: Record<
 	'leadNotes.create': {
 		invoke: () =>
 			api.leadNotes.create({
+				target,
 				id: 123,
 				body: { text: 'Follow up after inspection', pinToTop: false },
 			}),
@@ -691,6 +700,7 @@ const cases: Record<
 	'projectNotes.create': {
 		invoke: () =>
 			api.projectNotes.create({
+				target,
 				id: 123,
 				body: { text: 'Follow up after inspection', pinToTop: false },
 			}),
@@ -704,6 +714,7 @@ const cases: Record<
 	'customers.create': {
 		invoke: () =>
 			api.customers.create({
+				target,
 				body: {
 					name: 'Example Industries',
 					type: 'Commercial',
@@ -760,6 +771,7 @@ const cases: Record<
 	'locations.create': {
 		invoke: () =>
 			api.locations.create({
+				target,
 				body: {
 					customerId: 123,
 					name: 'Main office',
@@ -791,7 +803,7 @@ const cases: Record<
 	},
 	'customers.update': {
 		invoke: () =>
-			api.customers.update({ id: 123, body: { name: 'East office' } }),
+			api.customers.update({ target, id: 123, body: { name: 'East office' } }),
 		method: 'PATCH',
 		path: 'https://api.servicetitan.io/crm/v2/tenant/101/customers/123',
 		query: {},
@@ -801,7 +813,7 @@ const cases: Record<
 	},
 	'locations.update': {
 		invoke: () =>
-			api.locations.update({ id: 123, body: { name: 'East office' } }),
+			api.locations.update({ target, id: 123, body: { name: 'East office' } }),
 		method: 'PATCH',
 		path: 'https://api.servicetitan.io/crm/v2/tenant/101/locations/123',
 		query: {},
@@ -812,6 +824,7 @@ const cases: Record<
 	'jobs.create': {
 		invoke: () =>
 			api.jobs.create({
+				target,
 				body: {
 					customerId: 12,
 					locationId: 10,
@@ -845,7 +858,11 @@ const cases: Record<
 	},
 	'jobs.update': {
 		invoke: () =>
-			api.jobs.update({ id: 123, body: { summary: 'Replace fan motor' } }),
+			api.jobs.update({
+				target,
+				id: 123,
+				body: { summary: 'Replace fan motor' },
+			}),
 		method: 'PATCH',
 		path: 'https://api.servicetitan.io/jpm/v2/tenant/101/jobs/123',
 		query: {},
@@ -856,6 +873,7 @@ const cases: Record<
 	'appointments.create': {
 		invoke: () =>
 			api.appointments.create({
+				target,
 				body: {
 					jobId: 123,
 					start: '2030-05-10T12:00:00Z',
@@ -874,6 +892,98 @@ const cases: Record<
 		headers: { 'st-app-key': 'test-app' },
 	},
 };
+it('requires a complete target on every mutation and rejects old approval arguments', () => {
+	const writes = (Object.keys(cases) as Name[]).filter(
+		(name) => cases[name].method !== 'GET',
+	);
+	expect(writes).toHaveLength(14);
+	for (const name of writes) {
+		const input = contracts[name].input;
+		const args = examples[name].args;
+		if (!args || typeof args !== 'object') throw new Error(name);
+		for (const invalid of [
+			undefined,
+			{ tenantId: '101' },
+			{ environment: 'production' },
+			{ ...target, tenantId: 'invalid' },
+			{ ...target, environment: 'test' },
+		]) {
+			expect(input.safeParse({ ...args, target: invalid }).success).toBe(false);
+		}
+	}
+});
+it.each(['tenant', 'environment', 'neither'])(
+	'checks the same account on approval replay when the changed field is %s',
+	async (change) => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await db.schema
+				.createTable('corsair_permissions')
+				.ifNotExists()
+				.addColumn('id', 'text', (c) => c.primaryKey())
+				.addColumn('created_at', 'integer', (c) => c.notNull())
+				.addColumn('updated_at', 'integer', (c) => c.notNull())
+				.addColumn('token', 'text', (c) => c.notNull())
+				.addColumn('plugin', 'text', (c) => c.notNull())
+				.addColumn('endpoint', 'text', (c) => c.notNull())
+				.addColumn('args', 'text', (c) => c.notNull())
+				.addColumn('tenant_id', 'text', (c) => c.notNull())
+				.addColumn('status', 'text', (c) => c.notNull())
+				.addColumn('expires_at', 'text', (c) => c.notNull())
+				.addColumn('error', 'text')
+				.execute();
+			await createIntegrationAndAccount(db, 'servicetitan', 'default');
+			const app = createCorsair({
+				plugins: [servicetitan({ permissions: { mode: 'cautious' } })],
+				database: db,
+				multiTenancy: true,
+				kek: Buffer.alloc(32, 2).toString('base64'),
+			});
+			const account = app.withTenant('default').servicetitan;
+			await account.keys.issue_new_dek();
+			await account.keys.set_api_key(config.key);
+			await account.keys.set_client_id(config.clientId);
+			await account.keys.set_app_key(config.appKey);
+			await account.keys.set_tenant_id(config.tenantId);
+			await account.keys.set_environment('production');
+			const wire = mock().mockResolvedValueOnce(
+				new Response(null, { status: 200 }),
+			);
+			jest.spyOn(console, 'log').mockImplementation(() => {});
+			const args = { target, id: 123, noteId: 123 };
+			await expect(
+				account.api.customerNotes.delete(args),
+			).rejects.toMatchObject({ reason: 'pending' });
+			expect(wire).not.toHaveBeenCalled();
+			const pending = await db
+				.selectFrom('corsair_permissions')
+				.select(['id', 'args', 'token'])
+				.executeTakeFirstOrThrow();
+			expect(JSON.parse(pending.args)).toEqual(args);
+			if (change === 'tenant') await account.keys.set_tenant_id('202');
+			else if (change === 'environment')
+				await account.keys.set_environment('integration');
+			await db
+				.updateTable('corsair_permissions')
+				.set({ status: 'approved' })
+				.where('id', '=', pending.id)
+				.execute();
+			const replay = await executePermission(app, pending.token);
+			const deletes = wire.mock.calls.filter(
+				([, init]) => init?.method === 'DELETE',
+			).length;
+			if (change === 'neither') {
+				expect(deletes).toBe(1);
+				expect(replay.result).toEqual({ status: 200 });
+			} else {
+				expect(deletes).toBe(0);
+				expect(replay.error).toMatch(/write target/);
+			}
+		} finally {
+			cleanup();
+		}
+	},
+);
 it.each(Object.keys(cases) as Name[])(
 	'checks %s through createCorsair',
 	async (name) => {

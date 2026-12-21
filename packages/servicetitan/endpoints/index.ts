@@ -1,6 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
-import { call } from '../client';
+import { call, writeTarget } from '../client';
 import type { ServiceTitanContext } from '../index';
 
 const id = z.int().positive();
@@ -1466,24 +1466,27 @@ const operations = {
 	),
 	'customerNotes.create': operation(
 		z.strictObject({
+			target: writeTarget,
 			id: id,
 			body: z.strictObject({ text, pinToTop: z.boolean().optional() }),
 		}),
 		customerNotesItem,
 		'Create a customer note. Requires tn.crm.customers:w.',
-		(key, { id, body }) =>
+		(key, { target, id, body }) =>
 			call(key, `crm/v2/tenant/{tenant}/customers/${id}/notes`, {
+				target,
 				method: 'POST',
 				body,
 			}),
 		'write',
 	),
 	'customerNotes.delete': operation(
-		z.strictObject({ id: id, noteId: id }),
+		z.strictObject({ target: writeTarget, id: id, noteId: id }),
 		z.object({ status: z.literal(200) }),
 		'Delete a customer note. Requires tn.crm.customers:w.',
-		(key, { id, noteId }) =>
+		(key, { target, id, noteId }) =>
 			call(key, `crm/v2/tenant/{tenant}/customers/${id}/notes/${noteId}`, {
+				target,
 				method: 'DELETE',
 				emptyStatus: 200,
 			}),
@@ -1514,24 +1517,27 @@ const operations = {
 	),
 	'locationNotes.create': operation(
 		z.strictObject({
+			target: writeTarget,
 			id: id,
 			body: z.strictObject({ text, pinToTop: z.boolean().optional() }),
 		}),
 		locationNotesItem,
 		'Create a location note. Requires tn.crm.locations:w.',
-		(key, { id, body }) =>
+		(key, { target, id, body }) =>
 			call(key, `crm/v2/tenant/{tenant}/locations/${id}/notes`, {
+				target,
 				method: 'POST',
 				body,
 			}),
 		'write',
 	),
 	'locationNotes.delete': operation(
-		z.strictObject({ id: id, noteId: id }),
+		z.strictObject({ target: writeTarget, id: id, noteId: id }),
 		z.object({ status: z.literal(200) }),
 		'Delete a location note. Requires tn.crm.locations:w.',
-		(key, { id, noteId }) =>
+		(key, { target, id, noteId }) =>
 			call(key, `crm/v2/tenant/{tenant}/locations/${id}/notes/${noteId}`, {
+				target,
 				method: 'DELETE',
 				emptyStatus: 200,
 			}),
@@ -1555,13 +1561,15 @@ const operations = {
 	),
 	'jobNotes.create': operation(
 		z.strictObject({
+			target: writeTarget,
 			id: id,
 			body: z.strictObject({ text, pinToTop: z.boolean().optional() }),
 		}),
 		jobNotesItem,
 		'Create a job note. Requires tn.jpm.jobs:w.',
-		(key, { id, body }) =>
+		(key, { target, id, body }) =>
 			call(key, `jpm/v2/tenant/{tenant}/jobs/${id}/notes`, {
+				target,
 				method: 'POST',
 				body,
 			}),
@@ -1584,13 +1592,15 @@ const operations = {
 	),
 	'leadNotes.create': operation(
 		z.strictObject({
+			target: writeTarget,
 			id: id,
 			body: z.strictObject({ text, pinToTop: z.boolean().optional() }),
 		}),
 		leadNotesItem,
 		'Create a lead note. Requires tn.crm.leads:w.',
-		(key, { id, body }) =>
+		(key, { target, id, body }) =>
 			call(key, `crm/v2/tenant/{tenant}/leads/${id}/notes`, {
+				target,
 				method: 'POST',
 				body,
 			}),
@@ -1606,13 +1616,15 @@ const operations = {
 	),
 	'projectNotes.create': operation(
 		z.strictObject({
+			target: writeTarget,
 			id: id,
 			body: z.strictObject({ text, pinToTop: z.boolean().optional() }),
 		}),
 		projectNotesItem,
 		'Create a project note. Requires tn.jpm.projects:w.',
-		(key, { id, body }) =>
+		(key, { target, id, body }) =>
 			call(key, `jpm/v2/tenant/{tenant}/projects/${id}/notes`, {
+				target,
 				method: 'POST',
 				body,
 			}),
@@ -1620,6 +1632,7 @@ const operations = {
 	),
 	'customers.create': operation(
 		z.strictObject({
+			target: writeTarget,
 			body: z.strictObject({
 				name: text,
 				type: customerType,
@@ -1631,12 +1644,17 @@ const operations = {
 		}),
 		customersItem,
 		'Create a customer. Requires tn.crm.customers:w.',
-		(key, { body }) =>
-			call(key, `crm/v2/tenant/{tenant}/customers`, { method: 'POST', body }),
+		(key, { target, body }) =>
+			call(key, `crm/v2/tenant/{tenant}/customers`, {
+				target,
+				method: 'POST',
+				body,
+			}),
 		'write',
 	),
 	'locations.create': operation(
 		z.strictObject({
+			target: writeTarget,
 			body: z.strictObject({
 				customerId: id,
 				...location,
@@ -1645,12 +1663,17 @@ const operations = {
 		}),
 		locationsItem,
 		'Create a location. Requires tn.crm.locations:w.',
-		(key, { body }) =>
-			call(key, `crm/v2/tenant/{tenant}/locations`, { method: 'POST', body }),
+		(key, { target, body }) =>
+			call(key, `crm/v2/tenant/{tenant}/locations`, {
+				target,
+				method: 'POST',
+				body,
+			}),
 		'write',
 	),
 	'customers.update': operation(
 		z.strictObject({
+			target: writeTarget,
 			id: id,
 			body: z
 				.strictObject({
@@ -1662,8 +1685,9 @@ const operations = {
 		}),
 		customersItem,
 		'Update a customer. Requires tn.crm.customers:w.',
-		(key, { id, body }) =>
+		(key, { target, id, body }) =>
 			call(key, `crm/v2/tenant/{tenant}/customers/${id}`, {
+				target,
 				method: 'PATCH',
 				body,
 			}),
@@ -1671,6 +1695,7 @@ const operations = {
 	),
 	'locations.update': operation(
 		z.strictObject({
+			target: writeTarget,
 			id: id,
 			body: z
 				.strictObject({
@@ -1682,8 +1707,9 @@ const operations = {
 		}),
 		locationsItem,
 		'Update a location. Requires tn.crm.locations:w.',
-		(key, { id, body }) =>
+		(key, { target, id, body }) =>
 			call(key, `crm/v2/tenant/{tenant}/locations/${id}`, {
+				target,
 				method: 'PATCH',
 				body,
 			}),
@@ -1691,6 +1717,7 @@ const operations = {
 	),
 	'jobs.create': operation(
 		z.strictObject({
+			target: writeTarget,
 			body: z.strictObject({
 				customerId: id,
 				locationId: id,
@@ -1706,12 +1733,17 @@ const operations = {
 		}),
 		jobsItem,
 		'Create a job. Requires tn.jpm.jobs:w.',
-		(key, { body }) =>
-			call(key, `jpm/v2/tenant/{tenant}/jobs`, { method: 'POST', body }),
+		(key, { target, body }) =>
+			call(key, `jpm/v2/tenant/{tenant}/jobs`, {
+				target,
+				method: 'POST',
+				body,
+			}),
 		'destructive',
 	),
 	'jobs.update': operation(
 		z.strictObject({
+			target: writeTarget,
 			id: id,
 			body: z
 				.strictObject({
@@ -1724,12 +1756,17 @@ const operations = {
 		}),
 		jobsItem,
 		'Update a job. Requires tn.jpm.jobs:w.',
-		(key, { id, body }) =>
-			call(key, `jpm/v2/tenant/{tenant}/jobs/${id}`, { method: 'PATCH', body }),
+		(key, { target, id, body }) =>
+			call(key, `jpm/v2/tenant/{tenant}/jobs/${id}`, {
+				target,
+				method: 'PATCH',
+				body,
+			}),
 		'write',
 	),
 	'appointments.create': operation(
 		z.strictObject({
+			target: writeTarget,
 			body: z
 				.strictObject({
 					jobId: id,
@@ -1740,8 +1777,9 @@ const operations = {
 		}),
 		appointmentsItem,
 		'Create an appointment. Requires tn.jpm.appointments:w.',
-		(key, { body }) =>
+		(key, { target, body }) =>
 			call(key, `jpm/v2/tenant/{tenant}/appointments`, {
+				target,
 				method: 'POST',
 				body,
 			}),

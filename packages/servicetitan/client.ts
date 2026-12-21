@@ -4,14 +4,22 @@ import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+// Corsair persists operation arguments for approval and resolves credentials again on replay.
+export const writeTarget = z.strictObject({
+	tenantId: z.string().regex(/^\d+$/),
+	environment: z.enum(['production', 'integration']),
+});
+
 // Each endpoint validates its own payload. The shared transport only serializes those different shapes.
 export type Options = {
-	method?: Method;
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	query?: Record<string, unknown>;
 	body?: unknown;
 	emptyStatus?: number;
-};
+} & (
+	| { method?: 'GET'; target?: never }
+	| { method: Exclude<Method, 'GET'>; target: z.output<typeof writeTarget> }
+);
 function retryDelay(response: Response) {
 	const after = response.headers.get('retry-after')?.trim();
 	if (!after) return;
@@ -203,9 +211,18 @@ export async function call(
 	path: string,
 	options: Options = {},
 ): Promise<unknown> {
-	const { method = 'GET', query, body, emptyStatus } = options;
+	const { method = 'GET', query, body, emptyStatus, target } = options;
 
 	const { token, tenant, appKey, integration } = parseKey(key);
+	if (
+		method !== 'GET' &&
+		(target?.tenantId !== tenant ||
+			target.environment !== (integration ? 'integration' : 'production'))
+	) {
+		throw new Error(
+			'ServiceTitan write target does not match the active connection. Check the tenant and environment before requesting approval again.',
+		);
+	}
 	const url = new URL(
 		(integration
 			? 'https://api-integration.servicetitan.io/'
