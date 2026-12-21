@@ -163,4 +163,161 @@ export const endpoints = {
 		purgeAll: operation('purge.purgeAll'),
 		purgeTag: operation('purge.purgeTag'),
 	},
+	contact: {
+		createContacts: operation('contact.createContacts'),
+		deleteContact: operation('contact.deleteContact'),
+		listContacts: operation('contact.listContacts'),
+	},
+	content: { contentCheck: operation('content.contentCheck') },
+	configStore: {
+		createConfigStore: operation('configStore.createConfigStore'),
+		deleteConfigStore: operation('configStore.deleteConfigStore'),
+		getConfigStore: operation('configStore.getConfigStore'),
+		getConfigStoreInfo: operation('configStore.getConfigStoreInfo'),
+		listConfigStores: operation('configStore.listConfigStores'),
+		updateConfigStore: operation('configStore.updateConfigStore'),
+	},
+	configStoreItem: {
+		createConfigStoreItem: operation('configStoreItem.createConfigStoreItem'),
+		deleteConfigStoreItem: operation('configStoreItem.deleteConfigStoreItem'),
+		getConfigStoreItem: operation('configStoreItem.getConfigStoreItem'),
+		listConfigStoreItems: operation('configStoreItem.listConfigStoreItems'),
+		updateConfigStoreItem: operation('configStoreItem.updateConfigStoreItem'),
+		upsertConfigStoreItem: operation('configStoreItem.upsertConfigStoreItem'),
+	},
+	dictionaryItem: {
+		createDictionaryItem: operation('dictionaryItem.createDictionaryItem'),
+		deleteDictionaryItem: operation('dictionaryItem.deleteDictionaryItem'),
+		getDictionaryItem: operation('dictionaryItem.getDictionaryItem'),
+		listDictionaryItems: operation('dictionaryItem.listDictionaryItems'),
+		updateDictionaryItem: operation('dictionaryItem.updateDictionaryItem'),
+		upsertDictionaryItem: operation('dictionaryItem.upsertDictionaryItem'),
+	},
+	dictionaryInfo: {
+		getDictionaryInfo: operation('dictionaryInfo.getDictionaryInfo'),
+	},
+	directorBackend: {
+		createDirectorBackend: operation('directorBackend.createDirectorBackend'),
+		deleteDirectorBackend: operation('directorBackend.deleteDirectorBackend'),
+		getDirectorBackend: operation('directorBackend.getDirectorBackend'),
+	},
+	header: {
+		createHeaderObject: operation('header.createHeaderObject'),
+		deleteHeaderObject: operation('header.deleteHeaderObject'),
+		getHeaderObject: operation('header.getHeaderObject'),
+		listHeaderObjects: operation('header.listHeaderObjects'),
+		updateHeaderObject: operation('header.updateHeaderObject'),
+	},
+	http3: {
+		createHttp3: operation('http3.createHttp3'),
+		deleteHttp3: operation('http3.deleteHttp3'),
+		getHttp3: operation('http3.getHttp3'),
+	},
+	imageOptimizerDefaultSettings: {
+		getDefaultSettings: operation(
+			'imageOptimizerDefaultSettings.getDefaultSettings',
+		),
+	},
+	pop: { listPops: operation('pop.listPops') },
+	rateLimiter: {
+		createRateLimiter: operation('rateLimiter.createRateLimiter'),
+		deleteRateLimiter: operation('rateLimiter.deleteRateLimiter'),
+		getRateLimiter: operation('rateLimiter.getRateLimiter'),
+		listRateLimiters: operation('rateLimiter.listRateLimiters'),
+		updateRateLimiter: operation('rateLimiter.updateRateLimiter'),
+	},
+	resource: {
+		createResource: operation('resource.createResource'),
+		deleteResource: operation('resource.deleteResource'),
+		getResource: operation('resource.getResource'),
+		listResources: operation('resource.listResources'),
+		updateResource: operation('resource.updateResource'),
+	},
+	responseObject: {
+		deleteResponseObject: operation('responseObject.deleteResponseObject'),
+		getResponseObject: operation('responseObject.getResponseObject'),
+		listResponseObjects: operation('responseObject.listResponseObjects'),
+	},
+	server: {
+		createPoolServer: operation('server.createPoolServer'),
+		deletePoolServer: operation('server.deletePoolServer'),
+		getPoolServer: operation('server.getPoolServer'),
+		listPoolServers: operation('server.listPoolServers'),
+		updatePoolServer: operation('server.updatePoolServer'),
+	},
+	snippet: {
+		createSnippet: operation('snippet.createSnippet'),
+		deleteSnippet: operation('snippet.deleteSnippet'),
+		getSnippet: operation('snippet.getSnippet'),
+		getSnippetDynamic: operation('snippet.getSnippetDynamic'),
+		listSnippets: operation('snippet.listSnippets'),
+		updateSnippet: operation('snippet.updateSnippet'),
+		updateSnippetDynamic: operation('snippet.updateSnippetDynamic'),
+	},
+	tlsCertificates: {
+		getTlsCertBlob: operation('tlsCertificates.getTlsCertBlob'),
+	},
+	user: {
+		createUser: operation('user.createUser'),
+		deleteUser: operation('user.deleteUser'),
+		getCurrentUser: operation('user.getCurrentUser'),
+		getUser: operation('user.getUser'),
+		updateUser: operation('user.updateUser'),
+	},
+	vcl: {
+		createCustomVcl: operation('vcl.createCustomVcl'),
+		deleteCustomVcl: operation('vcl.deleteCustomVcl'),
+		getCustomVcl: operation('vcl.getCustomVcl'),
+		getCustomVclGenerated: operation('vcl.getCustomVclGenerated'),
+		listCustomVcl: operation('vcl.listCustomVcl'),
+		setCustomVclMain: operation('vcl.setCustomVclMain'),
+		updateCustomVcl: operation('vcl.updateCustomVcl'),
+	},
+	vclDiff: {
+		vclDiffServiceVersions: operation('vclDiff.vclDiffServiceVersions'),
+	},
+	customer: {
+		deleteCustomer: operation('customer.deleteCustomer'),
+		getCustomer: operation('customer.getCustomer'),
+		getLoggedInCustomer: operation('customer.getLoggedInCustomer'),
+		listUsers: operation('customer.listUsers'),
+		updateCustomer: operation('customer.updateCustomer'),
+	},
+	billingInvoices: {
+		getInvoiceByInvoiceId: operation('billingInvoices.getInvoiceByInvoiceId'),
+		getMonthToDateInvoice: operation('billingInvoices.getMonthToDateInvoice'),
+	},
+	apexRedirect: {
+		createApexRedirect: operation('apexRedirect.createApexRedirect'),
+		deleteApexRedirect: operation('apexRedirect.deleteApexRedirect'),
+		getApexRedirect: operation('apexRedirect.getApexRedirect'),
+		listApexRedirects: operation('apexRedirect.listApexRedirects'),
+		updateApexRedirect: operation('apexRedirect.updateApexRedirect'),
+	},
+	dmDomains: {
+		getDmDomain: operation('dmDomains.getDmDomain'),
+		listDmDomains: operation('dmDomains.listDmDomains'),
+	},
+	dmRoutingConfigs: {
+		activateDmRoutingConfigDraft: operation(
+			'dmRoutingConfigs.activateDmRoutingConfigDraft',
+		),
+		deactivateDmRoutingConfig: operation(
+			'dmRoutingConfigs.deactivateDmRoutingConfig',
+		),
+		getDmRoutingConfig: operation('dmRoutingConfigs.getDmRoutingConfig'),
+		getDmRoutingConfigPath: operation(
+			'dmRoutingConfigs.getDmRoutingConfigPath',
+		),
+		getDmRoutingConfigRule: operation(
+			'dmRoutingConfigs.getDmRoutingConfigRule',
+		),
+		reactivateDmRoutingConfigVersion: operation(
+			'dmRoutingConfigs.reactivateDmRoutingConfigVersion',
+		),
+	},
+	iamRoles: {
+		iamV1RolesGet: operation('iamRoles.iamV1RolesGet'),
+		iamV1RolesList: operation('iamRoles.iamV1RolesList'),
+	},
 };

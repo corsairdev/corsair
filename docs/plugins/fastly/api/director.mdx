@@ -21,7 +21,10 @@ Create a director.
 await corsair.fastly.api.director.createDirector({
 	service_id: 'example',
 	version_id: '1',
-	body: { backends: 'example', name: 'example' },
+	body: {
+		backends: [{ name: 'one' }, { name: 'two' }],
+		name: 'example',
+	},
 });
 ```
 
@@ -38,7 +41,9 @@ await corsair.fastly.api.director.createDirector({
 
 ```text
 {
-  backends?: string | number | boolean,
+  backends?: {
+    name: string
+  }[],
   capacity?: string | number | boolean,
   comment?: string | number | boolean,
   name: string | number | boolean,
@@ -206,7 +211,12 @@ Update a director.
 **Risk:** `destructive`
 
 ```ts
-await corsair.fastly.api.director.updateDirector({ service_id: 'example', version_id: '1', director_name: 'example' });
+await corsair.fastly.api.director.updateDirector({
+	service_id: 'example',
+	version_id: '1',
+	director_name: 'example',
+	body: { quorum: 50 },
+});
 ```
 
 **Input**
@@ -216,6 +226,27 @@ await corsair.fastly.api.director.updateDirector({ service_id: 'example', versio
 | `service_id` | `string` | Yes | — |
 | `version_id` | `string` | Yes | — |
 | `director_name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  quorum?: number,
+  capacity?: number,
+  comment?: string,
+  retries?: number,
+  shield?: string,
+  type?: string,
+  backends?: {
+    name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
