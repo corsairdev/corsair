@@ -1,5 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import type { z } from 'zod';
+import { decryptWithDEK } from 'corsair/core';
+import { z } from 'zod';
 import { send } from '../client';
 import type { MandrillContext } from '../index';
 import { routes } from './routes';
@@ -11,6 +12,48 @@ import {
 type Op = keyof typeof routes;
 type Input<K extends Op> = z.input<(typeof inputs)[K]>;
 type Output<K extends Op> = z.output<(typeof outputs)[K]>;
+const storedCredential = z.object({ api_key: z.string().min(1) });
+
+async function matchesWriteTarget(ctx: MandrillContext, target: string) {
+	if (!ctx.database) return !ctx.keys && target === 'default';
+	if (!ctx.keys || !ctx.tenantId) return false;
+	const accounts = ctx.database.db
+		.selectFrom('corsair_accounts as a')
+		.innerJoin('corsair_integrations as i', 'i.id', 'a.integration_id')
+		.where('a.tenant_id', '=', ctx.tenantId)
+		.where('i.name', '=', 'mandrill');
+	// The SDK can cache an unscoped row ID across reconnects. Only an implicit
+	// client with one live account can use a different ID from that cache.
+	if ((await ctx.$getAccountId()) !== target) {
+		if (!('hasExplicitAccount' in ctx) || ctx.hasExplicitAccount !== false)
+			return false;
+		const other = await accounts
+			.where('a.id', '!=', target)
+			.select('a.id')
+			.executeTakeFirst();
+		if (other) return false;
+	}
+	// Check the credential on the exact live row. Only the key already bound by
+	// the SDK is ever sent, even if the row or a hook changes the credential.
+	const row = await accounts
+		.where('a.id', '=', target)
+		.select('a.config')
+		.executeTakeFirst();
+	if (!row) return false;
+	try {
+		const config = storedCredential.safeParse(
+			typeof row.config === 'string' ? JSON.parse(row.config) : row.config,
+		);
+		if (!config.success) return false;
+		return (
+			decryptWithDEK(config.data.api_key, await ctx.keys.get_dek()).trim() ===
+			ctx.key
+		);
+	} catch {
+		return false;
+	}
+}
+
 function operation<K extends Op>(
 	id: K,
 ): CorsairEndpoint<MandrillContext, Input<K>, Output<K>> {
@@ -22,8 +65,7 @@ function operation<K extends Op>(
 			if (!('targetAccountId' in checked.data))
 				throw new Error('Missing Mandrill account selection.');
 			const { targetAccountId, ...payload } = checked.data;
-			const selected = ctx.keys ? await ctx.$getAccountId() : 'default';
-			if (targetAccountId !== selected)
+			if (!(await matchesWriteTarget(ctx, targetAccountId)))
 				throw new Error(
 					'Mandrill write target does not match the selected account. Check the connection before requesting approval again.',
 				);

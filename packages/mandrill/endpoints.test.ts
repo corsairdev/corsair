@@ -426,3 +426,128 @@ it.each(['original', 'replacement', 'other connected'])(
 		}
 	},
 );
+
+const email = {
+	body: {
+		message: {
+			from_email: 'sender@example.org',
+			to: [{ email: 'recipient@example.org' }],
+			subject: 'Order',
+			text: 'Fixture',
+		},
+	},
+};
+
+it('checks the current account on a reused unscoped client after reconnect', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'mandrill', 'default');
+		const { mandrill: account } = createCorsair({
+			plugins: [mandrill()],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		const first = 'mandrill-account',
+			next = 'new-login';
+		const replacement = randomBytes(24).toString('hex');
+		const send = (targetAccountId: string) =>
+			account.api.messages.send({ ...email, targetAccountId });
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+		wire.mockImplementation(async () =>
+			Response.json([{ status: 'sent', _id: 'fixture' }]),
+		);
+		await send(first);
+		const row = await db
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.where('id', '=', first)
+			.executeTakeFirstOrThrow();
+		await db.deleteFrom('corsair_accounts').where('id', '=', first).execute();
+		await db
+			.insertInto('corsair_accounts')
+			.values({ ...row, id: next, dek: null, config: {} })
+			.execute();
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(replacement);
+		const accepted = await send(first).then(
+			() => true,
+			() => false,
+		);
+		expect(accepted).toBe(false);
+		expect(wire.mock.calls.length).toBe(1);
+		await send(next);
+		expect(wire.mock.calls.length).toBe(2);
+		expect(
+			JSON.parse(String(wire.mock.calls[1]?.[1]?.body)).key === replacement,
+		).toBe(true);
+	} finally {
+		cleanup();
+	}
+});
+
+it.each(['uninitialized', 'empty'])(
+	'refuses the local key for a write to an %s stored account',
+	async (state) => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'mandrill', 'default');
+			const { mandrill: account } = createCorsair({
+				plugins: [mandrill({ key })],
+				database: db,
+				kek: randomBytes(32).toString('base64'),
+			});
+			if (state === 'empty') await account.keys.issue_new_dek();
+			wire.mockImplementation(async () =>
+				Response.json([{ status: 'sent', _id: 'fixture' }]),
+			);
+			const accepted = await account.api.messages
+				.send({ ...email, targetAccountId: 'mandrill-account' })
+				.then(
+					() => true,
+					() => false,
+				);
+			expect(accepted).toBe(false);
+			expect(wire.mock.calls.length).toBe(0);
+		} finally {
+			cleanup();
+		}
+	},
+);
+it('refuses a credential change between key resolution and dispatch', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'mandrill', 'default');
+		const replacement = randomBytes(24).toString('hex');
+		const { mandrill: account } = createCorsair({
+			plugins: [
+				mandrill({
+					hooks: {
+						messages: {
+							send: {
+								before: async (ctx, args) => {
+									await ctx.keys.set_api_key(replacement);
+									return { ctx, args };
+								},
+							},
+						},
+					},
+				}),
+			],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+		await expect(
+			account.api.messages.send({
+				...email,
+				targetAccountId: 'mandrill-account',
+			}),
+		).rejects.toThrow(/write target/);
+		expect(wire.mock.calls.length).toBe(0);
+		expect((await account.keys.get_api_key()) === replacement).toBe(true);
+	} finally {
+		cleanup();
+	}
+});

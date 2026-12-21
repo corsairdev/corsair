@@ -20,7 +20,7 @@ export const mandrillAuthConfig = {
 
 export type MandrillPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	/** Mandrill API key. A stored account key takes precedence. */
+	/** Local Mandrill API key. Writes using a database require a stored account key. */
 	key?: string;
 	hooks?: MandrillPlugin<MandrillPluginOptions>['hooks'];
 
@@ -91,9 +91,17 @@ export function mandrill<const T extends MandrillPluginOptions>(
 			ctx: KeyBuilderContext<MandrillPluginOptions, typeof mandrillAuthConfig>,
 			source,
 		) => {
-			const fallback =
-				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
+			const op = ctx.meteredOperationId;
+			const read =
+				op &&
+				Object.hasOwn(endpointMeta, op) &&
+				endpointMeta[op as keyof typeof endpointMeta].riskLevel === 'read';
+			// A local key is never a substitute for a database account on a write.
+			const fallback =
+				ctx.tenantId === 'default' &&
+				ctx.hasExplicitAccount === false &&
+				(!ctx.keys || read);
 			const key =
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key?.trim() : undefined);
