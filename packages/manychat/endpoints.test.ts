@@ -198,3 +198,66 @@ it('rejects success envelopes containing malformed data', async () => {
 		await expect(invoke(row.op, row.args)).rejects.toThrow('Invalid');
 	}
 });
+
+it('accepts arrays for custom user fields and rejects them for bot fields', async () => {
+	const input = { caption: 'Items', type: 'array' } as const;
+	const field = {
+		id: 27,
+		name: input.caption,
+		type: input.type,
+		description: 'Item codes',
+	};
+	const created = { status: 'success', data: { field } };
+	wire.mockResolvedValueOnce(Response.json(created));
+	await expect(api.page.createCustomField({ body: input })).resolves.toEqual(
+		created,
+	);
+	const fields = { status: 'success', data: [field] };
+	expect(endpointSchemas['page.getCustomFields'].output.parse(fields)).toEqual(
+		fields,
+	);
+	expect(
+		endpointSchemas['page.createBotField'].input.safeParse({
+			body: { name: field.name, type: field.type },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['page.getBotFields'].output.safeParse({
+			status: 'success',
+			data: [{ ...field, value: [] }],
+		}).success,
+	).toBe(false);
+});
+it('retains array values on subscriber records', async () => {
+	const sample = cases.find((f) => f.op === 'subscriber.getInfo')!;
+	const reply = endpointSchemas['subscriber.getInfo'].output.parse(
+		sample.reply,
+	);
+	const field = {
+		id: 28,
+		name: 'Items',
+		type: 'array',
+		description: 'Item codes',
+		value: ['A', 'B'],
+	};
+	const record = { ...reply, data: { ...reply.data, custom_fields: [field] } };
+	wire.mockResolvedValueOnce(Response.json(record));
+	await expect(api.subscriber.getInfo({ subscriber_id: 1 })).resolves.toEqual(
+		record,
+	);
+});
+it('preserves the supplied bulk field name while rejecting blank selectors', async () => {
+	const fields = [{ field_name: ' plan ', field_value: 2 }];
+	const input = { body: { fields } };
+	wire.mockResolvedValueOnce(Response.json({ status: 'success' }));
+	await api.page.setBotFields(input);
+	expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(input.body);
+	expect(
+		endpointSchemas['subscriber.setCustomFields'].input.safeParse({
+			body: {
+				subscriber_id: 1,
+				fields: [{ field_name: '  ', field_value: 2 }],
+			},
+		}).success,
+	).toBe(false);
+});

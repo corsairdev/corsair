@@ -30,16 +30,18 @@ const pageGetTagsResult = z.object({
 const pageRemoveTagBody = z.strictObject({ tag_id: z.int() });
 const pageRemoveTagResult = z.object({ status: z.literal('success') });
 const pageRemoveTagByNameBody = z.strictObject({ tag_name: z.string() });
-const fieldType = z.enum(['text', 'number', 'date', 'datetime', 'boolean']);
+const botFieldType = z.enum(['text', 'number', 'date', 'datetime', 'boolean']);
+// Only subscriber fields can store arrays. Manychat omits this from its Swagger enum.
+const customFieldType = z.enum([...botFieldType.options, 'array']);
 const pageCreateCustomFieldBody = z.strictObject({
 	caption: z.string(),
-	type: fieldType,
+	type: customFieldType,
 	description: z.string().optional(),
 });
 const outputCustomField = z.object({
 	id: z.int(),
 	name: z.string(),
-	type: z.enum(['text', 'number', 'date', 'datetime', 'boolean']),
+	type: customFieldType,
 	description: z.string(),
 });
 const pageCreateCustomFieldResultData = z.object({ field: outputCustomField });
@@ -47,6 +49,7 @@ const pageCreateCustomFieldResult = z.object({
 	status: z.literal('success'),
 	data: pageCreateCustomFieldResultData.optional(),
 });
+const subscriberField = outputCustomField.extend({ value: z.json() });
 const outputGrowthTools = z.object({
 	id: z.int(),
 	name: z.string(),
@@ -90,7 +93,7 @@ const pageGetOtnTopicsResult = z.object({
 const outputBotField = z.object({
 	id: z.int(),
 	name: z.string(),
-	type: z.enum(['text', 'number', 'date', 'datetime', 'boolean']),
+	type: botFieldType,
 	description: z.string(),
 	value: z.json(),
 });
@@ -100,7 +103,7 @@ const pageGetBotFieldsResult = z.object({
 });
 const pageCreateBotFieldBody = z.strictObject({
 	name: z.string(),
-	type: fieldType,
+	type: botFieldType,
 	description: z.string().optional(),
 	value: z.json().optional(),
 });
@@ -120,7 +123,10 @@ const pageSetBotFieldByNameBody = z.strictObject({
 const pageSetBotFieldsBodyFieldsItem = z
 	.strictObject({
 		field_id: z.int().optional(),
-		field_name: z.string().trim().min(1).optional(),
+		field_name: z
+			.string()
+			.refine((name) => name.trim().length > 0)
+			.optional(),
 		field_value: z.json(),
 	})
 	.refine((v) => (v.field_id !== undefined) !== (v.field_name !== undefined));
@@ -177,7 +183,7 @@ const outputSubscriber = z.object({
 	whatsapp_bsuid: z.string().nullable(),
 	whatsapp_username: z.string().nullable(),
 	optin_whatsapp: z.boolean(),
-	custom_fields: z.array(outputBotField),
+	custom_fields: z.array(subscriberField),
 	tags: z.array(outputTag),
 });
 const subscriberGetInfoResult = z.object({
