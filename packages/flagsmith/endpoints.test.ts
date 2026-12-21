@@ -123,6 +123,25 @@ it('limits each credential fallback to an implicit default account', async () =>
 
 	expect(mock).not.toHaveBeenCalled();
 });
+it('uses the stored webhook signature before the implicit default fallback', async () => {
+	const build = plugin.keyBuilder!;
+	const saved = randomBytes(24).toString('hex');
+	const resolve = (hasExplicitAccount: boolean, signature: string | null) => {
+		// The webhook path only reads account scope and the signing secret getter.
+		const ctx = {
+			tenantId: 'default',
+			hasExplicitAccount,
+			keys: { get_webhook_signature: async () => signature },
+		};
+		return build(ctx as Parameters<typeof build>[0], 'webhook');
+	};
+	await expect(resolve(false, null)).resolves.toBe(key);
+	await expect(resolve(false, saved)).resolves.toBe(saved);
+	await expect(resolve(true, saved)).resolves.toBe(saved);
+	await expect(resolve(true, null)).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
+
 it('rejects an invalid route segment before transport', async () => {
 	const c = cases.find(
 		(item) => item.path.includes('612f5150') || item.path.includes('%40'),

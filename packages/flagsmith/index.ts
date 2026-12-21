@@ -31,7 +31,7 @@ export type FlagsmithPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Flagsmith API key. A stored account key takes precedence. */
 	key?: string;
-	/** The Flagsmith signing secret for the default tenant. */
+	/** Fallback signing secret for the default tenant without an explicit account. */
 	webhookSecret?: string;
 	hooks?: FlagsmithPlugin<FlagsmithPluginOptions>['hooks'];
 	webhookHooks?: SafeHooks;
