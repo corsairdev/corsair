@@ -303,6 +303,7 @@ export const BaseProviders = [
 	'coassemble',
 	'coda',
 	'codacy',
+	'codecov',
 	'codeinterpreter',
 	'codemagic',
 	'codereadr',
@@ -1978,6 +1979,7 @@ export const ProviderDisplayNames = {
 	coassemble: 'Coassemble',
 	coda: 'Coda',
 	codacy: 'Codacy',
+	codecov: 'Codecov',
 	codeinterpreter: 'CodeInterpreter',
 	codemagic: 'Codemagic',
 	codereadr: 'CodeREADr',
@@ -3660,6 +3662,7 @@ export type AllProviders =
 	| 'coassemble'
 	| 'coda'
 	| 'codacy'
+	| 'codecov'
 	| 'codeinterpreter'
 	| 'codemagic'
 	| 'codereadr'
