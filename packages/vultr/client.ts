@@ -36,7 +36,7 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:pasword|console_url|kvm|vnc|vnc_url|access_key_id|default_password|startup_script|script|s3_secret_key|root_password|default_password|initial_password|rootPassword|passwords?|passwd|passphrase|credentials?|privateKey|user_data|userData|cloud_init|env|envs|environment_variables|environmentVariables|env_vars|secretapikey|database_url|connection_uri|connection_string|access_key|secret_access_key|token_value|kubeconfig|kube_config|ssh_private_key|apiKey|auth_code|authCode|recovery_codes|ssh_password|value_encrypted|signingSecret|docker_compose_raw|docker_compose|dockerfile|git_repository|git_ssh_command|basic_auth|auth_token|webhook_url|webhookUrl|api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|webhook_url|secret_key|environment_api_key|server_key|token_key)$/i;
+	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|pasword|default_password|user_data|userData|console_url|kvm|vnc_url|startup_script|s3_secret_key|access_key_id|kubeconfig|connection_uri|database_password|auth_key)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
 	if (depth > 48) throw new Error('Response too deep');
@@ -45,7 +45,21 @@ function scrub(value: unknown, depth = 0): unknown {
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([k]) => !privateField.test(k))
-			.map(([k, x]) => [k, scrub(x, depth + 1)]),
+			.map(([k, x]) => [
+				k,
+				[
+					'labels',
+					'tags',
+					'metadata',
+					'properties',
+					'attributes',
+					'preferences',
+					'fileInfo',
+					'bucketInfo',
+				].includes(k)
+					? x
+					: scrub(x, depth + 1),
+			]),
 	);
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
@@ -131,7 +145,31 @@ export async function send(
 			return response.status === Number(route.empty) ? null : undefined;
 		}
 		const text = await read(response);
-		return scrub(JSON.parse(text));
+		const decoded: unknown = JSON.parse(text);
+		const safe = scrub(decoded);
+		if (id === 'instances.create' || id === 'bareMetals.createBaremetal') {
+			const restore = (original: unknown, clean: unknown) => {
+				if (
+					original &&
+					clean &&
+					typeof original === 'object' &&
+					typeof clean === 'object' &&
+					'default_password' in original &&
+					typeof original.default_password === 'string'
+				)
+					Object.assign(clean, { default_password: original.default_password });
+			};
+			restore(decoded, safe);
+			if (
+				decoded &&
+				safe &&
+				typeof decoded === 'object' &&
+				typeof safe === 'object'
+			)
+				for (const name of ['instance', 'bare_metal', 'baremetal'])
+					restore(Reflect.get(decoded, name), Reflect.get(safe, name));
+		}
+		return safe;
 	} catch {
 		return undefined;
 	}

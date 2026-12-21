@@ -157,10 +157,39 @@ it('rejects empty reads and removes nested credentials', async () => {
 	const item = Array.isArray(data) ? data[0] : data;
 	if (item && typeof item === 'object')
 		Object.assign(item, {
+			labels: { env: 'prod', token: 'label' },
 			root_password: key,
 			api_key: key,
 			nested: { private_key: key, pasword: key },
 		});
 	mock.mockResolvedValueOnce(reply(data, c.status));
-	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+	const received = JSON.stringify(await call(c.id, c.args));
+	expect(received).not.toContain(key);
+	if (item && typeof item === 'object')
+		expect(received).toContain('"env":"prod"');
+});
+
+it('returns a generated password only on provisioning', async () => {
+	const c = cases.find((x) => x.id === 'instances.create')!;
+	const data = structuredClone(c.response) as Record<string, unknown>;
+	const target = data.instance as Record<string, unknown>;
+	target.default_password = key;
+	mock.mockResolvedValueOnce(Response.json(data));
+	expect(JSON.stringify(await call(c.id, c.args))).toContain(key);
+});
+it('rejects a malformed token without exposing its contents', async () => {
+	const broken = key + '\ninvalid';
+	const e = await Promise.resolve(
+		plugin.keyBuilder!(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				keys: { get_api_key: async () => broken },
+			} as never,
+			'endpoint',
+		),
+	).catch((error: unknown) => error);
+	expect(e).toBeInstanceOf(Error);
+	expect(String(e)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });

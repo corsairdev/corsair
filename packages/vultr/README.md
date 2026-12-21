@@ -2,7 +2,7 @@
 
 Manage Vultr instances, bare metal, block storage, snapshots, networking, load balancers, firewalls and DNS.
 
-Enable API access under Account → API and copy your personal access token. Allow the IP address that will send requests. Connect reads account details. Use per_page and cursor on list calls. Check the region and plan before provisioning. Reinstalling an instance can erase its disk. Default passwords, user data and console links are excluded from results.
+Enable API access under Account → API and copy your personal access token. Allow the IP address that will send requests. Connect reads account details. Use per_page and cursor on list calls. Check the region and plan before provisioning. Reinstalling an instance can erase its disk. Only provisioning returns a generated password. Reads omit passwords, user data and console links.
 
 Install with `pnpm add corsair @corsair-dev/vultr zod`.
 
