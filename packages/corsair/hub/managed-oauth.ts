@@ -269,24 +269,18 @@ export async function processManagedOAuthDelivery(
 			},
 		);
 		if (tenantLink) {
-			try {
-				await setWebhookTenantLink({
-					database: internal.database,
-					kek: internal.kek,
-					pluginId,
-					tenantId,
-					link: tenantLink,
-					authType,
-					extraAccountFields,
-					accountId,
-					accountRef: account?.id,
-				});
-			} catch (error) {
-				console.warn(
-					`[corsair:managed-oauth] Failed to persist webhook tenant link for '${pluginId}' tenant '${tenantId}':`,
-					error,
-				);
-			}
+			await setWebhookTenantLink({
+				database: internal.database,
+				kek: internal.kek,
+				pluginId,
+				tenantId,
+				link: tenantLink,
+				expectedAccessToken: accessToken,
+				authType,
+				extraAccountFields,
+				accountId,
+				accountRef: account?.id,
+			});
 
 			// Hub mode: forward the identity so Hub can route inbound webhooks.
 			// Fire-and-forget: never block the OAuth delivery on Hub availability.
@@ -301,7 +295,7 @@ export async function processManagedOAuthDelivery(
 		}
 	} catch (error) {
 		console.warn(
-			`[corsair:managed-oauth] Failed to resolve webhook tenant link for '${pluginId}' tenant '${tenantId}':`,
+			`[corsair:managed-oauth] Failed to resolve or store webhook tenant link for '${pluginId}' tenant '${tenantId}':`,
 			error,
 		);
 	}

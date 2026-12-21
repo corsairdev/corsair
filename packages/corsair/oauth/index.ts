@@ -528,24 +528,18 @@ export async function processOAuthCallback(
 			providerData,
 		);
 		if (tenantLink) {
-			try {
-				const extraAccountFields = plugin.authConfig?.oauth_2?.account ?? [];
-				await setWebhookTenantLink({
-					database: internal.database,
-					kek: internal.kek,
-					pluginId,
-					tenantId,
-					link: tenantLink,
-					authType: 'oauth_2',
-					extraAccountFields,
-					...(accountId && { accountId }),
-				});
-			} catch (error) {
-				console.warn(
-					`[corsair:oauth] Failed to persist webhook tenant link for '${pluginId}' tenant '${tenantId}':`,
-					error,
-				);
-			}
+			const extraAccountFields = plugin.authConfig?.oauth_2?.account ?? [];
+			await setWebhookTenantLink({
+				database: internal.database,
+				kek: internal.kek,
+				pluginId,
+				tenantId,
+				link: tenantLink,
+				expectedAccessToken: tokens.access_token,
+				authType: 'oauth_2',
+				extraAccountFields,
+				...(accountId && { accountId }),
+			});
 
 			// Hub mode: forward the identity so Hub can route inbound webhooks.
 			// Fire-and-forget: never block the OAuth callback on Hub availability.
@@ -560,7 +554,7 @@ export async function processOAuthCallback(
 		}
 	} catch (error) {
 		console.warn(
-			`[corsair:oauth] Failed to resolve webhook tenant link for '${pluginId}' tenant '${tenantId}':`,
+			`[corsair:oauth] Failed to resolve or store webhook tenant link for '${pluginId}' tenant '${tenantId}':`,
 			error,
 		);
 	}

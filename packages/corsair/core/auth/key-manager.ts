@@ -285,6 +285,8 @@ export type AccountKeyManagerOptions<T extends AuthTypes> = {
 	/** Extra account-level fields from plugin authConfig */
 	extraAccountFields?: readonly string[];
 	ensureProvisioned?: () => Promise<void>;
+	/** Only write a resolved webhook identity while its grant is current. */
+	expectedAccessToken?: string;
 	/** Scope to one named account. Absent = the default (oldest) account. */
 	account?: {
 		ref?: string;
@@ -662,6 +664,16 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				currentConfig = {};
 			}
 
+			// A profile lookup can finish after a reconnect. Compare under the
+			// same row lock as the write, never against the earlier lookup.
+			if (
+				options.expectedAccessToken !== undefined &&
+				(!locked ||
+					!options.expectedAccessToken ||
+					currentConfig.access_token !== options.expectedAccessToken)
+			) {
+				throw new Error('OAuth login changed during webhook link resolution');
+			}
 			if (
 				scope?.deliveryRowId &&
 				(locked?.id !== scope.deliveryRowId ||

@@ -3,6 +3,7 @@ import { createAccountKeyManager, createCorsair } from '../core';
 import * as accounts from '../core/account-lookup';
 import type { CorsairPlugin } from '../core/plugins';
 import { getCorsairInternal } from '../core/utils/corsair-instance';
+import { registerHubWebhookTenantLink } from '../hub/report-connection-status';
 import { signDeliveryEnvelope } from '../hub/signing/envelope';
 import { setupCorsair } from '../setup';
 import { processCorsair } from '../tunnel';
@@ -10,6 +11,7 @@ import { createTestDatabase } from './setup-db';
 
 jest.mock('../hub/report-connection-status', () => ({
 	...jest.requireActual('../hub/report-connection-status'),
+	registerHubWebhookTenantLink: jest.fn().mockResolvedValue(undefined),
 	reportPluginConnectionStatus: jest.fn().mockResolvedValue(undefined),
 }));
 
@@ -276,6 +278,32 @@ describe('managed oauth delivery by account identity', () => {
 		expect(err.code).toBe('account_limit');
 		expect(await rows()).toHaveLength(5);
 		expect(await km('id1').get_access_token()).toBe('at-1');
+	});
+
+	it('ignores a late managed webhook lookup after a second delivery', async () => {
+		getCorsairInternal(corsair).hub = {
+			apiUrl: 'https://hub.example',
+			projectApiKey: 'fixture',
+			signingSecret: 'fixture',
+		};
+		const account = { id: 'a' };
+		jest
+			.mocked(resolveOAuthWebhookTenantLink)
+			.mockImplementationOnce(async () => {
+				await deliver('at-new', account);
+				return { linkType: 'team_id', externalId: 'old' };
+			})
+			.mockResolvedValueOnce({ linkType: 'team_id', externalId: 'current' });
+		await deliver('at-old', account);
+		expect(await km('a').get_access_token()).toBe('at-new');
+		expect(await teamIdOf('a')).toBe('current');
+		expect(registerHubWebhookTenantLink).toHaveBeenCalledTimes(1);
+		expect(registerHubWebhookTenantLink).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({
+				link: { linkType: 'team_id', externalId: 'current' },
+			}),
+		);
 	});
 
 	it('the webhook tenant link is stored on the delivered account, not the default', async () => {

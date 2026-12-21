@@ -415,6 +415,9 @@ async function resolveWebhookTenantId(
 		return explicitTenantId ? { tenantId: explicitTenantId } : {};
 	}
 
+	const requireUnique = internal.plugins.find(
+		(plugin) => plugin.id === payload.plugin,
+	)?.requireUniqueWebhookAccount;
 	let account: Awaited<ReturnType<typeof resolveAccountFromWebhookLink>>;
 	try {
 		account = await resolveAccountFromWebhookLink({
@@ -423,11 +426,13 @@ async function resolveWebhookTenantId(
 			pluginId: payload.plugin,
 			linkType: payload.linkType,
 			externalId: payload.externalId,
+			requireUnique,
 			tenantId: explicitTenantId,
 		});
 	} catch (error) {
-		// An explicit tenant never needed this lookup; its delivery must not fail on it.
-		if (explicitTenantId) return { tenantId: explicitTenantId };
+		// Strict routing still needs a unique account within an explicit tenant.
+		if (explicitTenantId && !requireUnique)
+			return { tenantId: explicitTenantId };
 		throw error;
 	}
 

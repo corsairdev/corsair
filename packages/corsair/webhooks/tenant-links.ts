@@ -113,6 +113,8 @@ export async function setWebhookTenantLink(options: {
 	accountId?: string;
 	// The identity the write is for; the account must still answer to it.
 	accountRef?: string;
+	/** Guard a delayed OAuth resolver against a concurrent reconnect. */
+	expectedAccessToken?: string;
 }): Promise<void> {
 	const {
 		database,
@@ -138,7 +140,14 @@ export async function setWebhookTenantLink(options: {
 			tenantId,
 			kek,
 			database,
-			extraAccountFields,
+			// Older plugins can resolve a link they never declared. Route those
+			// writes through the locked setter too, never the unguarded fallback.
+			extraAccountFields:
+				options.expectedAccessToken !== undefined &&
+				!extraAccountFields.includes(link.linkType)
+					? [...extraAccountFields, link.linkType]
+					: extraAccountFields,
+			expectedAccessToken: options.expectedAccessToken,
 			account: accountRef ? { ref: accountRef } : undefined,
 		});
 		const setterName = `set_${link.linkType}`;
@@ -150,6 +159,11 @@ export async function setWebhookTenantLink(options: {
 	}
 
 	if (!wroteViaKeyManager) {
+		if (options.expectedAccessToken !== undefined) {
+			throw new Error(
+				'Guarded webhook links require a registered account field',
+			);
+		}
 		await writeEncryptedAccountLinkField({
 			database,
 			kek,
@@ -166,6 +180,7 @@ export type ResolveAccountFromWebhookLinkInput = {
 	linkType: string;
 	externalId: string;
 	tenantId?: string;
+	requireUnique?: boolean;
 };
 
 /**
@@ -191,6 +206,7 @@ export async function resolveAccountFromWebhookLink(
 	if (tenantId) query = query.where('accounts.tenant_id', '=', tenantId);
 	const accounts = await query.execute();
 
+	let match: CorsairAccount | null = null;
 	for (const account of accounts) {
 		if (!account.dek) continue;
 
@@ -204,15 +220,16 @@ export async function resolveAccountFromWebhookLink(
 			if (!encryptedValue) continue;
 
 			const decryptedValue = decryptWithDEK(encryptedValue, dek);
-			if (decryptedValue === externalId) {
-				return account;
-			}
+			if (decryptedValue !== externalId) continue;
 		} catch {
 			continue;
 		}
+		if (!options.requireUnique) return account;
+		if (match) throw new Error('Multiple accounts match this webhook link');
+		match = account;
 	}
 
-	return null;
+	return match;
 }
 
 export async function resolveTenantIdFromWebhookLink(options: {

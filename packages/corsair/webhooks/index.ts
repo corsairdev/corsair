@@ -188,12 +188,15 @@ async function resolveTenantForPlugin(
 			pluginId,
 			linkType: tenantMatch.linkType,
 			externalId: tenantMatch.externalId,
+			requireUnique: plugin?.requireUniqueWebhookAccount,
 			tenantId,
 		});
 		return account
 			? { tenantId: account.tenant_id, accountId: account.id }
 			: {};
 	} catch {
+		// An explicit tenant normally allows a best-effort account lookup.
+		if (tenantId && !plugin?.requireUniqueWebhookAccount) return {};
 		return { failed: true };
 	}
 }
@@ -336,22 +339,12 @@ export async function processWebhook(
 			}
 			if (!owned) boundAccountId = undefined;
 		}
-		if (explicitTenantId && !boundAccountId && corsair.withTenant) {
-			// Best effort: on a lookup error or no match the client stays unbound.
-			boundAccountId = (
-				await resolveTenantForPlugin(
-					corsair,
-					pluginId,
-					rawRequest,
-					explicitTenantId,
-				)
-			).accountId;
-		}
-		if (!explicitTenantId && corsair.withTenant) {
+		if (corsair.withTenant && (!explicitTenantId || !boundAccountId)) {
 			const resolved = await resolveTenantForPlugin(
 				corsair,
 				pluginId,
 				rawRequest,
+				explicitTenantId,
 			);
 			if (resolved.failed) {
 				// A failed lookup is not "no link": running the default tenant's
@@ -367,7 +360,7 @@ export async function processWebhook(
 					},
 				};
 			}
-			boundTenantId = resolved.tenantId;
+			boundTenantId = explicitTenantId ?? resolved.tenantId;
 			boundAccountId = resolved.accountId;
 		}
 		if (
