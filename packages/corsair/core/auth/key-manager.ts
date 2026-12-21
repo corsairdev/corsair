@@ -311,6 +311,15 @@ export function createIntegrationKeyManager<T extends AuthTypes>(
 // Account Key Manager Factory
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Someone signed in again on this account while the old login was still being set up. */
+export class OAuthLoginChangedError extends Error {
+	constructor() {
+		super('OAuth login changed during webhook link resolution');
+		Object.setPrototypeOf(this, new.target.prototype);
+		this.name = 'OAuthLoginChangedError';
+	}
+}
+
 export type AccountKeyManagerOptions<T extends AuthTypes> = {
 	authType: T;
 	integrationName: string;
@@ -320,6 +329,10 @@ export type AccountKeyManagerOptions<T extends AuthTypes> = {
 	/** Extra account-level fields from plugin authConfig */
 	extraAccountFields?: readonly string[];
 	ensureProvisioned?: () => Promise<void>;
+	/** Only write a resolved webhook identity while its grant is current. */
+	expectedLogin?: string;
+	/** Names the sign-in whose tokens this manager saves. Refreshes keep the name. */
+	login?: string;
 	/** Scope to one named account. Absent = the default (oldest) account. */
 	account?: {
 		ref?: string;
@@ -726,6 +739,14 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				currentConfig = {};
 			}
 
+			// A profile lookup can finish after a reconnect. Compare under the
+			// same row lock as the write, never against the earlier lookup.
+			if (
+				options.expectedLogin !== undefined &&
+				(!locked || currentConfig._oauth_login !== options.expectedLogin)
+			) {
+				throw new OAuthLoginChangedError();
+			}
 			if (
 				scope?.deliveryRowId &&
 				(locked?.id !== scope.deliveryRowId ||
@@ -897,6 +918,8 @@ export function createAccountKeyManager<T extends AuthTypes>(
 						? { refresh_token: tokens.refresh_token }
 						: {}),
 					...(tokens.scope ? { scope: tokens.scope } : {}),
+					// Only a refresh compares the grant it replaces. The rest are sign-ins.
+					...(expectedGrant ? {} : { _oauth_login: options.login ?? null }),
 				},
 				expectedGrant,
 			);

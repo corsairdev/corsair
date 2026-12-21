@@ -34,6 +34,7 @@ import { sealJson } from '../hub/sync-payload';
 import { processOAuthCallback } from '../oauth';
 import { processWebhook } from '../webhooks';
 import {
+	AmbiguousWebhookAccountError,
 	resolveAccountFromWebhookLink,
 	resolveTenantFromWebhookLink,
 	resolveTenantIdFromWebhookLink,
@@ -43,6 +44,7 @@ import { executeWorkflowRun } from '../workflows/execute';
 import { runReadonlyProbe } from '../workflows/probe';
 
 export {
+	AmbiguousWebhookAccountError,
 	resolveAccountFromWebhookLink,
 	resolveTenantFromWebhookLink,
 	resolveTenantIdFromWebhookLink,
@@ -398,6 +400,7 @@ async function resolveWebhookTenantId(
 	corsair: unknown,
 	internal: CorsairInternalConfig,
 	payload: WebhookTunnelPayload,
+	envelopeVerified: boolean,
 ): Promise<{ tenantId?: string; accountId?: string }> {
 	const explicitTenantId =
 		typeof payload.tenantId === 'string'
@@ -415,6 +418,12 @@ async function resolveWebhookTenantId(
 		return explicitTenantId ? { tenantId: explicitTenantId } : {};
 	}
 
+	// A signed delivery that names its account needs no unique link: namedAccount
+	// picks that account within this tenant.
+	const requireUnique =
+		!(envelopeVerified && explicitTenantId && payload.account?.id) &&
+		internal.plugins.find((plugin) => plugin.id === payload.plugin)
+			?.requireUniqueWebhookAccount;
 	let account: Awaited<ReturnType<typeof resolveAccountFromWebhookLink>>;
 	try {
 		account = await resolveAccountFromWebhookLink({
@@ -423,11 +432,13 @@ async function resolveWebhookTenantId(
 			pluginId: payload.plugin,
 			linkType: payload.linkType,
 			externalId: payload.externalId,
+			requireUnique,
 			tenantId: explicitTenantId,
 		});
 	} catch (error) {
-		// An explicit tenant never needed this lookup; its delivery must not fail on it.
-		if (explicitTenantId) return { tenantId: explicitTenantId };
+		// Strict routing still needs a unique account within an explicit tenant.
+		if (explicitTenantId && !requireUnique)
+			return { tenantId: explicitTenantId };
 		throw error;
 	}
 
@@ -488,7 +499,19 @@ async function handleWebhookTunnel(
 	payload: WebhookTunnelPayload,
 	envelopeVerified: boolean,
 ): Promise<TunnelAck> {
-	const resolved = await resolveWebhookTenantId(corsair, internal, payload);
+	let resolved: Awaited<ReturnType<typeof resolveWebhookTenantId>>;
+	try {
+		resolved = await resolveWebhookTenantId(
+			corsair,
+			internal,
+			payload,
+			envelopeVerified,
+		);
+	} catch (error) {
+		if (error instanceof AmbiguousWebhookAccountError)
+			return noAccount(error.message, false).ack;
+		throw error;
+	}
 	const { tenantId } = resolved;
 	// Only a signed envelope may choose the account.
 	const named = envelopeVerified

@@ -70,35 +70,37 @@ async function writeEncryptedAccountLinkField(options: {
 	accountId: string;
 	link: WebhookTenantLink;
 }): Promise<void> {
-	const account = await options.database.db
-		.selectFrom('corsair_accounts')
-		.selectAll()
-		.where('id', '=', options.accountId)
-		.executeTakeFirst();
+	const { accountId, kek, link } = options;
+	// The whole config is written back, so read it under the row's write lock.
+	// An unlocked read can put back a refresh token that was just replaced.
+	await options.database.db.transaction().execute(async (trx) => {
+		await trx
+			.updateTable('corsair_accounts')
+			.set({ updated_at: new Date() })
+			.where('id', '=', accountId)
+			.execute();
+		const account = await trx
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.where('id', '=', accountId)
+			.executeTakeFirst();
+		if (!account?.dek) {
+			throw new Error(`Account '${accountId}' has no DEK.`);
+		}
 
-	if (!account?.dek) {
-		throw new Error(`Account '${options.accountId}' has no DEK.`);
-	}
-
-	const dek = await decryptDEK(account.dek, options.kek);
-	const storedConfig = parseConfig(account.config) as Record<string, string>;
-	let decryptedConfig: Record<string, string> = {};
-
-	if (Object.keys(storedConfig).length > 0) {
-		decryptedConfig = decryptConfig(storedConfig, dek);
-	}
-
-	decryptedConfig[options.link.linkType] = options.link.externalId;
-	const encryptedConfig = encryptConfig(decryptedConfig, dek);
-
-	await options.database.db
-		.updateTable('corsair_accounts')
-		.set({
-			config: encryptedConfig,
-			updated_at: new Date(),
-		})
-		.where('id', '=', account.id)
-		.execute();
+		const dek = await decryptDEK(account.dek, kek);
+		const storedConfig = parseConfig(account.config) as Record<string, string>;
+		const config =
+			Object.keys(storedConfig).length > 0
+				? decryptConfig(storedConfig, dek)
+				: {};
+		config[link.linkType] = link.externalId;
+		await trx
+			.updateTable('corsair_accounts')
+			.set({ config: encryptConfig(config, dek), updated_at: new Date() })
+			.where('id', '=', accountId)
+			.execute();
+	});
 }
 
 export async function setWebhookTenantLink(options: {
@@ -113,6 +115,8 @@ export async function setWebhookTenantLink(options: {
 	accountId?: string;
 	// The identity the write is for; the account must still answer to it.
 	accountRef?: string;
+	/** Guard a delayed OAuth resolver against a concurrent reconnect. */
+	expectedLogin?: string;
 }): Promise<void> {
 	const {
 		database,
@@ -138,7 +142,13 @@ export async function setWebhookTenantLink(options: {
 			tenantId,
 			kek,
 			database,
-			extraAccountFields,
+			// Older plugins can resolve a link they never declared. Route those
+			// writes through the locked setter too, never the unguarded fallback.
+			extraAccountFields:
+				options.expectedLogin && !extraAccountFields.includes(link.linkType)
+					? [...extraAccountFields, link.linkType]
+					: extraAccountFields,
+			expectedLogin: options.expectedLogin,
 			account: accountRef ? { ref: accountRef } : undefined,
 		});
 		const setterName = `set_${link.linkType}`;
@@ -150,12 +160,26 @@ export async function setWebhookTenantLink(options: {
 	}
 
 	if (!wroteViaKeyManager) {
+		if (options.expectedLogin) {
+			throw new Error(
+				'Guarded webhook links require a registered account field',
+			);
+		}
 		await writeEncryptedAccountLinkField({
 			database,
 			kek,
 			accountId,
 			link,
 		});
+	}
+}
+
+/** No retry can fix this: the delivery itself doesn't say which account it is for. */
+export class AmbiguousWebhookAccountError extends Error {
+	constructor(pluginId: string) {
+		super(`Several ${pluginId} accounts match this webhook link`);
+		Object.setPrototypeOf(this, new.target.prototype);
+		this.name = 'AmbiguousWebhookAccountError';
 	}
 }
 
@@ -166,6 +190,7 @@ export type ResolveAccountFromWebhookLinkInput = {
 	linkType: string;
 	externalId: string;
 	tenantId?: string;
+	requireUnique?: boolean;
 };
 
 /**
@@ -191,6 +216,7 @@ export async function resolveAccountFromWebhookLink(
 	if (tenantId) query = query.where('accounts.tenant_id', '=', tenantId);
 	const accounts = await query.execute();
 
+	let match: CorsairAccount | null = null;
 	for (const account of accounts) {
 		if (!account.dek) continue;
 
@@ -204,15 +230,16 @@ export async function resolveAccountFromWebhookLink(
 			if (!encryptedValue) continue;
 
 			const decryptedValue = decryptWithDEK(encryptedValue, dek);
-			if (decryptedValue === externalId) {
-				return account;
-			}
+			if (decryptedValue !== externalId) continue;
 		} catch {
 			continue;
 		}
+		if (!options.requireUnique) return account;
+		if (match) throw new AmbiguousWebhookAccountError(pluginId);
+		match = account;
 	}
 
-	return null;
+	return match;
 }
 
 export async function resolveTenantIdFromWebhookLink(options: {

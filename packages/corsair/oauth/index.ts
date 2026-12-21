@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import type {
 	CorsairInternalConfig,
 	CorsairPlugin,
@@ -16,6 +16,7 @@ import {
 	resolveAccount,
 	upsertAccount,
 } from '../core/account-lookup';
+import { OAuthLoginChangedError } from '../core/auth/key-manager';
 import type { OAuthAccountTarget } from '../core/auth/state';
 import {
 	encodeOAuthState,
@@ -489,6 +490,7 @@ export async function processOAuthCallback(
 		plan,
 	);
 
+	const login = randomUUID();
 	const accountKm = createAccountKeyManager({
 		authType: 'oauth_2',
 		integrationName: pluginId,
@@ -500,6 +502,7 @@ export async function processOAuthCallback(
 		// base oauth_2 setters exist and extension setters throw.
 		extraAccountFields: [...(plugin.authConfig?.oauth_2?.account ?? [])],
 		...(accountId && { account: { ref: accountId } }),
+		login,
 	});
 
 	// Publish the callback grant together so a refresh never reads half of it.
@@ -526,19 +529,23 @@ export async function processOAuthCallback(
 			providerData,
 		);
 		if (tenantLink) {
+			const extraAccountFields = plugin.authConfig?.oauth_2?.account ?? [];
 			try {
-				const extraAccountFields = plugin.authConfig?.oauth_2?.account ?? [];
 				await setWebhookTenantLink({
 					database: internal.database,
 					kek: internal.kek,
 					pluginId,
 					tenantId,
 					link: tenantLink,
+					expectedLogin: login,
 					authType: 'oauth_2',
 					extraAccountFields,
 					...(accountId && { accountId }),
 				});
 			} catch (error) {
+				// The newer login reports its own link. Any other failure is only
+				// about our copy, and Hub can still route by its own.
+				if (error instanceof OAuthLoginChangedError) throw error;
 				console.warn(
 					`[corsair:oauth] Failed to persist webhook tenant link for '${pluginId}' tenant '${tenantId}':`,
 					error,
@@ -558,7 +565,7 @@ export async function processOAuthCallback(
 		}
 	} catch (error) {
 		console.warn(
-			`[corsair:oauth] Failed to resolve webhook tenant link for '${pluginId}' tenant '${tenantId}':`,
+			`[corsair:oauth] Failed to resolve or store webhook tenant link for '${pluginId}' tenant '${tenantId}':`,
 			error,
 		);
 	}
