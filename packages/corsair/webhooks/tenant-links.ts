@@ -173,6 +173,15 @@ export async function setWebhookTenantLink(options: {
 	}
 }
 
+/** No retry can fix this: the delivery itself doesn't say which account it is for. */
+export class AmbiguousWebhookAccountError extends Error {
+	constructor(pluginId: string) {
+		super(`Several ${pluginId} accounts match this webhook link`);
+		Object.setPrototypeOf(this, new.target.prototype);
+		this.name = 'AmbiguousWebhookAccountError';
+	}
+}
+
 export type ResolveAccountFromWebhookLinkInput = {
 	database: CorsairDatabase;
 	kek: string;
@@ -225,7 +234,7 @@ export async function resolveAccountFromWebhookLink(
 			continue;
 		}
 		if (!options.requireUnique) return account;
-		if (match) throw new Error('Multiple accounts match this webhook link');
+		if (match) throw new AmbiguousWebhookAccountError(pluginId);
 		match = account;
 	}
 

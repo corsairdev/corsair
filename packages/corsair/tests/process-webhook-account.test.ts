@@ -339,17 +339,34 @@ describe('webhooks run as the account the delivery matched', () => {
 		expect(await entityAccounts()).toEqual(['acct-a']);
 	});
 
+	it('an empty tenant in the URL falls back to the tenant the delivery names', async () => {
+		await addAccount('acct-b', 't2', 'TB');
+		const result = await processWebhook(
+			corsair,
+			headers,
+			{ team_id: 'TB' },
+			{ tenantId: '' },
+		);
+		expect(result.response?.success).toBe(true);
+		expect(await entityAccounts()).toEqual(['acct-b']);
+	});
+
 	describe('a delivery that names the hub account', () => {
 		const secret = 'tunnel-signing-secret';
-		const deliver = (account: string, tenantId: string | null = 't1') => {
+		const deliver = (
+			account: string | undefined,
+			tenantId: string | null = 't1',
+			team?: string,
+		) => {
 			const body = JSON.stringify({
 				type: 'webhook',
 				payload: {
 					headers,
-					body: JSON.stringify({ team_id: 'ZZ' }),
+					body: JSON.stringify({ team_id: team ?? 'ZZ' }),
 					plugin: 'slack',
 					tenantId: tenantId ?? undefined,
-					account: { id: account },
+					...(team && { linkType: 'team_id', externalId: team }),
+					...(account && { account: { id: account } }),
 				},
 			});
 			return processCorsair(
@@ -368,6 +385,34 @@ describe('webhooks run as the account the delivery matched', () => {
 			const ack = await deliver('hub_b');
 			expect(ack.status).toBe('ok');
 			expect(await entityAccounts()).toEqual(['acct-b']);
+		});
+
+		describe('when the plugin refuses links that match several accounts', () => {
+			beforeEach(async () => {
+				Object.assign(slack, { requireUniqueWebhookAccount: true });
+				await addAccount('acct-a', 't1', 'TA', undefined, 'hub_a');
+				await addAccount('acct-b', 't1', 'TA', undefined, 'hub_b');
+			});
+			afterEach(() => {
+				slack.requireUniqueWebhookAccount = undefined;
+			});
+
+			it('runs as the account the signed delivery names', async () => {
+				expect((await deliver('hub_b', 't1', 'TA')).status).toBe('ok');
+				expect(await entityAccounts()).toEqual(['acct-b']);
+			});
+
+			it.each(['t1', null])(
+				'runs nothing, and asks for no retry, when it names none (tenant %s)',
+				async (tenantId) => {
+					expect(await deliver(undefined, tenantId, 'TA')).toMatchObject({
+						status: 'failed',
+						retryable: false,
+						error: expect.stringContaining('Several slack accounts'),
+					});
+					expect(await entityAccounts()).toEqual([]);
+				},
+			);
 		});
 
 		it('runs nothing, and asks for a retry, when the tenant has no such account', async () => {

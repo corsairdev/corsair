@@ -360,7 +360,8 @@ export async function processWebhook(
 					},
 				};
 			}
-			boundTenantId = explicitTenantId ?? resolved.tenantId;
+			// `?tenantId=` names no tenant, so an empty one falls back too.
+			boundTenantId = explicitTenantId || resolved.tenantId;
 			boundAccountId = resolved.accountId;
 		}
 		if (
