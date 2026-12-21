@@ -14,13 +14,13 @@ description: "API reference for the Manychat plugin in Corsair: every `manychat.
 
 `page.createBotField`
 
-***Limit:*** 10 queries per second.
+Create a bot field. Limit of 10 requests per second.
 
 **Risk:** `write`
 
 ```ts
 await corsair.manychat.api.page.createBotField({
-	body: { name: 'example', type: 'example' },
+	body: { name: 'example', type: 'text' },
 });
 ```
 
@@ -36,7 +36,7 @@ await corsair.manychat.api.page.createBotField({
 ```text
 {
   name: string,
-  type: string,
+  type: text | number | date | datetime | boolean,
   description?: string,
   value?: JsonValue
 }
@@ -78,13 +78,13 @@ await corsair.manychat.api.page.createBotField({
 
 `page.createCustomField`
 
-***Limit:*** 10 queries per second.
+Create a custom subscriber field. Limit of 10 requests per second.
 
 **Risk:** `write`
 
 ```ts
 await corsair.manychat.api.page.createCustomField({
-	body: { caption: 'example', type: 'example' },
+	body: { caption: 'example', type: 'text' },
 });
 ```
 
@@ -100,7 +100,7 @@ await corsair.manychat.api.page.createCustomField({
 ```text
 {
   caption: string,
-  type: string,
+  type: text | number | date | datetime | boolean,
   description?: string
 }
 ```
@@ -140,7 +140,7 @@ await corsair.manychat.api.page.createCustomField({
 
 `page.createTag`
 
-***Limit:*** 10 queries per second.
+Create a subscriber tag. Limit of 10 requests per second.
 
 **Risk:** `write`
 
@@ -198,7 +198,7 @@ await corsair.manychat.api.page.createTag({
 
 `page.getBotFields`
 
-***Limit:*** 100 queries per second.
+List bot fields and their current values. Limit of 100 requests per second.
 
 **Risk:** `read`
 
@@ -239,7 +239,7 @@ await corsair.manychat.api.page.getBotFields({});
 
 `page.getCustomFields`
 
-***Limit:*** 100 queries per second.
+List custom subscriber fields. Limit of 100 requests per second.
 
 **Risk:** `read`
 
@@ -279,7 +279,7 @@ await corsair.manychat.api.page.getCustomFields({});
 
 `page.getFlows`
 
-***Limit:*** 10 queries per second.
+List flows and their folders. Limit of 10 requests per second.
 
 **Risk:** `read`
 
@@ -325,7 +325,7 @@ await corsair.manychat.api.page.getFlows({});
 
 `page.getGrowthTools`
 
-***Limit:*** 100 queries per second.
+List growth tools for the page. Limit of 100 requests per second.
 
 **Risk:** `read`
 
@@ -364,7 +364,7 @@ await corsair.manychat.api.page.getGrowthTools({});
 
 `page.getInfo`
 
-***Limit:*** 100 queries per second.
+Read the connected page and its plan. Limit of 100 requests per second.
 
 **Risk:** `read`
 
@@ -409,7 +409,7 @@ await corsair.manychat.api.page.getInfo({});
 
 `page.getOtnTopics`
 
-***Limit:*** 100 queries per second.
+List one-time notification topics. Limit of 100 requests per second.
 
 **Risk:** `read`
 
@@ -448,7 +448,7 @@ await corsair.manychat.api.page.getOtnTopics({});
 
 `page.getTags`
 
-***Limit:*** 100 queries per second.
+List page tags. Limit of 100 requests per second.
 
 **Risk:** `read`
 
@@ -486,7 +486,7 @@ await corsair.manychat.api.page.getTags({});
 
 `page.removeTag`
 
-***Limit:*** 10 queries per second.Removes specified tag from the page and the page's subscribers.This action can not be undone.
+Permanently delete a tag from the page and all subscribers. Limit of 10 requests per second.
 
 **Risk:** `destructive`
 
@@ -529,7 +529,7 @@ await corsair.manychat.api.page.removeTag({
 
 `page.removeTagByName`
 
-***Limit:*** 10 queries per second.Removes specified tag from the page and the page's subscribers.This action can not be undone.
+Permanently delete a tag by name from the page and all subscribers. Limit of 10 requests per second.
 
 **Risk:** `destructive`
 
@@ -572,7 +572,7 @@ await corsair.manychat.api.page.removeTagByName({
 
 `page.setBotField`
 
-***Limit:*** 10 queries per second.
+Set a bot field by ID. Limit of 10 requests per second.
 
 **Risk:** `write`
 
@@ -616,7 +616,7 @@ await corsair.manychat.api.page.setBotField({
 
 `page.setBotFieldByName`
 
-***Limit:*** 10 queries per second.
+Set a bot field by name. Limit of 10 requests per second.
 
 **Risk:** `write`
 
@@ -660,14 +660,14 @@ await corsair.manychat.api.page.setBotFieldByName({
 
 `page.setBotFields`
 
-***Limit:*** 10 queries per second.
+Update up to 20 bot fields by ID or name. Limit of 10 requests per second.
 
 **Risk:** `write`
 
 ```ts
 await corsair.manychat.api.page.setBotFields({
 	body: {
-		fields: [{ field_id: 1, field_name: 'example', field_value: 'example' }],
+		fields: [{ field_id: 1, field_value: 12 }, { field_name: 'plan', field_value: 'free' }],
 	},
 });
 ```
@@ -684,8 +684,8 @@ await corsair.manychat.api.page.setBotFields({
 ```text
 {
   fields: {
-    field_id: number,
-    field_name: string,
+    field_id?: number,
+    field_name?: string,
     field_value: JsonValue
   }[]
 }
@@ -711,7 +711,7 @@ await corsair.manychat.api.page.setBotFields({
 
 `sending.sendContent`
 
-Send content to subscriber.
+Send message content to a subscriber.
 
 **Risk:** `destructive`
 
@@ -772,7 +772,7 @@ await corsair.manychat.api.sending.sendContent({
 
 `sending.sendFlow`
 
-Send Automation to subscriber.
+Start a flow for a subscriber.
 
 **Risk:** `destructive`
 
@@ -818,7 +818,7 @@ await corsair.manychat.api.sending.sendFlow({
 
 `subscriber.addTag`
 
-Add tag to subscriber.
+Assign a tag by ID.
 
 **Risk:** `write`
 
@@ -862,7 +862,7 @@ await corsair.manychat.api.subscriber.addTag({
 
 `subscriber.addTagByName`
 
-Add tag to subscriber.
+Assign a tag by name.
 
 **Risk:** `write`
 
@@ -906,7 +906,7 @@ await corsair.manychat.api.subscriber.addTagByName({
 
 `subscriber.createSubscriber`
 
-Create a Unified subscriber.
+Create a subscriber with channel consent details.
 
 **Risk:** `write`
 
@@ -1009,7 +1009,7 @@ await corsair.manychat.api.subscriber.createSubscriber({
 
 `subscriber.findByCustomField`
 
-***Limit:*** 10 queries per second.
+Find subscribers by a custom field value. Limit of 10 requests per second.
 
 **Risk:** `read`
 
@@ -1092,7 +1092,7 @@ await corsair.manychat.api.subscriber.findByCustomField({ field_id: 1, field_val
 
 `subscriber.findByName`
 
-***Limit:*** 10 queries per second.This API method search subscribers by full name.List is limited by 100 subscribers.
+Find subscribers by name. Limit of 10 requests per second.
 
 **Risk:** `read`
 
@@ -1174,12 +1174,12 @@ await corsair.manychat.api.subscriber.findByName({ name: 'example' });
 
 `subscriber.findBySystemField`
 
-***Limit:*** 50 queries per second.Set one parameter: Email OR Phone.
+Find a subscriber using either an email address or a phone number. Limit of 50 requests per second.
 
 **Risk:** `read`
 
 ```ts
-await corsair.manychat.api.subscriber.findBySystemField({});
+await corsair.manychat.api.subscriber.findBySystemField({ email: 'customer@example.org' });
 ```
 
 **Input**
@@ -1257,7 +1257,7 @@ await corsair.manychat.api.subscriber.findBySystemField({});
 
 `subscriber.getInfo`
 
-***Limit:*** 10 queries per second.
+Get a subscriber by ID. Limit of 10 requests per second.
 
 **Risk:** `read`
 
@@ -1339,7 +1339,7 @@ await corsair.manychat.api.subscriber.getInfo({ subscriber_id: 1 });
 
 `subscriber.removeTag`
 
-Remove tag from subscriber.
+Remove a tag from a subscriber by ID.
 
 **Risk:** `destructive`
 
@@ -1383,7 +1383,7 @@ await corsair.manychat.api.subscriber.removeTag({
 
 `subscriber.removeTagByName`
 
-Remove tag from subscriber.
+Remove a tag from a subscriber by name.
 
 **Risk:** `destructive`
 
@@ -1427,7 +1427,7 @@ await corsair.manychat.api.subscriber.removeTagByName({
 
 `subscriber.setCustomField`
 
-***Limit:*** 10 queries per second.
+Set one custom field by ID. Limit of 10 requests per second.
 
 **Risk:** `write`
 
@@ -1472,7 +1472,7 @@ await corsair.manychat.api.subscriber.setCustomField({
 
 `subscriber.setCustomFieldByName`
 
-***Limit:*** 10 queries per second.
+Set one custom field by name. Limit of 10 requests per second.
 
 **Risk:** `write`
 
@@ -1517,7 +1517,7 @@ await corsair.manychat.api.subscriber.setCustomFieldByName({
 
 `subscriber.setCustomFields`
 
-***Limit:*** 10 queries per second.
+Update up to 20 custom fields for a subscriber by ID or name. Limit of 10 requests per second.
 
 **Risk:** `write`
 
@@ -1525,7 +1525,7 @@ await corsair.manychat.api.subscriber.setCustomFieldByName({
 await corsair.manychat.api.subscriber.setCustomFields({
 	body: {
 		subscriber_id: 1,
-		fields: [{ field_id: 1, field_name: 'example', field_value: 'example' }],
+		fields: [{ field_id: 1, field_value: 12 }, { field_name: 'plan', field_value: 'free' }],
 	},
 });
 ```
@@ -1543,8 +1543,8 @@ await corsair.manychat.api.subscriber.setCustomFields({
 {
   subscriber_id: number,
   fields: {
-    field_id: number,
-    field_name: string,
+    field_id?: number,
+    field_name?: string,
     field_value: JsonValue
   }[]
 }
@@ -1568,7 +1568,7 @@ await corsair.manychat.api.subscriber.setCustomFields({
 
 `subscriber.updateSubscriber`
 
-***Limit:*** 10 queries per second.
+Update a subscriber profile. Limit of 10 requests per second.
 
 **Risk:** `write`
 

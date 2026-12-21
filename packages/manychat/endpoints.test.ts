@@ -13,6 +13,7 @@ type Fixture = {
 	status: number;
 	risk: string;
 	query: Record<string, string | number | string[]>;
+	// One table covers unrelated responses. Each endpoint parses its own fixture.
 	reply: unknown;
 };
 const cases: Fixture[] = require('./wire.json');
@@ -24,14 +25,17 @@ const wire = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => wire.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => wire.mockRestore());
-// Test fixtures span all methods, including deliberately invalid input and response data.
+// The operation name comes from JSON, so its result cannot be typed
+// until the matching endpoint validates the provider response.
 async function invoke(id: string, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing group');
+	// A dynamic group lookup may return a non-object.
 	const tree: unknown = Reflect.get(api, group);
 	if (!tree || typeof tree !== 'object')
 		throw new Error('Expected operation group');
+	// A fixture-supplied name is not guaranteed to select a callable member.
 	const method: unknown = Reflect.get(tree, action);
 	if (typeof method !== 'function') throw new Error('Missing operation');
 	return method(args);
@@ -85,12 +89,14 @@ it.each(cases)(
 it('keeps provider failures and credentials out of errors and never retries an uncertain write', async () => {
 	const item = cases.find((x) => x.risk !== 'read')!;
 	wire.mockResolvedValueOnce(new Response(key, { status: 503 }));
-	const err: unknown = await invoke(item.op, item.args).catch(
-		(e: unknown) => e,
-	);
-	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 503 });
-	expect(JSON.stringify(err) + String(err)).not.toContain(key);
+	try {
+		await invoke(item.op, item.args);
+		throw new Error('Expected a provider error');
+	} catch (err) {
+		expect(err).toBeInstanceOf(ApiError);
+		expect(err).toMatchObject({ status: 503 });
+		expect(JSON.stringify(err) + String(err)).not.toContain(key);
+	}
 	expect(wire).toHaveBeenCalledTimes(1);
 });
 it('fails closed on malformed success and surfaces long rate limits', async () => {
@@ -145,4 +151,50 @@ it('requires channel consent fields and rejects failed 200 responses', async () 
 	).toBe(true);
 	wire.mockResolvedValueOnce(Response.json({ status: 'error', message: key }));
 	await expect(api.page.getInfo({})).rejects.toThrow('Invalid');
+});
+
+it('allows either selector and rejects ambiguous or empty bulk field updates', () => {
+	const fields = [
+		{ field_id: 12, field_value: false },
+		{ field_name: 'plan', field_value: 'free' },
+	];
+	const page = endpointSchemas['page.setBotFields'].input;
+	expect(page.parse({ body: { fields } })).toEqual({ body: { fields } });
+	expect(
+		endpointSchemas['subscriber.setCustomFields'].input.safeParse({
+			body: { subscriber_id: 1, fields },
+		}).success,
+	).toBe(true);
+	for (const invalid of [
+		[],
+		[{ field_value: 1 }],
+		[{ field_id: 12, field_name: 'plan', field_value: 1 }],
+		Array(21).fill(fields[0]),
+	]) {
+		expect(page.safeParse({ body: { fields: invalid } }).success).toBe(false);
+	}
+});
+it('requires exactly one lookup value and a supported field type', () => {
+	const lookup = endpointSchemas['subscriber.findBySystemField'].input;
+	for (const invalid of [
+		{},
+		{ email: ' ' },
+		{ email: 'name@example.org', phone: '+12025550101' },
+	])
+		expect(lookup.safeParse(invalid).success).toBe(false);
+	expect(lookup.safeParse({ phone: '+12025550101' }).success).toBe(true);
+	expect(
+		endpointSchemas['page.createBotField'].input.safeParse({
+			body: { type: 'example', name: 'plan' },
+		}).success,
+	).toBe(false);
+});
+
+it('rejects success envelopes containing malformed data', async () => {
+	for (const row of cases) {
+		if (!row.reply || typeof row.reply !== 'object' || !('data' in row.reply))
+			continue;
+		wire.mockResolvedValueOnce(Response.json({ status: 'success', data: 42 }));
+		await expect(invoke(row.op, row.args)).rejects.toThrow('Invalid');
+	}
 });

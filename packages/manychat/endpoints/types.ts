@@ -30,9 +30,10 @@ const pageGetTagsResult = z.object({
 const pageRemoveTagBody = z.strictObject({ tag_id: z.int() });
 const pageRemoveTagResult = z.object({ status: z.literal('success') });
 const pageRemoveTagByNameBody = z.strictObject({ tag_name: z.string() });
+const fieldType = z.enum(['text', 'number', 'date', 'datetime', 'boolean']);
 const pageCreateCustomFieldBody = z.strictObject({
 	caption: z.string(),
-	type: z.string(),
+	type: fieldType,
 	description: z.string().optional(),
 });
 const outputCustomField = z.object({
@@ -99,7 +100,7 @@ const pageGetBotFieldsResult = z.object({
 });
 const pageCreateBotFieldBody = z.strictObject({
 	name: z.string(),
-	type: z.string(),
+	type: fieldType,
 	description: z.string().optional(),
 	value: z.json().optional(),
 });
@@ -116,13 +117,15 @@ const pageSetBotFieldByNameBody = z.strictObject({
 	field_name: z.string(),
 	field_value: z.json(),
 });
-const pageSetBotFieldsBodyFieldsItem = z.strictObject({
-	field_id: z.int(),
-	field_name: z.string(),
-	field_value: z.json(),
-});
+const pageSetBotFieldsBodyFieldsItem = z
+	.strictObject({
+		field_id: z.int().optional(),
+		field_name: z.string().trim().min(1).optional(),
+		field_value: z.json(),
+	})
+	.refine((v) => (v.field_id !== undefined) !== (v.field_name !== undefined));
 const pageSetBotFieldsBody = z.strictObject({
-	fields: z.array(pageSetBotFieldsBodyFieldsItem),
+	fields: z.array(pageSetBotFieldsBodyFieldsItem).min(1).max(20),
 });
 // Dynamic blocks are open-ended. Validate their envelope and allow
 // channel-specific options inside each message.
@@ -200,7 +203,7 @@ const subscriberSetCustomFieldBody = z.strictObject({
 });
 const subscriberSetCustomFieldsBody = z.strictObject({
 	subscriber_id: z.int(),
-	fields: z.array(pageSetBotFieldsBodyFieldsItem),
+	fields: z.array(pageSetBotFieldsBodyFieldsItem).min(1).max(20),
 });
 const subscriberSetCustomFieldByNameBody = z.strictObject({
 	subscriber_id: z.int(),
@@ -261,10 +264,12 @@ export const manychatEndpointInputSchemas = {
 		field_id: z.int(),
 		field_value: z.string(),
 	}),
-	'subscriber.findBySystemField': z.strictObject({
-		email: z.string().optional(),
-		phone: z.string().optional(),
-	}),
+	'subscriber.findBySystemField': z
+		.strictObject({
+			email: z.string().trim().min(1).optional(),
+			phone: z.string().trim().min(1).optional(),
+		})
+		.refine((v) => (v.email !== undefined) !== (v.phone !== undefined)),
 	'subscriber.addTag': z.strictObject({ body: subscriberAddTagBody }),
 	'subscriber.addTagByName': z.strictObject({
 		body: subscriberAddTagByNameBody,
