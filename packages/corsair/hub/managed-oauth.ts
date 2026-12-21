@@ -277,7 +277,7 @@ export async function processManagedOAuthDelivery(
 					pluginId,
 					tenantId,
 					link: tenantLink,
-					expectedAccessToken: accessToken,
+					expectedLogin: { accessToken, refreshToken },
 					authType,
 					extraAccountFields,
 					accountId,

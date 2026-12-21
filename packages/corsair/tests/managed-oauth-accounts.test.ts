@@ -299,6 +299,39 @@ describe('managed oauth delivery by account identity', () => {
 		);
 	});
 
+	it.each([
+		['kept', undefined],
+		['rotated', 'next-refresh'],
+	])(
+		'keeps the link when the token refreshes during the lookup (refresh token %s)',
+		async (_, refresh_token) => {
+			jest
+				.mocked(resolveOAuthWebhookTenantLink)
+				.mockImplementationOnce(async () => {
+					const keys = km('a');
+					await keys.saveManagedTokens!(
+						{ access_token: 'refreshed', refresh_token },
+						undefined,
+						{
+							accountId: await keys.getManagedAccountId!(),
+							accessToken: 'at',
+							refreshToken: 'first-refresh',
+						},
+					);
+					return { linkType: 'team_id', externalId: 'T1' };
+				});
+			await processManagedOAuthDelivery(corsair, {
+				plugin: 'gmail',
+				tenantId: 't1',
+				accessToken: 'at',
+				refreshToken: 'first-refresh',
+				account: { id: 'a' },
+			});
+			expect(await km('a').get_access_token()).toBe('refreshed');
+			expect(await teamIdOf('a')).toBe('T1');
+		},
+	);
+
 	it('ignores a late managed webhook lookup after a second delivery', async () => {
 		getCorsairInternal(corsair).hub = {
 			apiUrl: 'https://hub.example',

@@ -116,7 +116,7 @@ export async function setWebhookTenantLink(options: {
 	// The identity the write is for; the account must still answer to it.
 	accountRef?: string;
 	/** Guard a delayed OAuth resolver against a concurrent reconnect. */
-	expectedAccessToken?: string;
+	expectedLogin?: { accessToken: string; refreshToken?: string };
 }): Promise<void> {
 	const {
 		database,
@@ -145,11 +145,10 @@ export async function setWebhookTenantLink(options: {
 			// Older plugins can resolve a link they never declared. Route those
 			// writes through the locked setter too, never the unguarded fallback.
 			extraAccountFields:
-				options.expectedAccessToken !== undefined &&
-				!extraAccountFields.includes(link.linkType)
+				options.expectedLogin && !extraAccountFields.includes(link.linkType)
 					? [...extraAccountFields, link.linkType]
 					: extraAccountFields,
-			expectedAccessToken: options.expectedAccessToken,
+			expectedLogin: options.expectedLogin,
 			account: accountRef ? { ref: accountRef } : undefined,
 		});
 		const setterName = `set_${link.linkType}`;
@@ -161,7 +160,7 @@ export async function setWebhookTenantLink(options: {
 	}
 
 	if (!wroteViaKeyManager) {
-		if (options.expectedAccessToken !== undefined) {
+		if (options.expectedLogin) {
 			throw new Error(
 				'Guarded webhook links require a registered account field',
 			);

@@ -1,4 +1,5 @@
 import { singleFlight } from '../core/auth/single-flight';
+import type { ManagedAccessTokenResult } from '../hub/managed-auth';
 import {
 	getManagedAccessToken,
 	resolveManagedAccessToken,
@@ -82,6 +83,92 @@ describe('resolveManagedAccessToken', () => {
 		expect(calls).toBe(0);
 	});
 
+	it('requires an atomic save before refreshing an account-aware custom store', async () => {
+		const keys = stubKeys({
+			access_token: 'cached',
+			refresh_token: 'original',
+			expires_at: inAnHour(),
+		});
+		keys.getManagedAccountId = async () => 'account';
+		const ctx = { keys, hub, tenantId: 't', plugin: 'supabase' };
+		global.fetch = jest.fn();
+		await expect(getManagedAccessToken(ctx)).resolves.toMatchObject({
+			accessToken: 'cached',
+		});
+		await expect(
+			getManagedAccessToken(ctx, { forceRefresh: true }),
+		).rejects.toThrow(/saveManagedTokens/);
+		expect(global.fetch).not.toHaveBeenCalled();
+	});
+
+	it('shares a retained refresh token across an access-only change on a custom store', async () => {
+		const stored = {
+			access_token: 'old',
+			refresh_token: 'original',
+			expires_at: inAnHour(),
+		};
+		const keys = stubKeys(stored);
+		const refresh = () =>
+			getManagedAccessToken(
+				{ keys, hub, tenantId: 't', plugin: 'supabase' },
+				{ forceRefresh: true },
+			);
+		let second:
+			| Promise<PromiseSettledResult<ManagedAccessTokenResult>[]>
+			| undefined;
+		const mint = jest.fn(async () =>
+			Response.json({ access_token: 'duplicate' }),
+		);
+		mint.mockImplementationOnce(async () => {
+			stored.access_token = 'reconnected';
+			second = Promise.allSettled([refresh()]);
+			await new Promise((resolve) => setImmediate(resolve));
+			return Response.json({ access_token: 'late', refresh_token: 'next' });
+		});
+		global.fetch = mint;
+		await expect(refresh()).rejects.toThrow(/credentials changed/);
+		expect(await second).toMatchObject([{ status: 'rejected' }]);
+		expect(mint).toHaveBeenCalledTimes(1);
+		expect(stored).toMatchObject({
+			access_token: 'reconnected',
+			refresh_token: 'next',
+		});
+	});
+
+	it.each([true, false])(
+		'keeps each custom caller bound to its login when a stale retry starts first (%s)',
+		async (staleFirst) => {
+			const stored = {
+				access_token: 'old',
+				refresh_token: 'original',
+				expires_at: inAnHour(),
+			};
+			const keys = stubKeys(stored);
+			const retry = async () => {
+				const target: Parameters<typeof resolveManagedAccessToken>[0] = {
+					keys,
+					hub,
+					tenantId: 't',
+				};
+				await resolveManagedAccessToken(target, 'supabase');
+				return target._refreshAuth as () => Promise<string>;
+			};
+			const stale = await retry();
+			stored.access_token = 'current';
+			const current = await retry();
+			global.fetch = jest.fn(async () =>
+				Response.json({ access_token: 'renewed', refresh_token: 'next' }),
+			);
+			const results = await Promise.allSettled(
+				staleFirst ? [stale(), current()] : [current(), stale()],
+			);
+			if (!staleFirst) results.reverse();
+			expect(results[0]).toMatchObject({ status: 'rejected' });
+			expect(results[1]).toEqual({ status: 'fulfilled', value: 'renewed' });
+			expect(global.fetch).toHaveBeenCalledTimes(1);
+		},
+	);
+
 	it('leaves a completed reconnect alone on a setter-only store', async () => {
 		const stored = {
 			access_token: 'old',
@@ -114,7 +201,7 @@ describe('resolveManagedAccessToken', () => {
 
 	it.each([
 		['new-access', 'replacement'],
-		[null, 'original'],
+		[null, 'replacement'],
 	] as const)(
 		'handles a retained refresh token with current access %s on a setter-only store',
 		async (access, expected) => {

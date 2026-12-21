@@ -535,7 +535,10 @@ export async function processOAuthCallback(
 					pluginId,
 					tenantId,
 					link: tenantLink,
-					expectedAccessToken: tokens.access_token,
+					expectedLogin: {
+						accessToken: tokens.access_token,
+						refreshToken: tokens.refresh_token,
+					},
 					authType: 'oauth_2',
 					extraAccountFields,
 					...(accountId && { accountId }),
