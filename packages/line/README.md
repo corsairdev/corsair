@@ -37,6 +37,11 @@ pnpm add @corsair-dev/line
 | `bot.setWebhookEndpoint` | `line.api.bot.setWebhookEndpoint` | `destructive` | Set webhook endpoint URL. |
 | `bot.showLoadingAnimation` | `line.api.bot.showLoadingAnimation` | `destructive` | Display a loading animation in one-on-one chats between users and LINE Official Accounts. |
 | `bot.testWebhookEndpoint` | `line.api.bot.testWebhookEndpoint` | `destructive` | Test webhook endpoint. |
+| `files.content` | `line.api.files.content` | `read` | Download content as base64 and return the media type. |
+| `files.preview` | `line.api.files.preview` | `read` | Download preview as base64 and return the media type. |
+| `files.richMenuImage` | `line.api.files.richMenuImage` | `read` | Download rich menu image as base64 and return the media type. |
+| `files.transcoding` | `line.api.files.transcoding` | `read` | Check media preparation status. |
+| `files.uploadRichMenu` | `line.api.files.uploadRichMenu` | `destructive` | Upload PNG or JPEG artwork for a rich menu. |
 | `menus.cancelDefaultRichMenu` | `line.api.menus.cancelDefaultRichMenu` | `destructive` | Cancel default rich menu. |
 | `menus.createRichMenu` | `line.api.menus.createRichMenu` | `write` | Create rich menu. |
 | `menus.createRichMenuAlias` | `line.api.menus.createRichMenuAlias` | `write` | Create rich menu alias. |
