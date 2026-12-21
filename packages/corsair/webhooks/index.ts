@@ -414,11 +414,12 @@ export async function processWebhook(
 		const run = async (match: MatchedWebhook): Promise<WebhookFilterResult> => {
 			const action = match.path.join('.');
 			try {
-				const response = await match.webhook.handler({
-					...webhookRequest,
-					// One account's handler must not change what the next one reads.
-					...(receivers.length > 1 && { payload: structuredClone(parsedBody) }),
-				});
+				const response = await match.webhook.handler(
+					// One account's handler or hooks must not change what the next one reads.
+					receivers.length > 1
+						? structuredClone(webhookRequest)
+						: webhookRequest,
+				);
 
 				const returnToSenderObjectExists = !!Object.keys(
 					response.returnToSender || {},

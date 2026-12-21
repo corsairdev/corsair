@@ -70,11 +70,18 @@ function instance(
 					events: {
 						message: {
 							match: () => true,
-							handler: async (request: { payload: { by?: string } }) => {
+							handler: async (request: {
+								payload: { by?: string };
+								headers: { by?: string };
+								query?: { by?: string };
+							}) => {
 								seen.push(tenantId);
-								// Another account's handler must not have left its mark.
-								if (request.payload.by) throw new Error('shared payload');
-								request.payload.by = tenantId;
+								const { payload, headers, query = {} } = request;
+								for (const part of [payload, headers, query]) {
+									// Another account's handler must not have left its mark.
+									if (part.by) throw new Error('shared request');
+									part.by = tenantId;
+								}
 								if (typeof reply === 'function') return reply(tenantId);
 								return reply ?? { success: true };
 							},
@@ -184,6 +191,13 @@ describe('processWebhook on a multi-tenant instance', () => {
 			id === tenant
 				? { success: false, statusCode, error: `${tenant} said no` }
 				: { success: true };
+
+		it('gives each its own copy of the query', async () => {
+			// An empty tenantId names none, so the event still goes to both.
+			const { seen, response } = await deliver(undefined, { tenantId: '' });
+			expect(seen).toEqual(['tenant_a', 'tenant_b']);
+			expect(response).toEqual({ success: true });
+		});
 
 		it('gives the event to both', async () => {
 			expect(await deliver()).toEqual({
