@@ -1,0 +1,760 @@
+---
+title: "Jenkins API reference"
+sidebarTitle: "API"
+description: "API reference for the Jenkins plugin in Corsair: every `jenkins.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### current
+
+`account.current`
+
+Verify the authenticated Jenkins user.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.account.current({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `authenticated` | `true` | Yes | — |
+| `anonymous` | `false` | Yes | — |
+
+
+
+---
+
+## Agents
+
+### get
+
+`agents.get`
+
+Check whether an agent is online.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.agents.get({ name: 'linux' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | Yes | — |
+| `offline` | `boolean \| null` | No | — |
+| `temporarilyOffline` | `boolean \| null` | No | — |
+| `idle` | `boolean \| null` | No | — |
+| `numExecutors` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`agents.list`
+
+List agents and executor counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.agents.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `computer` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="computer full type">
+
+```text
+{
+  displayName: string,
+  offline?: boolean | null,
+  temporarilyOffline?: boolean | null,
+  idle?: boolean | null,
+  numExecutors?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Builds
+
+### get
+
+`builds.get`
+
+Read one build by number.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.get({ jobPath: 'platform/test job', number: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `number` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | — |
+| `building` | `boolean \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `estimatedDuration` | `number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `queueId` | `number \| null` | No | — |
+
+
+
+---
+
+### lastBuild
+
+`builds.lastBuild`
+
+Get the last build for a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.lastBuild({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | — |
+| `building` | `boolean \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `estimatedDuration` | `number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `queueId` | `number \| null` | No | — |
+
+
+
+---
+
+### lastCompletedBuild
+
+`builds.lastCompletedBuild`
+
+Get the last completed build for a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.lastCompletedBuild({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | — |
+| `building` | `boolean \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `estimatedDuration` | `number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `queueId` | `number \| null` | No | — |
+
+
+
+---
+
+### lastFailedBuild
+
+`builds.lastFailedBuild`
+
+Get the last failed build for a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.lastFailedBuild({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | — |
+| `building` | `boolean \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `estimatedDuration` | `number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `queueId` | `number \| null` | No | — |
+
+
+
+---
+
+### lastSuccessfulBuild
+
+`builds.lastSuccessfulBuild`
+
+Get the last successful build for a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.lastSuccessfulBuild({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | — |
+| `building` | `boolean \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `estimatedDuration` | `number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `queueId` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`builds.list`
+
+List recent builds for a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.list({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `builds` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="builds full type">
+
+```text
+{
+  number: number,
+  building?: boolean | null,
+  duration?: number | null,
+  estimatedDuration?: number | null,
+  result?: string | null,
+  timestamp?: number | null,
+  url?: string | null,
+  queueId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Jobs
+
+### build
+
+`jobs.build`
+
+Queue a build and return its queue ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.build({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queueId` | `number` | Yes | — |
+
+
+
+---
+
+### buildWithParameters
+
+`jobs.buildWithParameters`
+
+Queue a parameterized build and return its queue ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.buildWithParameters({
+	jobPath: 'platform/test job',
+	body: { BRANCH: 'main' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `body` | `Record<string, string>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queueId` | `number` | Yes | — |
+
+
+
+---
+
+### children
+
+`jobs.children`
+
+List jobs in a folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.jobs.children({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  name: string,
+  url?: string | null,
+  color?: string | null,
+  fullName?: string | null,
+  buildable?: boolean | null,
+  inQueue?: boolean | null,
+  nextBuildNumber?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`jobs.get`
+
+Read job status and the next build number.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.jobs.get({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `buildable` | `boolean \| null` | No | — |
+| `inQueue` | `boolean \| null` | No | — |
+| `nextBuildNumber` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`jobs.list`
+
+List top-level jobs and folders.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.jobs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  name: string,
+  url?: string | null,
+  color?: string | null,
+  fullName?: string | null,
+  buildable?: boolean | null,
+  inQueue?: boolean | null,
+  nextBuildNumber?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Queue
+
+### get
+
+`queue.get`
+
+Find the build assigned to a queue item.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.queue.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `blocked` | `boolean \| null` | No | — |
+| `stuck` | `boolean \| null` | No | — |
+| `buildable` | `boolean \| null` | No | — |
+| `cancelled` | `boolean \| null` | No | — |
+| `inQueueSince` | `number \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `executable` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  name: string,
+  url?: string | null,
+  color?: string | null,
+  fullName?: string | null,
+  buildable?: boolean | null,
+  inQueue?: boolean | null,
+  nextBuildNumber?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="executable full type">
+
+```text
+{
+  number: number,
+  building?: boolean | null,
+  duration?: number | null,
+  estimatedDuration?: number | null,
+  result?: string | null,
+  timestamp?: number | null,
+  url?: string | null,
+  queueId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`queue.list`
+
+List queued tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.queue.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  blocked?: boolean | null,
+  stuck?: boolean | null,
+  buildable?: boolean | null,
+  cancelled?: boolean | null,
+  inQueueSince?: number | null,
+  task?: {
+    name: string,
+    url?: string | null,
+    color?: string | null,
+    fullName?: string | null,
+    buildable?: boolean | null,
+    inQueue?: boolean | null,
+    nextBuildNumber?: number | null
+  } | null,
+  executable?: {
+    number: number,
+    building?: boolean | null,
+    duration?: number | null,
+    estimatedDuration?: number | null,
+    result?: string | null,
+    timestamp?: number | null,
+    url?: string | null,
+    queueId?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Views
+
+### jobs
+
+`views.jobs`
+
+List jobs in a dashboard view.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.views.jobs({ name: 'All' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  name: string,
+  url?: string | null,
+  color?: string | null,
+  fullName?: string | null,
+  buildable?: boolean | null,
+  inQueue?: boolean | null,
+  nextBuildNumber?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`views.list`
+
+List dashboard views.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.views.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `views` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="views full type">
+
+```text
+{
+  name: string,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

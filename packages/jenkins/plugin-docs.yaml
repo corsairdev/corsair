@@ -1,0 +1,86 @@
+displayName: Jenkins
+domain: jenkins.io
+description: Inspect Jenkins jobs, build results, queue entries and agents. Queue builds and follow them to completion.
+category: developer
+readmeAuthLine: Use Jenkins 2.479.3 LTS or later. Open your profile, select Security and create an API token. Set the
+  user ID, token and server URL on the same account.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API token (user profile, Security, API Token)
+      required: true
+    username:
+      label: User ID shown in your Jenkins profile
+      required: true
+      example: builder
+    base_url:
+      label: Server URL (copy the instance root, including any context path)
+      required: true
+      example: https://build.example/jenkins/
+  check:
+    op: account.current
+    args: {}
+overviewNote: Use Jenkins 2.479.3 LTS or later. Open your profile, select Security and create an API token. Set the user
+  ID, token and server URL on the same account. Paste the dashboard URL, including a context path such as /jenkins. Use
+  HTTPS unless testing on loopback. Pass a nested job as `folder/job-name`. Build lists return the recent builds exposed
+  by Jenkins. Poll `queue.get` with the returned queue ID to find the build number. Check the queue before retrying an
+  interrupted launch. Only pass non-sensitive build parameters. See the [Jenkins API reference](https://www.jenkins.io/doc/book/using/remote-access-api/).
+examples:
+  read:
+    path: account.current
+    title: Verify the authenticated Jenkins user.
+    args: {}
+apiExamples:
+  account.current:
+    args: {}
+  jobs.list:
+    args: {}
+  jobs.get:
+    args:
+      jobPath: platform/test job
+  jobs.children:
+    args:
+      jobPath: platform/test job
+  builds.list:
+    args:
+      jobPath: platform/test job
+  builds.get:
+    args:
+      jobPath: platform/test job
+      number: 5
+  builds.lastBuild:
+    args:
+      jobPath: platform/test job
+  builds.lastSuccessfulBuild:
+    args:
+      jobPath: platform/test job
+  builds.lastFailedBuild:
+    args:
+      jobPath: platform/test job
+  builds.lastCompletedBuild:
+    args:
+      jobPath: platform/test job
+  queue.list:
+    args: {}
+  queue.get:
+    args:
+      id: 42
+  agents.list:
+    args: {}
+  agents.get:
+    args:
+      name: linux
+  views.list:
+    args: {}
+  views.jobs:
+    args:
+      name: All
+  jobs.build:
+    args:
+      jobPath: platform/test job
+  jobs.buildWithParameters:
+    args:
+      jobPath: platform/test job
+      body:
+        BRANCH: main
