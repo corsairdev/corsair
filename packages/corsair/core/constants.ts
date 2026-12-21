@@ -964,6 +964,7 @@ export const BaseProviders = [
 	'microsofttodo',
 	'millionphones',
 	'millionverifier',
+	'mimecast',
 	'mindbody',
 	'minerstat',
 	'minimax',
@@ -2639,6 +2640,7 @@ export const ProviderDisplayNames = {
 	microsofttodo: 'Microsoft To Do',
 	millionphones: 'MillionPhones',
 	millionverifier: 'MillionVerifier',
+	mimecast: 'Mimecast',
 	mindbody: 'Mindbody',
 	minerstat: 'Minerstat',
 	minimax: 'MiniMax',
@@ -4321,6 +4323,7 @@ export type AllProviders =
 	| 'microsofttodo'
 	| 'millionphones'
 	| 'millionverifier'
+	| 'mimecast'
 	| 'mindbody'
 	| 'minerstat'
 	| 'minimax'
