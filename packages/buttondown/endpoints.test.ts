@@ -301,3 +301,62 @@ it('reports import failure reasons without exposing raw email content or credent
 		results: [expected],
 	});
 });
+
+it('requires a valid email or parent comment before posting', async () => {
+	const input = endpointSchemas['comments.create'].input;
+	const uuid = '612f5150-0652-4036-af81-ce72e5a17c10';
+	for (const target of [
+		{ email_id: uuid },
+		{ email_id: 'em_' + uuid },
+		{ parent_id: 'com_01h8xg4j3k2m1n0p9q8r7s6t5v' },
+		{ parent_id: uuid, email_id: null },
+	]) {
+		const body = { text: 'Reply', ...target };
+		expect(input.parse({ body })).toEqual({ body });
+	}
+	for (const target of [
+		{},
+		{ email_id: null, parent_id: null },
+		{ parent_id: 'em_' + uuid },
+		{ email_id: 'weekly' },
+	]) {
+		await expect(
+			api.comments.create({ body: { text: 'Reply', ...target } }),
+		).rejects.toThrow('Invalid Buttondown');
+	}
+	expect(mock).not.toHaveBeenCalled();
+});
+it.each(['emails.create', 'emails.update', 'emails.publish'] as const)(
+	'%s accepts attachment IDs and rejects labels before a request',
+	async (id) => {
+		const uuid = '612f5150-0652-4036-af81-ce72e5a17c10';
+		const args = (attachments: string[]) =>
+			id === 'emails.create'
+				? { body: { subject: 'News', attachments } }
+				: { id: uuid, body: { attachments } };
+		const input = args([uuid, 'att_' + uuid, 'att_01h8xg4j3k2m1n0p9q8r7s6t5v']);
+		expect(endpointSchemas[id].input.parse(input)).toEqual(input);
+		for (const invalid of ['weekly', 'em_' + uuid, 'att_123']) {
+			await expect(call(id, args([invalid]))).rejects.toThrow(
+				'Invalid Buttondown',
+			);
+		}
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
+
+it('validates and forwards each attachment ID when filtering emails', async () => {
+	const attachments = [
+		'612f5150-0652-4036-af81-ce72e5a17c10',
+		'att_01h8xg4j3k2m1n0p9q8r7s6t5v',
+	];
+	const c = cases.find((item) => item.id === 'emails.list')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await api.emails.list({ attachments });
+	const url = new URL(String(mock.mock.calls[0]?.[0]));
+	expect(url.searchParams.getAll('attachments')).toEqual(attachments);
+	await expect(api.emails.list({ attachments: ['weekly'] })).rejects.toThrow(
+		'Invalid Buttondown',
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});

@@ -531,12 +531,26 @@ const outComment = z.looseObject({
 	subscriber: outSubscriber.nullable().nullish(),
 	email: outEmail.nullable().nullish(),
 });
-const inCommentInput = z.strictObject({
-	text: z.string().min(1),
-	parent_id: z.string().nullable().optional(),
-	email_id: z.string().nullable().optional(),
-	subscriber_id: z.string().nullable().optional(),
-});
+// Buttondown accepts a UUID, a prefixed UUID or a prefixed ULID.
+const uuid = z.guid();
+const ulid = /^[0-7][0-9abcdefghjkmnpqrstvwxyz]{25}$/;
+function resourceId(prefix: 'em_' | 'com_' | 'att_') {
+	return z.string().refine((value) => {
+		if (uuid.safeParse(value).success) return true;
+		if (!value.startsWith(prefix)) return false;
+		const id = value.slice(prefix.length);
+		return uuid.safeParse(id).success || ulid.test(id);
+	});
+}
+const attachmentIds = z.array(resourceId('att_'));
+const inCommentInput = z
+	.strictObject({
+		text: z.string().min(1),
+		parent_id: resourceId('com_').nullish(),
+		email_id: resourceId('em_').nullish(),
+		subscriber_id: z.string().nullable().optional(),
+	})
+	.refine((body) => Boolean(body.email_id || body.parent_id));
 const outCommentPage = z.looseObject({
 	results: z.array(outComment),
 	next: z.string().nullable().nullish(),
@@ -631,7 +645,7 @@ const inEmailCommentingMode = z.enum([
 	'enabled_for_paid_subscribers',
 ]);
 const inEmailInput = z.strictObject({
-	attachments: z.array(z.string()).optional(),
+	attachments: attachmentIds.optional(),
 	publish_date: z.string().nullable().optional(),
 	subject: z.string().max(2000),
 	slug: z.string().max(100).nullable().optional(),
@@ -659,7 +673,7 @@ const outEmailPage = z.looseObject({
 const inEmailExcludableField = z.enum(['body']);
 const inEmailSource = z.enum(['api', 'import', 'app', 'external_feed', 'smtp']);
 const inEmailUpdateInput = z.strictObject({
-	attachments: z.array(z.string()).nullable().optional(),
+	attachments: attachmentIds.nullish(),
 	publish_date: z
 		.union([z.string(), z.literal('none')])
 		.nullable()
@@ -1649,7 +1663,7 @@ export const buttondownEndpointInputSchemas = {
 		archival_mode: z.array(inArchivalMode).optional(),
 		subject: z.string().optional(),
 		image_id: z.array(z.string()).optional(),
-		attachments: z.array(z.string()).optional(),
+		attachments: attachmentIds.optional(),
 		snippet_id: z.array(z.string()).optional(),
 		deliveries__start: z.number().int().optional(),
 		deliveries__end: z.number().int().optional(),
