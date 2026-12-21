@@ -2,13 +2,20 @@ import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+// Approval records persist the operation arguments. The execution context resolves the current connection.
+export const writeTarget = z.strictObject({
+	cloudId: z.uuid(),
+	accountId: z.string().min(1),
+});
 export type Options = {
-	method?: Method;
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	query?: Record<string, unknown>;
 	body?: unknown;
 	emptyStatus?: number;
-};
+} & (
+	| { method?: 'GET'; target?: never }
+	| { method: Exclude<Method, 'GET'>; target: z.output<typeof writeTarget> }
+);
 function retryDelay(response: Response) {
 	const after = response.headers.get('retry-after')?.trim();
 	if (!after) return;
@@ -115,6 +122,7 @@ function parseKey(key: string) {
 }
 
 export type RequestAuth = {
+	$getAccountId?: () => Promise<string>;
 	key: string;
 	_refreshAuth?: () => Promise<string>;
 };
@@ -124,12 +132,22 @@ export async function call(
 	path: string,
 	options: Options = {},
 ): Promise<unknown> {
-	const { method = 'GET', query, body, emptyStatus } = options;
+	const { method = 'GET', query, body, emptyStatus, target } = options;
 
 	const { token, cloudId } = parseKey(auth.key);
 	const discovery = path === '/oauth/token/accessible-resources';
 	if (!discovery && !z.uuid().safeParse(cloudId).success)
 		throw new Error('Select a cloud ID from sites.list.');
+	if (
+		method !== 'GET' &&
+		(!target ||
+			target.cloudId !== cloudId ||
+			target.accountId !== (await auth.$getAccountId?.()))
+	) {
+		throw new Error(
+			'Jira Service Management write target does not match the selected account and site. Check the connection before requesting approval again.',
+		);
+	}
 	const url = new URL(
 		'https://api.atlassian.com' +
 			(discovery

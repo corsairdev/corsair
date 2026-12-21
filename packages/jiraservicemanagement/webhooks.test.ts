@@ -80,3 +80,73 @@ it.each(
 	});
 	expect(before).toHaveBeenCalledTimes(1);
 });
+
+it('routes a signed delivery to the configured second account and refuses a missing account', async () => {
+	const { createIntegrationAndAccount, createTestDatabase } = await import(
+		'corsair/tests'
+	);
+	const { db, cleanup } = createTestDatabase();
+	try {
+		const name = 'jiraservicemanagement';
+		const tenantId = 'desk-team';
+		await createIntegrationAndAccount(db, name, tenantId);
+		const row = await db
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.executeTakeFirstOrThrow();
+		const accountId = 'second-desk';
+		await db
+			.insertInto('corsair_accounts')
+			.values({
+				...row,
+				id: accountId,
+				created_at: new Date(Date.now() + 1000),
+			})
+			.execute();
+		const after = jest.fn();
+		const app = createCorsair({
+			plugins: [
+				jiraservicemanagement({
+					webhookHooks: { issues: { created: { after } } },
+				}),
+			],
+			multiTenancy: true,
+			multiAccount: true,
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		for (const id of [row.id, accountId]) {
+			const keys = app.withTenant(tenantId, {
+				accounts: { jiraservicemanagement: id },
+			}).jiraservicemanagement.keys;
+			await keys.issue_new_dek();
+			await keys.set_webhook_signature(
+				id === accountId ? secret : randomBytes(32).toString('hex'),
+			);
+		}
+		const { headers, rawBody } = signed('jira:issue_created');
+		const receive = (id: string) =>
+			processWebhook(
+				app,
+				headers,
+				rawBody,
+				{ tenantId },
+				{ plugin: name, accountId: id, accountRequired: true },
+			);
+		expect((await receive(row.id)).response).toMatchObject({
+			success: false,
+			statusCode: 401,
+		});
+		expect((await receive('missing')).response).toMatchObject({
+			success: false,
+			statusCode: 503,
+		});
+		expect(after).not.toHaveBeenCalled();
+		expect((await receive(accountId)).response).toMatchObject({
+			success: true,
+		});
+		expect(after).toHaveBeenCalledTimes(1);
+	} finally {
+		cleanup();
+	}
+});

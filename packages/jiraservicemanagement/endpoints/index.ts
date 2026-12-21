@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import type { RequestAuth } from '../client';
-import { call } from '../client';
+import { call, writeTarget } from '../client';
 import type { JiraServiceManagementContext } from '../index';
 
 const text = z.string().trim().min(1);
@@ -160,25 +160,28 @@ const operations = {
 	),
 	'customers.create': operation(
 		z.strictObject({
+			target: writeTarget,
 			strictConflictStatusCode: z.boolean().optional(),
 			body: customer,
 		}),
 		user,
 		'Create customer. Requires manage:servicedesk-customer.',
-		(key, { body, ...query }) =>
-			call(key, `/customer`, { method: 'POST', query, body }),
+		(key, { target, body, ...query }) =>
+			call(key, `/customer`, { target, method: 'POST', query, body }),
 		'destructive',
 	),
 	'customers.invite': operation(
 		z.strictObject({
+			target: writeTarget,
 			serviceDeskId: deskIdentifier,
 			strictConflictStatusCode: z.boolean().optional(),
 			body: customer,
 		}),
 		user,
 		'Invite customer. Requires manage:servicedesk-customer.',
-		(key, { serviceDeskId, body, ...query }) =>
+		(key, { target, serviceDeskId, body, ...query }) =>
 			call(key, `/servicedesk/${serviceDeskId}/customer/invite`, {
+				target,
 				method: 'POST',
 				query,
 				body,
@@ -186,11 +189,16 @@ const operations = {
 		'destructive',
 	),
 	'customers.remove': operation(
-		z.strictObject({ serviceDeskId: deskIdentifier, body: accounts }),
+		z.strictObject({
+			target: writeTarget,
+			serviceDeskId: deskIdentifier,
+			body: accounts,
+		}),
 		z.object({ status: z.literal(204) }),
 		'Remove customers. Requires manage:servicedesk-customer.',
-		(key, { serviceDeskId, body }) =>
+		(key, { target, serviceDeskId, body }) =>
 			call(key, `/servicedesk/${serviceDeskId}/customer`, {
+				target,
 				method: 'DELETE',
 				body,
 				emptyStatus: 204,
@@ -198,11 +206,16 @@ const operations = {
 		'destructive',
 	),
 	'customers.add': operation(
-		z.strictObject({ serviceDeskId: deskIdentifier, body: accounts }),
+		z.strictObject({
+			target: writeTarget,
+			serviceDeskId: deskIdentifier,
+			body: accounts,
+		}),
 		z.object({ status: z.literal(204) }),
 		'Add customers. Requires manage:servicedesk-customer.',
-		(key, { serviceDeskId, body }) =>
+		(key, { target, serviceDeskId, body }) =>
 			call(key, `/servicedesk/${serviceDeskId}/customer`, {
+				target,
 				method: 'POST',
 				body,
 				emptyStatus: 204,
@@ -368,6 +381,7 @@ const operations = {
 	),
 	'requests.create': operation(
 		z.strictObject({
+			target: writeTarget,
 			body: z.strictObject({
 				serviceDeskId: digits,
 				requestTypeId: digits,
@@ -380,7 +394,8 @@ const operations = {
 		}),
 		request,
 		'Create customer request. Requires write:servicedesk-request.',
-		(key, { body }) => call(key, `/request`, { method: 'POST', body }),
+		(key, { target, body }) =>
+			call(key, `/request`, { target, method: 'POST', body }),
 		'destructive',
 	),
 	'comments.list': operation(
@@ -412,13 +427,18 @@ const operations = {
 	),
 	'comments.create': operation(
 		z.strictObject({
+			target: writeTarget,
 			issueIdOrKey: segment,
 			body: z.strictObject({ body: text, public: z.boolean() }),
 		}),
 		comment,
 		'Create request comment. Requires write:servicedesk-request.',
-		(key, { issueIdOrKey, body }) =>
-			call(key, `/request/${issueIdOrKey}/comment`, { method: 'POST', body }),
+		(key, { target, issueIdOrKey, body }) =>
+			call(key, `/request/${issueIdOrKey}/comment`, {
+				target,
+				method: 'POST',
+				body,
+			}),
 		'destructive',
 	),
 	'participants.list': operation(
@@ -434,22 +454,32 @@ const operations = {
 		'read',
 	),
 	'participants.add': operation(
-		z.strictObject({ issueIdOrKey: segment, body: accounts }),
+		z.strictObject({
+			target: writeTarget,
+			issueIdOrKey: segment,
+			body: accounts,
+		}),
 		page(user),
 		'Add request participants. Requires write:servicedesk-request.',
-		(key, { issueIdOrKey, body }) =>
+		(key, { target, issueIdOrKey, body }) =>
 			call(key, `/request/${issueIdOrKey}/participant`, {
+				target,
 				method: 'POST',
 				body,
 			}),
 		'destructive',
 	),
 	'participants.remove': operation(
-		z.strictObject({ issueIdOrKey: segment, body: accounts }),
+		z.strictObject({
+			target: writeTarget,
+			issueIdOrKey: segment,
+			body: accounts,
+		}),
 		page(user),
 		'Remove request participants. Requires write:servicedesk-request.',
-		(key, { issueIdOrKey, body }) =>
+		(key, { target, issueIdOrKey, body }) =>
 			call(key, `/request/${issueIdOrKey}/participant`, {
+				target,
 				method: 'DELETE',
 				body,
 			}),
@@ -469,6 +499,7 @@ const operations = {
 	),
 	'attachments.add': operation(
 		z.strictObject({
+			target: writeTarget,
 			issueIdOrKey: segment,
 			body: z.strictObject({
 				temporaryAttachmentIds: z.array(text).min(1),
@@ -481,8 +512,9 @@ const operations = {
 			attachments: page(attachment),
 		}),
 		'Create comment with attachment. Requires write:servicedesk-request.',
-		(key, { issueIdOrKey, body }) =>
+		(key, { target, issueIdOrKey, body }) =>
 			call(key, `/request/${issueIdOrKey}/attachment`, {
+				target,
 				method: 'POST',
 				body,
 			}),
@@ -510,14 +542,16 @@ const operations = {
 	),
 	'approvals.answer': operation(
 		z.strictObject({
+			target: writeTarget,
 			issueIdOrKey: segment,
 			approvalId: id,
 			body: z.strictObject({ decision: z.enum(['approve', 'decline']) }),
 		}),
 		approval,
 		'Answer approval. Requires write:servicedesk-request.',
-		(key, { issueIdOrKey, approvalId, body }) =>
+		(key, { target, issueIdOrKey, approvalId, body }) =>
 			call(key, `/request/${issueIdOrKey}/approval/${approvalId}`, {
+				target,
 				method: 'POST',
 				body,
 			}),
@@ -532,22 +566,24 @@ const operations = {
 		'read',
 	),
 	'notifications.subscribe': operation(
-		z.strictObject({ issueIdOrKey: segment }),
+		z.strictObject({ target: writeTarget, issueIdOrKey: segment }),
 		z.object({ status: z.literal(204) }),
 		'Subscribe. Requires write:servicedesk-request.',
-		(key, { issueIdOrKey }) =>
+		(key, { target, issueIdOrKey }) =>
 			call(key, `/request/${issueIdOrKey}/notification`, {
+				target,
 				method: 'PUT',
 				emptyStatus: 204,
 			}),
 		'write',
 	),
 	'notifications.unsubscribe': operation(
-		z.strictObject({ issueIdOrKey: segment }),
+		z.strictObject({ target: writeTarget, issueIdOrKey: segment }),
 		z.object({ status: z.literal(204) }),
 		'Unsubscribe. Requires write:servicedesk-request.',
-		(key, { issueIdOrKey }) =>
+		(key, { target, issueIdOrKey }) =>
 			call(key, `/request/${issueIdOrKey}/notification`, {
+				target,
 				method: 'DELETE',
 				emptyStatus: 204,
 			}),
@@ -599,13 +635,15 @@ const operations = {
 	),
 	'transitions.perform': operation(
 		z.strictObject({
+			target: writeTarget,
 			issueIdOrKey: segment,
 			body: z.strictObject({ id: digits, additionalComment }),
 		}),
 		z.object({ status: z.literal(204) }),
 		'Perform customer transition. Requires write:servicedesk-request.',
-		(key, { issueIdOrKey, body }) =>
+		(key, { target, issueIdOrKey, body }) =>
 			call(key, `/request/${issueIdOrKey}/transition`, {
+				target,
 				method: 'POST',
 				body,
 				emptyStatus: 204,
@@ -622,6 +660,7 @@ const operations = {
 	),
 	'feedback.submit': operation(
 		z.strictObject({
+			target: writeTarget,
 			requestIdOrKey: segment,
 			body: z.strictObject({
 				type: z.literal('csat'),
@@ -631,19 +670,21 @@ const operations = {
 		}),
 		feedback,
 		'Post feedback. Requires write:servicedesk-request.',
-		(key, { requestIdOrKey, body }) =>
+		(key, { target, requestIdOrKey, body }) =>
 			call(key, `/request/${requestIdOrKey}/feedback`, {
+				target,
 				method: 'POST',
 				body,
 			}),
 		'destructive',
 	),
 	'feedback.delete': operation(
-		z.strictObject({ requestIdOrKey: segment }),
+		z.strictObject({ target: writeTarget, requestIdOrKey: segment }),
 		z.object({ status: z.literal(204) }),
 		'Delete feedback. Requires write:servicedesk-request.',
-		(key, { requestIdOrKey }) =>
+		(key, { target, requestIdOrKey }) =>
 			call(key, `/request/${requestIdOrKey}/feedback`, {
+				target,
 				method: 'DELETE',
 				emptyStatus: 204,
 			}),
@@ -688,18 +729,23 @@ const operations = {
 		'read',
 	),
 	'organizations.create': operation(
-		z.strictObject({ body: z.strictObject({ name: text }) }),
+		z.strictObject({
+			target: writeTarget,
+			body: z.strictObject({ name: text }),
+		}),
 		named,
 		'Create organization. Requires manage:servicedesk-customer.',
-		(key, { body }) => call(key, `/organization`, { method: 'POST', body }),
+		(key, { target, body }) =>
+			call(key, `/organization`, { target, method: 'POST', body }),
 		'write',
 	),
 	'organizations.delete': operation(
-		z.strictObject({ organizationId: id }),
+		z.strictObject({ target: writeTarget, organizationId: id }),
 		z.object({ status: z.literal(204) }),
 		'Delete organization. Requires manage:servicedesk-customer.',
-		(key, { organizationId }) =>
+		(key, { target, organizationId }) =>
 			call(key, `/organization/${organizationId}`, {
+				target,
 				method: 'DELETE',
 				emptyStatus: 204,
 			}),
@@ -713,11 +759,12 @@ const operations = {
 		'read',
 	),
 	'organizations.removeUsers': operation(
-		z.strictObject({ organizationId: id, body: accounts }),
+		z.strictObject({ target: writeTarget, organizationId: id, body: accounts }),
 		z.object({ status: z.literal(204) }),
 		'Remove users from organization. Requires manage:servicedesk-customer.',
-		(key, { organizationId, body }) =>
+		(key, { target, organizationId, body }) =>
 			call(key, `/organization/${organizationId}/user`, {
+				target,
 				method: 'DELETE',
 				body,
 				emptyStatus: 204,
@@ -725,11 +772,12 @@ const operations = {
 		'destructive',
 	),
 	'organizations.addUsers': operation(
-		z.strictObject({ organizationId: id, body: accounts }),
+		z.strictObject({ target: writeTarget, organizationId: id, body: accounts }),
 		z.object({ status: z.literal(204) }),
 		'Add users to organization. Requires manage:servicedesk-customer.',
-		(key, { organizationId, body }) =>
+		(key, { target, organizationId, body }) =>
 			call(key, `/organization/${organizationId}/user`, {
+				target,
 				method: 'POST',
 				body,
 				emptyStatus: 204,
@@ -750,13 +798,15 @@ const operations = {
 	),
 	'desks.removeOrganization': operation(
 		z.strictObject({
+			target: writeTarget,
 			serviceDeskId: deskIdentifier,
 			body: z.strictObject({ organizationId: z.int().positive() }),
 		}),
 		z.object({ status: z.literal(204) }),
 		'Remove organization. Requires manage:servicedesk-customer.',
-		(key, { serviceDeskId, body }) =>
+		(key, { target, serviceDeskId, body }) =>
 			call(key, `/servicedesk/${serviceDeskId}/organization`, {
+				target,
 				method: 'DELETE',
 				body,
 				emptyStatus: 204,
@@ -765,13 +815,15 @@ const operations = {
 	),
 	'desks.addOrganization': operation(
 		z.strictObject({
+			target: writeTarget,
 			serviceDeskId: deskIdentifier,
 			body: z.strictObject({ organizationId: z.int().positive() }),
 		}),
 		z.object({ status: z.literal(204) }),
 		'Add organization. Requires manage:servicedesk-customer.',
-		(key, { serviceDeskId, body }) =>
+		(key, { target, serviceDeskId, body }) =>
 			call(key, `/servicedesk/${serviceDeskId}/organization`, {
+				target,
 				method: 'POST',
 				body,
 				emptyStatus: 204,
@@ -800,14 +852,15 @@ const operations = {
 		'read',
 	),
 	'organizations.deleteProperty': operation(
-		z.strictObject({ organizationId: id, propertyKey }),
+		z.strictObject({ target: writeTarget, organizationId: id, propertyKey }),
 		z.object({ status: z.literal(204) }),
 		'Delete property. Requires manage:servicedesk-customer.',
-		(key, { organizationId, propertyKey }) =>
+		(key, { target, organizationId, propertyKey }) =>
 			call(
 				key,
 				`/organization/${organizationId}/property/${encodeURIComponent(propertyKey)}`,
 				{
+					target,
 					method: 'DELETE',
 					emptyStatus: 204,
 				},

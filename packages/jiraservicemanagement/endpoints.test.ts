@@ -1,5 +1,7 @@
 // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 // A promise may reject with any value. Check the failure before inspecting its fields.
+import { randomUUID } from 'node:crypto';
+import { executePermission } from 'corsair';
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
@@ -10,8 +12,12 @@ import {
 
 const mock = () => jest.spyOn(globalThis, 'fetch');
 const { db, cleanup } = createTestDatabase();
-const plugin = jiraservicemanagement({
+const target = {
 	cloudId: '12345678-1234-4234-8234-123456789012',
+	accountId: 'jiraservicemanagement-account',
+};
+const plugin = jiraservicemanagement({
+	cloudId: target.cloudId,
 });
 const app = createCorsair({
 	plugins: [plugin],
@@ -28,9 +34,12 @@ beforeAll(async () => {
 	await app.keys.jiraservicemanagement.set_client_secret('test-secret');
 	await account.keys.issue_new_dek();
 });
+// Refresh failures are tracked per grant. Keep revoked fixtures isolated from later tests.
+let refreshToken: string;
 beforeEach(async () => {
+	refreshToken = randomUUID();
 	await account.keys.set_access_token('first');
-	await account.keys.set_refresh_token('refresh');
+	await account.keys.set_refresh_token(refreshToken);
 });
 afterAll(cleanup);
 
@@ -93,6 +102,7 @@ const cases: Record<
 	'customers.create': {
 		invoke: () =>
 			api.customers.create({
+				target,
 				body: { displayName: 'Example User', email: 'example@example.org' },
 			}),
 		method: 'POST',
@@ -105,6 +115,7 @@ const cases: Record<
 	'customers.invite': {
 		invoke: () =>
 			api.customers.invite({
+				target,
 				serviceDeskId: '12',
 				body: { displayName: 'Example User', email: 'example@example.org' },
 			}),
@@ -118,6 +129,7 @@ const cases: Record<
 	'customers.remove': {
 		invoke: () =>
 			api.customers.remove({
+				target,
 				serviceDeskId: '12',
 				body: { accountIds: ['712020:example'] },
 			}),
@@ -131,6 +143,7 @@ const cases: Record<
 	'customers.add': {
 		invoke: () =>
 			api.customers.add({
+				target,
 				serviceDeskId: '12',
 				body: { accountIds: ['712020:example'] },
 			}),
@@ -244,6 +257,7 @@ const cases: Record<
 	'requests.create': {
 		invoke: () =>
 			api.requests.create({
+				target,
 				body: {
 					serviceDeskId: '12',
 					requestTypeId: '8',
@@ -283,6 +297,7 @@ const cases: Record<
 	'comments.create': {
 		invoke: () =>
 			api.comments.create({
+				target,
 				issueIdOrKey: 'IT-10',
 				body: { body: 'Ready for pickup', public: true },
 			}),
@@ -306,6 +321,7 @@ const cases: Record<
 	'participants.add': {
 		invoke: () =>
 			api.participants.add({
+				target,
 				issueIdOrKey: 'IT-10',
 				body: { accountIds: ['712020:example'] },
 			}),
@@ -319,6 +335,7 @@ const cases: Record<
 	'participants.remove': {
 		invoke: () =>
 			api.participants.remove({
+				target,
 				issueIdOrKey: 'IT-10',
 				body: { accountIds: ['712020:example'] },
 			}),
@@ -342,6 +359,7 @@ const cases: Record<
 	'attachments.add': {
 		invoke: () =>
 			api.attachments.add({
+				target,
 				issueIdOrKey: 'IT-10',
 				body: { temporaryAttachmentIds: ['temp:10001'], public: false },
 			}),
@@ -375,6 +393,7 @@ const cases: Record<
 	'approvals.answer': {
 		invoke: () =>
 			api.approvals.answer({
+				target,
 				issueIdOrKey: 'IT-10',
 				approvalId: '12',
 				body: { decision: 'approve' },
@@ -396,7 +415,8 @@ const cases: Record<
 		headers: {},
 	},
 	'notifications.subscribe': {
-		invoke: () => api.notifications.subscribe({ issueIdOrKey: 'IT-10' }),
+		invoke: () =>
+			api.notifications.subscribe({ target, issueIdOrKey: 'IT-10' }),
 		method: 'PUT',
 		path: 'https://api.atlassian.com/ex/jira/12345678-1234-4234-8234-123456789012/rest/servicedeskapi/request/IT-10/notification',
 		query: {},
@@ -405,7 +425,8 @@ const cases: Record<
 		headers: {},
 	},
 	'notifications.unsubscribe': {
-		invoke: () => api.notifications.unsubscribe({ issueIdOrKey: 'IT-10' }),
+		invoke: () =>
+			api.notifications.unsubscribe({ target, issueIdOrKey: 'IT-10' }),
 		method: 'DELETE',
 		path: 'https://api.atlassian.com/ex/jira/12345678-1234-4234-8234-123456789012/rest/servicedeskapi/request/IT-10/notification',
 		query: {},
@@ -457,7 +478,11 @@ const cases: Record<
 	},
 	'transitions.perform': {
 		invoke: () =>
-			api.transitions.perform({ issueIdOrKey: 'IT-10', body: { id: '21' } }),
+			api.transitions.perform({
+				target,
+				issueIdOrKey: 'IT-10',
+				body: { id: '21' },
+			}),
 		method: 'POST',
 		path: 'https://api.atlassian.com/ex/jira/12345678-1234-4234-8234-123456789012/rest/servicedeskapi/request/IT-10/transition',
 		query: {},
@@ -477,6 +502,7 @@ const cases: Record<
 	'feedback.submit': {
 		invoke: () =>
 			api.feedback.submit({
+				target,
 				requestIdOrKey: 'IT-10',
 				body: { type: 'csat', rating: 4 },
 			}),
@@ -488,7 +514,7 @@ const cases: Record<
 		headers: {},
 	},
 	'feedback.delete': {
-		invoke: () => api.feedback.delete({ requestIdOrKey: 'IT-10' }),
+		invoke: () => api.feedback.delete({ target, requestIdOrKey: 'IT-10' }),
 		method: 'DELETE',
 		path: 'https://api.atlassian.com/ex/jira/12345678-1234-4234-8234-123456789012/rest/servicedeskapi/request/IT-10/feedback',
 		query: {},
@@ -532,7 +558,7 @@ const cases: Record<
 	},
 	'organizations.create': {
 		invoke: () =>
-			api.organizations.create({ body: { name: 'Example Services' } }),
+			api.organizations.create({ target, body: { name: 'Example Services' } }),
 		method: 'POST',
 		path: 'https://api.atlassian.com/ex/jira/12345678-1234-4234-8234-123456789012/rest/servicedeskapi/organization',
 		query: {},
@@ -541,7 +567,7 @@ const cases: Record<
 		headers: {},
 	},
 	'organizations.delete': {
-		invoke: () => api.organizations.delete({ organizationId: '12' }),
+		invoke: () => api.organizations.delete({ target, organizationId: '12' }),
 		method: 'DELETE',
 		path: 'https://api.atlassian.com/ex/jira/12345678-1234-4234-8234-123456789012/rest/servicedeskapi/organization/12',
 		query: {},
@@ -561,6 +587,7 @@ const cases: Record<
 	'organizations.removeUsers': {
 		invoke: () =>
 			api.organizations.removeUsers({
+				target,
 				organizationId: '12',
 				body: { accountIds: ['712020:example'] },
 			}),
@@ -574,6 +601,7 @@ const cases: Record<
 	'organizations.addUsers': {
 		invoke: () =>
 			api.organizations.addUsers({
+				target,
 				organizationId: '12',
 				body: { accountIds: ['712020:example'] },
 			}),
@@ -597,6 +625,7 @@ const cases: Record<
 	'desks.removeOrganization': {
 		invoke: () =>
 			api.desks.removeOrganization({
+				target,
 				serviceDeskId: '12',
 				body: { organizationId: 2 },
 			}),
@@ -610,6 +639,7 @@ const cases: Record<
 	'desks.addOrganization': {
 		invoke: () =>
 			api.desks.addOrganization({
+				target,
 				serviceDeskId: '12',
 				body: { organizationId: 2 },
 			}),
@@ -645,6 +675,7 @@ const cases: Record<
 	'organizations.deleteProperty': {
 		invoke: () =>
 			api.organizations.deleteProperty({
+				target,
 				organizationId: '12',
 				propertyKey: 'billing',
 			}),
@@ -754,7 +785,7 @@ it('refreshes a 401 response with a rotating grant', async () => {
 	);
 	expect(JSON.parse(String(wire.mock.calls[1]?.[1]?.body))).toMatchObject({
 		grant_type: 'refresh_token',
-		refresh_token: 'refresh',
+		refresh_token: refreshToken,
 	});
 	expect(
 		new Headers(wire.mock.calls[2]?.[1]?.headers).get('authorization'),
@@ -799,7 +830,9 @@ it('reads and deletes the dotted key from Jira’s organization properties respo
 	await expect(api.organizations.property(args)).resolves.toMatchObject({
 		key: propertyKey,
 	});
-	await expect(api.organizations.deleteProperty(args)).resolves.toEqual({
+	await expect(
+		api.organizations.deleteProperty({ target, ...args }),
+	).resolves.toEqual({
 		status: 204,
 	});
 	expect(
@@ -837,9 +870,9 @@ it('encodes property names as one segment and rejects traversal or encoded separ
 		await expect(api.organizations.property(args)).rejects.toThrow(
 			/Invalid Jira/,
 		);
-		await expect(api.organizations.deleteProperty(args)).rejects.toThrow(
-			/Invalid Jira/,
-		);
+		await expect(
+			api.organizations.deleteProperty({ target, ...args }),
+		).rejects.toThrow(/Invalid Jira/);
 	}
 	expect(wire).toHaveBeenCalledTimes(1);
 });
@@ -1036,8 +1069,113 @@ it('does not replay a refused write with a replacement grant for the same site',
 		return new Response(null, { status: 401 });
 	});
 	await expect(cases['customers.create'].invoke()).rejects.toThrow(
-		/connection changed/,
+		/connection changed|credentials changed|grant changed/i,
 	);
 	expect(wire).toHaveBeenCalledTimes(1);
 	expect(await account.keys.get_access_token()).toBe('replacement');
+});
+
+it('requires the approved account and site on all writes', () => {
+	const writes = (Object.keys(cases) as Name[]).filter(
+		(name) => cases[name].method !== 'GET',
+	);
+	expect(writes).toHaveLength(22);
+	for (const name of writes) {
+		const args = examples[name].args;
+		if (!args || typeof args !== 'object') throw new Error(name);
+		for (const invalid of [
+			undefined,
+			{ cloudId: target.cloudId },
+			{ accountId: target.accountId },
+			{ ...target, cloudId: 'invalid' },
+		]) {
+			expect(
+				contracts[name].input.safeParse({ ...args, target: invalid }).success,
+			).toBe(false);
+		}
+	}
+});
+it('refuses organization deletion on a different connection or site before dispatch', async () => {
+	const wire = mock();
+	for (const replacement of [
+		{ ...target, accountId: 'other' },
+		{ ...target, cloudId: '87654321-4321-4321-8321-210987654321' },
+	]) {
+		await expect(
+			api.organizations.delete({ target: replacement, organizationId: 12 }),
+		).rejects.toThrow(/write target/);
+	}
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('requires a verified same-grant rotation after a delayed 401 on a read', async () => {
+	const reply = () => Response.json(replies['desks.list']);
+	const wire = mock()
+		.mockImplementationOnce(async () => {
+			await cases['desks.list'].invoke();
+			return new Response(null, { status: 401 });
+		})
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockResolvedValueOnce(Response.json(rotated))
+		.mockResolvedValueOnce(reply())
+		.mockResolvedValueOnce(reply());
+	const delayed = cases['desks.list'].invoke();
+	// Earlier SDKs cannot verify which grant produced the new credential.
+	if (!('saveManagedTokens' in account.keys)) {
+		await expect(delayed).rejects.toThrow(/connection changed/);
+		expect(wire).toHaveBeenCalledTimes(4);
+		return;
+	}
+	await expect(delayed).resolves.toEqual(replies['desks.list']);
+	expect(wire).toHaveBeenCalledTimes(5);
+});
+
+it('keeps the intended Jira site in a pending approval and blocks replay after a site switch', async () => {
+	await db.schema
+		.createTable('corsair_permissions')
+		.ifNotExists()
+		.addColumn('id', 'text', (c) => c.primaryKey())
+		.addColumn('created_at', 'integer', (c) => c.notNull())
+		.addColumn('updated_at', 'integer', (c) => c.notNull())
+		.addColumn('token', 'text', (c) => c.notNull())
+		.addColumn('plugin', 'text', (c) => c.notNull())
+		.addColumn('endpoint', 'text', (c) => c.notNull())
+		.addColumn('args', 'text', (c) => c.notNull())
+		.addColumn('tenant_id', 'text', (c) => c.notNull())
+		.addColumn('status', 'text', (c) => c.notNull())
+		.addColumn('expires_at', 'text', (c) => c.notNull())
+		.addColumn('error', 'text')
+		.execute();
+	const scoped = createCorsair({
+		plugins: [jiraservicemanagement({ permissions: { mode: 'cautious' } })],
+		multiTenancy: true,
+		database: db,
+		kek: Buffer.alloc(32, 3).toString('base64'),
+	});
+	const tenant = scoped.withTenant('default').jiraservicemanagement;
+	const wire = mock();
+	const args = { target, organizationId: 12 };
+	jest.spyOn(console, 'log').mockImplementation(() => {});
+	await tenant.keys.set_cloud_id(target.cloudId);
+	try {
+		await expect(tenant.api.organizations.delete(args)).rejects.toMatchObject({
+			reason: 'pending',
+		});
+		const pending = await db
+			.selectFrom('corsair_permissions')
+			.select(['id', 'args', 'token'])
+			.executeTakeFirstOrThrow();
+		expect(JSON.parse(pending.args)).toEqual(args);
+		await tenant.keys.set_cloud_id('87654321-4321-4321-8321-210987654321');
+		await db
+			.updateTable('corsair_permissions')
+			.set({ status: 'approved' })
+			.where('id', '=', pending.id)
+			.execute();
+		const replay = await executePermission(scoped, pending.token);
+		expect(replay.error).toMatch(/write target/);
+		expect(wire).not.toHaveBeenCalled();
+	} finally {
+		await tenant.keys.set_cloud_id(target.cloudId);
+	}
 });

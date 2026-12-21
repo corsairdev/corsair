@@ -170,12 +170,15 @@ export function jiraservicemanagement<
 			const cloudId = await readSite();
 			// Concurrent getters on the SDK key manager share one account read.
 			// Check the exact site and token pair before dispatch or a 401 retry.
-			const assertCurrent = async (expectedToken: string) => {
+			const assertCurrent = async (expectedToken?: string) => {
 				const [site, access] = await Promise.all([
 					readSite(),
 					ctx.keys.get_access_token(),
 				]);
-				if (site !== cloudId || access !== expectedToken)
+				if (
+					site !== cloudId ||
+					(expectedToken !== undefined && access !== expectedToken)
+				)
 					throw new Error(
 						'Jira Service Management connection changed. Retry with the current account.',
 					);
@@ -189,8 +192,18 @@ export function jiraservicemanagement<
 			const refreshContext = ctx as { _refreshAuth?: () => Promise<string> };
 			const refresh = refreshContext._refreshAuth;
 			if (refresh) {
+				// Grant-aware SDKs validate the original grant and can recognize a
+				// concurrent rotation. Older SDKs cannot distinguish it from a reconnect.
+				const keys = ctx.keys;
+				const guarded =
+					'saveManagedTokens' in keys &&
+					typeof keys.saveManagedTokens === 'function' &&
+					(('getByoRefreshContext' in keys &&
+						typeof keys.getByoRefreshContext === 'function') ||
+						('claimOAuthRefresh' in keys &&
+							typeof keys.claimOAuthRefresh === 'function'));
 				refreshContext._refreshAuth = async () => {
-					await assertCurrent(token);
+					await assertCurrent(guarded ? undefined : token);
 					const fresh = await refresh();
 					await assertCurrent(fresh);
 					return JSON.stringify({ token: fresh, cloudId });
