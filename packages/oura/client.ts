@@ -3,7 +3,8 @@ import type {
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
-import { request } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
+import { z } from 'zod';
 
 export class OuraAPIError extends Error {
 	constructor(
@@ -15,6 +16,26 @@ export class OuraAPIError extends Error {
 	}
 }
 
+const credentials = z.object({
+	client_id: z.string().min(1),
+	client_secret: z.string().min(1),
+});
+function authHeaders(endpoint: string, key: string): Record<string, string> {
+	if (!endpoint.startsWith('webhook/'))
+		return { Authorization: `Bearer ${key}` };
+	let pair: z.infer<typeof credentials>;
+	try {
+		pair = credentials.parse(JSON.parse(key));
+	} catch {
+		throw new Error('Oura app credentials are missing');
+	}
+	return {
+		'x-client-id': pair.client_id,
+		'x-client-secret': pair.client_secret,
+	};
+}
+
+export const ouraTokenUrl = 'https://api.ouraring.com/oauth/token';
 const OURA_API_BASE = 'https://api.ouraring.com/v2';
 
 const OURA_RATE_LIMIT_CONFIG: RateLimitConfig = {
@@ -32,7 +53,7 @@ export async function makeOuraRequest<T>(
 	apiKey: string,
 	options: {
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		body?: Record<string, unknown>;
+		body?: Record<string, string | null | undefined>;
 		query?: Record<string, string | number | boolean | undefined>;
 	} = {},
 ): Promise<T> {
@@ -45,8 +66,9 @@ export async function makeOuraRequest<T>(
 		CREDENTIALS: 'omit',
 		TOKEN: undefined,
 		HEADERS: {
+			'User-Agent': 'Corsair (https://corsair.dev)',
 			'Content-Type': 'application/json',
-			Authorization: `Bearer ${apiKey}`,
+			...authHeaders(endpoint, apiKey),
 		},
 	};
 
@@ -61,9 +83,25 @@ export async function makeOuraRequest<T>(
 		query: method === 'GET' ? query : undefined,
 	};
 
-	const response = await request<T>(config, requestOptions, {
-		rateLimitConfig: OURA_RATE_LIMIT_CONFIG,
-	});
-
-	return response;
+	try {
+		return await request<T>(config, requestOptions, {
+			rateLimitConfig: OURA_RATE_LIMIT_CONFIG,
+		});
+	} catch (error) {
+		// Oura can echo submitted verification tokens or user data in validation errors.
+		if (!(error instanceof ApiError)) throw error;
+		const route = endpoint.split('/').slice(0, 2).join('/');
+		throw new ApiError(
+			{ method, url: route },
+			{
+				url: OURA_API_BASE + '/' + route,
+				status: error.status,
+				statusText: error.statusText,
+				ok: false,
+				body: undefined,
+			},
+			`Oura request failed (HTTP ${error.status})`,
+			error,
+		);
+	}
 }

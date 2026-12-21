@@ -16,10 +16,7 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
-import {
-	attachManagedRefreshAuth,
-	resolveManagedAccessToken,
-} from 'corsair/hub';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { TIMELY_OAUTH_AUTHORIZE_URL, TIMELY_OAUTH_TOKEN_URL } from './client';
 import {
 	Accounts,
@@ -451,17 +448,20 @@ export function timely<const T extends TimelyPluginOptions>(
 				// Timely can issue a refresh token even when expires_in is null.
 				// Keep that pair until a 401 instead of rotating it on every call.
 				if (ctx.hub && !(await ctx.keys.get_expires_at())) {
-					const keys = withoutMadeUpExpiry(ctx.keys);
-					await attachManagedRefreshAuth(ctx, {
-						keys,
-						hub: ctx.hub,
-						tenantId: ctx.tenantId,
-						plugin: 'timely',
-					});
-					return (
-						(await ctx.keys.get_access_token()) ||
-						resolveManagedAccessToken({ ...ctx, keys }, 'timely')
-					);
+					// Let the resolver bind the retry to the login that supplied
+					// this token. The expiry is only a cache hint, never stored.
+					const noExpiry: typeof ctx & {
+						_refreshAuth?: () => Promise<string>;
+					} = {
+						...ctx,
+						keys: {
+							...withoutMadeUpExpiry(ctx.keys),
+							get_expires_at: async () => String(Number.MAX_SAFE_INTEGER),
+						},
+					};
+					const token = await resolveManagedAccessToken(noExpiry, 'timely');
+					Object.assign(ctx, { _refreshAuth: noExpiry._refreshAuth });
+					return token;
 				}
 				return resolveManagedAccessToken(ctx, 'timely');
 			}

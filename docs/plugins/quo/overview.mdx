@@ -1,0 +1,149 @@
+---
+title: "Quo plugin"
+sidebarTitle: "Overview"
+description: "Manage business phone conversations, messages, contacts, tasks, calls, phone numbers and signed webhook deliveries."
+---
+
+Use **Quo** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use an API key from your Quo workspace (formerly OpenPhone). The client pins the 2026-03-30 API and passes the key directly in Authorization. Reuse the next cursor for list calls. Confirm the sender and recipient before sending texts or retrying messages. Register webhooks and rotate secrets in Quo. A2P registration is excluded.
+
+Save the signing secret as `webhook_signature` or set `webhookSecret` for the default tenant. Preserve the exact body and all three webhook headers. The handler checks signatures and accepts at most five minutes of clock skew. Deduplicate on the event ID. Only the ID, event type and creation date are forwarded.
+
+See the [Quo API reference](https://www.quo.com/docs/2026-03-30/quickstart).
+
+**What you get:**
+
+- 70 typed API operations
+- 31 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/quo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/quo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/quo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/quo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { quo } from '@corsair-dev/quo';
+
+export const corsair = createCorsair({
+	plugins: [
+		quo({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Quo credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+quo({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'quo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`users.listUsers`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.quo.api.users.listUsers({ limit: 1 });
+```
+
+
+**`contacts.createContact`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.quo.api.contacts.createContact({
+	body: { firstName: 'example' },
+});
+```
+
+
+See the full list on the [API](/plugins/quo/api) page.
+
+## Webhooks
+
+This plugin registers **31** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/quo/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/quo/api">
+    Every `quo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/quo/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

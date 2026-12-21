@@ -1,0 +1,168 @@
+---
+title: "Campaign Monitor plugin"
+sidebarTitle: "Overview"
+description: "Manage Campaign Monitor lists and subscribers, send campaigns and review campaign and journey reports."
+---
+
+Use **Campaign Monitor** through Corsair: one client, typed API calls.
+
+Use a [Campaign Monitor API key](https://www.campaignmonitor.com/api/v3-3/getting-started/) for your own account. For customers, register a web application with its redirect URI and use `oauth_2`. Corsair refreshes OAuth tokens. The default scope is `ViewReports`. Set the `scopes` option to the grants needed by your workflow, including `ViewSubscribersInReports` for recipient reports, `Automation` for journeys, `ManageLists` for list management, `ImportSubscribers` for subscriber changes, `ManageTemplates` for templates, `CreateCampaigns` for drafts and `SendCampaigns` for sending. Administrative reads may require `AdministerAccount`.
+
+Start with `clients.list` and `clients.lists`. For paged reads use `page` starting at 1, and `pagesize` from 10 to 1,000. Continue through `NumberOfPages`. Dates and send times use the client's time zone. Journey reports cover the last year.
+
+Obtain and retain permission to email before adding subscribers. The API treats tracking and SMS permissions separately. Set `ConsentToTrack` explicitly. Campaign Monitor can treat `Unchanged` as permission when no previous choice exists. Use `No` if tracking has not been authorized. Never resubscribe an address without renewed permission. Use `subscribers.unsubscribe` for opt-outs. Deletion alone leaves the address eligible for later additions.
+
+Subscription changes can trigger automation. Preview and send calls deliver emails. A failed import may have added some subscribers. Check current state before retrying writes. Empty acknowledgments return the HTTP status. Responses omit account credentials, private preview links and recipient URLs. No signed list webhook format is documented.
+
+**What you get:**
+
+- 67 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/campaignmonitor better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/campaignmonitor better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/campaignmonitor better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/campaignmonitor better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { campaignmonitor } from '@corsair-dev/campaignmonitor';
+
+export const corsair = createCorsair({
+	plugins: [
+		campaignmonitor({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Campaign Monitor credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+campaignmonitor({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Campaign Monitor OAuth app.
+
+```ts
+campaignmonitor({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'campaignmonitor',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check active subscribers and their preferences**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.campaignmonitor.api.subscribers.active({
+	listId: 'a58ee1d3039b8bec838e6d1482a8a965',
+	page: 1,
+	pagesize: 50,
+	orderdirection: 'desc',
+	orderfield: 'date',
+	includetrackingpreference: true,
+	includesmspreference: true,
+});
+```
+
+
+**Add a consenting subscriber with tracking disabled**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.campaignmonitor.api.subscribers.add({
+	listId: 'a58ee1d3039b8bec838e6d1482a8a965',
+	body: {
+		EmailAddress: 'subscriber@example.com',
+		Name: 'Casey',
+		ConsentToTrack: 'No',
+		Resubscribe: false,
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/campaignmonitor/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/campaignmonitor/api">
+    Every `campaignmonitor.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
