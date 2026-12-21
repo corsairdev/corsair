@@ -70,35 +70,37 @@ async function writeEncryptedAccountLinkField(options: {
 	accountId: string;
 	link: WebhookTenantLink;
 }): Promise<void> {
-	const account = await options.database.db
-		.selectFrom('corsair_accounts')
-		.selectAll()
-		.where('id', '=', options.accountId)
-		.executeTakeFirst();
+	const { accountId, kek, link } = options;
+	// The whole config is written back, so read it under the row's write lock.
+	// An unlocked read can put back a refresh token that was just replaced.
+	await options.database.db.transaction().execute(async (trx) => {
+		await trx
+			.updateTable('corsair_accounts')
+			.set({ updated_at: new Date() })
+			.where('id', '=', accountId)
+			.execute();
+		const account = await trx
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.where('id', '=', accountId)
+			.executeTakeFirst();
+		if (!account?.dek) {
+			throw new Error(`Account '${accountId}' has no DEK.`);
+		}
 
-	if (!account?.dek) {
-		throw new Error(`Account '${options.accountId}' has no DEK.`);
-	}
-
-	const dek = await decryptDEK(account.dek, options.kek);
-	const storedConfig = parseConfig(account.config) as Record<string, string>;
-	let decryptedConfig: Record<string, string> = {};
-
-	if (Object.keys(storedConfig).length > 0) {
-		decryptedConfig = decryptConfig(storedConfig, dek);
-	}
-
-	decryptedConfig[options.link.linkType] = options.link.externalId;
-	const encryptedConfig = encryptConfig(decryptedConfig, dek);
-
-	await options.database.db
-		.updateTable('corsair_accounts')
-		.set({
-			config: encryptedConfig,
-			updated_at: new Date(),
-		})
-		.where('id', '=', account.id)
-		.execute();
+		const dek = await decryptDEK(account.dek, kek);
+		const storedConfig = parseConfig(account.config) as Record<string, string>;
+		const config =
+			Object.keys(storedConfig).length > 0
+				? decryptConfig(storedConfig, dek)
+				: {};
+		config[link.linkType] = link.externalId;
+		await trx
+			.updateTable('corsair_accounts')
+			.set({ config: encryptConfig(config, dek), updated_at: new Date() })
+			.where('id', '=', accountId)
+			.execute();
+	});
 }
 
 export async function setWebhookTenantLink(options: {
