@@ -1,0 +1,3332 @@
+{
+  "id": "quo",
+  "displayName": "Quo",
+  "description": "Manage business phone conversations, messages, contacts, tasks, calls, phone numbers and signed webhook deliveries.",
+  "npmPackageName": "@corsair-dev/quo",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 70,
+    "webhooks": 31,
+    "db": 0
+  },
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Quo API key"
+      }
+    },
+    "check": {
+      "op": "users.listUsers",
+      "args": {
+        "limit": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "quo.api.calls.getCall",
+      "shortPath": "calls.getCall",
+      "description": "Get a call by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(summary | voicemail)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, phoneNumberId: string | null, actorId: string, direction: incoming | outgoing, status: queued | initiated | ringing | in-progress | completed | busy | failed | no-answer | canceled | missed | answered | forwarded | abandoned, participants: { phoneNumber: string, actorId: string | null }[], answeredAt: string | null, answeredBy: string | null, initiatedBy: string | null, completedAt: string | null, createdAt: string, updatedAt: string | null, callRoute: string | null, duration: number, forwardedFrom: string | null, forwardedTo: string | null, aiHandled: string | null, summary?: { status: absent | in-progress | completed | failed, type: human | agent | null, summary: string[] | null, nextSteps: string[] | null, jobs: { icon: string, name: string, result: { data: { name: string, value: string | number | boolean }[] } }[] | null, title: string | null }, voicemail?: { id: string, status: completed | in-progress, duration: number | null, recordingUrl: string | null, transcript: string | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.calls.getCallRecordings",
+      "shortPath": "calls.getCallRecordings",
+      "description": "List recordings for a call.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, status: absent | completed | deleted | failed | in-progress | paused | processing | stopped | stopping, startTime: string, duration: number | null, url: string | null, type: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.calls.getCallTags",
+      "shortPath": "calls.getCallTags",
+      "description": "List tags for a call.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, emoji: string | null, color: string | null, description: string | null, source: ai | manual, phoneNumberId: string, appliedBy: string | null, appliedAt: string, archivedAt: string | null, createdAt: string, updatedAt: string }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.calls.getCallTranscripts",
+      "shortPath": "calls.getCallTranscripts",
+      "description": "List transcripts for a call.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ recordingId: string, status: absent | in-progress | completed | failed, startTime: string, createdAt: string, duration: number, dialogue: { content: string, start: number, end: number, identifier: string | null, actorId: string | null }[] }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.calls.listCalls",
+      "shortPath": "calls.listCalls",
+      "description": "List calls.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(summary | voicemail)[]"
+          },
+          {
+            "key": "phoneNumberId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "actorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "string | { in: string[] }"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "incoming | outgoing"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "queued | initiated | ringing | in-progress | completed | busy | failed | no-answer | canceled | missed | answered | forwarded | abandoned | { in: (queued | initiated | ringing | in-progress | completed | busy | failed | no-answer | canceled | missed | answered | forwarded | abandoned)[] }"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "{ gte?: string, lte?: string }"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, phoneNumberId: string | null, actorId: string, direction: incoming | outgoing, status: queued | initiated | ringing | in-progress | completed | busy | failed | no-answer | canceled | missed | answered | forwarded | abandoned, participants: { phoneNumber: string, actorId: string | null }[], answeredAt: string | null, answeredBy: string | null, initiatedBy: string | null, completedAt: string | null, createdAt: string, updatedAt: string | null, callRoute: string | null, duration: number, forwardedFrom: string | null, forwardedTo: string | null, aiHandled: string | null, summary?: { status: absent | in-progress | completed | failed, type: human | agent | null, summary: string[] | null, nextSteps: string[] | null, jobs: { icon: string, name: string, result: { data: { name: string, value: string | number | boolean }[] } }[] | null, title: string | null }, voicemail?: { id: string, status: completed | in-progress, duration: number | null, recordingUrl: string | null, transcript: string | null } }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.createContact",
+      "shortPath": "contacts.createContact",
+      "description": "Create a contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ firstName: string, lastName?: string | null, company?: string | null, role?: string | null, externalId?: string | null, source?: string | null, sourceUrl?: string | null, actorId?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, externalId?: string | null, source?: string | null, sourceUrl?: string | null, firstName?: string | null, lastName?: string | null, company?: string | null, role?: string | null, createdAt: string, updatedAt: string, actorId: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.createContactNote",
+      "shortPath": "contacts.createContactNote",
+      "description": "Create a contact note.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, text: string, media: { url: string, type?: string | null, name?: string | null }[], createdAt: string, updatedAt: string, actorId: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.createContactProperty",
+      "shortPath": "contacts.createContactProperty",
+      "description": "Create a contact property.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: string, name?: string | null, value: string | boolean | number | string[] | string[][] | Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, name?: string | null, value?: string | boolean | number | string[] | string[][] | Record<string, JsonValue> | JsonValue[] | null, createdAt: string, updatedAt: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.deleteContact",
+      "shortPath": "contacts.deleteContact",
+      "description": "Delete a contact.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.deleteContactNote",
+      "shortPath": "contacts.deleteContactNote",
+      "description": "Delete a contact note.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.deleteContactProperty",
+      "shortPath": "contacts.deleteContactProperty",
+      "description": "Delete a contact property.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.getContact",
+      "shortPath": "contacts.getContact",
+      "description": "Get a contact by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, externalId?: string | null, source?: string | null, sourceUrl?: string | null, firstName?: string | null, lastName?: string | null, company?: string | null, role?: string | null, createdAt: string, updatedAt: string, actorId: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.getContactNote",
+      "shortPath": "contacts.getContactNote",
+      "description": "Get a contact note by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, text: string, media: { url: string, type?: string | null, name?: string | null }[], createdAt: string, updatedAt: string, actorId: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.getContactProperty",
+      "shortPath": "contacts.getContactProperty",
+      "description": "Get a contact property by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, name?: string | null, value?: string | boolean | number | string[] | string[][] | Record<string, JsonValue> | JsonValue[] | null, createdAt: string, updatedAt: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.listContactNotes",
+      "shortPath": "contacts.listContactNotes",
+      "description": "List notes for a contact.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, text: string, media: { url: string, type?: string | null, name?: string | null }[], createdAt: string, updatedAt: string, actorId: string }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.listContactProperties",
+      "shortPath": "contacts.listContactProperties",
+      "description": "List contact properties.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, name?: string | null, value?: string | boolean | number | string[] | string[][] | Record<string, JsonValue> | JsonValue[] | null, createdAt: string, updatedAt: string }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.listContacts",
+      "shortPath": "contacts.listContacts",
+      "description": "List contacts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "externalId",
+            "optional": true,
+            "type": "string | { in: string[] } | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | { in: string[] } | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, externalId?: string | null, source?: string | null, sourceUrl?: string | null, firstName?: string | null, lastName?: string | null, company?: string | null, role?: string | null, createdAt: string, updatedAt: string, actorId: string }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.listContactShares",
+      "shortPath": "contacts.listContactShares",
+      "description": "List contact shares.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ contactId: string, sharedWith: string, createdAt: string }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.searchContacts",
+      "shortPath": "contacts.searchContacts",
+      "description": "Search contacts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phoneNumber",
+            "optional": true,
+            "type": "string | { in: string[] } | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | { in: string[] } | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | { in: string[] } | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | { in: string[] } | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "{ gte?: string, lte?: string } | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "properties[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, externalId?: string | null, source?: string | null, sourceUrl?: string | null, firstName?: string | null, lastName?: string | null, company?: string | null, role?: string | null, createdAt: string, updatedAt: string, actorId: string, properties?: { type: string, value: string }[] }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.updateContact",
+      "shortPath": "contacts.updateContact",
+      "description": "Update a contact by ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ firstName?: string | null, lastName?: string | null, company?: string | null, role?: string | null, externalId?: string | null, source?: string | null, sourceUrl?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, externalId?: string | null, source?: string | null, sourceUrl?: string | null, firstName?: string | null, lastName?: string | null, company?: string | null, role?: string | null, createdAt: string, updatedAt: string, actorId: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.updateContactNote",
+      "shortPath": "contacts.updateContactNote",
+      "description": "Update a contact note.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, text: string, media: { url: string, type?: string | null, name?: string | null }[], createdAt: string, updatedAt: string, actorId: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.updateContactProperty",
+      "shortPath": "contacts.updateContactProperty",
+      "description": "Update a contact property.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string | null, value?: string | boolean | number | string[] | string[][] | Record<string, JsonValue> | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, name?: string | null, value?: string | boolean | number | string[] | string[][] | Record<string, JsonValue> | JsonValue[] | null, createdAt: string, updatedAt: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.contacts.updateContactShares",
+      "shortPath": "contacts.updateContactShares",
+      "description": "Update contact shares.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ add?: string[], remove?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ contactId: string, added: string[], removed: string[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.conversations.listConversations",
+      "shortPath": "conversations.listConversations",
+      "description": "List conversations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumberId",
+            "optional": true,
+            "type": "string | { in: string[] }"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "{ gte?: string, lte?: string }"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "{ gte?: string, lte?: string }"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ createdAt: string | null, deletedAt: string | null, id: string, lastActivityAt: string | null, lastActivityId: string | null, mutedUntil: string | null, name: string | null, participants: string[], phoneNumberId: string, snoozedUntil: string | null, updatedAt: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.conversations.markConversationAsDone",
+      "shortPath": "conversations.markConversationAsDone",
+      "description": "Mark conversation as done.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ createdAt: string | null, deletedAt: string | null, id: string, lastActivityAt: string | null, lastActivityId: string | null, mutedUntil: string | null, name: string | null, participants: string[], phoneNumberId: string, snoozedUntil: string | null, updatedAt: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.conversations.markConversationAsOpen",
+      "shortPath": "conversations.markConversationAsOpen",
+      "description": "Mark conversation as open.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ createdAt: string | null, deletedAt: string | null, id: string, lastActivityAt: string | null, lastActivityId: string | null, mutedUntil: string | null, name: string | null, participants: string[], phoneNumberId: string, snoozedUntil: string | null, updatedAt: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.conversations.markConversationAsRead",
+      "shortPath": "conversations.markConversationAsRead",
+      "description": "Mark conversation as read.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ createdAt: string | null, deletedAt: string | null, id: string, lastActivityAt: string | null, lastActivityId: string | null, mutedUntil: string | null, name: string | null, participants: string[], phoneNumberId: string, snoozedUntil: string | null, updatedAt: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.deals.create",
+      "shortPath": "deals.create",
+      "description": "Create deal.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ pipelineId: string, statusId: string, title?: string | null, value?: { amount: number, currency: string } | null, contactIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, pipelineId: string, title?: string | null, statusId: string, stage: requests | active | won | lost, value?: { amount: number, currency: string } | null, contactIds: string[], ownerIds: string[], archivedAt?: string | null, createdAt: string, status?: { id: string, name: string, description?: string | null, color: string, emoji?: string | null, stage: requests | active | won | lost, position: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.deals.delete",
+      "shortPath": "deals.delete",
+      "description": "Delete deal.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dealId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.deals.get",
+      "shortPath": "deals.get",
+      "description": "Get a deal by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dealId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "status[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, pipelineId: string, title?: string | null, statusId: string, stage: requests | active | won | lost, value?: { amount: number, currency: string } | null, contactIds: string[], ownerIds: string[], archivedAt?: string | null, createdAt: string, status?: { id: string, name: string, description?: string | null, color: string, emoji?: string | null, stage: requests | active | won | lost, position: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.deals.list",
+      "shortPath": "deals.list",
+      "description": "List deals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "status[]"
+          },
+          {
+            "key": "pipelineId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "statusId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stage",
+            "optional": true,
+            "type": "requests | active | won | lost | null"
+          },
+          {
+            "key": "contactIds",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ownerIds",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, pipelineId: string, title?: string | null, statusId: string, stage: requests | active | won | lost, value?: { amount: number, currency: string } | null, contactIds: string[], ownerIds: string[], archivedAt?: string | null, createdAt: string, status?: { id: string, name: string, description?: string | null, color: string, emoji?: string | null, stage: requests | active | won | lost, position: number } }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.deals.update",
+      "shortPath": "deals.update",
+      "description": "Update deal.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dealId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title?: string | null, value?: { amount: number, currency: string } | null, statusId?: string, contactIds?: string[], ownerIds?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id: string, pipelineId: string, title?: string | null, statusId: string, stage: requests | active | won | lost, value?: { amount: number, currency: string } | null, contactIds: string[], ownerIds: string[], archivedAt?: string | null, createdAt: string, status?: { id: string, name: string, description?: string | null, color: string, emoji?: string | null, stage: requests | active | won | lost, position: number } } } | { status: 202 }"
+      }
+    },
+    {
+      "path": "quo.api.messages.getMessage",
+      "shortPath": "messages.getMessage",
+      "description": "Get a message by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, to: string[], from: string, text: string, phoneNumberId?: string | null, conversationId: string, direction: incoming | outgoing, userId?: string | null, status: queued | sent | delivered | undelivered | received | failed, createdAt: string, updatedAt: string, media: { url: string, type?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.messages.listMessages",
+      "shortPath": "messages.listMessages",
+      "description": "List messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | { all: string } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "queued | sent | delivered | undelivered | received | failed | null"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "incoming | outgoing | null"
+          },
+          {
+            "key": "phoneNumberId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "{ gt?: string | null, lt?: string | null } | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, to: string[], from: string, text: string, phoneNumberId?: string | null, conversationId: string, direction: incoming | outgoing, userId?: string | null, status: queued | sent | delivered | undelivered | received | failed, createdAt: string, updatedAt: string, media: { url: string, type?: string | null }[] }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.messages.retryMessage",
+      "shortPath": "messages.retryMessage",
+      "description": "Retry a failed message.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "quo.api.messages.sendMessage",
+      "shortPath": "messages.sendMessage",
+      "description": "Send a message.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ content: string, from: string, to: string[], senderUserId?: string | null, inboxStatus?: done | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, to: string[], from: string, text: string, phoneNumberId?: string | null, conversationId: string, direction: incoming | outgoing, userId?: string | null, status: queued | sent | delivered | undelivered | received | failed, createdAt: string, updatedAt: string, media: { url: string, type?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.organization.getOrganization",
+      "shortPath": "organization.getOrganization",
+      "description": "Get the organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string | null, subscriptionStatus: active | expired, createdAt: string, updatedAt: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.phoneNumbers.getAvailablePhoneNumbersBase",
+      "shortPath": "phoneNumbers.getAvailablePhoneNumbersBase",
+      "description": "Get available phone numbers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "areaCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "inLocality",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "inRegion",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tollFree",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ phoneNumbers: string[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.phoneNumbers.getPhoneNumber",
+      "shortPath": "phoneNumbers.getPhoneNumber",
+      "description": "Get a phone number by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumberId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(restrictions | businessHours)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, groupId: string, name: string, phoneNumber: string, formattedNumber: string | null, forward: string | null, portRequestId: string | null, portingStatus: string | null, symbol: string | null, createdAt: string, updatedAt: string, restrictions?: { calling: { CA: restricted | unrestricted, Intl: restricted | unrestricted, US: restricted | unrestricted }, messaging: { CA: restricted | unrestricted, Intl: restricted | unrestricted, US: restricted | unrestricted } }, businessHours?: { enabled: boolean, timezone: string, schedule: { monday: { start: string, end: string } | null, tuesday: { start: string, end: string } | null, wednesday: { start: string, end: string } | null, thursday: { start: string, end: string } | null, friday: { start: string, end: string } | null, saturday: { start: string, end: string } | null, sunday: { start: string, end: string } | null } | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.phoneNumbers.getPhoneNumberSettings",
+      "shortPath": "phoneNumbers.getPhoneNumberSettings",
+      "description": "Get settings for phone number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumberId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ phoneNumberId: string, autoRecord: boolean, callDisclosure: { inbound: voice | audioTone | disabled, outbound: voice | audioTone | disabled } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.phoneNumbers.listPhoneNumbers",
+      "shortPath": "phoneNumbers.listPhoneNumbers",
+      "description": "List phone numbers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phoneNumber",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "restrictions[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, groupId: string, name: string, phoneNumber: string, formattedNumber: string | null, forward: string | null, portRequestId: string | null, portingStatus: string | null, symbol: string | null, createdAt: string, updatedAt: string, restrictions?: { calling: { CA: restricted | unrestricted, Intl: restricted | unrestricted, US: restricted | unrestricted }, messaging: { CA: restricted | unrestricted, Intl: restricted | unrestricted, US: restricted | unrestricted } } }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.phoneNumbers.listPhoneNumberUsers",
+      "shortPath": "phoneNumbers.listPhoneNumberUsers",
+      "description": "List the members assigned to a phone number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumberId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, email: string, firstName: string | null, lastName: string | null, role: owner | admin | member, groupId: string }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.phoneNumbers.updatePhoneNumber",
+      "shortPath": "phoneNumbers.updatePhoneNumber",
+      "description": "Update a phone number.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumberId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, businessHours?: { enabled?: boolean, timezone?: string, schedule?: { monday?: { start: string, end: string } | null, tuesday?: { start: string, end: string } | null, wednesday?: { start: string, end: string } | null, thursday?: { start: string, end: string } | null, friday?: { start: string, end: string } | null, saturday?: { start: string, end: string } | null, sunday?: { start: string, end: string } | null } | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, groupId: string, name: string, phoneNumber: string, formattedNumber: string | null, forward: string | null, portRequestId: string | null, portingStatus: string | null, symbol: string | null, createdAt: string, updatedAt: string, restrictions?: { calling: { CA: restricted | unrestricted, Intl: restricted | unrestricted, US: restricted | unrestricted }, messaging: { CA: restricted | unrestricted, Intl: restricted | unrestricted, US: restricted | unrestricted } }, businessHours?: { enabled: boolean, timezone: string, schedule: { monday: { start: string, end: string } | null, tuesday: { start: string, end: string } | null, wednesday: { start: string, end: string } | null, thursday: { start: string, end: string } | null, friday: { start: string, end: string } | null, saturday: { start: string, end: string } | null, sunday: { start: string, end: string } | null } | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.phoneNumbers.updatePhoneNumberSettings",
+      "shortPath": "phoneNumbers.updatePhoneNumberSettings",
+      "description": "Update phone number settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumberId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ autoRecord?: boolean, callDisclosure?: { inbound?: voice | audioTone | disabled, outbound?: voice | audioTone | disabled } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ phoneNumberId: string, autoRecord: boolean, callDisclosure: { inbound: voice | audioTone | disabled, outbound: voice | audioTone | disabled } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.salesPipelines.get",
+      "shortPath": "salesPipelines.get",
+      "description": "Get a sales pipeline by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pipelineId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "statuses[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, description?: string | null, icon?: string | null, currency: string, archivedAt?: string | null, createdAt: string, statuses?: { id: string, name: string, description?: string | null, color: string, emoji?: string | null, stage: requests | active | won | lost, position: number }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.salesPipelines.list",
+      "shortPath": "salesPipelines.list",
+      "description": "List sales pipelines.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, description?: string | null, icon?: string | null, currency: string, archivedAt?: string | null, createdAt: string }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.salesPipelines.listStatuses",
+      "shortPath": "salesPipelines.listStatuses",
+      "description": "List sales pipeline statuses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pipelineId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, description?: string | null, color: string, emoji?: string | null, stage: requests | active | won | lost, position: number }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.tasks.assignUser",
+      "shortPath": "tasks.assignUser",
+      "description": "Assign a task to a user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ userId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ taskId: string, revision: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.tasks.create",
+      "shortPath": "tasks.create",
+      "description": "Create task.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, description: string, dueDate?: string, assignedTo?: string, conversationId: string } | { title: string, description: string, dueDate?: string, assignedTo?: string, phoneNumberId: string } | { title: string, description: string, dueDate?: string, assignedTo?: string, activityId: string } | { title: string, description: string, dueDate?: string, assignedTo?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ taskId: string, revision: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.tasks.delete",
+      "shortPath": "tasks.delete",
+      "description": "Delete task.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.tasks.deleteDueDate",
+      "shortPath": "tasks.deleteDueDate",
+      "description": "Delete the due date of a task.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ taskId: string, revision: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Get a task by task ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ taskId: string, phoneNumberId?: string | null, conversationId?: string | null, activityId?: string | null, phoneNumberGroupId?: string | null, orgId: string, title?: string | null, description?: string | null, dueDate?: string | null, assignedTo?: string | null, assignedBy?: string | null, createdBy: string, createdAt: string, completedAt?: string | null, status: completed | open | deleted, revision: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.tasks.linkConversation",
+      "shortPath": "tasks.linkConversation",
+      "description": "Link a task to a conversation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ conversationId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ taskId: string, revision: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "List tasks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ taskId: string, phoneNumberId?: string | null, conversationId?: string | null, activityId?: string | null, phoneNumberGroupId?: string | null, orgId: string, title?: string | null, description?: string | null, dueDate?: string | null, assignedTo?: string | null, assignedBy?: string | null, createdBy: string, createdAt: string, completedAt?: string | null, status: completed | open | deleted, revision: number }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.tasks.unassignUser",
+      "shortPath": "tasks.unassignUser",
+      "description": "Unassign a task to a user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ userId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ taskId: string, revision: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.tasks.unlinkConversation",
+      "shortPath": "tasks.unlinkConversation",
+      "description": "Unlink a task from a conversation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ conversationId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ taskId: string, revision: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.tasks.update",
+      "shortPath": "tasks.update",
+      "description": "Update task.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, description: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ taskId: string, revision: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.tasks.updateDueDate",
+      "shortPath": "tasks.updateDueDate",
+      "description": "Update the due date of a task.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dueDate: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ taskId: string, revision: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.tasks.updateStatus",
+      "shortPath": "tasks.updateStatus",
+      "description": "Update the status for a task.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ status: completed | open | deleted }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ taskId: string, revision: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.users.getUser",
+      "shortPath": "users.getUser",
+      "description": "Get a user by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, email: string, firstName: string | null, lastName: string | null, pictureUrl: string | null, role: owner | admin | member, createdAt: string, updatedAt: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.users.listUserPhoneNumbers",
+      "shortPath": "users.listUserPhoneNumbers",
+      "description": "List a user's phone numbers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "restrictions[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, groupId: string, name: string, phoneNumber: string, formattedNumber: string | null, forward: string | null, portRequestId: string | null, portingStatus: string | null, symbol: string | null, createdAt: string, updatedAt: string, restrictions?: { calling: { CA: restricted | unrestricted, Intl: restricted | unrestricted, US: restricted | unrestricted }, messaging: { CA: restricted | unrestricted, Intl: restricted | unrestricted, US: restricted | unrestricted } } }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.users.listUsers",
+      "shortPath": "users.listUsers",
+      "description": "List users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, email: string, firstName: string | null, lastName: string | null, pictureUrl: string | null, role: owner | admin | member, createdAt: string, updatedAt: string }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.webhooks.deleteWebhook",
+      "shortPath": "webhooks.deleteWebhook",
+      "description": "Delete a webhook by ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.webhooks.getWebhook",
+      "shortPath": "webhooks.getWebhook",
+      "description": "Get a webhook by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: (message.received | message.delivered)[], resourceIds: string[] | *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: (call.completed | call.ringing | call.recording.completed)[], resourceIds: string[] | *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: call.summary.completed[], resourceIds: string[] | *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: call.transcript.completed[], resourceIds: string[] | *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: (contact.updated | contact.deleted)[], resourceIds: *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: (message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated)[], resourceIds: string[] | *[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.webhooks.getWebhookDelivery",
+      "shortPath": "webhooks.getWebhookDelivery",
+      "description": "Get webhook delivery details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, eventId: string | null, resourceId: string | null, eventType: string, createdAt: string, requestBody: JsonValue, attempts: { id: string, timestamp: string, status: success | pending | sending | failed, responseStatusCode: number, responseBody: string, responseDurationMs: number, triggerType: scheduled | manual, url: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.webhooks.listWebhookDeliveries",
+      "shortPath": "webhooks.listWebhookDeliveries",
+      "description": "List deliveries for a webhook.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "success | pending | sending | failed"
+          },
+          {
+            "key": "eventTypes",
+            "optional": true,
+            "type": "(message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated)[]"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated | { in: (message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated)[] }"
+          },
+          {
+            "key": "resourceId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "{ gt?: string, lt?: string }"
+          },
+          {
+            "key": "createdBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAfter",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, eventId: string | null, resourceId: string | null, eventType: string, status: success | pending | sending | failed, nextAttemptAt: string | null, createdAt: string }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.webhooks.listWebhooks",
+      "shortPath": "webhooks.listWebhooks",
+      "description": "Lists all webhooks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "({ id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: (message.received | message.delivered)[], resourceIds: string[] | *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: (call.completed | call.ringing | call.recording.completed)[], resourceIds: string[] | *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: call.summary.completed[], resourceIds: string[] | *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: call.transcript.completed[], resourceIds: string[] | *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: (contact.updated | contact.deleted)[], resourceIds: *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: (message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated)[], resourceIds: string[] | *[] })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.webhooks.retryWebhookDelivery",
+      "shortPath": "webhooks.retryWebhookDelivery",
+      "description": "Retry a webhook delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "quo.api.webhooks.sendTestWebhookEvent",
+      "shortPath": "webhooks.sendTestWebhookEvent",
+      "description": "Send a test event to a webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ eventType: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "apiVersion",
+            "optional": false,
+            "type": "2026-03-30"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "quo.api.webhooks.updateWebhook",
+      "shortPath": "webhooks.updateWebhook",
+      "description": "Update a webhook by ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ url?: string, events?: (message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated)[], resourceIds?: string[] | string[] | *[] | null, status?: enabled | disabled, label?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: (message.received | message.delivered)[], resourceIds: string[] | *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: (call.completed | call.ringing | call.recording.completed)[], resourceIds: string[] | *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: call.summary.completed[], resourceIds: string[] | *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: call.transcript.completed[], resourceIds: string[] | *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: (contact.updated | contact.deleted)[], resourceIds: *[] } | { id: string, orgId: string, label: string | null, status: enabled | disabled, url: string, createdAt: string, updatedAt: string, apiVersion?: 2026-03-30, events: (message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.answered | call.completed | call.missed | call.forwarded | call.menu.selected | call.recording.completed | call.transcript.completed | call.summary.completed | call.voicemail.completed | call.ended | contact.created | contact.updated | contact.deleted | contact.note.created | contact.note.updated | integration.created | integration.updated | integration.deleted | task.assigned | task.created | task.completed | task.updated | task.deleted | task.unassigned | task.reopened | task.duedate.removed | task.duedate.updated | task.overdue | task.linked | task.unlinked | a2p.registration.updated)[], resourceIds: string[] | *[] }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "quo.webhooks.call.answered",
+      "shortPath": "call.answered",
+      "description": "Quo call.answered notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        call: {\n            answered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.call.completed",
+      "shortPath": "call.completed",
+      "description": "Quo call.completed notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        call: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.call.ended",
+      "shortPath": "call.ended",
+      "description": "Quo call.ended notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        call: {\n            ended: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.call.forwarded",
+      "shortPath": "call.forwarded",
+      "description": "Quo call.forwarded notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        call: {\n            forwarded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.call.menuSelected",
+      "shortPath": "call.menuSelected",
+      "description": "Quo call.menu.selected notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        call: {\n            menuSelected: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.call.missed",
+      "shortPath": "call.missed",
+      "description": "Quo call.missed notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        call: {\n            missed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.call.recordingCompleted",
+      "shortPath": "call.recordingCompleted",
+      "description": "Quo call.recording.completed notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        call: {\n            recordingCompleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.call.ringing",
+      "shortPath": "call.ringing",
+      "description": "Quo call.ringing notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        call: {\n            ringing: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.call.summaryCompleted",
+      "shortPath": "call.summaryCompleted",
+      "description": "Quo call.summary.completed notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        call: {\n            summaryCompleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.call.transcriptCompleted",
+      "shortPath": "call.transcriptCompleted",
+      "description": "Quo call.transcript.completed notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        call: {\n            transcriptCompleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.call.voicemailCompleted",
+      "shortPath": "call.voicemailCompleted",
+      "description": "Quo call.voicemail.completed notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        call: {\n            voicemailCompleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.contact.deleted",
+      "shortPath": "contact.deleted",
+      "description": "Quo contact.deleted notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        contact: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.contact.noteCreated",
+      "shortPath": "contact.noteCreated",
+      "description": "Quo contact.note.created notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        contact: {\n            noteCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.contact.noteUpdated",
+      "shortPath": "contact.noteUpdated",
+      "description": "Quo contact.note.updated notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        contact: {\n            noteUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.contact.updated",
+      "shortPath": "contact.updated",
+      "description": "Quo contact.updated notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        contact: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.message.delivered",
+      "shortPath": "message.delivered",
+      "description": "Quo message.delivered notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        message: {\n            delivered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.message.failed",
+      "shortPath": "message.failed",
+      "description": "Quo message.failed notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        message: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.message.received",
+      "shortPath": "message.received",
+      "description": "Quo message.received notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        message: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.message.undelivered",
+      "shortPath": "message.undelivered",
+      "description": "Quo message.undelivered notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        message: {\n            undelivered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.task.assigned",
+      "shortPath": "task.assigned",
+      "description": "Quo task.assigned notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        task: {\n            assigned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.task.completed",
+      "shortPath": "task.completed",
+      "description": "Quo task.completed notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        task: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.task.created",
+      "shortPath": "task.created",
+      "description": "Quo task.created notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        task: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.task.deleted",
+      "shortPath": "task.deleted",
+      "description": "Quo task.deleted notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        task: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.task.duedateRemoved",
+      "shortPath": "task.duedateRemoved",
+      "description": "Quo task.duedate.removed notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        task: {\n            duedateRemoved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.task.duedateUpdated",
+      "shortPath": "task.duedateUpdated",
+      "description": "Quo task.duedate.updated notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        task: {\n            duedateUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.task.linked",
+      "shortPath": "task.linked",
+      "description": "Quo task.linked notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        task: {\n            linked: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.task.overdue",
+      "shortPath": "task.overdue",
+      "description": "Quo task.overdue notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        task: {\n            overdue: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.task.reopened",
+      "shortPath": "task.reopened",
+      "description": "Quo task.reopened notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        task: {\n            reopened: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.task.unassigned",
+      "shortPath": "task.unassigned",
+      "description": "Quo task.unassigned notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        task: {\n            unassigned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.task.unlinked",
+      "shortPath": "task.unlinked",
+      "description": "Quo task.unlinked notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        task: {\n            unlinked: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "quo.webhooks.task.updated",
+      "shortPath": "task.updated",
+      "description": "Quo task.updated notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed"
+          }
+        ]
+      },
+      "responseType": "{ id: string, createdAt: string, type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed }",
+      "usageExample": "quo({\n    webhookHooks: {\n        task: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

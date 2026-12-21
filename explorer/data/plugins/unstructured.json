@@ -1,0 +1,502 @@
+{
+  "id": "unstructured",
+  "displayName": "Unstructured",
+  "description": "Upload and retrieve documents, parse content, extract structured fields, and manage Transform jobs.",
+  "npmPackageName": "@corsair-dev/unstructured",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 10,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "jobs.list"
+    }
+  },
+  "api": [
+    {
+      "path": "unstructured.api.documents.extract",
+      "shortPath": "documents.extract",
+      "description": "Extract structured data from a previously uploaded document",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "balanced | best"
+          },
+          {
+            "key": "waitSeconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "advanced_options",
+            "optional": true,
+            "type": "{ extract_confidence: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, status: processing | completed | completed_with_warnings, profile?: balanced | best | null, markdown: string | null, format_version: string, metadata: { page_count: number | null } | null, elements: { element_id: string, type: string, text: string | null, metadata: { page_number?: number | null, text_as_html?: string | null, parse_confidence?: number | null } }[] | null, extracted_data: { data: JsonValue, field_metadata?: Record<string, JsonValue> | null }[] | null, warnings?: { code: string, message: string }[] | null, source?: { file_id: string | null, filename: string | null, mimetype: string | null, expires_at: string | null } | null } | { id: string, status: queued, poll_url?: string | null, profile?: balanced | best | null, source?: { file_id: string | null, filename: string | null, mimetype: string | null, expires_at: string | null } | null }"
+      }
+    },
+    {
+      "path": "unstructured.api.documents.parse",
+      "shortPath": "documents.parse",
+      "description": "Parse a previously uploaded document",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "balanced | best"
+          },
+          {
+            "key": "waitSeconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "markdown | elements"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(coordinates | table_html)[]"
+          },
+          {
+            "key": "advanced_options",
+            "optional": true,
+            "type": "{ enrichments: { image_description: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, status: processing | completed | completed_with_warnings, profile?: balanced | best | null, markdown: string | null, format_version: string, metadata: { page_count: number | null } | null, elements: { element_id: string, type: string, text: string | null, metadata: { page_number?: number | null, text_as_html?: string | null, parse_confidence?: number | null } }[] | null, extracted_data: { data: JsonValue, field_metadata?: Record<string, JsonValue> | null }[] | null, warnings?: { code: string, message: string }[] | null, source?: { file_id: string | null, filename: string | null, mimetype: string | null, expires_at: string | null } | null } | { id: string, status: queued, poll_url?: string | null, profile?: balanced | best | null, source?: { file_id: string | null, filename: string | null, mimetype: string | null, expires_at: string | null } | null }"
+      }
+    },
+    {
+      "path": "unstructured.api.extractions.fromParse",
+      "shortPath": "extractions.fromParse",
+      "description": "Extract fields from a completed parse using JSON Schema",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parse_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "advanced_options",
+            "optional": true,
+            "type": "{ extract_confidence: boolean }"
+          },
+          {
+            "key": "waitSeconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, status: processing | completed | completed_with_warnings, profile?: balanced | best | null, markdown: string | null, format_version: string, metadata: { page_count: number | null } | null, elements: { element_id: string, type: string, text: string | null, metadata: { page_number?: number | null, text_as_html?: string | null, parse_confidence?: number | null } }[] | null, extracted_data: { data: JsonValue, field_metadata?: Record<string, JsonValue> | null }[] | null, warnings?: { code: string, message: string }[] | null, source?: { file_id: string | null, filename: string | null, mimetype: string | null, expires_at: string | null } | null } | { id: string, status: queued, poll_url?: string | null, profile?: balanced | best | null, source?: { file_id: string | null, filename: string | null, mimetype: string | null, expires_at: string | null } | null }"
+      }
+    },
+    {
+      "path": "unstructured.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete an uploaded document before expiry",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unstructured.api.files.get",
+      "shortPath": "files.get",
+      "description": "Download an uploaded document as base64",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unstructured.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a document for reuse in Transform",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mimetype",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expires_at",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unstructured.api.jobs.cancel",
+      "shortPath": "jobs.cancel",
+      "description": "Request cancellation of an unfinished job",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "queued | processing | failed | completed | completed_with_warnings | cancelled"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ file_id: string | null, filename: string | null, mimetype: string | null, expires_at: string | null } | null"
+          },
+          {
+            "key": "request_source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parse_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ id: string, status: processing | completed | completed_with_warnings, profile?: balanced | best | null, markdown: string | null, format_version: string, metadata: { page_count: number | null } | null, elements: { element_id: string, type: string, text: string | null, metadata: { page_number?: number | null, text_as_html?: string | null, parse_confidence?: number | null } }[] | null, extracted_data: { data: JsonValue, field_metadata?: Record<string, JsonValue> | null }[] | null, warnings?: { code: string, message: string }[] | null, source?: { file_id: string | null, filename: string | null, mimetype: string | null, expires_at: string | null } | null } | null"
+          },
+          {
+            "key": "cancellation_requested",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code: string, message: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unstructured.api.jobs.delete",
+      "shortPath": "jobs.delete",
+      "description": "Remove a finished job asynchronously",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "202"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unstructured.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Get job progress and the available result",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "markdown | elements"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(coordinates | table_html)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "queued | processing | failed | completed | completed_with_warnings | cancelled"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ file_id: string | null, filename: string | null, mimetype: string | null, expires_at: string | null } | null"
+          },
+          {
+            "key": "request_source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parse_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ id: string, status: processing | completed | completed_with_warnings, profile?: balanced | best | null, markdown: string | null, format_version: string, metadata: { page_count: number | null } | null, elements: { element_id: string, type: string, text: string | null, metadata: { page_number?: number | null, text_as_html?: string | null, parse_confidence?: number | null } }[] | null, extracted_data: { data: JsonValue, field_metadata?: Record<string, JsonValue> | null }[] | null, warnings?: { code: string, message: string }[] | null, source?: { file_id: string | null, filename: string | null, mimetype: string | null, expires_at: string | null } | null } | null"
+          },
+          {
+            "key": "cancellation_requested",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code: string, message: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unstructured.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List recent jobs by operation or status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "queued | processing | failed | completed | completed_with_warnings | cancelled"
+          },
+          {
+            "key": "operation",
+            "optional": true,
+            "type": "parse | extract"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobs",
+            "optional": false,
+            "type": "{ id: string, status: queued | processing | failed | completed | completed_with_warnings | cancelled, file_id?: string | null, source?: { file_id: string | null, filename: string | null, mimetype: string | null, expires_at: string | null } | null, request_source?: string | null, parse_id?: string | null, page_count?: number | null, operation: parse | extract, created_at: string, updated_at: string, completed_at?: string | null, result_state: not_ready | available | unavailable, result_expires_at?: string | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

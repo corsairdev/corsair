@@ -1,0 +1,2872 @@
+{
+  "id": "jiraservicemanagement",
+  "displayName": "Jira Service Management",
+  "description": "Manage Jira Service Management Cloud requests, approvals, customers and organizations. Inspect queues, SLAs and knowledge articles.",
+  "npmPackageName": "@corsair-dev/jiraservicemanagement",
+  "authTypes": ["oauth_2"],
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 55,
+    "webhooks": 3,
+    "db": 0
+  },
+  "category": "support",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "cloud_id"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "jiraservicemanagement.api.approvals.answer",
+      "shortPath": "approvals.answer",
+      "description": "Answer approval. Requires write:servicedesk-request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "approvalId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ decision: approve | decline }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "finalDecision",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "canAnswerApproval",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.approvals.get",
+      "shortPath": "approvals.get",
+      "description": "Get approval by id. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "approvalId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "finalDecision",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "canAnswerApproval",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.approvals.list",
+      "shortPath": "approvals.list",
+      "description": "Get approvals. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ id: number | string, name?: string | null, finalDecision?: string | null, canAnswerApproval?: boolean | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.attachments.add",
+      "shortPath": "attachments.add",
+      "description": "Create comment with attachment. Requires write:servicedesk-request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ temporaryAttachmentIds: string[], public: boolean, additionalComment?: { body: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "{ id: number | string, body?: string | null, public?: boolean | null, author?: { accountId: string, displayName?: string | null, active?: boolean | null } | null } | null"
+          },
+          {
+            "key": "attachments",
+            "optional": false,
+            "type": "{ values: { filename: string, mimeType?: string | null, size?: number | string | null }[], isLastPage: boolean, start: number | string, limit: number | string, size: number | string, _links?: { next?: string | null, prev?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.attachments.list",
+      "shortPath": "attachments.list",
+      "description": "Get attachments for request. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ filename: string, mimeType?: string | null, size?: number | string | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Create request comment. Requires write:servicedesk-request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ body: string, public: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ accountId: string, displayName?: string | null, active?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.comments.get",
+      "shortPath": "comments.get",
+      "description": "Get request comment by id. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ accountId: string, displayName?: string | null, active?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "Get request comments. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "internal",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ id: number | string, body?: string | null, public?: boolean | null, author?: { accountId: string, displayName?: string | null, active?: boolean | null } | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.customers.add",
+      "shortPath": "customers.add",
+      "description": "Add customers. Requires manage:servicedesk-customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ accountIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.customers.create",
+      "shortPath": "customers.create",
+      "description": "Create customer. Requires manage:servicedesk-customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "strictConflictStatusCode",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, displayName: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.customers.invite",
+      "shortPath": "customers.invite",
+      "description": "Invite customer. Requires manage:servicedesk-customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "strictConflictStatusCode",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, displayName: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "Get customers. Requires manage:servicedesk-customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ accountId: string, displayName?: string | null, active?: boolean | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.customers.remove",
+      "shortPath": "customers.remove",
+      "description": "Remove customers. Requires manage:servicedesk-customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ accountIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.desks.addOrganization",
+      "shortPath": "desks.addOrganization",
+      "description": "Add organization. Requires manage:servicedesk-customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organizationId: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.desks.get",
+      "shortPath": "desks.get",
+      "description": "Get service desk by id. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "projectName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "projectKey",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.desks.list",
+      "shortPath": "desks.list",
+      "description": "Get service desks. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ id: number | string, projectId?: number | string | null, projectName?: string | null, projectKey?: string | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.desks.organizations",
+      "shortPath": "desks.organizations",
+      "description": "Get organizations. Requires manage:servicedesk-customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ id: number | string, name?: string | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.desks.removeOrganization",
+      "shortPath": "desks.removeOrganization",
+      "description": "Remove organization. Requires manage:servicedesk-customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organizationId: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.feedback.delete",
+      "shortPath": "feedback.delete",
+      "description": "Delete feedback. Requires write:servicedesk-request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "requestIdOrKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.feedback.get",
+      "shortPath": "feedback.get",
+      "description": "Get feedback. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestIdOrKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "csat"
+          },
+          {
+            "key": "rating",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "{ body: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.feedback.submit",
+      "shortPath": "feedback.submit",
+      "description": "Post feedback. Requires write:servicedesk-request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "requestIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: csat, rating: number, comment?: { body: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "csat"
+          },
+          {
+            "key": "rating",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "{ body: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.knowledgeBase.search",
+      "shortPath": "knowledgeBase.search",
+      "description": "Get articles. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "highlight",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "prev",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ title: string, excerpt?: string | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.notifications.get",
+      "shortPath": "notifications.get",
+      "description": "Get subscription status. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscribed",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.notifications.subscribe",
+      "shortPath": "notifications.subscribe",
+      "description": "Subscribe. Requires write:servicedesk-request.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.notifications.unsubscribe",
+      "shortPath": "notifications.unsubscribe",
+      "description": "Unsubscribe. Requires write:servicedesk-request.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.organizations.addUsers",
+      "shortPath": "organizations.addUsers",
+      "description": "Add users to organization. Requires manage:servicedesk-customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ accountIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.organizations.create",
+      "shortPath": "organizations.create",
+      "description": "Create organization. Requires manage:servicedesk-customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.organizations.delete",
+      "shortPath": "organizations.delete",
+      "description": "Delete organization. Requires manage:servicedesk-customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.organizations.deleteProperty",
+      "shortPath": "organizations.deleteProperty",
+      "description": "Delete property. Requires manage:servicedesk-customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "propertyKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Get organization. Requires manage:servicedesk-customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "Get organizations. Requires manage:servicedesk-customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ id: number | string, name?: string | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.organizations.property",
+      "shortPath": "organizations.property",
+      "description": "Get property. Requires manage:servicedesk-customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "propertyKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.organizations.propertyKeys",
+      "shortPath": "organizations.propertyKeys",
+      "description": "Get properties keys. Requires manage:servicedesk-customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entityPropertyKeyBeans",
+            "optional": false,
+            "type": "{ key: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.organizations.removeUsers",
+      "shortPath": "organizations.removeUsers",
+      "description": "Remove users from organization. Requires manage:servicedesk-customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ accountIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.organizations.users",
+      "shortPath": "organizations.users",
+      "description": "Get users in organization. Requires manage:servicedesk-customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ accountId: string, displayName?: string | null, active?: boolean | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.participants.add",
+      "shortPath": "participants.add",
+      "description": "Add request participants. Requires write:servicedesk-request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ accountIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ accountId: string, displayName?: string | null, active?: boolean | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.participants.list",
+      "shortPath": "participants.list",
+      "description": "Get request participants. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ accountId: string, displayName?: string | null, active?: boolean | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.participants.remove",
+      "shortPath": "participants.remove",
+      "description": "Remove request participants. Requires write:servicedesk-request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ accountIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ accountId: string, displayName?: string | null, active?: boolean | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.queues.get",
+      "shortPath": "queues.get",
+      "description": "Get queue. Requires read:jira-work.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "queueId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includeCount",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "jql",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "issueCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.queues.issues",
+      "shortPath": "queues.issues",
+      "description": "Get issues in queue. Requires read:jira-work.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "queueId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ id: number | string, key: string, fields?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.queues.list",
+      "shortPath": "queues.list",
+      "description": "Get queues. Requires read:jira-work.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includeCount",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ id: number | string, name?: string | null, jql?: string | null, issueCount?: number | string | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.requests.create",
+      "shortPath": "requests.create",
+      "description": "Create customer request. Requires write:servicedesk-request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ serviceDeskId: string, requestTypeId: string, requestFieldValues: Record<string, JsonValue>, requestParticipants?: string[], raiseOnBehalfOf?: string, form?: { answers: Record<string, JsonValue> }, isAdfRequest?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "issueKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requestTypeId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "serviceDeskId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currentStatus",
+            "optional": true,
+            "type": "{ status: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.requests.get",
+      "shortPath": "requests.get",
+      "description": "Get customer request by id or key. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "issueKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requestTypeId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "serviceDeskId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currentStatus",
+            "optional": true,
+            "type": "{ status: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.requests.list",
+      "shortPath": "requests.list",
+      "description": "Get customer requests. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchTerm",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "requestOwnership",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "requestStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "approvalStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "serviceDeskId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "serviceDeskIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "requestTypeId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ issueId: number | string, issueKey: string, summary?: string | null, requestTypeId?: number | string | null, serviceDeskId?: number | string | null, currentStatus?: { status: string } | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.requests.statusHistory",
+      "shortPath": "requests.statusHistory",
+      "description": "Get customer request status. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ status: string }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.requestTypes.fields",
+      "shortPath": "requestTypes.fields",
+      "description": "Get request type fields. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requestTypeId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestTypeFields",
+            "optional": false,
+            "type": "{ fieldId: string, required?: boolean | null }[]"
+          },
+          {
+            "key": "canRaiseOnBehalfOf",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "canAddRequestParticipants",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.requestTypes.get",
+      "shortPath": "requestTypes.get",
+      "description": "Get request type by id. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requestTypeId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceDeskId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.requestTypes.groups",
+      "shortPath": "requestTypes.groups",
+      "description": "Get request type groups. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ id: number | string, name?: string | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.requestTypes.list",
+      "shortPath": "requestTypes.list",
+      "description": "Get request types. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceDeskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "searchQuery",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "includeHiddenRequestTypesInSearch",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "restrictionStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ id: number | string, name?: string | null, serviceDeskId?: number | string | null, description?: string | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.requestTypes.search",
+      "shortPath": "requestTypes.search",
+      "description": "Get all request types. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchQuery",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "serviceDeskId",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "includeHiddenRequestTypesInSearch",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "restrictionStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ id: number | string, name?: string | null, serviceDeskId?: number | string | null, description?: string | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.sites.list",
+      "shortPath": "sites.list",
+      "description": "Find accessible cloud sites and their granted scopes before selecting a cloud ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, url: string, scopes: string[] }[]"
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.sla.get",
+      "shortPath": "sla.get",
+      "description": "Get sla information by id. Requires read:jira-work.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slaMetricId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "completedCycles",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.sla.list",
+      "shortPath": "sla.list",
+      "description": "Get sla information. Requires read:jira-work.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ name: string, id?: number | string | null, completedCycles?: {}[] | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.transitions.list",
+      "shortPath": "transitions.list",
+      "description": "Get customer transitions. Requires read:servicedesk-request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ id: number | string, name?: string | null }[]"
+          },
+          {
+            "key": "isLastPage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "_links",
+            "optional": true,
+            "type": "{ next?: string | null, prev?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiraservicemanagement.api.transitions.perform",
+      "shortPath": "transitions.perform",
+      "description": "Perform customer transition. Requires write:servicedesk-request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ cloudId: string, accountId: string }"
+          },
+          {
+            "key": "issueIdOrKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, additionalComment?: { body: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "jiraservicemanagement.webhooks.issues.created",
+      "shortPath": "issues.created",
+      "description": "Receive a signed jira:issue_created event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookEvent",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "{ id: string, key: string }"
+          }
+        ]
+      },
+      "responseType": "{ webhookEvent: string, timestamp?: number, issue: { id: string, key: string } }",
+      "usageExample": "jiraservicemanagement({\n    webhookHooks: {\n        issues: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jiraservicemanagement.webhooks.issues.deleted",
+      "shortPath": "issues.deleted",
+      "description": "Receive a signed jira:issue_deleted event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookEvent",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "{ id: string, key: string }"
+          }
+        ]
+      },
+      "responseType": "{ webhookEvent: string, timestamp?: number, issue: { id: string, key: string } }",
+      "usageExample": "jiraservicemanagement({\n    webhookHooks: {\n        issues: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jiraservicemanagement.webhooks.issues.updated",
+      "shortPath": "issues.updated",
+      "description": "Receive a signed jira:issue_updated event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookEvent",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "{ id: string, key: string }"
+          }
+        ]
+      },
+      "responseType": "{ webhookEvent: string, timestamp?: number, issue: { id: string, key: string } }",
+      "usageExample": "jiraservicemanagement({\n    webhookHooks: {\n        issues: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

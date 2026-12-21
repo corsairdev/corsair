@@ -1,0 +1,459 @@
+{
+  "id": "eurostat",
+  "displayName": "Eurostat",
+  "description": "Discover Eurostat datasets and SDMX dimensions, look up code lists and read European statistics as JSON-stat or individual observations.",
+  "npmPackageName": "@corsair-dev/eurostat",
+  "authTypes": [],
+  "counts": {
+    "api": 6,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "publicdata",
+  "auth": [],
+  "api": [
+    {
+      "path": "eurostat.api.codelists.get",
+      "shortPath": "codelists.get",
+      "description": "Browse or search the codes and translated labels of an SDMX code list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "EN | FR | DE"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "nextOffset",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, name?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eurostat.api.data.get",
+      "shortPath": "data.get",
+      "description": "Get a filtered JSON-stat dataset with dimensions, category labels, sparse values, flags and metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "EN | FR | DE"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, string | string[]>"
+          },
+          {
+            "key": "geoLevel",
+            "optional": true,
+            "type": "aggregate | country | nuts1 | nuts2 | nuts3 | city"
+          },
+          {
+            "key": "sinceTimePeriod",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "untilTimePeriod",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastTimePeriod",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "class",
+            "optional": false,
+            "type": "dataset"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "2.0"
+          },
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number[]"
+          },
+          {
+            "key": "dimension",
+            "optional": false,
+            "type": "Record<string, { label?: string, category: { index: Record<string, number> | string[], label?: Record<string, string> } }>"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "Record<string, number | null> | (number | null)[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | Record<string, string | null> | (string | null)[]"
+          },
+          {
+            "key": "extension",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eurostat.api.datasets.get",
+      "shortPath": "datasets.get",
+      "description": "Read a dataflow name, description and reference to its SDMX data structure.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "EN | FR | DE"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "structure",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eurostat.api.datasets.search",
+      "shortPath": "datasets.search",
+      "description": "Search dataset and predefined table titles and codes in the Eurostat catalogue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "EN | FR | DE"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "dataset | table"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "nextOffset",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ code: string, title: string, type: dataset | table, updated: string | null, structureUpdated: string | null, start: string | null, end: string | null, values: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eurostat.api.observations.list",
+      "shortPath": "observations.list",
+      "description": "Decode filtered JSON-stat values into paged observations with dimension codes and status flags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "EN | FR | DE"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, string | string[]>"
+          },
+          {
+            "key": "geoLevel",
+            "optional": true,
+            "type": "aggregate | country | nuts1 | nuts2 | nuts3 | city"
+          },
+          {
+            "key": "sinceTimePeriod",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "untilTimePeriod",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastTimePeriod",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "nextOffset",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ coordinates: Record<string, string>, value: number, status: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eurostat.api.structures.get",
+      "shortPath": "structures.get",
+      "description": "List dimensions and attributes of a data structure, including code list IDs and versions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "EN | FR | DE"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dimensions",
+            "optional": false,
+            "type": "{ id: string, role: Dimension | TimeDimension | Attribute, position?: number, codelist?: string, version?: string }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

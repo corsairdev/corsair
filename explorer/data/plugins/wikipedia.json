@@ -1,0 +1,1908 @@
+{
+  "id": "wikipedia",
+  "displayName": "Wikipedia",
+  "description": "Search Wikipedia, inspect articles and revisions, edit pages and sections, move pages and manage your watchlist.",
+  "npmPackageName": "@corsair-dev/wikipedia",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 38,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Wikimedia OAuth 2 access token",
+        "needed_for": "account verification and editing or watching pages"
+      }
+    },
+    "check": {
+      "op": "account.me"
+    }
+  },
+  "api": [
+    {
+      "path": "wikipedia.api.account.me",
+      "shortPath": "account.me",
+      "description": "Verify the authenticated Wikimedia account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.activity.changes",
+      "shortPath": "activity.changes",
+      "description": "Inspect recent edits, new pages and log events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ recentchanges: { timestamp: string, ns: number, title: string, type: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.activity.logs",
+      "shortPath": "activity.logs",
+      "description": "Inspect recent public page log entries, optionally for one title.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ logevents: { timestamp: string, type?: string, action?: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.categories.info",
+      "shortPath": "categories.info",
+      "description": "Read page, subcategory and file counts in a category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Use the canonical Category: namespace prefix in any edition."
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, categoryinfo?: { size: number, pages: number, files: number, subcats: number } } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.categories.members",
+      "shortPath": "categories.members",
+      "description": "Browse pages, files or subcategories in a category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Use the canonical Category: namespace prefix in any edition."
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "page | subcat | file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ categorymembers: { ns: number, title: string, pageid: number }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.editing.addSection",
+      "shortPath": "editing.addSection",
+      "description": "Add a titled section to an existing page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "baserevid",
+            "optional": false,
+            "type": "number",
+            "description": "Revision read before editing. The edit fails if it no longer matches."
+          },
+          {
+            "key": "heading",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "edit",
+            "optional": false,
+            "type": "{ result: Success, pageid: number, title: string, oldrevid?: number, newrevid?: number, nochange?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.editing.append",
+      "shortPath": "editing.append",
+      "description": "Append text to an existing page at a known revision.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "baserevid",
+            "optional": false,
+            "type": "number",
+            "description": "Revision read before editing. The edit fails if it no longer matches."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "edit",
+            "optional": false,
+            "type": "{ result: Success, pageid: number, title: string, oldrevid?: number, newrevid?: number, nochange?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.editing.create",
+      "shortPath": "editing.create",
+      "description": "Create a new page only if the title is unused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "edit",
+            "optional": false,
+            "type": "{ result: Success, pageid: number, title: string, oldrevid?: number, newrevid?: number, nochange?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.editing.move",
+      "shortPath": "editing.move",
+      "description": "Rename a page, leaving the default redirect.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reason",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "move",
+            "optional": false,
+            "type": "{ from: string, to: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.editing.prepend",
+      "shortPath": "editing.prepend",
+      "description": "Prepend text to an existing page at a known revision.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "baserevid",
+            "optional": false,
+            "type": "number",
+            "description": "Revision read before editing. The edit fails if it no longer matches."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "edit",
+            "optional": false,
+            "type": "{ result: Success, pageid: number, title: string, oldrevid?: number, newrevid?: number, nochange?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.editing.replace",
+      "shortPath": "editing.replace",
+      "description": "Replace the text of an existing page at a known revision.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "baserevid",
+            "optional": false,
+            "type": "number",
+            "description": "Revision read before editing. The edit fails if it no longer matches."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "edit",
+            "optional": false,
+            "type": "{ result: Success, pageid: number, title: string, oldrevid?: number, newrevid?: number, nochange?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.editing.replaceSection",
+      "shortPath": "editing.replaceSection",
+      "description": "Replace a numbered section of an existing page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "baserevid",
+            "optional": false,
+            "type": "number",
+            "description": "Revision read before editing. The edit fails if it no longer matches."
+          },
+          {
+            "key": "section",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "edit",
+            "optional": false,
+            "type": "{ result: Success, pageid: number, title: string, oldrevid?: number, newrevid?: number, nochange?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.editing.undo",
+      "shortPath": "editing.undo",
+      "description": "Undo a revision on an existing page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "baserevid",
+            "optional": false,
+            "type": "number",
+            "description": "Revision read before editing. The edit fails if it no longer matches."
+          },
+          {
+            "key": "revision",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "edit",
+            "optional": false,
+            "type": "{ result: Success, pageid: number, title: string, oldrevid?: number, newrevid?: number, nochange?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.backlinks",
+      "shortPath": "pages.backlinks",
+      "description": "Find pages linking to an article.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ backlinks: { ns: number, title: string, pageid: number }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.categories",
+      "shortPath": "pages.categories",
+      "description": "List categories attached to a page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, categories?: { ns: number, title: string }[] } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.coordinates",
+      "shortPath": "pages.coordinates",
+      "description": "Get the primary geographic coordinates of an article.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, coordinates?: { lat: number, lon: number, globe: string }[] } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.extract",
+      "shortPath": "pages.extract",
+      "description": "Read an article as plain text with an optional character limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "characters",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, extract: string } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.fileHistory",
+      "shortPath": "pages.fileHistory",
+      "description": "Read file versions, dimensions, MIME type and description links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, imageinfo?: { timestamp: string, url: string, size: number, mime: string }[] } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.images",
+      "shortPath": "pages.images",
+      "description": "List files embedded on a page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, images?: { ns: number, title: string }[] } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.info",
+      "shortPath": "pages.info",
+      "description": "Read canonical URLs, protection, timestamps and the current revision.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, lastrevid: number, fullurl: string, touched: string, protection?: { type: string, level: string }[] } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.languages",
+      "shortPath": "pages.languages",
+      "description": "Find the same article on other Wikipedia editions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, langlinks?: { lang: string, title: string, url: string }[] } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.links",
+      "shortPath": "pages.links",
+      "description": "List outgoing wiki links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, links?: { ns: number, title: string }[] } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.list",
+      "shortPath": "pages.list",
+      "description": "Browse article titles in a namespace with an optional prefix.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ allpages: { ns: number, title: string, pageid: number }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.properties",
+      "shortPath": "pages.properties",
+      "description": "Read article properties including the linked Wikidata entity identifier.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, pageprops?: Record<string, string> } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.random",
+      "shortPath": "pages.random",
+      "description": "Sample random pages within a namespace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ random: { ns: number, title: string, id: number }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.redirects",
+      "shortPath": "pages.redirects",
+      "description": "Find redirect pages which point at an article.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, redirects?: { ns: number, title: string }[] } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.references",
+      "shortPath": "pages.references",
+      "description": "List external links without opening them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, extlinks?: { url: string }[] } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.revisions",
+      "shortPath": "pages.revisions",
+      "description": "Page through revision history, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, revisions?: { revid: number, parentid: number, timestamp: string, size?: number, comment?: string }[] } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.sections",
+      "shortPath": "pages.sections",
+      "description": "Read section numbers, anchors and headings. Headings may contain HTML.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parse",
+            "optional": false,
+            "type": "{ title: string, revid: number, sections: { line: string, level: string, index: string, anchor: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.source",
+      "shortPath": "pages.source",
+      "description": "Get the current wikitext for a whole article or a numbered section.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "section",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parse",
+            "optional": false,
+            "type": "{ title: string, wikitext: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.summary",
+      "shortPath": "pages.summary",
+      "description": "Read the plain text lead, short description and page image.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, extract: string, description?: string, thumbnail?: { source: string, width: number, height: number } } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.pages.templates",
+      "shortPath": "pages.templates",
+      "description": "List templates included on a page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ pages: ({ ns: number, title: string, pageid?: number, missing?: boolean, invalid?: boolean, templates?: { ns: number, title: string }[] } | { ns: number, title: string, pageid?: number, missing: true, invalid?: boolean } | { title: string, invalid: true, ns?: number, invalidreason?: string })[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.search.fullText",
+      "shortPath": "search.fullText",
+      "description": "Find matching Wikipedia pages. Snippets may contain HTML.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "text | title | nearmatch"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ search: { ns: number, title: string, pageid: number, snippet?: string, size?: number }[], searchinfo?: { totalhits?: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.search.nearby",
+      "shortPath": "search.nearby",
+      "description": "Find articles near a latitude and longitude. Radius is in metres.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "radius",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ geosearch: { ns: number, title: string, pageid: number, lat: number, lon: number, dist: number }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.search.prefix",
+      "shortPath": "search.prefix",
+      "description": "Find titles beginning with a phrase in a namespace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The entire continue object from the previous response, with the same filters."
+          },
+          {
+            "key": "prefix",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ prefixsearch: { ns: number, title: string, pageid: number }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.site.info",
+      "shortPath": "site.info",
+      "description": "Get edition metadata, namespace names and article counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "continue",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          },
+          {
+            "key": "batchcomplete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ general: { sitename: string, lang: string }, statistics: { pages: number, articles: number }, namespaces: Record<string, { id: number, name: string }> }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.watchlist.unwatch",
+      "shortPath": "watchlist.unwatch",
+      "description": "Remove a page from your watchlist.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "watch",
+            "optional": false,
+            "type": "{ title: string, ns: number, watched?: boolean, unwatched?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wikipedia.api.watchlist.watch",
+      "shortPath": "watchlist.watch",
+      "description": "Add a page to your watchlist.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string",
+            "description": "Wikipedia edition, such as en or zh-min-nan. Defaults to en."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "watch",
+            "optional": false,
+            "type": "{ title: string, ns: number, watched?: boolean, unwatched?: boolean }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

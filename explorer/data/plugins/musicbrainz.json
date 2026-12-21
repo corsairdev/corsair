@@ -1,0 +1,2311 @@
+{
+  "id": "musicbrainz",
+  "displayName": "MusicBrainz",
+  "description": "Search music metadata, match recordings and works, browse credits and manage your collections, ratings and tag votes.",
+  "npmPackageName": "@corsair-dev/musicbrainz",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 61,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "MusicBrainz OAuth 2 access token",
+        "needed_for": "account verification and private collections or submissions"
+      }
+    },
+    "check": {
+      "op": "account.me"
+    }
+  },
+  "api": [
+    {
+      "path": "musicbrainz.api.account.me",
+      "shortPath": "account.me",
+      "description": "Verify the connected MusicBrainz editor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ sub: string, profile?: string, metabrainz_user_id?: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.annotations.search",
+      "shortPath": "annotations.search",
+      "description": "Search annotations with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, annotations: { entity: string, name: string, type: string, text: string, score?: number | string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.areas.browse",
+      "shortPath": "areas.browse",
+      "description": "Browse areas linked to a single related entity. Choose its type in by and its ID in mbid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "by",
+            "optional": false,
+            "type": "collection"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ area-count: number | string, area-offset: number | string, areas: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, iso-3166-1-codes?: string[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.areas.get",
+      "shortPath": "areas.get",
+      "description": "Look up a area by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, iso-3166-1-codes?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.areas.search",
+      "shortPath": "areas.search",
+      "description": "Search areas with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, areas: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, iso-3166-1-codes?: string[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.artists.browse",
+      "shortPath": "artists.browse",
+      "description": "Browse artists linked to a single related entity. Choose its type in by and its ID in mbid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "by",
+            "optional": false,
+            "type": "area | collection | recording | release | release-group | work"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | ratings | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ artist-count: number | string, artist-offset: number | string, artists: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, country?: string | null, gender?: string | null, area?: { id: string, name?: string, title?: string } | null, recordings?: { id: string, name?: string, title?: string }[] | null, releases?: { id: string, name?: string, title?: string }[] | null, release-groups?: { id: string, name?: string, title?: string }[] | null, works?: { id: string, name?: string, title?: string }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.artists.get",
+      "shortPath": "artists.get",
+      "description": "Look up a artist by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | artist-credits | discids | genres | isrcs | media | ratings | recordings | release-groups | releases | tags | various-artists | works | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "(album | single | ep | broadcast | other | audio drama | audiobook | compilation | demo | dj-mix | field recording | interview | live | mixtape/street | remix | soundtrack | spokenword)[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(official | promotion | bootleg | pseudo-release | withdrawn | cancelled)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, country?: string | null, gender?: string | null, area?: { id: string, name?: string, title?: string } | null, recordings?: { id: string, name?: string, title?: string }[] | null, releases?: { id: string, name?: string, title?: string }[] | null, release-groups?: { id: string, name?: string, title?: string }[] | null, works?: { id: string, name?: string, title?: string }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.artists.search",
+      "shortPath": "artists.search",
+      "description": "Search artists with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, artists: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, country?: string | null, gender?: string | null, area?: { id: string, name?: string, title?: string } | null, recordings?: { id: string, name?: string, title?: string }[] | null, releases?: { id: string, name?: string, title?: string }[] | null, release-groups?: { id: string, name?: string, title?: string }[] | null, works?: { id: string, name?: string, title?: string }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.cdStubs.search",
+      "shortPath": "cdStubs.search",
+      "description": "Search cdstubs with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, cdstubs: { id: string, title: string, artist?: string | null, barcode?: string | null, score?: number | string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.codes.disc",
+      "shortPath": "codes.disc",
+      "description": "Match a MusicBrainz disc ID to releases. Exclude user-submitted CD stubs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "discId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(annotation | artist-credits | collections | discids | genres | isrcs | labels | media | recording-level-rels | recordings | release-group-level-rels | release-groups | tags | work-level-rels | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, sectors?: number | string, releases: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, artist-credit?: { name?: string, joinphrase?: string, artist: { id: string, name: string, sort-name?: string | null } }[] | null, first-release-date?: string | null, status?: string | null, barcode?: string | null, date?: string | null, country?: string | null, media?: { format?: string | null, position?: number | string, title?: string | null, track-count?: number | string, tracks?: { id: string, number: string, position: number | string, length?: number | string | null, title?: string | null, recording?: { id: string, name?: string, title?: string } | null }[] | null, discs?: { id: string, sectors?: number | string }[] | null }[] | null, release-group?: { id: string, name?: string, title?: string } | null, label-info?: { label?: { id: string, name?: string, title?: string } | null, catalog-number?: string | null }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.codes.isrc",
+      "shortPath": "codes.isrc",
+      "description": "Find recordings by International Standard Recording Code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "isrc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(annotation | artist-credits | discids | genres | isrcs | media | ratings | release-groups | releases | tags | work-level-rels | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ isrc: string, recordings: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, artist-credit?: { name?: string, joinphrase?: string, artist: { id: string, name: string, sort-name?: string | null } }[] | null, first-release-date?: string | null, length?: number | string | null, video?: boolean | null, isrcs?: (string | { id: string })[] | null, releases?: { id: string, name?: string, title?: string }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.codes.iswc",
+      "shortPath": "codes.iswc",
+      "description": "Find works by International Standard Musical Work Code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "iswc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | ratings | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ work-count: number | string, work-offset: number | string, works: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, iswcs?: string[] | null, languages?: string[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.collections.add",
+      "shortPath": "collections.add",
+      "description": "Add up to 400 entities to an existing collection.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "area | artist | event | genre | instrument | label | place | recording | release | release-group | series | work"
+          },
+          {
+            "key": "mbids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ message: OK }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.collections.browse",
+      "shortPath": "collections.browse",
+      "description": "Browse collections linked to a single related entity. Choose its type in by and its ID in mbid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "by",
+            "optional": false,
+            "type": "area | artist | event | label | place | recording | release | release-group | work"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ collection-count: number | string, collection-offset: number | string, collections: { id: string, name: string, editor: string, entity-type?: string, type?: string | null, release-count?: number | string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.collections.byEditor",
+      "shortPath": "collections.byEditor",
+      "description": "Find a MusicBrainz editor’s public collections.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "editor",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ collection-count: number | string, collection-offset: number | string, collections: { id: string, name: string, editor: string, entity-type?: string, type?: string | null, release-count?: number | string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.collections.forEntity",
+      "shortPath": "collections.forEntity",
+      "description": "Find collections containing an entity, including accessible private collections.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "area | artist | event | genre | instrument | label | place | recording | release | release-group | series | work"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ collection-count: number | string, collection-offset: number | string, collections: { id: string, name: string, editor: string, entity-type?: string, type?: string | null, release-count?: number | string, area-count?: number | string, artist-count?: number | string, event-count?: number | string, genre-count?: number | string, instrument-count?: number | string, label-count?: number | string, place-count?: number | string, recording-count?: number | string, release-group-count?: number | string, series-count?: number | string, work-count?: number | string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.collections.get",
+      "shortPath": "collections.get",
+      "description": "Look up a collection by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, name: string, editor: string, entity-type?: string, type?: string | null, release-count?: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.collections.getPrivate",
+      "shortPath": "collections.getPrivate",
+      "description": "Look up a collection with the connected editor’s access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, name: string, editor: string, entity-type?: string, type?: string | null, release-count?: number | string, area-count?: number | string, artist-count?: number | string, event-count?: number | string, genre-count?: number | string, instrument-count?: number | string, label-count?: number | string, place-count?: number | string, recording-count?: number | string, release-group-count?: number | string, series-count?: number | string, work-count?: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.collections.listEntries",
+      "shortPath": "collections.listEntries",
+      "description": "Browse the members of an accessible collection by its entity type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "area | artist | event | genre | instrument | label | place | recording | release | release-group | series | work"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, name: string, editor: string, entity-type?: string, type?: string | null, release-count?: number | string, area-count?: number | string, artist-count?: number | string, event-count?: number | string, genre-count?: number | string, instrument-count?: number | string, label-count?: number | string, place-count?: number | string, recording-count?: number | string, release-group-count?: number | string, series-count?: number | string, work-count?: number | string, areas?: { id: string, name: string }[], artists?: { id: string, name: string }[], events?: { id: string, name: string }[], genres?: { id: string, name: string }[], instruments?: { id: string, name: string }[], labels?: { id: string, name: string }[], places?: { id: string, name: string }[], recordings?: { id: string, title: string }[], releases?: { id: string, title: string }[], release-groups?: { id: string, title: string }[], series?: { id: string, name: string }[], works?: { id: string, title: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.collections.listMine",
+      "shortPath": "collections.listMine",
+      "description": "List the connected editor’s collections including private collections and collaborations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "editor",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ collection-count: number | string, collection-offset: number | string, collections: { id: string, name: string, editor: string, entity-type?: string, type?: string | null, release-count?: number | string, area-count?: number | string, artist-count?: number | string, event-count?: number | string, genre-count?: number | string, instrument-count?: number | string, label-count?: number | string, place-count?: number | string, recording-count?: number | string, release-group-count?: number | string, series-count?: number | string, work-count?: number | string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.collections.remove",
+      "shortPath": "collections.remove",
+      "description": "Remove up to 400 entities from an existing collection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "area | artist | event | genre | instrument | label | place | recording | release | release-group | series | work"
+          },
+          {
+            "key": "mbids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ message: OK }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.events.browse",
+      "shortPath": "events.browse",
+      "description": "Browse events linked to a single related entity. Choose its type in by and its ID in mbid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "by",
+            "optional": false,
+            "type": "area | artist | collection | event | place"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | ratings | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ event-count: number | string, event-offset: number | string, events: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, cancelled?: boolean | null, time?: string | null, setlist?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.events.get",
+      "shortPath": "events.get",
+      "description": "Look up a event by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | ratings | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, cancelled?: boolean | null, time?: string | null, setlist?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.events.search",
+      "shortPath": "events.search",
+      "description": "Search events with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, events: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, cancelled?: boolean | null, time?: string | null, setlist?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.genres.get",
+      "shortPath": "genres.get",
+      "description": "Look up a genre by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(annotation | genres | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.genres.list",
+      "shortPath": "genres.list",
+      "description": "List genres alphabetically by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ genre-count: number | string, genre-offset: number | string, genres: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.instruments.browse",
+      "shortPath": "instruments.browse",
+      "description": "Browse instruments linked to a single related entity. Choose its type in by and its ID in mbid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "by",
+            "optional": false,
+            "type": "collection"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | ratings | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ instrument-count: number | string, instrument-offset: number | string, instruments: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, description?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.instruments.get",
+      "shortPath": "instruments.get",
+      "description": "Look up a instrument by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | ratings | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, description?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.instruments.search",
+      "shortPath": "instruments.search",
+      "description": "Search instruments with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, instruments: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, description?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.labels.browse",
+      "shortPath": "labels.browse",
+      "description": "Browse labels linked to a single related entity. Choose its type in by and its ID in mbid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "by",
+            "optional": false,
+            "type": "area | collection | release"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | ratings | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ label-count: number | string, label-offset: number | string, labels: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, label-code?: number | string | null, area?: { id: string, name?: string, title?: string } | null, country?: string | null, releases?: { id: string, name?: string, title?: string }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.labels.get",
+      "shortPath": "labels.get",
+      "description": "Look up a label by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | artist-credits | discids | genres | media | ratings | releases | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "(album | single | ep | broadcast | other | audio drama | audiobook | compilation | demo | dj-mix | field recording | interview | live | mixtape/street | remix | soundtrack | spokenword)[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(official | promotion | bootleg | pseudo-release | withdrawn | cancelled)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, label-code?: number | string | null, area?: { id: string, name?: string, title?: string } | null, country?: string | null, releases?: { id: string, name?: string, title?: string }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.labels.search",
+      "shortPath": "labels.search",
+      "description": "Search labels with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, labels: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, label-code?: number | string | null, area?: { id: string, name?: string, title?: string } | null, country?: string | null, releases?: { id: string, name?: string, title?: string }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.places.browse",
+      "shortPath": "places.browse",
+      "description": "Browse places linked to a single related entity. Choose its type in by and its ID in mbid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "by",
+            "optional": false,
+            "type": "area | collection"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ place-count: number | string, place-offset: number | string, places: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, area?: { id: string, name?: string, title?: string } | null, address?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.places.get",
+      "shortPath": "places.get",
+      "description": "Look up a place by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, area?: { id: string, name?: string, title?: string } | null, address?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.places.search",
+      "shortPath": "places.search",
+      "description": "Search places with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, places: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null, area?: { id: string, name?: string, title?: string } | null, address?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.ratings.clear",
+      "shortPath": "ratings.clear",
+      "description": "Remove the editor’s rating from an entity.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "artist | event | label | place | recording | release-group | work"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "client",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ message: OK }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.ratings.get",
+      "shortPath": "ratings.get",
+      "description": "Read the connected editor’s rating for an entity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "artist | event | label | place | recording | release-group | work"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ user-rating: { value: number | string | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.ratings.set",
+      "shortPath": "ratings.set",
+      "description": "Set an editor rating from 1 to 100.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "artist | event | label | place | recording | release-group | work"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "client",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rating",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ message: OK }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.recordings.browse",
+      "shortPath": "recordings.browse",
+      "description": "Browse recordings linked to a single related entity. Choose its type in by and its ID in mbid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "by",
+            "optional": false,
+            "type": "artist | collection | release | work"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(annotation | artist-credits | genres | isrcs | ratings | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ recording-count: number | string, recording-offset: number | string, recordings: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, artist-credit?: { name?: string, joinphrase?: string, artist: { id: string, name: string, sort-name?: string | null } }[] | null, first-release-date?: string | null, length?: number | string | null, video?: boolean | null, isrcs?: (string | { id: string })[] | null, releases?: { id: string, name?: string, title?: string }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.recordings.get",
+      "shortPath": "recordings.get",
+      "description": "Look up a recording by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(annotation | artist-credits | discids | genres | isrcs | media | ratings | release-groups | releases | tags | work-level-rels | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "(album | single | ep | broadcast | other | audio drama | audiobook | compilation | demo | dj-mix | field recording | interview | live | mixtape/street | remix | soundtrack | spokenword)[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(official | promotion | bootleg | pseudo-release | withdrawn | cancelled)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, artist-credit?: { name?: string, joinphrase?: string, artist: { id: string, name: string, sort-name?: string | null } }[] | null, first-release-date?: string | null, length?: number | string | null, video?: boolean | null, isrcs?: (string | { id: string })[] | null, releases?: { id: string, name?: string, title?: string }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.recordings.search",
+      "shortPath": "recordings.search",
+      "description": "Search recordings with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, recordings: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, artist-credit?: { name?: string, joinphrase?: string, artist: { id: string, name: string, sort-name?: string | null } }[] | null, first-release-date?: string | null, length?: number | string | null, video?: boolean | null, isrcs?: (string | { id: string })[] | null, releases?: { id: string, name?: string, title?: string }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.releaseGroups.browse",
+      "shortPath": "releaseGroups.browse",
+      "description": "Browse release groups linked to a single related entity. Choose its type in by and its ID in mbid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "by",
+            "optional": false,
+            "type": "artist | collection | release"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(annotation | artist-credits | genres | ratings | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "(album | single | ep | broadcast | other | audio drama | audiobook | compilation | demo | dj-mix | field recording | interview | live | mixtape/street | remix | soundtrack | spokenword)[]"
+          },
+          {
+            "key": "release-group-status",
+            "optional": true,
+            "type": "website-default | all"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ release-group-count: number | string, release-group-offset: number | string, release-groups: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, artist-credit?: { name?: string, joinphrase?: string, artist: { id: string, name: string, sort-name?: string | null } }[] | null, first-release-date?: string | null, primary-type?: string | null, secondary-types?: string[] | null, releases?: { id: string, name?: string, title?: string }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.releaseGroups.get",
+      "shortPath": "releaseGroups.get",
+      "description": "Look up a release group by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(annotation | artist-credits | discids | genres | media | ratings | releases | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "(album | single | ep | broadcast | other | audio drama | audiobook | compilation | demo | dj-mix | field recording | interview | live | mixtape/street | remix | soundtrack | spokenword)[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(official | promotion | bootleg | pseudo-release | withdrawn | cancelled)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, artist-credit?: { name?: string, joinphrase?: string, artist: { id: string, name: string, sort-name?: string | null } }[] | null, first-release-date?: string | null, primary-type?: string | null, secondary-types?: string[] | null, releases?: { id: string, name?: string, title?: string }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.releaseGroups.search",
+      "shortPath": "releaseGroups.search",
+      "description": "Search release groups with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, release-groups: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, artist-credit?: { name?: string, joinphrase?: string, artist: { id: string, name: string, sort-name?: string | null } }[] | null, first-release-date?: string | null, primary-type?: string | null, secondary-types?: string[] | null, releases?: { id: string, name?: string, title?: string }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.releases.browse",
+      "shortPath": "releases.browse",
+      "description": "Browse releases linked to a single related entity. Choose its type in by and its ID in mbid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "by",
+            "optional": false,
+            "type": "area | artist | collection | label | track | track_artist | recording | release-group"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(annotation | artist-credits | discids | genres | isrcs | labels | media | recordings | release-groups | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "(album | single | ep | broadcast | other | audio drama | audiobook | compilation | demo | dj-mix | field recording | interview | live | mixtape/street | remix | soundtrack | spokenword)[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(official | promotion | bootleg | pseudo-release | withdrawn | cancelled)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ release-count: number | string, release-offset: number | string, releases: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, artist-credit?: { name?: string, joinphrase?: string, artist: { id: string, name: string, sort-name?: string | null } }[] | null, first-release-date?: string | null, status?: string | null, barcode?: string | null, date?: string | null, country?: string | null, media?: { format?: string | null, position?: number | string, title?: string | null, track-count?: number | string, tracks?: { id: string, number: string, position: number | string, length?: number | string | null, title?: string | null, recording?: { id: string, name?: string, title?: string } | null }[] | null, discs?: { id: string, sectors?: number | string }[] | null }[] | null, release-group?: { id: string, name?: string, title?: string } | null, label-info?: { label?: { id: string, name?: string, title?: string } | null, catalog-number?: string | null }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.releases.get",
+      "shortPath": "releases.get",
+      "description": "Look up a release by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(annotation | artist-credits | collections | discids | genres | isrcs | labels | media | recording-level-rels | recordings | release-group-level-rels | release-groups | tags | work-level-rels | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, artist-credit?: { name?: string, joinphrase?: string, artist: { id: string, name: string, sort-name?: string | null } }[] | null, first-release-date?: string | null, status?: string | null, barcode?: string | null, date?: string | null, country?: string | null, media?: { format?: string | null, position?: number | string, title?: string | null, track-count?: number | string, tracks?: { id: string, number: string, position: number | string, length?: number | string | null, title?: string | null, recording?: { id: string, name?: string, title?: string } | null }[] | null, discs?: { id: string, sectors?: number | string }[] | null }[] | null, release-group?: { id: string, name?: string, title?: string } | null, label-info?: { label?: { id: string, name?: string, title?: string } | null, catalog-number?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.releases.search",
+      "shortPath": "releases.search",
+      "description": "Search releases with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, releases: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, artist-credit?: { name?: string, joinphrase?: string, artist: { id: string, name: string, sort-name?: string | null } }[] | null, first-release-date?: string | null, status?: string | null, barcode?: string | null, date?: string | null, country?: string | null, media?: { format?: string | null, position?: number | string, title?: string | null, track-count?: number | string, tracks?: { id: string, number: string, position: number | string, length?: number | string | null, title?: string | null, recording?: { id: string, name?: string, title?: string } | null }[] | null, discs?: { id: string, sectors?: number | string }[] | null }[] | null, release-group?: { id: string, name?: string, title?: string } | null, label-info?: { label?: { id: string, name?: string, title?: string } | null, catalog-number?: string | null }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.series.browse",
+      "shortPath": "series.browse",
+      "description": "Browse series linked to a single related entity. Choose its type in by and its ID in mbid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "by",
+            "optional": false,
+            "type": "collection"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ series-count: number | string, series-offset: number | string, series: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.series.get",
+      "shortPath": "series.get",
+      "description": "Look up a series by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.series.search",
+      "shortPath": "series.search",
+      "description": "Search series with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, series: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, name: string, sort-name?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.tags.get",
+      "shortPath": "tags.get",
+      "description": "Read the editor’s tag names for an entity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "area | artist | event | instrument | label | place | recording | release | release-group | series | work"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ user-tags: { name: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.tags.search",
+      "shortPath": "tags.search",
+      "description": "Search tags with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, tags: { name: string, score?: number | string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.tags.vote",
+      "shortPath": "tags.vote",
+      "description": "Upvote or downvote specific tags without replacing other votes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "area | artist | event | instrument | label | place | recording | release | release-group | series | work"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "client",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "votes",
+            "optional": false,
+            "type": "{ name: string, vote: upvote | downvote }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ message: OK }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.tags.withdraw",
+      "shortPath": "tags.withdraw",
+      "description": "Withdraw the editor’s votes for specific tags.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "area | artist | event | instrument | label | place | recording | release | release-group | series | work"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "client",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ message: OK }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.urls.byResource",
+      "shortPath": "urls.byResource",
+      "description": "Look up a public HTTP or HTTPS URL as a MusicBrainz entity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, resource: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.urls.get",
+      "shortPath": "urls.get",
+      "description": "Look up a url by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, resource: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.urls.lookupMany",
+      "shortPath": "urls.lookupMany",
+      "description": "Resolve multiple resource URLs. Unknown URLs are omitted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ url-count: number | string, url-offset: number | string, urls: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, resource: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.urls.search",
+      "shortPath": "urls.search",
+      "description": "Search urls with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, urls: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, resource: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.works.browse",
+      "shortPath": "works.browse",
+      "description": "Browse works linked to a single related entity. Choose its type in by and its ID in mbid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "by",
+            "optional": false,
+            "type": "artist | collection"
+          },
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | ratings | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ work-count: number | string, work-offset: number | string, works: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, iswcs?: string[] | null, languages?: string[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.works.get",
+      "shortPath": "works.get",
+      "description": "Look up a work by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "(aliases | annotation | genres | ratings | tags | area-rels | artist-rels | event-rels | genre-rels | instrument-rels | label-rels | place-rels | recording-rels | release-rels | release-group-rels | series-rels | url-rels | work-rels)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, iswcs?: string[] | null, languages?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "musicbrainz.api.works.search",
+      "shortPath": "works.search",
+      "description": "Search works with a text or fielded Lucene query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created?: string, count: number | string, offset: number | string, works: { id: string, score?: number | string, disambiguation?: string | null, type?: string | null, type-id?: string | null, annotation?: string | null, aliases?: { name: string, locale?: string | null }[] | null, tags?: { name: string, count?: number | string }[] | null, genres?: { id: string, name: string, count?: number | string }[] | null, rating?: { value: number | string | null, votes-count?: number | string } | null, relations?: { type: string, target-type?: string | null, direction?: string, attributes?: string[], artist?: { id: string, name?: string, title?: string } | null, recording?: { id: string, name?: string, title?: string } | null, work?: { id: string, name?: string, title?: string } | null, url?: { id: string, resource: string } | null }[] | null, life-span?: { begin?: string | null, end?: string | null, ended?: boolean | null } | null, title: string, iswcs?: string[] | null, languages?: string[] | null }[] }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

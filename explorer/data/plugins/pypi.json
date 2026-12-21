@@ -1,0 +1,504 @@
+{
+  "id": "pypi",
+  "displayName": "PyPI",
+  "description": "Read Python package metadata, versions, wheels, source archives and provenance from PyPI. Check for index changes, track releases via RSS and inspect registry storage statistics.",
+  "npmPackageName": "@corsair-dev/pypi",
+  "authTypes": [],
+  "counts": {
+    "api": 11,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "publicdata",
+  "auth": [],
+  "api": [
+    {
+      "path": "pypi.api.feeds.latestReleases",
+      "shortPath": "feeds.latestReleases",
+      "description": "Read the RSS feed of recent releases across PyPI.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ title: string, link: string, pubDate: string, description?: string | null, guid?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pypi.api.feeds.newProjects",
+      "shortPath": "feeds.newProjects",
+      "description": "Read the RSS feed of newly created PyPI projects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ title: string, link: string, pubDate: string, description?: string | null, guid?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pypi.api.feeds.projectReleases",
+      "shortPath": "feeds.projectReleases",
+      "description": "Read recent releases for a single project from its PyPI RSS feed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string",
+            "description": "A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ title: string, link: string, pubDate: string, description?: string | null, guid?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pypi.api.files.get",
+      "shortPath": "files.get",
+      "description": "Find one distribution by exact filename in the Simple index. Returns metadata without downloading the file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string",
+            "description": "A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen."
+          },
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string",
+            "description": "Exact filename returned by files.list or releases.get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hashes",
+            "optional": false,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "requires-python",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "core-metadata",
+            "optional": true,
+            "type": "boolean | Record<string, string> | null"
+          },
+          {
+            "key": "data-dist-info-metadata",
+            "optional": true,
+            "type": "boolean | Record<string, string> | null"
+          },
+          {
+            "key": "upload-time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "provenance",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "yanked",
+            "optional": true,
+            "type": "boolean | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pypi.api.files.list",
+      "shortPath": "files.list",
+      "description": "List distribution metadata and hashes across releases. Filter by wheel or source archive and optionally exclude yanked files before paging.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string",
+            "description": "A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset within the filtered project index."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum items to return, default 100."
+          },
+          {
+            "key": "includeYanked",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include files withdrawn by the publisher. Defaults to true."
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "wheel | source"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ api-version: string, _last-serial?: number }"
+          },
+          {
+            "key": "project-status",
+            "optional": true,
+            "type": "{ status: string, reason?: string | null } | null"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ filename: string, url: string, hashes: Record<string, string>, size?: number | null, requires-python?: string | null, core-metadata?: boolean | Record<string, string> | null, data-dist-info-metadata?: boolean | Record<string, string> | null, upload-time?: string | null, provenance?: string | null, yanked?: boolean | string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "nextOffset",
+            "optional": false,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pypi.api.index.check",
+      "shortPath": "index.check",
+      "description": "Check a single project or the global Simple index for changes using a header-only request. Pass the previous ETag to detect changes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string",
+            "description": "Omit for a header-only check of the global index."
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string",
+            "description": "Quoted ETag returned by the previous check of this same index."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modified",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "etag",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "serial",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pypi.api.integrity.getProvenance",
+      "shortPath": "integrity.getProvenance",
+      "description": "Read the publisher and attestation bundles for one distribution that has provenance. Fetching an attestation does not verify it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string",
+            "description": "A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen."
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string",
+            "description": "A specific release version from releases.list."
+          },
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string",
+            "description": "Exact filename returned by files.list or releases.get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "attestation_bundles",
+            "optional": false,
+            "type": "{ publisher: { kind: string, repository?: string | null, workflow?: string | null, environment?: string | null, claims?: Record<string, any> | null }, attestations: { version: number, envelope: { signature: string, statement: string }, verification_material: { certificate: string, transparency_entries: Record<string, any>[] } }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pypi.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get a PyPI project’s latest release metadata, README, dependencies, links, ownership and distribution files.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string",
+            "description": "A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ name: string, version: string, summary?: string | null, description?: string | null, description_content_type?: string | null, keywords?: string | null, license?: string | null, license_expression?: string | null, license_files?: string[] | null, classifiers?: string[] | null, dynamic?: string[] | null, platform?: string | null, project_urls?: Record<string, string> | null, home_page?: string | null, package_url?: string | null, project_url?: string | null, release_url?: string | null, requires_dist?: string[] | null, requires_python?: string | null, provides_extra?: string[] | null, yanked?: boolean | null, yanked_reason?: string | null }"
+          },
+          {
+            "key": "urls",
+            "optional": false,
+            "type": "{ filename: string, url: string, packagetype: string, digests: Record<string, string>, size: number, python_version?: string | null, requires_python?: string | null, upload_time?: string | null, upload_time_iso_8601?: string | null, core-metadata?: boolean | Record<string, string> | null, yanked?: boolean | null, yanked_reason?: string | null }[]"
+          },
+          {
+            "key": "last_serial",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ownership",
+            "optional": true,
+            "type": "{ organization?: string | null, roles?: { role: string, user: string }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pypi.api.releases.get",
+      "shortPath": "releases.get",
+      "description": "Inspect one Python release by version, including file digests, dependencies and yanked status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string",
+            "description": "A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen."
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string",
+            "description": "A specific release version from releases.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ name: string, version: string, summary?: string | null, description?: string | null, description_content_type?: string | null, keywords?: string | null, license?: string | null, license_expression?: string | null, license_files?: string[] | null, classifiers?: string[] | null, dynamic?: string[] | null, platform?: string | null, project_urls?: Record<string, string> | null, home_page?: string | null, package_url?: string | null, project_url?: string | null, release_url?: string | null, requires_dist?: string[] | null, requires_python?: string | null, provides_extra?: string[] | null, yanked?: boolean | null, yanked_reason?: string | null }"
+          },
+          {
+            "key": "urls",
+            "optional": false,
+            "type": "{ filename: string, url: string, packagetype: string, digests: Record<string, string>, size: number, python_version?: string | null, requires_python?: string | null, upload_time?: string | null, upload_time_iso_8601?: string | null, core-metadata?: boolean | Record<string, string> | null, yanked?: boolean | null, yanked_reason?: string | null }[]"
+          },
+          {
+            "key": "last_serial",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ownership",
+            "optional": true,
+            "type": "{ organization?: string | null, roles?: { role: string, user: string }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pypi.api.releases.list",
+      "shortPath": "releases.list",
+      "description": "Page through the versions published for a project in PyPI Simple index order. Use nextOffset for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string",
+            "description": "A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset within the filtered project index."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum items to return, default 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ api-version: string, _last-serial?: number }"
+          },
+          {
+            "key": "project-status",
+            "optional": true,
+            "type": "{ status: string, reason?: string | null } | null"
+          },
+          {
+            "key": "versions",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "nextOffset",
+            "optional": false,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pypi.api.stats.get",
+      "shortPath": "stats.get",
+      "description": "Get PyPI storage use and the largest projects by size in bytes. These are storage figures, not download counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_packages_size",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "top_packages",
+            "optional": false,
+            "type": "Record<string, { size: number }>"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
