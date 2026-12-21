@@ -1,4 +1,5 @@
 import type { CorsairInternalConfig } from '../core';
+import { upsertAccount } from '../core/account-lookup';
 import {
 	encryptConfig,
 	encryptDEK,
@@ -148,6 +149,96 @@ describe('disconnect with revoke', () => {
 			url,
 			body: String((init as RequestInit).body),
 		}));
+
+	describe('next to a row of another app on the same sign-in', () => {
+		const removeDrive = async () => {
+			await seedAccount(env.db, 'googledrive', 'drive', {
+				account_ref: 'perm-123',
+				account_label: 'ana@example.com',
+				refresh_token: 'rt-drive',
+			});
+			const out = await disconnectConnection(internalFor(env.db), {
+				plugin: 'googledrive',
+				tenantId: 't1',
+				revoke: true,
+			});
+			return out.revoke;
+		};
+		const setGmailRow = (patch: {
+			dek?: string | null;
+			config?: string;
+			updated_at?: Date;
+		}) =>
+			env.db
+				.updateTable('corsair_accounts')
+				.set(patch)
+				.where('id', '=', 'gmail')
+				.execute();
+		const A_MINUTE_AGO = new Date(Date.now() - 60_000);
+		const ended = { revoked: 1, shared: 0, failed: 0, noToken: 0 };
+		const kept = { revoked: 0, shared: 1, failed: 0, noToken: 0 };
+
+		// What calling an app with no account leaves behind, e.g. Gmail just after it was removed.
+		test('an empty row is nobody, so the sign-in ends', async () => {
+			await seedAccount(env.db, 'gmail', 'gmail', {});
+			await setGmailRow({ updated_at: A_MINUTE_AGO });
+			expect(await removeDrive()).toEqual(ended);
+			expect(sent()).toEqual([{ url: REVOKE, body: 'token=rt-drive' }]);
+			expect(await remaining(env.db)).toEqual(['gmail']);
+		});
+
+		test('an empty row with no key yet is nobody either', async () => {
+			await seedAccount(env.db, 'gmail', 'gmail', {});
+			await setGmailRow({ dek: null, updated_at: A_MINUTE_AGO });
+			expect(await removeDrive()).toEqual(ended);
+		});
+
+		// A connect that names no account commits its row, then saves the tokens.
+		test('an empty row added just now may be a connect, so it stays', async () => {
+			await seedAccount(env.db, 'gmail', 'gmail', {});
+			expect(await removeDrive()).toEqual(kept);
+			expect(sent()).toEqual([]);
+		});
+
+		test('so may an old empty row a connect has just taken', async () => {
+			await seedAccount(env.db, 'gmail', 'gmail', {});
+			await setGmailRow({ updated_at: A_MINUTE_AGO });
+			await upsertAccount({
+				database: { db: env.db },
+				kek: KEK,
+				integrationName: 'gmail',
+				tenantId: 't1',
+				allowMany: false,
+			});
+			expect(await removeDrive()).toEqual(kept);
+		});
+
+		test('a row with a token and no name could be anyone, so it stays', async () => {
+			await seedAccount(env.db, 'gmail', 'gmail', { refresh_token: 'rt-?' });
+			await setGmailRow({ updated_at: A_MINUTE_AGO });
+			expect(await removeDrive()).toEqual(kept);
+			expect(sent()).toEqual([]);
+		});
+
+		test('a row it cannot open stays', async () => {
+			await seedAccount(env.db, 'gmail', 'gmail', { refresh_token: 'rt-?' });
+			await setGmailRow({
+				dek: await encryptDEK(generateDEK(), `${KEK}-other`),
+				updated_at: A_MINUTE_AGO,
+			});
+			expect(await removeDrive()).toEqual(kept);
+		});
+
+		test('a row stored before sealing stays', async () => {
+			await seedAccount(env.db, 'gmail', 'gmail', {});
+			await setGmailRow({
+				dek: null,
+				config: '{"refresh_token":"rt-plain"}',
+				updated_at: A_MINUTE_AGO,
+			});
+			expect(await removeDrive()).toEqual(kept);
+		});
+	});
 
 	test('revokes the refresh token of a login no other account uses', async () => {
 		await seedAccount(env.db, 'gmail', 'g1', {
