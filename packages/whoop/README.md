@@ -28,7 +28,7 @@ pnpm add @corsair-dev/whoop
 
 ## Auth
 
-Auth: OAuth 2.0. Corsair prompts your tenant for credentials on first use.
+Auth: OAuth 2.0 or Managed OAuth (default OAuth 2.0). Set `authType` on the plugin factory to pick one. With Managed OAuth, Corsair Hub holds the WHOOP app and refreshes tokens.
 
 ## Webhooks
 
