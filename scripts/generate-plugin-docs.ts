@@ -417,24 +417,14 @@ function readPackageMeta(packageDir: string): {
 	}
 }
 
-/**
- * Reads `PickAuth<'a' | 'b'>` (and similar) from the plugin entry source — same types authors use in `*PluginOptions`.
- */
-function inferAuthTypesFromPluginSource(source: string): string[] {
-	const re = /PickAuth<\s*([^>]+)\s*>/g;
+// Match the catalog's longest declared PickAuth union, ignoring examples in comments.
+function longestAuthUnion(unions: string[][]): string[] {
 	let best: string[] = [];
-	let m: RegExpExecArray | null;
-	while ((m = re.exec(source)) !== null) {
-		const inner = m[1]!.replace(/\s+/g, ' ').trim();
-		const types = inner
-			.split('|')
-			.map((s) => s.trim().replace(/['"]/g, ''))
-			.filter((s): s is (typeof KNOWN_AUTH_TYPES)[number] =>
-				(KNOWN_AUTH_TYPES as readonly string[]).includes(s),
-			);
-		if (types.length > best.length) {
-			best = types;
-		}
+	for (const offered of unions) {
+		const types = offered.filter((s) =>
+			(KNOWN_AUTH_TYPES as readonly string[]).includes(s),
+		);
+		if (types.length > best.length) best = types;
 	}
 	return best;
 }
@@ -2598,7 +2588,10 @@ export async function generatePluginDocsForEntry(
 		titleFromPackageDir(packageDir) ??
 		humanizePluginId(pluginId);
 	const entrySource = readFileSync(entryPath, 'utf8');
-	const authTypes = inferAuthTypesFromPluginSource(entrySource);
+	const { offeredAuthTypes, connectProblems } = await import(
+		'./plugin-connect.ts'
+	);
+	const authTypes = longestAuthUnion(offeredAuthTypes(entrySource));
 	const defaultAuthType = inferDefaultAuthTypeFromSource(entrySource);
 	const pkgMeta = readPackageMeta(packageDir);
 	const frontmatterDescription =
@@ -2628,7 +2621,6 @@ export async function generatePluginDocsForEntry(
 	// Reject the same malformed or unsupported credentials as the catalog,
 	// including literal-only factories with no PickAuth type in their source.
 	if (docsConfig.connect !== undefined) {
-		const { connectProblems } = await import('./plugin-connect.ts');
 		const { BASE_AUTH_FIELDS } = await import(
 			'../packages/corsair/core/auth/types.ts'
 		);

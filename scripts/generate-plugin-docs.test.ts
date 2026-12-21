@@ -319,3 +319,36 @@ test('invalid Connect credentials fail before the generator touches existing pag
 		(await generatePluginDocsForEntry(root, entry, { skipMain: false })).ok,
 	);
 });
+
+test('Connect uses the declared bot token even when comments show longer PickAuth examples', async (t) => {
+	const root = mkdtempSync(join(tmpdir(), 'bot-setup-'));
+	t.after(() => rmSync(root, { recursive: true, force: true }));
+	const pkg = join(root, 'packages', 'demo');
+	mkdirSync(pkg, { recursive: true });
+	const entry = join(pkg, 'index.mts');
+	writeFileSync(
+		entry,
+		`
+  const pattern = 'https://*.example.org/*';
+  /** Example: PickAuth<'api_key' | 'oauth_2'> */
+  type PickAuth<T> = T;
+  type Options = { authType?: PickAuth<'bot_token'> }; // PickAuth<'api_key' | 'managed'>
+  export function demo(){return {id:'demo',options:{authType:'bot_token'},schema:{version:'1.0.0',entities:{}},endpoints:{},webhooks:{}}}
+ `,
+	);
+	const yaml = join(pkg, 'plugin-docs.yaml');
+	const overview = join(root, 'docs', 'plugins', 'demo', 'overview.mdx');
+	for (const skipMain of [false, true]) {
+		writeFileSync(yaml, 'connect:\n  fields: {bot_token: {}}\n');
+		const result = await generatePluginDocsForEntry(root, entry, { skipMain });
+		assert.deepEqual(result, { ok: true, pluginId: 'demo' });
+		const text = readFileSync(overview, 'utf8');
+		assert.match(text, /Supply `bot_token`/);
+		assert.doesNotMatch(text, /api_key|oauth_2/);
+		writeFileSync(yaml, 'connect:\n  fields: {api_key: {}}\n');
+		const invalid = await generatePluginDocsForEntry(root, entry, { skipMain });
+		assert.ok(!invalid.ok);
+		assert.match(invalid.error, /connect\.fields\.api_key/);
+		assert.equal(readFileSync(overview, 'utf8'), text);
+	}
+});
