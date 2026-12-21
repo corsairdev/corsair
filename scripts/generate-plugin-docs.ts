@@ -2501,10 +2501,22 @@ export async function generatePluginDocsForEntry(
 		humanizePluginId(pluginId);
 	const entrySource = readFileSync(entryPath, 'utf8');
 	const authTypes = inferAuthTypesFromPluginSource(entrySource);
-	// Some factories select their only method directly, without a PickAuth union.
-	const selected = plugin.options?.authType;
-	if (!authTypes.length && selected) authTypes.push(selected);
 	const defaultAuthType = inferDefaultAuthTypeFromSource(entrySource);
+	// A literal method rules out public access, but does not describe the
+	// credentials required for setup. Keep it out of the generated auth tabs.
+	const selected = plugin.options?.authType ?? defaultAuthType;
+	let category: string | undefined;
+	try {
+		category = catalogCategory(
+			docsConfig,
+			!authTypes.length && selected ? [selected] : authTypes,
+			readPluginCategories(root),
+			pluginId,
+		);
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		return { ok: false, error: `Invalid plugin-docs.yaml: ${reason}` };
+	}
 	const pkgMeta = readPackageMeta(packageDir);
 	const frontmatterDescription =
 		docsConfig.description?.trim() ??
@@ -2530,17 +2542,6 @@ export async function generatePluginDocsForEntry(
 			| Record<string, { input?: unknown } | undefined>
 			| undefined,
 	);
-	let category: string | undefined;
-	try {
-		category = catalogCategory(
-			docsConfig,
-			authTypes,
-			readPluginCategories(root),
-			pluginId,
-		);
-	} catch (error) {
-		configErrors.push(error instanceof Error ? error.message : String(error));
-	}
 	if (configErrors.length > 0) {
 		return {
 			ok: false,

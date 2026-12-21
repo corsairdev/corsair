@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { catalogCategory } from './plugin-category.ts';
@@ -98,36 +99,39 @@ it('checks map fallbacks and leaves unverifiable legacy entries out of the publi
 });
 
 it('invalid public settings return a per-plugin error before touching existing pages', async (t) => {
-	const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } =
-		await import('node:fs');
-	const { tmpdir } = await import('node:os');
-	const { join } = await import('node:path');
-	const { pathToFileURL } = await import('node:url');
 	const { generatePluginDocsForEntry } = await import(
 		'./generate-plugin-docs.ts'
 	);
-	const root = mkdtempSync(join(tmpdir(), 'public-docs-'));
-	t.after(() => rmSync(root, { recursive: true, force: true }));
-	const dir = join(root, 'packages', 'fooddatacentral');
-	const out = join(root, 'docs', 'plugins', 'fooddatacentral');
-	mkdirSync(dir, { recursive: true });
-	mkdirSync(out, { recursive: true });
-	const entry = join(dir, 'index.mjs');
-	const source = pathToFileURL(
-		join(import.meta.dirname, '../packages/fooddatacentral/index.ts'),
-	).href;
-	writeFileSync(
+	const root = fs.mkdtempSync(path.join(tmpdir(), 'public-docs-'));
+	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+	const dir = path.join(root, 'packages', 'example');
+	const out = path.join(root, 'docs', 'plugins', 'example');
+	fs.mkdirSync(dir, { recursive: true });
+	fs.mkdirSync(out, { recursive: true });
+	const entry = path.join(dir, 'index.mjs');
+	// Native Node runs this suite with type stripping and no workspace loader.
+	// The factory selects a literal method without a PickAuth declaration.
+	fs.writeFileSync(
 		entry,
-		'export {fooddatacentral} from ' + JSON.stringify(source),
+		"export function example() { return { id: 'example', options: { authType: 'api_key' } }; }",
 	);
-	writeFileSync(join(dir, 'plugin-docs.yaml'), 'credentialFree: true\n');
-	writeFileSync(join(out, 'api-endpoints.mdx'), 'legacy');
-	writeFileSync(join(out, 'overview.mdx'), 'original');
+	fs.writeFileSync(
+		path.join(dir, 'plugin-docs.yaml'),
+		'credentialFree: true\n',
+	);
+	fs.writeFileSync(path.join(out, 'api-endpoints.mdx'), 'legacy');
+	fs.writeFileSync(path.join(out, 'overview.mdx'), 'original');
 	const result = await generatePluginDocsForEntry(root, entry, {
 		skipMain: false,
 	});
 	assert.ok(!result.ok);
 	assert.match(result.error, /Public Data APIs cannot declare/);
-	assert.equal(readFileSync(join(out, 'api-endpoints.mdx'), 'utf8'), 'legacy');
-	assert.equal(readFileSync(join(out, 'overview.mdx'), 'utf8'), 'original');
+	assert.equal(
+		fs.readFileSync(path.join(out, 'api-endpoints.mdx'), 'utf8'),
+		'legacy',
+	);
+	assert.equal(
+		fs.readFileSync(path.join(out, 'overview.mdx'), 'utf8'),
+		'original',
+	);
 });
