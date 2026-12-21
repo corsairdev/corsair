@@ -2080,6 +2080,12 @@ export function buildWebhooksMdx(
 		pluginId === 'jira' || pluginId === 'jiraservicemanagement'
 			? `, { plugin: '${pluginId}' }`
 			: '';
+	const handlerPath = route ? 'api/webhook/' + pluginId : 'api/webhook';
+	const routingNote = route
+		? `Use a dedicated endpoint for ${title}. Set its subscription URL to \`/${handlerPath}\` on your server. Jira and Jira Service Management can send the same issue events, so give each its own URL and select the plugin from the route.
+
+Keep an existing shared endpoint on \`processWebhook(corsair, headers, body, query)\` so Corsair can dispatch deliveries to all configured plugins.\n\n`
+		: '';
 	const entries = data.webhooks
 		.map((wh) => {
 			const shortPath = wh.path.replace(`${pluginId}.webhooks.`, '');
@@ -2198,13 +2204,13 @@ ${map}
 
 ## HTTP handler setup
 
-\`\`\`ts app/api/webhook/route.ts
+${routingNote}\`\`\`ts app/${handlerPath}/route.ts
 import { processWebhook } from "corsair";
 import { corsair } from "@/server/corsair";
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // With multiTenancy, give each tenant its own URL (/${handlerPath}?tenantId=acme):
     // the query says whose account, secret and hooks handle the delivery.
     const query = Object.fromEntries(new URL(request.url).searchParams);
     // The raw text, not request.json(): signatures are checked over the exact bytes sent.
@@ -2619,6 +2625,32 @@ export async function generatePluginDocsForEntry(
 			| Record<string, { input?: unknown } | undefined>
 			| undefined,
 	);
+	// Reject the same malformed or unsupported credentials as the catalog,
+	// including literal-only factories with no PickAuth type in their source.
+	if (docsConfig.connect !== undefined) {
+		const { connectProblems } = await import('./plugin-connect.ts');
+		const { BASE_AUTH_FIELDS } = await import(
+			'../packages/corsair/core/auth/types.ts'
+		);
+		const selectedMethod = plugin.options?.authType ?? defaultAuthType;
+		const keyMethods = ['api_key', 'bot_token'] as const;
+		const auth = keyMethods
+			.filter((method) =>
+				authTypes.length
+					? authTypes.includes(method)
+					: selectedMethod === method,
+			)
+			.map((method) => ({
+				authType: method,
+				accountFields: [
+					...BASE_AUTH_FIELDS[method].account,
+					...(plugin.authConfig?.[method]?.account ?? []),
+				],
+			}));
+		configErrors.push(
+			...connectProblems(docsConfig.connect, { auth, api: docData.api }),
+		);
+	}
 	const outDir = join(docsRoot(root), pluginId);
 	const hasGetCredentials = pluginMdxExists(outDir, 'get-credentials');
 	// --skip-main still updates API pages, so check setup before any file changes.

@@ -100,6 +100,8 @@ test('only Iterable maps a processing failure to a retryable 503', () => {
 			],
 		}).index;
 		assert.ok(page.includes('result.response.statusCode ?? 400'));
+		assert.ok(page.includes('app/api/webhook/route.ts'));
+		assert.ok(page.includes('processWebhook(corsair, headers, body, query);'));
 		assert.equal(
 			page.includes('status === 500 ? 503 : status'),
 			pluginId === 'iterable',
@@ -243,6 +245,13 @@ test('Jira handlers select the intended receiver without bypassing verification'
 					"' })",
 			),
 		);
+		assert.ok(page.includes('app/api/webhook/' + pluginId + '/route.ts'));
+		assert.ok(page.includes('/api/webhook/' + pluginId + '?tenantId=acme'));
+		assert.match(page, /dedicated/i);
+		assert.match(
+			page,
+			/shared.*processWebhook\(corsair, headers, body, query\)/i,
+		);
 		assert.doesNotMatch(page, /hubVerified/);
 	}
 });
@@ -266,4 +275,47 @@ test('setup excludes optional primary keys, including when there is an alternati
 		/Supply `client_id`, `client_secret`\./,
 	);
 	assert.doesNotMatch(render({ api_key: { optional: true } }), /Supply /);
+});
+
+test('invalid Connect credentials fail before the generator touches existing pages', async (t) => {
+	const root = mkdtempSync(join(tmpdir(), 'connect-setup-'));
+	t.after(() => rmSync(root, { recursive: true, force: true }));
+	const pkg = join(root, 'packages', 'demo');
+	const out = join(root, 'docs', 'plugins', 'demo');
+	mkdirSync(pkg, { recursive: true });
+	mkdirSync(out, { recursive: true });
+	const entry = join(pkg, 'index.mjs');
+	writeFileSync(
+		entry,
+		"export function demo(){return {id:'demo',options:{authType:'api_key'},authConfig:{api_key:{account:['client_id','client_secret']}},schema:{version:'1.0.0',entities:{}},endpoints:{},webhooks:{}}}",
+	);
+	const overview = join(out, 'overview.mdx');
+	writeFileSync(overview, 'original');
+	for (const [settings, pattern] of [
+		['instead_of_key: client_id', /connect\.instead_of_key/],
+		['instead_of_key: [missing]', /connect\.instead_of_key/],
+		[
+			'fields: {api_key: {required: true, optional: true}}',
+			/connect\.fields\.api_key/,
+		],
+		['fields: {unknown: {required: true}}', /connect\.fields\.unknown/],
+	] as const) {
+		writeFileSync(
+			join(pkg, 'plugin-docs.yaml'),
+			'connect:\n  ' + settings + '\n',
+		);
+		const result = await generatePluginDocsForEntry(root, entry, {
+			skipMain: false,
+		});
+		assert.ok(!result.ok, settings);
+		assert.match(result.error, pattern);
+		assert.equal(readFileSync(overview, 'utf8'), 'original');
+	}
+	writeFileSync(
+		join(pkg, 'plugin-docs.yaml'),
+		'connect:\n  instead_of_key: [client_id, client_secret]\n',
+	);
+	assert.ok(
+		(await generatePluginDocsForEntry(root, entry, { skipMain: false })).ok,
+	);
 });
