@@ -114,6 +114,28 @@ function couldBeSame(a: Login, b: Login): boolean {
 	return a.plugin !== b.plugin;
 }
 
+/** A connect that names no account saves its tokens moments after its row. */
+const CONNECT_SETTLE_MS = 10_000;
+
+/**
+ * A row nobody signed in to. Calling an app that has no account creates one
+ * holding nothing (tenant-provision.ts), also right after a disconnect. One
+ * touched just now may be a connect about to save its tokens, so it doesn't
+ * count yet. Read from the stored config: `unseal` answers `{}` for an
+ * unsealed row too.
+ */
+const neverSignedIn = (row: {
+	config: AccountConfig;
+	updatedAt: Date | string;
+}): boolean => {
+	const raw =
+		typeof row.config === 'string' ? JSON.parse(row.config) : row.config;
+	return (
+		Object.keys(raw ?? {}).length === 0 &&
+		Date.now() - new Date(row.updatedAt).getTime() > CONNECT_SETTLE_MS
+	);
+};
+
 /** null: the row could not be decrypted, so whether it holds a token is unknown. */
 async function unseal(
 	row: { config: AccountConfig; dek?: string | null },
@@ -136,7 +158,7 @@ async function unseal(
 /**
  * Whether any account left in the tenant, under a plugin with the same
  * revocation endpoint, could be signed in as `login`: one that is, or one whose
- * login is unknown (it could be any). Read right before each revoke, so a
+ * login is unknown (it could be any). An empty row is nobody's. Read right before each revoke, so a
  * connect that landed after the delete is seen. The tenant's accounts only:
  * they are few, each costs a decrypt, and a caller whose tenants (or projects)
  * can share one login checks those before asking, as Corsair Hub does.
@@ -163,12 +185,14 @@ async function anotherCouldBe(
 		.select([
 			'corsair_accounts.config as config',
 			'corsair_accounts.dek as dek',
+			'corsair_accounts.updated_at as updatedAt',
 			'corsair_integrations.name as plugin',
 		])
 		.where('corsair_integrations.name', 'in', names)
 		.where('corsair_accounts.tenant_id', '=', tenantId)
 		.execute();
 	for (const row of rows) {
+		if (neverSignedIn(row)) continue;
 		const sealed = await unseal(row, kek);
 		if (!sealed) return true;
 		const other = {

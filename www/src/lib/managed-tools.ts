@@ -142,6 +142,23 @@ export const MANAGED_TOOLS: ManagedTool[] = [
 	},
 ];
 
+/**
+ * Corsair's own tools on the same credits, for the text agents read (index.md and the pricing page). The homepage
+ * cards don't show them yet. Corsair Phone joins when it is switched on in Hub.
+ */
+export const CORSAIR_TOOLS = [
+	{
+		name: 'Corsair People',
+		does: "look up a person or a company, find a work email, list a company's employees",
+		cost: '2 credits a record found, and a lookup that finds nobody is free',
+	},
+	{
+		name: 'Corsair Social',
+		does: 'read creators and posts on TikTok, Instagram, YouTube, X, Threads, Bluesky and Twitch',
+		cost: 'from 2 credits a call',
+	},
+] as const;
+
 /** "$0.01" for 10 credits, "$0.001" for 1: cents, and a third decimal only when it isn't zero. */
 export function creditsInUsd(credits: number): string {
 	return `$${(credits / CREDITS_PER_USD).toFixed(3).replace(/0$/, '')}`;

@@ -1,0 +1,643 @@
+---
+title: "Contentful API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Contentful API reference for Webhooks: 5 `contentful.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Contentful API reference](/plugins/contentful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Subscribe an HTTPS receiver to selected content changes. Enable space signing before subscribing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.webhooks.create({
+	spaceId: 'demo',
+	body: {
+		name: 'Publish events',
+		url: 'https://example.org/hooks/contentful',
+		active: true,
+		topics: ['Entry.publish'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: (
+    {
+      equals: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        string
+      ]
+    } | {
+      in: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        string[]
+      ]
+    } | {
+      regexp: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        {
+          pattern: string
+        }
+      ]
+    } | {
+      not: {
+        equals: [
+          {
+            doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+          },
+          string
+        ]
+      } | {
+        in: [
+          {
+            doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+          },
+          string[]
+        ]
+      } | {
+        regexp: [
+          {
+            doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+          },
+          {
+            pattern: string
+          }
+        ]
+      }
+    }
+  )[],
+  name: string,
+  url: string,
+  topics: (Entry.create | Entry.save | Entry.publish | Entry.unpublish | Entry.delete | Entry.auto_save | Entry.archive | Entry.unarchive | Asset.create | Asset.save | Asset.publish | Asset.unpublish | Asset.delete | Asset.auto_save | Asset.archive | Asset.unarchive | ContentType.create | ContentType.save | ContentType.publish | ContentType.unpublish | ContentType.delete)[],
+  active: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[] \| null` | No | — |
+| `sys` | `object` | Yes | — |
+| `active` | `boolean` | Yes | — |
+| `name` | `string` | Yes | — |
+| `topics` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    equals: [
+      {
+        doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+      },
+      string
+    ]
+  } | {
+    in: [
+      {
+        doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+      },
+      string[]
+    ]
+  } | {
+    regexp: [
+      {
+        doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+      },
+      {
+        pattern: string
+      }
+    ]
+  } | {
+    not: {
+      equals: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        string
+      ]
+    } | {
+      in: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        string[]
+      ]
+    } | {
+      regexp: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        {
+          pattern: string
+        }
+      ]
+    }
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: WebhookDefinition,
+  version?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Remove a subscription from this space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.webhooks.delete({ spaceId: 'demo', webhookId: 'sample', version: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Read webhook topics and activation state.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentful.api.webhooks.get({ spaceId: 'demo', webhookId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[] \| null` | No | — |
+| `sys` | `object` | Yes | — |
+| `active` | `boolean` | Yes | — |
+| `name` | `string` | Yes | — |
+| `topics` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    equals: [
+      {
+        doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+      },
+      string
+    ]
+  } | {
+    in: [
+      {
+        doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+      },
+      string[]
+    ]
+  } | {
+    regexp: [
+      {
+        doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+      },
+      {
+        pattern: string
+      }
+    ]
+  } | {
+    not: {
+      equals: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        string
+      ]
+    } | {
+      in: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        string[]
+      ]
+    } | {
+      regexp: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        {
+          pattern: string
+        }
+      ]
+    }
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: WebhookDefinition,
+  version?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List subscriptions without credentials or destination URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentful.api.webhooks.list({ spaceId: 'demo', limit: 10, skip: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `skip` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `limit` | `number \| string` | Yes | — |
+| `skip` | `number \| string` | Yes | — |
+| `total` | `number \| string` | Yes | — |
+| `includes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  filters?: (
+    {
+      equals: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        string
+      ]
+    } | {
+      in: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        string[]
+      ]
+    } | {
+      regexp: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        {
+          pattern: string
+        }
+      ]
+    } | {
+      not: {
+        equals: [
+          {
+            doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+          },
+          string
+        ]
+      } | {
+        in: [
+          {
+            doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+          },
+          string[]
+        ]
+      } | {
+        regexp: [
+          {
+            doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+          },
+          {
+            pattern: string
+          }
+        ]
+      }
+    }
+  )[] | null,
+  sys: {
+    id: string,
+    type: WebhookDefinition,
+    version?: number | string | null
+  },
+  active: boolean,
+  name: string,
+  topics: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="includes full type">
+
+```text
+{
+  Entry?: {
+    sys: {
+      id: string,
+      type: Entry,
+      version?: number | string | null,
+      updatedAt?: string | null,
+      publishedVersion?: number | string | null
+    },
+    fields: Record<string, any>
+  }[],
+  Asset?: {
+    sys: {
+      id: string,
+      type: Asset,
+      version?: number | string | null,
+      updatedAt?: string | null,
+      publishedVersion?: number | string | null
+    },
+    fields: Record<string, any>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`webhooks.replace`
+
+Replace a subscription and its filters with the supplied configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.webhooks.replace({
+	spaceId: 'demo',
+	webhookId: 'sample',
+	body: {
+		name: 'Publish events',
+		url: 'https://example.org/hooks/contentful',
+		active: true,
+		topics: ['Entry.publish'],
+		filters: [{
+			equals: [{ doc: 'sys.environment.sys.id' }, 'master'],
+		}],
+	},
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `version` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: (
+    {
+      equals: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        string
+      ]
+    } | {
+      in: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        string[]
+      ]
+    } | {
+      regexp: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        {
+          pattern: string
+        }
+      ]
+    } | {
+      not: {
+        equals: [
+          {
+            doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+          },
+          string
+        ]
+      } | {
+        in: [
+          {
+            doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+          },
+          string[]
+        ]
+      } | {
+        regexp: [
+          {
+            doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+          },
+          {
+            pattern: string
+          }
+        ]
+      }
+    }
+  )[],
+  name: string,
+  url: string,
+  topics: (Entry.create | Entry.save | Entry.publish | Entry.unpublish | Entry.delete | Entry.auto_save | Entry.archive | Entry.unarchive | Asset.create | Asset.save | Asset.publish | Asset.unpublish | Asset.delete | Asset.auto_save | Asset.archive | Asset.unarchive | ContentType.create | ContentType.save | ContentType.publish | ContentType.unpublish | ContentType.delete)[],
+  active: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[] \| null` | No | — |
+| `sys` | `object` | Yes | — |
+| `active` | `boolean` | Yes | — |
+| `name` | `string` | Yes | — |
+| `topics` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    equals: [
+      {
+        doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+      },
+      string
+    ]
+  } | {
+    in: [
+      {
+        doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+      },
+      string[]
+    ]
+  } | {
+    regexp: [
+      {
+        doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+      },
+      {
+        pattern: string
+      }
+    ]
+  } | {
+    not: {
+      equals: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        string
+      ]
+    } | {
+      in: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        string[]
+      ]
+    } | {
+      regexp: [
+        {
+          doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id
+        },
+        {
+          pattern: string
+        }
+      ]
+    }
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: WebhookDefinition,
+  version?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
