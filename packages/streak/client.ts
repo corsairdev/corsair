@@ -50,6 +50,8 @@ async function read(response: Response) {
 
 // Request schemas validate each operation before serialization. Only named
 // path tokens are substituted. Remaining inputs are query fields or the body.
+// The transport cannot know which response schema applies. Keep the result
+// unknown until the endpoint selected by the caller validates it.
 export async function send(
 	key: string,
 	route: Route,
@@ -57,7 +59,8 @@ export async function send(
 ): Promise<unknown> {
 	const { method, path, riskLevel } = route;
 	const headers: Record<string, string> = {
-		Accept: 'application/json',
+		Accept:
+			path === '/v1/boxes/{boxKey}/md' ? 'text/markdown' : 'application/json',
 		'User-Agent': 'Corsair SDK (https://corsair.dev)',
 	};
 	const used = new Set<string>();
@@ -71,12 +74,12 @@ export async function send(
 	if (url.origin !== new URL(origin).origin || url.href.includes('{'))
 		throw new Error('Invalid Streak destination');
 	for (const [field, val] of Object.entries(args)) {
-		if (used.has(field) || val === undefined || field === 'body') continue;
+		if (used.has(field) || val == null || field === 'body') continue;
 		const items = Array.isArray(val) ? val : [val];
 		for (const item of items)
 			url.searchParams.append(field, String(scalar.parse(item)));
 	}
-	const payload: unknown = Reflect.get(args, 'body');
+	const payload = 'body' in args ? args.body : undefined;
 	let body: string | undefined;
 	if (payload !== undefined) {
 		headers['Content-Type'] = 'application/json';
@@ -133,6 +136,7 @@ export async function send(
 		}
 		try {
 			const text = await read(response);
+			if (headers.Accept === 'text/markdown') return text;
 			if (!text.trim()) return { status: response.status };
 			// JSON is untrusted until validated by the operation's response schema.
 			const result: unknown = JSON.parse(text);

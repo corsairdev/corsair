@@ -13,6 +13,7 @@ type Fixture = {
 	status: number;
 	risk: string;
 	query: Record<string, string | number | string[]>;
+	// One table covers unrelated responses. Each endpoint parses its own fixture.
 	reply: unknown;
 };
 const cases: Fixture[] = require('./wire.json');
@@ -24,14 +25,17 @@ const wire = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => wire.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => wire.mockRestore());
-// Test fixtures span all methods, including deliberately invalid input and response data.
+// The operation name comes from JSON, so its result cannot be typed
+// until the matching endpoint validates the provider response.
 async function invoke(id: string, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing group');
+	// A dynamic group lookup may return a non-object.
 	const tree: unknown = Reflect.get(api, group);
 	if (!tree || typeof tree !== 'object')
 		throw new Error('Expected operation group');
+	// A fixture-supplied name is not guaranteed to select a callable member.
 	const method: unknown = Reflect.get(tree, action);
 	if (typeof method !== 'function') throw new Error('Missing operation');
 	return method(args);
@@ -57,7 +61,12 @@ it.each(cases)(
 		wire.mockResolvedValueOnce(
 			status === 204
 				? new Response(null, { status })
-				: Response.json(reply, { status }),
+				: op === 'boxes.getBoxMarkdown'
+					? new Response(String(reply), {
+							status,
+							headers: { 'Content-Type': 'text/markdown' },
+						})
+					: Response.json(reply, { status }),
 		);
 		const result = await invoke(op, args);
 		expect(result).toEqual(reply);
@@ -87,12 +96,14 @@ it.each(cases)(
 it('keeps provider failures and credentials out of errors and never retries an uncertain write', async () => {
 	const item = cases.find((x) => x.risk !== 'read')!;
 	wire.mockResolvedValueOnce(new Response(key, { status: 503 }));
-	const err: unknown = await invoke(item.op, item.args).catch(
-		(e: unknown) => e,
-	);
-	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 503 });
-	expect(JSON.stringify(err) + String(err)).not.toContain(key);
+	try {
+		await invoke(item.op, item.args);
+		throw new Error('Expected a provider error');
+	} catch (err) {
+		expect(err).toBeInstanceOf(ApiError);
+		expect(err).toMatchObject({ status: 503 });
+		expect(JSON.stringify(err) + String(err)).not.toContain(key);
+	}
 	expect(wire).toHaveBeenCalledTimes(1);
 });
 it('fails closed on malformed success and surfaces long rate limits', async () => {
@@ -142,4 +153,38 @@ it('rejects traversal and URL fragments before sending credentials', async () =>
 		await expect(api.boxes.getBox({ boxKey })).rejects.toThrow();
 	}
 	expect(wire).not.toHaveBeenCalled();
+});
+
+it('omits null filters and requests Markdown as plain text', async () => {
+	wire.mockResolvedValueOnce(Response.json({ results: [] }));
+	await api.boxes.listBoxes({ pipelineKey: '123', stageKey: null });
+	expect(
+		new URL(String(wire.mock.calls[0]?.[0])).searchParams.has('stageKey'),
+	).toBe(false);
+	wire.mockResolvedValueOnce(
+		new Response('# Box', { headers: { 'content-type': 'text/markdown' } }),
+	);
+	await expect(api.boxes.getBoxMarkdown({ boxKey: '123' })).resolves.toBe(
+		'# Box',
+	);
+	expect(new Headers(wire.mock.calls[1]?.[1]?.headers).get('Accept')).toBe(
+		'text/markdown',
+	);
+});
+it('keeps legacy person fields and the task sort cursor', () => {
+	const value = [{ email: 'person@example.org' }];
+	const input = { boxKey: 'box', fieldKey: 'field', body: { value } };
+	expect(endpointSchemas['boxes.updateField'].input.parse(input)).toEqual(
+		input,
+	);
+	expect(
+		endpointSchemas['boxes.getBoxField'].output.parse({ key: 'field', value }),
+	).toEqual({ key: 'field', value });
+	const task = cases.find((t) => t.op === 'tasks.getTask')!.reply;
+	if (!task || typeof task !== 'object')
+		throw new Error('Expected a task fixture');
+	const page = { results: [{ ...task, sortOrder: 'cursor-123' }] };
+	expect(endpointSchemas['tasks.getAssignedTasks'].output.parse(page)).toEqual(
+		page,
+	);
 });

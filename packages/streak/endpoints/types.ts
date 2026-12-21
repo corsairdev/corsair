@@ -30,6 +30,14 @@ const outputCALCULATIONSTATUS = z.enum([
 	'FAILURE_UNKNOWN_REASON',
 	'FAILURE_NOT_SUPPORTED_RETURN_VALUE',
 ]);
+// Streak's legacy PERSON fields store an array of user references.
+const personField = z.array(
+	z.object({
+		email: z.string().min(1),
+		userKey: z.string().optional(),
+		name: z.string().optional(),
+	}),
+);
 const outputBoxFormulaField = z.object({
 	calculationValue: z.json().optional(),
 	errorDetails: z.string().nullable().optional(),
@@ -144,6 +152,7 @@ const outputBox = z.object({
 			z.boolean(),
 			z.int(),
 			z.array(z.string()),
+			personField,
 			outputBoxFormulaField,
 		]),
 	),
@@ -182,6 +191,7 @@ const inputBoxUpdateBody = z.strictObject({
 				z.boolean(),
 				z.number(),
 				z.array(z.string()),
+				personField,
 				inputBoxFormulaInput,
 			]),
 		)
@@ -209,6 +219,7 @@ const outputBoxField = z.object({
 			z.boolean(),
 			z.int(),
 			z.array(z.string()),
+			personField,
 			outputBoxFormulaField,
 		])
 		.nullable()
@@ -222,6 +233,7 @@ const inputBoxFieldBatchUpdateBody = z.strictObject({
 			z.boolean(),
 			z.number(),
 			z.array(z.string()),
+			personField,
 			inputBoxFormulaInput,
 		])
 		.nullable()
@@ -234,6 +246,7 @@ const inputBoxFieldUpdateBody = z.strictObject({
 			z.boolean(),
 			z.number(),
 			z.array(z.string()),
+			personField,
 			inputBoxFormulaInput,
 		])
 		.nullable()
@@ -611,6 +624,7 @@ const inputBoxCreateBody = z.strictObject({
 				z.boolean(),
 				z.number(),
 				z.array(z.string()),
+				personField,
 				inputBoxFormulaInput,
 			]),
 		)
@@ -634,6 +648,7 @@ const inputBoxBatchUpdateBody = z.strictObject({
 				z.boolean(),
 				z.number(),
 				z.array(z.string()),
+				personField,
 				inputBoxFormulaInput,
 			]),
 		)
@@ -951,6 +966,7 @@ const outputTaskAction = z.object({
 	contact: outputContact,
 });
 const outputTask = z.object({
+	sortOrder: z.string().nullish(),
 	key: z.string(),
 	boxKey: z.string(),
 	pipelineKey: z.string(),
@@ -1962,7 +1978,7 @@ export const streakEndpointOutputSchemas = {
 	'boxes.updateFields': z.array(outputBoxField),
 	'boxes.getBoxField': outputBoxField,
 	'boxes.updateField': outputBoxField,
-	'boxes.getBoxMarkdown': z.record(z.string(), z.json()),
+	'boxes.getBoxMarkdown': z.string(),
 	'boxes.getRecentBoxes': outputBoxListResponse,
 	'boxes.getTrendingBoxes': outputTrendingBoxListResponse,
 	'boxes.getTimeline': outputBoxTimeline,
