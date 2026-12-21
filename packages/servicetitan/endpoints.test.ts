@@ -1224,6 +1224,31 @@ it('keeps typed postal and coordinate fields for customers and locations', () =>
 	}
 });
 
+it('returns typed invoice lines and keeps additional provider fields', async () => {
+	const invoice = {
+		id: 1,
+		customerAddress: { city: 'Seattle' },
+		items: [
+			{
+				skuId: '123',
+				quantity: '1.50',
+				generalLedgerAccount: { name: 'Parts' },
+				extra: true,
+			},
+		],
+	};
+	mock().mockResolvedValueOnce(
+		Response.json({ page: 1, pageSize: 1, hasMore: false, data: [invoice] }),
+	);
+	const { data } = await api.invoices.list({});
+	const line = data[0]?.items?.[0];
+	expect(data[0]?.customerAddress?.city).toBe('Seattle');
+	expect(line?.skuId).toBe('123');
+	expect(line?.quantity).toBe('1.50');
+	expect(line?.generalLedgerAccount?.name).toBe('Parts');
+	expect(line?.extra).toBe(true);
+});
+
 it('expires cached tokens even when the eviction timer has not run', async () => {
 	const { tokenCache } = await import('./client');
 	const acquire = tokenCache();
