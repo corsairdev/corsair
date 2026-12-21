@@ -664,6 +664,7 @@ export const BaseProviders = [
 	'graphhopper',
 	'gravityforms',
 	'greenhouse',
+	'greptile',
 	'greynoise',
 	'griptape',
 	'grist',
@@ -2302,6 +2303,7 @@ export const ProviderDisplayNames = {
 	graphhopper: 'GraphHopper',
 	gravityforms: 'Gravity Forms',
 	greenhouse: 'Greenhouse',
+	greptile: 'Greptile',
 	greynoise: 'GreyNoise',
 	griptape: 'Griptape',
 	grist: 'Grist',
@@ -3947,6 +3949,7 @@ export type AllProviders =
 	| 'graphhopper'
 	| 'gravityforms'
 	| 'greenhouse'
+	| 'greptile'
 	| 'greynoise'
 	| 'griptape'
 	| 'grist'
