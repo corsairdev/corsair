@@ -851,6 +851,7 @@ export const BaseProviders = [
 	'linode',
 	'linq',
 	'listclean',
+	'listenbrainz',
 	'listennotes',
 	'listmonk',
 	'litescrape',
@@ -2479,6 +2480,7 @@ export const ProviderDisplayNames = {
 	linode: 'Akamai Cloud Computing (Linode)',
 	linq: 'Linq',
 	listclean: 'Listclean',
+	listenbrainz: 'ListenBrainz',
 	listennotes: 'Listen Notes',
 	listmonk: 'Listmonk',
 	litescrape: 'LiteScrape',
@@ -4114,6 +4116,7 @@ export type AllProviders =
 	| 'linode'
 	| 'linq'
 	| 'listclean'
+	| 'listenbrainz'
 	| 'listennotes'
 	| 'listmonk'
 	| 'litescrape'
