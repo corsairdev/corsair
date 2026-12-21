@@ -1,0 +1,59 @@
+displayName: Namecheap
+domain: namecheap.com
+description: "Check domain availability, read registration and transfer status, renew domains, and update DNS hosts, nameservers and registrar locks."
+category: developer
+readmeAuthLine: "Enable API Access under Profile → Tools and copy the key."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key": {"required": true, "label": "Namecheap API key", "placeholder": "Enable API Access under Profile → Tools and copy the key"}, "api_user": {"required": true, "label": "Namecheap username", "placeholder": "Enter your Namecheap account username", "example": "exampleuser"}, "client_ip": {"required": true, "label": "Allowlisted IPv4 address", "placeholder": "Enter the public IPv4 address listed in API Access", "example": "192.0.2.1"}}
+  check: {"op": "users.getBalances", "args": {}}
+overviewNote: |
+  Enable API Access under Profile → Tools and copy the key. Allowlist the public IPv4 address of the machine making requests. Use your Namecheap username for API access. Connect checks your balance. Namecheap sends credentials as query parameters. Disable URL logging on any proxy. Use Page and PageSize on domain lists. Setting DNS hosts replaces every record, so read the zone and include all records you intend to keep.
+
+  See the [Namecheap API reference](https://github.com/namecheap/go-namecheap-sdk/blob/master/docs/namecheap-api-v2.md).
+examples:
+  read:
+    path: users.getBalances
+    title: "Get balances for users."
+    args: {}
+apiExamples:
+  domains.getList:
+    args: {"Page": 1, "PageSize": 20}
+  domains.check:
+    args: {"DomainList": "example.com"}
+  domains.getInfo:
+    args: {"DomainName": "example.com"}
+  domains.getTldList:
+    args: {}
+  domains.getRegistrarLock:
+    args: {"DomainName": "example.com"}
+  domains.setRegistrarLock:
+    args: {"DomainName": "example.com", "LockAction": "LOCK"}
+  domains.renew:
+    args: {"DomainName": "example.com", "Years": 1}
+  dns.getEmailForwarding:
+    args: {"DomainName": "example.com"}
+  dns.getList:
+    args: {"SLD": "example", "TLD": "com"}
+  dns.getHosts:
+    args: {"SLD": "example", "TLD": "com"}
+  dns.setDefault:
+    args: {"SLD": "example", "TLD": "com"}
+  dns.setCustom:
+    args: {"SLD": "example", "TLD": "com", "Nameservers": "ns1.example.com,ns2.example.com"}
+  dns.setHosts:
+    args: {"SLD": "example", "TLD": "com", "records": [{"HostName": "www", "RecordType": "A", "Address": "192.0.2.2"}]}
+  ns.create:
+    args: {"SLD": "example", "TLD": "com", "Nameserver": "ns1.example.com", "IP": "192.0.2.2"}
+  ns.delete:
+    args: {"SLD": "example", "TLD": "com", "Nameserver": "ns1.example.com"}
+  ns.update:
+    args: {"SLD": "example", "TLD": "com", "Nameserver": "ns1.example.com", "OldIP": "192.0.2.1", "IP": "192.0.2.2"}
+  ns.getInfo:
+    args: {"SLD": "example", "TLD": "com", "Nameserver": "ns1.example.com"}
+  transfer.getStatus:
+    args: {"TransferID": "1"}
+  transfer.getList:
+    args: {"Page": 1, "PageSize": 20}
+  users.getBalances:
+    args: {}

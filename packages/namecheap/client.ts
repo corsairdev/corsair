@@ -1,0 +1,249 @@
+import { isIPv4 } from 'node:net';
+import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { SaxesParser } from 'saxes';
+import { routes } from './endpoints/routes';
+
+function retryAfter(response: Response) {
+	const header = response.headers.get('Retry-After');
+	if (!header) return undefined;
+	const ms = Number.isFinite(Number(header))
+		? Number(header) * 1000
+		: Date.parse(header) - Date.now();
+	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
+}
+
+async function read(response: Response) {
+	if (!response.body) return '';
+	const reader = response.body.getReader();
+	const parts: Uint8Array[] = [];
+	let size = 0;
+	try {
+		while (true) {
+			const chunk = await reader.read();
+			if (chunk.done) break;
+			size += chunk.value.length;
+			if (size > 25 * 1024 * 1024) {
+				await reader.cancel();
+				throw new Error('Response too large');
+			}
+			parts.push(chunk.value);
+		}
+		return Buffer.concat(parts).toString('utf8');
+	} finally {
+		reader.releaseLock();
+	}
+}
+
+const commands = {
+	'domains.getList': ['namecheap.domains.getList', 'DomainGetListResult'],
+	'domains.check': ['namecheap.domains.check', 'DomainCheckResult'],
+	'domains.getInfo': ['namecheap.domains.getInfo', 'DomainGetInfoResult'],
+	'domains.getTldList': ['namecheap.domains.getTldList', 'Tlds'],
+	'domains.getRegistrarLock': [
+		'namecheap.domains.getRegistrarLock',
+		'DomainGetRegistrarLockResult',
+	],
+	'domains.setRegistrarLock': [
+		'namecheap.domains.setRegistrarLock',
+		'DomainSetRegistrarLockResult',
+	],
+	'domains.renew': ['namecheap.domains.renew', 'DomainRenewResult'],
+	'dns.getEmailForwarding': [
+		'namecheap.domains.dns.getEmailForwarding',
+		'DomainDNSGetEmailForwardingResult',
+	],
+	'dns.getList': ['namecheap.domains.dns.getList', 'DomainDNSGetListResult'],
+	'dns.getHosts': ['namecheap.domains.dns.getHosts', 'DomainDNSGetHostsResult'],
+	'dns.setDefault': [
+		'namecheap.domains.dns.setDefault',
+		'DomainDNSSetDefaultResult',
+	],
+	'dns.setCustom': [
+		'namecheap.domains.dns.setCustom',
+		'DomainDNSSetCustomResult',
+	],
+	'dns.setHosts': ['namecheap.domains.dns.setHosts', 'DomainDNSSetHostsResult'],
+	'ns.create': ['namecheap.domains.ns.create', 'DomainNSCreateResult'],
+	'ns.delete': ['namecheap.domains.ns.delete', 'DomainNSDeleteResult'],
+	'ns.update': ['namecheap.domains.ns.update', 'DomainNSUpdateResult'],
+	'ns.getInfo': ['namecheap.domains.ns.getInfo', 'DomainNSInfoResult'],
+	'transfer.getStatus': [
+		'namecheap.domains.transfer.getStatus',
+		'DomainTransferGetStatusResult',
+	],
+	'transfer.getList': [
+		'namecheap.domains.transfer.getList',
+		'TransferGetListResult',
+	],
+	'users.getBalances': ['namecheap.users.getBalances', 'UserGetBalancesResult'],
+} as const;
+type Element = {
+	name: string;
+	text: string;
+	attributes: Record<string, string>;
+	children: Element[];
+};
+function parseXML(text: string, command: string, result: string) {
+	if (/<!DOCTYPE/i.test(text)) throw new Error('Unexpected XML declaration');
+	const parser = new SaxesParser();
+	const stack: Element[] = [];
+	let root: Element | undefined;
+	parser.on('opentag', (tag) => {
+		if (stack.length > 32) throw new Error('XML too deep');
+		const node: Element = {
+			name: tag.name,
+			attributes: { ...tag.attributes },
+			text: '',
+			children: [],
+		};
+		const parent = stack.at(-1);
+		if (parent) parent.children.push(node);
+		else root = node;
+		stack.push(node);
+	});
+	const onText = (s: string) => {
+		const node = stack.at(-1);
+		if (node) node.text += s;
+	};
+	parser.on('text', onText);
+	parser.on('cdata', onText);
+	parser.on('closetag', () => {
+		stack.pop();
+	});
+	parser.write(text).close();
+	if (root?.name !== 'ApiResponse' || root.attributes.Status !== 'OK')
+		throw new Error('Namecheap refused request');
+	const envelope = root.children.find(
+		(x) =>
+			x.name === 'CommandResponse' &&
+			x.attributes.Type?.toLowerCase() === command.toLowerCase(),
+	);
+	const items = envelope?.children.filter(
+		(x) => x.name.toLowerCase() === result.toLowerCase(),
+	);
+	const page = envelope?.children.find((x) => x.name === 'Paging');
+	return {
+		result,
+		items,
+		paging:
+			page && Object.fromEntries(page.children.map((x) => [x.name, x.text])),
+	};
+}
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
+export async function send(
+	key: string,
+	id: keyof typeof routes,
+	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
+	args: Record<string, unknown>,
+): Promise<unknown> {
+	const route = routes[id];
+	const { method, path } = route;
+	const fields = { ...args };
+	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
+		const value = fields[name];
+		if (
+			(typeof value !== 'string' && typeof value !== 'number') ||
+			!String(value) ||
+			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+		)
+			throw new Error('Invalid Namecheap path');
+		delete fields[name];
+		return encodeURIComponent(String(value));
+	});
+	const connection: { key: string; apiUser: string; clientIp: string } =
+		JSON.parse(key);
+	key = connection.key;
+	const url = new URL('https://api.namecheap.com' + target);
+	const headers = new Headers({ Accept: 'application/json' });
+	if (!key || /[^\x21-\x7e]/.test(key))
+		throw new AuthMissingError('namecheap', 'api_key');
+	const [command, result] = commands[id];
+	if (!isIPv4(connection.clientIp))
+		throw new Error('Invalid Namecheap client IP');
+	headers.set('Accept', 'application/xml');
+	for (const [k, v] of Object.entries({
+		ApiKey: key,
+		ApiUser: connection.apiUser,
+		UserName: connection.apiUser,
+		ClientIp: connection.clientIp,
+		Command: command,
+	}))
+		url.searchParams.set(k, v);
+	if (Array.isArray(fields.records)) {
+		fields.records.forEach((record, i) => {
+			for (const [name, value] of Object.entries(record))
+				url.searchParams.set(name + (i + 1), String(value));
+		});
+		fields.records = undefined;
+	}
+	const body = fields.body;
+	fields.body = undefined;
+	if (body !== undefined) headers.set('Content-Type', 'application/json');
+	for (const [k, value] of Object.entries(fields)) {
+		if (value === undefined || value === null) continue;
+		for (const item of Array.isArray(value) ? value : [value])
+			url.searchParams.append(
+				k,
+				typeof item === 'object' ? JSON.stringify(item) : String(item),
+			);
+	}
+	let response: Response;
+	try {
+		response = await fetch(url.toString(), {
+			method,
+			headers,
+			body: body === undefined ? undefined : JSON.stringify(body),
+			redirect: 'manual',
+			credentials: 'omit',
+			signal: AbortSignal.timeout(60000),
+		});
+	} catch {
+		throw new Error(
+			'Namecheap connection failed.' +
+				(route.riskLevel === 'read'
+					? ''
+					: ' Check the outcome before retrying.'),
+		);
+	}
+	if (!response.ok) {
+		await response.body?.cancel().catch(() => undefined);
+		throw new ApiError(
+			{ method, url: id },
+			{
+				status: response.status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: undefined,
+			},
+			'Namecheap ' +
+				id +
+				' failed (' +
+				response.status +
+				')' +
+				(route.riskLevel === 'read'
+					? ''
+					: '. Check the outcome before retrying.'),
+			{ retryAfter: retryAfter(response) },
+		);
+	}
+	try {
+		const text = await read(response);
+		if (/<ApiResponse\b[^>]*\bStatus=["']ERROR["']/i.test(text)) {
+			const status =
+				/<Error\b[^>]*Number=["'](?:10111|10101|10171|10174)\d+/i.test(text)
+					? 401
+					: 400;
+			throw new ApiError(
+				{ method, url: id },
+				{ status, ok: false, statusText: 'Rejected', url: id, body: undefined },
+				'Namecheap rejected ' + id,
+			);
+		}
+		return parseXML(text, command, result);
+	} catch (error) {
+		if (error instanceof ApiError) throw error;
+		return undefined;
+	}
+}

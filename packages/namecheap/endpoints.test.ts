@@ -1,0 +1,207 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+// A promise may reject with any value. Check the failure before inspecting its fields.
+import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { endpointMeta, endpointSchemas } from './endpoints';
+import { routes } from './endpoints/routes';
+import { namecheap } from './index';
+
+type Id = keyof typeof endpointMeta;
+type Case = {
+	id: Id;
+	args: Record<string, unknown>;
+	response: unknown;
+	path: string;
+	method: string;
+	status: number;
+	risk: string;
+};
+const cases: Case[] = JSON.parse(
+	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
+);
+const key = randomBytes(24).toString('hex');
+const plugin = namecheap({
+	key,
+	apiUser: 'exampleuser',
+	clientIp: '192.0.2.1',
+	permissions: { mode: 'open' },
+});
+const api = createCorsair({ plugins: [plugin] }).namecheap.api;
+// Fixtures include deliberately malformed inputs. Resolve the public operation
+// at runtime and let its own schema validate the values and response.
+function call(id: Id, args: object): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing fixture group');
+	const resource: unknown = Reflect.get(api, group);
+	if (
+		!resource ||
+		typeof resource !== 'object' ||
+		!Object.hasOwn(resource, action)
+	)
+		throw new Error('Missing fixture operation');
+	const method: unknown = Reflect.get(resource, action);
+	if (typeof method !== 'function') throw new Error('Expected an endpoint');
+	return method(args);
+}
+const mock = jest
+	.spyOn(globalThis, 'fetch')
+	.mockRejectedValue(new Error('Offline'));
+afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
+afterAll(() => mock.mockRestore());
+function reply(data: unknown, status: number) {
+	return new Response(status === 204 ? null : String(data), { status });
+}
+it('has an independent transport case for every operation', () => {
+	expect(cases.map((c) => c.id).sort()).toEqual(
+		Object.keys(endpointMeta).sort(),
+	);
+});
+it.each(cases)(
+	'$id validates the response, parameters, authorization and risk level',
+	async (c) => {
+		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		const result = await call(c.id, c.args);
+		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
+		const [target, init] = mock.mock.calls[0]!;
+		const url = new URL(String(target));
+		expect(url.origin + url.pathname).toBe(
+			'https://api.namecheap.com' + c.path,
+		);
+		// Identify path variables from the template, independent of the query
+		// the transport sent. The full path is checked against the fixture above.
+		const pathNames = new Set(
+			Array.from(
+				routes[c.id].path.matchAll(/\{([\w-]+)\}/g),
+				(match) => match[1],
+			),
+		);
+		const commands = {
+			'domains.getList': 'namecheap.domains.getList',
+			'domains.check': 'namecheap.domains.check',
+			'domains.getInfo': 'namecheap.domains.getInfo',
+			'domains.getTldList': 'namecheap.domains.getTldList',
+			'domains.getRegistrarLock': 'namecheap.domains.getRegistrarLock',
+			'domains.setRegistrarLock': 'namecheap.domains.setRegistrarLock',
+			'domains.renew': 'namecheap.domains.renew',
+			'dns.getEmailForwarding': 'namecheap.domains.dns.getEmailForwarding',
+			'dns.getList': 'namecheap.domains.dns.getList',
+			'dns.getHosts': 'namecheap.domains.dns.getHosts',
+			'dns.setDefault': 'namecheap.domains.dns.setDefault',
+			'dns.setCustom': 'namecheap.domains.dns.setCustom',
+			'dns.setHosts': 'namecheap.domains.dns.setHosts',
+			'ns.create': 'namecheap.domains.ns.create',
+			'ns.delete': 'namecheap.domains.ns.delete',
+			'ns.update': 'namecheap.domains.ns.update',
+			'ns.getInfo': 'namecheap.domains.ns.getInfo',
+			'transfer.getStatus': 'namecheap.domains.transfer.getStatus',
+			'transfer.getList': 'namecheap.domains.transfer.getList',
+			'users.getBalances': 'namecheap.users.getBalances',
+		} as const;
+		const expected = new URLSearchParams({
+			ApiUser: 'exampleuser',
+			UserName: 'exampleuser',
+			ClientIp: '192.0.2.1',
+			Command: commands[c.id],
+			ApiKey: key,
+		});
+		for (const [k, v] of Object.entries(c.args)) {
+			if (pathNames.has(k)) continue;
+			if (k === 'records' && Array.isArray(v)) {
+				v.forEach((r, i) => {
+					for (const [n, x] of Object.entries(r))
+						expected.set(n + (i + 1), String(x));
+				});
+			} else expected.set(k, String(v));
+		}
+		expected.sort();
+		url.searchParams.sort();
+		expect([...url.searchParams]).toEqual([...expected]);
+		expect(init).toMatchObject({
+			method: c.method,
+			redirect: 'manual',
+			credentials: 'omit',
+		});
+		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+			c.args.body,
+		);
+		const h = new Headers(init?.headers);
+		expect(h.get('Authorization')).toBeNull();
+		expect(h.get('Accept')).toBe('application/xml');
+		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+		if (c.status !== 204 && c.response !== null) {
+			mock.mockResolvedValueOnce(new Response('invalid JSON'));
+			await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
+		}
+	},
+);
+it('limits each credential fallback to an implicit default account', async () => {
+	const scope = { tenantId: 'default', hasExplicitAccount: false };
+	const resolve = (s: object, keys?: object, op = 'users.getBalances') =>
+		plugin.keyBuilder!(
+			{ ...s, keys, meteredOperationId: op } as never,
+			'endpoint',
+		);
+	const saved = randomBytes(24).toString('hex');
+	expect(await resolve(scope)).toContain(key);
+	expect(await resolve(scope, { get_api_key: async () => saved })).toContain(
+		saved,
+	);
+	for (const s of [
+		{},
+		{ tenantId: 'default' },
+		{ ...scope, tenantId: 'other' },
+		{ ...scope, hasExplicitAccount: true },
+	]) {
+		await expect(resolve(s)).rejects.toThrow();
+	}
+
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it.each([301, 401, 403, 429, 500])(
+	'preserves HTTP %i, hides echoed credentials and never repeats a mutation',
+	async (status) => {
+		const c = cases.find((x) => x.risk === 'destructive')!;
+		mock.mockResolvedValueOnce(
+			new Response(key, { status, headers: { 'Retry-After': '120' } }),
+		);
+		const error = await call(c.id, c.args).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({ status, retryAfter: 120000 });
+		expect(JSON.stringify(error)).not.toContain(key);
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+it.each([
+	'',
+	'<ApiResponse Status="OK"/>',
+	'<!DOCTYPE root><root/>',
+	'<ApiResponse Status="ERROR"><Errors><Error Number="1011102">private</Error></Errors></ApiResponse>',
+])('rejects missing or refused command results', async (xml) => {
+	mock.mockResolvedValueOnce(new Response(xml));
+	await expect(call('users.getBalances', {})).rejects.toThrow();
+});
+it('combines the stored account key with individual default settings only when allowed', async () => {
+	const saved = randomBytes(16).toString('hex');
+	const keys = {
+		get_api_key: async () => saved,
+		get_api_user: async () => null,
+		get_client_ip: async () => null,
+	};
+	const connect = (selected: boolean) =>
+		plugin.keyBuilder!(
+			{ keys, tenantId: 'default', hasExplicitAccount: selected } as never,
+			'endpoint',
+		);
+	expect(JSON.parse(await connect(false))).toEqual({
+		key: saved,
+		apiUser: 'exampleuser',
+		clientIp: '192.0.2.1',
+	});
+	await expect(connect(true)).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
