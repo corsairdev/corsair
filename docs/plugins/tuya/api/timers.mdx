@@ -1,0 +1,237 @@
+---
+title: "Tuya API: Timers"
+sidebarTitle: "Timers"
+description: "Tuya API reference for Timers: 5 `tuya.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tuya API reference](/plugins/tuya/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timers.create`
+
+Schedule device commands with explicit time zone, days and times. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.timers.create({
+	device_id: 'plug',
+	category: 'night',
+	loops: '1111111',
+	time_zone: '+00:00',
+	timezone_id: 'Etc/UTC',
+	instruct: [{
+		time: '22:00',
+		functions: [{ code: 'switch_1', value: false }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `category` | `string` | Yes | — |
+| `loops` | `string` | Yes | — |
+| `time_zone` | `string` | Yes | — |
+| `timezone_id` | `string` | Yes | — |
+| `alias_name` | `string` | No | — |
+| `instruct` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instruct full type">
+
+```text
+{
+  time: string,
+  date?: string,
+  functions: {
+    code: string,
+    value: boolean | number | string | Record<string, boolean | number | string>
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`timers.delete`
+
+Delete a scheduled device command group. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.timers.delete({ device_id: 'plug', category: 'night', group_id: 'timer1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `category` | `string` | Yes | — |
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output:** `true`
+
+
+---
+
+## list
+
+`timers.list`
+
+List scheduled commands for a device. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.timers.list({ device_id: 'plug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category: {
+    category: string,
+    status: number
+  },
+  groups: {
+    id: string,
+    timers: {
+      time: string,
+      functions: Record<string, JsonValue>[]
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setEnabled
+
+`timers.setEnabled`
+
+Enable or disable a scheduled device command group. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.timers.setEnabled({
+	device_id: 'plug',
+	category: 'night',
+	group_id: 'timer1',
+	enabled: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `category` | `string` | Yes | — |
+| `group_id` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+
+
+
+**Output:** `true`
+
+
+---
+
+## update
+
+`timers.update`
+
+Replace a scheduled device command group. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.timers.update({
+	device_id: 'plug',
+	category: 'night',
+	loops: '1111111',
+	time_zone: '+00:00',
+	timezone_id: 'Etc/UTC',
+	instruct: [{
+		time: '22:00',
+		functions: [{ code: 'switch_1', value: false }],
+	}],
+	group_id: 'timer1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `category` | `string` | Yes | — |
+| `loops` | `string` | Yes | — |
+| `time_zone` | `string` | Yes | — |
+| `timezone_id` | `string` | Yes | — |
+| `alias_name` | `string` | No | — |
+| `instruct` | `object[]` | Yes | — |
+| `group_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instruct full type">
+
+```text
+{
+  time: string,
+  date?: string,
+  functions: {
+    code: string,
+    value: boolean | number | string | Record<string, boolean | number | string>
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `true`
+
+
+---

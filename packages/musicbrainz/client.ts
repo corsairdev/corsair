@@ -53,7 +53,7 @@ export function request(key: string, options: Request): Promise<unknown> {
 		throw new AuthMissingError('musicbrainz', 'api_key');
 	// A queued mutation must never start after its caller has timed out.
 	// Keep the slot through response consumption for requests already in flight.
-	const deadline = Date.now() + 30_000;
+	const deadline = performance.now() + 30_000;
 	const expired = () =>
 		new Error('MusicBrainz queue deadline exceeded before sending');
 	return new Promise((resolve, reject) => {
@@ -67,10 +67,10 @@ export function request(key: string, options: Request): Promise<unknown> {
 		tail = tail.then(async () => {
 			try {
 				if (timedOut || available >= deadline) throw expired();
-				const delay = available - Date.now();
+				const delay = available - performance.now();
 				if (delay > 0)
-					await new Promise<void>((wake) => setTimeout(wake, delay));
-				if (timedOut || Date.now() >= deadline) throw expired();
+					await new Promise<void>((wake) => setTimeout(wake, Math.ceil(delay)));
+				if (timedOut || performance.now() >= deadline) throw expired();
 				clearTimeout(timer);
 				resolve(await send(options.authenticated ? key : '', options));
 			} catch (error) {
@@ -104,9 +104,10 @@ async function send(
 	options: Request,
 	allowMerge = true,
 ): Promise<unknown> {
-	const delay = allowMerge ? 0 : available - Date.now();
-	if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
-	available = Date.now() + 1100;
+	const delay = allowMerge ? 0 : available - performance.now();
+	if (delay > 0)
+		await new Promise((resolve) => setTimeout(resolve, Math.ceil(delay)));
+	available = performance.now() + 1100;
 	const { path, query } = options;
 	const method = options.method ?? 'GET';
 	const profile = options.authenticated && path === 'oauth2/userinfo';

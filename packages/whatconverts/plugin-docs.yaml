@@ -1,0 +1,79 @@
+displayName: WhatConverts
+domain: whatconverts.com
+category: crm
+description: "Find and qualify leads, manage accounts and profiles, and inspect users, roles and tracking in WhatConverts."
+readmeAuthLine: "Store the API token and its matching secret together for each account."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: "API token", required: true }
+    api_secret: { label: "API secret", required: true }
+  check:
+    op: leads.list
+    args: {"leads_per_page":1}
+overviewNote: |
+  Generate a [profile or master account API key](https://www.whatconverts.com/api/overview). Save its token as `api_key` and its secret as `api_secret`. For the default tenant, pass both credentials together as `whatconverts({ key: token, secret })`. A profile key restricts lead access to that profile. Use a master account key for agency administration and supply a profile ID when creating leads across profiles.
+
+  Use `page_number` from 1 through `total_pages`. Each list has its own size parameter. Leads accept up to 2,500 per page and other lists up to 250. Supply an explicit UTC start date to include older records. A lead search can cover up to 400 days. Keep to 10,000 requests per day per key and at most 20 concurrent requests.
+
+  Only process data you have permission to use. Adding a lead can trigger notifications. User changes can grant or revoke access. Recording links, voicemail links and visitor URLs are omitted. WhatConverts does not document a webhook signature, so use authenticated lead reads to check changes.
+
+  For a named tenant or explicit account, save the API token and secret on that account before connecting.
+examples:
+  read:
+    path: leads.list
+    title: Find web form leads for a month
+    args: {"page_number":1,"leads_per_page":25,"start_date":"2026-01-01","end_date":"2026-01-31","spam":false,"lead_type":"web_form","lead_source":"organic"}
+  write:
+    path: leads.update
+    title: Qualify a lead and record its sales value
+    args: {"lead_id":148099,"quotable":"yes","sales_value":0}
+apiExamples:
+  leads.list:
+    args: {"page_number":1,"leads_per_page":25,"start_date":"2026-01-01","end_date":"2026-01-31","spam":false,"lead_type":"web_form","lead_source":"organic"}
+  leads.get:
+    args: {"lead_id":148099,"customer_journey":true}
+  leads.create:
+    args: {"profile_id":42167,"lead_type":"web_form","send_notification":false,"form_name":"Contact","custom_fields":{"Interest":"Services"}}
+  leads.update:
+    args: {"lead_id":148099,"quotable":"yes","sales_value":0}
+  accounts.list:
+    args: {"page_number":2,"accounts_per_page":10}
+  accounts.get:
+    args: {"account_id":5411295}
+  accounts.create:
+    args: {"account_name":"Main website"}
+  accounts.update:
+    args: {"account_id":5411295,"account_name":"Storefront"}
+  accounts.delete:
+    args: {"account_id":5411295}
+  profiles.list:
+    args: {"account_id":5411295,"page_number":2,"profiles_per_page":10}
+  profiles.get:
+    args: {"account_id":5411295,"profile_id":2548713}
+  profiles.create:
+    args: {"account_id":5411295,"profile_name":"Main website"}
+  profiles.update:
+    args: {"account_id":5411295,"profile_id":2548713,"profile_name":"Storefront"}
+  profiles.delete:
+    args: {"account_id":5411295,"profile_id":2548713}
+  users.list:
+    args: {"page_number":2,"users_per_page":10}
+  users.get:
+    args: {"user_id":5411295}
+  roles.list:
+    args: {"page_number":2,"roles_per_page":10}
+  roles.get:
+    args: {"role_id":42390328}
+  users.create:
+    args: {"user_type":"master_account_user","email":"staff@example.com","role_id":34125}
+  users.update:
+    args: {"user_id":31425,"accounts":[{"account_id":3865709,"role_id":271}]}
+  numbers.list:
+    args: {"numbers_per_page":25,"profile_id":42167}
+  numbers.delete:
+    args: {"phone_number_id":2548713}
+  forms.list:
+    args: {"forms_per_page":25,"profile_id":42167}
+  forms.delete:
+    args: {"form_id":2548713}

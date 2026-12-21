@@ -1,9 +1,13 @@
-import { request } from './client';
+function queue() {
+	jest.resetModules();
+	return jest.requireActual<typeof import('./client')>('./client');
+}
 
 it.each([false, true])(
 	'never dispatches an expired change behind a long-running lookup with clock rollback %s',
 	async (rollback) => {
 		jest.useFakeTimers();
+		const { request } = queue();
 		const fetcher = jest
 			.spyOn(globalThis, 'fetch')
 			.mockImplementationOnce(
@@ -24,7 +28,7 @@ it.each([false, true])(
 			await jest.advanceTimersByTimeAsync(30_000);
 			if (rollback) jest.setSystemTime(Date.now() - 60_000);
 			await error;
-			await jest.advanceTimersByTimeAsync(5000);
+			await jest.advanceTimersByTimeAsync(65000);
 			await lookup;
 			expect(fetcher).toHaveBeenCalledTimes(1);
 		} finally {
@@ -33,3 +37,24 @@ it.each([false, true])(
 		}
 	},
 );
+
+it('preserves request spacing when the wall clock advances', async () => {
+	jest.useFakeTimers();
+	const { request } = queue();
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({}));
+	try {
+		await request('', { path: 'genre/all' });
+		jest.setSystemTime(Date.now() + 60_000);
+		const second = request('', { path: 'genre/all' });
+		await jest.advanceTimersByTimeAsync(1099);
+		expect(fetcher).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		await second;
+		expect(fetcher).toHaveBeenCalledTimes(2);
+	} finally {
+		fetcher.mockRestore();
+		jest.useRealTimers();
+	}
+});

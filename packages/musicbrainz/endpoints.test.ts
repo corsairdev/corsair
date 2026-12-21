@@ -153,14 +153,14 @@ it('rejects malformed requests before sending', async () => {
 // All offline fetches are mocked. Advance the clock between calls instead of waiting on the real service budget.
 let now = 0;
 beforeEach(() => {
-	jest.spyOn(Date, 'now').mockImplementation(() => {
+	jest.spyOn(performance, 'now').mockImplementation(() => {
 		now += 1200;
 		return now;
 	});
 });
 it('paces consecutive requests from separate clients through the same queue', async () => {
 	const next = createCorsair({ plugins: [musicbrainz()] }).musicbrainz.api;
-	jest.mocked(Date.now).mockReturnValue(now + 5000);
+	jest.mocked(performance.now).mockReturnValue(now + 5000);
 	const wait = jest.spyOn(globalThis, 'setTimeout');
 	jest
 		.spyOn(globalThis, 'fetch')
@@ -467,7 +467,7 @@ const redirect = (location: string) =>
 	new Response(null, { status: 301, headers: { location } });
 
 it('paces one anonymous merged-ID lookup and preserves only the original options', async () => {
-	jest.mocked(Date.now).mockReturnValue(now + 5000);
+	jest.mocked(performance.now).mockReturnValue(now + 5000);
 	const wait = jest.spyOn(globalThis, 'setTimeout');
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
