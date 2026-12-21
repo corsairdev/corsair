@@ -1584,6 +1584,7 @@ export const BaseProviders = [
 	'vpndetection',
 	'vtex',
 	'vtiger',
+	'vultr',
 	'waboxapp',
 	'wachete',
 	'waiverfile',
@@ -3259,6 +3260,7 @@ export const ProviderDisplayNames = {
 	vpndetection: 'VPNDetection',
 	vtex: 'VTEX',
 	vtiger: 'Vtiger',
+	vultr: 'Vultr',
 	waboxapp: 'Waboxapp',
 	wachete: 'Wachete',
 	waiverfile: 'WaiverFile',
@@ -4941,6 +4943,7 @@ export type AllProviders =
 	| 'vpndetection'
 	| 'vtex'
 	| 'vtiger'
+	| 'vultr'
 	| 'waboxapp'
 	| 'wachete'
 	| 'waiverfile'
