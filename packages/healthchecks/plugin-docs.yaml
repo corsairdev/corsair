@@ -16,13 +16,16 @@ overviewNote: |
 
   Set `targetAccountId` on every write to the selected Corsair account row ID (`corsair_accounts.id`). A standalone client with a local key and no database uses `default`. Database-backed writes require a stored key on that account. The plugin verifies the selected account and its current key before contacting Healthchecks.
 
-  Give each project its own account row. Replacing the key on an existing row can redirect an approved operation to another project. Before switching projects, stop new requests, cancel outstanding approvals and wait for active operations to finish. For an explicitly selected account, retry the approved request on the same scoped client. Automatic execution can select the tenant default instead and fail the account check. Request fresh approval if that happens.
+  Before connecting a second Healthchecks project for the same tenant, set `multiAccount: true` alongside `multiTenancy: true` in `createCorsair`. Give each project its own account row. Replacing the key on an existing row can redirect an approved operation to another project. Before switching projects, stop new requests, cancel outstanding approvals and wait for active operations to finish.
+
+  Choose the account on the server from the projects the caller may use. Pass the same ID to `withTenant` and `targetAccountId`. For an explicitly selected project, retry the approved request on that same scoped client. Avoid automatic execution for multi-project approvals because it can select the tenant default. If execution has already failed, request fresh approval.
 
   To modify an existing check or send a ping, use `healthchecksCheckRef` locally with the check UUID from creation or the dashboard. Pass the resulting `checkRef` in the operation arguments. This reference identifies a check within a connected project and cannot be used as a ping URL. The SDK lists the project’s checks with its read-write key and requires exactly one match before dispatch. These operations therefore include a management API read.
 
   ```ts
   import { healthchecksCheckRef } from '@corsair-dev/healthchecks';
 
+  // Configure createCorsair with multiTenancy: true and multiAccount: true first.
   const accountId = 'acme-monitoring';
   const monitors = corsair.withTenant('acme', { accounts: { healthchecks: accountId } }).healthchecks;
   const checkRef = healthchecksCheckRef(process.env.HEALTHCHECKS_CHECK_UUID!);
