@@ -375,3 +375,76 @@ test('the JSM guide binds multiple accounts to configured routes and refuses mis
 	);
 	assert.doesNotMatch(page, /query\.accountId|hubVerified/);
 });
+
+test('invalid plugin YAML preserves existing pages and navigation in both modes', async (t) => {
+	const root = mkdtempSync(join(tmpdir(), 'invalid-yaml-'));
+	t.after(() => rmSync(root, { recursive: true, force: true }));
+	const pkg = join(root, 'packages', 'demo');
+	const out = join(root, 'docs', 'plugins', 'demo');
+	mkdirSync(pkg, { recursive: true });
+	mkdirSync(out, { recursive: true });
+	const entry = join(pkg, 'index.mjs');
+	writeFileSync(
+		entry,
+		"export function demo(){return {id:'demo',options:{},schema:{version:'1.0.0',entities:{}},endpoints:{},webhooks:{}}}",
+	);
+	const yaml = join(pkg, 'plugin-docs.yaml');
+	const files = [
+		'main',
+		'overview',
+		'api-endpoints',
+		'api',
+		'database',
+		'webhooks',
+	].map((name) => join(out, name + '.mdx'));
+	mkdirSync(join(root, 'scripts'));
+	writeFileSync(
+		join(root, 'scripts', 'plugin-categories.json'),
+		JSON.stringify({
+			categories: [{ id: 'other', label: 'Other' }],
+			plugins: {},
+		}),
+	);
+	const nav = join(root, 'docs', 'docs.json');
+	const navText = JSON.stringify({
+		navigation: { tabs: [{ tab: 'Plugins', groups: [] }] },
+	});
+	writeFileSync(nav, navText);
+	for (const path of files) writeFileSync(path, 'original');
+	for (const invalid of [
+		'connect: [private-fixture',
+		'- invalid',
+		'not a mapping',
+		'displayName: First\ndisplayName: Second',
+	]) {
+		writeFileSync(yaml, invalid);
+		for (const skipMain of [false, true]) {
+			const result = await generatePluginDocsForEntry(root, entry, {
+				skipMain,
+			});
+			assert.ok(!result.ok);
+			assert.match(result.error, /plugin-docs\.yaml/);
+			assert.doesNotMatch(result.error, /private-fixture/);
+			for (const path of files)
+				assert.equal(readFileSync(path, 'utf8'), 'original');
+			assert.equal(readFileSync(nav, 'utf8'), navText);
+		}
+	}
+	rmSync(yaml);
+	mkdirSync(yaml);
+	const unreadable = await generatePluginDocsForEntry(root, entry, {
+		skipMain: false,
+	});
+	assert.ok(!unreadable.ok);
+	assert.match(unreadable.error, /plugin-docs\.yaml/);
+	for (const path of files)
+		assert.equal(readFileSync(path, 'utf8'), 'original');
+	rmSync(yaml, { recursive: true });
+	for (const source of [undefined, '', '# No overrides']) {
+		if (source !== undefined) writeFileSync(yaml, source);
+		const result = await generatePluginDocsForEntry(root, entry, {
+			skipMain: false,
+		});
+		assert.deepEqual(result, { ok: true, pluginId: 'demo' });
+	}
+});

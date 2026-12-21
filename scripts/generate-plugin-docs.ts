@@ -22,7 +22,7 @@ import {
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parse as parseYaml } from 'yaml';
+import { isMap, parseDocument } from 'yaml';
 import type {
 	DocSchemaShape,
 	DocsApiEndpoint,
@@ -341,18 +341,49 @@ function titleFromPackageDir(packageDir: string): string | undefined {
 	}
 }
 
-function readPluginDocsConfig(packageDir: string): PluginDocsFile {
-	const p = join(packageDir, PLUGIN_DOCS_FILE);
-	if (!existsSync(p)) return {};
+function loadPluginDocsConfig(
+	packageDir: string,
+): { ok: true; config: PluginDocsFile } | { ok: false; error: string } {
+	const file = join(packageDir, PLUGIN_DOCS_FILE);
+	let source: string;
 	try {
-		const doc = parseYaml(readFileSync(p, 'utf8')) as unknown;
-		if (doc && typeof doc === 'object' && !Array.isArray(doc)) {
-			return doc as PluginDocsFile;
-		}
-	} catch {
-		// ignore invalid yaml
+		source = readFileSync(file, 'utf8');
+	} catch (error) {
+		if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
+			return { ok: true, config: {} };
+		return { ok: false, error: 'Cannot read ' + file };
 	}
-	return {};
+	// Keep YAML values out of errors. Parser messages can include credential examples.
+	try {
+		const doc = parseDocument(source);
+		const problem = doc.errors[0];
+		if (problem) {
+			const line = problem.linePos?.[0]?.line;
+			return {
+				ok: false,
+				error:
+					'Invalid ' +
+					file +
+					(line ? ' at line ' + line : '') +
+					' (' +
+					problem.code +
+					')',
+			};
+		}
+		if (doc.contents === null) return { ok: true, config: {} };
+		if (!isMap(doc.contents))
+			return { ok: false, error: 'Expected a YAML mapping in ' + file };
+		return { ok: true, config: doc.toJS() as PluginDocsFile };
+	} catch {
+		return { ok: false, error: 'Invalid YAML in ' + file };
+	}
+}
+
+// A sidebar or replacement label may reference a different package. Its
+// own generation reports a bad file without aborting the rest of --all.
+function readPluginDocsConfig(packageDir: string): PluginDocsFile {
+	const result = loadPluginDocsConfig(packageDir);
+	return result.ok ? result.config : {};
 }
 
 /** When package.json / yaml do not set a title, split camelCase-ish ids for display. */
@@ -2571,7 +2602,9 @@ export async function generatePluginDocsForEntry(
 
 	const packageDir = dirname(entryPath);
 	const packageDirName = basename(packageDir);
-	const docsConfig = readPluginDocsConfig(packageDir);
+	const loaded = loadPluginDocsConfig(packageDir);
+	if (!loaded.ok) return loaded;
+	const docsConfig = loaded.config;
 	const docsFactoryOptions =
 		docsConfig.factory?.options ??
 		DOCS_FACTORY_OPTIONS[exportKey] ??
