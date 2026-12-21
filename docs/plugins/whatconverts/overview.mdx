@@ -1,0 +1,147 @@
+---
+title: "WhatConverts plugin"
+sidebarTitle: "Overview"
+description: "Find and qualify leads, manage accounts and profiles, and inspect users, roles and tracking in WhatConverts."
+---
+
+Use **WhatConverts** through Corsair: one client, typed API calls.
+
+Generate a [profile or master account API key](https://www.whatconverts.com/api/overview). Save its token as `api_key` and its secret as `api_secret`. For the default tenant, pass both credentials together as `whatconverts({ key: token, secret })`. A profile key restricts lead access to that profile. Use a master account key for agency administration and supply a profile ID when creating leads across profiles.
+
+Use `page_number` from 1 through `total_pages`. Each list has its own size parameter. Leads accept up to 2,500 per page and other lists up to 250. Supply an explicit UTC start date to include older records. A lead search can cover up to 400 days. Keep to 10,000 requests per day per key and at most 20 concurrent requests.
+
+Only process data you have permission to use. Adding a lead can trigger notifications. User changes can grant or revoke access. Recording links, voicemail links and visitor URLs are omitted. WhatConverts does not document a webhook signature, so use authenticated lead reads to check changes.
+
+For a named tenant or explicit account, save the API token and secret on that account before connecting.
+
+**What you get:**
+
+- 24 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/whatconverts better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/whatconverts better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/whatconverts better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/whatconverts better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { whatconverts } from '@corsair-dev/whatconverts';
+
+export const corsair = createCorsair({
+	plugins: [
+		whatconverts({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the WhatConverts credentials for the selected tenant and account. Supply `api_key`, `api_secret`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+whatconverts({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'whatconverts',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find web form leads for a month**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.whatconverts.api.leads.list({
+	page_number: 1,
+	leads_per_page: 25,
+	start_date: '2026-01-01',
+	end_date: '2026-01-31',
+	spam: false,
+	lead_type: 'web_form',
+	lead_source: 'organic',
+});
+```
+
+
+**Qualify a lead and record its sales value**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.whatconverts.api.leads.update({ lead_id: 148099, quotable: 'yes', sales_value: 0 });
+```
+
+
+See the full list on the [API](/plugins/whatconverts/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/whatconverts/api">
+    Every `whatconverts.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
