@@ -375,9 +375,21 @@ export const lineEndpointInputSchemas = {
 	'bot.markMessagesAsReadByToken': z.strictObject({
 		body: z.strictObject({ markAsReadToken: z.string().min(1) }),
 	}),
+	'files.content': z.strictObject({ messageId: z.string().min(1) }),
+	'files.preview': z.strictObject({ messageId: z.string().min(1) }),
+	'files.richMenuImage': z.strictObject({ richMenuId: z.string().min(1) }),
+	'files.uploadRichMenu': z.strictObject({
+		richMenuId: z.string().min(1),
+		body: z.strictObject({
+			base64: z.base64().min(1),
+			contentType: z.enum(['image/png', 'image/jpeg']),
+		}),
+	}),
+	'files.transcoding': z.strictObject({ messageId: z.string().min(1) }),
 };
 export const lineEndpointOutputSchemas = {
 	'bot.getBotInfo': z.looseObject({
+		requestId: z.string().optional(),
 		userId: z.string(),
 		basicId: z.string(),
 		premiumId: z.string().nullish(),
@@ -387,11 +399,15 @@ export const lineEndpointOutputSchemas = {
 		markAsReadMode: z.string(),
 	}),
 	'bot.getWebhookEndpoint': z.looseObject({
+		requestId: z.string().optional(),
 		endpoint: z.string(),
 		active: z.boolean(),
 	}),
-	'bot.setWebhookEndpoint': z.strictObject({}),
+	'bot.setWebhookEndpoint': z.strictObject({
+		requestId: z.string().optional(),
+	}),
 	'bot.testWebhookEndpoint': z.looseObject({
+		requestId: z.string().optional(),
 		success: z.boolean().nullish(),
 		timestamp: z.string(),
 		statusCode: z.union([z.string(), z.number()]),
@@ -399,14 +415,17 @@ export const lineEndpointOutputSchemas = {
 		detail: z.string(),
 	}),
 	'messages.replyMessage': z.looseObject({
+		requestId: z.string().optional(),
 		sentMessages: z.array(z.looseObject({ id: z.string().nullish() })),
 	}),
 	'messages.pushMessage': z.looseObject({
+		requestId: z.string().optional(),
 		sentMessages: z.array(z.looseObject({ id: z.string().nullish() })),
 	}),
 	'messages.multicast': z.record(z.string(), z.json()),
 	'messages.narrowcast': z.record(z.string(), z.json()),
 	'messages.getNarrowcastProgress': z.looseObject({
+		requestId: z.string().optional(),
 		phase: z.string(),
 		successCount: z.union([z.string(), z.number()]).nullish(),
 		failureCount: z.union([z.string(), z.number()]).nullish(),
@@ -418,41 +437,58 @@ export const lineEndpointOutputSchemas = {
 	}),
 	'messages.broadcast': z.record(z.string(), z.json()),
 	'messages.getMessageQuota': z.looseObject({
+		requestId: z.string().optional(),
 		type: z.string(),
 		value: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'messages.getMessageQuotaConsumption': z.looseObject({
+		requestId: z.string().optional(),
 		totalUsage: z.union([z.string(), z.number()]),
 	}),
 	'messages.getNumberOfSentReplyMessages': z.looseObject({
+		requestId: z.string().optional(),
 		status: z.string(),
 		success: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'messages.getNumberOfSentPushMessages': z.looseObject({
+		requestId: z.string().optional(),
 		status: z.string(),
 		success: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'messages.getNumberOfSentMulticastMessages': z.looseObject({
+		requestId: z.string().optional(),
 		status: z.string(),
 		success: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'messages.getNumberOfSentBroadcastMessages': z.looseObject({
+		requestId: z.string().optional(),
 		status: z.string(),
 		success: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'messages.validateReply': z.strictObject({}),
-	'messages.validatePush': z.strictObject({}),
-	'messages.validateMulticast': z.strictObject({}),
-	'messages.validateNarrowcast': z.strictObject({}),
-	'messages.validateBroadcast': z.strictObject({}),
+	'messages.validateReply': z.strictObject({
+		requestId: z.string().optional(),
+	}),
+	'messages.validatePush': z.strictObject({ requestId: z.string().optional() }),
+	'messages.validateMulticast': z.strictObject({
+		requestId: z.string().optional(),
+	}),
+	'messages.validateNarrowcast': z.strictObject({
+		requestId: z.string().optional(),
+	}),
+	'messages.validateBroadcast': z.strictObject({
+		requestId: z.string().optional(),
+	}),
 	'messages.getAggregationUnitUsage': z.looseObject({
+		requestId: z.string().optional(),
 		numOfCustomAggregationUnits: z.union([z.string(), z.number()]),
 	}),
 	'messages.getAggregationUnitNameList': z.looseObject({
+		requestId: z.string().optional(),
 		customAggregationUnits: z.array(z.string()),
 		next: z.string().nullish(),
 	}),
 	'bot.getProfile': z.looseObject({
+		requestId: z.string().optional(),
 		displayName: z.string(),
 		userId: z.string(),
 		pictureUrl: z.string().nullish(),
@@ -460,43 +496,57 @@ export const lineEndpointOutputSchemas = {
 		language: z.string().nullish(),
 	}),
 	'bot.getFollowers': z.looseObject({
+		requestId: z.string().optional(),
 		userIds: z.array(z.string()),
 		next: z.string().nullish(),
 	}),
 	'bot.getGroupMemberProfile': z.looseObject({
+		requestId: z.string().optional(),
 		displayName: z.string(),
 		userId: z.string(),
 		pictureUrl: z.string().nullish(),
 	}),
 	'bot.getRoomMemberProfile': z.looseObject({
+		requestId: z.string().optional(),
 		displayName: z.string(),
 		userId: z.string(),
 		pictureUrl: z.string().nullish(),
 	}),
 	'bot.getGroupMembersIds': z.looseObject({
+		requestId: z.string().optional(),
 		memberIds: z.array(z.string()),
 		next: z.string().nullish(),
 	}),
 	'bot.getRoomMembersIds': z.looseObject({
+		requestId: z.string().optional(),
 		memberIds: z.array(z.string()),
 		next: z.string().nullish(),
 	}),
-	'bot.leaveGroup': z.strictObject({}),
-	'bot.leaveRoom': z.strictObject({}),
+	'bot.leaveGroup': z.strictObject({ requestId: z.string().optional() }),
+	'bot.leaveRoom': z.strictObject({ requestId: z.string().optional() }),
 	'bot.getGroupSummary': z.looseObject({
+		requestId: z.string().optional(),
 		groupId: z.string(),
 		groupName: z.string(),
 		pictureUrl: z.string().nullish(),
 	}),
 	'bot.getGroupMemberCount': z.looseObject({
+		requestId: z.string().optional(),
 		count: z.union([z.string(), z.number()]),
 	}),
 	'bot.getRoomMemberCount': z.looseObject({
+		requestId: z.string().optional(),
 		count: z.union([z.string(), z.number()]),
 	}),
-	'menus.createRichMenu': z.looseObject({ richMenuId: z.string() }),
-	'menus.validateRichMenuObject': z.strictObject({}),
+	'menus.createRichMenu': z.looseObject({
+		requestId: z.string().optional(),
+		richMenuId: z.string(),
+	}),
+	'menus.validateRichMenuObject': z.strictObject({
+		requestId: z.string().optional(),
+	}),
 	'menus.getRichMenu': z.looseObject({
+		requestId: z.string().optional(),
 		richMenuId: z.string(),
 		size: z.looseObject({
 			width: z.union([z.string(), z.number()]).nullish(),
@@ -507,52 +557,92 @@ export const lineEndpointOutputSchemas = {
 		chatBarText: z.string(),
 		areas: z.array(z.looseObject({})),
 	}),
-	'menus.deleteRichMenu': z.strictObject({}),
+	'menus.deleteRichMenu': z.strictObject({ requestId: z.string().optional() }),
 	'menus.getRichMenuList': z.looseObject({
+		requestId: z.string().optional(),
 		richmenus: z.array(z.looseObject({ name: z.string().nullish() })),
 	}),
-	'menus.setDefaultRichMenu': z.strictObject({}),
-	'menus.getDefaultRichMenuId': z.looseObject({ richMenuId: z.string() }),
-	'menus.cancelDefaultRichMenu': z.strictObject({}),
-	'menus.createRichMenuAlias': z.strictObject({}),
+	'menus.setDefaultRichMenu': z.strictObject({
+		requestId: z.string().optional(),
+	}),
+	'menus.getDefaultRichMenuId': z.looseObject({
+		requestId: z.string().optional(),
+		richMenuId: z.string(),
+	}),
+	'menus.cancelDefaultRichMenu': z.strictObject({
+		requestId: z.string().optional(),
+	}),
+	'menus.createRichMenuAlias': z.strictObject({
+		requestId: z.string().optional(),
+	}),
 	'menus.getRichMenuAlias': z.looseObject({
+		requestId: z.string().optional(),
 		richMenuAliasId: z.string(),
 		richMenuId: z.string(),
 	}),
-	'menus.updateRichMenuAlias': z.strictObject({}),
-	'menus.deleteRichMenuAlias': z.strictObject({}),
+	'menus.updateRichMenuAlias': z.strictObject({
+		requestId: z.string().optional(),
+	}),
+	'menus.deleteRichMenuAlias': z.strictObject({
+		requestId: z.string().optional(),
+	}),
 	'menus.getRichMenuAliasList': z.looseObject({
+		requestId: z.string().optional(),
 		aliases: z.array(z.looseObject({})),
 	}),
-	'menus.getRichMenuIdOfUser': z.looseObject({ richMenuId: z.string() }),
-	'menus.unlinkRichMenuIdFromUser': z.strictObject({}),
-	'menus.linkRichMenuIdToUser': z.strictObject({}),
-	'menus.linkRichMenuIdToUsers': z.strictObject({}),
-	'menus.unlinkRichMenuIdFromUsers': z.strictObject({}),
-	'bot.richMenuBatch': z.strictObject({}),
-	'menus.validateRichMenuBatchRequest': z.strictObject({}),
+	'menus.getRichMenuIdOfUser': z.looseObject({
+		requestId: z.string().optional(),
+		richMenuId: z.string(),
+	}),
+	'menus.unlinkRichMenuIdFromUser': z.strictObject({
+		requestId: z.string().optional(),
+	}),
+	'menus.linkRichMenuIdToUser': z.strictObject({
+		requestId: z.string().optional(),
+	}),
+	'menus.linkRichMenuIdToUsers': z.strictObject({
+		requestId: z.string().optional(),
+	}),
+	'menus.unlinkRichMenuIdFromUsers': z.strictObject({
+		requestId: z.string().optional(),
+	}),
+	'bot.richMenuBatch': z.strictObject({ requestId: z.string().optional() }),
+	'menus.validateRichMenuBatchRequest': z.strictObject({
+		requestId: z.string().optional(),
+	}),
 	'menus.getRichMenuBatchProgress': z.looseObject({
+		requestId: z.string().optional(),
 		phase: z.string(),
 		acceptedTime: z.string(),
 		completedTime: z.string().nullish(),
 	}),
-	'messages.markMessagesAsRead': z.strictObject({}),
+	'messages.markMessagesAsRead': z.strictObject({
+		requestId: z.string().optional(),
+	}),
 	'bot.getMembershipSubscription': z.looseObject({
+		requestId: z.string().optional(),
 		subscriptions: z.array(z.looseObject({})),
 	}),
 	'bot.getMembershipList': z.looseObject({
+		requestId: z.string().optional(),
 		memberships: z.array(z.looseObject({ title: z.string().nullish() })),
 	}),
 	'bot.getJoinedMembershipUsers': z.looseObject({
+		requestId: z.string().optional(),
 		userIds: z.array(z.string()),
 		next: z.string().nullish(),
 	}),
 	'bot.listCoupon': z.looseObject({
+		requestId: z.string().optional(),
 		items: z.array(z.looseObject({ title: z.string().nullish() })),
 		next: z.string().nullish(),
 	}),
-	'bot.createCoupon': z.looseObject({ couponId: z.string() }),
+	'bot.createCoupon': z.looseObject({
+		requestId: z.string().optional(),
+		couponId: z.string(),
+	}),
 	'bot.getCouponDetail': z.looseObject({
+		requestId: z.string().optional(),
 		acquisitionCondition: z
 			.looseObject({ type: z.string().nullish() })
 			.nullish(),
@@ -576,7 +666,29 @@ export const lineEndpointOutputSchemas = {
 		createdTimestamp: z.union([z.string(), z.number()]).nullish(),
 		status: z.string().nullish(),
 	}),
-	'bot.closeCoupon': z.strictObject({}),
+	'bot.closeCoupon': z.strictObject({ requestId: z.string().optional() }),
 	'bot.showLoadingAnimation': z.record(z.string(), z.json()),
-	'bot.markMessagesAsReadByToken': z.strictObject({}),
+	'bot.markMessagesAsReadByToken': z.strictObject({
+		requestId: z.string().optional(),
+	}),
+	'files.content': z.looseObject({
+		requestId: z.string().optional(),
+		base64: z.string(),
+		contentType: z.string(),
+	}),
+	'files.preview': z.looseObject({
+		requestId: z.string().optional(),
+		base64: z.string(),
+		contentType: z.string(),
+	}),
+	'files.richMenuImage': z.looseObject({
+		requestId: z.string().optional(),
+		base64: z.string(),
+		contentType: z.string(),
+	}),
+	'files.uploadRichMenu': z.looseObject({ requestId: z.string().nullish() }),
+	'files.transcoding': z.looseObject({
+		requestId: z.string().optional(),
+		status: z.string(),
+	}),
 };

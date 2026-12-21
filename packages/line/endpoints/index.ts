@@ -132,4 +132,11 @@ export const endpoints = {
 		),
 		getRichMenuBatchProgress: operation('menus.getRichMenuBatchProgress'),
 	},
+	files: {
+		content: operation('files.content'),
+		preview: operation('files.preview'),
+		richMenuImage: operation('files.richMenuImage'),
+		uploadRichMenu: operation('files.uploadRichMenu'),
+		transcoding: operation('files.transcoding'),
+	},
 };

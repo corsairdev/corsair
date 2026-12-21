@@ -464,4 +464,40 @@ export const routes = {
 		description: 'Mark messages from users as read by token.',
 		empty: false,
 	},
+	'files.content': {
+		method: 'GET',
+		path: '/v2/bot/message/{messageId}/content',
+		riskLevel: 'read',
+		description: 'Download content as base64 and return the media type.',
+		empty: false,
+	},
+	'files.preview': {
+		method: 'GET',
+		path: '/v2/bot/message/{messageId}/content/preview',
+		riskLevel: 'read',
+		description: 'Download preview as base64 and return the media type.',
+		empty: false,
+	},
+	'files.richMenuImage': {
+		method: 'GET',
+		path: '/v2/bot/richmenu/{richMenuId}/content',
+		riskLevel: 'read',
+		description:
+			'Download rich menu image as base64 and return the media type.',
+		empty: false,
+	},
+	'files.uploadRichMenu': {
+		method: 'POST',
+		path: '/v2/bot/richmenu/{richMenuId}/content',
+		riskLevel: 'destructive',
+		description: 'Upload PNG or JPEG artwork for a rich menu.',
+		empty: false,
+	},
+	'files.transcoding': {
+		method: 'GET',
+		path: '/v2/bot/message/{messageId}/content/transcoding',
+		riskLevel: 'read',
+		description: 'Check media preparation status.',
+		empty: false,
+	},
 } as const;

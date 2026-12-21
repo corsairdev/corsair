@@ -55,7 +55,10 @@ const mock = jest
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
 function reply(data: unknown, status: number) {
-	return new Response(status === 204 ? null : JSON.stringify(data), { status });
+	return new Response(
+		status === 204 || data === null ? null : JSON.stringify(data),
+		{ status },
+	);
 }
 it('has an independent transport case for every operation', () => {
 	expect(cases.map((c) => c.id).sort()).toEqual(
@@ -65,12 +68,27 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		const binary = [
+			'files.content',
+			'files.preview',
+			'files.richMenuImage',
+		].includes(c.id);
+		mock.mockResolvedValueOnce(
+			binary
+				? new Response(new Uint8Array([1, 2, 3]), {
+						headers: { 'Content-Type': 'image/png' },
+					})
+				: reply(c.response, c.status),
+		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
-		expect(url.origin + url.pathname).toBe('https://api.line.me' + c.path);
+		expect(url.origin + url.pathname).toBe(
+			(c.id.startsWith('files.')
+				? 'https://api-data.line.me'
+				: 'https://api.line.me') + c.path,
+		);
 		expect(init).toMatchObject({
 			method: c.method,
 			redirect: 'manual',
@@ -78,9 +96,13 @@ it.each(cases)(
 		});
 		const h = new Headers(init?.headers);
 		expect(h.get('Authorization')).toBe('Bearer ' + key);
-		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			c.args.body,
-		);
+		if (c.id === 'files.uploadRichMenu') {
+			expect(init?.body).toEqual(Buffer.from([1, 2, 3]));
+			expect(h.get('Content-Type')).toBe('image/png');
+		} else
+			expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+				c.args.body,
+			);
 		const query = Object.entries(c.args)
 			.filter(
 				([k]) => k !== 'body' && !routes[c.id].path.includes('{' + k + '}'),
@@ -142,8 +164,49 @@ it('rejects empty success bodies', async () => {
 const published: [Id, unknown][] = JSON.parse(
 	readFileSync(join(__dirname, 'response-examples.json'), 'utf8'),
 );
-it.each(published)('accepts the published %s response', (id, response) => {
-	expect(endpointSchemas[id].output.parse(response)).toBeDefined();
+it.each(published)(
+	'accepts the published %s response',
+	async (id, response) => {
+		expect(endpointSchemas[id].output.parse(response)).toBeDefined();
+		const c = cases.find((c) => c.id === id)!;
+		mock.mockResolvedValueOnce(reply(response, c.status));
+		expect(await call(id, c.args)).toBeDefined();
+	},
+);
+it('returns the LINE request ID for progress checks', async () => {
+	const c = cases.find((x) => x.id === 'messages.narrowcast')!;
+	mock.mockResolvedValueOnce(
+		new Response(JSON.stringify(c.response), {
+			headers: { 'X-Line-Request-Id': 'req-1' },
+		}),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ requestId: 'req-1' });
+});
+it('keeps vendor content and customer map keys while removing credential fields', async () => {
+	const c = cases.find((x) => x.id === 'bot.getBotInfo')!;
+	const content = {
+		description: 'sample',
+		request_body: 'request',
+		headers: { title: 'test' },
+		metadata: {
+			token: 'label',
+			'reset-password': 'notify',
+			secret: 'preference',
+		},
+		flags: { channelSecret: true },
+	};
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), ...content, channelSecret: key }, 200),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject(content);
+	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('encodes punctuation in a single resource ID', async () => {
+	const c = cases.find((x) => x.id === 'bot.getProfile')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, userId: 'part%?#' });
+	expect(String(mock.mock.calls[0]?.[0])).toContain('part%25%3F%23');
 });
 it('runs the Connect read with a temporary stored account', async () => {
 	const { db, cleanup } = createTestDatabase();
@@ -161,4 +224,22 @@ it('runs the Connect read with a temporary stored account', async () => {
 	} finally {
 		cleanup();
 	}
+});
+it('rejects a malformed credential without echoing it', async () => {
+	const bad = key + '\ninvalid';
+	const account = createCorsair({ plugins: [line({ key: bad })] }).line;
+	const error = await account.api.bot.getBotInfo({}).catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('keeps a request ID even on an empty accepted narrowcast', async () => {
+	const c = cases.find((x) => x.id === 'messages.narrowcast')!;
+	mock.mockResolvedValueOnce(
+		new Response(null, {
+			status: 202,
+			headers: { 'X-Line-Request-Id': 'accepted' },
+		}),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ requestId: 'accepted' });
 });

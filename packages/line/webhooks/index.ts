@@ -9,24 +9,47 @@ import { z } from 'zod';
 import type { LINEContext, LINEPluginOptions } from '../index';
 export const events = { batch: 'events.batch' } as const;
 type Event = keyof typeof events;
+const ref = z
+	.string()
+	.regex(/^[a-zA-Z0-9_-]{1,150}$/)
+	.optional()
+	.catch(undefined);
 const eventSchema = z.object({
 	event_type: z.literal('batch'),
-	count: z.number().int().nonnegative(),
+	count: z.number().int(),
+	items: z.array(
+		z.object({
+			type: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/),
+			sourceId: ref,
+			eventId: ref,
+			messageId: ref,
+		}),
+	),
 });
 function parse(body: unknown) {
 	try {
 		const data = typeof body === 'string' ? JSON.parse(body) : body;
-		if (
-			!Array.isArray(data?.events) ||
-			!data.events.every(
-				(item: unknown) =>
-					z.object({ type: z.string().min(1) }).safeParse(item).success,
+		const events = z
+			.array(
+				z.looseObject({
+					type: z.string(),
+					webhookEventId: ref,
+					source: z
+						.looseObject({ userId: ref, roomId: ref, groupId: ref })
+						.optional(),
+					message: z.looseObject({ id: ref }).optional(),
+				}),
 			)
-		)
-			return;
+			.parse(data?.events);
 		return eventSchema.parse({
 			event_type: 'batch',
-			count: data.events.length,
+			count: events.length,
+			items: events.map((x) => ({
+				eventId: x.webhookEventId,
+				type: x.type,
+				sourceId: x.source?.groupId ?? x.source?.roomId ?? x.source?.userId,
+				messageId: x.message?.id,
+			})),
 		});
 	} catch {
 		return undefined;
@@ -121,14 +144,20 @@ export function protectHooks(hooks: Hooks): Hooks {
 						action,
 						{
 							...hook,
-							before(ctx: LINEContext, request: WebhookRequest) {
+							async before(ctx: LINEContext, request: WebhookRequest) {
 								if (request.hubVerified === true || verify(request, ctx.key)) {
 									const payload = parse(request.rawBody ?? request.payload);
 									if (
 										payload &&
 										events[payload.event_type] === group + '.' + action
-									)
-										return before(ctx, { ...request, payload });
+									) {
+										const next = await before(ctx, {
+											headers: request.headers,
+											query: request.query,
+											payload,
+										});
+										return { ...next, args: request };
+									}
 								}
 								return { ctx, args: request, continue: true };
 							},
