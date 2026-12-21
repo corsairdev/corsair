@@ -1507,6 +1507,7 @@ export const BaseProviders = [
 	'typefully',
 	'typesafe',
 	'u301',
+	'umami',
 	'unione',
 	'unipile',
 	'unisender',
@@ -3137,6 +3138,7 @@ export const ProviderDisplayNames = {
 	typefully: 'Typefully',
 	typesafe: 'TypeSafe',
 	u301: 'U301',
+	umami: 'Umami',
 	unione: 'Unione',
 	unipile: 'Unipile',
 	unisender: 'Unisender',
@@ -4774,6 +4776,7 @@ export type AllProviders =
 	| 'typefully'
 	| 'typesafe'
 	| 'u301'
+	| 'umami'
 	| 'unione'
 	| 'unipile'
 	| 'unisender'
