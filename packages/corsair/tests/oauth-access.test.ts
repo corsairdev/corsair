@@ -5,8 +5,11 @@ import {
 	encryptDEK,
 	generateDEK,
 } from '../core/auth/encryption';
+import { AuthMissingError } from '../core/auth/errors/auth-missing';
+import { ReconnectRequiredError } from '../core/auth/errors/reconnect-required';
 import { createAccountKeyManager } from '../core/auth/key-manager';
 import { getOAuthAccessToken } from '../core/auth/oauth-access';
+import { resolveManagedAccessToken } from '../hub/managed-auth';
 import type { HubConfig } from '../hub/types';
 import { createTestDatabase } from './setup-db';
 
@@ -77,6 +80,87 @@ describe('getOAuthAccessToken switchboard', () => {
 	afterEach(() => {
 		global.fetch = realFetch;
 	});
+
+	it.each(['managed', 'local', 'Hub'])(
+		'%s: independent stores share a rotation, including a delayed 401',
+		async (mode) => {
+			const { database, cleanup } = createTestDatabase();
+			try {
+				await seed(
+					database,
+					mode === 'local'
+						? { client_id: 'fixture', client_secret: 'fixture' }
+						: {},
+					{
+						account_ref: 'first',
+						access_token: 'old',
+						refresh_token: 'original',
+						expires_at: String(Math.floor(Date.now() / 1000) + 3600),
+					},
+				);
+				// Different database objects bypass the in-process WeakMap.
+				const request = async () => {
+					const store = { ...database };
+					const target = {
+						hub,
+						tenantId: 'default',
+						_refreshAuth: undefined as undefined | (() => Promise<string>),
+					};
+					if (mode === 'managed') {
+						const ctx = {
+							...target,
+							keys: createAccountKeyManager({
+								authType: 'managed',
+								integrationName: 'linear',
+								tenantId: 'default',
+								kek: KEK,
+								database: store,
+							}),
+						};
+						expect(await resolveManagedAccessToken(ctx, 'linear')).toBe('old');
+						return ctx._refreshAuth!;
+					}
+					const ctx = { ...target, keys: makeKeys(store) };
+					expect(
+						await getOAuthAccessToken(ctx, {
+							plugin: 'linear',
+							tokenUrl: 'https://example.invalid/token',
+						}),
+					).toBe('old');
+					return ctx._refreshAuth!;
+				};
+				const [first, second, delayed, stale] = await Promise.all([
+					request(),
+					request(),
+					request(),
+					request(),
+				]);
+				const mint = jest.fn(async () => {
+					await new Promise((resolve) => setTimeout(resolve, 80));
+					return Response.json({
+						access_token: 'renewed',
+						refresh_token: 'rotated',
+						expires_in: 3600,
+					});
+				});
+				global.fetch = mint;
+				const results = await Promise.allSettled([first(), second()]);
+				expect(mint).toHaveBeenCalledTimes(1);
+				expect(results).toEqual(
+					Array(2).fill({ status: 'fulfilled', value: 'renewed' }),
+				);
+				await expect(delayed()).resolves.toBe('renewed');
+				await makeKeys(database).saveManagedTokens!({
+					access_token: 'replacement',
+					refresh_token: 'different',
+				});
+				await expect(stale()).rejects.toThrow(/changed during refresh/);
+				expect(mint).toHaveBeenCalledTimes(1);
+			} finally {
+				cleanup();
+			}
+		},
+	);
 
 	it('BYO+Hub (no local client_secret): refreshes through the hub', async () => {
 		const { database, cleanup } = createTestDatabase();
@@ -455,6 +539,60 @@ describe('getOAuthAccessToken switchboard', () => {
 			mode === 'local'
 				? { client_id: 'fixture', client_secret: 'fixture' }
 				: {};
+
+		it.each(['kept', 'rotated'])(
+			'retries after a lost response once the lease expires (provider %s the token)',
+			async (provider) => {
+				const { database, cleanup } = createTestDatabase();
+				const controller = new AbortController();
+				const timeout = jest
+					.spyOn(AbortSignal, 'timeout')
+					.mockReturnValueOnce(controller.signal);
+				const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.now());
+				try {
+					await seed(database, app, {
+						access_token: 'old',
+						refresh_token: 'original',
+						expires_at: '1',
+					});
+					const renew = () =>
+						getOAuthAccessToken(request({ ...database }), opts);
+					const mint = jest.fn(async () => {
+						if (provider === 'kept')
+							return Response.json({ access_token: 'fresh', expires_in: 3600 });
+						// The replacement went out with the reply we lost.
+						return Response.json(
+							mode === 'local'
+								? { error: 'invalid_grant' }
+								: { error: 'rejected', errorType: 'reconnect_required' },
+							{ status: mode === 'local' ? 400 : 401 },
+						);
+					});
+					mint.mockImplementationOnce(async () => {
+						await Promise.resolve();
+						controller.abort();
+						throw controller.signal.reason;
+					});
+					global.fetch = mint;
+					await expect(renew()).rejects.toThrow(/timed out/);
+					await expect(renew()).rejects.toThrow(/did not complete/);
+					expect(mint).toHaveBeenCalledTimes(1);
+					clock.mockReturnValue(Date.now() + 46_000);
+					if (provider === 'kept') {
+						await expect(renew()).resolves.toBe('fresh');
+					} else {
+						await expect(renew()).rejects.toBeInstanceOf(
+							mode === 'local' ? AuthMissingError : ReconnectRequiredError,
+						);
+					}
+					expect(mint).toHaveBeenCalledTimes(2);
+				} finally {
+					timeout.mockRestore();
+					clock.mockRestore();
+					cleanup();
+				}
+			},
+		);
 
 		it.each(['before retry', 'during exchange'])(
 			'rejects a different login on the same row %s',
@@ -936,6 +1074,8 @@ describe('getOAuthAccessToken switchboard', () => {
 					database.db,
 				);
 				await sql`CREATE TRIGGER count_rotations AFTER UPDATE OF config ON corsair_accounts
+				WHEN json_extract(OLD.config, '$.access_token') IS NOT json_extract(NEW.config, '$.access_token')
+				  OR json_extract(OLD.config, '$.refresh_token') IS NOT json_extract(NEW.config, '$.refresh_token')
 					BEGIN INSERT INTO rotations (id) VALUES (1); END`.execute(
 					database.db,
 				);
