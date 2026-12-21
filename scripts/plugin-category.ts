@@ -1,4 +1,66 @@
+import ts from 'typescript';
 import { offeredAuthTypes } from './plugin-connect.ts';
+
+// A default is a declaration, not an example in a comment or string. Keep the
+// display filters separate: the catalog exposes fewer methods than the SDK.
+export function declaredDefaultAuthType(source: string): string | undefined {
+	if (!source.includes('defaultAuthType')) return;
+	const file = ts.createSourceFile('index.ts', source, ts.ScriptTarget.Latest);
+	function visit(node: ts.Node): string | undefined {
+		if (
+			ts.isVariableDeclaration(node) &&
+			ts.isIdentifier(node.name) &&
+			node.name.text === 'defaultAuthType' &&
+			node.initializer
+		) {
+			let value = node.initializer;
+			while (
+				ts.isAsExpression(value) ||
+				ts.isSatisfiesExpression(value) ||
+				ts.isParenthesizedExpression(value)
+			)
+				value = value.expression;
+			if (ts.isStringLiteralLike(value)) return value.text;
+		}
+		return ts.forEachChild(node, visit);
+	}
+	return visit(file);
+}
+
+// Eligibility only needs to know whether the entry declares authentication.
+// Even a named type argument that cannot be displayed as a list rules it out.
+function declaresPickAuth(source: string): boolean {
+	if (offeredAuthTypes(source).length) return true;
+	// A renamed or namespace import can hide the type from the display parser.
+	if (!source.includes('PickAuth') || !source.includes('import')) return false;
+	const file = ts.createSourceFile('index.ts', source, ts.ScriptTarget.Latest);
+	const names = new Set<string>();
+	for (const statement of file.statements) {
+		if (!ts.isImportDeclaration(statement)) continue;
+		const bindings = statement.importClause?.namedBindings;
+		if (!bindings || !ts.isNamedImports(bindings)) continue;
+		for (const item of bindings.elements) {
+			if (item.propertyName?.text === 'PickAuth') names.add(item.name.text);
+		}
+	}
+	function visit(node: ts.Node): true | undefined {
+		if (
+			ts.isTypeReferenceNode(node) ||
+			ts.isExpressionWithTypeArguments(node)
+		) {
+			const name = ts.isTypeReferenceNode(node)
+				? node.typeName
+				: node.expression;
+			if (ts.isIdentifier(name) && names.has(name.text)) return true;
+			if (ts.isQualifiedName(name) && name.right.text === 'PickAuth')
+				return true;
+			if (ts.isPropertyAccessExpression(name) && name.name.text === 'PickAuth')
+				return true;
+		}
+		return ts.forEachChild(node, visit);
+	}
+	return visit(file) === true;
+}
 
 type PluginAuth = {
 	source: string;
@@ -43,7 +105,8 @@ export function catalogCategory(
 		if (
 			auth.selected != null ||
 			(auth.config && Object.keys(auth.config).length > 0) ||
-			offeredAuthTypes(auth.source).length > 0 ||
+			declaresPickAuth(auth.source) ||
+			declaredDefaultAuthType(auth.source) !== undefined ||
 			docs.connect ||
 			docs.recommendedAuth
 		)

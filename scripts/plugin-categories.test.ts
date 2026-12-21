@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { catalogCategory } from './plugin-category.ts';
+import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
 
 // scripts/plugin-categories.json: the category list corsair.dev/integrations and
 // Hub filter by, and each plugin's category. A plugin missing from it only
@@ -221,4 +221,49 @@ it('does not promote a missing plugin during legacy sidebar migration', async (t
 		!JSON.stringify(publicGroup?.groups).includes('plugins/absent/overview'),
 	);
 	assert.ok(JSON.stringify(other?.groups).includes('plugins/absent/overview'));
+});
+
+it('ignores authentication examples in prose when checking public eligibility', () => {
+	const source = [
+		'const example = "PickAuth<\'api_key\'>";',
+		"const tip = `PickAuth<'oauth_2'>`;",
+		"/* import { PickAuth as Auth } from 'corsair/core'; */",
+		"type Label = Auth<'public'>;",
+	].join('\n');
+	assert.equal(
+		catalogCategory({ credentialFree: true }, { source }),
+		'publicdata',
+	);
+});
+
+it('rejects aliased and qualified authentication declarations for public sources', () => {
+	for (const source of [
+		"import type { PickAuth as Login } from 'corsair/core'; type T = Login<'managed'>;",
+		"import * as SDK from 'corsair/core'; type T = SDK.PickAuth<'api_key'>;",
+		"type Methods = 'oauth_2'; type T = PickAuth<Methods>;",
+	]) {
+		assert.throws(
+			() => catalogCategory({ credentialFree: true }, { source }),
+			/account authentication/,
+		);
+	}
+});
+
+it('uses real default methods and ignores examples in comments and strings', () => {
+	const example = [
+		"// const defaultAuthType = 'api_key';",
+		'const help = "const defaultAuthType = \'managed\';";',
+	].join('\n');
+	assert.equal(declaredDefaultAuthType(example), undefined);
+	assert.equal(
+		catalogCategory({ credentialFree: true }, { source: example }),
+		'publicdata',
+	);
+	const source =
+		example + "\nconst defaultAuthType: AuthTypes = ('bot_token' as const);";
+	assert.equal(declaredDefaultAuthType(source), 'bot_token');
+	assert.throws(
+		() => catalogCategory({ credentialFree: true }, { source }),
+		/account authentication/,
+	);
 });

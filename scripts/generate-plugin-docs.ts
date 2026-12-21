@@ -67,7 +67,7 @@ import {
 	quoted,
 } from './example-args.ts';
 import { escapeMdxText } from './mdx-escape.ts';
-import { catalogCategory } from './plugin-category.ts';
+import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
 import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
 
 /** Optional per-plugin overrides for the doc generator (next to package.json). */
@@ -432,12 +432,8 @@ function inferAuthTypesFromPluginSource(source: string): string[] {
 }
 
 function inferDefaultAuthTypeFromSource(source: string): string | undefined {
-	// Matches `const defaultAuthType = 'oauth_2'`, `const defaultAuthType: AuthTypes = 'oauth_2'`,
-	// and `const defaultAuthType: AuthTypes = 'api_key' as const` (optional `as const`).
-	const match = source.match(
-		/const\s+defaultAuthType\b\s*[^=]*=\s*['"](managed|oauth_2|api_key|bot_token)['"]\s*(?:as\s+const)?/,
-	);
-	return match?.[1];
+	const declared = declaredDefaultAuthType(source);
+	return KNOWN_AUTH_TYPES.find((method) => method === declared);
 }
 
 function authTypeHumanLabel(authType: string): string {
@@ -2505,7 +2501,7 @@ export async function generatePluginDocsForEntry(
 	const defaultAuthType = inferDefaultAuthTypeFromSource(entrySource);
 	// A literal method rules out public access, but does not describe the
 	// credentials required for setup. Keep it out of the generated auth tabs.
-	const selected = plugin.options?.authType ?? defaultAuthType;
+	const selected = plugin.options?.authType;
 	let category: string | undefined;
 	try {
 		category = catalogCategory(
@@ -2518,6 +2514,9 @@ export async function generatePluginDocsForEntry(
 		const reason = error instanceof Error ? error.message : String(error);
 		return { ok: false, error: `Invalid plugin-docs.yaml: ${reason}` };
 	}
+	// Category-map opt-ins need the same standalone setup as YAML opt-ins.
+	if (category === 'publicdata')
+		Object.assign(docsConfig, { credentialFree: true });
 	const pkgMeta = readPackageMeta(packageDir);
 	const frontmatterDescription =
 		docsConfig.description?.trim() ??

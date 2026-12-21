@@ -50,7 +50,7 @@ import type {
 } from '../packages/corsair/core/inspect/index.ts';
 import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
-import { catalogCategory } from './plugin-category.ts';
+import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
 import type { PluginConnect } from './plugin-connect.ts';
 import {
 	connectProblems,
@@ -224,15 +224,6 @@ function inferAuthTypesFromSource(source: string): PluginAuthType[] {
 	return best;
 }
 
-function inferDefaultAuthTypeFromSource(
-	source: string,
-): PluginAuthType | undefined {
-	const match = source.match(
-		/const\s+defaultAuthType\b\s*[^=]*=\s*['"](oauth_2|api_key|bot_token)['"]\s*(?:as\s+const)?/,
-	);
-	return match?.[1] as PluginAuthType | undefined;
-}
-
 function shortPathFromFullPath(fullPath: string, prefix: string): string {
 	return fullPath.startsWith(prefix) ? fullPath.slice(prefix.length) : fullPath;
 }
@@ -329,7 +320,10 @@ async function buildPluginEntry(
 		const method = KNOWN_AUTH_TYPES.find((type) => type === selected);
 		if (method) authTypes.push(method);
 	}
-	const defaultAuthType = inferDefaultAuthTypeFromSource(entrySource);
+	const declaredDefault = declaredDefaultAuthType(entrySource);
+	const defaultAuthType = KNOWN_AUTH_TYPES.find(
+		(method) => method === declaredDefault,
+	);
 	let docsConfig: PluginDocsFile;
 	try {
 		docsConfig = readPluginDocsConfig(packageDir);
@@ -356,7 +350,7 @@ async function buildPluginEntry(
 			docsConfig,
 			{
 				source: entrySource,
-				selected: plugin.options?.authType ?? defaultAuthType,
+				selected: plugin.options?.authType,
 				config: plugin.authConfig,
 			},
 			registry,
