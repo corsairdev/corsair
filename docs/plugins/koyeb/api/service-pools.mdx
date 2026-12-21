@@ -1,0 +1,634 @@
+---
+title: "Koyeb API: Service Pools"
+sidebarTitle: "Service Pools"
+description: "Koyeb API reference for Service Pools: 6 `koyeb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Koyeb API reference](/plugins/koyeb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createServicePool
+
+`servicePools.createServicePool`
+
+Create a ServicePool.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.servicePools.createServicePool({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  size?: number,
+  definition?: {
+    name?: string,
+    type?: INVALID | WEB | WORKER | DATABASE | SANDBOX | INFERENCE,
+    strategy?: {
+      type?: DEPLOYMENT_STRATEGY_TYPE_INVALID | DEPLOYMENT_STRATEGY_TYPE_DEFAULT | DEPLOYMENT_STRATEGY_TYPE_CANARY | DEPLOYMENT_STRATEGY_TYPE_ROLLING | DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN | DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE
+    },
+    routes?: {
+      port?: number,
+      path?: string,
+      security_policies?: {
+        basic_auths?: JsonValue,
+        api_keys?: JsonValue
+      }
+    }[],
+    ports?: {
+      port?: number,
+      protocol?: string
+    }[],
+    proxy_ports?: {
+      port?: number,
+      protocol?: tcp
+    }[],
+    env?: {
+      scopes?: string[],
+      key?: string,
+      value?: string,
+      secret?: string
+    }[],
+    regions?: string[],
+    scalings?: {
+      scopes?: string[],
+      min?: number,
+      max?: number,
+      targets?: JsonValue[]
+    }[],
+    instance_types?: {
+      scopes?: string[],
+      type?: string
+    }[],
+    health_checks?: {
+      grace_period?: number,
+      interval?: number,
+      restart_limit?: number,
+      timeout?: number,
+      tcp?: {
+        port?: number
+      },
+      http?: {
+        port?: number,
+        path?: string,
+        method?: string,
+        headers?: JsonValue
+      },
+      grpc?: {
+        port?: number,
+        service?: string
+      }
+    }[],
+    volumes?: {
+      id?: string,
+      path?: string,
+      replica_index?: number,
+      scopes?: string[]
+    }[],
+    config_files?: {
+      path?: string,
+      permissions?: string,
+      content?: string
+    }[],
+    skip_cache?: boolean,
+    mesh?: DEPLOYMENT_MESH_AUTO | DEPLOYMENT_MESH_ENABLED | DEPLOYMENT_MESH_DISABLED,
+    network_policy?: {
+      egress?: {
+        mode?: EGRESS_POLICY_MODE_DEFAULT | EGRESS_POLICY_MODE_DENY_ALL,
+        allow_list?: JsonValue[]
+      },
+      mesh?: {
+        scope?: MESH_SCOPE_UNSPECIFIED | MESH_SCOPE_ORGANIZATION | MESH_SCOPE_WORKSPACE | MESH_SCOPE_APP | MESH_SCOPE_CUSTOM,
+        name?: string
+      }
+    },
+    kill_timeout_secs?: number,
+    container_runtime?: string,
+    image_volumes?: {
+      image?: string,
+      path?: string
+    }[],
+    docker?: {
+      image?: string,
+      command?: string,
+      args?: string[],
+      image_registry_secret?: string,
+      entrypoint?: string[],
+      privileged?: boolean
+    },
+    git?: {
+      repository?: string,
+      branch?: string,
+      tag?: string,
+      sha?: string,
+      build_command?: string,
+      run_command?: string,
+      no_deploy_on_push?: boolean,
+      workdir?: string,
+      buildpack?: {
+        build_command?: string,
+        run_command?: string,
+        privileged?: boolean
+      },
+      docker?: {
+        dockerfile?: string,
+        entrypoint?: string[],
+        command?: string,
+        args?: string[],
+        target?: string,
+        privileged?: boolean
+      },
+      credential_source?: string,
+      skip_submodules?: boolean
+    },
+    database?: {
+      neon_postgres?: {
+        pg_version?: number,
+        region?: string,
+        instance_type?: string,
+        roles?: JsonValue[],
+        databases?: JsonValue[]
+      }
+    },
+    archive?: {
+      id?: string,
+      buildpack?: {
+        build_command?: string,
+        run_command?: string,
+        privileged?: boolean
+      },
+      docker?: {
+        dockerfile?: string,
+        entrypoint?: string[],
+        command?: string,
+        args?: string[],
+        target?: string,
+        privileged?: boolean
+      }
+    },
+    model?: {
+      model?: string,
+      version?: string,
+      flavor?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_pool` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_pool full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_id?: string | null,
+  workspace_id?: string | null,
+  name?: string | null,
+  size?: number | string | null,
+  ready_count?: number | string | null,
+  definition?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  status?: string | null,
+  messages?: string[] | null,
+  generation?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteServicePool
+
+`servicePools.deleteServicePool`
+
+Delete a ServicePool.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.servicePools.deleteServicePool({ id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getServicePool
+
+`servicePools.getServicePool`
+
+Get a ServicePool.
+
+**Risk:** `read`
+
+```ts
+await corsair.koyeb.api.servicePools.getServicePool({ id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_pool` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_pool full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_id?: string | null,
+  workspace_id?: string | null,
+  name?: string | null,
+  size?: number | string | null,
+  ready_count?: number | string | null,
+  definition?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  status?: string | null,
+  messages?: string[] | null,
+  generation?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClaim
+
+`servicePools.listClaim`
+
+List claims of a service pool.
+
+**Risk:** `read`
+
+```ts
+await corsair.koyeb.api.servicePools.listClaim({ pool_id: '01234567-89ab-4cde-8123-456789abcdef', limit: '1', offset: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | — |
+| `status` | `string` | No | — |
+| `limit` | `string` | No | — |
+| `offset` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claims` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `has_next` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="claims full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServicePools
+
+`servicePools.listServicePools`
+
+List ServicePools.
+
+**Risk:** `read`
+
+```ts
+await corsair.koyeb.api.servicePools.listServicePools({ limit: '1', offset: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `limit` | `string` | No | — |
+| `offset` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_pools` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `has_next` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_pools full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateServicePool
+
+`servicePools.updateServicePool`
+
+Update Service Pool.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.servicePools.updateServicePool({
+	id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `update_mask` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  size?: number,
+  definition?: {
+    name?: string,
+    type?: INVALID | WEB | WORKER | DATABASE | SANDBOX | INFERENCE,
+    strategy?: {
+      type?: DEPLOYMENT_STRATEGY_TYPE_INVALID | DEPLOYMENT_STRATEGY_TYPE_DEFAULT | DEPLOYMENT_STRATEGY_TYPE_CANARY | DEPLOYMENT_STRATEGY_TYPE_ROLLING | DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN | DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE
+    },
+    routes?: {
+      port?: number,
+      path?: string,
+      security_policies?: {
+        basic_auths?: JsonValue,
+        api_keys?: JsonValue
+      }
+    }[],
+    ports?: {
+      port?: number,
+      protocol?: string
+    }[],
+    proxy_ports?: {
+      port?: number,
+      protocol?: tcp
+    }[],
+    env?: {
+      scopes?: string[],
+      key?: string,
+      value?: string,
+      secret?: string
+    }[],
+    regions?: string[],
+    scalings?: {
+      scopes?: string[],
+      min?: number,
+      max?: number,
+      targets?: JsonValue[]
+    }[],
+    instance_types?: {
+      scopes?: string[],
+      type?: string
+    }[],
+    health_checks?: {
+      grace_period?: number,
+      interval?: number,
+      restart_limit?: number,
+      timeout?: number,
+      tcp?: {
+        port?: number
+      },
+      http?: {
+        port?: number,
+        path?: string,
+        method?: string,
+        headers?: JsonValue
+      },
+      grpc?: {
+        port?: number,
+        service?: string
+      }
+    }[],
+    volumes?: {
+      id?: string,
+      path?: string,
+      replica_index?: number,
+      scopes?: string[]
+    }[],
+    config_files?: {
+      path?: string,
+      permissions?: string,
+      content?: string
+    }[],
+    skip_cache?: boolean,
+    mesh?: DEPLOYMENT_MESH_AUTO | DEPLOYMENT_MESH_ENABLED | DEPLOYMENT_MESH_DISABLED,
+    network_policy?: {
+      egress?: {
+        mode?: EGRESS_POLICY_MODE_DEFAULT | EGRESS_POLICY_MODE_DENY_ALL,
+        allow_list?: JsonValue[]
+      },
+      mesh?: {
+        scope?: MESH_SCOPE_UNSPECIFIED | MESH_SCOPE_ORGANIZATION | MESH_SCOPE_WORKSPACE | MESH_SCOPE_APP | MESH_SCOPE_CUSTOM,
+        name?: string
+      }
+    },
+    kill_timeout_secs?: number,
+    container_runtime?: string,
+    image_volumes?: {
+      image?: string,
+      path?: string
+    }[],
+    docker?: {
+      image?: string,
+      command?: string,
+      args?: string[],
+      image_registry_secret?: string,
+      entrypoint?: string[],
+      privileged?: boolean
+    },
+    git?: {
+      repository?: string,
+      branch?: string,
+      tag?: string,
+      sha?: string,
+      build_command?: string,
+      run_command?: string,
+      no_deploy_on_push?: boolean,
+      workdir?: string,
+      buildpack?: {
+        build_command?: string,
+        run_command?: string,
+        privileged?: boolean
+      },
+      docker?: {
+        dockerfile?: string,
+        entrypoint?: string[],
+        command?: string,
+        args?: string[],
+        target?: string,
+        privileged?: boolean
+      },
+      credential_source?: string,
+      skip_submodules?: boolean
+    },
+    database?: {
+      neon_postgres?: {
+        pg_version?: number,
+        region?: string,
+        instance_type?: string,
+        roles?: JsonValue[],
+        databases?: JsonValue[]
+      }
+    },
+    archive?: {
+      id?: string,
+      buildpack?: {
+        build_command?: string,
+        run_command?: string,
+        privileged?: boolean
+      },
+      docker?: {
+        dockerfile?: string,
+        entrypoint?: string[],
+        command?: string,
+        args?: string[],
+        target?: string,
+        privileged?: boolean
+      }
+    },
+    model?: {
+      model?: string,
+      version?: string,
+      flavor?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_pool` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_pool full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  organization_id?: string | null,
+  workspace_id?: string | null,
+  name?: string | null,
+  size?: number | string | null,
+  ready_count?: number | string | null,
+  definition?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  status?: string | null,
+  messages?: string[] | null,
+  generation?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

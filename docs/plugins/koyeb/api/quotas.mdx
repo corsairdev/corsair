@@ -1,0 +1,179 @@
+---
+title: "Koyeb API: Quotas"
+sidebarTitle: "Quotas"
+description: "Koyeb API reference for Quotas: 3 `koyeb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Koyeb API reference](/plugins/koyeb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getOrganizationQuotasUsage
+
+`quotas.getOrganizationQuotasUsage`
+
+Return the organization's current quota usage alongside the plan's limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.koyeb.api.quotas.getOrganizationQuotasUsage({ organization_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  apps_used?: number | string | null,
+  apps_limit?: number | string | null,
+  services_used?: number | string | null,
+  services_limit?: number | string | null,
+  memory_mb_used?: number | string | null,
+  memory_mb_limit?: number | string | null,
+  custom_domains_used?: number | string | null,
+  custom_domains_limit?: number | string | null,
+  koyeb_lb_domains_used?: number | string | null,
+  koyeb_lb_domains_limit?: number | string | null,
+  proxy_ports_used?: number | string | null,
+  proxy_ports_limit?: number | string | null,
+  instances_by_type?: JsonValue[] | null,
+  persistent_volumes_by_region?: JsonValue[] | null,
+  instance_snapshots_by_type?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrganizationWorkspaceQuotas
+
+`quotas.getOrganizationWorkspaceQuotas`
+
+Get Organization Workspace Quotas.
+
+**Risk:** `read`
+
+```ts
+await corsair.koyeb.api.quotas.getOrganizationWorkspaceQuotas({ organization_id: '01234567-89ab-4cde-8123-456789abcdef', workspace_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotas` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quotas full type">
+
+```text
+{
+  apps?: string | null,
+  services?: string | null,
+  domains?: string | null,
+  service_provisioning_concurrency?: string | null,
+  memory_mb?: string | null,
+  instance_types?: string[] | null,
+  regions?: string[] | null,
+  max_organization_members?: string | null,
+  max_instances_by_type?: Record<string, JsonValue> | null,
+  persistent_volumes_by_region?: Record<string, JsonValue> | null,
+  custom_domains?: string | null,
+  domains_load_balancer?: {
+  } | null,
+  metrics_retention?: number | string | null,
+  logs_retention?: number | string | null,
+  access_reserved_subdomains?: string[] | null,
+  proxy_ports?: number | string | null,
+  scale_to_zero?: {
+  } | null,
+  archives?: string | null,
+  archive_max_size_mb?: string | null,
+  lifecycle?: {
+  } | null,
+  max_projects?: string | null,
+  instance_snapshots?: {
+  } | null,
+  persistent_volumes_disabled?: boolean | null,
+  max_instances_per_service?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewOrganizationCapacity
+
+`quotas.reviewOrganizationCapacity`
+
+DEPRECATED: Review Organization Capacity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.quotas.reviewOrganizationCapacity({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  plan?: string,
+  trialing?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_capacity` | `boolean \| null` | No | — |
+
+
+
+---
+
