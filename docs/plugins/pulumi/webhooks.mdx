@@ -1,0 +1,438 @@
+---
+title: "Pulumi webhooks"
+sidebarTitle: "Webhooks"
+description: "Pulumi incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Pulumi plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/pulumi/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `stack`
+  - `changed` (`stack.changed`)
+  - `deployment` (`stack.deployment`)
+  - `drift` (`stack.drift`)
+  - `findings` (`stack.findings`)
+  - `remediation` (`stack.remediation`)
+  - `update` (`stack.update`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Stack
+
+### Changed
+
+`stack.changed`
+
+Signed Pulumi stack.changed event.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  organization: {
+  },
+  projectName: string,
+  stackName: string,
+  action?: string,
+  result?: string,
+  version?: number,
+  status?: string,
+  deploymentUrl?: string,
+  driftRunId?: string,
+  transition?: string,
+  referenceUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: stack | update | deployment | drift | remediation | findings,
+  status?: string | null,
+  version?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pulumi({
+    webhookHooks: {
+        stack: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deployment
+
+`stack.deployment`
+
+Signed Pulumi stack.deployment event.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  organization: {
+  },
+  projectName: string,
+  stackName: string,
+  action?: string,
+  result?: string,
+  version?: number,
+  status?: string,
+  deploymentUrl?: string,
+  driftRunId?: string,
+  transition?: string,
+  referenceUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: stack | update | deployment | drift | remediation | findings,
+  status?: string | null,
+  version?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pulumi({
+    webhookHooks: {
+        stack: {
+            deployment: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Drift
+
+`stack.drift`
+
+Signed Pulumi stack.drift event.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  organization: {
+  },
+  projectName: string,
+  stackName: string,
+  action?: string,
+  result?: string,
+  version?: number,
+  status?: string,
+  deploymentUrl?: string,
+  driftRunId?: string,
+  transition?: string,
+  referenceUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: stack | update | deployment | drift | remediation | findings,
+  status?: string | null,
+  version?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pulumi({
+    webhookHooks: {
+        stack: {
+            drift: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Findings
+
+`stack.findings`
+
+Signed Pulumi stack.findings event.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  organization: {
+  },
+  projectName: string,
+  stackName: string,
+  action?: string,
+  result?: string,
+  version?: number,
+  status?: string,
+  deploymentUrl?: string,
+  driftRunId?: string,
+  transition?: string,
+  referenceUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: stack | update | deployment | drift | remediation | findings,
+  status?: string | null,
+  version?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pulumi({
+    webhookHooks: {
+        stack: {
+            findings: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Remediation
+
+`stack.remediation`
+
+Signed Pulumi stack.remediation event.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  organization: {
+  },
+  projectName: string,
+  stackName: string,
+  action?: string,
+  result?: string,
+  version?: number,
+  status?: string,
+  deploymentUrl?: string,
+  driftRunId?: string,
+  transition?: string,
+  referenceUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: stack | update | deployment | drift | remediation | findings,
+  status?: string | null,
+  version?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pulumi({
+    webhookHooks: {
+        stack: {
+            remediation: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Update
+
+`stack.update`
+
+Signed Pulumi stack.update event.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  organization: {
+  },
+  projectName: string,
+  stackName: string,
+  action?: string,
+  result?: string,
+  version?: number,
+  status?: string,
+  deploymentUrl?: string,
+  driftRunId?: string,
+  transition?: string,
+  referenceUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: stack | update | deployment | drift | remediation | findings,
+  status?: string | null,
+  version?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pulumi({
+    webhookHooks: {
+        stack: {
+            update: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

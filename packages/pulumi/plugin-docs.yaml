@@ -1,0 +1,394 @@
+displayName: Pulumi
+domain: pulumi.com
+description: Inspect Pulumi Cloud stacks, deployment history, teams and policies. Start a deployment using saved settings
+  and handle signed stack notifications.
+category: developer
+readmeAuthLine: In Pulumi Cloud, open Settings, Access Tokens and create a personal token. Set it as the API key.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: Personal access token (Settings, Access Tokens)
+      required: true
+  check:
+    op: account.current
+    args: {}
+overviewNote: In Pulumi Cloud, open Settings, Access Tokens and create a personal token. Set it as the API key. Use `stacks.list`
+  to find the organization, project and stack names. Send continuationToken from the previous response to get another
+  page. A deployment uses the saved settings and can incur charges or destroy infrastructure. Check deployment history
+  before retrying. See the [Pulumi API reference](https://www.pulumi.com/docs/pulumi-cloud/cloud-rest-api/). Configure
+  a [Pulumi webhook](https://www.pulumi.com/docs/deployments/concepts/webhooks/) with a separate shared secret for each
+  receiver. Save it as `webhook_signature`, or set `webhookSecret` for local development. Corsair verifies the SHA-256
+  HMAC over the original body and returns status metadata only. Deduplicate deliveries before taking action.
+examples:
+  read:
+    path: account.current
+    title: Read the authenticated Pulumi profile.
+    args: {}
+apiExamples:
+  account.current:
+    args: {}
+  stacks.list:
+    args:
+      maxResults: 10
+  changes.listChangeRequests:
+    args:
+      orgName: acme
+  changes.get:
+    args:
+      orgName: acme
+      changeRequestID: sample
+  organizations.getOrganization:
+    args:
+      orgName: acme
+  organizations.listOrgAgentPool:
+    args:
+      orgName: acme
+  organizations.getAgentPool:
+    args:
+      orgName: acme
+      poolId: sample
+  organizations.listAgentPoolStacks:
+    args:
+      orgName: acme
+      poolId: sample
+  organizations.listOrgDeployments:
+    args:
+      orgName: acme
+      page: 1
+      pageSize: 1
+  organizations.orgDeploymentsMetadata:
+    args:
+      orgName: acme
+  organizations.getUsageSummaryDeployCompute:
+    args:
+      orgName: acme
+      granularity: yearly
+  organizations.getDeployUsageReport:
+    args:
+      orgName: acme
+  organizations.getUsageSummaryDiscoveredResourceHours:
+    args:
+      orgName: acme
+      granularity: yearly
+  organizations.listOrgInvites:
+    args:
+      orgName: acme
+  organizations.getOrgInvite:
+    args:
+      orgName: acme
+      inviteID: sample
+  organizations.listOrganizationMembers:
+    args:
+      orgName: acme
+  organizations.getOrganizationMemberTeams:
+    args:
+      orgName: acme
+      user: sample
+  organizations.getPackageUsedByStacks:
+    args:
+      orgName: acme
+      limit: 1
+  organizations.listPolicyGroups:
+    args:
+      orgName: acme
+  organizations.getPolicyGroupMetadata:
+    args:
+      orgName: acme
+  organizations.getPolicyGroup:
+    args:
+      orgName: acme
+      policyGroup: sample
+  organizations.listPolicyGroupAccounts:
+    args:
+      orgName: acme
+      policyGroup: sample
+  organizations.listPolicyGroupStacks:
+    args:
+      orgName: acme
+      policyGroup: sample
+  organizations.listPolicyPacksOrgs:
+    args:
+      orgName: acme
+  organizations.getPolicyPack:
+    args:
+      orgName: acme
+      policyPackName: sample
+      version: sample
+  organizations.getUsageSummaryResourceHours:
+    args:
+      orgName: acme
+      granularity: yearly
+  organizations.listRolesByOrgIDAndUXPurpose:
+    args:
+      orgName: acme
+      uxPurpose: role
+  organizations.getRole:
+    args:
+      orgName: acme
+      roleID: sample
+  organizations.listTeamsWithRole:
+    args:
+      orgName: acme
+      roleID: sample
+  organizations.listUsersWithRole:
+    args:
+      orgName: acme
+      roleID: sample
+  organizations.listServices:
+    args:
+      orgName: acme
+  organizations.getService:
+    args:
+      orgName: acme
+      ownerType: team
+      ownerName: sample
+      serviceName: sample
+  organizations.listTeams:
+    args:
+      orgName: acme
+  organizations.getTeam:
+    args:
+      orgName: acme
+      teamName: platform
+  organizations.listTeamRoles:
+    args:
+      orgName: acme
+      teamName: platform
+  organizations.getOrgTemplates:
+    args:
+      orgName: acme
+  organizations.getOrgTemplateCollections:
+    args:
+      orgName: acme
+  registry.listPackages:
+    args:
+      limit: 1
+  registry.listTemplates:
+    args:
+      limit: 1
+  registry.listTerraformModules:
+    args:
+      limit: 1
+  stacks.getStack:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.getStackActivity:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      page: 1
+      pageSize: 1
+  stacks.listStackDeploymentsHandlerV2:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      page: 1
+      pageSize: 1
+  stacks.stackDeploymentsMetadata:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.listScheduledDeployment:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.readScheduledDeployment:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      scheduleID: sample
+  stacks.listScheduledDeploymentHistory:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      scheduleID: sample
+  stacks.getDeploymentVersion:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      version: sample
+  stacks.getDeployment:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      deploymentId: sample
+  stacks.getDeploymentUpdates:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      deploymentId: sample
+  stacks.getUpdateStatusForDestroy:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+  stacks.listDownstreamStackReferences:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.listDriftRuns:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      page: 1
+      pageSize: 1
+  stacks.getDriftRun:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      driftRunId: sample
+  stacks.getStackDriftStatus:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.getStackMetadata:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.getStackPolicyGroups:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.getStackPolicyPacks:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.getUpdateStatusForPreview:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+  stacks.getStackPreview:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+  stacks.getStackPreviewSummary:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+  stacks.getUpdateStatusForRefresh:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+  stacks.getStackResourceCount:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.getLatestStackResources:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.getLatestStackResource:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      urn: sample
+  stacks.getStackResources:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      version: 1
+  stacks.getStackResource:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      version: 1
+      urn: sample
+  stacks.listStackTeams:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.getUpdateStatusForUpdate:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      updateID: sample
+  stacks.getLatestStackUpdate:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.getLatestStackPreviews:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      page: 1
+      pageSize: 1
+  stacks.getLatestUpdateTimeline:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  stacks.getStackUpdate:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      version: 1
+  stacks.getStackPreviews:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      version: 1
+      page: 1
+      pageSize: 1
+  stacks.getStackUpdateSummary:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      version: 1
+  stacks.getUpdateTimeline:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      version: 1
+  stacks.listUpstreamStackReferences:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+  deployments.create:
+    args:
+      orgName: acme
+      projectName: billing
+      stackName: staging
+      body:
+        operation: preview
