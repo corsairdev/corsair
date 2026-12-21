@@ -2318,14 +2318,19 @@ function readPluginCategories(repoRoot: string): {
 }
 
 /** Each package's plugin-docs.yaml `category:`, keyed by package folder. */
-function readYamlCategories(repoRoot: string): Record<string, string> {
+function readYamlCategories(
+	repoRoot: string,
+	registry: ReturnType<typeof readPluginCategories>,
+): Record<string, string> {
 	const out: Record<string, string> = {};
 	const packagesDir = join(repoRoot, 'packages');
 	for (const dir of readdirSync(packagesDir)) {
 		// Same parser as the plugin being generated; an unknown id lands in Other.
 		const category = catalogCategory(
 			readPluginDocsConfig(join(packagesDir, dir)),
-			[],
+			null,
+			registry,
+			dir,
 		);
 		if (category) out[dir] = category;
 	}
@@ -2384,7 +2389,9 @@ function syncPluginDocsJson(
 	const originalNavJson = JSON.stringify(doc.navigation);
 	const { categories, plugins: categoryMap } = readPluginCategories(repoRoot);
 	// plugin-docs.yaml `category:` wins over the map, as in the catalog.
-	const yamlCategories = pluginsTab.groups ? readYamlCategories(repoRoot) : {};
+	const yamlCategories = pluginsTab.groups
+		? readYamlCategories(repoRoot, { categories, plugins: categoryMap })
+		: {};
 	const categoryOf = (id: string) =>
 		id === pluginId && yamlCategory?.trim()
 			? yamlCategory.trim()
@@ -2427,7 +2434,7 @@ type GeneratePluginDocsOpts = {
 	skipMain: boolean;
 };
 
-async function generatePluginDocsForEntry(
+export async function generatePluginDocsForEntry(
 	root: string,
 	entryPath: string,
 	opts: GeneratePluginDocsOpts,
@@ -2494,6 +2501,9 @@ async function generatePluginDocsForEntry(
 		humanizePluginId(pluginId);
 	const entrySource = readFileSync(entryPath, 'utf8');
 	const authTypes = inferAuthTypesFromPluginSource(entrySource);
+	// Some factories select their only method directly, without a PickAuth union.
+	const selected = plugin.options?.authType;
+	if (!authTypes.length && selected) authTypes.push(selected);
 	const defaultAuthType = inferDefaultAuthTypeFromSource(entrySource);
 	const pkgMeta = readPackageMeta(packageDir);
 	const frontmatterDescription =
@@ -2520,6 +2530,17 @@ async function generatePluginDocsForEntry(
 			| Record<string, { input?: unknown } | undefined>
 			| undefined,
 	);
+	let category: string | undefined;
+	try {
+		category = catalogCategory(
+			docsConfig,
+			authTypes,
+			readPluginCategories(root),
+			pluginId,
+		);
+	} catch (error) {
+		configErrors.push(error instanceof Error ? error.message : String(error));
+	}
 	if (configErrors.length > 0) {
 		return {
 			ok: false,
@@ -2597,7 +2618,7 @@ async function generatePluginDocsForEntry(
 			api: apiDocs.pages.map((p) => p.slug),
 			webhooks: webhookDocs?.pages.map((p) => p.slug) ?? [],
 		},
-		catalogCategory(docsConfig, authTypes),
+		category,
 	);
 
 	const logBits = [
