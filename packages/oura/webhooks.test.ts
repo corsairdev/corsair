@@ -34,6 +34,66 @@ function signed(data_type = 'daily_sleep', event_type = 'update') {
 		url: 'https://example.com/oura',
 	};
 }
+it.each([200, 401])(
+	'retries a rejected profile token once before processing the delivery (retry %i)',
+	async (status) => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'oura', 'default');
+			const before = jest.fn((ctx, args) => ({ ctx, args }));
+			const app = createCorsair({
+				plugins: [
+					oura({
+						authType: 'oauth_2',
+						webhookHooks: { summary: { workout: { before } } },
+					}),
+				],
+				database: db,
+				kek: Buffer.alloc(32, 8).toString('base64'),
+			});
+			await app.keys.oura.issue_new_dek();
+			await app.keys.oura.set_client_id('test-client');
+			await app.keys.oura.set_client_secret(secret);
+			const keys = app.oura.keys;
+			await keys.issue_new_dek();
+			await keys.set_user_id('user');
+			await keys.set_access_token('rejected');
+			await keys.set_refresh_token('refresh');
+			await keys.set_expires_at(String(Math.floor(Date.now() / 1000) + 3600));
+			const send = jest
+				.spyOn(globalThis, 'fetch')
+				.mockRejectedValue(new Error('Unexpected fourth request'))
+				.mockResolvedValueOnce(Response.json({}, { status: 401 }))
+				.mockResolvedValueOnce(
+					Response.json({
+						access_token: 'renewed',
+						refresh_token: 'rotated',
+						expires_in: 3600,
+					}),
+				)
+				.mockResolvedValueOnce(Response.json({ id: 'user' }, { status }));
+			const req = signed('workout');
+			const result = await processWebhook(app, req.headers, req.rawBody);
+			expect(send).toHaveBeenCalledTimes(3);
+			expect(String(send.mock.calls[1]?.[0])).toBe(
+				'https://api.ouraring.com/oauth/token',
+			);
+			expect(
+				new Headers(send.mock.calls[2]?.[1]?.headers).get('authorization'),
+			).toBe('Bearer renewed');
+			expect(await keys.get_refresh_token()).toBe('rotated');
+			expect(result.response).toMatchObject(
+				status === 200
+					? { success: true }
+					: { success: false, statusCode: 503 },
+			);
+			expect(before).toHaveBeenCalledTimes(status === 200 ? 1 : 0);
+		} finally {
+			cleanup();
+		}
+	},
+);
+
 it('accepts a signed event and rejects changes to the raw body, timestamp, or secret', () => {
 	const req = signed();
 	expect(contract.eventName(req)).toBe('summary.dailySleep');

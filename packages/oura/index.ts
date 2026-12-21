@@ -117,7 +117,7 @@ export type BaseOuraPlugin<T extends OuraPluginOptions> = CorsairPlugin<
 	T,
 	typeof defaultAuthType,
 	typeof ouraAuthConfig
->;
+> & { requireUniqueWebhookAccount: true };
 
 export type InternalOuraPlugin = BaseOuraPlugin<OuraPluginOptions>;
 
@@ -160,6 +160,7 @@ export function oura<const T extends OuraPluginOptions>(
 			const headers = request.headers;
 			return 'x-oura-signature' in headers;
 		},
+		requireUniqueWebhookAccount: true,
 		pluginTenantWebhookMatcher: matchOuraTenantWebhook,
 		oauthWebhookTenantLinkResolver:
 			options.authType === 'oauth_2' && options.webhookVerificationToken

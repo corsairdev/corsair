@@ -23,7 +23,7 @@ await account.keys.set_user_id(profile.id)
 
 The handler verifies the signature and checks the signed `user_id` against the selected account before calling either hook. It returns HTTP 401 for an invalid signature and HTTP 403 for a missing or mismatched account link. A standalone legacy receiver without account storage checks the app signature only. Use account storage for shared apps.
 
-For each signed, linked OAuth delivery, the handler checks the current profile with Oura before running hooks. A different profile returns HTTP 403. A failed lookup or a token change during verification returns HTTP 503. This check keeps a previous login's events out of hooks after a reconnect.
+For each signed, linked OAuth delivery, the handler checks the current profile with Oura before running hooks. If Oura rejects the token with HTTP 401, the handler refreshes and retries once. A different profile returns HTTP 403. A failed lookup or a token change during verification returns HTTP 503. This check keeps a previous login's events out of hooks after a reconnect.
 
 The `before` hook can omit the database from its returned context to skip logging or redact `args.payload` before logging and the `after` hook. Legacy bearer mode records completed daily activity, readiness and sleep deliveries in `corsair_events` when a database is available. OAuth mode skips these writes.
 
