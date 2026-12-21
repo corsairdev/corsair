@@ -1805,9 +1805,24 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'blocks.createBlockSnapshot': z.looseObject({
-		block: z.looseObject({
-			id: z.string().nullish(),
+	'blocks.createBlockSnapshot': z.union([
+		z.looseObject({
+			block: z.looseObject({
+				id: z.string().nullish(),
+				block_id: z.string().nullish(),
+				description: z.string().nullish(),
+				state: z.string().nullish(),
+				added_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+				size: numeric.nullish(),
+				next_invoice_date: z.string().nullish(),
+				next_invoice_price: z.string().nullish(),
+				region: z.string().nullish(),
+				block_type: z.string().nullish(),
+			}),
+		}),
+		z.looseObject({
+			id: z.string(),
 			block_id: z.string().nullish(),
 			description: z.string().nullish(),
 			state: z.string().nullish(),
@@ -1819,10 +1834,25 @@ export const vultrEndpointOutputSchemas = {
 			region: z.string().nullish(),
 			block_type: z.string().nullish(),
 		}),
-	}),
-	'blocks.getBlockSnapshot': z.looseObject({
-		snapshot: z.looseObject({
-			id: z.string().nullish(),
+	]),
+	'blocks.getBlockSnapshot': z.union([
+		z.looseObject({
+			snapshot: z.looseObject({
+				id: z.string().nullish(),
+				block_id: z.string().nullish(),
+				description: z.string().nullish(),
+				state: z.string().nullish(),
+				added_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+				size: numeric.nullish(),
+				next_invoice_date: z.string().nullish(),
+				next_invoice_price: z.string().nullish(),
+				region: z.string().nullish(),
+				block_type: z.string().nullish(),
+			}),
+		}),
+		z.looseObject({
+			id: z.string(),
 			block_id: z.string().nullish(),
 			description: z.string().nullish(),
 			state: z.string().nullish(),
@@ -1834,7 +1864,7 @@ export const vultrEndpointOutputSchemas = {
 			region: z.string().nullish(),
 			block_type: z.string().nullish(),
 		}),
-	}),
+	]),
 	'blocks.updateBlockSnapshot': z.null(),
 	'blocks.deleteBlockSnapshot': z.null(),
 	'firewalls.listFirewallGroups': z.looseObject({
@@ -2192,17 +2222,30 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'plansMetal.listMetalPlans': z.looseObject({
-		plans: z.array(
-			z.looseObject({ id: z.json().nullish(), type: z.json().nullish() }),
-		),
-		meta: z
-			.looseObject({
-				total: numeric.nullish(),
-				links: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-	}),
+	'plansMetal.listMetalPlans': z.union([
+		z.looseObject({
+			plans: z.array(
+				z.looseObject({ id: z.json().nullish(), type: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({
+					total: numeric.nullish(),
+					links: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+		}),
+		z.looseObject({
+			plans_metal: z.array(
+				z.looseObject({ id: z.json().nullish(), type: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({
+					total: numeric.nullish(),
+					links: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+		}),
+	]),
 	'bareMetals.listBaremetals': z.looseObject({
 		bare_metals: z.array(
 			z.looseObject({
@@ -2218,37 +2261,70 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'bareMetals.createBaremetal': z.looseObject({
-		baremetal: z.looseObject({
-			id: z.string().nullish(),
-			os: z.string().nullish(),
-			ram: z.string().nullish(),
-			disk: z.string().nullish(),
-			main_ip: z.string().nullish(),
-			cpu_count: numeric.nullish(),
-			region: z.string().nullish(),
-			date_created: z.string().nullish(),
-			status: z.string().nullish(),
-			power_status: z.string().nullish(),
-			netmask_v4: z.string().nullish(),
-			gateway_v4: z.string().nullish(),
-			plan: z.string().nullish(),
-			label: z.string().nullish(),
-			tag: z.string().nullish(),
-			os_id: numeric.nullish(),
-			app_id: numeric.nullish(),
-			image_id: z.string().nullish(),
-			snapshot_id: z.string().nullish(),
-			v6_network: z.string().nullish(),
-			v6_main_ip: z.string().nullish(),
-			v6_network_size: numeric.nullish(),
-			mac_address: numeric.nullish(),
-			tags: z.array(z.json()).nullish(),
-			user_scheme: z.string().nullish(),
-			hostname: z.string().nullish(),
-			vserial: z.string().nullish(),
+	'bareMetals.createBaremetal': z.union([
+		z.looseObject({
+			baremetal: z.looseObject({
+				id: z.string().nullish(),
+				os: z.string().nullish(),
+				ram: z.string().nullish(),
+				disk: z.string().nullish(),
+				main_ip: z.string().nullish(),
+				cpu_count: numeric.nullish(),
+				region: z.string().nullish(),
+				date_created: z.string().nullish(),
+				status: z.string().nullish(),
+				power_status: z.string().nullish(),
+				netmask_v4: z.string().nullish(),
+				gateway_v4: z.string().nullish(),
+				plan: z.string().nullish(),
+				label: z.string().nullish(),
+				tag: z.string().nullish(),
+				os_id: numeric.nullish(),
+				app_id: numeric.nullish(),
+				image_id: z.string().nullish(),
+				snapshot_id: z.string().nullish(),
+				v6_network: z.string().nullish(),
+				v6_main_ip: z.string().nullish(),
+				v6_network_size: numeric.nullish(),
+				mac_address: numeric.nullish(),
+				tags: z.array(z.json()).nullish(),
+				user_scheme: z.string().nullish(),
+				hostname: z.string().nullish(),
+				vserial: z.string().nullish(),
+			}),
 		}),
-	}),
+		z.looseObject({
+			bare_metal: z.looseObject({
+				id: z.string().nullish(),
+				os: z.string().nullish(),
+				ram: z.string().nullish(),
+				disk: z.string().nullish(),
+				main_ip: z.string().nullish(),
+				cpu_count: numeric.nullish(),
+				region: z.string().nullish(),
+				date_created: z.string().nullish(),
+				status: z.string().nullish(),
+				power_status: z.string().nullish(),
+				netmask_v4: z.string().nullish(),
+				gateway_v4: z.string().nullish(),
+				plan: z.string().nullish(),
+				label: z.string().nullish(),
+				tag: z.string().nullish(),
+				os_id: numeric.nullish(),
+				app_id: numeric.nullish(),
+				image_id: z.string().nullish(),
+				snapshot_id: z.string().nullish(),
+				v6_network: z.string().nullish(),
+				v6_main_ip: z.string().nullish(),
+				v6_network_size: numeric.nullish(),
+				mac_address: numeric.nullish(),
+				tags: z.array(z.json()).nullish(),
+				user_scheme: z.string().nullish(),
+				hostname: z.string().nullish(),
+				vserial: z.string().nullish(),
+			}),
+		}),
+	]),
 	'bareMetals.getBaremetal': z.looseObject({
 		bare_metal: z.looseObject({
 			id: z.string().nullish(),
