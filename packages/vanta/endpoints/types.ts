@@ -1281,6 +1281,7 @@ export const vantaEndpointInputSchemas = {
 			shouldSyncApprovedToAnswerLibrary: z.boolean().optional(),
 		}),
 	}),
+	// The provider leaves nested values open, so the schema preserves fields with no documented type.
 	'customerTrust.updateQuestionnaireResponseContent': z.strictObject({
 		questionnaireId: z.union([pathId, z.number().int().nonnegative()]),
 		responseId: z.union([pathId, z.number().int().nonnegative()]),
@@ -3854,49 +3855,41 @@ export const vantaEndpointInputSchemas = {
 	}),
 };
 export const vantaEndpointOutputSchemas = {
-	'businessUnits.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({ id: z.string(), displayName: z.string() }),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
+	'businessUnits.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(z.looseObject({ id: z.string(), displayName: z.string() })),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'businessUnits.get': z.looseObject({
 		id: z.string(),
 		displayName: z.string(),
 	}),
-	'contracts.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						externalId: z.string().nullable(),
-						name: z.string(),
-						customerTrustAccountId: z.string().nullable(),
-						executedDate: z.string().nullable(),
-						creationDate: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'contracts.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					externalId: z.string().nullable(),
+					name: z.string(),
+					customerTrustAccountId: z.string().nullable(),
+					executedDate: z.string().nullable(),
+					creationDate: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'contracts.get': z.looseObject({
 		id: z.string(),
 		externalId: z.string().nullable(),
@@ -3905,91 +3898,85 @@ export const vantaEndpointOutputSchemas = {
 		executedDate: z.string().nullable(),
 		creationDate: z.string(),
 	}),
-	'controls.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						externalId: z.string().nullable(),
-						name: z.string(),
-						description: z.string(),
-						source: z.string(),
-						domains: z.array(z.string()),
-						owner: z
-							.looseObject({
-								id: z.string(),
-								displayName: z.string(),
-								emailAddress: z.string(),
-							})
-							.nullable(),
-						customFields: z.array(
-							z.looseObject({
-								label: z.string(),
-								value: z.union([z.unknown(), z.unknown()]),
-							}),
-						),
-						creationDate: z.string().nullable(),
-						modificationDate: z.string().nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'controls.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					externalId: z.string().nullable(),
+					name: z.string(),
+					description: z.string(),
+					source: z.string(),
+					domains: z.array(z.string()),
+					owner: z
+						.looseObject({
+							id: z.string(),
+							displayName: z.string(),
+							emailAddress: z.string(),
+						})
+						.nullable(),
+					customFields: z.array(
+						z.looseObject({
+							label: z.string(),
+							value: z.union([z.unknown(), z.unknown()]),
+						}),
+					),
+					creationDate: z.string().nullable(),
+					modificationDate: z.string().nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'controls.listDeactivatedControls': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						externalId: z.string().nullable(),
-						name: z.string(),
-						description: z.string(),
-						source: z.string(),
-						domains: z.array(z.string()),
-						owner: z
-							.looseObject({
-								id: z.string(),
-								displayName: z.string(),
-								emailAddress: z.string(),
-							})
-							.nullable(),
-						customFields: z.array(
-							z.looseObject({
-								label: z.string(),
-								value: z.union([z.unknown(), z.unknown()]),
-							}),
-						),
-						creationDate: z.string().nullable(),
-						modificationDate: z.string().nullable(),
-						frameworks: z.array(
-							z.looseObject({
-								id: z.string(),
-								displayName: z.string(),
-								shorthandName: z.string(),
-								sections: z.array(z.unknown()),
-							}),
-						),
-						deactivationReason: z.string().nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	}),
+	'controls.listDeactivatedControls': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					externalId: z.string().nullable(),
+					name: z.string(),
+					description: z.string(),
+					source: z.string(),
+					domains: z.array(z.string()),
+					owner: z
+						.looseObject({
+							id: z.string(),
+							displayName: z.string(),
+							emailAddress: z.string(),
+						})
+						.nullable(),
+					customFields: z.array(
+						z.looseObject({
+							label: z.string(),
+							value: z.union([z.unknown(), z.unknown()]),
+						}),
+					),
+					creationDate: z.string().nullable(),
+					modificationDate: z.string().nullable(),
+					frameworks: z.array(
+						z.looseObject({
+							id: z.string(),
+							displayName: z.string(),
+							shorthandName: z.string(),
+							sections: z.array(z.unknown()),
+						}),
+					),
+					deactivationReason: z.string().nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'controls.get': z.looseObject({
 		id: z.string(),
 		externalId: z.string().nullable(),
@@ -4021,151 +4008,139 @@ export const vantaEndpointOutputSchemas = {
 		status: z.string(),
 		note: z.string().nullable(),
 	}),
-	'controls.listDocuments': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						ownerId: z.string().nullable(),
-						category: z.string(),
-						description: z.string(),
-						isSensitive: z.boolean(),
-						title: z.string(),
-						uploadStatus: z.string(),
-						uploadStatusDate: z.string().nullable(),
-						url: z.string().nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'controls.listDocuments': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					ownerId: z.string().nullable(),
+					category: z.string(),
+					description: z.string(),
+					isSensitive: z.boolean(),
+					title: z.string(),
+					uploadStatus: z.string(),
+					uploadStatusDate: z.string().nullable(),
+					url: z.string().nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'controls.listTests': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						lastTestRunDate: z.string(),
-						latestFlipDate: z.string().nullable(),
-						description: z.string(),
-						failureDescription: z.string(),
-						remediationDescription: z.string(),
-						version: z.looseObject({ minor: numeric, major: numeric }),
-						category: z.string(),
-						integrations: z.array(z.string()),
+	}),
+	'controls.listTests': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					lastTestRunDate: z.string(),
+					latestFlipDate: z.string().nullable(),
+					description: z.string(),
+					failureDescription: z.string(),
+					remediationDescription: z.string(),
+					version: z.looseObject({ minor: numeric, major: numeric }),
+					category: z.string(),
+					integrations: z.array(z.string()),
+					status: z.string(),
+					deactivatedStatusInfo: z.looseObject({
+						isDeactivated: z.boolean(),
+						deactivatedReason: z.string().nullable(),
+						lastUpdatedDate: z.string().nullable(),
+					}),
+					remediationStatusInfo: z.looseObject({
 						status: z.string(),
-						deactivatedStatusInfo: z.looseObject({
-							isDeactivated: z.boolean(),
-							deactivatedReason: z.string().nullable(),
-							lastUpdatedDate: z.string().nullable(),
-						}),
-						remediationStatusInfo: z.looseObject({
-							status: z.string(),
-							soonestRemediateByDate: z.string().nullable(),
-							itemCount: numeric,
-						}),
-						owner: z
-							.looseObject({
-								id: z.string(),
-								displayName: z.string(),
-								emailAddress: z.string(),
-							})
-							.nullable(),
+						soonestRemediateByDate: z.string().nullable(),
+						itemCount: numeric,
 					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+					owner: z
+						.looseObject({
+							id: z.string(),
+							displayName: z.string(),
+							emailAddress: z.string(),
+						})
+						.nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'customAssets.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string().nullable(),
-						description: z.string().nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	}),
+	'customAssets.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string().nullable(),
+					description: z.string().nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'customerTrust.listAccounts': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						emailDomain: z.string(),
-						createdDate: z.string(),
-						updatedDate: z.string(),
-						ndaDetails: z.looseObject({
-							ndaStatus: z.string(),
-							ndaSatisfiedDate: z.string().nullable(),
+	}),
+	'customerTrust.listAccounts': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					emailDomain: z.string(),
+					createdDate: z.string(),
+					updatedDate: z.string(),
+					ndaDetails: z.looseObject({
+						ndaStatus: z.string(),
+						ndaSatisfiedDate: z.string().nullable(),
+					}),
+					accessConfig: z
+						.looseObject({
+							autoApprovalEnabled: z.boolean(),
+							grantAccessOption: z.unknown().nullable(),
+						})
+						.nullable(),
+					customFields: z.array(
+						z.looseObject({
+							label: z.string(),
+							value: z.union([z.unknown(), z.unknown()]),
 						}),
-						accessConfig: z
-							.looseObject({
-								autoApprovalEnabled: z.boolean(),
-								grantAccessOption: z.unknown().nullable(),
-							})
-							.nullable(),
-						customFields: z.array(
-							z.looseObject({
-								label: z.string(),
-								value: z.union([z.unknown(), z.unknown()]),
-							}),
-						),
-						tagsByCategory: z.array(
-							z.looseObject({
-								categoryId: z.string(),
-								tagIds: z.array(z.unknown()),
-							}),
-						),
-						customRevenueMetrics: z.array(
-							z.looseObject({
-								metricId: z.string(),
-								displayName: z.string(),
-								fieldName: z.string().nullable(),
-								syncedAmount: numeric.nullable(),
-								overrideAmount: numeric.nullable(),
-								currency: z.string(),
-							}),
-						),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+					),
+					tagsByCategory: z.array(
+						z.looseObject({
+							categoryId: z.string(),
+							tagIds: z.array(z.unknown()),
+						}),
+					),
+					customRevenueMetrics: z.array(
+						z.looseObject({
+							metricId: z.string(),
+							displayName: z.string(),
+							fieldName: z.string().nullable(),
+							syncedAmount: numeric.nullable(),
+							overrideAmount: numeric.nullable(),
+							currency: z.string(),
+						}),
+					),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'customerTrust.getAccount': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -4202,54 +4177,46 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'customerTrust.listQuestionnaires': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						displayName: z.string(),
-						type: z.string(),
-						status: z.string(),
-						statusLog: z.array(
-							z.looseObject({
-								updatedBy: z.looseObject({
-									id: z.unknown(),
-									displayName: z.unknown().nullable(),
-									email: z.unknown().nullable(),
-								}),
-								updatedAt: z.string(),
-								status: z.string(),
-								message: z.string().nullable(),
+	'customerTrust.listQuestionnaires': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					displayName: z.string(),
+					type: z.string(),
+					status: z.string(),
+					statusLog: z.array(
+						z.looseObject({
+							updatedBy: z.looseObject({
+								id: z.unknown(),
+								displayName: z.unknown().nullable(),
+								email: z.unknown().nullable(),
 							}),
-						),
-						tagAndCategoryIds: z.array(
-							z.looseObject({ categoryId: z.string(), tagId: z.string() }),
-						),
-						createdDate: z.string(),
-						updatedDate: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+							updatedAt: z.string(),
+							status: z.string(),
+							message: z.string().nullable(),
+						}),
+					),
+					tagAndCategoryIds: z.array(
+						z.looseObject({ categoryId: z.string(), tagId: z.string() }),
+					),
+					createdDate: z.string(),
+					updatedDate: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'customerTrust.listAssignableUsers': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({ id: z.string(), displayName: z.string() }),
-				),
-			}),
+	}),
+	'customerTrust.listAssignableUsers': z.looseObject({
+		results: z.looseObject({
+			data: z.array(z.looseObject({ id: z.string(), displayName: z.string() })),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'customerTrust.getQuestionnaire': z.looseObject({
 		id: z.string(),
 		displayName: z.string(),
@@ -4297,33 +4264,30 @@ export const vantaEndpointOutputSchemas = {
 		updatedDate: z.string(),
 		completedDate: z.string().optional().nullable(),
 	}),
-	'customerTrust.listQuestionnaireResponses': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						question: z.string(),
-						isPendingAnswerGeneration: z.boolean(),
-						ownerAssignment: z
-							.looseObject({
-								type: z.string(),
-								id: z.string(),
-								displayName: z.string().nullable(),
-							})
-							.nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'customerTrust.listQuestionnaireResponses': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					question: z.string(),
+					isPendingAnswerGeneration: z.boolean(),
+					ownerAssignment: z
+						.looseObject({
+							type: z.string(),
+							id: z.string(),
+							displayName: z.string().nullable(),
+						})
+						.nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'customerTrust.getQuestionnaireResponse': z.looseObject({
 		id: z.string(),
 		sectionId: z.string().optional().nullable(),
@@ -4504,14 +4468,11 @@ export const vantaEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'customerTrust.listTagCategories': z.union([
-		z.looseObject({
-			results: z.array(
-				z.looseObject({ id: z.string(), displayName: z.string() }),
-			),
-		}),
-		z.strictObject({}),
-	]),
+	'customerTrust.listTagCategories': z.looseObject({
+		results: z.array(
+			z.looseObject({ id: z.string(), displayName: z.string() }),
+		),
+	}),
 	'customerTrust.getTagsForCategory': z.looseObject({
 		category: z.looseObject({ id: z.string(), displayName: z.string() }),
 		tags: z.array(
@@ -4522,105 +4483,96 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'discoveredVendors.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
+	'discoveredVendors.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					normalizedName: z.string(),
+					category: z.looseObject({ name: z.string() }).nullable(),
+					source: z.string(),
+					discoveredDate: z.string(),
+					numberOfAccounts: numeric,
+					ignored: z
+						.looseObject({
+							ignoredAtDate: z.string().nullable(),
+							ignoredReason: z.string().nullable(),
+							ignoredByUserId: z.string().nullable(),
+						})
+						.nullable(),
+					rejected: z
+						.looseObject({
+							rejectedByUserId: z.string().nullable(),
+							rejectedReason: z.string().nullable(),
+							rejectedAtDate: z.string().nullable(),
+						})
+						.nullable(),
+				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
+			}),
+		}),
+	}),
+	'discoveredVendors.listAccounts': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.union([
 					z.looseObject({
 						id: z.string(),
-						name: z.string(),
-						normalizedName: z.string(),
-						category: z.looseObject({ name: z.string() }).nullable(),
-						source: z.string(),
-						discoveredDate: z.string(),
-						numberOfAccounts: numeric,
-						ignored: z
-							.looseObject({
-								ignoredAtDate: z.string().nullable(),
-								ignoredReason: z.string().nullable(),
-								ignoredByUserId: z.string().nullable(),
-							})
-							.nullable(),
-						rejected: z
-							.looseObject({
-								rejectedByUserId: z.string().nullable(),
-								rejectedReason: z.string().nullable(),
-								rejectedAtDate: z.string().nullable(),
-							})
-							.nullable(),
+						email: z.string(),
+						displayName: z.string(),
+						type: z.string(),
 					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
-			}),
-		}),
-		z.strictObject({}),
-	]),
-	'discoveredVendors.listAccounts': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.union([
-						z.looseObject({
-							id: z.string(),
-							email: z.string(),
-							displayName: z.string(),
-							type: z.string(),
-						}),
-						z.looseObject({
-							id: z.string(),
-							owner: z
-								.looseObject({
-									id: z.unknown(),
-									email: z.unknown(),
-									displayName: z.unknown(),
-									type: z.unknown(),
-								})
-								.nullable(),
-							type: z.string(),
-						}),
-					]),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
-			}),
-		}),
-		z.strictObject({}),
-	]),
-	'documents.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
 					z.looseObject({
 						id: z.string(),
-						ownerId: z.string().nullable(),
-						category: z.string(),
-						description: z.string(),
-						isSensitive: z.boolean(),
-						title: z.string(),
-						uploadStatus: z.string(),
-						uploadStatusDate: z.string().nullable(),
-						url: z.string().nullable(),
+						owner: z
+							.looseObject({
+								id: z.unknown(),
+								email: z.unknown(),
+								displayName: z.unknown(),
+								type: z.unknown(),
+							})
+							.nullable(),
+						type: z.string(),
 					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
+				]),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
+	'documents.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					ownerId: z.string().nullable(),
+					category: z.string(),
+					description: z.string(),
+					isSensitive: z.boolean(),
+					title: z.string(),
+					uploadStatus: z.string(),
+					uploadStatusDate: z.string().nullable(),
+					url: z.string().nullable(),
+				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
+			}),
+		}),
+	}),
 	'documents.get': z.looseObject({
 		id: z.string(),
 		ownerId: z.string().nullable(),
@@ -4643,164 +4595,143 @@ export const vantaEndpointOutputSchemas = {
 		reminderWindow: z.string().nullable(),
 		subscribers: z.array(z.string()),
 	}),
-	'documents.listControls': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string().nullish(),
-						title: z.string().nullish(),
-						description: z.string().nullish(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					hasNextPage: z.boolean(),
-					endCursor: z.string().nullish(),
+	'documents.listControls': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string().nullish(),
+					title: z.string().nullish(),
+					description: z.string().nullish(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				hasNextPage: z.boolean(),
+				endCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'documents.getDraftEvaluation': z.looseObject({ summary: z.string() }),
-	'documents.listLinks': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						creationDate: z.string(),
-						effectiveDate: z.string().nullable(),
-						title: z.string(),
-						url: z.string(),
-						description: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'documents.listLinks': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					creationDate: z.string(),
+					effectiveDate: z.string().nullable(),
+					title: z.string(),
+					url: z.string(),
+					description: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'documents.listFiles': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						fileName: z.string().nullable(),
-						title: z.string(),
-						description: z.string().nullable(),
-						mimeType: z.string(),
-						uploadedBy: z
-							.looseObject({ type: z.string(), id: z.string() })
-							.nullable(),
-						creationDate: z.string(),
-						updatedDate: z.string(),
-						deletionDate: z.string().nullable(),
-						effectiveDate: z.string().nullable(),
-						url: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	}),
+	'documents.listFiles': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					fileName: z.string().nullable(),
+					title: z.string(),
+					description: z.string().nullable(),
+					mimeType: z.string(),
+					uploadedBy: z
+						.looseObject({ type: z.string(), id: z.string() })
+						.nullable(),
+					creationDate: z.string(),
+					updatedDate: z.string(),
+					deletionDate: z.string().nullable(),
+					effectiveDate: z.string().nullable(),
+					url: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'fourthParties.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						url: z.string().nullable(),
-						isMatched: z.boolean(),
-						category: z.string().nullable(),
-						locations: z.array(z.string()),
+	}),
+	'fourthParties.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					url: z.string().nullable(),
+					isMatched: z.boolean(),
+					category: z.string().nullable(),
+					locations: z.array(z.string()),
+					sources: z.array(
+						z.looseObject({ ingestionMethod: z.string(), url: z.string() }),
+					),
+					dependentVendorCount: numeric,
+				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
+			}),
+		}),
+	}),
+	'fourthParties.listVendors': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					vendorId: z.string(),
+					name: z.string(),
+					usage: z.looseObject({
 						sources: z.array(
-							z.looseObject({ ingestionMethod: z.string(), url: z.string() }),
+							z.looseObject({ ingestionMethod: z.unknown(), url: z.unknown() }),
 						),
-						dependentVendorCount: numeric,
+						locations: z.array(z.string()),
+						category: z.string().nullable(),
+						purpose: z.string().nullable(),
 					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'fourthParties.listVendors': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						vendorId: z.string(),
-						name: z.string(),
-						usage: z.looseObject({
-							sources: z.array(
-								z.looseObject({
-									ingestionMethod: z.unknown(),
-									url: z.unknown(),
-								}),
-							),
-							locations: z.array(z.string()),
-							category: z.string().nullable(),
-							purpose: z.string().nullable(),
-						}),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	}),
+	'frameworks.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					displayName: z.string(),
+					shorthandName: z.string(),
+					description: z.string(),
+					numControlsCompleted: numeric,
+					numControlsTotal: numeric,
+					numDocumentsPassing: numeric,
+					numDocumentsTotal: numeric,
+					numTestsPassing: numeric,
+					numTestsTotal: numeric,
+					isPurchased: z.boolean(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'frameworks.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						displayName: z.string(),
-						shorthandName: z.string(),
-						description: z.string(),
-						numControlsCompleted: numeric,
-						numControlsTotal: numeric,
-						numDocumentsPassing: numeric,
-						numDocumentsTotal: numeric,
-						numTestsPassing: numeric,
-						numTestsTotal: numeric,
-						isPurchased: z.boolean(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
-			}),
-		}),
-		z.strictObject({}),
-	]),
+	}),
 	'frameworks.get': z.looseObject({
 		id: z.string(),
 		displayName: z.string(),
@@ -4861,91 +4792,82 @@ export const vantaEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'frameworks.listControls': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						externalId: z.string().nullable(),
-						name: z.string(),
-						description: z.string(),
-						source: z.string(),
-						domains: z.array(z.string()),
-						owner: z
-							.looseObject({
-								id: z.string(),
-								displayName: z.string(),
-								emailAddress: z.string(),
-							})
-							.nullable(),
-						customFields: z.array(
-							z.looseObject({
-								label: z.string(),
-								value: z.union([z.unknown(), z.unknown()]),
-							}),
-						),
-						creationDate: z.string().nullable(),
-						modificationDate: z.string().nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'frameworks.listControls': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					externalId: z.string().nullable(),
+					name: z.string(),
+					description: z.string(),
+					source: z.string(),
+					domains: z.array(z.string()),
+					owner: z
+						.looseObject({
+							id: z.string(),
+							displayName: z.string(),
+							emailAddress: z.string(),
+						})
+						.nullable(),
+					customFields: z.array(
+						z.looseObject({
+							label: z.string(),
+							value: z.union([z.unknown(), z.unknown()]),
+						}),
+					),
+					creationDate: z.string().nullable(),
+					modificationDate: z.string().nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'groups.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						creationDate: z.string().nullable(),
-						description: z.string().nullable(),
-						source: z.string(),
-						personnelCount: numeric,
-						pointOfContact: z
-							.looseObject({ email: z.string(), displayName: z.string() })
-							.nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	}),
+	'groups.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					creationDate: z.string().nullable(),
+					description: z.string().nullable(),
+					source: z.string(),
+					personnelCount: numeric,
+					pointOfContact: z
+						.looseObject({ email: z.string(), displayName: z.string() })
+						.nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'groups.listImportableIdpGroups': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						integrationId: z.string(),
-						externalAccountId: z.string().nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	}),
+	'groups.listImportableIdpGroups': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					integrationId: z.string(),
+					externalAccountId: z.string().nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'groups.get': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -5155,33 +5077,30 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		})
 		.nullable(),
-	'integrations.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						integrationId: z.string(),
-						displayName: z.string(),
-						resourceKinds: z.array(z.string()),
-						connections: z.array(
-							z.looseObject({
-								connectionId: z.string(),
-								isDisabled: z.boolean(),
-								connectionErrorMessage: z.string().nullable(),
-							}),
-						),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'integrations.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					integrationId: z.string(),
+					displayName: z.string(),
+					resourceKinds: z.array(z.string()),
+					connections: z.array(
+						z.looseObject({
+							connectionId: z.string(),
+							isDisabled: z.boolean(),
+							connectionErrorMessage: z.string().nullable(),
+						}),
+					),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'integrations.get': z.looseObject({
 		integrationId: z.string(),
 		displayName: z.string(),
@@ -5194,18 +5113,15 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'integrations.listResourceKindSummaries': z.union([
-		z.array(
-			z.looseObject({
-				integrationId: z.string(),
-				resourceKind: z.string(),
-				isScopable: z.boolean(),
-				canUpdateDescription: z.boolean(),
-				canUpdateOwner: z.boolean(),
-			}),
-		),
-		z.strictObject({}).transform(() => []),
-	]),
+	'integrations.listResourceKindSummaries': z.array(
+		z.looseObject({
+			integrationId: z.string(),
+			resourceKind: z.string(),
+			isScopable: z.boolean(),
+			canUpdateDescription: z.boolean(),
+			canUpdateOwner: z.boolean(),
+		}),
+	),
 	'integrations.getResourceKindDetails': z.looseObject({
 		integrationId: z.string(),
 		resourceKind: z.string(),
@@ -5217,172 +5133,169 @@ export const vantaEndpointOutputSchemas = {
 		numOwned: numeric,
 		numWithDescription: numeric,
 	}),
-	'issues.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.union([
-						z.looseObject({
-							id: z.string(),
-							readableIssueId: z.string(),
-							createdDate: z.string(),
-							createdBy: z.looseObject({
-								actorType: z.string(),
-								actorId: z.string(),
-							}),
-							lastModifiedBy: z.looseObject({
-								actorType: z.string(),
-								actorId: z.string(),
-							}),
-							lastModifiedDate: z.string(),
-							title: z.string(),
-							description: z.string(),
-							owners: z.array(
-								z.looseObject({ ownerType: z.unknown(), ownerId: z.unknown() }),
-							),
-							severity: z.string(),
-							status: z.string(),
-							rootCause: z.string().nullable(),
-							correctiveAction: z.string().nullable(),
-							dueDate: z.string().nullable(),
-							source: z.looseObject({ sourceType: z.unknown() }).nullable(),
-							controlDomain: z.string().nullable(),
-							closedMetadata: z
-								.looseObject({
-									reason: z.unknown(),
-									comment: z.unknown(),
-									closedAt: z.unknown(),
-								})
-								.nullable(),
-							detectedDate: z.string(),
-							mappedControlIds: z.array(z.string()),
-							mappedRiskScenarioIds: z.array(z.string()),
-							mappedPolicyIds: z.array(z.string()),
-							customFields: z.array(
-								z.looseObject({ label: z.unknown(), value: z.unknown() }),
-							),
-							template: z.string(),
-							type: z.string().nullable(),
+	'issues.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.union([
+					z.looseObject({
+						id: z.string(),
+						readableIssueId: z.string(),
+						createdDate: z.string(),
+						createdBy: z.looseObject({
+							actorType: z.string(),
+							actorId: z.string(),
 						}),
-						z.looseObject({
-							id: z.string(),
-							readableIssueId: z.string(),
-							createdDate: z.string(),
-							createdBy: z.looseObject({
-								actorType: z.string(),
-								actorId: z.string(),
-							}),
-							lastModifiedBy: z.looseObject({
-								actorType: z.string(),
-								actorId: z.string(),
-							}),
-							lastModifiedDate: z.string(),
-							title: z.string(),
-							description: z.string(),
-							owners: z.array(
-								z.looseObject({ ownerType: z.unknown(), ownerId: z.unknown() }),
-							),
-							severity: z.string(),
-							status: z.string(),
-							rootCause: z.string().nullable(),
-							correctiveAction: z.string().nullable(),
-							dueDate: z.string().nullable(),
-							source: z.looseObject({ sourceType: z.unknown() }).nullable(),
-							controlDomain: z.string().nullable(),
-							closedMetadata: z
-								.looseObject({
-									reason: z.unknown(),
-									comment: z.unknown(),
-									closedAt: z.unknown(),
-								})
-								.nullable(),
-							detectedDate: z.string(),
-							mappedControlIds: z.array(z.string()),
-							mappedRiskScenarioIds: z.array(z.string()),
-							mappedPolicyIds: z.array(z.string()),
-							customFields: z.array(
-								z.looseObject({ label: z.unknown(), value: z.unknown() }),
-							),
-							template: z.string(),
-							requiredResources: z.string().nullable(),
-							systemsDescription: z.string().nullable(),
+						lastModifiedBy: z.looseObject({
+							actorType: z.string(),
+							actorId: z.string(),
 						}),
-						z.looseObject({
-							id: z.string(),
-							readableIssueId: z.string(),
-							createdDate: z.string(),
-							createdBy: z.looseObject({
-								actorType: z.string(),
-								actorId: z.string(),
-							}),
-							lastModifiedBy: z.looseObject({
-								actorType: z.string(),
-								actorId: z.string(),
-							}),
-							lastModifiedDate: z.string(),
-							title: z.string(),
-							description: z.string(),
-							owners: z.array(
-								z.looseObject({ ownerType: z.unknown(), ownerId: z.unknown() }),
-							),
-							severity: z.string(),
-							status: z.string(),
-							rootCause: z.string().nullable(),
-							correctiveAction: z.string().nullable(),
-							dueDate: z.string().nullable(),
-							source: z.looseObject({ sourceType: z.unknown() }).nullable(),
-							controlDomain: z.string().nullable(),
-							closedMetadata: z
-								.looseObject({
-									reason: z.unknown(),
-									comment: z.unknown(),
-									closedAt: z.unknown(),
-								})
-								.nullable(),
-							detectedDate: z.string(),
-							mappedControlIds: z.array(z.string()),
-							mappedRiskScenarioIds: z.array(z.string()),
-							mappedPolicyIds: z.array(z.string()),
-							customFields: z.array(
-								z.looseObject({ label: z.unknown(), value: z.unknown() }),
-							),
-							template: z.string(),
-							vulnerabilityType: z.string().nullable(),
-							lastDetectedDate: z.string().nullable(),
-							initialEvaluationDate: z.string().nullable(),
-							initialPainRating: z.string().nullable(),
-							initialPainDueDate: z.string().nullable(),
-							latestEvaluationDate: z.string().nullable(),
-							latestPainRating: z.string().nullable(),
-							latestPainDueDate: z.string().nullable(),
-							latestTargetPainRating: z.string().nullable(),
-							latestTargetPainDueDate: z.string().nullable(),
-							painDueDateUpdatedDate: z.string().nullable(),
-							impact: z.string().nullable(),
-							additionalDetails: z.string().nullable(),
-							isKnownExploitedVulnerability: z.boolean().nullable(),
-							isInternetReachable: z.boolean().nullable(),
-							isLikelyExploitable: z.boolean().nullable(),
-							finalDisposition: z.string().nullable(),
-							acceptanceRationale: z.string().nullable(),
-							overdueReason: z.string().nullable(),
-							detectability: z.string().nullable(),
-							impactToOffering: z.string().nullable(),
-							chainingRisk: z.string().nullable(),
-							privilegeImpact: z.string().nullable(),
+						lastModifiedDate: z.string(),
+						title: z.string(),
+						description: z.string(),
+						owners: z.array(
+							z.looseObject({ ownerType: z.unknown(), ownerId: z.unknown() }),
+						),
+						severity: z.string(),
+						status: z.string(),
+						rootCause: z.string().nullable(),
+						correctiveAction: z.string().nullable(),
+						dueDate: z.string().nullable(),
+						source: z.looseObject({ sourceType: z.unknown() }).nullable(),
+						controlDomain: z.string().nullable(),
+						closedMetadata: z
+							.looseObject({
+								reason: z.unknown(),
+								comment: z.unknown(),
+								closedAt: z.unknown(),
+							})
+							.nullable(),
+						detectedDate: z.string(),
+						mappedControlIds: z.array(z.string()),
+						mappedRiskScenarioIds: z.array(z.string()),
+						mappedPolicyIds: z.array(z.string()),
+						customFields: z.array(
+							z.looseObject({ label: z.unknown(), value: z.unknown() }),
+						),
+						template: z.string(),
+						type: z.string().nullable(),
+					}),
+					z.looseObject({
+						id: z.string(),
+						readableIssueId: z.string(),
+						createdDate: z.string(),
+						createdBy: z.looseObject({
+							actorType: z.string(),
+							actorId: z.string(),
 						}),
-					]),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
+						lastModifiedBy: z.looseObject({
+							actorType: z.string(),
+							actorId: z.string(),
+						}),
+						lastModifiedDate: z.string(),
+						title: z.string(),
+						description: z.string(),
+						owners: z.array(
+							z.looseObject({ ownerType: z.unknown(), ownerId: z.unknown() }),
+						),
+						severity: z.string(),
+						status: z.string(),
+						rootCause: z.string().nullable(),
+						correctiveAction: z.string().nullable(),
+						dueDate: z.string().nullable(),
+						source: z.looseObject({ sourceType: z.unknown() }).nullable(),
+						controlDomain: z.string().nullable(),
+						closedMetadata: z
+							.looseObject({
+								reason: z.unknown(),
+								comment: z.unknown(),
+								closedAt: z.unknown(),
+							})
+							.nullable(),
+						detectedDate: z.string(),
+						mappedControlIds: z.array(z.string()),
+						mappedRiskScenarioIds: z.array(z.string()),
+						mappedPolicyIds: z.array(z.string()),
+						customFields: z.array(
+							z.looseObject({ label: z.unknown(), value: z.unknown() }),
+						),
+						template: z.string(),
+						requiredResources: z.string().nullable(),
+						systemsDescription: z.string().nullable(),
+					}),
+					z.looseObject({
+						id: z.string(),
+						readableIssueId: z.string(),
+						createdDate: z.string(),
+						createdBy: z.looseObject({
+							actorType: z.string(),
+							actorId: z.string(),
+						}),
+						lastModifiedBy: z.looseObject({
+							actorType: z.string(),
+							actorId: z.string(),
+						}),
+						lastModifiedDate: z.string(),
+						title: z.string(),
+						description: z.string(),
+						owners: z.array(
+							z.looseObject({ ownerType: z.unknown(), ownerId: z.unknown() }),
+						),
+						severity: z.string(),
+						status: z.string(),
+						rootCause: z.string().nullable(),
+						correctiveAction: z.string().nullable(),
+						dueDate: z.string().nullable(),
+						source: z.looseObject({ sourceType: z.unknown() }).nullable(),
+						controlDomain: z.string().nullable(),
+						closedMetadata: z
+							.looseObject({
+								reason: z.unknown(),
+								comment: z.unknown(),
+								closedAt: z.unknown(),
+							})
+							.nullable(),
+						detectedDate: z.string(),
+						mappedControlIds: z.array(z.string()),
+						mappedRiskScenarioIds: z.array(z.string()),
+						mappedPolicyIds: z.array(z.string()),
+						customFields: z.array(
+							z.looseObject({ label: z.unknown(), value: z.unknown() }),
+						),
+						template: z.string(),
+						vulnerabilityType: z.string().nullable(),
+						lastDetectedDate: z.string().nullable(),
+						initialEvaluationDate: z.string().nullable(),
+						initialPainRating: z.string().nullable(),
+						initialPainDueDate: z.string().nullable(),
+						latestEvaluationDate: z.string().nullable(),
+						latestPainRating: z.string().nullable(),
+						latestPainDueDate: z.string().nullable(),
+						latestTargetPainRating: z.string().nullable(),
+						latestTargetPainDueDate: z.string().nullable(),
+						painDueDateUpdatedDate: z.string().nullable(),
+						impact: z.string().nullable(),
+						additionalDetails: z.string().nullable(),
+						isKnownExploitedVulnerability: z.boolean().nullable(),
+						isInternetReachable: z.boolean().nullable(),
+						isLikelyExploitable: z.boolean().nullable(),
+						finalDisposition: z.string().nullable(),
+						acceptanceRationale: z.string().nullable(),
+						overdueReason: z.string().nullable(),
+						detectability: z.string().nullable(),
+						impactToOffering: z.string().nullable(),
+						chainingRisk: z.string().nullable(),
+						privilegeImpact: z.string().nullable(),
+					}),
+				]),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'issues.get': z.union([
 		z.looseObject({
 			id: z.string(),
@@ -5534,41 +5447,38 @@ export const vantaEndpointOutputSchemas = {
 			privilegeImpact: z.string().nullable(),
 		}),
 	]),
-	'knowledgeBase.listAnswerLibraryEntries': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						question: z.string(),
-						answer: z.string(),
-						expirationStatus: z.string(),
-						ownerAssignment: z
-							.looseObject({
-								type: z.string(),
-								id: z.string(),
-								displayName: z.string().nullable(),
-							})
-							.nullable(),
-						expirationDate: z.string().nullable(),
-						createdAt: z.string(),
-						lastUpdated: z.string(),
-						lastVerified: z.string().nullable(),
-						tags: z.array(
-							z.looseObject({ categoryId: z.string(), tagId: z.string() }),
-						),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'knowledgeBase.listAnswerLibraryEntries': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					question: z.string(),
+					answer: z.string(),
+					expirationStatus: z.string(),
+					ownerAssignment: z
+						.looseObject({
+							type: z.string(),
+							id: z.string(),
+							displayName: z.string().nullable(),
+						})
+						.nullable(),
+					expirationDate: z.string().nullable(),
+					createdAt: z.string(),
+					lastUpdated: z.string(),
+					lastVerified: z.string().nullable(),
+					tags: z.array(
+						z.looseObject({ categoryId: z.string(), tagId: z.string() }),
+					),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'knowledgeBase.getAnswerLibraryEntry': z.looseObject({
 		id: z.string(),
 		question: z.string(),
@@ -5587,41 +5497,38 @@ export const vantaEndpointOutputSchemas = {
 		lastVerified: z.string().nullable(),
 		tags: z.array(z.looseObject({ categoryId: z.string(), tagId: z.string() })),
 	}),
-	'monitoredComputers.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						integrationId: z.string(),
-						lastCheckDate: z.string().nullable(),
-						screenlock: z.looseObject({ outcome: z.string() }),
-						diskEncryption: z.looseObject({ outcome: z.string() }),
-						antivirusInstallation: z.looseObject({ outcome: z.string() }),
-						operatingSystem: z
-							.looseObject({ type: z.string(), version: z.string().nullable() })
-							.nullable(),
-						owner: z
-							.looseObject({
-								id: z.string(),
-								displayName: z.string(),
-								emailAddress: z.string(),
-							})
-							.nullable(),
-						serialNumber: z.string().nullable(),
-						udid: z.string().nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'monitoredComputers.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					integrationId: z.string(),
+					lastCheckDate: z.string().nullable(),
+					screenlock: z.looseObject({ outcome: z.string() }),
+					diskEncryption: z.looseObject({ outcome: z.string() }),
+					antivirusInstallation: z.looseObject({ outcome: z.string() }),
+					operatingSystem: z
+						.looseObject({ type: z.string(), version: z.string().nullable() })
+						.nullable(),
+					owner: z
+						.looseObject({
+							id: z.string(),
+							displayName: z.string(),
+							emailAddress: z.string(),
+						})
+						.nullable(),
+					serialNumber: z.string().nullable(),
+					udid: z.string().nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'monitoredComputers.get': z.looseObject({
 		id: z.string(),
 		integrationId: z.string(),
@@ -5665,117 +5572,114 @@ export const vantaEndpointOutputSchemas = {
 		externalSupport: z.boolean().nullable(),
 		sensitiveDataTypes: z.array(z.string()),
 	}),
-	'people.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						userId: z.string().nullable(),
-						emailAddress: z.string(),
-						employment: z.looseObject({
-							status: z.string(),
-							startDate: z.string(),
-							jobTitle: z.string().nullable(),
-							endDate: z.string().nullable(),
-						}),
-						leaveInfo: z
-							.looseObject({
-								startDate: z.string(),
-								endDate: z.string().nullable(),
-								status: z.string(),
-							})
-							.nullable(),
-						groupIds: z.array(z.string()),
-						name: z.looseObject({
-							first: z.string().nullable(),
-							last: z.string().nullable(),
-							display: z.string(),
-						}),
-						sources: z.looseObject({
-							employment: z.looseObject({
-								endDate: z.union([z.unknown(), z.unknown(), z.unknown()]),
-								startDate: z.union([z.unknown(), z.unknown(), z.unknown()]),
-							}),
-							emailAddress: z.union([
-								z.looseObject({ type: z.unknown() }),
-								z.looseObject({ type: z.unknown() }),
-								z.looseObject({
-									integrationId: z.unknown(),
-									resourceId: z.unknown().nullable(),
-									type: z.unknown(),
-								}),
-							]),
-						}),
-						tasksSummary: z.looseObject({
-							details: z.looseObject({
-								completeTrainings: z.looseObject({
-									taskType: z.unknown(),
-									status: z.unknown(),
-									dueDate: z.unknown().nullable(),
-									completionDate: z.unknown().nullable(),
-									disabled: z.unknown().nullable(),
-									incompleteTrainings: z.unknown(),
-									completedTrainings: z.unknown(),
-								}),
-								acceptPolicies: z.looseObject({
-									taskType: z.unknown(),
-									status: z.unknown(),
-									dueDate: z.unknown().nullable(),
-									completionDate: z.unknown().nullable(),
-									disabled: z.unknown().nullable(),
-									unacceptedPolicies: z.unknown(),
-									acceptedPolicies: z.unknown(),
-								}),
-								completeCustomTasks: z.looseObject({
-									taskType: z.unknown(),
-									status: z.unknown(),
-									dueDate: z.unknown().nullable(),
-									completionDate: z.unknown().nullable(),
-									disabled: z.unknown().nullable(),
-									incompleteCustomTasks: z.unknown(),
-									completedCustomTasks: z.unknown(),
-								}),
-								completeOffboardingCustomTasks: z.looseObject({
-									taskType: z.unknown(),
-									status: z.unknown(),
-									dueDate: z.unknown().nullable(),
-									completionDate: z.unknown().nullable(),
-									disabled: z.unknown().nullable(),
-									incompleteCustomOffboardingTasks: z.unknown(),
-									completedCustomOffboardingTasks: z.unknown(),
-								}),
-								installDeviceMonitoring: z.looseObject({
-									taskType: z.unknown(),
-									status: z.unknown(),
-									dueDate: z.unknown().nullable(),
-									completionDate: z.unknown().nullable(),
-									disabled: z.unknown().nullable(),
-								}),
-								completeBackgroundChecks: z.looseObject({
-									taskType: z.unknown(),
-									status: z.unknown(),
-									dueDate: z.unknown().nullable(),
-									completionDate: z.unknown().nullable(),
-									disabled: z.unknown().nullable(),
-								}),
-							}),
-							status: z.string(),
-							dueDate: z.string().nullable(),
-							completionDate: z.string().nullable(),
-						}),
+	'people.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					userId: z.string().nullable(),
+					emailAddress: z.string(),
+					employment: z.looseObject({
+						status: z.string(),
+						startDate: z.string(),
+						jobTitle: z.string().nullable(),
+						endDate: z.string().nullable(),
 					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+					leaveInfo: z
+						.looseObject({
+							startDate: z.string(),
+							endDate: z.string().nullable(),
+							status: z.string(),
+						})
+						.nullable(),
+					groupIds: z.array(z.string()),
+					name: z.looseObject({
+						first: z.string().nullable(),
+						last: z.string().nullable(),
+						display: z.string(),
+					}),
+					sources: z.looseObject({
+						employment: z.looseObject({
+							endDate: z.union([z.unknown(), z.unknown(), z.unknown()]),
+							startDate: z.union([z.unknown(), z.unknown(), z.unknown()]),
+						}),
+						emailAddress: z.union([
+							z.looseObject({ type: z.unknown() }),
+							z.looseObject({ type: z.unknown() }),
+							z.looseObject({
+								integrationId: z.unknown(),
+								resourceId: z.unknown().nullable(),
+								type: z.unknown(),
+							}),
+						]),
+					}),
+					tasksSummary: z.looseObject({
+						details: z.looseObject({
+							completeTrainings: z.looseObject({
+								taskType: z.unknown(),
+								status: z.unknown(),
+								dueDate: z.unknown().nullable(),
+								completionDate: z.unknown().nullable(),
+								disabled: z.unknown().nullable(),
+								incompleteTrainings: z.unknown(),
+								completedTrainings: z.unknown(),
+							}),
+							acceptPolicies: z.looseObject({
+								taskType: z.unknown(),
+								status: z.unknown(),
+								dueDate: z.unknown().nullable(),
+								completionDate: z.unknown().nullable(),
+								disabled: z.unknown().nullable(),
+								unacceptedPolicies: z.unknown(),
+								acceptedPolicies: z.unknown(),
+							}),
+							completeCustomTasks: z.looseObject({
+								taskType: z.unknown(),
+								status: z.unknown(),
+								dueDate: z.unknown().nullable(),
+								completionDate: z.unknown().nullable(),
+								disabled: z.unknown().nullable(),
+								incompleteCustomTasks: z.unknown(),
+								completedCustomTasks: z.unknown(),
+							}),
+							completeOffboardingCustomTasks: z.looseObject({
+								taskType: z.unknown(),
+								status: z.unknown(),
+								dueDate: z.unknown().nullable(),
+								completionDate: z.unknown().nullable(),
+								disabled: z.unknown().nullable(),
+								incompleteCustomOffboardingTasks: z.unknown(),
+								completedCustomOffboardingTasks: z.unknown(),
+							}),
+							installDeviceMonitoring: z.looseObject({
+								taskType: z.unknown(),
+								status: z.unknown(),
+								dueDate: z.unknown().nullable(),
+								completionDate: z.unknown().nullable(),
+								disabled: z.unknown().nullable(),
+							}),
+							completeBackgroundChecks: z.looseObject({
+								taskType: z.unknown(),
+								status: z.unknown(),
+								dueDate: z.unknown().nullable(),
+								completionDate: z.unknown().nullable(),
+								disabled: z.unknown().nullable(),
+							}),
+						}),
+						status: z.string(),
+						dueDate: z.string().nullable(),
+						completionDate: z.string().nullable(),
+					}),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'people.get': z.looseObject({
 		id: z.string(),
 		userId: z.string().nullable(),
@@ -5914,35 +5818,32 @@ export const vantaEndpointOutputSchemas = {
 		}),
 		z.looseObject({ enabled: z.boolean() }),
 	]),
-	'policies.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						description: z.string(),
-						status: z.string(),
-						approvedAtDate: z.string().nullable(),
-						latestVersion: z.looseObject({ status: z.string() }),
-						latestApprovedVersion: z
-							.looseObject({
-								versionId: z.string(),
-								documents: z.array(z.unknown()),
-							})
-							.nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'policies.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					description: z.string(),
+					status: z.string(),
+					approvedAtDate: z.string().nullable(),
+					latestVersion: z.looseObject({ status: z.string() }),
+					latestApprovedVersion: z
+						.looseObject({
+							versionId: z.string(),
+							documents: z.array(z.unknown()),
+						})
+						.nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'policies.get': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -5963,56 +5864,50 @@ export const vantaEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'programScopes.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						businessUnitId: z.string().nullable(),
-						frameworkId: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'programScopes.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					businessUnitId: z.string().nullable(),
+					frameworkId: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'programScopes.get': z.looseObject({
 		id: z.string(),
 		businessUnitId: z.string().nullable(),
 		frameworkId: z.string(),
 	}),
-	'riskRegisters.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						description: z.string().nullable(),
-						registerType: z.string(),
-						creationDate: z.string(),
-						settings: z.looseObject({
-							applicableCustomFields: z.array(z.string()),
-						}),
+	'riskRegisters.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					description: z.string().nullable(),
+					registerType: z.string(),
+					creationDate: z.string(),
+					settings: z.looseObject({
+						applicableCustomFields: z.array(z.string()),
 					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'riskRegisters.get': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -6021,68 +5916,65 @@ export const vantaEndpointOutputSchemas = {
 		creationDate: z.string(),
 		settings: z.looseObject({ applicableCustomFields: z.array(z.string()) }),
 	}),
-	'riskScenarios.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						riskId: z.string(),
-						description: z.string(),
-						isSensitive: z.boolean().nullable(),
-						likelihood: numeric.nullable(),
-						impact: numeric.nullable(),
-						residualLikelihood: numeric.nullable(),
-						residualImpact: numeric.nullable(),
-						categories: z.array(z.string()),
-						ciaCategories: z.array(z.string()),
-						treatment: z.string().nullable(),
-						owner: z.string().nullable(),
-						ownerAssignment: z
-							.looseObject({
-								type: z.string(),
-								id: z.string(),
-								displayName: z.string().nullable(),
-							})
-							.nullable(),
-						note: z.string().nullable(),
-						riskRegister: z.string().nullable(),
-						customFields: z.array(
+	'riskScenarios.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					riskId: z.string(),
+					description: z.string(),
+					isSensitive: z.boolean().nullable(),
+					likelihood: numeric.nullable(),
+					impact: numeric.nullable(),
+					residualLikelihood: numeric.nullable(),
+					residualImpact: numeric.nullable(),
+					categories: z.array(z.string()),
+					ciaCategories: z.array(z.string()),
+					treatment: z.string().nullable(),
+					owner: z.string().nullable(),
+					ownerAssignment: z
+						.looseObject({
+							type: z.string(),
+							id: z.string(),
+							displayName: z.string().nullable(),
+						})
+						.nullable(),
+					note: z.string().nullable(),
+					riskRegister: z.string().nullable(),
+					customFields: z.array(
+						z.looseObject({
+							label: z.string(),
+							value: z.union([z.unknown(), z.unknown()]),
+						}),
+					),
+					isArchived: z.boolean(),
+					reviewStatus: z.string(),
+					requiredApprovers: z.array(z.string()),
+					type: z.string(),
+					identificationDate: z.string(),
+					scoreBreakdown: z
+						.array(
 							z.looseObject({
-								label: z.string(),
-								value: z.union([z.unknown(), z.unknown()]),
+								id: z.string(),
+								kind: z.string(),
+								name: z.string(),
+								score: numeric.nullable(),
+								status: z.unknown().nullable(),
+								scoreLabel: z.string().nullable(),
+								parentId: z.string().nullable(),
 							}),
-						),
-						isArchived: z.boolean(),
-						reviewStatus: z.string(),
-						requiredApprovers: z.array(z.string()),
-						type: z.string(),
-						identificationDate: z.string(),
-						scoreBreakdown: z
-							.array(
-								z.looseObject({
-									id: z.string(),
-									kind: z.string(),
-									name: z.string(),
-									score: numeric.nullable(),
-									status: z.unknown().nullable(),
-									scoreLabel: z.string().nullable(),
-									parentId: z.string().nullable(),
-								}),
-							)
-							.nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+						)
+						.nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'riskScenarios.get': z.looseObject({
 		id: z.string(),
 		riskId: z.string(),
@@ -6131,157 +6023,131 @@ export const vantaEndpointOutputSchemas = {
 			)
 			.nullable(),
 	}),
-	'riskScenarios.listControls': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({ controlId: z.string(), controlType: z.string() }),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
-			}),
-		}),
-		z.strictObject({}),
-	]),
-	'riskScenarios.listAccountMappings': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({ serviceId: z.string(), accountId: z.string() }),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
-			}),
-		}),
-		z.strictObject({}),
-	]),
-	'riskScenarios.listCustomAssetMappings': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(z.looseObject({ customAssetId: z.string() })),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
-			}),
-		}),
-		z.strictObject({}),
-	]),
-	'riskScenarios.listEnterpriseRiskMappings': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(z.looseObject({ riskId: z.string() })),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
-			}),
-		}),
-		z.strictObject({}),
-	]),
-	'riskScenarios.listIntegrationMappings': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(z.looseObject({ integrationId: z.string() })),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
-			}),
-		}),
-		z.strictObject({}),
-	]),
-	'riskScenarios.listIssueMappings': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(z.looseObject({ issueId: z.string() })),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
-			}),
-		}),
-		z.strictObject({}),
-	]),
-	'riskSettings.list': z.union([
-		z.looseObject({
-			scoreProfile: z
-				.looseObject({
-					profileType: z.string(),
-					scoreStages: z.array(
-						z.looseObject({
-							stageKey: z.string(),
-							label: z.string(),
-							description: z.string().nullable(),
-						}),
-					),
-				})
-				.nullable(),
-			categories: z.array(
-				z.looseObject({ name: z.string(), type: z.string() }),
+	'riskScenarios.listControls': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({ controlId: z.string(), controlType: z.string() }),
 			),
-			customFields: z.array(
-				z.looseObject({
-					label: z.string(),
-					description: z.string().nullable(),
-					dataType: z.string(),
-					picklistOptions: z.array(z.string()).nullable(),
-					decimalPlaces: numeric.nullable(),
-					currency: z
-						.looseObject({ code: z.string(), unit: z.string() })
-						.nullable(),
-				}),
-			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
+			}),
 		}),
-		z.strictObject({}),
-	]),
-	'riskTasks.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
+	}),
+	'riskScenarios.listAccountMappings': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({ serviceId: z.string(), accountId: z.string() }),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
+			}),
+		}),
+	}),
+	'riskScenarios.listCustomAssetMappings': z.looseObject({
+		results: z.looseObject({
+			data: z.array(z.looseObject({ customAssetId: z.string() })),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
+			}),
+		}),
+	}),
+	'riskScenarios.listEnterpriseRiskMappings': z.looseObject({
+		results: z.looseObject({
+			data: z.array(z.looseObject({ riskId: z.string() })),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
+			}),
+		}),
+	}),
+	'riskScenarios.listIntegrationMappings': z.looseObject({
+		results: z.looseObject({
+			data: z.array(z.looseObject({ integrationId: z.string() })),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
+			}),
+		}),
+	}),
+	'riskScenarios.listIssueMappings': z.looseObject({
+		results: z.looseObject({
+			data: z.array(z.looseObject({ issueId: z.string() })),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
+			}),
+		}),
+	}),
+	'riskSettings.list': z.looseObject({
+		scoreProfile: z
+			.looseObject({
+				profileType: z.string(),
+				scoreStages: z.array(
 					z.looseObject({
-						id: z.string(),
-						title: z.string(),
+						stageKey: z.string(),
+						label: z.string(),
 						description: z.string().nullable(),
-						status: z.string(),
-						dueDate: z.string().nullable(),
-						completionDate: z.string().nullable(),
-						owner: z.string().nullable(),
-						riskScenarioIds: z.array(z.string()),
-						externalTicket: z
-							.looseObject({ integrationId: z.string(), url: z.string() })
-							.nullable(),
-						note: z.string().nullable(),
-						creationDate: z.string(),
-						modificationDate: z.string(),
 					}),
 				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+			})
+			.nullable(),
+		categories: z.array(z.looseObject({ name: z.string(), type: z.string() })),
+		customFields: z.array(
+			z.looseObject({
+				label: z.string(),
+				description: z.string().nullable(),
+				dataType: z.string(),
+				picklistOptions: z.array(z.string()).nullable(),
+				decimalPlaces: numeric.nullable(),
+				currency: z
+					.looseObject({ code: z.string(), unit: z.string() })
+					.nullable(),
+			}),
+		),
+	}),
+	'riskTasks.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					title: z.string(),
+					description: z.string().nullable(),
+					status: z.string(),
+					dueDate: z.string().nullable(),
+					completionDate: z.string().nullable(),
+					owner: z.string().nullable(),
+					riskScenarioIds: z.array(z.string()),
+					externalTicket: z
+						.looseObject({ integrationId: z.string(), url: z.string() })
+						.nullable(),
+					note: z.string().nullable(),
+					creationDate: z.string(),
+					modificationDate: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'riskTasks.get': z.looseObject({
 		id: z.string(),
 		title: z.string(),
@@ -6298,93 +6164,84 @@ export const vantaEndpointOutputSchemas = {
 		creationDate: z.string(),
 		modificationDate: z.string(),
 	}),
-	'slaSettings.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						duration: numeric,
-						durationUnit: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'slaSettings.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					duration: numeric,
+					durationUnit: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'taskRequirementSets.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						description: z.string().nullable(),
-						isReusable: z.boolean(),
-						createdAt: z.string(),
-						updatedAt: z.string(),
-						taskRequirements: z.looseObject({
-							onboarding: z.looseObject({
-								policyAcceptance: z.union([
-									z.unknown(),
-									z.unknown(),
-									z.unknown(),
-								]),
-								backgroundCheck: z.union([z.unknown(), z.unknown()]),
-								securityTraining: z.union([z.unknown(), z.unknown()]),
-								deviceMonitoring: z.union([z.unknown(), z.unknown()]),
-								custom: z.union([z.unknown(), z.unknown()]),
-							}),
-							offboarding: z.looseObject({
-								accountDeactivation: z.union([z.unknown(), z.unknown()]),
-								custom: z.union([z.unknown(), z.unknown()]),
-							}),
+	}),
+	'taskRequirementSets.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					description: z.string().nullable(),
+					isReusable: z.boolean(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					taskRequirements: z.looseObject({
+						onboarding: z.looseObject({
+							policyAcceptance: z.union([
+								z.unknown(),
+								z.unknown(),
+								z.unknown(),
+							]),
+							backgroundCheck: z.union([z.unknown(), z.unknown()]),
+							securityTraining: z.union([z.unknown(), z.unknown()]),
+							deviceMonitoring: z.union([z.unknown(), z.unknown()]),
+							custom: z.union([z.unknown(), z.unknown()]),
+						}),
+						offboarding: z.looseObject({
+							accountDeactivation: z.union([z.unknown(), z.unknown()]),
+							custom: z.union([z.unknown(), z.unknown()]),
 						}),
 					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'taskRequirementSets.listCustomRequirements': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						title: z.string(),
-						requirementType: z.string(),
-						ownerType: z.string(),
-						textInputLabel: z.string().nullable(),
-						fileInputLabel: z.string().nullable(),
-						instructions: z.string().nullable(),
-						createdAt: z.string(),
-						updatedAt: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	}),
+	'taskRequirementSets.listCustomRequirements': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					title: z.string(),
+					requirementType: z.string(),
+					ownerType: z.string(),
+					textInputLabel: z.string().nullable(),
+					fileInputLabel: z.string().nullable(),
+					instructions: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'taskRequirementSets.get': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -6464,51 +6321,48 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'tests.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						lastTestRunDate: z.string(),
-						latestFlipDate: z.string().nullable(),
-						description: z.string(),
-						failureDescription: z.string(),
-						remediationDescription: z.string(),
-						version: z.looseObject({ minor: numeric, major: numeric }),
-						category: z.string(),
-						integrations: z.array(z.string()),
-						status: z.string(),
-						deactivatedStatusInfo: z.looseObject({
-							isDeactivated: z.boolean(),
-							deactivatedReason: z.string().nullable(),
-							lastUpdatedDate: z.string().nullable(),
-						}),
-						remediationStatusInfo: z.looseObject({
-							status: z.string(),
-							soonestRemediateByDate: z.string().nullable(),
-							itemCount: numeric,
-						}),
-						owner: z
-							.looseObject({
-								id: z.string(),
-								displayName: z.string(),
-								emailAddress: z.string(),
-							})
-							.nullable(),
+	'tests.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					lastTestRunDate: z.string(),
+					latestFlipDate: z.string().nullable(),
+					description: z.string(),
+					failureDescription: z.string(),
+					remediationDescription: z.string(),
+					version: z.looseObject({ minor: numeric, major: numeric }),
+					category: z.string(),
+					integrations: z.array(z.string()),
+					status: z.string(),
+					deactivatedStatusInfo: z.looseObject({
+						isDeactivated: z.boolean(),
+						deactivatedReason: z.string().nullable(),
+						lastUpdatedDate: z.string().nullable(),
 					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+					remediationStatusInfo: z.looseObject({
+						status: z.string(),
+						soonestRemediateByDate: z.string().nullable(),
+						itemCount: numeric,
+					}),
+					owner: z
+						.looseObject({
+							id: z.string(),
+							displayName: z.string(),
+							emailAddress: z.string(),
+						})
+						.nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'tests.get': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -6583,32 +6437,29 @@ export const vantaEndpointOutputSchemas = {
 		creationDate: z.string(),
 		updatedDate: z.string(),
 	}),
-	'trustCenters.listAccessRequests': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						email: z.string(),
-						name: z.string(),
-						companyName: z.string(),
-						reason: z.string(),
-						requestedResources: z.array(z.string()).nullable(),
-						accessLevel: z.string(),
-						creationDate: z.string(),
-						updatedDate: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'trustCenters.listAccessRequests': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					email: z.string(),
+					name: z.string(),
+					companyName: z.string(),
+					reason: z.string(),
+					requestedResources: z.array(z.string()).nullable(),
+					accessLevel: z.string(),
+					creationDate: z.string(),
+					updatedDate: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'trustCenters.getAccessRequest': z.looseObject({
 		id: z.string(),
 		email: z.string(),
@@ -6620,54 +6471,48 @@ export const vantaEndpointOutputSchemas = {
 		creationDate: z.string(),
 		updatedDate: z.string(),
 	}),
-	'trustCenters.listActivityEvents': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						date: z.string(),
-						eventType: z.string(),
-						details: z
-							.union([
-								z.looseObject({ page: z.string() }),
-								z.looseObject({
-									resourceName: z.string(),
-									resourceId: z.string(),
-								}),
-								z.looseObject({ videoTitle: z.string() }),
-							])
-							.nullable(),
-						viewerId: z.string().nullable(),
-						viewerEmail: z.string().nullable(),
-						city: z.string().nullable(),
-						countryCode: z.string().nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
-			}),
-		}),
-		z.strictObject({}),
-	]),
-	'trustCenters.listComplianceFrameworks': z.union([
-		z.looseObject({
-			results: z.array(
+	'trustCenters.listActivityEvents': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
 				z.looseObject({
 					id: z.string(),
-					name: z.string(),
-					standard: z.string().nullable(),
-					description: z.string().nullable(),
+					date: z.string(),
+					eventType: z.string(),
+					details: z
+						.union([
+							z.looseObject({ page: z.string() }),
+							z.looseObject({
+								resourceName: z.string(),
+								resourceId: z.string(),
+							}),
+							z.looseObject({ videoTitle: z.string() }),
+						])
+						.nullable(),
+					viewerId: z.string().nullable(),
+					viewerEmail: z.string().nullable(),
+					city: z.string().nullable(),
+					countryCode: z.string().nullable(),
 				}),
 			),
-			isSectionVisible: z.boolean(),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
+			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
+	'trustCenters.listComplianceFrameworks': z.looseObject({
+		results: z.array(
+			z.looseObject({
+				id: z.string(),
+				name: z.string(),
+				standard: z.string().nullable(),
+				description: z.string().nullable(),
+			}),
+		),
+		isSectionVisible: z.boolean(),
+	}),
 	'trustCenters.getControlCategories': z.looseObject({
 		results: z.array(
 			z.looseObject({
@@ -6684,36 +6529,33 @@ export const vantaEndpointOutputSchemas = {
 		visibility: z.string(),
 		statusVisibilityOverride: z.string().nullable(),
 	}),
-	'trustCenters.listControls': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						description: z.string(),
-						categories: z
-							.array(
-								z.looseObject({
-									id: z.string(),
-									name: z.string(),
-									visibility: z.string(),
-									statusVisibilityOverride: z.unknown().nullable(),
-								}),
-							)
-							.nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'trustCenters.listControls': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					description: z.string(),
+					categories: z
+						.array(
+							z.looseObject({
+								id: z.string(),
+								name: z.string(),
+								visibility: z.string(),
+								statusVisibilityOverride: z.unknown().nullable(),
+							}),
+						)
+						.nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'trustCenters.getControl': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -6729,92 +6571,74 @@ export const vantaEndpointOutputSchemas = {
 			)
 			.nullable(),
 	}),
-	'trustCenters.listDataCollected': z.union([
-		z.looseObject({
-			results: z.array(
-				z.looseObject({ dataCollected: z.string(), status: z.string() }),
-			),
-		}),
-		z.strictObject({}),
-	]),
-	'trustCenters.listFaqCategories': z.union([
-		z.looseObject({
-			results: z.array(z.looseObject({ id: z.string(), name: z.string() })),
-		}),
-		z.strictObject({}),
-	]),
-	'trustCenters.listFaqs': z.union([
-		z.looseObject({
-			results: z.array(
-				z.looseObject({
-					id: z.string(),
-					question: z.string(),
-					answer: z.string(),
-					category: z
-						.looseObject({ id: z.string(), name: z.string() })
-						.nullable(),
-				}),
-			),
-		}),
-		z.strictObject({}),
-	]),
+	'trustCenters.listDataCollected': z.looseObject({
+		results: z.array(
+			z.looseObject({ dataCollected: z.string(), status: z.string() }),
+		),
+	}),
+	'trustCenters.listFaqCategories': z.looseObject({
+		results: z.array(z.looseObject({ id: z.string(), name: z.string() })),
+	}),
+	'trustCenters.listFaqs': z.looseObject({
+		results: z.array(
+			z.looseObject({
+				id: z.string(),
+				question: z.string(),
+				answer: z.string(),
+				category: z
+					.looseObject({ id: z.string(), name: z.string() })
+					.nullable(),
+			}),
+		),
+	}),
 	'trustCenters.getFaq': z.looseObject({
 		id: z.string(),
 		question: z.string(),
 		answer: z.string(),
 		category: z.looseObject({ id: z.string(), name: z.string() }).nullable(),
 	}),
-	'trustCenters.listHistoricalAccessRequests': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						email: z.string(),
-						name: z.string(),
-						companyName: z.string(),
-						reason: z.string(),
-						requestedResources: z.array(z.string()).nullable(),
-						accessLevel: z.string(),
-						creationDate: z.string(),
-						updatedDate: z.string(),
-						outcome: z.string(),
-						manualDenialReason: z.string().nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
-			}),
-		}),
-		z.strictObject({}),
-	]),
-	'trustCenters.listResourceCategories': z.union([
-		z.looseObject({
-			results: z.array(z.looseObject({ id: z.string(), name: z.string() })),
-		}),
-		z.strictObject({}),
-	]),
-	'trustCenters.listSubprocessors': z.union([
-		z.looseObject({
-			results: z.array(
+	'trustCenters.listHistoricalAccessRequests': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
 				z.looseObject({
 					id: z.string(),
+					email: z.string(),
 					name: z.string(),
-					description: z.string().nullable(),
-					location: z.string().nullable(),
-					purpose: z.string().nullable(),
-					url: z.string().nullable(),
-					categoryId: z.string().nullable(),
-					categoryName: z.string().nullable(),
+					companyName: z.string(),
+					reason: z.string(),
+					requestedResources: z.array(z.string()).nullable(),
+					accessLevel: z.string(),
+					creationDate: z.string(),
+					updatedDate: z.string(),
+					outcome: z.string(),
+					manualDenialReason: z.string().nullable(),
 				}),
 			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
+			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
+	'trustCenters.listResourceCategories': z.looseObject({
+		results: z.array(z.looseObject({ id: z.string(), name: z.string() })),
+	}),
+	'trustCenters.listSubprocessors': z.looseObject({
+		results: z.array(
+			z.looseObject({
+				id: z.string(),
+				name: z.string(),
+				description: z.string().nullable(),
+				location: z.string().nullable(),
+				purpose: z.string().nullable(),
+				url: z.string().nullable(),
+				categoryId: z.string().nullable(),
+				categoryName: z.string().nullable(),
+			}),
+		),
+	}),
 	'trustCenters.getSubprocessor': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -6825,58 +6649,50 @@ export const vantaEndpointOutputSchemas = {
 		categoryId: z.string().nullable(),
 		categoryName: z.string().nullable(),
 	}),
-	'trustCenters.listSubscriberGroups': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						subscriberIds: z.array(z.string()),
-						creationDate: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'trustCenters.listSubscriberGroups': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					subscriberIds: z.array(z.string()),
+					creationDate: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'trustCenters.getSubscriberGroup': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		subscriberIds: z.array(z.string()),
 		creationDate: z.string(),
 	}),
-	'trustCenters.listSubscribers': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						email: z.string(),
-						isEmailVerified: z.boolean(),
-						creationDate: z.string(),
-						customerTrustAccountId: z.string().nullable(),
-						groups: z.array(
-							z.looseObject({ id: z.string(), name: z.string() }),
-						),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'trustCenters.listSubscribers': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					email: z.string(),
+					isEmailVerified: z.boolean(),
+					creationDate: z.string(),
+					customerTrustAccountId: z.string().nullable(),
+					groups: z.array(z.looseObject({ id: z.string(), name: z.string() })),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'trustCenters.getSubscriber': z.looseObject({
 		id: z.string(),
 		email: z.string(),
@@ -6885,33 +6701,30 @@ export const vantaEndpointOutputSchemas = {
 		customerTrustAccountId: z.string().nullable(),
 		groups: z.array(z.looseObject({ id: z.string(), name: z.string() })),
 	}),
-	'trustCenters.listUpdates': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						title: z.string(),
-						description: z.string(),
-						category: z.string(),
-						creationDate: z.string(),
-						updatedDate: z.string(),
-						visibilityType: z.string(),
-						tags: z.array(
-							z.looseObject({ categoryId: z.string(), tagId: z.string() }),
-						),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'trustCenters.listUpdates': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					title: z.string(),
+					description: z.string(),
+					category: z.string(),
+					creationDate: z.string(),
+					updatedDate: z.string(),
+					visibilityType: z.string(),
+					tags: z.array(
+						z.looseObject({ categoryId: z.string(), tagId: z.string() }),
+					),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'trustCenters.getUpdate': z.looseObject({
 		id: z.string(),
 		title: z.string(),
@@ -6923,79 +6736,73 @@ export const vantaEndpointOutputSchemas = {
 		notifiedEmails: z.array(z.string()).optional().nullable(),
 		tags: z.array(z.looseObject({ categoryId: z.string(), tagId: z.string() })),
 	}),
-	'trustCenters.listVideos': z.union([
-		z.looseObject({
-			results: z.array(
-				z.looseObject({ id: z.string(), url: z.string(), title: z.string() }),
-			),
-		}),
-		z.strictObject({}),
-	]),
-	'trustCenters.listViewers': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						email: z.string(),
-						name: z.string().nullable(),
-						companyName: z.string().nullable(),
-						resourceIds: z.array(z.string()).nullable(),
-						accessLevel: z.string(),
-						ndaInfo: z
-							.looseObject({
-								docuSign: z
-									.looseObject({
-										envelopeId: z.string(),
-										accountId: z.string(),
-										accountBaseUrl: z.string(),
-									})
-									.nullable(),
-								oneClick: z
-									.looseObject({
-										ndaUploadedDocumentId: z.string().nullable(),
-										name: z.string(),
-										date: z.string(),
-									})
-									.nullable(),
-								provider: z.string(),
-								satisfiedDate: z.string().nullable(),
-							})
-							.nullable(),
-						externalServiceAssociations: z
-							.array(
-								z.looseObject({
-									objectType: z.string(),
-									id: z.string(),
-									service: z.string(),
-								}),
-							)
-							.nullable(),
-						creationDate: z.string(),
-						updatedDate: z.string(),
-						expirationDate: z.string().nullable(),
-						addedByUser: z
-							.looseObject({
+	'trustCenters.listVideos': z.looseObject({
+		results: z.array(
+			z.looseObject({ id: z.string(), url: z.string(), title: z.string() }),
+		),
+	}),
+	'trustCenters.listViewers': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					email: z.string(),
+					name: z.string().nullable(),
+					companyName: z.string().nullable(),
+					resourceIds: z.array(z.string()).nullable(),
+					accessLevel: z.string(),
+					ndaInfo: z
+						.looseObject({
+							docuSign: z
+								.looseObject({
+									envelopeId: z.string(),
+									accountId: z.string(),
+									accountBaseUrl: z.string(),
+								})
+								.nullable(),
+							oneClick: z
+								.looseObject({
+									ndaUploadedDocumentId: z.string().nullable(),
+									name: z.string(),
+									date: z.string(),
+								})
+								.nullable(),
+							provider: z.string(),
+							satisfiedDate: z.string().nullable(),
+						})
+						.nullable(),
+					externalServiceAssociations: z
+						.array(
+							z.looseObject({
+								objectType: z.string(),
 								id: z.string(),
-								organizationId: z.string(),
-								email: z.string(),
-								givenName: z.string().nullable(),
-								familyName: z.string().nullable(),
-							})
-							.nullable(),
-						customerTrustAccountId: z.string().nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+								service: z.string(),
+							}),
+						)
+						.nullable(),
+					creationDate: z.string(),
+					updatedDate: z.string(),
+					expirationDate: z.string().nullable(),
+					addedByUser: z
+						.looseObject({
+							id: z.string(),
+							organizationId: z.string(),
+							email: z.string(),
+							givenName: z.string().nullable(),
+							familyName: z.string().nullable(),
+						})
+						.nullable(),
+					customerTrustAccountId: z.string().nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'trustCenters.getViewer': z.looseObject({
 		id: z.string(),
 		email: z.string(),
@@ -7046,74 +6853,65 @@ export const vantaEndpointOutputSchemas = {
 			.nullable(),
 		customerTrustAccountId: z.string().nullable(),
 	}),
-	'users.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						email: z.string(),
-						displayName: z.string(),
-						isActive: z.boolean(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'users.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					email: z.string(),
+					displayName: z.string(),
+					isActive: z.boolean(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'users.get': z.looseObject({
 		id: z.string(),
 		email: z.string(),
 		displayName: z.string(),
 		isActive: z.boolean(),
 	}),
-	'vendorAlertSettings.list': z.union([
-		z.looseObject({
-			items: z.array(
+	'vendorAlertSettings.list': z.looseObject({
+		items: z.array(
+			z.looseObject({
+				category: z.string(),
+				isEnabled: z.boolean(),
+				riskLevelSetting: z.string(),
+				severitySetting: z.string(),
+			}),
+		),
+	}),
+	'vendorAlerts.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
 				z.looseObject({
+					id: z.string(),
+					vendorId: z.string(),
+					title: z.string(),
+					description: z.string(),
+					severity: z.string(),
+					status: z.string(),
 					category: z.string(),
-					isEnabled: z.boolean(),
-					riskLevelSetting: z.string(),
-					severitySetting: z.string(),
+					type: z.string(),
+					source: z.string().nullable(),
+					creationDate: z.string(),
+					updatedDate: z.string(),
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
-	'vendorAlerts.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						vendorId: z.string(),
-						title: z.string(),
-						description: z.string(),
-						severity: z.string(),
-						status: z.string(),
-						category: z.string(),
-						type: z.string(),
-						source: z.string().nullable(),
-						creationDate: z.string(),
-						updatedDate: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'vendorAlerts.get': z.looseObject({
 		id: z.string(),
 		vendorId: z.string(),
@@ -7127,28 +6925,25 @@ export const vantaEndpointOutputSchemas = {
 		creationDate: z.string(),
 		updatedDate: z.string(),
 	}),
-	'vendorAssessmentTypes.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						description: z.string().nullable(),
-						status: z.string(),
-						audience: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'vendorAssessmentTypes.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					description: z.string().nullable(),
+					status: z.string(),
+					audience: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'vendorAssessmentTypes.get': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -7167,169 +6962,151 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'vendorCategories.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						label: z.string(),
-						description: z.string().nullable(),
-						isSystem: z.boolean(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'vendorCategories.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					label: z.string(),
+					description: z.string().nullable(),
+					isSystem: z.boolean(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'vendorCategories.get': z.looseObject({
 		id: z.string(),
 		label: z.string(),
 		description: z.string().nullable(),
 		isSystem: z.boolean(),
 	}),
-	'vendorCustomFields.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						label: z.string(),
-						description: z.string().nullable(),
-						type: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'vendorCustomFields.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					label: z.string(),
+					description: z.string().nullable(),
+					type: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'vendorDocumentTypes.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						type: z.string(),
-						isCustom: z.boolean(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	}),
+	'vendorDocumentTypes.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					type: z.string(),
+					isCustom: z.boolean(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'vendorQuestionnaires.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						description: z.string().nullable(),
-						questionCount: numeric,
-						createdAt: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	}),
+	'vendorQuestionnaires.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					description: z.string().nullable(),
+					questionCount: numeric,
+					createdAt: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'vendorRiskAttributes.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						description: z.string(),
-						vendorCategoryIds: z.array(z.string()),
-						vendorCategories: z.array(z.string()),
-						enabled: z.boolean(),
-						riskLevel: z.string(),
-						riskSection: z.looseObject({ id: z.string(), name: z.string() }),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	}),
+	'vendorRiskAttributes.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					description: z.string(),
+					vendorCategoryIds: z.array(z.string()),
+					vendorCategories: z.array(z.string()),
+					enabled: z.boolean(),
+					riskLevel: z.string(),
+					riskSection: z.looseObject({ id: z.string(), name: z.string() }),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'vendorSecurityIncidentAlerts.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						resolutionState: z.string(),
-						createdAt: z.string(),
-						updatedAt: z.string(),
-						affectedVendorIds: z.array(z.string()),
-						relatedVendorIds: z.array(z.string()),
-						status: z.string(),
-						title: z.string(),
-						rootCause: z.string(),
-						threatActor: z.looseObject({ name: z.string() }),
-						evidence: z.array(
-							z.looseObject({
-								id: z.string(),
-								type: z.string(),
-								contentCategory: z.string(),
-								url: z.string(),
-							}),
-						),
-						impact: z.looseObject({
-							severity: z.string(),
-							context: z.string(),
-							affectedParties: z.array(z.string()),
-							dataLeakStatus: z.string(),
-							consequences: z.array(
-								z.union([z.unknown(), z.unknown(), z.unknown()]),
-							),
+	}),
+	'vendorSecurityIncidentAlerts.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					resolutionState: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					affectedVendorIds: z.array(z.string()),
+					relatedVendorIds: z.array(z.string()),
+					status: z.string(),
+					title: z.string(),
+					rootCause: z.string(),
+					threatActor: z.looseObject({ name: z.string() }),
+					evidence: z.array(
+						z.looseObject({
+							id: z.string(),
+							type: z.string(),
+							contentCategory: z.string(),
+							url: z.string(),
 						}),
-						timeline: z.array(
-							z.looseObject({ type: z.string(), occurredAt: z.string() }),
+					),
+					impact: z.looseObject({
+						severity: z.string(),
+						context: z.string(),
+						affectedParties: z.array(z.string()),
+						dataLeakStatus: z.string(),
+						consequences: z.array(
+							z.union([z.unknown(), z.unknown(), z.unknown()]),
 						),
 					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+					timeline: z.array(
+						z.looseObject({ type: z.string(), occurredAt: z.string() }),
+					),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'vendorSecurityIncidentAlerts.get': z.looseObject({
 		id: z.string(),
 		resolutionState: z.string(),
@@ -7370,64 +7147,61 @@ export const vantaEndpointOutputSchemas = {
 			z.looseObject({ type: z.string(), occurredAt: z.string() }),
 		),
 	}),
-	'vendors.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						websiteUrl: z.string().nullable(),
-						accountManagerName: z.string().nullable(),
-						accountManagerEmail: z.string().nullable(),
-						servicesProvided: z.string().nullable(),
-						additionalNotes: z.string().nullable(),
-						securityOwnerUserId: z.string().nullable(),
-						businessOwnerUserId: z.string().nullable(),
-						contractStartDate: z.string().nullable(),
-						contractRenewalDate: z.string().nullable(),
-						contractTerminationDate: z.string().nullable(),
-						nextSecurityReviewDueDate: z.string().nullable(),
-						lastSecurityReviewCompletionDate: z.string().nullable(),
-						isVisibleToAuditors: z.boolean().nullable(),
-						isRiskAutoScored: z.boolean().nullable(),
-						riskAttributeIds: z.array(z.string()),
-						categoryId: z.string().nullable(),
-						category: z.looseObject({ displayName: z.string() }).nullable(),
-						authDetails: z.looseObject({ method: z.string().nullable() }),
-						status: z.string(),
-						inherentRiskLevel: z.string(),
-						residualRiskLevel: z.string(),
-						vendorHeadquarters: z.string().nullable(),
-						contractAmount: z
-							.looseObject({ amount: numeric, currency: z.string() })
-							.nullable(),
-						customFields: z
-							.array(
-								z.looseObject({
-									label: z.string(),
-									value: z.union([z.unknown(), z.unknown()]),
-								}),
-							)
-							.nullable(),
-						latestDecision: z
-							.looseObject({ status: z.string(), lastUpdatedAt: z.string() })
-							.nullable(),
-						linkedTaskTrackerTaskProcurementRequest: z
-							.looseObject({ url: z.string(), service: z.string() })
-							.nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'vendors.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					websiteUrl: z.string().nullable(),
+					accountManagerName: z.string().nullable(),
+					accountManagerEmail: z.string().nullable(),
+					servicesProvided: z.string().nullable(),
+					additionalNotes: z.string().nullable(),
+					securityOwnerUserId: z.string().nullable(),
+					businessOwnerUserId: z.string().nullable(),
+					contractStartDate: z.string().nullable(),
+					contractRenewalDate: z.string().nullable(),
+					contractTerminationDate: z.string().nullable(),
+					nextSecurityReviewDueDate: z.string().nullable(),
+					lastSecurityReviewCompletionDate: z.string().nullable(),
+					isVisibleToAuditors: z.boolean().nullable(),
+					isRiskAutoScored: z.boolean().nullable(),
+					riskAttributeIds: z.array(z.string()),
+					categoryId: z.string().nullable(),
+					category: z.looseObject({ displayName: z.string() }).nullable(),
+					authDetails: z.looseObject({ method: z.string().nullable() }),
+					status: z.string(),
+					inherentRiskLevel: z.string(),
+					residualRiskLevel: z.string(),
+					vendorHeadquarters: z.string().nullable(),
+					contractAmount: z
+						.looseObject({ amount: numeric, currency: z.string() })
+						.nullable(),
+					customFields: z
+						.array(
+							z.looseObject({
+								label: z.string(),
+								value: z.union([z.unknown(), z.unknown()]),
+							}),
+						)
+						.nullable(),
+					latestDecision: z
+						.looseObject({ status: z.string(), lastUpdatedAt: z.string() })
+						.nullable(),
+					linkedTaskTrackerTaskProcurementRequest: z
+						.looseObject({ url: z.string(), service: z.string() })
+						.nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'vendors.get': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -7491,53 +7265,50 @@ export const vantaEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'vendors.listAssessments': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
+	'vendors.listAssessments': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					vendorId: z.string(),
+					status: z.string(),
+					audience: z.string(),
+					completedByUserId: z.string().nullable(),
+					startDate: z.string().nullable(),
+					dueDate: z.string().nullable(),
+					overrideDueDate: z.string().nullable(),
+					completionDate: z.string().nullable(),
+					createdDate: z.string(),
+					decision: z
+						.looseObject({
+							comments: z.string().nullable(),
+							lastUpdatedAt: z.string(),
+							status: z.string(),
+						})
+						.nullable(),
+					assessmentType: z.looseObject({
 						id: z.string(),
-						vendorId: z.string(),
-						status: z.string(),
-						audience: z.string(),
-						completedByUserId: z.string().nullable(),
-						startDate: z.string().nullable(),
-						dueDate: z.string().nullable(),
-						overrideDueDate: z.string().nullable(),
-						completionDate: z.string().nullable(),
-						createdDate: z.string(),
-						decision: z
-							.looseObject({
-								comments: z.string().nullable(),
-								lastUpdatedAt: z.string(),
-								status: z.string(),
-							})
-							.nullable(),
-						assessmentType: z.looseObject({
-							id: z.string(),
-							name: z.string(),
-							description: z.string().nullable(),
-						}),
-						owner: z
-							.looseObject({
-								id: z.string(),
-								type: z.string(),
-								displayName: z.string().nullable(),
-								email: z.string().nullable(),
-							})
-							.nullable(),
+						name: z.string(),
+						description: z.string().nullable(),
 					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+					owner: z
+						.looseObject({
+							id: z.string(),
+							type: z.string(),
+							displayName: z.string().nullable(),
+							email: z.string().nullable(),
+						})
+						.nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'vendors.getAssessment': z.looseObject({
 		id: z.string(),
 		vendorId: z.string(),
@@ -7570,167 +7341,155 @@ export const vantaEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'vendors.listAssessmentQuestions': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						questionnaireId: z.string(),
-						question: z.string(),
-						questionType: z.string(),
-						aiAnswer: z
-							.looseObject({
+	'vendors.listAssessmentQuestions': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					questionnaireId: z.string(),
+					question: z.string(),
+					questionType: z.string(),
+					aiAnswer: z
+						.looseObject({
+							value: z.unknown().nullable(),
+							rationale: z.string().nullable(),
+							isValid: z.boolean(),
+							sources: z.array(z.unknown()),
+							flaggedAsFinding: z.boolean(),
+							activeFindingText: z.string().nullable(),
+							createdDate: z.string(),
+						})
+						.nullable(),
+					vendorAnswer: z
+						.looseObject({
+							value: z.unknown().nullable(),
+							state: z.string(),
+							endorsesCurrentAiAnswer: z.boolean(),
+							updatedDate: z.string().nullable(),
+						})
+						.nullable(),
+					userAnswer: z
+						.looseObject({
+							value: z.unknown().nullable(),
+							originType: z.string().nullable(),
+							updatedDate: z.string(),
+						})
+						.nullable(),
+					selectedSource: z.string().nullable(),
+					selectedAnswer: z
+						.union([
+							z.looseObject({ type: z.unknown(), value: z.unknown() }),
+							z.looseObject({
+								type: z.unknown(),
 								value: z.unknown().nullable(),
-								rationale: z.string().nullable(),
-								isValid: z.boolean(),
-								sources: z.array(z.unknown()),
-								flaggedAsFinding: z.boolean(),
-								activeFindingText: z.string().nullable(),
-								createdDate: z.string(),
-							})
-							.nullable(),
-						vendorAnswer: z
-							.looseObject({
+							}),
+							z.looseObject({
+								type: z.unknown(),
 								value: z.unknown().nullable(),
-								state: z.string(),
-								endorsesCurrentAiAnswer: z.boolean(),
-								updatedDate: z.string().nullable(),
-							})
-							.nullable(),
-						userAnswer: z
-							.looseObject({
-								value: z.unknown().nullable(),
-								originType: z.string().nullable(),
-								updatedDate: z.string(),
-							})
-							.nullable(),
-						selectedSource: z.string().nullable(),
-						selectedAnswer: z
-							.union([
-								z.looseObject({ type: z.unknown(), value: z.unknown() }),
-								z.looseObject({
-									type: z.unknown(),
-									value: z.unknown().nullable(),
-								}),
-								z.looseObject({
-									type: z.unknown(),
-									value: z.unknown().nullable(),
-								}),
-								z.looseObject({ type: z.unknown(), value: z.unknown() }),
-							])
-							.nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+							}),
+							z.looseObject({ type: z.unknown(), value: z.unknown() }),
+						])
+						.nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'vendors.listDocuments': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						fileName: z.string().nullable(),
-						title: z.string(),
-						description: z.string().nullable(),
-						mimeType: z.string(),
-						uploadedBy: z
-							.looseObject({ type: z.string(), id: z.string() })
-							.nullable(),
-						creationDate: z.string(),
-						updatedDate: z.string(),
-						deletionDate: z.string().nullable(),
-						type: z.string(),
-						url: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	}),
+	'vendors.listDocuments': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					fileName: z.string().nullable(),
+					title: z.string(),
+					description: z.string().nullable(),
+					mimeType: z.string(),
+					uploadedBy: z
+						.looseObject({ type: z.string(), id: z.string() })
+						.nullable(),
+					creationDate: z.string(),
+					updatedDate: z.string(),
+					deletionDate: z.string().nullable(),
+					type: z.string(),
+					url: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
-	'vendors.listFourthParties': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
+	}),
+	'vendors.listFourthParties': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					url: z.string().nullable(),
+					isMatched: z.boolean(),
+					category: z.string().nullable(),
+					locations: z.array(z.string()),
+					sources: z.array(
+						z.looseObject({ ingestionMethod: z.string(), url: z.string() }),
+					),
+					dependentVendorCount: numeric,
+				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
+			}),
+		}),
+	}),
+	'vendors.listSecurityReviews': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					vendorId: z.string(),
+					decisionNotes: z.string().nullable(),
+					comments: z.string().nullable(),
+					completedByUserId: z.string().nullable(),
+					startDate: z.string().nullable(),
+					dueDate: z.string().nullable(),
+					overrideDueDate: z.string().nullable(),
+					completionDate: z.string().nullable(),
+					decision: z
+						.looseObject({ lastUpdatedAt: z.string(), status: z.string() })
+						.nullable(),
+					assessmentType: z.looseObject({
 						id: z.string(),
 						name: z.string(),
-						url: z.string().nullable(),
-						isMatched: z.boolean(),
-						category: z.string().nullable(),
-						locations: z.array(z.string()),
-						sources: z.array(
-							z.looseObject({ ingestionMethod: z.string(), url: z.string() }),
-						),
-						dependentVendorCount: numeric,
+						description: z.string().nullable(),
 					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
-			}),
-		}),
-		z.strictObject({}),
-	]),
-	'vendors.listSecurityReviews': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						vendorId: z.string(),
-						decisionNotes: z.string().nullable(),
-						comments: z.string().nullable(),
-						completedByUserId: z.string().nullable(),
-						startDate: z.string().nullable(),
-						dueDate: z.string().nullable(),
-						overrideDueDate: z.string().nullable(),
-						completionDate: z.string().nullable(),
-						decision: z
-							.looseObject({ lastUpdatedAt: z.string(), status: z.string() })
-							.nullable(),
-						assessmentType: z.looseObject({
+					owner: z
+						.looseObject({
 							id: z.string(),
-							name: z.string(),
-							description: z.string().nullable(),
-						}),
-						owner: z
-							.looseObject({
-								id: z.string(),
-								type: z.string(),
-								displayName: z.string().nullable(),
-								email: z.string().nullable(),
-							})
-							.nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+							type: z.string(),
+							displayName: z.string().nullable(),
+							email: z.string().nullable(),
+						})
+						.nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'vendors.getSecurityReview': z.looseObject({
 		id: z.string(),
 		vendorId: z.string(),
@@ -8801,30 +8560,25 @@ export const vantaEndpointOutputSchemas = {
 	}),
 	'documents.deleteFile': z.null(),
 	'documents.getUploadedFileMedia': download,
-	'eventLogs.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						actor: z.looseObject({ type: z.string(), id: z.string() }),
-						date: z.string(),
-						action: z.string(),
-						targets: z.array(
-							z.looseObject({ type: z.string(), id: z.string() }),
-						),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'eventLogs.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					actor: z.looseObject({ type: z.string(), id: z.string() }),
+					date: z.string(),
+					action: z.string(),
+					targets: z.array(z.looseObject({ type: z.string(), id: z.string() })),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'frameworks.createControlsExport': z.looseObject({
 		exportId: z.string(),
 		status: z.string(),
@@ -9188,221 +8942,215 @@ export const vantaEndpointOutputSchemas = {
 			]),
 		),
 	}),
-	'integrations.listResources': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.union([
-						z.looseObject({
-							responseType: z.string(),
-							resourceKind: z.string(),
-							resourceId: z.string(),
-							connectionId: z.string().nullable(),
-							displayName: z.string(),
-							owner: z.string().nullable(),
-							inScope: z.boolean(),
-							description: z.string().nullable(),
-							creationDate: z.string(),
-						}),
-						z.looseObject({
-							responseType: z.string(),
-							resourceKind: z.string(),
-							resourceId: z.string(),
-							connectionId: z.string().nullable(),
-							displayName: z.string(),
-							owner: z.string().nullable(),
-							inScope: z.boolean(),
-							description: z.string().nullable(),
-							creationDate: z.string(),
-							packageType: z.string(),
-							repository: z.string(),
-							repositoryClass: z.string(),
-							path: z.string().nullable(),
-							sizeBytes: numeric.nullable(),
-							sha256: z.string().nullable(),
-							sha1: z.string().nullable(),
-							sha1Original: z.string().nullable(),
-							md5: z.string().nullable(),
-							md5Original: z.string().nullable(),
-							fileCreationDate: z.string().nullable(),
-							uploadDate: z.string().nullable(),
-							lastModifiedDate: z.string().nullable(),
-							createdBy: z.string().nullable(),
-							modifiedBy: z.string().nullable(),
-							downloadCount: numeric.nullable(),
-							remoteDownloadCount: numeric.nullable(),
-							lastDownloadDate: z.string().nullable(),
-							lastDownloadedBy: z.string().nullable(),
-						}),
-						z.looseObject({
-							responseType: z.string(),
-							resourceKind: z.string(),
-							resourceId: z.string(),
-							connectionId: z.string().nullable(),
-							displayName: z.string(),
-							owner: z.string().nullable(),
-							inScope: z.boolean(),
-							description: z.string().nullable(),
-							creationDate: z.string(),
-							account: z.string(),
-							region: z.string(),
-						}),
-						z.looseObject({
-							responseType: z.string(),
-							resourceKind: z.string(),
-							resourceId: z.string(),
-							connectionId: z.string().nullable(),
-							displayName: z.string(),
-							owner: z.string().nullable(),
-							inScope: z.boolean(),
-							description: z.string().nullable(),
-							creationDate: z.string(),
-							account: z.string(),
-							region: z.string(),
-							isAutoscanEnabled: z.boolean().nullable(),
-							packageType: z.string().nullable(),
-							repositoryClass: z.string().nullable(),
-						}),
-						z.looseObject({
-							responseType: z.string(),
-							resourceKind: z.string(),
-							resourceId: z.string(),
-							connectionId: z.string().nullable(),
-							displayName: z.string(),
-							owner: z.string().nullable(),
-							inScope: z.boolean(),
-							description: z.string().nullable(),
-							creationDate: z.string(),
-							account: z.string(),
-							areBackupsEnabled: z.boolean().nullable(),
-							isEncrypted: z.boolean(),
-							containsEphi: z.boolean().nullable(),
-							containsUserData: z.boolean().nullable(),
-						}),
-						z.looseObject({
-							responseType: z.string(),
-							resourceKind: z.string(),
-							resourceId: z.string(),
-							connectionId: z.string().nullable(),
-							displayName: z.string(),
-							owner: z.string().nullable(),
-							inScope: z.boolean(),
-							description: z.string().nullable(),
-							creationDate: z.string(),
-							operatingSystemName: z.string(),
-							isEncrypted: z.boolean().nullable(),
-							containsEphi: z.boolean().nullable(),
-							containsUserData: z.boolean().nullable(),
-						}),
-						z.looseObject({
-							responseType: z.string(),
-							resourceKind: z.string(),
-							resourceId: z.string(),
-							connectionId: z.string().nullable(),
-							displayName: z.string(),
-							owner: z.string().nullable(),
-							inScope: z.boolean(),
-							description: z.string().nullable(),
-							creationDate: z.string(),
-							containsEphi: z.boolean().nullable(),
-							containsUserData: z.boolean().nullable(),
-						}),
-						z.looseObject({
-							responseType: z.string(),
-							resourceKind: z.string(),
-							resourceId: z.string(),
-							connectionId: z.string().nullable(),
-							displayName: z.string(),
-							owner: z.string().nullable(),
-							inScope: z.boolean(),
-							description: z.string().nullable(),
-							creationDate: z.string(),
-							account: z.string(),
-							region: z.string(),
-							containsEphi: z.boolean().nullable(),
-							containsUserData: z.boolean().nullable(),
-						}),
-						z.looseObject({
-							responseType: z.string(),
-							resourceKind: z.string(),
-							resourceId: z.string(),
-							connectionId: z.string().nullable(),
-							displayName: z.string(),
-							owner: z.string().nullable(),
-							inScope: z.boolean(),
-							description: z.string().nullable(),
-							creationDate: z.string(),
-							account: z.string(),
-							region: z.string(),
-							isEncrypted: z.boolean(),
-							containsEphi: z.boolean().nullable(),
-							containsUserData: z.boolean().nullable(),
-							isVersioned: z.boolean().nullable(),
-						}),
-						z.looseObject({
-							responseType: z.string(),
-							resourceKind: z.string(),
-							resourceId: z.string(),
-							connectionId: z.string().nullable(),
-							displayName: z.string(),
-							owner: z.string().nullable(),
-							inScope: z.boolean(),
-							description: z.string().nullable(),
-							creationDate: z.string(),
-							accountName: z.string(),
-							roles: z.array(z.string()),
-							groups: z.array(z.string()),
-							isDeactivated: z.boolean(),
-							isMfaEnabled: z.boolean().nullable(),
-						}),
-						z.looseObject({
-							responseType: z.string(),
-							resourceKind: z.string(),
-							resourceId: z.string(),
-							connectionId: z.string().nullable(),
-							displayName: z.string(),
-							owner: z.string().nullable(),
-							inScope: z.boolean(),
-							description: z.string().nullable(),
-							creationDate: z.string(),
-							accountName: z.string(),
-							roles: z.array(z.string()),
-							groups: z.array(z.string()),
-							isDeactivated: z.boolean(),
-							isMfaEnabled: z.boolean().nullable(),
-							awsUserAccountId: z.string(),
-							awsAccountNumber: z.string(),
-							accessKeys: z.array(
-								z.looseObject({
-									accessKeyId: z.unknown(),
-									status: z.unknown(),
-								}),
-							),
-						}),
-						z.looseObject({
-							responseType: z.string(),
-							resourceKind: z.string(),
-							resourceId: z.string(),
-							connectionId: z.string().nullable(),
-							displayName: z.string(),
-							owner: z.string().nullable(),
-							inScope: z.boolean(),
-							description: z.string().nullable(),
-							creationDate: z.string(),
-							accountId: z.string().nullable(),
-						}),
-					]),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
+	'integrations.listResources': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.union([
+					z.looseObject({
+						responseType: z.string(),
+						resourceKind: z.string(),
+						resourceId: z.string(),
+						connectionId: z.string().nullable(),
+						displayName: z.string(),
+						owner: z.string().nullable(),
+						inScope: z.boolean(),
+						description: z.string().nullable(),
+						creationDate: z.string(),
+					}),
+					z.looseObject({
+						responseType: z.string(),
+						resourceKind: z.string(),
+						resourceId: z.string(),
+						connectionId: z.string().nullable(),
+						displayName: z.string(),
+						owner: z.string().nullable(),
+						inScope: z.boolean(),
+						description: z.string().nullable(),
+						creationDate: z.string(),
+						packageType: z.string(),
+						repository: z.string(),
+						repositoryClass: z.string(),
+						path: z.string().nullable(),
+						sizeBytes: numeric.nullable(),
+						sha256: z.string().nullable(),
+						sha1: z.string().nullable(),
+						sha1Original: z.string().nullable(),
+						md5: z.string().nullable(),
+						md5Original: z.string().nullable(),
+						fileCreationDate: z.string().nullable(),
+						uploadDate: z.string().nullable(),
+						lastModifiedDate: z.string().nullable(),
+						createdBy: z.string().nullable(),
+						modifiedBy: z.string().nullable(),
+						downloadCount: numeric.nullable(),
+						remoteDownloadCount: numeric.nullable(),
+						lastDownloadDate: z.string().nullable(),
+						lastDownloadedBy: z.string().nullable(),
+					}),
+					z.looseObject({
+						responseType: z.string(),
+						resourceKind: z.string(),
+						resourceId: z.string(),
+						connectionId: z.string().nullable(),
+						displayName: z.string(),
+						owner: z.string().nullable(),
+						inScope: z.boolean(),
+						description: z.string().nullable(),
+						creationDate: z.string(),
+						account: z.string(),
+						region: z.string(),
+					}),
+					z.looseObject({
+						responseType: z.string(),
+						resourceKind: z.string(),
+						resourceId: z.string(),
+						connectionId: z.string().nullable(),
+						displayName: z.string(),
+						owner: z.string().nullable(),
+						inScope: z.boolean(),
+						description: z.string().nullable(),
+						creationDate: z.string(),
+						account: z.string(),
+						region: z.string(),
+						isAutoscanEnabled: z.boolean().nullable(),
+						packageType: z.string().nullable(),
+						repositoryClass: z.string().nullable(),
+					}),
+					z.looseObject({
+						responseType: z.string(),
+						resourceKind: z.string(),
+						resourceId: z.string(),
+						connectionId: z.string().nullable(),
+						displayName: z.string(),
+						owner: z.string().nullable(),
+						inScope: z.boolean(),
+						description: z.string().nullable(),
+						creationDate: z.string(),
+						account: z.string(),
+						areBackupsEnabled: z.boolean().nullable(),
+						isEncrypted: z.boolean(),
+						containsEphi: z.boolean().nullable(),
+						containsUserData: z.boolean().nullable(),
+					}),
+					z.looseObject({
+						responseType: z.string(),
+						resourceKind: z.string(),
+						resourceId: z.string(),
+						connectionId: z.string().nullable(),
+						displayName: z.string(),
+						owner: z.string().nullable(),
+						inScope: z.boolean(),
+						description: z.string().nullable(),
+						creationDate: z.string(),
+						operatingSystemName: z.string(),
+						isEncrypted: z.boolean().nullable(),
+						containsEphi: z.boolean().nullable(),
+						containsUserData: z.boolean().nullable(),
+					}),
+					z.looseObject({
+						responseType: z.string(),
+						resourceKind: z.string(),
+						resourceId: z.string(),
+						connectionId: z.string().nullable(),
+						displayName: z.string(),
+						owner: z.string().nullable(),
+						inScope: z.boolean(),
+						description: z.string().nullable(),
+						creationDate: z.string(),
+						containsEphi: z.boolean().nullable(),
+						containsUserData: z.boolean().nullable(),
+					}),
+					z.looseObject({
+						responseType: z.string(),
+						resourceKind: z.string(),
+						resourceId: z.string(),
+						connectionId: z.string().nullable(),
+						displayName: z.string(),
+						owner: z.string().nullable(),
+						inScope: z.boolean(),
+						description: z.string().nullable(),
+						creationDate: z.string(),
+						account: z.string(),
+						region: z.string(),
+						containsEphi: z.boolean().nullable(),
+						containsUserData: z.boolean().nullable(),
+					}),
+					z.looseObject({
+						responseType: z.string(),
+						resourceKind: z.string(),
+						resourceId: z.string(),
+						connectionId: z.string().nullable(),
+						displayName: z.string(),
+						owner: z.string().nullable(),
+						inScope: z.boolean(),
+						description: z.string().nullable(),
+						creationDate: z.string(),
+						account: z.string(),
+						region: z.string(),
+						isEncrypted: z.boolean(),
+						containsEphi: z.boolean().nullable(),
+						containsUserData: z.boolean().nullable(),
+						isVersioned: z.boolean().nullable(),
+					}),
+					z.looseObject({
+						responseType: z.string(),
+						resourceKind: z.string(),
+						resourceId: z.string(),
+						connectionId: z.string().nullable(),
+						displayName: z.string(),
+						owner: z.string().nullable(),
+						inScope: z.boolean(),
+						description: z.string().nullable(),
+						creationDate: z.string(),
+						accountName: z.string(),
+						roles: z.array(z.string()),
+						groups: z.array(z.string()),
+						isDeactivated: z.boolean(),
+						isMfaEnabled: z.boolean().nullable(),
+					}),
+					z.looseObject({
+						responseType: z.string(),
+						resourceKind: z.string(),
+						resourceId: z.string(),
+						connectionId: z.string().nullable(),
+						displayName: z.string(),
+						owner: z.string().nullable(),
+						inScope: z.boolean(),
+						description: z.string().nullable(),
+						creationDate: z.string(),
+						accountName: z.string(),
+						roles: z.array(z.string()),
+						groups: z.array(z.string()),
+						isDeactivated: z.boolean(),
+						isMfaEnabled: z.boolean().nullable(),
+						awsUserAccountId: z.string(),
+						awsAccountNumber: z.string(),
+						accessKeys: z.array(
+							z.looseObject({ accessKeyId: z.unknown(), status: z.unknown() }),
+						),
+					}),
+					z.looseObject({
+						responseType: z.string(),
+						resourceKind: z.string(),
+						resourceId: z.string(),
+						connectionId: z.string().nullable(),
+						displayName: z.string(),
+						owner: z.string().nullable(),
+						inScope: z.boolean(),
+						description: z.string().nullable(),
+						creationDate: z.string(),
+						accountId: z.string().nullable(),
+					}),
+				]),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'integrations.updateResource': z.null(),
 	'integrations.getResource': z.union([
 		z.looseObject({
@@ -9668,75 +9416,72 @@ export const vantaEndpointOutputSchemas = {
 		lastVerified: z.string().nullable(),
 		tags: z.array(z.looseObject({ categoryId: z.string(), tagId: z.string() })),
 	}),
-	'knowledgeBase.listResources': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.union([
-						z.looseObject({
-							id: z.string(),
-							type: z.string(),
-							title: z.string(),
-							description: z.string().nullable(),
-							externalUrl: z.string().nullable(),
-							fileUrl: z.string(),
-							customerVisibility: z.string().nullable(),
-							downloadPermission: z.string().nullable(),
-							isUsedInQuestionnaires: z.boolean().nullable(),
-							ownerAssignment: z
-								.looseObject({
-									type: z.unknown(),
-									id: z.unknown(),
-									displayName: z.unknown().nullable(),
-								})
-								.nullable(),
-							expirationStatus: z.string(),
-							expirationDate: z.string().nullable(),
-							lastUpdated: z.string(),
-							lastVerified: z.string().nullable(),
-							tags: z.array(
-								z.looseObject({ categoryId: z.unknown(), tagId: z.unknown() }),
-							),
-							categoryId: z.string().nullable(),
-						}),
-						z.looseObject({
-							id: z.string(),
-							type: z.string(),
-							title: z.string(),
-							description: z.string().nullable(),
-							externalUrl: z.string().nullable(),
-							url: z.string(),
-							customerVisibility: z.string().nullable(),
-							includeSubPages: z.boolean().nullable(),
-							isUsedInQuestionnaires: z.boolean().nullable(),
-							ownerAssignment: z
-								.looseObject({
-									type: z.unknown(),
-									id: z.unknown(),
-									displayName: z.unknown().nullable(),
-								})
-								.nullable(),
-							expirationStatus: z.string(),
-							expirationDate: z.string().nullable(),
-							lastUpdated: z.string(),
-							lastVerified: z.string().nullable(),
-							tags: z.array(
-								z.looseObject({ categoryId: z.unknown(), tagId: z.unknown() }),
-							),
-							categoryId: z.string().nullable(),
-						}),
-					]),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
+	'knowledgeBase.listResources': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.union([
+					z.looseObject({
+						id: z.string(),
+						type: z.string(),
+						title: z.string(),
+						description: z.string().nullable(),
+						externalUrl: z.string().nullable(),
+						fileUrl: z.string(),
+						customerVisibility: z.string().nullable(),
+						downloadPermission: z.string().nullable(),
+						isUsedInQuestionnaires: z.boolean().nullable(),
+						ownerAssignment: z
+							.looseObject({
+								type: z.unknown(),
+								id: z.unknown(),
+								displayName: z.unknown().nullable(),
+							})
+							.nullable(),
+						expirationStatus: z.string(),
+						expirationDate: z.string().nullable(),
+						lastUpdated: z.string(),
+						lastVerified: z.string().nullable(),
+						tags: z.array(
+							z.looseObject({ categoryId: z.unknown(), tagId: z.unknown() }),
+						),
+						categoryId: z.string().nullable(),
+					}),
+					z.looseObject({
+						id: z.string(),
+						type: z.string(),
+						title: z.string(),
+						description: z.string().nullable(),
+						externalUrl: z.string().nullable(),
+						url: z.string(),
+						customerVisibility: z.string().nullable(),
+						includeSubPages: z.boolean().nullable(),
+						isUsedInQuestionnaires: z.boolean().nullable(),
+						ownerAssignment: z
+							.looseObject({
+								type: z.unknown(),
+								id: z.unknown(),
+								displayName: z.unknown().nullable(),
+							})
+							.nullable(),
+						expirationStatus: z.string(),
+						expirationDate: z.string().nullable(),
+						lastUpdated: z.string(),
+						lastVerified: z.string().nullable(),
+						tags: z.array(
+							z.looseObject({ categoryId: z.unknown(), tagId: z.unknown() }),
+						),
+						categoryId: z.string().nullable(),
+					}),
+				]),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'knowledgeBase.createDocumentResource': z.looseObject({
 		id: z.string(),
 		type: z.string(),
@@ -10621,20 +10366,17 @@ export const vantaEndpointOutputSchemas = {
 	'riskScenarios.removeIntegrationMappings': z.null(),
 	'riskScenarios.addIssueMappings': z.null(),
 	'riskScenarios.removeIssueMappings': z.null(),
-	'riskScenarios.listVendorFindingMappings': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(z.looseObject({ vendorFindingId: z.string() })),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
-				}),
+	'riskScenarios.listVendorFindingMappings': z.looseObject({
+		results: z.looseObject({
+			data: z.array(z.looseObject({ vendorFindingId: z.string() })),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'riskScenarios.addVendorFindingMappings': z.null(),
 	'riskScenarios.removeVendorFindingMappings': z.null(),
 	'riskScenarios.submitRiskForApproval': z.looseObject({
@@ -11019,29 +10761,26 @@ export const vantaEndpointOutputSchemas = {
 	}),
 	'trustCenters.approveAccessRequest': z.null(),
 	'trustCenters.denyAccessRequest': z.null(),
-	'trustCenters.listChatbotConversations': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						firstMessage: z.string(),
-						numMessages: numeric,
-						userEmail: z.string().nullable(),
-						isPublicConversation: z.boolean(),
-						createdAt: z.string(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'trustCenters.listChatbotConversations': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					firstMessage: z.string(),
+					numMessages: numeric,
+					userEmail: z.string().nullable(),
+					isPublicConversation: z.boolean(),
+					createdAt: z.string(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'trustCenters.getChatbotConversationMessages': z.looseObject({
 		results: z.array(
 			z.looseObject({
@@ -11198,23 +10937,20 @@ export const vantaEndpointOutputSchemas = {
 		name: z.string(),
 	}),
 	'trustCenters.deleteResourceCategory': z.null(),
-	'trustCenters.listResources': z.union([
-		z.looseObject({
-			results: z.array(
-				z.looseObject({
-					id: z.string(),
-					fileName: z.string().nullable(),
-					title: z.string(),
-					description: z.string().nullable(),
-					mimeType: z.string(),
-					creationDate: z.string(),
-					updatedDate: z.string(),
-					isPublic: z.boolean(),
-				}),
-			),
-		}),
-		z.strictObject({}),
-	]),
+	'trustCenters.listResources': z.looseObject({
+		results: z.array(
+			z.looseObject({
+				id: z.string(),
+				fileName: z.string().nullable(),
+				title: z.string(),
+				description: z.string().nullable(),
+				mimeType: z.string(),
+				creationDate: z.string(),
+				updatedDate: z.string(),
+				isPublic: z.boolean(),
+			}),
+		),
+	}),
 	'trustCenters.createResource': z.looseObject({
 		id: z.string(),
 		fileName: z.string().nullable(),
@@ -11730,46 +11466,43 @@ export const vantaEndpointOutputSchemas = {
 		type: z.string(),
 		url: z.string(),
 	}),
-	'vendors.listExternalFindings': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						vendorId: z.string(),
-						title: z.string(),
-						description: z.string(),
-						severity: z.string(),
-						severityReason: z.string().nullable(),
-						status: z.string(),
-						category: z.string(),
-						type: z.string(),
-						source: z.string().nullable(),
-						firstSeenDate: z.string(),
-						lastSeenDate: z.string(),
-						appearances: numeric,
-						remediationGuidance: z.string().nullable(),
-						riskContext: z.string().nullable(),
-						cveMetadata: z
-							.looseObject({
-								cvssScore: numeric.nullable(),
-								epssScore: z.string().nullable(),
-								publishedDate: z.string().nullable(),
-								nvdUrl: z.string().nullable(),
-							})
-							.nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'vendors.listExternalFindings': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					vendorId: z.string(),
+					title: z.string(),
+					description: z.string(),
+					severity: z.string(),
+					severityReason: z.string().nullable(),
+					status: z.string(),
+					category: z.string(),
+					type: z.string(),
+					source: z.string().nullable(),
+					firstSeenDate: z.string(),
+					lastSeenDate: z.string(),
+					appearances: numeric,
+					remediationGuidance: z.string().nullable(),
+					riskContext: z.string().nullable(),
+					cveMetadata: z
+						.looseObject({
+							cvssScore: numeric.nullable(),
+							epssScore: z.string().nullable(),
+							publishedDate: z.string().nullable(),
+							nvdUrl: z.string().nullable(),
+						})
+						.nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'vendors.getExternalFinding': z.looseObject({
 		id: z.string(),
 		vendorId: z.string(),
@@ -11795,35 +11528,32 @@ export const vantaEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'vendors.listFindings': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						vendorId: z.string(),
-						securityReviewId: z.string().nullable(),
-						documentId: z.string().nullable(),
-						content: z.string(),
-						riskStatus: z.string(),
-						remediation: z
-							.looseObject({
-								state: z.string(),
-								requirementNotes: z.string().nullable(),
-							})
-							.nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'vendors.listFindings': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					vendorId: z.string(),
+					securityReviewId: z.string().nullable(),
+					documentId: z.string().nullable(),
+					content: z.string(),
+					riskStatus: z.string(),
+					remediation: z
+						.looseObject({
+							state: z.string(),
+							requirementNotes: z.string().nullable(),
+						})
+						.nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'vendors.createFinding': z.looseObject({
 		id: z.string(),
 		vendorId: z.string(),
@@ -11930,52 +11660,49 @@ export const vantaEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'vulnerabilities.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						description: z.string(),
-						integrationId: z.string(),
-						packageIdentifier: z.string().nullable(),
-						vulnerabilityType: z.string(),
-						targetId: z.string(),
-						firstDetectedDate: z.string(),
-						sourceDetectedDate: z.string().nullable(),
-						lastDetectedDate: z.string().nullable(),
-						severity: z.string(),
-						cvssSeverityScore: numeric.nullable(),
-						scannerScore: numeric.nullable(),
-						isFixable: z.boolean(),
-						remediateByDate: z.string().nullable(),
-						relatedVulns: z.array(z.string()),
-						relatedUrls: z.array(z.string()),
-						externalURL: z.string(),
-						deactivateMetadata: z
-							.looseObject({
-								isVulnDeactivatedIndefinitely: z.boolean(),
-								deactivatedUntilDate: z.string().nullable(),
-								deactivationReason: z.string(),
-								deactivatedOnDate: z.string(),
-								deactivatedBy: z.string(),
-							})
-							.nullable(),
-						fixedVersion: z.string().nullable(),
-						externalId: z.string().nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'vulnerabilities.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					description: z.string(),
+					integrationId: z.string(),
+					packageIdentifier: z.string().nullable(),
+					vulnerabilityType: z.string(),
+					targetId: z.string(),
+					firstDetectedDate: z.string(),
+					sourceDetectedDate: z.string().nullable(),
+					lastDetectedDate: z.string().nullable(),
+					severity: z.string(),
+					cvssSeverityScore: numeric.nullable(),
+					scannerScore: numeric.nullable(),
+					isFixable: z.boolean(),
+					remediateByDate: z.string().nullable(),
+					relatedVulns: z.array(z.string()),
+					relatedUrls: z.array(z.string()),
+					externalURL: z.string(),
+					deactivateMetadata: z
+						.looseObject({
+							isVulnDeactivatedIndefinitely: z.boolean(),
+							deactivatedUntilDate: z.string().nullable(),
+							deactivationReason: z.string(),
+							deactivatedOnDate: z.string(),
+							deactivatedBy: z.string(),
+						})
+						.nullable(),
+					fixedVersion: z.string().nullable(),
+					externalId: z.string().nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'vulnerabilities.deactivateVulnerabilities': z.looseObject({
 		results: z.array(
 			z.union([
@@ -12032,30 +11759,27 @@ export const vantaEndpointOutputSchemas = {
 		fixedVersion: z.string().nullable(),
 		externalId: z.string().nullable(),
 	}),
-	'vulnerabilityRemediations.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						vulnerabilityId: z.string(),
-						vulnerableAssetId: z.string(),
-						severity: z.string(),
-						detectedDate: z.string().nullable(),
-						slaDeadlineDate: z.string().nullable(),
-						remediationDate: z.string().nullable(),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'vulnerabilityRemediations.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					vulnerabilityId: z.string(),
+					vulnerableAssetId: z.string(),
+					severity: z.string(),
+					detectedDate: z.string().nullable(),
+					slaDeadlineDate: z.string().nullable(),
+					remediationDate: z.string().nullable(),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'vulnerabilityRemediations.acknowledgeSlaMissVulnerabilityRemediations':
 		z.looseObject({
 			results: z.array(
@@ -12069,47 +11793,44 @@ export const vantaEndpointOutputSchemas = {
 				]),
 			),
 		}),
-	'vulnerableAssets.list': z.union([
-		z.looseObject({
-			results: z.looseObject({
-				data: z.array(
-					z.looseObject({
-						id: z.string(),
-						name: z.string(),
-						assetType: z.string(),
-						hasBeenScanned: z.boolean(),
-						imageScanTag: z.string().nullable(),
-						scanners: z.array(
-							z.looseObject({
-								resourceId: z.string(),
-								integrationId: z.string(),
-								imageDigest: z.string().nullable(),
-								imagePushedAtDate: z.string().nullable(),
-								imageTags: z.array(z.unknown()).nullable(),
-								assetTags: z.array(z.unknown()).nullable(),
-								parentAccountOrOrganization: z.string().nullable(),
-								biosUuid: z.string().nullable(),
-								ipv4s: z.array(z.unknown()).nullable(),
-								ipv6s: z.array(z.unknown()).nullable(),
-								macAddresses: z.array(z.unknown()).nullable(),
-								hostnames: z.array(z.unknown()).nullable(),
-								fqdns: z.array(z.unknown()).nullable(),
-								operatingSystems: z.array(z.unknown()).nullable(),
-								targetId: z.string().nullable(),
-							}),
-						),
-					}),
-				),
-				pageInfo: z.looseObject({
-					endCursor: z.string().nullish(),
-					hasNextPage: z.boolean(),
-					hasPreviousPage: z.boolean(),
-					startCursor: z.string().nullish(),
+	'vulnerableAssets.list': z.looseObject({
+		results: z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					assetType: z.string(),
+					hasBeenScanned: z.boolean(),
+					imageScanTag: z.string().nullable(),
+					scanners: z.array(
+						z.looseObject({
+							resourceId: z.string(),
+							integrationId: z.string(),
+							imageDigest: z.string().nullable(),
+							imagePushedAtDate: z.string().nullable(),
+							imageTags: z.array(z.unknown()).nullable(),
+							assetTags: z.array(z.unknown()).nullable(),
+							parentAccountOrOrganization: z.string().nullable(),
+							biosUuid: z.string().nullable(),
+							ipv4s: z.array(z.unknown()).nullable(),
+							ipv6s: z.array(z.unknown()).nullable(),
+							macAddresses: z.array(z.unknown()).nullable(),
+							hostnames: z.array(z.unknown()).nullable(),
+							fqdns: z.array(z.unknown()).nullable(),
+							operatingSystems: z.array(z.unknown()).nullable(),
+							targetId: z.string().nullable(),
+						}),
+					),
 				}),
+			),
+			pageInfo: z.looseObject({
+				endCursor: z.string().nullish(),
+				hasNextPage: z.boolean(),
+				hasPreviousPage: z.boolean(),
+				startCursor: z.string().nullish(),
 			}),
 		}),
-		z.strictObject({}),
-	]),
+	}),
 	'vulnerableAssets.get': z.looseObject({
 		id: z.string(),
 		name: z.string(),

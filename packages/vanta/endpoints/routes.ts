@@ -1117,7 +1117,8 @@ export const routes = {
 	'customerTrust.addTagCategoryProductContext': {
 		method: 'POST',
 		path: '/customer-trust/tag-categories/{tagCategoryId}/product-contexts',
-		description: 'Enables a tag category for a product context (e.g.',
+		description:
+			'Enable a Trust Center tag category for the selected product context.',
 		riskLevel: 'write',
 		empty: true,
 	},

@@ -32,6 +32,7 @@ function header(headers: RawWebhookRequest['headers'], key: string) {
 	const value = values[0]?.[1];
 	return values.length === 1 && typeof value === 'string' ? value : undefined;
 }
+// Values from the wire are untrusted until the response or event schema validates them.
 function parse(raw: unknown, headers?: RawWebhookRequest['headers']) {
 	try {
 		if (!raw || (typeof raw !== 'object' && typeof raw !== 'string')) return;

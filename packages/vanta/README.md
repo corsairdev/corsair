@@ -33,7 +33,7 @@ pnpm add @corsair-dev/vanta
 | `controls.setOwner` | `vanta.api.controls.setOwner` | `write` | Assign a control to a user or remove an owner from a control. |
 | `controls.updateMetadata` | `vanta.api.controls.updateMetadata` | `write` | Update a control's metadata. |
 | `customAssets.list` | `vanta.api.customAssets.list` | `read` | List custom inventory assets, excluding deleted assets, newest first. |
-| `customerTrust.addTagCategoryProductContext` | `vanta.api.customerTrust.addTagCategoryProductContext` | `write` | Enables a tag category for a product context (e.g. |
+| `customerTrust.addTagCategoryProductContext` | `vanta.api.customerTrust.addTagCategoryProductContext` | `write` | Enable a Trust Center tag category for the selected product context. |
 | `customerTrust.approveQuestionnaire` | `vanta.api.customerTrust.approveQuestionnaire` | `destructive` | Mark a questionnaire as APPROVED and optionally provide a statusChangeMessage. |
 | `customerTrust.completeQuestionnaire` | `vanta.api.customerTrust.completeQuestionnaire` | `destructive` | Complete a questionnaire and optionally sync approved answers to the answer library. |
 | `customerTrust.createAccount` | `vanta.api.customerTrust.createAccount` | `destructive` | Create a new customer trust account. |

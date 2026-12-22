@@ -418,7 +418,9 @@ it('preserves customer notes when reading and updating a vendor', async () => {
 		JSON.parse(String(mock.mock.calls[1]?.[1]?.body)).additionalNotes,
 	).toEqual(text);
 });
-it('accepts empty accounts with no result collection or count', () => {
+// Successful list shapes follow https://developer.vanta.com/reference/manage-vanta/overview
+it('distinguishes a documented empty result from a missing list', () => {
+	const allowed = new Set<string>([]);
 	for (const id of [
 		'businessUnits.list',
 		'contracts.list',
@@ -508,8 +510,37 @@ it('accepts empty accounts with no result collection or count', () => {
 		'vulnerabilities.list',
 		'vulnerabilityRemediations.list',
 		'vulnerableAssets.list',
-	] as const)
-		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+	] as const) {
+		const result = endpointSchemas[id].output.safeParse({});
+		expect({ id, accepted: result.success }).toEqual({
+			id,
+			accepted: allowed.has(id),
+		});
+	}
+});
+it('warns after a dropped connection on a write but not a read', async () => {
+	for (const id of ['vendors.create', 'organization.get'] as const) {
+		const c = cases.find((v) => v.id === id)!;
+		mock.mockRejectedValueOnce(new TypeError('fetch failed'));
+		const error = await call(c.id, c.args).catch((e: unknown) => e);
+		expect(String(error)).toContain('connection failed');
+		expect(String(error).includes('Check the outcome before retrying.')).toBe(
+			id === 'vendors.create',
+		);
+	}
+});
+it('preserves customer-defined names in JSON Schema maps', async () => {
+	const c = cases.find((v) => v.id === 'vendors.get')!;
+	const names = { token: { type: 'string' }, password: { type: 'number' } };
+	const answerPartsSchema = {
+		$defs: names,
+		definitions: names,
+		patternProperties: names,
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({ ...(c.response as object), answerPartsSchema }),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ answerPartsSchema });
 });
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'businessUnits.list')!;
