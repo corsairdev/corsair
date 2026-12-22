@@ -25,7 +25,7 @@ if (!enabled)
 			await account.keys.issue_new_dek();
 			await account.keys.set_api_key(key);
 			await account.keys.set_base_url(baseUrl);
-			expect(await account.api.sms.logs({ limit: 1 })).toBeDefined();
+			expect(await account.api.sms.listLogs({ limit: 1 })).toBeDefined();
 		} finally {
 			cleanup();
 		}

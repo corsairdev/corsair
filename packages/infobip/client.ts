@@ -33,15 +33,21 @@ async function read(response: Response) {
 }
 
 const privateField =
-	/^(?:.*(?:secret|password|passphrase|authorization|private[_-]?key|api[_-]?key|access[_-]?token|auth[_-]?token|signing[_-]?key|stream[_-]?key|recovery[_-]?code)|channel_credentials|client_credentials|secret_for_overridden_callback_urls|authentication|passwd|secure_key|ws_key|wstoken|auth_pass|credentials|streamKey|api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|webhook_url|secret_key|environment_api_key|server_key|token_key)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
+	/^(?:apiKey|password|secret|secretKey|accessToken|authorization|clientSecret|credentials|authentication|authToken|signingKey|pin|otp|__proto__|constructor|prototype)$/i;
+const userMap =
+	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([k]) => !privateField.test(k))
-			.map(([k, x]) => [k, scrub(x)]),
+			.filter(
+				([k, v]) =>
+					!privateField.test(k) ||
+					v === null ||
+					(typeof v !== 'object' && typeof v !== 'string'),
+			)
+			.map(([k, v]) => [k, userMap.test(k) ? v : scrub(v)]),
 	);
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
@@ -54,12 +60,12 @@ export async function send(
 	const route = routes[id];
 	const { method, path } = route;
 	const fields = { ...args };
-	const target = path.replace(/\{(\w+)\}/g, (_, name: string) => {
+	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid Infobip path');
 		delete fields[name];
@@ -69,6 +75,8 @@ export async function send(
 		key: string;
 		baseUrl: string;
 	};
+	if (!key || /[^\x21-\x7e]/.test(key))
+		throw new Error('Invalid credential characters');
 	const headers = new Headers({ Accept: 'application/json' });
 	const server = new URL(
 		baseUrl.includes('://')
@@ -82,7 +90,7 @@ export async function send(
 		server.username ||
 		server.password ||
 		server.pathname !== '/' ||
-		/[?#\\@]/.test(baseUrl) ||
+		/[\\@]/.test(baseUrl.split(/[?#]/)[0] ?? '') ||
 		!/^[a-z0-9][a-z0-9-]*(?:\.api)?\.infobip\.com$/i.test(server.hostname)
 	)
 		throw new Error('Invalid Infobip base URL');
@@ -140,7 +148,11 @@ export async function send(
 		);
 	}
 	try {
-		if (route.empty) return response.status === 204 ? null : undefined;
+		if (route.empty) {
+			const data = await read(response);
+			if (!data.trim()) return null;
+			return scrub(JSON.parse(data));
+		}
 		const text = await read(response);
 		return scrub(JSON.parse(text));
 	} catch {

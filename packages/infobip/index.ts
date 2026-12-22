@@ -14,14 +14,6 @@ import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 
 import { errorHandlers } from './error-handlers';
 import { InfobipSchema } from './schema';
-import {
-	match,
-	protectHooks,
-	webhookContract,
-	webhookSchemas,
-	webhooks,
-} from './webhooks';
-
 export const infobipAuthConfig = {
 	api_key: { account: ['base_url'] },
 } as const satisfies PluginAuthConfig;
@@ -30,9 +22,7 @@ export type InfobipPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
 	baseUrl?: string;
-	webhookSecret?: string;
 	hooks?: InfobipPlugin<InfobipPluginOptions>['hooks'];
-	webhookHooks?: InfobipPlugin<InfobipPluginOptions>['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
 };
@@ -48,7 +38,7 @@ export type InfobipPlugin<T extends InfobipPluginOptions> = CorsairPlugin<
 	'infobip',
 	typeof InfobipSchema,
 	typeof endpoints,
-	typeof webhooks,
+	{},
 	T,
 	'api_key',
 	typeof infobipAuthConfig
@@ -84,16 +74,12 @@ export function infobip<const T extends InfobipPluginOptions>(
 		schema: InfobipSchema,
 		options,
 		hooks: options.hooks,
-		webhookHooks: protectHooks(options.webhookHooks),
 		endpoints,
-		webhooks,
-		webhookSchemas,
+		webhooks: {},
 		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof endpoints
 		>,
 		endpointSchemas,
-		pluginWebhookMatcher: match,
-		webhookContract,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -109,13 +95,6 @@ export function infobip<const T extends InfobipPluginOptions>(
 		) => {
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
-			if (source === 'webhook') {
-				const secret =
-					(await storedValue(() => ctx.keys?.get_webhook_signature?.())) ??
-					(fallback ? options.webhookSecret?.trim() : undefined);
-				if (!secret) throw new AuthMissingError('infobip', 'webhook_signature');
-				return secret;
-			}
 			if (source !== 'endpoint') return '';
 			const key =
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??

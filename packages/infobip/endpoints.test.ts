@@ -56,7 +56,10 @@ const mock = jest
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
 function reply(data: unknown, status: number) {
-	return new Response(status === 204 ? null : JSON.stringify(data), { status });
+	return new Response(
+		status === 204 || data === null ? null : JSON.stringify(data),
+		{ status },
+	);
 }
 it('has an independent transport case for every operation', () => {
 	expect(cases.map((c) => c.id).sort()).toEqual(
@@ -101,7 +104,7 @@ it.each(cases)(
 
 it('limits each credential fallback to an implicit default account', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
-	const resolve = (s: object, keys?: object, op = 'sms.logs') =>
+	const resolve = (s: object, keys?: object, op = 'sms.listLogs') =>
 		plugin.keyBuilder!(
 			{ ...s, keys, meteredOperationId: op } as never,
 			'endpoint',
@@ -148,8 +151,57 @@ it('rejects empty success bodies', async () => {
 const published: [Id, unknown][] = JSON.parse(
 	readFileSync(join(__dirname, 'response-examples.json'), 'utf8'),
 );
-it.each(published)('accepts the published %s response', (id, response) => {
-	expect(endpointSchemas[id].output.parse(response)).toBeDefined();
+it.each(published)(
+	'accepts the published %s response',
+	async (id, response) => {
+		expect(endpointSchemas[id].output.parse(response)).toBeDefined();
+		const c = cases.find((c) => c.id === id)!;
+		mock.mockResolvedValueOnce(reply(response, c.status));
+		expect(await call(id, c.args)).toBeDefined();
+	},
+);
+it('validates SMS destinations and nonempty arrays', () => {
+	for (const id of ['sms.send', 'sms.sendText', 'sms.sendBinary'] as const) {
+		const schema = endpointSchemas[id].input;
+		expect(schema.safeParse({ body: { messages: [] } }).success).toBe(false);
+		for (const destinations of [[], [{}], [{ to: 123 }]])
+			expect(
+				schema.safeParse({
+					body: { messages: [{ content: { text: 'Hi' }, destinations }] },
+				}).success,
+			).toBe(false);
+	}
+});
+it('keeps vendor content and customer map keys while removing credential fields', async () => {
+	const c = cases.find((x) => x.id === 'sms.listLogs')!;
+	const content = {
+		description: 'sample',
+		request_body: 'request',
+		headers: { title: 'test' },
+		metadata: {
+			token: 'label',
+			'reset-password': 'notify',
+			secret: 'preference',
+		},
+		flags: { apiKey: true },
+	};
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), ...content, apiKey: key }, 200),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject(content);
+	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('encodes punctuation in a single resource ID', async () => {
+	const c = cases.find((x) => x.id === 'sms.logEndTag')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, messageId: 'part%?#' });
+	expect(String(mock.mock.calls[0]?.[0])).toContain('part%25%3F%23');
+});
+it('accepts an empty 200 on a no-content operation', async () => {
+	const c = cases.find((x) => x.status === 204)!;
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	expect(await call(c.id, c.args)).toBeNull();
 });
 it('runs the Connect read with a temporary stored account', async () => {
 	const { db, cleanup } = createTestDatabase();
@@ -164,8 +216,20 @@ it('runs the Connect read with a temporary stored account', async () => {
 		await account.keys.set_api_key(key);
 		await account.keys.set_base_url(baseUrl);
 		mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
-		expect(await account.api.sms.logs({ limit: 1 })).toBeDefined();
+		expect(await account.api.sms.listLogs({ limit: 1 })).toBeDefined();
 	} finally {
 		cleanup();
 	}
+});
+it('rejects a malformed credential without echoing it', async () => {
+	const bad = key + '\ninvalid';
+	const account = createCorsair({
+		plugins: [infobip({ key: bad, baseUrl })],
+	}).infobip;
+	const error = await account.api.sms
+		.listLogs({ limit: 1 })
+		.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });
