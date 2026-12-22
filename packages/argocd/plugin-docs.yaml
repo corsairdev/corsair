@@ -1,0 +1,320 @@
+displayName: Argo CD
+domain: argoproj.io
+description: Manage Argo CD applications, projects, ApplicationSets, clusters and repositories. Deploy revisions and
+  inspect resource trees, events and logs.
+category: developer
+readmeAuthLine: Use Argo CD 3.4 or later. Generate a token in User Info for an account with apiKey capability. Enter
+  the server URL, including any reverse proxy prefix.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API token (User Info, Generate New Token)
+      required: true
+    base_url:
+      label: Server URL (copy the instance root, including any context path)
+      required: true
+      example: https://cd.example.com
+  check:
+    op: session.current
+    args: {}
+overviewNote: Use Argo CD 3.4 or later. Generate a token in User Info for an account with apiKey capability. Enter the
+  server URL, including any reverse proxy prefix. Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage.
+  Start with `applications.list` and check the target project and namespace before a sync. Check the current operation
+  after a timeout. A rollback requires a deployment history ID.  File inputs accept public URLs or base64 content with
+  an optional filename up to 256 MiB. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger
+  files use a file ID when the host provides storage, or contentOmitted otherwise. Paste the deployment root, or the
+  Applications page with its display filters. The Applications page and account settings links are accepted. See the
+  [Argo CD API reference](https://argo-cd.readthedocs.io/en/stable/developer-guide/api-docs/).
+examples:
+  read:
+    path: session.current
+    title: Get the current user's info.
+    args: {}
+apiExamples:
+  session.current:
+    args: {}
+  applications.list:
+    args:
+      appNamespace: argocd
+  applications.get:
+    args:
+      name: frontend
+      appNamespace: argocd
+  applications.events:
+    args:
+      name: frontend
+      appNamespace: argocd
+  applications.resources:
+    args:
+      applicationName: frontend
+      appNamespace: argocd
+  projects.list:
+    args: {}
+  projects.get:
+    args:
+      name: frontend
+  projects.events:
+    args:
+      name: frontend
+  applicationSets.list:
+    args: {}
+  applicationSets.get:
+    args:
+      name: frontend
+  applicationSets.events:
+    args:
+      name: frontend
+  applicationSets.resources:
+    args:
+      name: frontend
+  accounts.list:
+    args: {}
+  accounts.get:
+    args:
+      name: frontend
+  clusters.list:
+    args: {}
+  accounts.canI:
+    args:
+      resource: frontend
+      action: frontend
+      subresource: frontend
+  applications.sync:
+    args:
+      name: frontend
+      body:
+        revision: main
+        prune: false
+  applications.rollback:
+    args:
+      name: frontend
+      body:
+        id: 1
+  applications.create:
+    args:
+      body:
+        metadata:
+          name: guestbook
+        spec:
+          project: default
+          source:
+            repoURL: https://github.com/argoproj/argocd-example-apps.git
+            path: guestbook
+            targetRevision: HEAD
+          destination:
+            server: https://kubernetes.default.svc
+            namespace: guestbook
+  applications.getManifestsWithFiles:
+    args:
+      body:
+        query:
+          name: guestbook
+        archive:
+          base64: ZmlsZQ==
+  applications.update:
+    args:
+      application.metadata.name: sample
+      body:
+        metadata: {}
+  applications.delete:
+    args:
+      name: frontend
+  applications.patch:
+    args:
+      name: frontend
+      body:
+        name: frontend
+  applications.listLinks:
+    args:
+      name: frontend
+  applications.getLogs:
+    args:
+      name: frontend
+  applications.getManifests:
+    args:
+      name: frontend
+  applications.terminateOperation:
+    args:
+      name: frontend
+  applications.getPodLogs:
+    args:
+      name: frontend
+      podName: sample
+  applications.patchResource:
+    args:
+      name: frontend
+      body: sample
+  applications.deleteResource:
+    args:
+      name: frontend
+  applications.listResourceActions:
+    args:
+      name: frontend
+  applications.runResourceAction:
+    args:
+      name: frontend
+      body:
+        name: frontend
+  applications.listResourceLinks:
+    args:
+      name: frontend
+  applications.revisionChartDetails:
+    args:
+      name: frontend
+      revision: sample
+  applications.revisionMetadata:
+    args:
+      name: frontend
+      revision: sample
+  applications.getOciMetadata:
+    args:
+      name: frontend
+      revision: sample
+  applications.updateSpec:
+    args:
+      name: frontend
+      body:
+        destination: {}
+  applications.getSyncWindows:
+    args:
+      name: frontend
+  applicationSets.create:
+    args:
+      body:
+        metadata: {}
+  applicationSets.generate:
+    args:
+      body:
+        applicationSet: {}
+  applicationSets.delete:
+    args:
+      name: frontend
+  certificates.list:
+    args: {}
+  certificates.create:
+    args:
+      body:
+        items:
+        - {}
+  certificates.delete:
+    args: {}
+  clusters.create:
+    args:
+      body:
+        name: frontend
+  clusters.get:
+    args:
+      id.value: sample
+  clusters.update:
+    args:
+      id.value: sample
+      body:
+        name: frontend
+  clusters.delete:
+    args:
+      id.value: sample
+  clusters.invalidateCache:
+    args:
+      id.value: sample
+  clusters.rotateAuth:
+    args:
+      id.value: sample
+  gpgkeys.list:
+    args: {}
+  gpgkeys.create:
+    args:
+      body:
+        fingerprint: sample
+  gpgkeys.delete:
+    args: {}
+  gpgkeys.get:
+    args:
+      keyID: sample
+  notifications.listServices:
+    args: {}
+  notifications.listTemplates:
+    args: {}
+  notifications.listTriggers:
+    args: {}
+  projects.create:
+    args:
+      body:
+        project: {}
+  projects.delete:
+    args:
+      name: frontend
+  projects.getDetailedProject:
+    args:
+      name: frontend
+  projects.getGlobalProjects:
+    args:
+      name: frontend
+  projects.listLinks:
+    args:
+      name: frontend
+  projects.getSyncWindowsState:
+    args:
+      name: frontend
+  projects.update:
+    args:
+      project.metadata.name: sample
+      body:
+        project: {}
+  repositories.list:
+    args: {}
+  repositories.create:
+    args:
+      body:
+        name: frontend
+  repositories.update:
+    args:
+      repo.repo: sample
+      body:
+        name: frontend
+  repositories.get:
+    args:
+      repo: https://git.example/project
+  repositories.delete:
+    args:
+      repo: https://git.example/project
+  repositories.listApps:
+    args:
+      repo: https://git.example/project
+  repositories.getHelmCharts:
+    args:
+      repo: https://git.example/project
+  repositories.listOciTags:
+    args:
+      repo: https://git.example/project
+  repositories.listRefs:
+    args:
+      repo: https://git.example/project
+  repositories.getAppDetails:
+    args:
+      source.repoURL: sample
+      body:
+        appName: sample
+  settings.get:
+    args: {}
+  settings.getPlugins:
+    args: {}
+  writeRepositories.list:
+    args: {}
+  writeRepositories.create:
+    args:
+      body:
+        name: frontend
+  writeRepositories.update:
+    args:
+      repo.repo: sample
+      body:
+        name: frontend
+  writeRepositories.getWrite:
+    args:
+      repo: https://git.example/project
+  writeRepositories.delete:
+    args:
+      repo: https://git.example/project
+  server.version:
+    args: {}
